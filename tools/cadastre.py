@@ -109,7 +109,7 @@ def block(items):
     label = [None if o is None else items[o][:2] for o in owner]
     for f, p in sorted(enumerate(faces), key=lambda q: q[1].area):   # slivers, and wells nobody can look into, go to the longest neighbour
         thin = 2 * p.area / p.length
-        if thin < .12 or label[f] is None and (p.area < 3 or thin < .3):
+        if thin < .12 or label[f] is None and (p.area < 6 or thin < .3):
             best = max((g for g in share[f] if label[g] is not None), key=lambda g: share[f][g], default=None)
             if best is not None: label[f] = label[best]
     group = [-1] * len(faces); G = []
@@ -134,7 +134,7 @@ def block(items):
             del link[m][n]
             if m != to: link[m][to] += l; link[to][m] += l
         link[n] = {}
-    for limit in (3, 8, 16, 30, 60):   # small pieces join the part of their own house that is nearest in height
+    for limit in (3, 8, 16, 30, 60, 120):   # small pieces join the part of their own house that is nearest in height
         for n in sorted((n for n in alive if G[n][3] < limit), key=lambda n: G[n][3]):
             key, fl, mine, area = G[n]
             if n not in alive or area >= limit or fl == MARK: continue
@@ -152,7 +152,7 @@ def block(items):
         if same: join(n, max(same, key=lambda m: G[m][3]))
     alive = [n for n in sorted(alive) if G[n][3] > 1.5]
     shape = [shapely.union_all([faces[f] for f in G[n][2]], grid_size=.01) for n in alive]
-    slim = shapely.simplify(shapely.coverage_simplify(shape, .5), .02) if len(shape) else []   # together first, so walls stay shared; then the corners that only next door needs
+    slim = shapely.simplify(shapely.coverage_simplify(shape, .8), .02) if len(shape) else []   # together first, so walls stay shared; then the corners that only next door needs
     return [(G[n][0], G[n][1], q) for n, p in zip(alive, slim) for q in shapely.get_parts(p) if q.area > 1]
 
 
