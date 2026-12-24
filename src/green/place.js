@@ -11,8 +11,6 @@ export const GROUPS = [
   { k: ['lime_tree/0'], h: [5.5, 9, 12.5], t: [.3, .9] }, { k: ['palm/0', 'palm/1'], h: [7, 11.5, 16], t: [.3, .8] }, { k: ['stone_pine/0'], h: [6.5, 10.5, 14], t: [.3, .9] }, { k: ['cypress/0'], h: [6, 10, 14], t: [.1, .6] }, { k: ['jacaranda/0'], h: [5, 7.5, 10.5], t: [.3, .8] }, { k: ['orange_tree/0'], h: [3, 3.8, 4.6], t: [.2, .7] },
   { k: ['pagoda_tree/0'], h: [5.5, 8.5, 12], t: [.6, 1] }, { k: ['pagoda_tree/0'], h: [4.5, 7, 9.5], t: [.1, .4] }, { k: ['poplar/0'], h: [8, 14, 20], t: [.2, .8] }, { k: ['holm_oak/0'], h: [5, 7.5, 11], t: [.1, .6] }, { k: ['nettle_tree/0'], h: [6, 10.5, 15], t: [0, .3] },
 ];
-/** London shapes that src/road/open-plan.js still asks for by name, and what grows here instead. */
-export const STAND_IN = { 'birch_tree/0': 'jacaranda/0', 'cherry_tree/0': 'orange_tree/0', 'clipped_tree/0': 'orange_tree/0', 'clipped_tree/1': 'orange_tree/0', 'holly_tree/0': 'holm_oak/0', 'park_tree/0': 'holm_oak/0', 'willow/0': 'poplar/0', 'lime_tree/1': 'lime_tree/0' };
 export const KINDS = Object.keys(SIZE);
 /** Distance to the nearest wall, up to r metres. */
 export function wallAt(S, x, z, r = 9) { let b = r; for (const i of S.solid.near(x, z, r)) { const g = S.side(i), dx = g[2] - g[0], dz = g[3] - g[1], t = clamp(((x - g[0]) * dx + (z - g[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); b = Math.min(b, Math.hypot(g[0] + dx * t - x, g[1] + dz * t - z)); } return b; }

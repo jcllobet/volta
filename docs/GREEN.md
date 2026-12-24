@@ -60,8 +60,6 @@ export const build = (k, detail) => stand(green, detail);
 
 Kinds that hang: the back of `window_box` and `ivy_wall` is at z = 0 and they face -z; `hanging_basket` clamps to a post at x = z = 0 with its arm 1.1 m up. Add the name at the end of `PLANTS` in `place.js` and place it in `plants()` with `put(kind, x, z, yaw, size, height)`, then run `node tools/green-place.mjs`.
 
-To place plants from other code (a facade with sills, say) before `props.build` has finished, set `props.greenExtra = [[kind, x, z, height above the pavement, yaw, size, tint 0..1], ...]`; `kind` is a name from `PLANTS` with its shape number, such as `'window_box/0'`. An unknown name stops the game loading.
-
 ## How it works
 
 `grow.js` grows shapes. `mat.js` is the material and its light: wrapped round the crown, glowing with the sun behind, soft edges by alpha to coverage, wind as sines of `uTime`. `forest.js` draws: full to 36 m, thinned to 84 m (cards shrink away smoothly while the rest grow), then pictures baked at load from eight sides and from above, with their own normals so they are lit like the rest. Shadows use a third of the cards, a tenth beyond 84 m. `lawn.js` keeps grass tufts within 15 m, sets a longer fringe along the exact lawn edges, and paints stripes (they turn with the view), clover, dry patches, trodden tracks and worn earth. `index.js` starts it all.

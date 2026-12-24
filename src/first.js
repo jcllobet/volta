@@ -17,7 +17,6 @@ export default [
  "tx-gravel-h.webp",
  "tx-bark.webp",
  "tx-bark-h.webp",
- "open.json",
  "wall-brick.webp",
  "wall-stone.webp",
  "wall-wear.webp",

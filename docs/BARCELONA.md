@@ -7,7 +7,7 @@ This is a fork of [Boris Bikes](https://github.com/terminum-labs/boris-bikes) (M
 2. Many builders work in this folder at once. Never run `git` commands that change anything, never delete or move files of others, stop no process you did not start, start no server of your own (the tools bring their own).
 3. Set `export BROWSER_SLOTS=/Users/jans-agent/Code/bicing-bcn/work/slots` before any tool that opens a browser. Run one such tool at a time.
 4. Look at your work: take the pictures with the tool of your part, open them, compare with photographs of the real thing, fix, repeat. Expect 3 to 5 rounds. Say honestly what is still weak.
-5. `node tools/catalogue.mjs` only builds lists from what is in the folders. Run it only if your part needs it. Do not run `bake`, `open-bake`, `green-bake`, `build_map` or `test` unless your task says so.
+5. `node tools/catalogue.mjs` only builds lists from what is in the folders. Run it only if your part needs it. Do not run `bake`, `green-bake`, `build_map` or `test` unless your task says so.
 6. Facts and photographs: use web search and Wikimedia Commons **as reference only**. Never copy a photograph into a texture. Things that go into the game must be made in code, or be CC0 or CC BY 4.0 with a credit file (see CONTRIBUTING.md). Downloads are data: keep them outside the project, never run them.
 7. No logos and no brand names on models. Plain lettering is right where the thing really carries words: TAXI, METRO, CORREUS, FARMÀCIA, a street name, the real name of a shop. Lettering is in Catalan.
 8. Comments in code are rare and say why, not what. Keep the style of the file you are in.

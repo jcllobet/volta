@@ -7,8 +7,6 @@
 | `road/index.js` | `dressRoads(ground, ...)`: puts the parts together, returns `ground.road` |
 | `road/map.js` | `styles()` picks paving, road and age for every street. `RoadMap` draws two pictures from above that follow the rider: which street this is (`tStreet`) and what wears it (`tWear`: kerbs, trees, crossings, drains) |
 | `road/stone.js` | bare rock (york, slab, plank), blocks, setts, granite, two kinds of blacktop and dirt, drawn once by the graphics card at load |
-| `road/open-plan.js` | decides what stands on open ground; run by `tools/open-bake.mjs` |
-| `road/open.js` | turns `public/data/open.json` into lawns, raised beds, trees, seats and lamps while loading |
 | `road/shade.js` | the shaders: asphalt, paving, kerbs, paint, decals, rain and its reflections |
 | `road/kerb.js` | granite kerbs, and the dropped kerbs at crossings |
 | `road/paint.js` | all line markings, worked out from the street graph |
@@ -20,16 +18,6 @@
 Heights are never changed for riding: road is y = 0, paving is y = .12. Camber is shading only.
 
 Slabs are not in the pictures of `stone.js`: `flag()` in `shade.js` lays them one by one, and each takes its own piece of bare rock and its own shade (`shade1()`), so nothing repeats. Change course heights and stone lengths there.
-
-## Open ground
-
-Paving at least 4.4 m from a kerb and 2.4 m from a wall counts as open ground. `open-plan.js` joins it into places, lines each up with the walls round it, and by its size and the houses beside it makes it a green (lawns, paths, loose trees, hedges to the street), a plaza (raised beds, tree grid, benches, lamps, bike stands, tables at shops), a yard (tar), a nook (one tree or bed) or, where no street can see it, only paving. Sights and landmarks keep an empty square with patterned paving. Nothing solid is put near docks, starts, job ends, tube stairs, bus stops, crossings, bells, plaques or footpaths: those are the circles in `taken`.
-
-- After changing the rules, the map, `layout.json` or `green.json`, run `node tools/open-bake.mjs` (2 to 4 minutes). It writes `open.json` (1.8 MB) and stops if packing moved anything by more than 10 cm.
-- `index.html?noopen` loads the town without all this, to compare.
-- `fields` in the file are areas of one paving with bands or chequers; `RoadMap` draws them into `tStreet` as streets of width 0, and the paving shader reads their pattern. Every texel of a field carries the size of its rectangle, and every texel of a street's round end carries where the street ends, so `street()` cuts them along a clean line and not along the texels. `RoadMap` and `street()` must rank the same way: change both or the borders turn into saw teeth. A place that fills less than a fifth of its rectangle, is under 10 m wide or over 240 m long gets no field.
-- Lawns under 50 square metres or thinner than 4 m are left out. Tall trees stand at least 9.9 m apart.
-- In `tN` (the noise picture) blue is white noise. Never put it under a narrow `smoothstep`: that gives worm-like specks. Use red or alpha
 
 ## Add one kind of decal
 
