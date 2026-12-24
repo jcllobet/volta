@@ -1,9 +1,10 @@
-// Counts what tools/build_map.py made and checks that it is whole: node tools/map-check.mjs
+// Counts what tools/build_map.py made and checks that it is whole: node tools/map-check.mjs [folder], work/world for the whole city or public/data if none is named
 // Run it after build_map.py and kerb-ease.mjs. Ends with code 1 if anything the game relies on is broken.
 import fs from 'node:fs'; import path from 'node:path'; import { ROOT } from './serve.mjs'; import { pack } from './pack.mjs'; import { SIDE } from '../src/city.js';
 const bad = [], must = (ok, what) => { if (!ok) bad.push(what); }, count = L => { const c = {}; for (const v of L) c[v] = (c[v] || 0) + 1; return c; }, median = L => L.sort((a, b) => a - b)[L.length >> 1];
-const G = pack('ground'), B = pack('buildings'), S = pack('streets'), shops = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/shopnames.json'), 'utf8'));
-for (const n of ['ground', 'buildings', 'streets', 'shopnames']) console.log(n.padEnd(10), (fs.statSync(path.join(ROOT, `public/data/${n}.json`)).size / 1e6).toFixed(2), 'MB');
+const DIR = process.argv[2] || 'public/data', read = n => pack(`../../${DIR}/${n}`);
+const G = read('ground'), B = read('buildings'), S = read('streets'), shops = JSON.parse(fs.readFileSync(path.join(ROOT, DIR, 'shopnames.json'), 'utf8'));
+for (const n of ['ground', 'buildings', 'streets', 'shopnames']) console.log(n.padEnd(10), (fs.statSync(path.join(ROOT, DIR, n + '.json')).size / 1e6).toFixed(2), 'MB');
 // ground
 const V = G.get('v').length / 2, I = G.get('i').length; must(G.head.tiles.every(t => t.length === 26), 'a tile row is not 26 numbers long (sand)'); must(G.head.tiles.every(t => [2, 6, 10, 14, 22].every(o => t[o] + t[o + 1] <= V && t[o + 2] + t[o + 3] <= I)), 'a tile points past the end of the ground'); must(G.get('bankkind').length === G.lines('bank').n, 'bankkind does not match the banks');
 const area = [2, 6, 10, 14, 22].map(o => { let a = 0; const v = G.get('v'), ix = G.get('i'); for (const t of G.head.tiles) for (let i = t[o + 2]; i < t[o + 2] + t[o + 3]; i += 3) { const [p, q, r] = [0, 1, 2].map(k => (t[o] + ix[i + k]) * 2); a += Math.abs((v[q] - v[p]) * (v[r + 1] - v[p + 1]) - (v[r] - v[p]) * (v[q + 1] - v[p + 1])) / 2e4; } return Math.round(a / 1e4); }); console.log('ground, hectares: road', area[0], 'paving', area[1], 'grass', area[2], 'gravel', area[3], 'sand', area[4]); must(area.every(a => a > 5), 'a ground class is almost empty');
