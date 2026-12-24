@@ -26,7 +26,7 @@ function seat(o, q) { const p = q.pitch || 0, c = Math.cos(p), s = Math.sin(p), 
 
 /** The stand-in: a walker from the crowd and a hire bike rider. */
 class StandIn {
-  async load(scene) { const get = async id => { const c = await model(id, 0, false); const o = single(c); o.visible = false; scene.add(o); return o; }; this.foot = await get('ped_young'); this.up = await get('hire_cyclist'); this.bike = await get('boris_bike'); for (const o of [this.foot, this.up, this.bike]) for (const m of o.meshes) if (m.material.name === 'tint') { m.material = m.material.clone(); m.material.onBeforeCompile = () => {}; m.material.customProgramCacheKey = () => 'lead'; m.material.color.set(0x2c6b57); } }
+  async load(scene) { const get = async id => { const c = await model(id, 0, false); const o = single(c); o.visible = false; scene.add(o); return o; }; this.foot = await get('ped_young'); this.up = await get('hire_cyclist'); this.bike = await get('bicing_bike'); for (const o of [this.foot, this.up, this.bike]) for (const m of o.meshes) if (m.material.name === 'tint') { m.material = m.material.clone(); m.material.onBeforeCompile = () => {}; m.material.customProgramCacheKey = () => 'lead'; m.material.color.set(0x2c6b57); } }
   set(q, t) { this.foot.visible = !q.riding; this.bike.visible = !q.riding; this.up.visible = q.riding; if (q.riding) { seat(this.up, q); this.up.tick(t, { roll: q.roll, crank: q.crank, steer: q.steer, speed: q.v }); } else { seat(this.foot, { ...q, pitch: 0 }); this.foot.tick(t, { phase: q.s * 4.4, go: clamp(q.v, 0, 1) }); if (q.bike) { seat(this.bike, q.bike); this.bike.tick(t, { roll: 0, crank: 0, steer: 0 }); } } }
   hide() { this.foot.visible = this.up.visible = this.bike.visible = false; }
 }
@@ -35,7 +35,7 @@ class StandIn {
 export const SEAT = { y: -.22, z: .12, lean: -.12, out: 1.2, pole: -.5, back: .2 }; // how she sits when we look through her eyes
 class Star {
   constructor(M) { this.M = M; }
-  async load(scene) { const h = this.h = new this.M.Hero(scene); await h.load('film'); this.root = h.root; this.bike = single(await model('boris_bike', 0, false)); scene.add(this.bike); this.at = new THREE.Object3D(); }
+  async load(scene) { const h = this.h = new this.M.Hero(scene); await h.load('film'); this.root = h.root; this.bike = single(await model('bicing_bike', 0, false)); scene.add(this.bike); this.at = new THREE.Object3D(); }
   /** Where an action has her and her bike, without touching anything drawn: so the camera and the traffic know it for any moment. */
   where(name, k, o) { const f = o.frame, r = this.M.ACTS[name](clamp(k, 0, this.M.LENGTH[name]), o), b = r.bike, c = Math.cos(f.yaw), s = Math.sin(f.yaw), out = p => [f.x + c * p.x - s * p.z, f.z + s * p.x + c * p.z], [x, z] = out(b), [hx, hz] = out(r.pose.hip); return { x, z, hx, hz, yaw: f.yaw - (b.yaw || 0), lean: -(b.lean || 0), steer: b.steer || 0, pitch: 0, crank: b.crank || 0, roll: b.roll || 0, v: b.v || 0 }; }
   set(q, t, cam) {

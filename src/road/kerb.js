@@ -1,6 +1,7 @@
 // Kerbstones with a rounded front edge, and the places where the kerb drops for a crossing: the paving is cut there and a ramp put in.
 import * as THREE from 'three';
 import { hash } from '../data.js';
+export const STONE = 1.12; // metres: the usual length of a kerbstone
 export const DROP = { half: 1.3, flare: .75, from: .15, to: 1.15, low: .016 }; // metres: half the level part, the sloping sides, where the ramp starts and ends behind the kerb, height at the road
 
 /** Finds the kerb on both sides of every crossing: {x, z} on the kerb line, (tx, tz) along it, (nx, nz) towards the paving, and whether there is room for a ramp. */
@@ -43,7 +44,7 @@ export class Kerbs {
     const n = this.n, P = new Float32Array(n * 15), N = new Int8Array(n * 20), K = new Float32Array(n * 10), I = new Uint32Array(this.L.reduce((t, [l]) => t + (l.length / 2 - 1) * 24, 0)); let v = 0, i = 0, id = 0;
     // profile across the stone: distance from the kerb line (minus is the road), height, slope of the surface
     const prof = [[.165, .003, 0, 0], [-.114, .003, .05, .225], [-.129, -.003, .62, .243], [-.136, -.017, .97, .26], [-.139, -.17, 1, .41]]; // a flat top and a crisp edge, rubbed round by a century of wheels: 2 cm, no more
-    for (const [l, drop] of this.L) { const m = l.length / 2, closed = Math.hypot(l[0] - l[m * 2 - 2], l[1] - l[m * 2 - 1]) < .01; let s = Math.floor(hash(id, 17) * 400) * .915; id++;
+    for (const [l, drop] of this.L) { const m = l.length / 2, closed = Math.hypot(l[0] - l[m * 2 - 2], l[1] - l[m * 2 - 1]) < .01; let s = Math.floor(hash(id, 17) * 400) * STONE; id++;
       for (let k = 0; k < m; k++) { let a = k - 1, b = k + 1; if (closed) { if (a < 0) a = m - 2; if (b > m - 1) b = 1; } else { a = Math.max(0, a); b = Math.min(m - 1, b); } let x1 = l[k * 2] - l[a * 2], z1 = l[k * 2 + 1] - l[a * 2 + 1], x2 = l[b * 2] - l[k * 2], z2 = l[b * 2 + 1] - l[k * 2 + 1]; const l1 = Math.hypot(x1, z1), l2 = Math.hypot(x2, z2); if (l1 < 1e-6) { x1 = x2; z1 = z2; } if (l2 < 1e-6) { x2 = x1; z2 = z1; } const e1 = Math.hypot(x1, z1) || 1, e2 = Math.hypot(x2, z2) || 1; x1 /= e1; z1 /= e1; x2 /= e2; z2 /= e2; let nx = -(z1 + z2), nz = x1 + x2; const q = Math.hypot(nx, nz) || 1; nx /= q; nz /= q; const c = 1 / Math.max(.5, nx * -z1 + nz * x1);
         if (k) s += Math.hypot(l[k * 2] - l[k * 2 - 2], l[k * 2 + 1] - l[k * 2 - 1]); let h = top; if (drop) for (const r of drop) { const u = (l[k * 2] - r.x) * r.tx + (l[k * 2 + 1] - r.z) * r.tz, d = (l[k * 2] - r.x) * r.nx + (l[k * 2 + 1] - r.z) * r.nz; if (Math.abs(d) < .4) h = Math.min(h, DROP.low + (top - DROP.low) * lift(r, u)); }
         for (let j = 0; j < 5; j++) { const [o, y, side, kp] = prof[j], w = v * 3; P[w] = l[k * 2] + nx * o * c; P[w + 1] = h + y; P[w + 2] = l[k * 2 + 1] + nz * o * c; N[v * 4] = -nx * side * 127; N[v * 4 + 1] = Math.sqrt(1 - side * side) * 127; N[v * 4 + 2] = -nz * side * 127; K[v * 2] = s; K[v * 2 + 1] = kp + (j ? .055 : 0); v++; }

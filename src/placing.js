@@ -7,18 +7,12 @@ import { SIGHTS, STARTS } from './places.js';
 import { JOBS } from './jobs.js';
 import { Game } from './game.js';
 import { POSTS } from './life.js';
+import { district } from './facade/quarters.js';
 import { replaced } from './world.js';
 const look = (fx, fz) => Math.atan2(fx, -fz), seedOf = id => { let h = 7; for (const c of id) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return Math.abs(h) % 100003; }, at = P => P.at || 'kerb';
-// parts of town, so that a rule can say "city" and not list ten names
-export const TOWN = {
-  west: ['Mayfair', 'Belgravia', 'Marylebone', 'East Marylebone', 'Fitzrovia', "St. James's", 'Bloomsbury', 'Victoria'], soho: ['Soho', 'Covent Garden', 'Seven Dials', 'St Giles'], legal: ['Holborn', "Gray's Inn", 'Temple', 'St Clement Danes', 'Hatton Garden'],
-  city: ['Bank', "St Paul's", 'Moorgate', 'Monument', 'Bishopsgate', 'Leadenhall Market', 'Blackfriars', 'Tower Hill', 'Aldgate', 'Barbican', 'West Smithfield', 'Farringdon'], east: ['Spitalfields', 'Bishopsgate Without', 'East Smithfield', 'Finsbury', 'Clerkenwell', 'Clerkenwell Green'],
-  south: ['The Borough', 'Lambeth', 'South Bank', 'Bankside', 'Waterloo', 'Southwark', 'Borough Market', 'Elephant and Castle', 'Bermondsey Village', 'Bermondsey Spa', "Butler's Wharf", "St Olave's Estate", 'Purbrook Estate', "St John's Estate"], westminster: ['Westminster'],
-};
-const PART = {}; for (const k in TOWN) for (const h of TOWN[k]) PART[h] = k;
 // how much of the kerb that could be parked on really is, and how many ordinary two-way streets have cars down both sides
-const PARKED = { west: .88, soho: .42, legal: .66, city: .3, east: .74, south: .8, westminster: .6 }, BOTH = { west: .62, south: .5, east: .45, legal: .35 };
-const NOPARK = /Bridge|Embankment|The Mall|Whitehall|Parliament|Horse Guards|Birdcage|Constitution|Piccadilly|Regent Street|Oxford Street|Strand|Trafalgar|Tower Hill|Leicester Square|Carnaby|Market|Neal Street|Inner Temple|Middle Temple|Approach|Tunnel|Underpass|Queen's Walk/;
+const OPEN = .8, PARKED = { gotic: .06, born: .1, raval: .2, barceloneta: .5, portvell: .2, ciutadella: .3, passeig: .3, gracia: .4, glories: .5, montjuic: .5 }, BOTH = { eixample_dreta: .5, eixample_esquerra: .5, sagrada: .55, fortpienc: .55, poblenou: .5, sants: .45, hostafrancs: .45, santantoni: .35 };
+const NOPARK = /^(Passeig de Gr[àa]cia|La Rambla|Rambla de|Via Laietana|Gran Via|Avinguda Diagonal|Ronda |Avinguda del Paral|Passeig de Colom|Pla[cç]a de Catalunya|Pla[cç]a d'Espanya|T[úu]nel|Moll )/i;
 // how much room the things that were here before take, in metres round their middle
 const ROOM = { k2: .75, k6: .7, pillar_box: .4, edward_post_box: .4, street_lamp: .28, dolphin_lamp: .4, trafalgar_lamp: .5, park_bench: 1, camel_bench: 1.1, bollard: .22, litter_bin: .4, belisha_beacon: .3, traffic_light: .35, bus_stop: 2.7, tube_entrance: 4, cafe_set: 1.35, flower_stall: 1.5, fruit_stall: 1.6, news_stand: 1.5, road_works: 2.9 };
 
@@ -43,7 +37,7 @@ export class Placer {
   block(x, z, r) { this.busy.add([x, z, r], x - r, z - r, x + r, z + r); }
   free(x, z, r) { for (const q of this.busy.near(x, z, r + .1)) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + r) return false; return true; }
   hood(x, z) { const k = Math.floor(x / 40) + ',' + Math.floor(z / 40); if (this.hoods.has(k)) return this.hoods.get(k); let h = '', hd = 1e9; for (const q of this.s.hoods) { const d = Math.hypot(q[0] - x, q[1] - z); if (d < hd) { hd = d; h = q[2]; } } this.hoods.set(k, h); return h; }
-  part(x, z) { return PART[this.hood(x, z)] || 'west'; }
+  part(x, z) { return district(x, z); }
   /** main: A and B roads. high: busy through streets. side: everything ordinary. mews: yards and mews. lane: back lanes and service roads. */
   kind(e) { const S = this.s, n = S.name[e] ? S.names[S.name[e] - 1] : ''; return /\b(Mews|Yard)\b/.test(n) ? 'mews' : S.rank[e] <= 2 ? 'main' : S.rank[e] === 3 ? 'high' : S.rank[e] <= 5 ? 'side' : 'lane'; }
 
@@ -82,7 +76,7 @@ export class Placer {
     // taxi ranks, where they really are
     for (const [i, q] of this.p.X.rank.entries()) { const [x, z] = project(q[0], q[1]), g = S.nearest(x, z, 45, 5); if (!g || S.w[g.e] < 6.4) continue; const near = (x - g.x) * -g.dz + (z - g.z) * g.dx > 0 ? 1 : -1; for (const sd of S.one[g.e] ? [near, -near] : [near]) { const L = runs(g.e, sd, 10, 40).map(r => [Math.abs((r[0] + r[1]) / 2 - g.s), r]).sort((a, b) => a[0] - b[0]); if (!L.length) continue; const [a, b] = L[0][1], h = Math.min((b - a) / 2, 9 + hash(i, 4) * 9), c = clamp(g.s, a + h, b - h); if (!taken(g.e, sd, c - h, c + h)) add(g.e, sd, c - h, c + h, 't'); break; } }
     for (let e = 0; e < S.n; e++) {
-      const kd = this.kind(e), rk = S.rank[e], w = S.w[e], one = S.one[e], L = S.len[e], nm = S.name[e] ? S.names[S.name[e] - 1] : ''; if (L < 20 || rk < 3 || (rk > 6 && kd !== 'mews') || free.has(e) || NOPARK.test(nm)) continue; const m = S.at(e, L / 2), pt = this.part(m.x, m.z), want = PARKED[pt] * (rk === 3 ? .35 : rk === 4 ? .75 : 1), h0 = hash(S.name[e] || e, Math.floor((m.x + m.z) / 150));
+      const kd = this.kind(e), rk = S.rank[e], w = S.w[e], one = S.one[e], L = S.len[e], nm = S.name[e] ? S.names[S.name[e] - 1] : ''; if (L < 20 || rk < 3 || (rk > 6 && kd !== 'mews') || free.has(e) || NOPARK.test(nm)) continue; const m = S.at(e, L / 2), pt = this.part(m.x, m.z), want = (PARKED[pt] ?? OPEN) * (rk === 3 ? .35 : rk === 4 ? .75 : 1), h0 = hash(S.name[e] || e, Math.floor((m.x + m.z) / 150));
       if (kd === 'mews') { if (w < 3.9 || (rk <= 6 && w < 4.9)) continue; const sd = h0 < .5 ? 1 : -1; for (let s = 9; s < L - 8; s += 8 + hash(e, s | 0) * 12) { const o = S.at(e, s), k = w / 2 - .95, x = o.x - o.dz * sd * k, z = o.z + o.dx * sd * k; if (hash(e, (s | 0) + 9) > .7 || S.surface(x, z) !== 0 || this.zoned(x, z) || S.resolve({ x, z }, .85) || other(e, x, z)) continue; add(e, sd, s - 2.4, s + 2.4, 'y'); } continue; }
       // which sides can take cars and still leave a lane: docs/STREETS.md has the sums
       if (w < (one ? 4.9 : 6.4)) continue; const both = w >= (one ? 7.4 : 8.8) || (rk === 5 && L > 45 && w >= 6.9 && hash(S.name[e] || e, 5) < (BOTH[pt] || 0)), first = h0 < (one ? .78 : .5) ? 1 : -1;
@@ -95,7 +89,7 @@ export class Placer {
   *sites(P, id) {
     const S = this.s, sd0 = seedOf(id), [W, D] = P.size || [.6, .6], every = P.every || 40, streets = P.streets || ['main', 'high', 'side'], out = P.out ?? D / 2 + .35, r = (a, b) => hash(a + sd0 * 7, b + sd0), how = at(P);
     const onKerb = (f, key, e) => ({ x: f.x + f.nx * out, z: f.z + f.nz * out, tx: f.dx, tz: f.dz, rx: -f.nx, rz: -f.nz, left: f.deep - out - D / 2, y: KERB, key, e });
-    if (how === 'kerb') for (let e = 0; e < S.n; e++) { const L = S.len[e]; if (L < 9 || !streets.includes(this.kind(e))) continue; for (const sd of [1, -1]) for (let k = 0; k < L / every; k++) { const s = (k + .5 + (r(e * 2 + sd, k) - .5) * .8) * every, f = s > 4.5 && s < L - 4.5 && this.foot(e, sd, s); if (f) yield onKerb(f, [e * 2 + (sd > 0), k], e); } }
+    if (how === 'kerb') for (let e = 0; e < S.n; e++) { const L = S.len[e]; if (L < 9 || !streets.includes(this.kind(e))) continue; for (const sd of [1, -1]) for (let k = 0; k < L / every; k++) { const s = (k + .5 + (r(e * 2 + sd, k) - .5) * (P.regular ? 0 : .8)) * every, f = s > 4.5 && s < L - 4.5 && this.foot(e, sd, s); if (f) yield onKerb(f, [e * 2 + (sd > 0), k], e); } }
     else if (how === 'junction') for (let e = 0; e < S.n; e++) { const L = S.len[e]; if (L < 9 || !streets.includes(this.kind(e))) continue; for (const sd of [1, -1]) for (const [end, v] of [[0, S.a[e]], [1, S.b[e]]]) { if (S.adj[v].filter(q => S.rank[q] <= 5).length < 3) continue; const back = Math.max(...S.adj[v].map(q => S.w[q])) / 2 + 3 + r(e, sd + end * 3) * 3, f = back < L / 2 && this.foot(e, sd, end ? L - back : back); if (f) yield onKerb(f, [e * 2 + (sd > 0), end], e); } }
     else if (['wall', 'home', 'shop', 'pub', 'office', 'front'].includes(how)) for (const f of this.F) {
       if ((how !== 'wall' && how !== 'front' && how !== f.kind) || (P.rail && !f.rail) || !streets.includes(this.kind(f.e))) continue; const ux = (f.x1 - f.x2) / f.L, uz = (f.z1 - f.z2) / f.L, y = P.up ? KERB + (Array.isArray(P.up) ? P.up[0] + r(f.id, 77) * (P.up[1] - P.up[0]) : P.up) : KERB;
@@ -119,7 +113,7 @@ export class Placer {
   /** All the places for one model, as {x, y, z, yaw}. */
   place(id, P) {
     const S = this.s, out = [], sd0 = seedOf(id), r = (a, b) => hash(a + sd0 * 13, b + sd0 * 3 + 1), [W, D] = P.size || [.6, .6], apart = new Grid(32), max = Math.round((P.max || 1600) * 1.32) /* the limits were set for the first ride area, before the south and west were added */, pad = P.clear ?? .12, flat = P.flat, how = at(P), cand = []; if (how === 'bay' && !this.R) throw new Error('rows() first');
-    for (const q of this.sites(P, id)) { let c = P.chance ?? 1; const d = P.districts; if (d) c *= d[this.hood(q.x, q.z)] ?? d[this.part(q.x, q.z)] ?? d['*'] ?? 0; if (c && P.by) { const f = q.front || this.front(q.x, q.z, -q.rx, -q.rz); if (!f || !P.by.includes(f.kind)) c = 0; } const h = r(q.key[0], q.key[1]); if (h < c) cand.push([h / c, q]); }
+    for (const q of this.sites(P, id)) { let c = P.chance ?? 1; const d = P.districts; if (d) c *= d[this.part(q.x, q.z)] ?? d['*'] ?? 0; if (P.named && !P.named.test(S.name[q.e] ? S.names[S.name[q.e] - 1] : '')) continue; if (c && P.by) { const f = q.front || this.front(q.x, q.z, -q.rx, -q.rz); if (!f || !P.by.includes(f.kind)) c = 0; } const h = r(q.key[0], q.key[1]); if (h < c) cand.push([h / c, q]); }
     if (cand.length > max) cand.sort((a, b) => a[0] - b[0]); // too many: the luckiest first, all over town
     for (const [, q] of cand) {
       if (out.length >= max) break; if (P.apart && [...apart.near(q.x, q.z, P.apart)].some(o => Math.hypot(o.x - q.x, o.z - q.z) < P.apart)) continue; if ((P.tall || 1) > 1.9 && !P.up && [...this.tall.near(q.x, q.z, 1)].some(o => Math.hypot(o[0] - q.x, o[1] - q.z) < 95)) continue; if (!flat && !P.up && q.left < (P.walk ?? 1.5)) continue;

@@ -1,4 +1,6 @@
-# How to add a London building style
+# How to add a building style
+
+> **Barcelona.** Only styles whose id begins with `bcn_` are chosen. New in the plot `p`: `year` (the map's, 0 = unknown), `chamfer` (metres of the cut corner of an Eixample block, 0 = none), `owner` (one number for all parts of a cadastral building, 0 = none; such a building is not cut again, and its parts share a style). `corner` is true for chamfered corners too. `era` keeps its six words, but they now mean: georgian before 1860, victorian to 1899, edwardian to 1918, interwar to 1939, postwar to 1979, modern since; where the year is unknown it is a guess from the quarter and the height. Roofs are flat terraces with a stair house, light wells and party walls (`azotea()` in `src/buildings.js`); there are no chimney stacks and no slates, and `chimneys` has no effect. `'pitched'` gives clay tiles. A sample may state `year`.
 
 Every ordinary building in the game is dressed by a **style**: one file, `src/facade/styles/<id>.js`, that you own. Write only that file. There is no list to edit: `node tools/catalogue.mjs` finds it. You do not need to read any other code. A good style takes about half an hour, most of it spent looking at pictures.
 
@@ -62,14 +64,14 @@ No imports are needed. No `Math.random`: use the helpers in `h`. `layout` and `d
 | `H`, `W`, `D`, `area` | height, frontage and depth in metres, footprint in square metres |
 | `era` | a guess: `'georgian' 'victorian' 'edwardian' 'interwar' 'postwar' 'modern'` |
 | `district` | one of the names below |
-| `street`, `rank`, `grand` | street name; 1 main road ... 4 ordinary street ... 6 lane; true on Regent Street, Kingsway, Piccadilly and the like |
+| `street`, `rank`, `grand` | street name; 1 main road ... 4 ordinary street ... 6 lane; true on Passeig de Gràcia, Rambla de Catalunya, Gran Via, Diagonal, Via Laietana, La Rambla and Passeig de Sant Joan |
 | `corner` | it has two street sides |
 | `color` | the wall colour, if the map states it (else `undefined`). Respect it: `p.color ?? h.pick(...)` |
 | `seed`, `base` | the plot's own number; in a terrace, `base` is the number the whole row shares |
 | `count`, `index` | how many plots the footprint was cut into, and which one this is |
 | `roof` | what the roof became: `'parapet' 'pitched' 'mansard'` (known in `layout` and `dress`) |
 
-Districts: mayfair stjames belgravia pimlico victoria westminster regent oxford marylebone fitzrovia bloomsbury soho covent strand holborn temple hatton clerkenwell fleet city barbican spitalfields towerhill southbank waterloo southwark borough bermondsey londonbridge butlerswharf lambeth.
+Districts: eixample_dreta eixample_esquerra passeig santantoni sagrada fortpienc gracia gotic raval born barceloneta portvell vilaolimpica ciutadella poblenou glories poblesec montjuic hostafrancs sants.
 
 **`fits`** must return 0 for anything the style cannot do (wrong material, too low, too high, too wide). Give 1 only to a plot that is exactly right. A plot that no style claims with more than .08 gets a plain front. Good shape:
 
@@ -232,18 +234,20 @@ Brick, stone and weather come from `src/facade/surface.js`: one array of picture
 
 `src/facade/lived.js` adds a hundred years of owners to every style alike. `aged(L, f)` changes paint, brick, trim and dirt a little from house to house, and turns some small brick houses into painted ones (`wall: 'painted'`). `clutter(f)` runs after a style's own `dress` and hangs pipes, cables, vents, tie plates, alarms, plants and boards between the windows, and dishes at the sides and backs. A style need not add these, but if it puts up its own `pipe` or `alarm`, no second one comes.
 
-Rules that keep the walls believable: painted stucco and Portland stone stay fairly clean (dirt sits under ledges and in a few rain runs, not everywhere); rooms by day are nearly black; `soaked()` in the shader darkens brick and stone in rain; blank side walls carry the ghost of a gone neighbour or a coat of render. `L.bare` keeps the brick colour of a painted house, for its stacks and sides. In `src/buildings.js`, large old blocks get chimney stacks behind their fronts, `relief.aerial()` straps a television aerial to some of them (near mesh only), and stone gables of churches get stepped lancets and buttresses.
+Rules that keep the walls believable: painted stucco and Portland stone stay fairly clean (dirt sits under ledges and in a few rain runs, not everywhere); rooms by day are nearly black; `soaked()` in the shader darkens brick and stone in rain; blank side walls carry the ghost of a gone neighbour or a coat of render. `L.bare` keeps the brick colour of a painted house, for its stacks and sides. In `src/buildings.js`, `relief.aerial()` puts a television aerial on most stair houses (near mesh only), and stone gables of churches get stepped lancets and buttresses.
 
 Parts that lie across a bend in the wall follow the wall, so a cornice's blocks can be put up in one piece on a curved front (not if the part has a `turn`).
 
-`src/buildings.js` cuts footprints into plots, asks the styles, builds the shells and roofs. `src/facade/survey.js` finds which walls face a street. `place.js` guesses district, material and age. `layout.js` turns a layout into a record in a data texture, read by `shader.js`. `relief.js` stamps the parts of each 32 m square into one mesh as the rider approaches, for at most 2 ms a frame, so more styles cost no more draw calls. Buildings replaced by landmark models, churches and other special stone buildings never reach a style. Collisions follow the map and are not changed by styles.
+`src/buildings.js` cuts footprints into plots, asks the styles, builds the shells and roofs. `src/facade/survey.js` finds which walls face a street. `place.js` guesses material, age, plot width and whether there is a shop; the quarters come from `quarters.js` until `src/district.js` is there. `layout.js` turns a layout into a record in a data texture, read by `shader.js`. `relief.js` stamps the parts of each 32 m square into one mesh as the rider approaches, for at most 2 ms a frame, so more styles cost no more draw calls. Buildings replaced by landmark models, churches and other special stone buildings never reach a style. Collisions follow the map and are not changed by styles.
 
 ## Shops in the street
 
-Everything at street level behind and on the glass is in `src/facade/shops.js`; a style only says `sells`, `paint`, `sign` and the sizes. From these `look()` picks a room, furniture with people, a window display and a kind of lettering, always the same for the same door, and matching the trade when the board names one (`TRADE`, in the order of `TRADES` in `textures.js`).
+Everything at street level behind and on the glass is in `src/facade/shops.js`; a style only says `sells`, `paint`, `sign` and the sizes. From these `look()` picks a room, furniture with people, a window display and a kind of lettering, always the same for the same door.
+
+**Names** are in `src/facade/names.js`. `f.name(i)` takes the business of `public/data/shopnames.json` that stands behind that door (inside the plot, between the ends of the front, nearest first, each only once), else a made-up Catalan name. If the kind of business is known it decides `sells` and the room, whatever the style asked for (`KIND`). The number that comes back is a place on a sheet of 680 names. Each place serves several shops at least about 200 m apart and shows the one nearest the rider: `followNames()` finds what has to change, `paintNames()` writes at most two places a frame, with their own small copies for the distance. Long names get smaller letters, then lose their last words.
 
 - The pictures are one sheet, `public/data/shops.webp` (4096 x 4608; `shops-s.webp` at half size for phones and for saved quality low or medium). Rooms 1024 x 512, four to a row: a box 6 x 3 x 5 m seen through the glass from 8 m in front of it, laid back on the walls of the box by `shopRoom()`. Then cut-outs with alpha: furniture 2 m in, displays .45 m in, shutters, bills; in the last 512 rows the street that the glass mirrors (left half) and four more displays. Colour is stored as c / (1 + .75 c), so that lamps can glow, and multiplied by alpha.
 - Made in `work/bake`: `panos.py` (rooms from Poly Haven photographs, brands blurred in `pack.py`), `rooms.py`, `cards.py`, `more.py` (Blender, headless), `prints.mjs` (invented bills and menus), `pack.py` (the sheet; the places on it are repeated in `ROOM`, `MID`, `SHOW`). Credits: `src/facade/shopcredits.js`.
 - By day the room is dim and the glass mirrors a real row of the game's own shops (`over()`): `work/strip.mjs` photographs it square on, 42 x 10 m, day in the colours and what is lit at night in the alpha, which is not multiplied in. Take it again if the shops change much. At night the room glows, two in five shops that are not cafes stand dark or lit only in the window, a few have the shutter down.
-- The same picture serves many shops, so they are told apart in the shader: dummies wear other colours (`dyed()`), some pubs have etched glass, some cafes a net on a rod, some offices blinds, and about one shop in twenty stands empty behind whitewash with a To Let bill (`SHOW.vacant`).
+- The same picture serves many shops, so they are told apart in the shader: dummies wear other colours (`dyed()`), some cafes have a net on a rod, some offices blinds. The bills on the glass are still the English ones of the sheet.
 - Lettering (`BOARD`): painted, cut letters with a thickness, gilded, lit from behind, a glowing box, a glass tube; two kinds come with a row of `fascialamp`s. The kind travels to the mouldings as `index + 1024 * kind`.

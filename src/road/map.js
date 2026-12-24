@@ -4,21 +4,32 @@
 // They are drawn again every 24 m or so, which costs well under a millisecond, and the shaders in shade.js read them.
 import * as THREE from 'three';
 import { hash, U } from '../data.js';
+import { district } from './where.js';
 
 export const SN = 1024, SM = .5, WN = 1024, WM = .25, REACH = 9, KR = 2.5, FIELD = 4.5; // sizes; how far a street's own paving reaches; how far a kerb is felt
 /** Uniforms shared by the road, the pavements, the kerbs, the paint, the decals and the water. */
 export const R = { tStreet: { value: null }, tWear: { value: null }, uAt: { value: new THREE.Vector2(1e6, 1e6) }, tStone: { value: null }, tStoneN: { value: null }, tN: { value: null }, uFine: { value: 1 }, tPrev: { value: null }, tPrevD: { value: null }, uPV: { value: new THREE.Matrix4() }, uLens: { value: new THREE.Vector3(0, .1, 9000) }, uTime: U.uTime, uWet: U.uWet, uNight: U.uNight };
-export const PAVE = { york: 0, slab: 1, block: 2, tar: 3, plank: 4, sett: 5 }, ROAD = { tar: 0, sett: 1 };
+/** What lies underfoot. stone: big slabs of a square; panot: the 20 cm cement tile; hex: Gaudi's tile of Passeig de Gracia; plank: granite in courses, as in the old town; wave: the Rambla; slab: pressed concrete. At most 8 kinds of paving and 4 of road fit into the packed number below. */
+export const PAVE = { stone: 0, panot: 1, hex: 2, tar: 3, plank: 4, sett: 5, wave: 6, slab: 7 }, ROAD = { tar: 0, sett: 1, slab: 2 };
 
-const SMART = /Mayfair|James|Belgravia|Westminster|Covent|Bank|Paul|Leadenhall|Monument|Moorgate|Temple|Bishopsgate|Clement|Blackfriars|Seven Dials|South Bank|Marylebone$/, PLAIN = /Southwark|Lambeth|Bermondsey|Elephant|Aldgate|Tower|Estate|Waterloo|Finsbury|Spitalfields|Wharf|Smithfield/;
+const OLD = new Set(['gotic', 'raval', 'born']), GRID = new Set(['eixample_dreta', 'eixample_esquerra', 'passeig', 'santantoni', 'sagrada', 'fortpienc']), NEW = new Set(['portvell', 'vilaolimpica', 'glories']);
+const RAMBLA = /^(La )?Rambla( de Canaletes| dels? Estudis| de Sant Josep| de les Flors| dels Caputxins| de Santa M[oò]nica)?$|^Les Rambles$/i, GRACIA = /^Passeig de Gr[aà]cia$/i, FLAGGED = /Portal de l'[AÀ]ngel|Carrer (de |del |dels |d')?(Ferran|Bisbe|Portaferrissa|Montcada|Argenteria|Pi|Petritxol|Princesa|Jaume I|Avinyó|Boqueria|Llibreteria|Canuda|Santa Anna|Cucurulla)$|Passeig del Born/i;
 export function styles(S) { // what each street is made of, the same on every visit
-  const n = S.n, out = { pave: new Uint8Array(n), road: new Uint8Array(n), tone: new Uint8Array(n) };
+  const n = S.n, out = { pave: new Uint8Array(n), road: new Uint8Array(n), tone: new Uint8Array(n), district: new Array(n) };
   for (let e = 0; e < n; e++) {
-    const o = S.at(e, S.len[e] / 2), nm = S.names[S.name[e] - 1] || '', id = S.name[e] || 5000 + e, h0 = hash(id, 311), g = hash(id, 312), rank = S.rank[e]; let best = '', bd = 1e9; for (const q of S.hoods) { const d = Math.hypot(q[0] - o.x, q[1] - o.z); if (d < bd) { bd = d; best = q[2]; } }
-    const mews = /Mews|Yard|Court|Passage|Alley|Walk|Cobble|Maiden Lane|Floral|Neal|Shorts Gardens|Monmouth|Earlham|James Street|Henrietta|King Street|Tavistock|Winchester Walk|Stoney|Clink|Shad Thames/.test(nm) && rank > 3, smart = SMART.test(best), plain = PLAIN.test(best), hood = S.hoods.findIndex(q => q[2] === best), h = h0 < .24 ? h0 / .24 : hash(hood, 313); // a borough paves a whole district alike, bar the odd street
-    out.road[e] = mews && h0 < .86 || (rank === 7 && smart && h0 < .3) ? ROAD.sett : ROAD.tar;
-    out.pave[e] = smart || rank < 2 ? (h < .74 ? PAVE.york : h < .9 ? PAVE.plank : PAVE.slab) : plain ? (h < .52 ? PAVE.slab : h < .72 ? PAVE.block : h < .86 ? PAVE.tar : PAVE.york) : h < .46 ? PAVE.slab : h < .8 ? PAVE.york : h < .88 ? PAVE.block : h < .94 ? PAVE.tar : PAVE.plank; if (mews && h0 < .4) out.pave[e] = S.w[e] < 4.6 ? PAVE.sett : PAVE.york; // setts wall to wall only in the narrowest
-    out.tone[e] = Math.floor(g * 64);
+    const o = S.at(e, S.len[e] / 2), nm = S.names[S.name[e] - 1] || '', id = S.name[e] || 5000 + e, h = hash(id, 311), g = hash(id, 312), rank = S.rank[e], w = S.w[e], d = out.district[e] = district(o.x, o.z), lane = rank > 3 && w < 7.6;
+    let pave = PAVE.panot, road = ROAD.tar;
+    if (RAMBLA.test(nm)) pave = PAVE.wave; else if (GRACIA.test(nm)) pave = PAVE.hex;
+    else if (FLAGGED.test(nm)) { pave = PAVE.plank; road = ROAD.slab; }
+    else if (OLD.has(d)) { if (lane) { pave = h < .12 ? PAVE.sett : PAVE.plank; road = h < .12 || h > .86 ? ROAD.sett : h < .72 ? ROAD.slab : ROAD.tar; } else pave = h < .45 ? PAVE.plank : PAVE.panot; }
+    else if (d === 'gracia') { if (lane && h < .5) { pave = PAVE.plank; road = ROAD.slab; } }
+    else if (d === 'barceloneta') { if (h < .4) pave = PAVE.slab; }
+    else if (NEW.has(d)) pave = h < .6 ? PAVE.slab : PAVE.panot;
+    else if (d === 'poblenou') { if (h < .22) pave = PAVE.slab; }
+    else if (d === 'montjuic' || d === 'ciutadella') pave = h < .4 ? PAVE.tar : h < .7 ? PAVE.slab : PAVE.panot;
+    out.pave[e] = pave; out.road[e] = road;
+    // 5 bits: they tell streets apart, and for panot also which of the five patterns lies there (see PANOT in shade.js): below 22 the flower
+    out.tone[e] = GRID.has(d) && hash(id, 314) < .7 ? Math.floor(g * 22) : Math.floor(g * 32);
   } return out;
 }
 
@@ -50,11 +61,11 @@ export class RoadMap {
     const S = this.s, { pave, road, tone } = this.style, A = this.g.attributes.aA.array, B = this.g.attributes.aB.array, C = this.g.attributes.aC.array, D = this.g.attributes.aD.array, H = SN * SM / 2, seen = this.seen, tk = ++this.tick, max = this.max; let n = 0;
     for (const i of S.grid.near(x, z, H + 12)) { if (seen[i] === tk || n > max - 4) continue; seen[i] = tk; const [e, x1, z1, x2, z2, L, s] = S.segs[i], dx = (x2 - x1) / L, dz = (z2 - z1) / L, hw = S.w[e] / 2, rank = S.rank[e];
       // everything about the street packed into one whole number below 2^24, which a float holds exactly
-      const turn = Math.round(Math.atan2(dz, dx) / 6.283185307 * 1024) & 1023, put = (a, b, cap, end = 0) => { const o = n++ * 4; A[o] = x1; A[o + 1] = z1; A[o + 2] = dx; A[o + 3] = dz; D[o / 4] = cap ? turn * 16384 + Math.min(16383, Math.round(end * 10)) : dx; B[o] = L; B[o + 1] = s; B[o + 2] = hw; B[o + 3] = -20 + rank * 2; C[o] = a; C[o + 1] = b; C[o + 2] = Math.round(hw * 20) + 256 * (rank + 8 * ((dz < 0 ? 1 : 0) + 2 * (cap + 2 * (pave[e] + 8 * (road[e] + (S.one[e] ? 2 : 0) + 4 * tone[e]))))); C[o + 3] = cap; };
+      const turn = Math.round(Math.atan2(dz, dx) / 6.283185307 * 1024) & 1023, put = (a, b, cap, end = 0) => { const o = n++ * 4; A[o] = x1; A[o + 1] = z1; A[o + 2] = dx; A[o + 3] = dz; D[o / 4] = cap ? turn * 16384 + Math.min(16383, Math.round(end * 10)) : dx; B[o] = L; B[o + 1] = s; B[o + 2] = hw; B[o + 3] = -20 + rank * 2; C[o] = a; C[o + 1] = b; C[o + 2] = Math.min(255, Math.round(hw * 20)) + 256 * (rank + 8 * ((dz < 0 ? 1 : 0) + 2 * (cap + 2 * (pave[e] + 8 * (road[e] + (S.one[e] ? 4 : 0) + 8 * tone[e]))))); C[o + 3] = cap; };
       put(this.e0[i], this.e1[i], 0); if (this.kind[i] & 1) put(REACH, -L, 1, s); if (this.kind[i] & 2) put(-L, REACH, 1, s + L); }
     // open squares: fields of their own paving, from 4.5 m behind the kerb. The smallest one on top.
     // Direction and half size are rounded, so that the shader can read them back exactly
-    for (const [fx, fz, wa, wb, yaw, stone, pat, alt, shade] of this.fields || []) { const ea = Math.ceil(wa / 2), eb = Math.ceil(wb / 2), a = ea * 2, b = eb * 2; if (ea > 127 || eb > 127 || Math.abs(fx - x) > H + a + b || Math.abs(fz - z) > H + a + b || n > max - 4) continue; const turn = Math.round(yaw / 6.283185307 * 1024) & 1023, t = turn * 6.283185307 / 1024, dx = Math.cos(t), dz = Math.sin(t), o = n++ * 4; A[o] = fx - dx * a; A[o + 1] = fz - dz * a; A[o + 2] = dx; A[o + 3] = dz; B[o] = a * 2; B[o + 1] = -a; B[o + 2] = b; B[o + 3] = FIELD + Math.min(.4, a * b * 2e-5); C[o] = C[o + 1] = 0; D[o / 4] = turn * 16384 + ea * 128 + eb; C[o + 2] = 256 * (pat + 8 * ((dz < 0 ? 1 : 0) + 2 * (1 + 2 * (stone + 8 * (alt + 4 * shade))))); C[o + 3] = 2; }
+    for (const [fx, fz, wa, wb, yaw, stone, pat, alt, shade] of this.fields || []) { const ea = Math.ceil(wa / 2), eb = Math.ceil(wb / 2), a = ea * 2, b = eb * 2; if (ea > 127 || eb > 127 || Math.abs(fx - x) > H + a + b || Math.abs(fz - z) > H + a + b || n > max - 4) continue; const turn = Math.round(yaw / 6.283185307 * 1024) & 1023, t = turn * 6.283185307 / 1024, dx = Math.cos(t), dz = Math.sin(t), o = n++ * 4; A[o] = fx - dx * a; A[o + 1] = fz - dz * a; A[o + 2] = dx; A[o + 3] = dz; B[o] = a * 2; B[o + 1] = -a; B[o + 2] = b; B[o + 3] = FIELD + Math.min(.4, a * b * 2e-5); C[o] = C[o + 1] = 0; D[o / 4] = turn * 16384 + ea * 128 + eb; C[o + 2] = 256 * (pat + 8 * ((dz < 0 ? 1 : 0) + 2 * (1 + 2 * (stone + 8 * (alt + 8 * (shade & 31)))))); C[o + 3] = 2; }
     const send = (g, names, n) => { g.instanceCount = n; for (const k of names) { const a = g.attributes[k]; a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } }; send(this.g, ['aA', 'aB', 'aC', 'aD'], n);
     const P = this.k.attributes.aA.array, Q = this.k.attributes.aB.array, h = WN * WM / 2 + KR, T = this.T; let m = 0; const cap = (a, b, c, d, r, ch, k = 1) => { if (m >= this.kmax || Math.min(a, c) - r > x + h || Math.max(a, c) + r < x - h || Math.min(b, d) - r > z + h || Math.max(b, d) + r < z - h) return; const o = m++ * 4; P[o] = a; P[o + 1] = b; P[o + 2] = c; P[o + 3] = d; Q[o] = r; Q[o + 1] = ch; Q[o + 2] = k; };
     for (let i = Math.floor((x - h) / T); i <= Math.floor((x + h) / T); i++) for (let j = Math.floor((z - h) / T); j <= Math.floor((z + h) / T); j++) { const t = this.tiles.get(i + ',' + j); if (!t) continue; for (let q = t[18]; q < t[18] + t[19]; q++) { const l = this.kerb.of(q); for (let k = 2; k < l.length; k += 2) cap(l[k - 2], l[k - 1], l[k], l[k + 1], KR, 0); } }

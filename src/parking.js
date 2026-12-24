@@ -9,10 +9,10 @@ const BODY = [0x0d0e11, 0x0d0e11, 0x15171b, 0x3d4248, 0x565b61, 0x7a8086, 0xa9ae
 // share of the row, length, half width with mirrors folded, colours, lamp height front and back, and the colours of the driver we take out
 const CARS = [
   { id: 'car_hatch', p: 22, L: 4.15, w: .9, c: BODY, lamp: [.72, .92] }, { id: 'car_suv', p: 18, L: 4.5, w: .94, c: BODY, lamp: [.86, 1.05] }, { id: 'car_saloon', p: 11, L: 4.7, w: .93, c: BODY, lamp: [.7, .9] }, { id: 'white_van', p: 8, L: 5.55, w: 1.02, c: VAN, lamp: [.9, 1.14], grime: .65 },
-  { id: 'taxi_electric', p: 4, L: 4.9, w: .95, c: CAB, lamp: [.8, 1] }, { id: 'mini', p: 3, L: 3.1, w: .72, c: [0x9c1f24, 0x1f4a35, 0xe8dfc4, 0x5d87a6, 0xd9b23c], lamp: [.62, .6], out: [[.04, .6, -.42, .5, 1.2, .12], 0xc08c6c, 0x4d4a3a, 0xd8d4c6, 0x8f8a80, 0x6b6250, 0x574f40, 0x15110f] },
-  { id: 'car_small', p: 17, L: 3.85, w: .88, c: BODY, lamp: [.7, .95] }, { id: 'car_electric', p: 12, L: 4.7, w: .94, c: BODY, lamp: [.68, .9] }, { id: 'car_grand', p: 9, L: 4.95, w: 1.01, c: BODY, lamp: [.95, 1.06] },
+  { id: 'taxi_bcn', p: 4, L: 4.65, w: .92, c: [0xffffff], lamp: [.7, .95] },
+  { id: 'car_small', p: 17, L: 3.85, w: .88, c: BODY, lamp: [.7, .95] }, { id: 'car_electric', p: 12, L: 4.7, w: .94, c: BODY, lamp: [.68, .9] },
 ];
-const BIKES = [{ id: 'parked_scooter', p: 6, L: .82 }, { id: 'parked_motorbike', p: 5, L: .95 }];
+const BIKES = [{ id: 'moto_parked', p: 1, L: 2.6 }];
 
 /** The parked version of a car: nobody inside, lamps dark, wheels and body in as few pieces as its paints allow. */
 async function parked(T, detail) {
@@ -42,10 +42,10 @@ export class Parking {
   lay(rows) {
     const S = this.s, tot = CARS.reduce((a, c) => a + c.p, 0), put = (e, sd, s, i, T, back, y0, side = .2) => { const o = S.at(e, s), k = S.w[e] / 2 - side - CARS[i].w + (hash(e, s * 10 | 0) - .5) * .1, x = o.x - o.dz * sd * k, z = o.z + o.dx * sd * k, dir = S.one[e] || sd < 0 ? 1 : -1, yaw = Math.atan2(o.dx * dir * back, -o.dz * dir * back) + (hash(s * 10 | 0, e) - .5) * .035, q = { x, y: 0, z, yaw, color: T.c[Math.floor(hash(e + 3, s * 7 | 0) * T.c.length)], id: this.cars[i].length, dirt: (T.grime || 0) + (1 - (T.grime || 0)) * hash(e + 11, s * 5 | 0) }; this.cars[i].push(q); this.shades.push({ x, y: .016, z, yaw, scale: [T.w * 2 + .5, 1, T.L + .55] }); return q; };
     for (const [n, r] of rows.entries()) {
-      const [e, sd, a, b, kind, ...cuts] = r, k = e * 2 + (sd > 0); if (!this.by.has(k)) this.by.set(k, []); this.by.get(k).push([a, b]); this.box(e, sd, a, b); const pick = (s, fit) => { for (let t = 0; t < 4; t++) { let R = hash(n * 5 + t, s * 3 | 0) * tot, i = 0; while (i < CARS.length - 1 && (R -= CARS[i].p) > 0) i++; if (CARS[i].L <= fit) return i; } return CARS[0].L <= fit ? 0 : -1; };
+      const [e, sd, a, b, kind, ...cuts] = r, k = e * 2 + (sd > 0); if (!this.by.has(k)) this.by.set(k, []); this.by.get(k).push([a, b, kind]); this.box(e, sd, a, b); const pick = (s, fit) => { for (let t = 0; t < 4; t++) { let R = hash(n * 5 + t, s * 3 | 0) * tot, i = 0; while (i < CARS.length - 1 && (R -= CARS[i].p) > 0) i++; if (CARS[i].L <= fit) return i; } return CARS[0].L <= fit ? 0 : -1; };
       if (kind === 'v') { const i = 3, q = put(e, sd, (a + b) / 2, i, CARS[i], 1, 0, .12); this.blink(q, CARS[i]); continue; } if (kind === 'y') { const i = pick(a, 4.75); if (i >= 0) put(e, sd, (a + b) / 2, i, CARS[i], hash(e, a | 0) < .5 ? 1 : -1, 0, .05); continue; } this.bay(e, sd, a, b);
       if (kind === 't') { const T = CARS[4]; for (let s = a + .3, j = 0; s + T.L < b; s += T.L + .7 + hash(n, j) * .7, j++) if (j < 2 || hash(n, j + 9) < .82) put(e, sd, s + T.L / 2, 4, T, 1, 0); continue; }
-      if (kind === 'm') { for (let s = a + .5, j = 0; s < b - .4; j++) { const i = hash(n, j) < .58 ? 0 : 1; if (hash(j, n) < .84) { const o = S.at(e, s), c = S.w[e] / 2 - 1.12, x = o.x - o.dz * sd * c, z = o.z + o.dx * sd * c, out = hash(n + 7, j) < .72 ? 1 : -1; this.bikes[i].push({ x, y: 0, z, yaw: Math.atan2(o.dz * sd * out, o.dx * sd * out) + (hash(j + 5, n) - .5) * .22, id: j, color: [0x15171a, 0x2a2d31, 0x8d1a1c, 0xd8d9d6, 0x23385c, 0x55606a, 0x15171a][Math.floor(hash(n, j + 40) * 7)] }); } s += BIKES[i].L + hash(n, j + 70) * .3; } continue; }
+      if (kind === 'm') { for (let s = a + .5, j = 0; s < b - .4; j++) { const i = Math.floor(hash(n, j) * BIKES.length); if (hash(j, n) < .84) { const o = S.at(e, s), c = S.w[e] / 2 - 1.12, x = o.x - o.dz * sd * c, z = o.z + o.dx * sd * c, out = hash(n + 7, j) < .72 ? 1 : -1; this.bikes[i].push({ x, y: 0, z, yaw: Math.atan2(o.dz * sd * out, o.dx * sd * out) + (hash(j + 5, n) - .5) * .22, id: j, color: [0x15171a, 0x2a2d31, 0x8d1a1c, 0xd8d9d6, 0x23385c, 0x55606a, 0x15171a][Math.floor(hash(n, j + 40) * 7)] }); } s += BIKES[i].L + hash(n, j + 70) * .3; } continue; }
       let s = a + .35 + hash(n, 1) * .9; const back = hash(n, 2) < .5 ? 1 : -1; for (let j = 0; s < b - 3.2; j++) { const c = cuts.length && s + 5 > cuts[0] && s < cuts[1]; if (c) { s = cuts[1] + .6; continue; } if (hash(n, j + 200) < .1) { s += 5.1; continue; } const i = pick(s, b - s - .2); if (i < 0) break; const T = CARS[i]; put(e, sd, s + T.L / 2, i, T, hash(n, j + 400) < .82 ? 1 : back * -1, 0); s += T.L + .55 + hash(n, j + 300) ** 2 * 1.3; }
     }
   }

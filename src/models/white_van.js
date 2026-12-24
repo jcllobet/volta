@@ -2,7 +2,7 @@
 import { car } from './_car.js';
 export const meta = {
   id: 'white_van', name: 'White van',
-  about: 'British slang has a name for its driver: "white van man". The rude finger-writing in the dirt is traditional too.',
+  about: 'Loading bays keep the shops of the Eixample alive: vans may stop there for half an hour at most.',
   kind: 'vehicle',
   demo: { roll: .3, brake: 0 },
 };
@@ -14,5 +14,5 @@ export const build = (k, detail) => car(k, 'white_van', detail, { who: 3, more({
   add('metal', ladder(.38, top + .05, -.72, 2.62, .42, far ? 5 : 12, AL)); if (far) return add('metal', k.box(.13, .11, 3, 0xa5a39a, -.28, top + .07, .9));
   add('metal', ladder(.38, top + .125, -.55, 2.72, .36, 12, 0xa0a6a9)); add('matte', k.cyl(.055, .055, 3.0, 0xb8b5aa, 14, -.28, top + .075, .9, Math.PI / 2), k.cyl(.06, .06, .06, 0x2c2f32, 14, -.28, top + .075, -.6, Math.PI / 2), k.cyl(.06, .06, .06, 0x2c2f32, 14, -.28, top + .075, 2.4, Math.PI / 2));
   for (const z of [-.3, 1.42]) add('cloth', k.box(.54, .01, .035, 0xa84a1c, .38, top + .168, z), k.box(.008, .16, .035, 0xa84a1c, .655, top + .085, z), k.box(.008, .16, .035, 0xa84a1c, .105, top + .085, z));
-  extra.push(k.decal(k.card(.56, .28, -.42, 1.13, 2.7035), 512, 256, (c, w, h) => { c.strokeStyle = c.fillStyle = 'rgba(250,250,248,.9)'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.translate(w / 2, h / 2); c.rotate(-.05); c.font = `400 ${h * .3}px "Marker Felt", "Chalkboard SE", "Comic Sans MS", cursive`; c.fillText('ALSO AVAILABLE', 0, -h * .2, w * .9); c.fillText('IN WHITE', 0, h * .17, w * .62); }, { clear: 1, key: 'white_van-dirt', rough: .6 }));
+  extra.push(k.decal(k.card(.56, .28, -.42, 1.13, 2.7035), 512, 256, (c, w, h) => { c.strokeStyle = c.fillStyle = 'rgba(250,250,248,.9)'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.translate(w / 2, h / 2); c.rotate(-.05); c.font = `400 ${h * .3}px "Marker Felt", "Chalkboard SE", "Comic Sans MS", cursive`; c.fillText('RENTA\'M,', 0, -h * .2, w * .62); c.fillText('SI US PLAU', 0, h * .17, w * .84); }, { clear: 1, key: 'white_van-dirt-ca', rough: .6 }));
 } });

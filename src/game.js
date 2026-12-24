@@ -1,4 +1,4 @@
-// The Boris bike game: hire, ride, dock, pay; carry errands; photograph London; find the golden bells.
+// The game: hire, ride, dock, pay; carry errands; photograph Barcelona; see the modernista houses; find the golden bells.
 import * as THREE from 'three';
 import { project, clamp, damp, angleTo, hash } from './data.js';
 import { KERB } from './ground.js';
@@ -7,21 +7,21 @@ import { SIGHTS } from './places.js';
 import { model, has, Fleet } from './world.js';
 import { CAT } from './models/index.js';
 import { single } from './kit.js';
-import { Startups } from './startups.js';
-export const BELLS = 30, FARE = 1.65, HALF = 1800;
+import { Modernista } from './modernista.js';
+export const BELLS = 30, FARE = .7, HALF = 1800;
 const DULL = new Set(['tree_pit', 'gutter_litter', 'steam_vent', 'fallen_leaves', 'window_box', 'shrub']), pictured = m => m && !['treasure', 'food'].includes(m.kind) && !DULL.has(m.id); // nobody photographs a drain
 export const ALBUM = () => Object.values(CAT).map(m => m.meta).filter(pictured);
 const medal = (t, par) => t <= par ? 3 : t <= par * 1.3 ? 2 : t <= par * 1.7 ? 1 : 0;
-export const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, miles = m => (Math.max(0, m) / 1609.34).toFixed(1);
+export const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, km = m => (Math.max(0, m) / 1000).toFixed(1);
 
 export class Game {
   constructor(o) { Object.assign(this, o); this.trip = { from: 'the street', t: 0, m: 0 }; this.job = null; this.docked = null; this.route = null; this.V = new THREE.Vector3(); this.beam = this.makeBeam(); this.tray = null; }
   async build() {
-    const S = this.streets; this.bells = []; const lanes = [], re = /(Mews|Court|Yard|Passage|Alley|Lane|Row|Place|Walk|Hill|Inn|Close)$/; for (let e = 0; e < S.n; e++) if (S.name[e] && S.rank[e] <= 6 && S.len[e] > 24 && re.test(S.names[S.name[e] - 1])) lanes.push(e); lanes.sort((a, b) => hash(a, 77) - hash(b, 77)); const [bx0, bz0, bx1, bz1] = this.bounds;
+    const S = this.streets; this.bells = []; const lanes = [], re = /^(Passatge|Placeta|Plaça|Baixada|Travessia|Carreró|Arc|Volta|Pati|Rambleta|Jardins)\b/; for (let e = 0; e < S.n; e++) if (S.name[e] && S.rank[e] <= 6 && S.len[e] > 24 && re.test(S.names[S.name[e] - 1])) lanes.push(e); lanes.sort((a, b) => hash(a, 77) - hash(b, 77)); const [bx0, bz0, bx1, bz1] = this.bounds;
     for (const e of lanes) { if (this.bells.length >= BELLS) break; const o = S.at(e, S.len[e] / 2); if (o.x < bx0 + 60 || o.x > bx1 - 60 || o.z < bz0 + 60 || o.z > bz1 - 60 || S.adj[S.a[e]].length + S.adj[S.b[e]].length < 3 || S.resolve({ x: o.x, z: o.z }, .9) || this.bells.some(b => Math.hypot(b.x - o.x, b.z - o.z) < 420)) continue; this.bells.push({ x: o.x, y: .75, z: o.z, yaw: 0, scale: 1, state: {}, phase: e % 9, street: S.names[S.name[e] - 1], id: this.bells.length, gone: this.ui.saved.bells.includes(this.bells.length) }); }
     if (has('golden_bell')) { this.bellFleet = await new Fleet(this.scene, 'golden_bell', this.bells, { live: true, near: 45, far: 160, maxNear: 3, maxFar: 6 }).load(); }
     this.sights = SIGHTS.map(s => { const [x, z] = project(s[1], s[2]); return { name: s[0], x, z, r: s[3], text: s[4] }; });
-    this.startups = new Startups(this.scene, this.props, S); this.startups.saved = this.ui.saved.startups;
+    this.houses = new Modernista(this.scene, this.props, S); this.houses.saved = this.ui.saved.houses; this.life.people = this.traffic.people; /* dogs are led by the crowd */
   }
   makeBeam() { const g = new THREE.CylinderGeometry(1.1, 1.1, 60, 24, 1, true).translate(0, 30, 0), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 } }, vertexShader: 'varying vec3 p; void main() { p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec3 p; uniform float t; void main() { float a = exp(-p.y * .07) * (.55 + .2 * sin(p.y * 1.7 - t * 4.)); gl_FragColor = vec4(vec3(1., .72, .12) * 1.6, a * .6); }' }); const b = new THREE.Mesh(g, m); b.visible = false; b.frustumCulled = false; b.renderOrder = 8; this.scene.add(b); return b; }
 
@@ -46,10 +46,10 @@ export class Game {
   }
 
   // ---- errands
-  /** The startup tour: rides from office to office, always on to the first one not yet seen. Starts a street away from it. */
-  tour(from) { const o = this.startups.next(); if (!o) return null; const r = from && this.path(from.x, from.z, o.stop.x, o.stop.z); this.job = { j: { id: 'startups', name: o.name, b: [o.name], go: `${o.address}. ${this.startups.list.length} offices, one ride. Follow the arrow; the name is on the wall.` }, tour: o, t: 0, on: false, x: o.stop.x, z: o.stop.z, par: Infinity, len: r?.len || 0 }; this.route = r; this.beam.position.set(o.stop.x, 0, o.stop.z); this.beam.visible = true; return this.job; }
+  /** The modernista tour: rides from house to house, always on to the first one not yet seen. Starts a street away from it. */
+  tour(from) { const o = this.houses.next(); if (!o) return null; const r = from && this.path(from.x, from.z, o.stop.x, o.stop.z); this.job = { j: { id: 'houses', name: o.name, b: [o.name], go: `${o.address}. ${this.houses.list.length} houses, one ride. Follow the arrow, and look up.` }, tour: o, t: 0, on: false, x: o.stop.x, z: o.stop.z, par: Infinity, len: r?.len || 0 }; this.route = r; this.beam.position.set(o.stop.x, 0, o.stop.z); this.beam.visible = true; return this.job; }
   start(id) {
-    if (id === 'startups') { this.stop(); const o = this.startups.next(); if (!o) return null; const L = this.streets, s = o.i ? this.startups.list[o.i - 1].stop : L.nearest(o.stop.x + 170, o.stop.z + 60, 160, 6) || o.stop; this.tour(s); this.trip = { from: 'the startup tour', t: 0, m: 0 }; return { x: s.x, z: s.z, to: this.route?.pts?.[1] }; }
+    if (id === 'houses') { this.stop(); const o = this.houses.next(); if (!o) return null; const L = this.streets, s = o.i ? this.houses.list[o.i - 1].stop : L.nearest(o.stop.x + 170, o.stop.z + 60, 160, 6) || o.stop; this.tour(s); this.trip = { from: 'the modernista tour', t: 0, m: 0 }; return { x: s.x, z: s.z, to: this.route?.pts?.[1] }; }
     const j = JOBS.find(q => q.id === id); if (!j) return null; this.stop(); const [ax, az] = project(j.a[1], j.a[2]), [bx, bz] = project(j.b[1], j.b[2]), g = this.streets.nearest(bx, bz, 120, 6) || { x: bx, z: bz }, r = this.path(ax, az, g.x, g.z), len = r?.len || Math.hypot(ax - bx, az - bz) * 1.3; this.job = { j, t: 0, on: false, x: g.x, z: g.z, par: Math.round(len / 8.2 + 12), len }; this.route = r; this.beam.position.set(g.x, 0, g.z); this.beam.visible = true; this.trip = { from: j.a[0], t: 0, m: 0 }; this.load(j); return { x: ax, z: az, to: r?.pts?.[1] };
   }
   random() { const S = this.props.docks, B = this.bike.pos, L = S.filter(d => { const r = Math.hypot(d.x - B.x, d.z - B.z); return r > 500 && r < 1400; }), d = L[Math.floor(Math.random() * L.length)]; if (!d) return null; this.stop(); const s = d.slots[0].b, q = this.streets.nearest(s.x, s.z, 60, 6) || s, r = this.path(B.x, B.z, q.x, q.z); this.job = { j: { id: 'race', name: 'Race to the dock', b: [d.name], go: 'Dock there before the time runs out.', end: 'Docked in time.' }, dock: d, t: 0, on: false, x: q.x, z: q.z, par: Math.round((r?.len || 800) / 8.2 + 14), len: r?.len || 800 }; this.route = r; this.beam.position.set(s.x, 0, s.z); this.beam.visible = true; return this.job; }
@@ -62,7 +62,7 @@ export class Game {
   subjects(cam) {
     const out = [], V = this.V, C = cam.position, tan = Math.tan(cam.fov * Math.PI / 360), see = (x, y, z) => { V.set(x, y, z).project(cam); return V.z < 1 && Math.abs(V.x) < .92 && Math.abs(V.y) < .92; }, add = (id, size, x, y, z) => { const m = CAT[id]?.meta; if (!pictured(m)) return; const o = out.find(q => q.id === id); if (o) { if (size > o.size) Object.assign(o, { size, x, y, z }); } else out.push({ id, name: m.name, size, x, y, z }); };
     for (const m of this.world.marks) { const d = Math.hypot(m.cx - C.x, m.cz - C.z), size = Math.max(m.h, m.r) / (2 * d * tan); if (size < .16 || d > 1500) continue; if (!see(m.cx, Math.min(m.h * .6, C.y + d * tan * .6), m.cz) && !see(m.cx, m.h * .9, m.cz)) continue; if (m.h < 14 && !this.streets.clear(C.x, C.z, C.x + (m.cx - C.x) * Math.max(0, 1 - (m.r + 1) / d), C.z + (m.cz - C.z) * Math.max(0, 1 - (m.r + 1) / d))) continue; add(m.id, Math.min(size, 1), m.cx, Math.min(m.h * .6, C.y + d * tan * .6), m.cz); }
-    for (const f of [...this.world.fleets, ...this.life.live, ...this.traffic.types.map(t => t.fleet), ...(this.traffic.walkers || [])]) { if (!f?.a) continue; const h = f.size ??= crowdHeight(f.a.c); for (const L of [f.a.items, f.b?.items || []]) for (const o of L) { const s = h * (Array.isArray(o.scale) ? o.scale[1] : o.scale?.y ?? o.scale ?? 1), dx = o.x - C.x, dz = o.z - C.z, d = Math.hypot(dx, dz), size = s / (2 * d * tan); if (d > Math.max(90, s * 24) || size < .045) continue; const edge = f.id === 'life_guard' ? 4.5 : f.id === 'scaffold' ? 2.5 : .8; const y = (o.y ?? 0) + s * .5; if (see(o.x, y, o.z) && this.streets.clear(C.x, C.z, o.x - dx / d * edge, o.z - dz / d * edge)) add(f.id, Math.min(size, 1), o.x, y, o.z); } }
+    for (const f of [...this.world.fleets, ...this.life.live, ...this.traffic.types.map(t => t.fleet), ...(this.traffic.walkers || [])]) { if (!f?.a) continue; const h = f.size ??= crowdHeight(f.a.c); for (const L of [f.a.items, f.b?.items || []]) for (const o of L) { const s = h * (Array.isArray(o.scale) ? o.scale[1] : o.scale?.y ?? o.scale ?? 1), dx = o.x - C.x, dz = o.z - C.z, d = Math.hypot(dx, dz), size = s / (2 * d * tan); if (d > Math.max(90, s * 24) || size < .045) continue; const edge = f.id === 'scaffold' ? 2.5 : .8; const y = (o.y ?? 0) + s * .5; if (see(o.x, y, o.z) && this.streets.clear(C.x, C.z, o.x - dx / d * edge, o.z - dz / d * edge)) add(f.id, Math.min(size, 1), o.x, y, o.z); } }
     return out.sort((a, b) => b.size - a.size).slice(0, 6);
   }
   snap(cam, canvas) {
@@ -72,9 +72,9 @@ export class Game {
 
   update(dt, t, riding) {
     const p = this.bike.pos, J = this.job; this.beam.material.uniforms.t.value = t; this.beam.rotation.y = t; for (const b of this.bells || []) b.yaw = t * 1.6 + b.phase; if (this.bellFleet) { this.bellFleet.place(p.x, p.z); this.bellFleet.draw(t); } if (this.tray) this.tray.tick(t, {}); if (!riding) return null;
-    this.trip.t += dt; this.trip.m += Math.abs(this.bike.v) * dt; if (this.trip.t > HALF - 300 && !this.trip.told) { this.trip.told = true; this.ui.toast('Five minutes left', `After half an hour the hire costs another £${FARE}. Dock and hire again to start afresh.`, ''); }
+    this.trip.t += dt; this.trip.m += Math.abs(this.bike.v) * dt; if (this.trip.t > HALF - 300 && !this.trip.told) { this.trip.told = true; this.ui.toast('Five minutes left', `After half an hour the hire costs another €${FARE.toFixed(2)}. Dock and hire again to start afresh.`, ''); }
     for (const b of this.bells || []) if (!b.gone && Math.hypot(b.x - p.x, b.z - p.z) < 2.3) { b.gone = true; const S = this.ui.saved; S.bells.push(b.id); this.ui.save(); this.sound.bell(); setTimeout(() => this.sound.bell(), 260); this.unlocks(); return { title: 'A golden bell', text: b.street, note: `${S.bells.length} of ${this.bells.length} bells` }; }
-    const O = this.startups.at(p.x, p.z); if (O) { const S = this.ui.saved; S.startups.push(O.name); this.ui.save(); this.ui.marks(); this.sound.found(); const n = S.startups.length, all = this.startups.list.length, on = J?.tour; if (on && J.tour === O && !this.tour(p)) this.stop(); return { title: O.name, text: `${O.address}. ${O.line}`, note: n === all ? `All ${all} startups. The tour is done.` : `${n} of ${all} startups` }; }
+    const O = this.houses.at(p.x, p.z); if (O) { const S = this.ui.saved; S.houses.push(O.name); this.ui.save(); this.ui.marks(); this.sound.found(); const n = S.houses.length, all = this.houses.list.length, on = J?.tour; if (on && J.tour === O && !this.tour(p)) this.stop(); return { title: O.name, text: `${O.address}. ${O.line}`, note: n === all ? `All ${all} houses. The tour is done.` : `${n} of ${all} modernista houses` }; }
     if (J) { if (!J.on && this.bike.v > .8) J.on = true; if (J.on) J.t += dt; const d = Math.hypot(J.x - p.x, J.z - p.z); this.ui.goal(J, d, Math.atan2(J.x - p.x, -(J.z - p.z)) - this.bike.camYaw, this.bike.camYaw, p); if (!J.dock && !J.tour && (d < 5 || d < 9 && this.bike.v < 5)) return this.finish(); if (J.far = (J.far || 0) + dt, J.far > 4) { J.far = 0; const off = this.offRoute(p); if (off > 45) this.route = this.path(p.x, p.z, J.x, J.z) || this.route; } } return null;
   }
   offRoute(p) { let b = 1e9; const L = this.route?.pts || []; for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], dx = L[i][0] - ax, dz = L[i][1] - az, q = clamp(((p.x - ax) * dx + (p.z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); b = Math.min(b, Math.hypot(ax + dx * q - p.x, az + dz * q - p.z)); } return b; }

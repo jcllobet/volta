@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { U } from './data.js';
 import { roadMat, paveMat, kerbMat } from './road/shade.js';
-import { waterMat, wallMat } from './road/water.js';
+import { waterMat, wallMat, WATER } from './road/water.js';
 import { findKerbs, cutRamps, Kerbs } from './road/kerb.js';
 
-export const KERB = .12, WATER = -1.6;
+export const KERB = .12; export { WATER };
 const LAYER = [2, 6, 10, 14, 22]; // where road, paving, grass, gravel and sand begin in the row of a tile; 18 to 21 are kerbs and yellow lines
 
 // Offsets a polyline sideways with mitred joins, writing a flat strip.
@@ -64,14 +64,13 @@ export function buildGround(pack, T, scene) {
     roadMat(T), paveMat(T),
     groundMat(T.grass, 2, { noise: T.noise, key: 'grass', rough: 1, puddle: '0.', vary: '.6 + .9 * n1.r' }),
     groundMat(T.gravel, 2, { noise: T.noise, key: 'gravel', rough: 1 }),
-    groundMat(T.gravel, 2.5, { noise: T.noise, key: 'sand', rough: 1, puddle: '0.', vary: '1.', frag: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.56, .45, .30), .78) * (.84 + .34 * n1.r) * (.9 + .2 * n2.r);' }),
   ];
   const Y = [0, KERB, KERB + .015, KERB + .005, KERB + .005], tiles = new Map(), cross = findKerbs(pack), ramps = new Map(); // dropped kerbs, listed under every tile they touch
   for (const c of cross) for (const r of c.side) if (r?.ramp) for (const k of new Set([[-3, -3], [3, -3], [3, 3], [-3, 3]].map(([a, b]) => Math.floor((r.x + a) / head.tile) + ',' + Math.floor((r.z + b) / head.tile)))) { if (!ramps.has(k)) ramps.set(k, []); ramps.get(k).push(r); }
   for (const t of head.tiles) {
     const [tx, tz] = t, rec = { tx, tz, layers: [] };
     for (let k = 0; k < 5; k++) {
-      const [vo, vn, io, ii] = t.slice(LAYER[k], LAYER[k] + 4); rec.layers.push([vo, vn, io, ii]); if (!ii) continue;
+      const [vo, vn, io, ii] = t.slice(LAYER[k], LAYER[k] + 4); rec.layers.push([vo, vn, io, ii]); if (!ii || k === 4) continue; /* src/road/beach.js builds the sand */
       let p, n, ix = I.subarray(io, io + ii), y = Y[k]; const drop = k === 1 && ramps.get(tx + ',' + tz);
       if (drop) { const f = new Float32Array(vn * 2); for (let i = 0; i < vn * 2; i++) f[i] = (V[vo * 2 + i] - 2000) / 100; const c = cutRamps(f, ix, drop, tx * head.tile, tz * head.tile, y); p = c.pos; n = c.nor; ix = c.idx; }
       else { p = new Float32Array(vn * 3); n = new Float32Array(vn * 3); for (let i = 0; i < vn; i++) { p[i * 3] = (V[(vo + i) * 2] - 2000) / 100; p[i * 3 + 1] = y; p[i * 3 + 2] = (V[(vo + i) * 2 + 1] - 2000) / 100; n[i * 3 + 1] = 1; } }
@@ -87,9 +86,8 @@ export function buildGround(pack, T, scene) {
   const raw = (k, y, mat, shadow) => { const v = pack.get(k + '.v'), n = v.length / 2; if (!n) return; const p = new Float32Array(n * 3), nn = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = v[i * 2]; p[i * 3 + 1] = y; p[i * 3 + 2] = v[i * 2 + 1]; nn[i * 3 + 1] = mat.down ? -1 : 1; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(pack.get(k + '.i')), 1)); const m = new THREE.Mesh(g, mat); m.receiveShadow = !!shadow; group.add(m); return m; };
   const water = waterMat(T, true), pond = waterMat(T, false); const riverMesh = raw('river', WATER, water, true); raw('pond', -.45, pond, true);
   const wall = wallMat(T);
-  // the water lies on the right of every bank line. A quay is a stone edge one can look over; a beach (bankkind 1) runs down into the sea
-  const E = new Strips(), slope = new Strips(), B = pack.lines('bank'), beach = pack.get('bankkind'); for (let i = 0; i < B.n; i++) { const l = B.of(i); if (beach[i]) { slope.add(l, 0, KERB + .005, 7, WATER - .3); continue; } E.add(l, 0, KERB + .03, 0, WATER - 1); E.add(l, -.5, KERB + .03, 0, KERB + .03); }
-  put(slope, mats[4], 0);
+  // the water lies on the right of every bank line. A quay is a stone edge one can look over; a beach (bankkind 1) has none
+  const E = new Strips(), B = pack.lines('bank'), beach = pack.get('bankkind'); for (let i = 0; i < B.n; i++) { const l = B.of(i); if (beach[i]) continue; E.add(l, 0, KERB + .03, 0, WATER - 1); E.add(l, -.5, KERB + .03, 0, KERB + .03); }
   const P = pack.lines('parapet'); for (let i = 0; i < P.n; i++) { const l = P.of(i); for (const o of [.16, -.16]) E.add(l, o, 1.08, o, -1.5); E.add(l, -.22, 1.08, .22, 1.08); E.add(l, .22, 1.08, .22, .96); E.add(l, -.22, 1.08, -.22, .96); }
   const PE = pack.lines('pondedge'); for (let i = 0; i < PE.n; i++) { const l = PE.of(i); E.add(l, 0, KERB, 0, -.7); }
   const em = put(E, wall, 0); if (em) em.castShadow = true;

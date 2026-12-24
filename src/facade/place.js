@@ -1,36 +1,35 @@
-// Which part of London a building stands in, what it is probably made of, and roughly when it was built.
-import { hash, project } from '../data.js';
-
-// Each district is a few points on the map; a building belongs to the nearest one.
-const AT = {
-  mayfair: [[51.5120, -.1500], [51.5095, -.1475], [51.5140, -.1525], [51.5075, -.1500], [51.5118, -.1445]], stjames: [[51.5072, -.1375], [51.5060, -.1395], [51.5085, -.1345]],
-  belgravia: [[51.4980, -.1535], [51.4950, -.1500], [51.5000, -.1545], [51.4960, -.1560]], pimlico: [[51.4895, -.1400], [51.4905, -.1450], [51.4920, -.1370]], victoria: [[51.4965, -.1420], [51.4975, -.1370], [51.4955, -.1330]],
-  westminster: [[51.5000, -.1265], [51.5030, -.1262], [51.4965, -.1280], [51.5050, -.1255], [51.4950, -.1250]], regent: [[51.5100, -.1365], [51.5120, -.1395], [51.5145, -.1415], [51.5100, -.1340]], oxford: [[51.5152, -.1440], [51.5147, -.1500], [51.5160, -.1360], [51.5163, -.1320]],
-  marylebone: [[51.5180, -.1520], [51.5205, -.1500], [51.5190, -.1460], [51.5220, -.1540]], fitzrovia: [[51.5195, -.1385], [51.5210, -.1400], [51.5185, -.1355], [51.5180, -.1410]], bloomsbury: [[51.5215, -.1280], [51.5235, -.1240], [51.5195, -.1240], [51.5240, -.1300], [51.5195, -.1310], [51.5215, -.1190]],
-  soho: [[51.5130, -.1335], [51.5118, -.1320], [51.5145, -.1350], [51.5130, -.1370], [51.5112, -.1310]], covent: [[51.5120, -.1235], [51.5140, -.1255], [51.5110, -.1260], [51.5150, -.1240], [51.5128, -.1210]], strand: [[51.5095, -.1230], [51.5113, -.1190], [51.5130, -.1160], [51.5080, -.1260]],
-  holborn: [[51.5175, -.1175], [51.5180, -.1130], [51.5165, -.1210], [51.5150, -.1190]], temple: [[51.5125, -.1105], [51.5150, -.1120], [51.5190, -.1140]], hatton: [[51.5200, -.1085], [51.5185, -.1070]], clerkenwell: [[51.5230, -.1050], [51.5235, -.1000], [51.5215, -.1010], [51.5240, -.1110]],
-  fleet: [[51.5141, -.1075], [51.5140, -.1040]], city: [[51.5140, -.0900], [51.5120, -.0870], [51.5150, -.0950], [51.5160, -.0840], [51.5125, -.0830], [51.5135, -.0985], [51.5115, -.0930], [51.5170, -.0880], [51.5170, -.0800]], barbican: [[51.5200, -.0940], [51.5210, -.0910]],
-  spitalfields: [[51.5190, -.0750], [51.5170, -.0725], [51.5210, -.0760], [51.5145, -.0720]], towerhill: [[51.5100, -.0760], [51.5105, -.0800]], southbank: [[51.5055, -.1130], [51.5030, -.1150], [51.5080, -.1070]], waterloo: [[51.5025, -.1090], [51.5000, -.1120], [51.4985, -.1080]],
-  southwark: [[51.5045, -.1010], [51.5065, -.0970], [51.5020, -.0980], [51.5000, -.1000]], borough: [[51.5045, -.0905], [51.5015, -.0925], [51.4990, -.0930]], bermondsey: [[51.4990, -.0820], [51.5020, -.0780], [51.4975, -.0760], [51.4960, -.0880]], londonbridge: [[51.5050, -.0850], [51.5055, -.0810]], butlerswharf: [[51.5035, -.0735], [51.5025, -.0710]], lambeth: [[51.4960, -.1130], [51.4950, -.1190], [51.4940, -.1050]],
-  // beyond the first ride area: south and west
-  pimlicosouth: [[51.4875, -.1385], [51.4865, -.1430], [51.4880, -.1330], [51.4900, -.1310]], hanstown: [[51.4975, -.1612], [51.4950, -.1605], [51.4930, -.1595], [51.4965, -.1640]], southken: [[51.4960, -.1700], [51.4930, -.1730], [51.4925, -.1790], [51.4985, -.1720], [51.4990, -.1800], [51.5015, -.1720]],
-  chelsea: [[51.4900, -.1640], [51.4880, -.1680], [51.4860, -.1640], [51.4850, -.1710], [51.4840, -.1760], [51.4885, -.1560], [51.4890, -.1760], [51.4825, -.1810]], battersea: [[51.4810, -.1450], [51.4800, -.1600], [51.4797, -.1720], [51.4815, -.1320], [51.4850, -.1250]],
-};
-const PTS = Object.entries(AT).flatMap(([id, L]) => L.map(([a, b]) => [...project(a, b), id])); export const DISTRICTS = Object.keys(AT);
-export function district(x, z) { let b = '', bd = 1e12; for (const q of PTS) { const d = (q[0] - x) ** 2 + (q[1] - z) ** 2; if (d < bd) { bd = d; b = q[2]; } } return b; }
+// What the map does not say about a house in Barcelona: what it is made of, roughly when it was built, whether the ground floor is a shop, how wide its plot is.
+import { hash } from '../data.js';
+import { district } from './quarters.js'; // becomes '../district.js' (the official neighbourhoods, same signature)
+export { district };
 
 export const MATS = ['stock', 'red', 'stucco', 'stone', 'glass', 'concrete', 'old', 'metal']; // the map's material numbers, by name
-// Shares of [stock brick, red brick, stucco, stone, glass, concrete] where the map does not say. Big streets first, then districts.
-const GRAND = /^(Regent Street|Piccadilly|Piccadilly Circus|Kingsway|Aldwych|Strand|Haymarket|Pall Mall|Pall Mall East|Whitehall|Waterloo Place|Cockspur Street|Oxford Circus|Victoria Embankment|Threadneedle Street|Cornhill|Poultry|Lombard Street|Moorgate|King William Street|Lothbury|Princes Street|Parliament Street|Northumberland Avenue|St James's Street|St. James's Street)$/;
-const MIX = { mayfair: [20, 42, 10, 26, 1, 1], stjames: [14, 20, 12, 50, 2, 2], belgravia: [14, 6, 78, 2, 0, 0], pimlico: [22, 12, 62, 1, 0, 3], victoria: [14, 34, 14, 20, 8, 10], westminster: [22, 32, 6, 34, 1, 5], regent: [4, 4, 6, 84, 1, 1], oxford: [6, 20, 6, 50, 8, 10], marylebone: [34, 36, 16, 12, 0, 2], fitzrovia: [40, 26, 18, 10, 2, 4], bloomsbury: [62, 18, 10, 6, 1, 3], soho: [38, 28, 22, 8, 1, 3], covent: [42, 28, 14, 14, 0, 2], strand: [12, 18, 14, 50, 3, 3], holborn: [18, 26, 6, 40, 6, 4], temple: [40, 42, 2, 14, 0, 2], hatton: [42, 28, 6, 14, 4, 6], clerkenwell: [58, 24, 6, 6, 2, 4], fleet: [14, 22, 8, 46, 6, 4], city: [6, 12, 2, 54, 22, 4], barbican: [14, 18, 0, 18, 20, 30], spitalfields: [54, 28, 6, 4, 4, 4], towerhill: [14, 16, 4, 40, 18, 8], southbank: [28, 12, 6, 10, 14, 30], waterloo: [58, 18, 12, 4, 2, 6], southwark: [56, 22, 6, 4, 6, 6], borough: [58, 20, 14, 4, 2, 2], bermondsey: [68, 18, 6, 2, 2, 4], londonbridge: [40, 20, 6, 8, 20, 6], butlerswharf: [78, 12, 2, 2, 4, 2], lambeth: [50, 28, 6, 2, 2, 12],
-  pimlicosouth: [20, 14, 58, 1, 1, 6], hanstown: [8, 74, 12, 5, 0, 1], southken: [12, 18, 64, 4, 0, 2], chelsea: [34, 26, 34, 2, 0, 4], battersea: [30, 18, 2, 2, 34, 14] };
-/** The material, once the street and district have had their say. The map's own statement (sure) always wins, and so do towers. */
-export function material(m, sure, seed, d, street, h, area) {
-  if (street === 'Regent Street' && h > 9 && (m < 4 || m < 6 && !sure)) return 3; if (sure && (m !== 2 || h < 21) || m > 5 || h > 40) return m; if (m === 2 && h > 21) return 3; const r = hash(seed, 71); if (GRAND.test(street) && h > 9 && r < .8) return 3; const w = (MIX[d] || MIX.soho).map((v, i) => i === 4 || i === 5 ? (area > 420 && h > 11 ? v * 1.3 : 0) : i === 3 ? (h > 10.5 ? v : v * .3) : i === 2 && h > 19 ? 0 : v); let t = 0; for (const v of w) t += v; let k = hash(seed, 72) * t; for (let i = 0; i < 6; i++) if ((k -= w[i]) < 0) return i; return 0;
+/** Per quarter: when its houses were built, as shares of [before 1860, to 1899, to 1918, to 1939, to 1979, since]; how many ground floors are shops, in percent; how wide a plot is, from and to. */
+const TOWN = {
+  eixample_dreta: [[0, 34, 28, 12, 20, 6], 82, 12, 19], eixample_esquerra: [[0, 16, 24, 20, 34, 6], 80, 12, 19], passeig: [[0, 28, 34, 12, 16, 10], 94, 14, 22], santantoni: [[0, 22, 22, 18, 32, 6], 80, 11, 17], sagrada: [[0, 6, 16, 22, 48, 8], 74, 11, 18], fortpienc: [[0, 6, 14, 18, 50, 12], 72, 12, 19],
+  gracia: [[2, 36, 18, 12, 24, 8], 52, 5.5, 9.5], gotic: [[62, 20, 8, 3, 4, 3], 78, 5, 9], raval: [[48, 24, 6, 4, 12, 6], 68, 5, 8.5], born: [[66, 18, 6, 2, 4, 4], 74, 4.5, 8], barceloneta: [[36, 28, 8, 6, 18, 4], 42, 8.4, 8.4], poblesec: [[0, 24, 22, 18, 30, 6], 50, 7, 12], hostafrancs: [[0, 22, 18, 14, 38, 8], 52, 6.5, 12], sants: [[2, 18, 16, 14, 42, 8], 50, 6.5, 12],
+  portvell: [[20, 22, 14, 6, 10, 28], 55, 14, 24], vilaolimpica: [[0, 0, 0, 0, 5, 95], 30, 20, 32], ciutadella: [[0, 30, 30, 10, 10, 20], 10, 18, 30], poblenou: [[0, 16, 16, 10, 30, 28], 36, 9, 18], glories: [[0, 6, 8, 8, 28, 50], 34, 15, 28], montjuic: [[0, 0, 6, 34, 30, 30], 6, 18, 30],
+};
+export const DISTRICTS = Object.keys(TOWN); const town = d => TOWN[d] || TOWN.eixample_dreta;
+const FROM = [1780, 1860, 1900, 1919, 1940, 1980], TO = [1859, 1899, 1918, 1939, 1979, 2018], WORD = ['georgian', 'victorian', 'edwardian', 'interwar', 'postwar', 'modern'];
+/** The year the map gives, or a likely one for the quarter, from the height as well: five floors and less are seldom from the sixties in the Eixample, and nine are never from 1880. */
+export function age(year, d, h, area, seed) {
+  if (year > 0) return year; const s = town(d)[0].map((v, i) => v * (h > 27 ? [0, 0, .1, .4, 2, 2.2][i] : h > 23.5 ? [.1, .6, .9, 1, 1.6, 1.4][i] : h < 14 ? [1.4, 1.3, 1, .7, .5, .7][i] : 1) * (area > 1500 && i < 3 ? .6 : 1)); let t = 0; for (const v of s) t += v;
+  let k = hash(seed, 73) * (t || 1), i = 0; while (i < 5 && (k -= s[i]) >= 0) i++; return Math.round(FROM[i] + (TO[i] - FROM[i]) * hash(seed, 74));
 }
-export const grand = s => GRAND.test(s);
-/** A guess at the age, for styles to use: georgian (to 1840), victorian (to 1900), edwardian (to 1915), interwar, postwar, modern (from 1980). */
-export function era(mat, d, h, area, seed, gr) {
-  const r = hash(seed, 73); if (mat === 4 || mat === 7) return 'modern'; if (mat === 5) return r < .75 ? 'postwar' : 'modern'; if (mat === 3) return h > 17 || gr ? (r < .42 ? 'edwardian' : r < .85 ? 'interwar' : r < .93 ? 'postwar' : 'victorian') : r < .55 ? 'victorian' : 'edwardian'; if (mat === 2) return r < .78 ? 'georgian' : 'victorian';
-  const old = { bloomsbury: .75, spitalfields: .6, marylebone: .55, fitzrovia: .6, soho: .55, covent: .5, mayfair: .45, temple: .5, westminster: .5, borough: .4, chelsea: .5 }[d] ?? .32; if (h > 18.5 || area > 900) return mat === 1 ? (r < .5 ? 'victorian' : r < .8 ? 'edwardian' : 'interwar') : r < .5 ? 'victorian' : r < .7 ? 'interwar' : r < .88 ? 'postwar' : 'modern'; return mat === 1 ? (r < .6 ? 'victorian' : r < .9 ? 'edwardian' : 'interwar') : r < old ? 'georgian' : r < .94 ? 'victorian' : 'postwar';
+const period = y => { let i = 5; while (i && y < FROM[i]) i--; return i; };
+/** The engine's six words for an age, kept because styles and lived.js know them. Here they mean: georgian before 1860, victorian to 1899, edwardian to 1918, interwar to 1939, postwar to 1979, modern since. */
+export const era = y => WORD[period(y)];
+// shares of [stock brick, red brick, stucco, stone, glass, concrete] by age, in the same order
+const MIX = [[0, 0, 74, 26, 0, 0], [0, 1, 74, 25, 0, 0], [0, 3, 54, 43, 0, 0], [0, 5, 71, 24, 0, 0], [0, 46, 40, 5, 1, 8], [0, 14, 28, 20, 22, 16]];
+/** The material. What the map states (sure) always wins, and so do its glass and metal. y: the year, given or guessed. */
+export function material(m, sure, seed, d, street, h, area, y) {
+  if (sure || m === 4 || m > 5) return m; const i = period(y), w = MIX[i].map((v, j) => j === 4 ? (area > 300 && h > 14 ? v * (h > 40 ? 4 : 1) : 0) : j === 3 && (grand(street) || d === 'passeig') ? v * 1.8 : v); let t = 0; for (const v of w) t += v; let k = hash(seed, 72) * t; for (let j = 0; j < 6; j++) if ((k -= w[j]) < 0) return j; return 2;
 }
+const flat = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), GRAND = /^(passeig de gracia|rambla de catalunya|gran via( de les corts catalanes)?|(avinguda )?diagonal|avinguda diagonal|via laietana|(la )?rambla( de (canaletes|santa monica|sant josep|les flors|els? caputxins|dels caputxins|dels estudis))?|passeig de sant joan|placa de catalunya)$/, known = new Map();
+/** One of the great streets. */
+export const grand = s => { if (!s) return false; let g = known.get(s); if (g === undefined) known.set(s, g = GRAND.test(flat(s))); return g; };
+/** Is the ground floor a shop, where the map only knows of a house? Nearly always in the Eixample, seldom in the lanes of Gràcia. */
+export const trades = (d, street, rank, seed, h) => h > 6.5 && hash(seed, 75) * 100 < town(d)[1] * (grand(street) ? 1.3 : rank > 5 ? .6 : 1);
+/** How wide a plot is here. */
+export const plotWidth = (d, seed) => { const [, , a, b] = town(d); return a + (b - a) * hash(seed, 60); };

@@ -2,7 +2,7 @@
 // and into the list of openings the mouldings are placed by. See docs/FACADES.md.
 import { look } from './shops.js';
 import { hash, clamp } from '../data.js';
-import { SIGN } from '../textures.js';
+import { sign, trade } from './names.js';
 import { aged } from './lived.js';
 
 export const SURF = { stock: 0, red: 1, brick: 0, stucco: 2, paint: 2, stone: 3, concrete: 5, smooth: 6, metal: 7, tile: 8, faience: 8, granite: 9, timber: 10, painted: 11 }; // names a style may use for a surface
@@ -34,8 +34,6 @@ export class Front {
 
 /** Dark letters on pale paint, gold or cream on dark; the same rule as in relief.js. */
 const inkOn = (c, i) => { const l = v => ((v & 255) / 255) ** 2.2; return l(c >> 16) * .3 + l(c >> 8) * .6 + l(c) * .1 > .22 ? 0x2a2a2a : i & 1 ? 0xedc46b : 0xe8e6da; };
-/** What a shop sells must match its name: the first 200 names in textures.js go through 40 trades in turn, and three in five say which. */
-const TRADE = 'shelves cafe clothes shelves cafe shelves shelves clothes shelves shelves shelves shelves office shelves shelves shelves cafe shelves shelves shelves cafe cafe shelves shelves cafe cafe cafe clothes shelves shelves shelves shelves shelves office shelves shelves clothes office office office'.split(' '); export const told = i => { if (!(i >= 0 && i < SIGN.shops)) return; const k = hash(i, 52); return k < .34 || k >= .55 && k < .8 ? TRADE[i % 40] : undefined; };
 const FL = { h: 3, n: 1, kind: 'windows' };
 /** Checks and completes what a style returned. Every floor gets y (its base), x0, bw (bay width), win and a list of openings on demand. */
 export function finish(L, f) {
@@ -43,7 +41,7 @@ export function finish(L, f) {
   L.floors.forEach((q, i) => { for (const k in FL) q[k] ??= FL[k]; q.i = i; q.y = y; y += q.h; if (q.shops) { q.kind = 'shop'; q.n = q.shops.length; } if (q.doors?.length && q.kind === 'windows') q.kind = 'house'; q.x0 ??= 0; q.n = Math.max(0, Math.round(q.n)); q.bw ??= (f.W - q.x0 * 2) / Math.max(1, q.n); const rep = q.repeat || 1, lh = q.h / rep; q.lh = lh; if (q.kind !== 'shop' && (q.bw < .8 || !q.n)) { q.n = 0; q.kind = 'blank'; }
     if (q.win && q.kind !== 'shop') { const w = q.win; w.sill ??= .8; w.arch ??= 0; w.cols ??= 1; w.rows ??= 1; w.meet ??= 0; w.lights ??= 1; w.fw ??= .06; w.depth ??= .13; w.w = Math.min(w.w ?? 1.1, q.bw - .24); w.h = Math.min(w.h ?? 1.7, lh - w.sill - .12); if (w.h < .3 || w.w < .3) q.kind = 'blank'; } else if (q.kind === 'windows') q.kind = 'blank';
     if (q.doors?.length) { const d = q.door ??= {}; d.w ??= .95; d.fan ??= .5; d.h = Math.min(d.h ?? 2.1 + d.fan, q.h - .25); d.sill ??= .15; d.arch ??= 0; d.color ??= 0x1a1c1e; d.kind ??= 'panel'; d.depth ??= .22; d.w = Math.min(d.w, q.bw - .2); }
-    for (const s of q.shops || []) { s.paint ??= 0x1c2a33; s.sign ??= -1; s.ink ??= inkOn(s.paint, s.sign); s.door ??= 'right'; if (s.sells !== 'shut') s.sells = told(s.sign) ?? s.sells ?? 'shelves'; s.stall ??= .5; s.recess ??= .16; s.fascia ??= .62; s.top ??= Math.min(q.h - .16, 3.9); } });
+    for (const s of q.shops || []) { s.paint ??= 0x1c2a33; s.sign ??= -1; s.ink ??= inkOn(s.paint, s.sign); s.door ??= 'right'; const t = s.sign >= 0 ? trade(f.plot, s.sign) : null; if (s.sells !== 'shut') { s.sells = t?.sells ?? s.sells ?? 'shelves'; s.rooms = t?.rooms; } /* what it sells must match its name */ s.stall ??= .5; s.recess ??= .16; s.fascia ??= .62; s.top ??= Math.min(q.h - .16, 3.9); } });
   L.parapet = f.H - y; return aged(L, f);
 }
 /** Every opening of floor q: {x (middle), y (bottom), w, h, i, floor, door, blank, arch}. */
@@ -63,19 +61,9 @@ export class Records {
     for (const q of F) { const w = q.win || { w: 1, h: 1, sill: 1, arch: 0, cols: 1, rows: 1, meet: 0, fw: .06, lights: 1, depth: .13 }, k = KIND[q.kind] ?? 0; put(q.x0, q.bw, q.n, k);
       if (k === 1) put(q.panes ?? Math.max(1, Math.round((q.bw - .5) / 1.7)), q.lh, 0, 0); else if (k === 3) put(q.post ?? .04, w.h, w.sill, 0); else put(w.w / 2, w.h, w.sill, w.arch); let m = 0; for (const d of q.doors || []) if (d < 12) m += 2 ** d; for (const d of q.blanks || []) if (d < 12) m += 2 ** (d + 12);
       put(w.cols + w.rows * 16 + (w.meet ? 256 : 0) + Math.round(w.fw * 100) * 512 + w.lights * 16384, (HEAD[q.head] ?? 0) + Math.min(31, Math.round((q.headH ?? .25) / .05)) * 8 + Math.round((q.trimW ?? 0) * 100) * 256 + (q.sills === false ? 0 : 16384), m, q.band ?? 0); put(q.color ?? -1, (SURF[q.wall ?? L.wall] ?? 0) + Math.round((q.rust ?? 0) * 100) * 16, w.depth, k === 1 || q.doors?.length ? ex : 0); if (k === 1) ex += q.n * 2; else if (q.doors?.length) ex += 2; }
-    for (const q of F) if (q.kind === 'shop') for (const [i, s] of q.shops.entries()) { put(s.paint, s.ink, s.sign, (SIDE[s.door] ?? 0) + (SHOP[s.sells] ?? 1) * 4 + look(s, f, i, told(s.sign)) * 32); put(s.top - s.fascia, s.top, s.stall, s.recess); } else if (q.doors?.length) { const d = q.door; put(d.w / 2, d.h, d.sill, d.arch); put(d.color, DOOR[d.kind] ?? 0, d.fan, d.depth); }
+    for (const q of F) if (q.kind === 'shop') for (const [i, s] of q.shops.entries()) { put(s.paint, s.ink, s.sign, (SIDE[s.door] ?? 0) + (SHOP[s.sells] ?? 1) * 4 + look(s, f, i) * 32); put(s.top - s.fascia, s.top, s.stall, s.recess); } else if (q.doors?.length) { const d = q.door; put(d.w / 2, d.h, d.sill, d.arch); put(d.color, DOOR[d.kind] ?? 0, d.fan, d.depth); }
     return R;
   }
   data() { const h = Math.max(1, Math.ceil(this.n / 2048)), a = this.a.slice(0, h * 2048 * 4); if (a.length === h * 8192) return { a, h }; const b = new Float32Array(h * 8192); b.set(a); return { a: b, h }; }
 }
-/** A shop name for unit i of a front: a number in the sheet of names (textures.js). Pubs keep their real name. No name comes twice within 300 m, no trade twice within 45 m if that can be helped:
- *  the first of 30 names drawn for this door that is far enough from its like, else the best of them. Asked once per plot while loading, then remembered, so near and far agree. */
-const GIVEN = new WeakMap(), USED = new Map(), O = {}, reach = k => k < 1000 ? 300 : k < 1500 ? 45 : 90, cell = (k, a, b) => (k * 512 + a + 256) * 512 + b + 256, /* small enough to be found fast */ // what is written down lies in squares as wide as the question reaches, so only nine are searched
-  gap = (k, x, z, r, low) => { let d = r; const enough = low * r; /* no better than what we have: stop looking */ const a = Math.floor(x / r), b = Math.floor(z / r); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const L = USED.get(cell(k, a + i, b + j)); if (L) for (let n = 0; n < L.length; n += 2) { const p = L[n] - x, q = L[n + 1] - z; if (p >= d || q >= d || p <= -d || q <= -d) continue; const e = Math.hypot(p, q); if (e < d) { d = e; if (d <= enough) return low; } } } return d / r; }, note = (k, x, z) => { const r = reach(k), c = cell(k, Math.floor(x / r), Math.floor(z / r)); if (!USED.has(c)) USED.set(c, []); USED.get(c).push(x, z); };
-export const sign = (f, i = 0) => {
-  if (f.plot.sign >= 0 && i < 2) return f.plot.sign; let m = GIVEN.get(f.plot); if (!m) GIVEN.set(f.plot, m = new Map()); if (m.has(i)) return m.get(i);
-  f.at(Math.min(f.W, (i + .5) * 6), O); const { x, z } = O; let best = 0, bs = -1; for (let t = 0; t < 30 && bs < 1; t++) { const c = Math.floor(hash(f.seed + i * 131, 6 + t * 97) * SIGN.shops), a = told(c) ? gap(1000 + c % 40, x, z, 45, bs) : 1, b = a > bs ? gap(2000 + surname(c), x, z, 90, bs) : bs, s = b > bs ? Math.min(a, b, gap(c, x, z, 300, bs)) : bs; if (s > bs) { bs = s; best = c; } }
-  note(best, x, z); if (told(best)) note(1000 + best % 40, x, z); if (surname(best) >= 0) note(2000 + surname(best), x, z); m.set(i, best); return best;
-};
-/** Whose name is over the door (textures.js draws it the same way), or -1 where the board only names the trade. */
-const surname = c => { const k = hash(c, 52); return k >= .55 && k < .8 ? -1 - c : Math.floor(hash(c, 51) * 44); };
+export { sign };
