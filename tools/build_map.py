@@ -429,12 +429,12 @@ def main(osm, cad, open_data, stations, outdir):
     rail = [LineString(PL(w[2])).buffer(2.5, cap_style=2) for w in d['ways'] if w[1].get('railway') == 'rail' and not tunnel(w[1]) and w[1].get('bridge', 'no') != 'no' and (num(w[1].get('layer'), 0) or 0) >= 1 and len(w[2]) > 1]
     rail = unary_union(rail).buffer(1).buffer(-1).difference(unary_union(collide)).simplify(.3); log('rail viaduct m2 %.0f' % rail.area)
     # ---- how far apart the house fronts stand, and where the middle between them is
-    fronts = [p for g in collide for p in polys(g) if p.area > 30]; ftree = STRtree(fronts)
+    fronts = [p for g in collide for p in polys(g) if p.area > 30]; ftree = STRtree(fronts); front_of = np.array(fronts, object)
     lines_of = [LineString(PL(w[2])) for w in drive]; dtree = STRtree(lines_of)
     def reach(origin, tip):
         """metres from each origin to the first house on the way to its tip"""
         out = np.full(len(origin), 99.); rays = shapely.linestrings(np.stack([origin, tip], 1)); i, j = ftree.query(rays, 'intersects')
-        np.minimum.at(out, i, shapely.distance(shapely.points(origin[i]), shapely.intersection(rays[i], np.array(fronts, object)[j]))); return out
+        np.minimum.at(out, i, shapely.distance(shapely.points(origin[i]), shapely.intersection(rays[i], front_of[j]))); return out
     def section(l, me, minor):
         """(metres between fronts, how much further right than left the middle lies), or None where that means nothing"""
         L = l.length; cut = min(16, L * .3); s = np.arange(cut, L - cut + .1, 6.) if L > 40 else np.array([L * .35, L * .5, L * .65])
@@ -732,8 +732,8 @@ def main(osm, cad, open_data, stations, outdir):
     inb = AREA.buffer(-1); shore = unary_union([p.buffer(6) for p in polys(clean(unary_union(sand))) if p.distance(sea) < 1])
     bank, bankkind = [], []   # 0 quay, 1 beach; the water lies on the right of every line, on its (-dz, dx) side
     rim = sea.simplify(.3).boundary.intersection(inb).difference(bridge.buffer(.05)); wet = shapely.prepared.prep(sea)
-    for kind, g in ((0, rim.difference(shore)), (1, rim.intersection(shore))):
-        for l in lines(linemerge(g) if g.geom_type == 'MultiLineString' else g):
+    for kind, edge in ((0, rim.difference(shore)), (1, rim.intersection(shore))):
+        for l in lines(linemerge(MultiLineString(lines(edge))) if len(lines(edge)) > 1 else edge):
             if l.length < 1: continue
             m = l.length / 2; a, b = l.interpolate(max(0, m - .2)), l.interpolate(m + .2); k = 1.2 / max(math.hypot(b.x - a.x, b.y - a.y), 1e-6)
             c = np.asarray(l.simplify(.15).coords, np.float32); bank.append(c if wet.contains(Point((a.x + b.x) / 2 - (b.y - a.y) * k, (a.y + b.y) / 2 + (b.x - a.x) * k)) else c[::-1]); bankkind.append(kind)
