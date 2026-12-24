@@ -399,12 +399,15 @@ def main(osm, cad, open_data, stations, outdir):
         if not g.is_empty and g.intersects(REACH): emit(f'o{oid}', g.simplify(.12), h, max(2.8, num(t.get('min_height')) or h - .5), METAL, 0xb4aea2, name=t.get('name'))
     log('buildings', len(recs), 'plots', len(plots), 'materials', Counter(r[4] for r in recs), 'roofs', Counter(r[7] for r in recs))
     # ---- sea and harbour, ponds, bridges. The coast has land on its left
-    frame = AREA.buffer(900, join_style=2)
+    frame = AREA.buffer(300, join_style=2)   # tools/extract.py keeps the coast whole this far out
     coast = [LineString(PL(w[2])) for w in d['ways'] if w[1].get('natural') == 'coastline']
-    ctips = STRtree(coast); sea = []
-    for f in polygonize(unary_union([*[l.intersection(frame) for l in coast], frame.boundary])):
-        q = f.representative_point(); l = coast[ctips.nearest(q)]; s = l.project(q); a, b = l.interpolate(max(0, s - .5)), l.interpolate(min(l.length, s + .5))
-        if (b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x) > 0: sea.append(f)
+    faces = list(polygonize(unary_union([*[l.intersection(frame) for l in coast], frame.boundary]))); ftips = STRtree(faces); wet = Counter()
+    for l in coast:   # every stretch of coast votes for the water on its right and against the land on its left
+        c = np.asarray(l.coords); u = c[1:] - c[:-1]; L = np.maximum(np.hypot(*u.T), 1e-6); n = np.column_stack([-u[:, 1], u[:, 0]]) / L[:, None] * .3; m = (c[1:] + c[:-1]) / 2
+        for sign in (1, -1):
+            for k, f in ftips.query(shapely.points(m + n * sign), 'within').T: wet[f] += sign * L[k]
+    sea = [f for i, f in enumerate(faces) if wet[i] > 0]; brim = unary_union(sea).boundary.intersection(frame.boundary)
+    sea += [q.buffer(600, cap_style=2, join_style=2).difference(frame) for q in lines(linemerge(MultiLineString(lines(brim))) if len(lines(brim)) > 1 else brim)]   # and on out to the open sea
     ponds, piers = [], []
     for a in d['areas']:
         t = a[2]
@@ -494,7 +497,8 @@ def main(osm, cad, open_data, stations, outdir):
         ls = next((t[k].split('|') for k in ('psv:lanes', 'bus:lanes', 'psv:lanes:forward', 'bus:lanes:forward') if k in t), []); right = 'designated' in ls[-1:] or t.get('busway:right') == 'lane' or t.get('busway') == 'lane' or not ls and bool(num(t.get('lanes:psv')) or num(t.get('lanes:bus')))
         left = e[4] and 'designated' in ls[:1] and len(ls) > 1 or t.get('busway:left') in ('lane', 'opposite_lane') or not e[4] and BUS(t, ':backward'); e[6] = int(right) + 2 * int(left); e[5] = int(round(e[5] * 10))
     dl = [LineString(p) for p in epts]; dtree = STRtree(dl); deg = Counter(v for e in edges for v in e[:2])
-    walkw = [w for w in d['ways'] if w[1].get('highway') in ('pedestrian', 'cycleway', 'footway', 'path') and w[1].get('name') and not tunnel(w[1]) and len(w[2]) > 1]
+    streets_named = set(t.get('name') for t in tags)   # pavements and bike lanes that only repeat their street's name are left out
+    walkw = [w for w in d['ways'] if w[1].get('highway') in ('pedestrian', 'cycleway', 'footway', 'path') and w[1].get('name') and not tunnel(w[1]) and len(w[2]) > 1 and w[1].get('footway') not in ('sidewalk', 'crossing', 'traffic_island') and (w[1]['name'] not in streets_named)]
     eix = [i for i in range(len(edges)) if 19 <= front_gap[i] <= 21 and edges[i][3] <= 5]
     log('graph nodes', len(gxy), 'edges', len(edges), 'wall to wall', sum(flush), 'bus', Counter(e[6] for e in edges), 'Eixample streets', len(eix), 'carriageway there', Counter(edges[i][5] / 10 for i in eix).most_common(5), 'named paths', len(walkw))
     # ---- carriageways, and the open octagons where the corners of the blocks are cut off
@@ -559,7 +563,9 @@ def main(osm, cad, open_data, stations, outdir):
     def crossing(x, z, kind, r):
         r = road_at(x, z, r, 6, True)
         if not r or any(abs(s - r[5]) < 5 for s, _ in on_edge[r[0]]) or any(math.hypot(c[0] - r[2], c[1] - r[3]) < 3 for c in cross[-60:]): return
-        e = r[0]; on_edge[e].append((r[5], kind)); cross.append((r[2], r[3], r[1], edges[e][5] / 10, kind)); nomark.append(Point(r[2], r[3]).buffer(edges[e][5] / 20 + 3))
+        e = r[0]; L = dl[e].length
+        if deg[edges[e][0]] >= 3 and r[5] < min(5, L * .4) or deg[edges[e][1]] >= 3 and L - r[5] < min(5, L * .4): return   # a path through the middle of a junction
+        on_edge[e].append((r[5], kind)); cross.append((r[2], r[3], r[1], edges[e][5] / 10, kind)); nomark.append(Point(r[2], r[3]).buffer(edges[e][5] / 20 + 3))
     for n in d['nodes']:
         t = n[3]
         if t.get('highway') != 'crossing' or t.get('crossing') in ('unmarked', 'no') or t.get('crossing:markings') == 'no' and 'signals' not in t.get('crossing', ''): continue
@@ -661,8 +667,15 @@ def main(osm, cad, open_data, stations, outdir):
             a = l.interpolate(s); b = l.interpolate(s + .5); dx, dz = (b.x - a.x) * 2, (b.y - a.y) * 2; off = (e[5] / 20 + (-.45 if flush[i] else .75)) * side; x, z = a.x - dz * off, a.y + dx * off
             if not len(lamptree.query(Point(x, z), 'dwithin', 14)): add('lamp', x, z, math.atan2(-dx * off, dz * off))
             side = -side; s += 24
+    # the feed of Bicing gives the address of a station, often inside the house; where its docks really stand is on the map, under the same number
+    mapped = {int(n[3]['ref']): P(n[1], n[2]) for n in d['nodes'] if n[3].get('amenity') == 'bicycle_rental' and n[3].get('network', '').lower() == 'bicing' and n[3].get('ref', '').isdigit()}; on_map = to_kerb = 0
     for b in json.load(open(stations))['data']['stations']:
-        x, z = P(b['lon'], b['lat']); r = road_at(x, z, 40, 7); add('dock', x, z, r[1] if r else 0, re.sub(r'\s+,', ',', spell(b['name'])), int(b.get('capacity') or 20))
+        x, z = P(b['lon'], b['lat']); q = mapped.get(int(b['station_id']))
+        if q and math.hypot(q[0] - x, q[1] - z) < 150: x, z = q; on_map += 1
+        r = road_at(x, z, 60, 8); here = Point(x, z)
+        if r and any(collide[i].distance(here) < 1 for i in solid_tree.query(here, 'dwithin', 1)): o = edges[r[0]][5] / 20 + 1.4; l = math.hypot(x - r[2], z - r[3]) or 1; x, z = r[2] + (x - r[2]) / l * o, r[3] + (z - r[3]) / l * o; to_kerb += 1
+        add('dock', x, z, r[1] if r else 0, re.sub(r'\s+,', ',', spell(b['name'])), int(b.get('capacity') or 20))
+    log('stations placed from the map', on_map, 'moved from a house to the kerb', to_kerb)
     log('points', {k: n for k, i in KIND.items() for n in [sum(p[0] == i for p in pts)]})
     # ---- lawns, sandy walks (sauló), beaches and hard squares
     grass, hard, paths, wild, sand, parks = [], [], [], [], [], []
@@ -731,12 +744,12 @@ def main(osm, cad, open_data, stations, outdir):
         a, b = mesh(gm); g.add(k + '.v', a); g.add(k + '.i', b)
     inb = AREA.buffer(-1); shore = unary_union([p.buffer(6) for p in polys(clean(unary_union(sand))) if p.distance(sea) < 1])
     bank, bankkind = [], []   # 0 quay, 1 beach; the water lies on the right of every line, on its (-dz, dx) side
-    rim = sea.simplify(.3).boundary.intersection(inb).difference(bridge.buffer(.05)); wet = shapely.prepared.prep(sea)
+    rim = sea.simplify(.3).boundary.intersection(inb).difference(bridge.buffer(.05)); at_sea = shapely.prepared.prep(sea)
     for kind, edge in ((0, rim.difference(shore)), (1, rim.intersection(shore))):
         for l in lines(linemerge(MultiLineString(lines(edge))) if len(lines(edge)) > 1 else edge):
             if l.length < 1: continue
             m = l.length / 2; a, b = l.interpolate(max(0, m - .2)), l.interpolate(m + .2); k = 1.2 / max(math.hypot(b.x - a.x, b.y - a.y), 1e-6)
-            c = np.asarray(l.simplify(.15).coords, np.float32); bank.append(c if wet.contains(Point((a.x + b.x) / 2 - (b.y - a.y) * k, (a.y + b.y) / 2 + (b.x - a.x) * k)) else c[::-1]); bankkind.append(kind)
+            c = np.asarray(l.simplify(.15).coords, np.float32); bank.append(c if at_sea.contains(Point((a.x + b.x) / 2 - (b.y - a.y) * k, (a.y + b.y) / 2 + (b.x - a.x) * k)) else c[::-1]); bankkind.append(kind)
     para = [np.asarray(l.simplify(.15).coords, np.float32) for l in lines(bridge.boundary.intersection(water.buffer(-.05))) if l.length > 1]
     pb = [np.asarray(l.simplify(.2).coords, np.float32) for l in lines(pond.boundary.intersection(inb).difference(bridge.buffer(.05))) if l.length > 1]
     rl = [np.asarray(l.coords, np.float32) for p in polys(rail) for l in [p.exterior, *p.interiors]]
