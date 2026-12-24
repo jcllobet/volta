@@ -1,11 +1,19 @@
-"""Cut the ride area out of a Geofabrik OSM extract -> pickle of plain python lists."""
+"""Cut the ride area (src/city.js) out of a Geofabrik OSM extract -> pickle of plain python lists.
+usage: extract.py cataluna-latest.osm.pbf work/osm.pkl
+"""
 import sys, pickle, time, osmium
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))   # python -I leaves it out
+import city
 src, out = sys.argv[1:3]
-BOXES=((51.4930,-0.1560,51.5240,-0.0680),(51.4795,-0.1850,51.5035,-0.1555),(51.4795,-0.1850,51.4935,-0.1225))   # the first ride area, then Chelsea and South Kensington, then Pimlico
-M=0.004
+M=0.004          # degrees round the ride area that still count: long ways and blocks reach in from outside
 t=time.time()
-def inside(lon,lat,m=0): return any(W-m<=lon<=E+m and S-m<=lat<=N+m for S,W,N,E in BOXES)
-WAYKEYS=('highway','building','building:part','natural','waterway','leisure','landuse','man_made','railway','barrier','amenity','tourism')
+def inside(lon,lat,m=0): return city.WEST-m<=lon<=city.EAST+m and city.SOUTH-m<=lat<=city.NORTH+m
+def reaches(p):
+    """a ring round the ride area touches it even when none of its corners lie inside"""
+    x,y=[a for a,_ in p],[b for _,b in p]
+    return min(x)<=city.EAST+M and max(x)>=city.WEST-M and min(y)<=city.NORTH+M and max(y)>=city.SOUTH-M
+WAYKEYS=('highway','building','building:part','natural','waterway','leisure','landuse','man_made','railway','barrier','amenity','tourism','place','area:highway','shop')
 class H(osmium.SimpleHandler):
     def __init__(s):
         super().__init__(); s.nodes=[]; s.ways=[]; s.areas=[]
@@ -14,7 +22,7 @@ class H(osmium.SimpleHandler):
             s.nodes.append((n.id,n.location.lon,n.location.lat,dict(n.tags)))
     def way(s,w):
         T=w.tags
-        if not any(k in T for k in ('highway','waterway','barrier','railway','natural')): return
+        if not any(k in T for k in ('highway','waterway','barrier','railway','natural','man_made')): return
         try: p=[(n.lon,n.lat) for n in w.nodes]; ids=[n.ref for n in w.nodes]
         except osmium.InvalidLocationError: return
         if any(inside(a,b,M) for a,b in p): s.ways.append((w.id,dict(T),p,ids))
@@ -25,7 +33,7 @@ class H(osmium.SimpleHandler):
         try:
             for o in a.outer_rings():
                 op=[(n.lon,n.lat) for n in o]
-                hit=hit or any(inside(x,y,M) for x,y in op) or 'water' in str(T.get('natural'))
+                hit=hit or reaches(op)
                 rings.append((op,[[(n.lon,n.lat) for n in i] for i in a.inner_rings(o)]))
         except osmium.InvalidLocationError: return
         if hit: s.areas.append((a.orig_id(),a.from_way(),dict(T),rings))
