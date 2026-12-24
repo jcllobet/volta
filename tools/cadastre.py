@@ -174,6 +174,8 @@ def main(src, out):
     lone = 0
     for ref, b in blds.items():   # no parts listed: the outline, one floor high
         if not b['parts']: b['parts'] = [(1, r) for r in bare[ref]]; lone += 1
+    for b in blds.values():   # nothing in Barcelona has more than 46 floors: a higher number is a slip (100 at the Palau de Mar), and the rest of the house says better
+        real = max((f for f, _ in b['parts'] if f <= 46), default=1); b['parts'] = [(f if f <= 46 else real, r) for f, r in b['parts']]
     pickle.dump(blds, open(out, 'wb'))
     print('parts', sum(len(b['parts']) for b in blds.values()), 'without parts', lone, '%.0fs' % (time.time() - t))
 

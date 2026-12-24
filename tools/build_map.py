@@ -206,11 +206,11 @@ def tile(job):
     yellow = [np.asarray(l.simplify(.05).coords, np.float32) for l in lines(yl) if l.length > 5]
     pts = []; rb = road.boundary if not road.is_empty else None
     pr = shapely.prepared.prep(road); pb = shapely.prepared.prep(bld.buffer(.3)); ps = shapely.prepared.prep(solid)
-    for i, (x, z) in G['pts'].get((tx, tz), []):
+    for i, (x, z), far in G['pts'].get((tx, tz), []):
         q = Point(x, z); on = pr.contains(q)
         if on:   # slide to the kerb
             c = rb.interpolate(rb.project(q)); d = c.distance(q)
-            if d < 9 and d > 1e-6: x, z = c.x + (c.x - x) / d * .55, c.y + (c.y - z) / d * .55
+            if d < far and d > 1e-6: x, z = c.x + (c.x - x) / d * .55, c.y + (c.y - z) / d * .55
         q = Point(x, z)
         if ps.contains(q) and not pb.contains(q) and not pr.contains(q): pts.append((i, x, z))
     return job, out, kerb, yellow, pts
@@ -365,7 +365,7 @@ def main(osm, cad, open_data, stations, outdir):
         if key in marks: church[key].append(g); continue
         b = blds[key]; year = b['year']; c = g.representative_point(); inold = oldp.contains(c); r, s = rnd(key, 1), rnd(key, 2)
         h = storeys(fl, year or 1920, inold)
-        if key in taller and fl == top[key] and 3 < taller[key] < 200: h = taller[key]
+        if key in taller and fl == top[key] and .5 * h - 4 < taller[key] < 1.6 * h + 12: h = taller[key]   # the map has slips of a digit
         mat = wall_of(year or 1920, b['use'], storeys(top[key], year or 1920, inold), r); roof = rh = 0; rcol = None
         col = hue(mat, rnd(key, 3), s)
         if inold and year < 1900 and whole[key] == 1 and g.area < 90 and 2 < fl and not g.interiors and g.area / g.minimum_rotated_rectangle.area > .85 and rnd(key, 4) < .45: roof, rh, rcol = 1, 1.5, TERRACOTTA
@@ -376,7 +376,8 @@ def main(osm, cad, open_data, stations, outdir):
         lm = int(lm or 'historic' in t or t.get('tourism') == 'attraction'); theatre = t.get('amenity') == 'theatre'; use = 3 if theatre else int(ref in shops)
         made = dict(glass=GLASS, mirror=GLASS, metal=METAL, steel=METAL, brick=BRICK, concrete=CONCRETE, plaster=STUCCO, stucco=STUCCO, stone=STONE, sandstone=STONE, limestone=STONE)
         lv = num(t.get('building:levels')); mr = g.minimum_rotated_rectangle.area
-        h = num(t.get('height')) or (lv and storeys(lv, year or 1950, False)) or (min(26, 8 + g.area ** .5 * .5) if t['building'] in HOLY or t.get('amenity') == 'place_of_worship' else 3.2 if g.area < 40 else 5 + min(7, g.area ** .5 * .12))
+        said = num(t.get('height')); said = said if said and (t['building'] in HOLY or inside or said < (1.6 * storeys(lv, year or 1950, False) + 12 if lv else 60)) else None   # the map has slips of a digit
+        h = said or (lv and storeys(lv, year or 1950, False)) or (min(26, 8 + g.area ** .5 * .5) if t['building'] in HOLY or t.get('amenity') == 'place_of_worship' else 3.2 if g.area < 40 else 5 + min(7, g.area ** .5 * .12))
         def walls(T, h):
             m = made.get(T.get('building:material', '').split(';')[0]) or (PLAIN if t['building'] in HOLY else wall_of(year or 1990, blds[ref]['use'] if ref else '', h, rnd(key, 1)))
             c = colour(T.get('building:colour') or T.get('building:facade:colour')); return m, c if c is not None else 0xb7a184 if t['building'] in HOLY else hue(m, rnd(key, 3), rnd(key, 2))
@@ -706,7 +707,7 @@ def main(osm, cad, open_data, stations, outdir):
     big = lambda g, n=8: [p for x in np.arange(X0 - 300, X1 + 300, 512) for z in np.arange(Z0 - 300, Z1 + 300, 512) for p in polys(g.intersection(box(x, z, x + 512.01, z + 512.01)))]
     water = sea.union(pond)
     bypt = defaultdict(list)
-    for i, p in enumerate(pts): bypt[(math.floor(p[1] / TILE), math.floor(p[2] / TILE))].append((i, (p[1], p[2])))
+    for i, p in enumerate(pts): bypt[(math.floor(p[1] / TILE), math.floor(p[2] / TILE))].append((i, (p[1], p[2]), 2.5 if p[0] == KIND['signal'] else 9))   # a signal pushed further would end up on the wrong side of its street
     # streets that run under a building keep their carriageway: the game opens an archway there
     ctree = STRtree(collide); under = 0
     for k, (e, l) in enumerate(zip(edges, dl)):
