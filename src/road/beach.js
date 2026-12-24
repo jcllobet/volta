@@ -15,11 +15,14 @@ function sandOf(gp) {
   const V = gp.get('v'), J = gp.get('i'), v = [], I = [], T = gp.head.tile; for (const t of gp.head.tiles) { const [vo, vn, io, ii] = t.slice(22, 26), n = v.length / 2; if (!ii) continue; for (let i = vo; i < vo + vn; i++) v.push((V[i * 2] - 2000) / 100 + t[0] * T, (V[i * 2 + 1] - 2000) / 100 + t[1] * T); for (let i = io; i < io + ii; i++) I.push(J[i] + n); } return { v, I };
 }
 
-/** Builds the beaches, or returns null where the map has none. shore: flat list x, z, x, z of the water's edge. */
+/** The water's edge of a whole map: flat list x, z, x, z. Slow; tools/cells.mjs gives every cell its part. */
+export function shoreOf(gp) {
+  const { v, I } = sandOf(gp), shore = []; if (!I.length) return shore; const wet = new Grid(16), sea = rim(gp.get('river.v'), gp.get('river.i')); for (const s of sea) wet.add(s, s[0], s[1], s[2], s[3]);
+  for (const s of rim(v, I)) { const n = Math.max(1, Math.ceil(Math.hypot(s[2] - s[0], s[3] - s[1]) / 8)); for (let i = 0; i < n; i++) { const c = [0, 1].flatMap(k => [s[0] + (s[2] - s[0]) * (i + k) / n, s[1] + (s[3] - s[1]) * (i + k) / n]), x = (c[0] + c[2]) / 2, z = (c[1] + c[3]) / 2; if (wet.near(x, z, 1.2).some(q => off(x, z, q) < 1.2)) shore.push(...c); } } return shore;
+}
+/** Builds the beaches of one cell, or returns null where it has none. The cell's shore reaches 70 m past its rim, so that neighbours bend their sand alike. */
 export function beach(gp, T, group) {
-  const { v, I } = sandOf(gp); if (!I.length) return null;
-  const wet = new Grid(16), sea = rim(gp.get('river.v'), gp.get('river.i')); for (const s of sea) wet.add(s, s[0], s[1], s[2], s[3]); const shore = [], G = new Grid(16);
-  for (const s of rim(v, I)) { const n = Math.max(1, Math.ceil(Math.hypot(s[2] - s[0], s[3] - s[1]) / 8)); for (let i = 0; i < n; i++) { const c = [0, 1].flatMap(k => [s[0] + (s[2] - s[0]) * (i + k) / n, s[1] + (s[3] - s[1]) * (i + k) / n]), x = (c[0] + c[2]) / 2, z = (c[1] + c[3]) / 2; if (wet.near(x, z, 1.2).some(q => off(x, z, q) < 1.2)) { shore.push(...c); G.add(c, c[0], c[1], c[2], c[3]); } } }
+  const { v, I } = sandOf(gp); if (!I.length) return null; const shore = gp.get('shore'), G = new Grid(16); for (let i = 0; i < shore.length; i += 4) { const c = shore.subarray(i, i + 4); G.add(c, c[0], c[1], c[2], c[3]); }
   const dist = (x, z) => { for (const r of [16, 64]) { let d = 1e9; for (const s of G.near(x, z, r)) d = Math.min(d, off(x, z, s)); if (d < r) return d; } return 64; };
   const height = d => { const t = Math.min(1, d / FALL); return WATER + .012 + (TOP - WATER - .012) * (1 - (1 - t) ** 2.2); };
   // finer and finer towards the water. Whether an edge is cut depends on that edge alone, so neighbours always agree
