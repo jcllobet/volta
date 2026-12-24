@@ -32,8 +32,16 @@ export const forget = () => cache.clear();
 export async function fresh(id) { if (!CAT[id]) return null; const c = await compile(CAT[id], 0, rest); for (const p of c.list) if (p.slot !== 'extra') slim(p.geo); return c; }
 export const has = id => !!CAT[id];
 export const landmarks = () => Object.values(CAT).filter(m => m.meta?.kind === 'landmark' && m.meta.at);
-/** Map buildings that a model stands in for: their walls still stop the bike, but they are not drawn. */
-export const replaced = () => Object.assign(new Set([...HIDDEN, ...landmarks().flatMap(m => m.meta.replaces || [])]), { open: new Set(landmarks().flatMap(m => m.meta.open || [])) });
+const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, az] = P[i], [bx, bz] = P[j]; if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) c = !c; } return c; };
+/** Ids of the map buildings whose middle (mean of the outer ring) lies in a landmark's `covers`: outlines of [x, z] in metres from its meta.at. */
+export function covered(pack, marks = landmarks()) {
+  const areas = marks.flatMap(m => { const [x, z] = project(...m.meta.at); return (m.meta.covers || []).map(L => { const P = L.map(q => [q[0] + x, q[1] + z]), X = P.map(q => q[0]), Z = P.map(q => q[1]); return { P, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; }); }), out = [];
+  if (!areas.length) return out; const ring = pack.lines('ring'), rings = pack.get('rings'), n = pack.get('h').length;
+  for (let i = 0; i < n; i++) { const p = ring.of(rings[i]), k = p.length / 2; let x = 0, z = 0; for (let j = 0; j < k; j++) { x += p[j * 2]; z += p[j * 2 + 1]; } x /= k; z /= k; if (areas.some(a => x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && inside(a.P, x, z))) out.push(i); }
+  return out;
+}
+/** Map buildings that a model stands in for: their walls still stop the bike, but they are not drawn. Without the buildings' pack only the listed ids count, not the outlines. */
+export const replaced = pack => Object.assign(new Set([...HIDDEN, ...landmarks().flatMap(m => m.meta.replaces || []), ...(pack ? covered(pack) : [])]), { open: new Set(landmarks().flatMap(m => m.meta.open || [])) });
 
 /** Copies of one model, standing at fixed places (list) or moved every frame (live). Items: {x, y, z, yaw (compass, radians), scale, color, state, phase, gone}. */
 export class Fleet {
