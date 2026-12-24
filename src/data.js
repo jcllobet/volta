@@ -28,8 +28,7 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 export const angleTo = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
-const LAT0 = 51.5080, LON0 = -0.1281, KX = Math.cos(LAT0 * Math.PI / 180) * 111320, KZ = 111260;
-export const project = (lat, lon) => [(lon - LON0) * KX, -(lat - LAT0) * KZ];
+export { project } from './city.js';
 
 // uniforms every shader shares
 export const U = {

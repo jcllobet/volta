@@ -1,4 +1,12 @@
-# Boris Bikes: a ride through London
+# Barcelona by bike
+
+A 3D cycling game set in Barcelona, in the browser. Work in progress.
+
+It is a fork of [Boris Bikes: a ride through London](https://github.com/terminum-labs/boris-bikes) by Altan Tutar and the Boris Bikes contributors (MIT licence), which was itself inspired by Anmol Tukrel's Bike Around NYC. The engine, the light, the way streets and houses are drawn and the way of building with many small files are theirs. Their history is kept in this repository and their licence in [LICENSE](LICENSE). What we change for Barcelona is described in [docs/BARCELONA.md](docs/BARCELONA.md). The rest of this page is the original's and still speaks of London.
+
+---
+
+## Boris Bikes: a ride through London
 
 A 3D cycling game set in central London, in the browser. Take a hire bike from one of 303 real docking stations and ride from Chelsea to the Tower.
 
