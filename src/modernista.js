@@ -7,7 +7,7 @@ export const HOUSES = [ // name, lat, lon, address, line
   ['Palau Güell', 41.37877, 2.17424, 'Carrer Nou de la Rambla, 3', 'Gaudí, 1888. Twenty chimneys on the roof, and no two the same.'],
   ['Casa Martí', 41.38581, 2.17351, 'Carrer de Montsió, 3', 'Puig i Cadafalch, 1896. Downstairs is Els Quatre Gats, where the young Picasso hung his first show.'],
   ['Casa Calvet', 41.39083, 2.1731, 'Carrer de Casp, 48', 'Gaudí on his best behaviour. It won the city’s first prize for a building, in 1900.'],
-  ['Casa Lleó Morera', 41.3911, 2.16523, 'Passeig de Gràcia, 35', 'Domènech i Montaner, 1905. Morera means mulberry tree: look for the leaves.'],
+  ['Casa Lleó Morera', 41.3911, 2.16523, 'Passeig de Gràcia, 35', 'Domènech i Montaner made it over from 1902. Morera means mulberry tree: look for the leaves.'],
   ['Casa Amatller', 41.39146, 2.16492, 'Passeig de Gràcia, 41', 'Puig i Cadafalch, 1900, for a maker of chocolate. The gable has steps, like a house in Flanders.'],
   ['Casa Batlló', 41.39155, 2.16477, 'Passeig de Gràcia, 43', 'Gaudí, 1906. An ordinary house until he gave it bones, scales and a dragon’s back.'],
   ['Casa Milà', 41.39535, 2.16188, 'Passeig de Gràcia, 92', 'Gaudí, 1912. The neighbours called it la Pedrera, the stone quarry. They did not mean it kindly.'],
@@ -21,13 +21,13 @@ export const HOUSES = [ // name, lat, lon, address, line
   ['Casa Fuster', 41.39812, 2.15813, 'Passeig de Gràcia, 132', 'Domènech i Montaner, 1911. His last house in the city.'],
   ['Casa Vicens', 41.40353, 2.15058, 'Carrer de les Carolines, 20', 'Gaudí’s first house, 1885. The tiles have marigolds on them because marigolds were growing here.'],
 ];
-const SIZE = .62, PX = 512; // side of the plate in metres, and of its picture
+const SIZE = .42, PX = 512; // side of the plate in metres, and of its picture
 /** The plate: a terracotta paving stone with a flower in the middle and the name of the route round it. */
 function plate() {
-  const c = document.createElement('canvas'); c.width = c.height = PX; const g = c.getContext('2d'), m = PX / 2; g.fillStyle = '#8f3a28'; g.fillRect(0, 0, PX, PX); for (let i = 0; i < 2600; i++) { const a = Math.sin(i * 12.9898) * 43758.5453, b = Math.sin(i * 78.233) * 12543.123; g.fillStyle = i & 1 ? 'rgba(255,220,190,.05)' : 'rgba(30,5,0,.07)'; g.fillRect((a - Math.floor(a)) * PX, (b - Math.floor(b)) * PX, 5, 5); }
-  g.strokeStyle = '#5a2015'; g.lineWidth = 9; g.strokeRect(9, 9, PX - 18, PX - 18); g.lineWidth = 6; for (const r of [226, 158]) { g.beginPath(); g.arc(m, m, r, 0, 7); g.stroke(); }
-  g.save(); g.translate(m, m); for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.fillStyle = '#a84c36'; g.beginPath(); g.ellipse(0, -78, 50, 62, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0, -34); g.lineTo(0, -108); g.stroke(); } g.fillStyle = '#a84c36'; g.beginPath(); g.arc(0, 0, 30, 0, 7); g.fill(); g.stroke();
-  const T = 'RUTA DEL MODERNISME · BARCELONA · '; g.fillStyle = '#e8cdb8'; g.font = '700 40px Cabin, Gill Sans, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < T.length; i++) { g.save(); g.rotate(i / T.length * Math.PI * 2); g.fillText(T[i], 0, -192); g.restore(); } g.restore(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  const c = document.createElement('canvas'); c.width = c.height = PX; const g = c.getContext('2d'), m = PX / 2; g.fillStyle = '#74382b'; g.fillRect(0, 0, PX, PX); for (let i = 0; i < 2600; i++) { const a = Math.sin(i * 12.9898) * 43758.5453, b = Math.sin(i * 78.233) * 12543.123; g.fillStyle = i & 1 ? 'rgba(255,220,190,.05)' : 'rgba(30,5,0,.07)'; g.fillRect((a - Math.floor(a)) * PX, (b - Math.floor(b)) * PX, 5, 5); }
+  g.strokeStyle = '#4a2219'; g.lineWidth = 9; g.strokeRect(9, 9, PX - 18, PX - 18); g.lineWidth = 6; for (const r of [226, 158]) { g.beginPath(); g.arc(m, m, r, 0, 7); g.stroke(); }
+  g.save(); g.translate(m, m); for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.fillStyle = '#85453a'; g.beginPath(); g.ellipse(0, -78, 50, 62, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0, -34); g.lineTo(0, -108); g.stroke(); } g.fillStyle = '#85453a'; g.beginPath(); g.arc(0, 0, 30, 0, 7); g.fill(); g.stroke();
+  const T = 'RUTA DEL MODERNISME · BARCELONA · '; g.fillStyle = '#cfb3a0'; g.font = '700 40px Cabin, Gill Sans, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < T.length; i++) { g.save(); g.rotate(i / T.length * Math.PI * 2); g.fillText(T[i], 0, -192); g.restore(); } g.restore(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 export class Modernista {
   constructor(scene, props, streets) {

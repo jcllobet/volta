@@ -86,14 +86,14 @@ const VERT = `
   ${NOISE} ${TINT}`;
 // Moves one vertex: cards shrink away or grow with distance, crowns lean in the wind, leaves tremble. Everything is a sine of the time, so nothing drifts.
 const MOVE = shadow => `
-  { float f = 1., ph = 0., d = 0., keep = 1.; vec2 o = vec2(0.); vFade = 1.;
+  { float f = 1., hole = 1., ph = 0., d = 0., keep = 1.; vec2 o = vec2(0.); vFade = 1.;
     #ifdef USE_INSTANCING
       o = instanceMatrix[3].xz; d = distance(o, uEye.xy); f = mix(mix(.56, 1., uFull), mix(${FAR.less.toFixed(2)}, ${FAR.keep.toFixed(2)}, uFull), smoothstep(16., ${FAR.a.toFixed(1)}, d)); ph = aI.w * 6.283; if (aI.z > .5) keep = mix(.7, 1., smoothstep(0., .4, fract(aI.x * 61.7))); // some crowns are thinner than others
-       ${shadow ? `f = min(f, d > ${FAR.b.toFixed(1)} ? .1 : ${FAR.shade.toFixed(2)});` : `if (aI.z > .5) vFade = 1. - smoothstep(${(FAR.b).toFixed(1)}, ${(FAR.b + FAR.band).toFixed(1)}, d); else { vFade = 1. - smoothstep(aI.y * .8, aI.y, d); if (aI.y < 45.) transformed.y *= 1. - .85 * smoothstep(aI.y * .35, aI.y, d); }`} // grass sinks into the painted lawn long before it ends
+       ${shadow ? `f = min(f, d > ${FAR.b.toFixed(1)} ? .1 : ${FAR.shade.toFixed(2)}); if (aI.z > .5) hole = .8; // flecks of sun on the road under a crown` : `if (aI.z > .5) vFade = 1. - smoothstep(${(FAR.b).toFixed(1)}, ${(FAR.b + FAR.band).toFixed(1)}, d); else { vFade = 1. - smoothstep(aI.y * .8, aI.y, d); if (aI.y < 45.) transformed.y *= 1. - .85 * smoothstep(aI.y * .35, aI.y, d); }`} // grass sinks into the painted lawn long before it ends
     #endif
     vec2 at = o + position.xz; float gust = .3 + .95 * smoothstep(-.7, 1.5, sin(dot(at, vec2(.043, .027)) - uTime * .62) + .6 * sin(dot(at, vec2(-.037, .081)) - uTime * .97 + 1.7)); // gusts cross the town, so that trees stir one after another
     if (aG.y < -.5) { float q = dot(aC, vec3(1.7, .9, 2.3)) + ph; transformed += vec3(sin(uTime * 1.1 + q), sin(uTime * 1.7 + q * 1.9) * .8 + .3 * sin(uTime * 4.3 + q * 3.), cos(uTime * .9 + q * 1.4)) * .13 * aG.w * aG.w * uWind * gust; } // a palm frond never shrinks or thins, it nods
-    else if (aG.x < .5) { float s = clamp((f * keep - aG.y * .94) / .06, 0., 1.) * min(2.4, 1. / sqrt(f)); s = f * keep > .98 ? 1. : s; transformed = mix(aC, transformed, s); float q = dot(aC, vec3(1.7, .9, 2.3)) + ph; vec3 w = vec3(sin(uTime * 1.3 + q), sin(uTime * 1.9 + q * 1.7) * .5, cos(uTime * 1.1 + q * 1.3)) * .035 + vec3(sin(uTime * 4.7 + q * 9.), sin(uTime * 5.9 + q * 7.), cos(uTime * 5.3 + q * 8.)) * .02 * aG.w * gust; transformed += w * uWind * gust * min(1., aG.z * 3.); }
+    else if (aG.x < .5) { float s = clamp((f * keep - aG.y * .94) / .06, 0., 1.) * min(2.4, 1. / sqrt(f)); s = f * keep > .98 ? 1. : s * hole; transformed = mix(aC, transformed, s); float q = dot(aC, vec3(1.7, .9, 2.3)) + ph; vec3 w = vec3(sin(uTime * 1.3 + q), sin(uTime * 1.9 + q * 1.7) * .5, cos(uTime * 1.1 + q * 1.3)) * .035 + vec3(sin(uTime * 4.7 + q * 9.), sin(uTime * 5.9 + q * 7.), cos(uTime * 5.3 + q * 8.)) * .02 * aG.w * gust; transformed += w * uWind * gust * min(1., aG.z * 3.); }
     transformed.xz += vec2(sin(uTime * .7 + ph), cos(uTime * .53 + ph * 1.7)) * aG.z * aG.z * .085 * uWind * gust; ${shadow ? '' : 'vB.x = aG.w * gust * uWind * sin(uTime * 6.1 + dot(aC, vec3(31., 17., 23.)));'} }`;
 
 export const mat = new THREE.MeshStandardMaterial({ roughness: .8, side: THREE.DoubleSide, alphaToCoverage: true }); mat.name = 'green'; mat.map = G.tLeaf.value;

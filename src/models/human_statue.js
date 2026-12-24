@@ -2,7 +2,7 @@
 import { statue } from '../people/statue.js';
 export const meta = {
   id: 'human_statue', name: 'Human statue',
-  about: 'The living statues of the Rambla need a permit, and pitches are few. They have stood at the harbour end of it since 2012.',
+  about: 'The living statues of the Rambla need a permit, and pitches are few. They keep to the harbour end of it, and never blink first.',
   kind: 'person', demo: {},
 };
 let bronze = null;

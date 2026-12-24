@@ -14,8 +14,8 @@ const FLOCKS = [[41.38705, 2.17005, 34], [41.38690, 2.16985, 26], [41.38725, 2.1
 const PARROTS = [[41.38700, 2.17035, 6], [41.38960, 2.18560, 7], [41.38780, 2.18480, 6], [41.37760, 2.18760, 6], [41.37990, 2.18770, 6], [41.38010, 2.18380, 6], [41.37760, 2.18040, 5], [41.40330, 2.17290, 6], [41.40420, 2.17570, 6], [41.40760, 2.14900, 6], [41.41330, 2.15300, 6], [41.38010, 2.17512, 4], [41.38700, 2.16350, 4], [41.41180, 2.17440, 5]];
 /** What keeps its place in the street: model -> [lat, lon, compass bearing it faces]. */
 export const POSTS = {
-  street_guitarist: [[41.38432, 2.17668, 215], [41.38243, 2.17775, 60], [41.38372, 2.18262, 330], [41.41345, 2.15300, 180], [41.38985, 2.18610, 200], [41.38105, 2.17355, 330]],
-  human_statue: [[41.37820, 2.17560, 235], [41.37775, 2.17600, 55], [41.37725, 2.17650, 235]],
+  street_guitarist: [[41.38419, 2.17684, 225], [41.38207, 2.17425, 150], [41.38352, 2.18165, 60], [41.41345, 2.15300, 180], [41.38985, 2.18610, 200]],
+  human_statue: [[41.37810, 2.17616, 237], [41.37762, 2.17648, 57], [41.37722, 2.17676, 237]],
   sardana_ring: [[41.38447, 2.17582, 0]],
 };
 const CATS = [[41.38290, 2.17880], [41.38170, 2.17790], [41.38080, 2.17700], [41.38390, 2.17990], [41.38560, 2.17940], [41.38430, 2.18080], [41.38000, 2.17220], [41.37930, 2.17120], [41.37840, 2.18910], [41.37930, 2.19010], [41.40190, 2.15560], [41.38330, 2.17450], [41.37660, 2.18860], [41.38480, 2.17860]];
@@ -45,7 +45,7 @@ export class Life {
   /** Two to six pigeons beside a thing that promises food. */
   scavenge(q, i, seed, n) { for (let j = 0; j < n; j++) { const a = q.yaw + 1.4 + hash(i, j + seed) * 3.4, r = 1 + hash(j, i + seed) * 1.2, x = q.x + Math.sin(a) * r, z = q.z - Math.cos(a) * r, k = this.s.nearest(x, z, 16, 6); if (k && k.d < this.s.w[k.e] / 2 + .15) continue; this.birds.push({ hop: q, x, y: KERB, z, yaw: hash(i, j) * 6.283, phase: hash(j, i) * 8, state: { fly: 0 }, f: 0, i: i * 5 + j, fl: seed + i, home: [x, z] }); } }
   async build(say) {
-    const S = this.s; for (const [id, L] of Object.entries(POSTS)) { const list = L.map(q => P(...q)); if (has(id)) for (const o of list) { if (id === 'sardana_ring') { for (let i = 0; i < 10; i++) S.post(o.x + Math.sin(i * .628) * 1.8, o.z + Math.cos(i * .628) * 1.8, .4); } else S.post(o.x, o.z, .45); } await this.w.add(id, list, { near: 60, far: 170, maxNear: id === 'sardana_ring' ? 1 : 3, maxFar: 3 }); say?.(); }
+    const S = this.s; for (const [id, L] of Object.entries(POSTS)) { const list = L.map(q => P(...q)); if (has(id)) for (const o of list) { if (id === 'sardana_ring') { for (let i = 0; i < 10; i++) S.post(o.x + Math.sin(i * .628) * 1.8, o.z + Math.cos(i * .628) * 1.8, .4); } else { S.resolve(o, .75); /* clear of a kiosk or a wall */ S.post(o.x, o.z, .45); } } await this.w.add(id, list, { near: 60, far: 170, maxNear: id === 'sardana_ring' ? 1 : 3, maxFar: 3 }); say?.(); }
     FLOCKS.forEach(([lat, lon, n], f) => this.settle(this.birds, ...project(lat, lon), n, f, 3 + Math.sqrt(n) * .75)); PARROTS.forEach(([lat, lon, n], f) => this.settle(this.parrots, ...project(lat, lon), n, f + 300, 4));
     const T = S.g.tile, tiled = L => L.map((q, i) => [q, i, Math.floor(q.x / T) * 1e4 + Math.floor(q.z / T)]).sort((a, b) => a[2] - b[2] || a[1] - b[1]); /* tile by tile, or the ground map is drawn anew for every one */ for (const [id, share, seed] of [['bin_bags', .16, 61], ['waste', .02, 300], ['bistro', .026, 500], ['cafe_set', .03, 700]]) for (const [q, i] of tiled(this.props.L.things?.[id] || this.props.L[id] || [])) if (hash(i, seed) < share) this.scavenge(q, i, seed, 2 + Math.floor(hash(i, seed + 1) * 4));
     await this.fleet('pigeon', this.birds, { near: 34, far: 110, maxNear: 60, maxFar: 110, farShadow: false }); await this.fleet('monk_parakeet', this.parrots, { near: 40, far: 120, maxNear: 14, maxFar: 28, farShadow: false }); say?.();

@@ -17,7 +17,7 @@ export const KINDS = Object.keys(SIZE);
 /** Distance to the nearest wall, up to r metres. */
 export function wallAt(S, x, z, r = 9) { let b = r; for (const i of S.solid.near(x, z, r)) { const g = S.side(i), dx = g[2] - g[0], dz = g[3] - g[1], t = clamp(((x - g[0]) * dx + (z - g[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); b = Math.min(b, Math.hypot(g[0] + dx * t - x, g[1] + dz * t - z)); } return b; }
 
-/** One entry per tree in the map data: [kind, sx, sy, pit, tint]. pit: 0 nothing, 1 iron grille, 2 square of soil, 3 worn ring in the grass */
+/** One entry per tree in the map data: [kind, sx, sy, pit, tint]. pit: 0 nothing (sauló runs right up to the trunk), 1 iron grille, 2 square of soil, 3 worn ring in the grass */
 export function trees(list, S, ponds) {
   return list.map(o => {
     const h = i => hash(o.id, i), q = S.nearest(o.x, o.z, 15, 6), wall = wallAt(S, o.x, o.z), on = S.surface(o.x, o.z), street = q ? S.name[q.e] || q.e + 9999 : 0; let g = Math.floor(o.v / 10), z = o.v % 10;
@@ -26,7 +26,7 @@ export function trees(list, S, ponds) {
     if (z < 1 || z > 3) z = wall < 2.2 ? 1 : h(5) < .2 ? 1 : h(5) < .75 ? 2 : 3; const G = GROUPS[g], open = on === 2 || on === 3 || wall > 8.5; let k = G.k[Math.floor((g === 6 ? hash(street || Math.floor(o.x / 40) * 91 + Math.floor(o.z / 40), 77) * .7 + h(6) * .3 : h(6)) * G.k.length)]; // a row of palms is mostly of one kind
     if (g === 1) { if (z === 1) k = 'plane_tree/3'; else if (z === 3 && open && h(21) < .7) k = 'plane_tree/0'; }
     const sy = clamp(G.h[z - 1] * (.9 + h(5) * .2) * (k === 'plane_tree/0' ? 1.12 : 1) / SIZE[k][0], .4, 1.6), r = SIZE[k][1]; let sx = Math.pow(sy, .8) * (.94 + h(10) * .12); const room = wall < 8.9 ? wall + .9 : 99; if (r * sx > room) sx = Math.max(sx * .6, room / r); // tree surgeons keep crowns off the walls
-    const pit = on === 1 ? (g === 1 || g === 5 ? (h(8) < .3 ? 1 : 2) : h(8) < .85 ? 2 : 1) : on === 2 || on === 3 ? 3 : 0; return [KINDS.indexOf(k), sx, sy, pit, lerp(G.t[0], G.t[1], h(9))];
+    const pit = on === 1 ? (g === 1 || g === 5 ? (h(8) < .3 ? 1 : 2) : h(8) < .85 ? 2 : 1) : on === 2 ? 3 : 0; return [KINDS.indexOf(k), sx, sy, pit, lerp(G.t[0], G.t[1], h(9))];
   });
 }
 export const packTrees = L => { const a = new Uint8Array(L.length * 5); L.forEach(([k, x, y, p, t], i) => a.set([k, x * 120, y * 120, p, t * 255], i * 5)); let s = ''; for (const b of a) s += String.fromCharCode(b); return btoa(s); };
