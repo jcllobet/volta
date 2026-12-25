@@ -1,4 +1,4 @@
-// The one material of the station. Its light is worked out, not baked: every row of tubes is a straight line, and a straight line of light
+// Light of long tubes: one material for a whole station of tiles, panels and steel (first made for Urquinaona). Its light is worked out, not baked: every row of tubes is a straight line, and a straight line of light
 // has an exact answer for how much it gives a surface (Heitz and Hill, "Linear-light shading with linearly transformed cosines") and for
 // where its mirror image lies. So the vault shines tile by tile, and nothing has to be downloaded.
 import * as THREE from 'three';
@@ -20,7 +20,7 @@ void main() {
 
 const FS = /* glsl */`
 precision highp float;
-uniform vec4 uA[${NL}]; uniform vec4 uB[${NL}]; uniform vec4 uC[${NL}]; uniform int uN; uniform vec3 uSky; uniform vec3 uGround; uniform float uHall; uniform sampler2D uInk; uniform float uTime;
+uniform vec4 uA[${NL}]; uniform vec4 uB[${NL}]; uniform vec4 uC[${NL}]; uniform int uN; uniform vec3 uSky; uniform vec3 uGround; uniform float uHall; uniform sampler2D uInk; uniform vec4 uForm; uniform vec2 uDim;
 varying vec3 vP; varying vec3 vN; varying vec2 vU; varying vec4 vT; flat varying vec4 vK; flat varying vec3 vE;
 const float PI = 3.14159265;
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -42,17 +42,17 @@ float lit(vec3 p, vec3 n, vec3 a, vec3 b) {
 // the trays above the tubes, the hanging bands and the edges of the platforms keep the light from where it does not fall
 float seen(int i, vec3 p) {
   float w = uC[i].w; if (abs(w) < .5) return 1.; if (w > 2.5) { vec3 a = uA[i].xyz, d = uB[i].xyz - a; return smoothstep(.14, -.22, p.y - a.y - d.y * clamp(dot(p - a, d) / max(dot(d, d), 1e-4), 0., 1.)); } float s = sign(w), v = 1., x = p.x * s, lx = uA[i].x * s, ly = uA[i].y;
-  if (abs(w) > 1.5) { float e = lx - .35; if (x < e) v = 1. - smoothstep(${1.92 - .10}, ${1.92 + .03}, mix(ly, p.y, clamp((lx - e) / max(lx - x, 1e-3), 0., 1.))); v *= smoothstep(2.45, 2.2, p.y); }
-  else { vec2 d = normalize(p.xy - uA[i].xy + 1e-4); v = smoothstep(-.42, .3, dot(d, normalize(vec2(-.42 * s, -1.)))); float e = lx + .2; if (abs(p.x) > e + .02) { float c = e * sign(p.x) * s; v *= 1. - smoothstep(${1.92 - .06}, ${1.92 + .05}, mix(ly, p.y, clamp((c - lx) / (x - lx), 0., 1.))); } }
-  if (p.y < -.02) { float c = mix(p.x, uA[i].x, clamp(-p.y / (ly - p.y), 0., 1.)); v *= 1. - smoothstep(${3.09 - .04}, ${3.09 + .03}, abs(c)); }
+  if (abs(w) > 1.5) { float e = lx - .35; if (x < e) v = 1. - smoothstep(uForm.y - .10, uForm.y + .03, mix(ly, p.y, clamp((lx - e) / max(lx - x, 1e-3), 0., 1.))); v *= smoothstep(2.45, 2.2, p.y); }
+  else { vec2 d = normalize(p.xy - uA[i].xy + 1e-4); v = smoothstep(-.42, .3, dot(d, normalize(vec2(-.42 * s, -1.)))); float e = lx + .2; if (abs(p.x) > e + .02) { float c = e * sign(p.x) * s; v *= 1. - smoothstep(uForm.y - .06, uForm.y + .05, mix(ly, p.y, clamp((c - lx) / (x - lx), 0., 1.))); } }
+  if (p.y < -.02) { float c = mix(p.x, uA[i].x, clamp(-p.y / (ly - p.y), 0., 1.)); v *= 1. - smoothstep(uForm.x - .04, uForm.x + .03, abs(c)); }
   return v;
 }
 // what a mirror would see in a platform hall: the two walls with their bands, the vault, the dark over the tracks
 vec3 room(vec3 p, vec3 r) {
   if (uHall < .5) { // a hall as steel sees it: pale walls with dark things before them, a dark ceiling, the floor bright further off and dark at one's feet
     vec3 q = p + r * 2.4; float a = ns(q.xz * .9 + vec2(q.y * .35, 0.)), wall = mix(.10, 1., smoothstep(.34, .62, a)), low = mix(.22, 1.35, smoothstep(.30, .70, ns(q.xz * 1.7 + 9.))); vec3 w = uSky * 3.4 * wall; return r.y < 0. ? mix(w, uGround * low * mix(1.0, .10, smoothstep(.10, .62, -r.y)), smoothstep(.0, .22, -r.y)) : mix(w, uSky * .22, smoothstep(.10, .30, r.y)); }
-  float side = r.x < 0. ? -1. : 1., tx = (side * 5.95 - p.x) / (abs(r.x) < 1e-4 ? 1e-4 * side : r.x), ty = r.y > 0. ? (3.95 - p.y) / r.y : 1e3, y = p.y + r.y * tx;
-  vec3 c = tx < ty ? (y < -.02 ? vec3(.008) : y < .75 ? vec3(.66, .36, .004) : y < 1.9 ? vec3(.66, .65, .62) : y < 2.13 ? vec3(.72, .40, .006) : y < 2.3 ? vec3(.012) : vec3(.05, .044, .035)) : vec3(.10, .083, .062);
+  float side = r.x < 0. ? -1. : 1., tx = (side * uForm.z - p.x) / (abs(r.x) < 1e-4 ? 1e-4 * side : r.x), ty = r.y > 0. ? (uForm.w - p.y) / r.y : 1e3, y = p.y + r.y * tx;
+  vec3 c = tx < ty ? (y < -.02 ? vec3(.008) : y < .75 ? vec3(.66, .36, .004) : y < uForm.y - .02 ? vec3(.66, .65, .62) : y < uForm.y + .21 ? vec3(.72, .40, .006) : y < uForm.y + .38 ? vec3(.012) : vec3(.05, .044, .035)) : vec3(.10, .083, .062);
   return c * (p.y < -.03 ? .22 : 1.) * smoothstep(56., 44., abs(p.z + r.z * min(tx, ty)));
 }
 void main() {
@@ -84,7 +84,7 @@ void main() {
     { vec2 q = u / .9, i = floor(q); vec3 r = h3(i + seed + 50.); float d = length((q - i - .15 - .7 * r.xy) * .9); col = mix(col, vec3(.05, .045, .04), step(.72, r.z) * (1. - smoothstep(.011, .017, d + .004 * ns(u * 160.))) * .75); }
   } else if (k == ${K.RUBBER}) { float w = vK.z > .5 ? vK.z / 1000. : .04, l = ln(u.x / w, .24, f.x / w), j = ln(u.y / .34, .012, f.y / .34); col = mix(base, base * (vK.y > .5 ? vK.y / 100. : .36), max(l, j)) * (.85 + .3 * fb(u * 2.)); gl = mix(gl, .2, l); }
   else if (k == ${K.STRIPS}) { // 1972: strips across the station, u.y along the station
-    float w = .20, g = u.y / w, c = floor(g), j = ln(g, .035, f.y / w), h = h1(vec2(c, seed)); float d = fb(vec2(u.x * .35, u.y * .5) + 20.); base *= mix(.42, .85, smoothstep(-43., -27., P.z)); col = base * (.90 + .13 * h) * (.66 + .56 * d); col = mix(col, vec3(.045, .036, .028), j * .9); gl = .35; float e = fract(g) - .5; n = normalize(n + vec3(0., 0., e * e * e * 1.1));
+    float w = .20, g = u.y / w, c = floor(g), j = ln(g, .035, f.y / w), h = h1(vec2(c, seed)); float d = fb(vec2(u.x * .35, u.y * .5) + 20.); base *= mix(.42, .85, smoothstep(uDim.x, uDim.y, P.z)); col = base * (.90 + .13 * h) * (.66 + .56 * d); col = mix(col, vec3(.045, .036, .028), j * .9); gl = .35; float e = fract(g) - .5; n = normalize(n + vec3(0., 0., e * e * e * 1.1));
   } else if (k == ${K.PANEL}) { // the bent walls: narrow boards lying along the platform; kind.y the height in cm where yellow begins, kind.z how worn
     float w = .152, g = u.x / w, c = floor(g), j = ln(g, .016, f.x / w); vec3 h = h3(vec2(c, seed)); float yel = 1. - step2(vK.y * .01, u.x, f.x); float bay = vK.z > 127.5 ? 3.03 : 2.4, side = min(fract(u.y / bay), 1. - fract(u.y / bay)) * bay; vec3 wh = vec3(.80, .785, .75), ye = mix(vec3(.95, .535, .002), vec3(.88, .56, .02), mod(vK.z, 128.) / 127.); col = mix(wh, ye, yel) * (.955 + .06 * h.x);
     float d = fb(vec2(u.y * .8, u.x * 2.2) + seed); col *= .93 + .12 * d; col = mix(col, col * vec3(.80, .76, .68), smoothstep(.30, 0., u.x) * .5); col = mix(col, col * .34, j * .8); gl = mix(.62, .5, yel); occ = mix(.42, 1., smoothstep(-.05, .75, u.x)) * mix(.5, 1., smoothstep(.03, .24, side)) * mix(1., .62, smoothstep(1.75, 2.2, u.x)); n = normalize(n + tU * ((fract(g) - .5) * .035 + (h.y - .5) * .012));
@@ -122,11 +122,12 @@ void main() {
 }`;
 
 const v4 = () => Array.from({ length: NL }, () => new THREE.Vector4());
-/** lines: [{ a: [x, y, z], b: [x, y, z], color: [r, g, b], power, side, width, every }]; side 1 or -1: a tray over it opens to the tracks. */
-export function material({ lines, sky, ground, hall = false, ink, glass = false }) {
+/** lines: [{ a: [x, y, z], b: [x, y, z], color: [r, g, b], power, side, width, every }]; side 1 or -1: a tray over it opens to the tracks, 2 or -2: a tube behind the band that lights the wall, 3: a tray above it all along, 0: free.
+ * hall: a platform hall about x 0; form: the edge of its platforms, the under side of the band, the wall, the vault (metres); dim: from where to where along z the strips of a ceiling grow lighter. */
+export function material({ lines, sky, ground, hall = false, ink, glass = false, form = [3.09, 1.92, 5.95, 3.95], dim = [-1e4, -9e3] }) {
   const A = v4(), B = v4(), C = v4(); lines.slice(0, NL).forEach((l, i) => { A[i].set(...l.a, l.width ?? .02); B[i].set(...l.b, l.every ?? 0); C[i].set(...l.color.map(c => c * l.power), l.side ?? 0); });
   if (lines.length > NL) console.warn('urquinaona: more than', NL, 'lines of light in one part');
-  return aloof(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: glass, depthWrite: !glass, side: glass ? THREE.DoubleSide : THREE.FrontSide, uniforms: { uA: { value: A }, uB: { value: B }, uC: { value: C }, uN: { value: Math.min(NL, lines.length) }, uSky: { value: new THREE.Vector3(...sky) }, uGround: { value: new THREE.Vector3(...ground) }, uHall: { value: hall ? 1 : 0 }, uInk: { value: ink }, uTime: { value: 0 }, uStep: { value: new THREE.Vector3(-1e3, 1e3, 0) } } }));
+  return aloof(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: glass, depthWrite: !glass, side: glass ? THREE.DoubleSide : THREE.FrontSide, uniforms: { uA: { value: A }, uB: { value: B }, uC: { value: C }, uN: { value: Math.min(NL, lines.length) }, uSky: { value: new THREE.Vector3(...sky) }, uGround: { value: new THREE.Vector3(...ground) }, uHall: { value: hall ? 1 : 0 }, uInk: { value: ink }, uForm: { value: new THREE.Vector4(...form) }, uDim: { value: new THREE.Vector2(...dim) }, uStep: { value: new THREE.Vector3(-1e3, 1e3, 0) } } }));
 }
 
 /** The soft dark of Bag.shade. */

@@ -1,7 +1,7 @@
 // Everything above the platforms: the stairs at both ends, the rooms that share people out, the corridors, the two halls and the ways up to the street. Walked from the square: stairs, main hall, gates, the long descent, the bent corridor, the room over the tracks.
-import { K } from './light.js'; import { Bag } from './mesh.js'; import { board } from './platforms.js';
+import { K } from '../../kit/tubelight/light.js'; import { Bag, board } from '../../kit/tubelight/mesh.js';
 import { SEA, HILL, WIDE, WHITEWALL, UP, HALL1, HALL2, FRAME } from './plan.js';
-import { STEEL, DULL, BLACK, WHITE, steps, slope, rail, escalator, panelled, face, tubes, glow, cabinet, panes, posts, machine, floor, ceiling, guide, range } from './parts.js';
+import { STEEL, DULL, BLACK, WHITE, steps, slope, rail, escalator, panelled, face, tubes, glow, cabinet, panes, posts, machine, floor, ceiling, guide, range } from '../../kit/tubelight/parts.js';
 
 const SKY = { sky: [.150, .132, .110], ground: [.40, .34, .285] }, DIM = { sky: [.125, .108, .090], ground: [.17, .142, .118] };
 const GREY = { k: K.TILES, y: 34, c: 0xa29a92, gl: .72, seed: 5 }, PINK = { k: K.TILES, y: 40, z: 135, c: 0xb9968a, gl: .74, seed: 8 }, CREAM = { k: K.TILES, y: 40, z: 120, c: 0xb8a08a, gl: .72, seed: 3 }, SHEET = { c: 0x8f8a82, gl: .5 }, DARK = { c: 0x1f1d1c, gl: .3 };

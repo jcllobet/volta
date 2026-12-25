@@ -1,6 +1,6 @@
 // Pieces the halls are put together from: steps, moving stairs, rails, gates, machines, panelled walls. Each stands in the frame it is given (Bag.frame): it begins at the origin and runs or climbs towards -z.
 import { K } from './light.js';
-import { board } from './platforms.js';
+import { board } from './mesh.js';
 
 export const STEEL = { c: 0xc4c2bc, gl: .86, k: K.STEEL }, DULL = { c: 0x8f8d87, gl: .62, k: K.STEEL }, BLACK = { c: 0x17171a, gl: .5 }, RUBBER = { c: 0x111113, gl: .62 }, WHITE = { c: 0xdedbd2, gl: .55 };
 const range = (a, b, d) => { const r = []; for (let v = a; v < b - 1e-6; v += d) r.push(v); return r; };

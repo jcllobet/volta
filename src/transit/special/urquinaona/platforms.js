@@ -1,5 +1,5 @@
 // The two platforms with everything that hangs, stands and lies there: the vault of 1926, the lower ceiling of 1972, walls, bands, lamps, tracks and the mouths of the tunnels.
-import { K } from './light.js';
+import { K } from '../../kit/tubelight/light.js'; import { board } from '../../kit/tubelight/mesh.js';
 import { EDGE, TRACK, RAIL, BED, SEA, JOIN, HILL, WALL, WIDE, BAND72, STEP, PLAIN, WHITEWALL, BAND, LIP, BANDTOP, TUBE, BEND, bend, vault, low, track, FAR, OUT } from './plan.js';
 
 const STEEL = { c: 0xb4b3ae, gl: .78, k: K.STEEL }, DARK = { c: 0x2a2724, gl: .45 }, IRON = { c: 0x2b211b, gl: .5 }, WHITE = { c: 0xdcd9d0, gl: .55 }, RIBST = { c: 0x55534e, gl: .6, k: K.STEEL }, DULL_ = { c: 0x7d7b76, gl: .6, k: K.STEEL };
@@ -13,9 +13,6 @@ const said = (s, k) => ORDER[s][s < 0 ? k % 5 : k < 0 ? (k + 10) % 5 : k < 6 ? [
 const range = (a, b, d) => { const r = []; for (let v = a; v < b - 1e-6; v += d) r.push(v); return r; };
 const row = (s, x, z0, z1, m = 1) => [{ a: [s * x, TUBE[1], z0], b: [s * x, TUBE[1], z1], color: [1, .955, .87], power: 3.1 * m, side: s, width: .016, every: 1.26 }, { a: [s * (x + .55), 2.20, z0], b: [s * (x + .55), 2.20, z1], color: [1, .975, .93], power: 3.0 * m, side: 2 * s, width: .03 }];
 export const lines = [1, -1].flatMap(s => [...row(s, TUBE[0], STEP[s], SEA - .6), ...row(s, TUBE[0] + BAND72[s] - BAND, PLAIN[s], STEP[s] - .5, 1.35), { a: [s * (WHITEWALL[s] - .95), 2.75, HILL - 1.5], b: [s * (WHITEWALL[s] - .95), 2.75, PLAIN[s] - .9], color: [.93, .98, 1], power: 2.1, side: 0, width: .016, every: 1.26 }]);
-
-/** A sign of the sheet on a wall: middle [x, y, z], w by h, facing `to`; right is the way its lettering runs. */
-export const board = (B, at, id, [x, y, z], w, h, to, right, o = {}) => { const r = at[id], [a, b] = [w / 2, h / 2], up = o.up || [0, 1, 0], P = (i, j) => [x + right[0] * i * a + up[0] * j * b, y + right[1] * i * a + up[1] * j * b, z + right[2] * i * a + up[2] * j * b]; B.quad([P(-1, -1), P(1, -1), P(1, 1), P(-1, 1)], to, { k: K.SIGN, gl: .6, ...o }, [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]); };
 
 export function platforms(B, at, S) {
   const ks = [1, -1];
