@@ -15,7 +15,7 @@ export const meta = {
 };
 
 export function build(k, detail) {
-  const far = detail > 0, m = mason(k, far), { THREE, box, plate, put, paint, prism } = k, PI = Math.PI, { arch, ring, foil, shift, sweep, course, cornice, belt, walls, pinnacle, saint } = m;
+  const far = detail > 0, m = mason(k, detail), { THREE, box, plate, put, paint, prism } = k, PI = Math.PI, { arch, ring, foil, shift, sweep, course, cornice, belt, walls, pinnacle, saint } = m;
   const S0 = 0xa99b84, S1 = 0xb5a890, S2 = 0x988a74, DOOR = 0x3b2a1c, IRON = 0x1b1c1d, CLAY = 0x8f6d54;
   const B = m.site('pi', { ledges: [5.6, 13.4, 28.2, 39.9, 54.6], cells: .36, most: 4.5, stone: { course: .33, block: .66, soot: 1.4 }, light: 'kP.z > -1.5 ? .1 + .32 * exp(-y * .055) + .14 * smoothstep(12., 21., y) * smoothstep(29., 21., y) : .04 + .08 * exp(-y * .1) + .2 * smoothstep(38., 46., y)' });
   const { add } = B, C0 = -.85, TX = 22, TZ = -47.3;

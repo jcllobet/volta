@@ -1,7 +1,7 @@
 // Antic Hospital de la Santa Creu, begun in 1401: three great Gothic halls round a court with arcades, today the Library of Catalonia,
 // with the later wings of the Convalescence house, the school and the Royal Academy of Medicine beside them.
 // Measured from the laser scan of 2021-23 (ICGC, LiDAR Territorial, CC BY 4.0). Own frame: z towards carrer de l'Hospital, 0,0 near the middle of the court.
-import { mason } from './santa_maria_del_mar.js';
+import { figures, mason } from './santa_maria_del_mar.js';
 const TURN = 37.5 * Math.PI / 180, GROUND = .4;
 const toMap = ([x, z]) => [+(x * Math.cos(TURN) + z * Math.sin(TURN)).toFixed(2), +(-x * Math.sin(TURN) + z * Math.cos(TURN)).toFixed(2)];
 const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(toMap);
@@ -15,8 +15,9 @@ export const meta = {
   solid: [rect(-50.4, -9, -37.6, 13), rect(-50.4, 8.5, -21.3, 29.2), rect(-23.4, -44.2, -8.4, 29.2), rect(-21.3, -46, 40.5, -31.2), rect(27.8, -44.2, 40.5, 34.6), rect(40.4, -29, 64, 31), rect(-8.6, 9.4, -1.8, 28.4), rect(-14, 28, -3, 68), rect(21.6, 15.5, 28, 34.6)],
 };
 
-export function build(k, detail) {
-  const far = detail > 0, m = mason(k, far), { THREE, box, plate, put, paint, prism, hash } = k, PI = Math.PI, { arch, ring, foil, shift, sweep, course, cornice, belt, walls, saint, leaf } = m;
+export async function build(k, detail) {
+  await figures();
+  const far = detail > 0, m = mason(k, detail), { THREE, box, plate, put, paint, prism, hash } = k, PI = Math.PI, { arch, ring, foil, shift, sweep, course, cornice, belt, walls, saint, leaf } = m;
   const S0 = 0xa3957f, S1 = 0xb2a48c, S2 = 0x8f826e, WASH = 0xb39f7e, DOOR = 0x3c2a1c, IRON = 0x1b1c1d, CLAY = 0x8f6d54, B0 = -1.4, N = 9, Z = i => -32.6 + i * 5.35;
   const B = m.site('creu', { ledges: [6.2, 14.6], cells: .4, most: 10, stone: { course: .3, block: .6, tone: .19, soot: 1.35 }, glow: .3, clear: true, light: '(kP.x > -9. && kP.x < 29. && kP.z > -32. ? .12 + .2 * exp(-(y + .4) * .1) : .06 + .1 * exp(-(y + .4) * .1))' });
   const { add, hall } = B, EA = 14.95, RI = 17.85, two = f => { for (const s of [-1, 1]) f(s); };
@@ -46,7 +47,7 @@ export function build(k, detail) {
     // the open stair to the library, in the corner of the court
     for (let i = 0; i < 22; i++) add('stone', box(.34, .3 * (i + 1) + .4, 2.2, i % 2 ? S1 : S0, 14.2 + i * .34, (.3 * (i + 1) - .4) / 2, -25.4)); two(s => add('stone', put(box(9.9, .75, .24, S1), { at: [17.9, 3.75, -25.4 + s * 1.15], rot: [0, 0, Math.atan2(6.6, 7.5)] }))); }
   // the stone cross of the court, baroque, on a twisted column
-  { const x = 8.5, z = -9; add('stone', [0, 1, 2].map(i => put(paint(new THREE.CylinderGeometry(1.7 - i * .42, 1.75 - i * .42, .28, 8), i % 2 ? S1 : S0), { at: [x, -.26 + i * .28, z] }))); add('stone', [box(.95, 1.1, .95, S0, x, .95, z), box(1.12, .14, 1.12, S1, x, 1.55, z)]); if (far) add('stone', box(.3, 3.4, .3, S1, x, 3.2, z)); else { const rows = Array.from({ length: 27 }, (_, i) => Array.from({ length: 12 }, (_, j) => { const a = j / 12 * 2 * PI, y = i / 26, t = y * PI * 7, r = .2 * (1 + .22 * Math.cos(a * 2 - t)); return [x + Math.cos(a) * r, 1.62 + y * 2.9, z - Math.sin(a) * r]; })); add('smooth', k.skin(rows, S1, { closeU: true })); add('stone', [...put(m.pillar(.21, .75, S1), { at: [x, 4.4, z] }), box(.6, .18, .6, S1, x, 5.2, z), box(.13, 1.35, .13, S1, x, 5.95, z), box(.85, .13, .13, S1, x, 6.2, z), ...saint(.95, S1, { veil: true, holds: 'child', seed: 1 }).map(g => g.translate(x, 5.28, z + .14))]); } }
+  { const x = 8.5, z = -9; add('stone', [0, 1, 2].map(i => put(paint(new THREE.CylinderGeometry(1.7 - i * .42, 1.75 - i * .42, .28, 8), i % 2 ? S1 : S0), { at: [x, -.26 + i * .28, z] }))); add('stone', [box(.95, 1.1, .95, S0, x, .95, z), box(1.12, .14, 1.12, S1, x, 1.55, z)]); if (far) add('stone', box(.3, 3.4, .3, S1, x, 3.2, z)); else { const rows = Array.from({ length: 27 }, (_, i) => Array.from({ length: 12 }, (_, j) => { const a = j / 12 * 2 * PI, y = i / 26, t = y * PI * 4, r = .2 * (1 + .22 * Math.cos(a * 2 - t)); return [x + Math.cos(a) * r, 1.62 + y * 2.9, z - Math.sin(a) * r]; })); add('smooth', k.skin(rows, S1, { closeU: true })); add('stone', [...put(m.pillar(.21, .75, S1), { at: [x, 4.4, z] }), box(.6, .18, .6, S1, x, 5.2, z), box(.13, 1.35, .13, S1, x, 5.95, z), box(.85, .13, .13, S1, x, 6.2, z), ...saint(.95, S1, { veil: true, holds: 'child'}).map(g => g.translate(x, 5.28, z + .14))]); } }
 
   // ---------- the cross wing by the passage, and the building on the other side of it
   hall([-8.7, 9.4, -1.9, 28.3], B0, 14.8, 17.5, 'z', S0, CLAY, { ops: { right: [pane(-6, 9.4), pane(0, 9.4), pane(6, 9.4), pane(-6, 4.6), pane(6, 4.6), pane(0, 4.6)], front: [tall(0, 8)], back: [tall(0, 8.6, 1.3, 4)] } });

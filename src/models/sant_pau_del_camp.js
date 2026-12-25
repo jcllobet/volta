@@ -1,7 +1,7 @@
 // Sant Pau del Camp, 12th century on much older stones: a small Romanesque cross with a cloister of lobed arches, once out in the fields.
 // Measured from the laser scan of 2021-23 (ICGC, LiDAR Territorial, CC BY 4.0). Own frame: x to the right for somebody in
 // front of the west door, z out of the front. Heights are the scan's, lifted by GROUND so that the garden before the door lies at 0.
-import { mason } from './santa_maria_del_mar.js';
+import { figures, mason } from './santa_maria_del_mar.js';
 const CX = -10.5, CZ = 3.5, TURN = -48.6 * Math.PI / 180, GROUND = .55;
 const toMap = ([x, z]) => [+(x * Math.cos(TURN) + z * Math.sin(TURN) + CX).toFixed(2), +(-x * Math.sin(TURN) + z * Math.cos(TURN) + CZ).toFixed(2)];
 const PLOT = [[-5.9, 1.2], [5.1, 1.2], [4, 11.6], [26.4, 11.6], [26.4, -10], [31.3, -10], [31.3, -16.8], [10, -17.4], [9.6, -22.6], [4.4, -23], [2, -24.6], [-3, -24.8], [-6, -21.4], [-11.4, -21.2], [-11.4, -8.8], [-5.9, -8.6]].map(toMap);
@@ -15,8 +15,9 @@ export const meta = {
   solid: [PLOT],
 };
 
-export function build(k, detail) {
-  const far = detail > 0, m = mason(k, far), { THREE, box, plate, put, paint, prism, hash } = k, PI = Math.PI, { arch, ring, shift, sweep, course, cornice, belt, walls, saint, leaf, shaft } = m;
+export async function build(k, detail) {
+  await figures();
+  const far = detail > 0, m = mason(k, detail), { THREE, box, plate, put, paint, prism, hash } = k, PI = Math.PI, { arch, ring, shift, sweep, course, cornice, belt, walls, saint, leaf, shaft } = m;
   const S0 = 0xa29280, S1 = 0xb0a18a, S2 = 0x8f816d, MARBLE = 0xc9c2b2, DOOR = 0x3f2c1d, IRON = 0x1b1c1d, CLAY = 0x8f6d54, B0 = -1.6;
   const B = m.site('pau', { ledges: [7.1, 9.6, 15.9, 19.9], cells: .24, most: 3, stone: { course: .235, block: .42, joint: .012, tone: .2, hue: .7, soot: 1.2 }, light: '(kP.z > .6 && kP.x < 6. ? .14 + .34 * exp(-(y + .6) * .1) : .05) + (kP.y > 9.8 ? .16 : 0.)' });
   const { add, hall } = B, two = f => { for (const s of [-1, 1]) f(s); };
@@ -36,7 +37,7 @@ export function build(k, detail) {
     for (let i = 0; i < (far ? 1 : 4); i++) add('stone', sweep(shift(arch(2.72 - i * .24, 3.72 - i * .11, 1.36 - i * .12, 10, 2.2), mid, -.52), i === 1 ? [[-.12, -.18], [-.11, -.07], [-.06, 0], [0, .015], [.02, 0]] : [[-.13, -.18], [-.12, 0], [.02, 0], [.05, 0]], i % 2 ? S1 : S0), [0, 0, W + .34 - i * .14]);
     if (!far) two(s => { add('smooth', m.shaft(.115, 1.95, MARBLE, mid + s * 1.13, -.32, W + .17, .4)); add('stone', [box(.5, .2, .42, S1, mid + s * 1.15, 1.72, W + .12), box(.44, .24, .4, S1, mid + s * 1.13, -.44, W + .15)]); add('smooth', put(box(.4, .3, .3, MARBLE), { at: [mid + s * 1.13, 1.48, W + .16] })); });
     // tympanum: Christ between Peter and Paul, with a Latin inscription round it
-    add('stone', [plate(shift(arch(2.05, 1.12, 1.03, 9, 0), mid, 1.72), .2, S1, [], 0).translate(0, 0, W - .18), box(2.1, .34, .26, S1, mid, 1.62, W - .12)]); if (!far) { add('stone', saint(.86, S1, { holds: 'bless', halo: true, seed: 1 }).map(g => g.translate(mid, 1.8, W - .02))); two(s => add('stone', saint(.68, S1, { holds: s < 0 ? 'key' : 'book', halo: true, seed: 3 + s, turn: -s * .4 }).map(g => g.translate(mid + s * .52, 1.8, W - .03)))); for (let i = 0; i < 26; i++) add('smooth', box(.035, .1 + hash(i, 3) * .04, .01, 0x574c3d, mid - .93 + i * .074, 1.62, W + .015)); }
+    add('stone', [plate(shift(arch(2.05, 1.12, 1.03, 9, 0), mid, 1.72), .2, S1, [], 0).translate(0, 0, W - .18), box(2.1, .34, .26, S1, mid, 1.62, W - .12)]); if (!far) { add('stone', saint(.86, S1, { holds: 'bless', halo: true}).map(g => g.translate(mid, 1.8, W - .02))); two(s => add('stone', saint(.68, S1, { holds: s < 0 ? 'key' : 'book', halo: true, turn: -s * .4 }).map(g => g.translate(mid + s * .52, 1.8, W - .03)))); for (let i = 0; i < 26; i++) add('smooth', box(.035, .1 + hash(i, 3) * .04, .01, 0x574c3d, mid - .93 + i * .074, 1.62, W + .015)); }
     const d = m.door(1.85, 2.05, .01, DOOR, IRON, { bands: 5 }); add('timber', far ? box(1.9, 2.1, .1, DOOR, 0, 1.05, 0) : d.wood, [mid, -.55, W - .5]); add('paint', d.iron, [mid, -.55, W - .5]); add('smooth', [box(2.6, .18, .8, 0x8b8171, mid, -.52, W + .6), box(3.2, .16, 1.3, 0x8b8171, mid, -.6, W + .8), box(3, 4.4, .1, S2, mid, 1.2, W - .75)]);
     // winged signs above the corners of the arch: angel and eagle, lion and ox below; the hand of God in a ring at the crown
     if (!far) { const wing = s => [k.skin([[[.02, 0, 0], [.12, .02, .05], [.3, -.12, .02]], [[.03, .16, 0], [.16, .2, .06], [.34, .14, .02]], [[.04, .3, 0], [.12, .34, .04], [.22, .4, .01]]].map(r => r.map(([x, y, z]) => [s * x, y, z])).map(r => s > 0 ? r : r.reverse()), S1, { smooth: false })]; two(s => { const at = [mid + s * 1.72, 3.72, W + .36]; add('stone', [...wing(-1), ...wing(1), k.body([{ at: [0, -.16, .02], r: [.07, .05] }, { at: [0, .06, .04], r: [.1, .07] }, { at: [0, .22, .04], r: [.06, .05] }], S1, 7), k.ball(.065, S1, s * .02, .32, .06)], at); const b = [mid + s * 1.72, 2.5, W + .36]; add('stone', [k.body([{ at: [-.24 * s, .06, .04], r: [.08, .1] }, { at: [0, .08, .07], r: [.1, .12] }, { at: [.2 * s, .14, .06], r: [.08, .1] }], S1, 7), k.ball(.09, S1, .29 * s, .24, .08), ...[-.2, .16].map(x => box(.06, .22, .07, S1, x * s, -.1, .05))], b); }); two(q => add('stone', plate([[-.42, 0], [.42, 0], [.42, 1.02], [-.42, 1.02]], .1, S0, [[[-.35, .07], [.35, .07], [.35, .95], [-.35, .95]]]).translate(mid + q * 1.72, 3.42, W + .38))); add('stone', plate([[-.42, 0], [.42, 0], [.42, .8], [-.42, .8]], .1, S1, [ring(.32, 18, 0, .4)]).translate(mid, 3.96, W + .38)); add('stone', [put(paint(new THREE.TorusGeometry(.24, .045, 6, 20), S1), { at: [mid, 4.36, W + .36] }), k.body([{ at: [0, 4.2, W + .37], r: [.05, .04] }, { at: [0, 4.33, W + .4], r: [.085, .045] }, { at: [0, 4.4, W + .4], r: [.07, .04] }], S1, 7).translate(mid, 0, 0), ...[-.045, 0, .045].map(x => k.capsule([mid + x, 4.4, W + .4], [mid + x, 4.53, W + .4], .02, S1))]); } }

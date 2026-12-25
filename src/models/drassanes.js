@@ -15,7 +15,7 @@ export const meta = {
 };
 
 export function build(k, detail) {
-  const far = detail > 0, m = mason(k, far), { THREE, box, plate, put, paint, prism } = k, PI = Math.PI, { arch, ring, shift, sweep, course, cornice, belt } = m;
+  const far = detail > 0, m = mason(k, detail), { THREE, box, plate, put, paint, prism } = k, PI = Math.PI, { arch, ring, shift, sweep, course, cornice, belt } = m;
   const S0 = 0xa99a80, S1 = 0xb7a88d, S2 = 0x94866f, CLAY = 0x8f6d54, STEEL = 0x34393a, WOOD = 0x5a4130, IRON = 0x1b1c1d, B0 = -1;
   const B = m.site('dras', { ledges: [7.4, 9.2], cells: .42, most: 6, stone: { course: .36, block: .68, joint: .012, tone: .2, hue: .75, soot: 1.4, foot: 1.3 }, light: '.1 + .3 * exp(-y * .13)' });
   const { add, hall, face } = B, two = f => { for (const s of [-1, 1]) f(s); };
@@ -25,7 +25,7 @@ export function build(k, detail) {
    */
   const end = (x, w, z, ry, v, r, a, h, fill, up = .35) => {
     const rise = a * .5, top = r + up, side = v + up, hole = arch(a, h, rise, far ? 5 : 14, .02), at = [x, 0, z], q = Math.atan2(r - v, w / 2), L = Math.hypot(w / 2, r - v);
-    add('stone', plate([[-w / 2, B0], [w / 2, B0], [w / 2, side], [0, top], [-w / 2, side]], .95, S0, fill === 'wall' && far ? [] : [hole]).translate(0, 0, -.475), at, ry); if (up) two(s => add('stone', put(box(L + .1, .2, 1.25, S1), { at: [s * w / 4, (side + top) / 2 + .08, -.47], rot: [0, 0, -s * q] }), at, ry));
+    add('stone', m.panel([[-w / 2, B0], [w / 2, B0], [w / 2, side], [0, top], [-w / 2, side]], .95, S0, fill === 'wall' && far ? [] : [hole]).translate(0, 0, -.475), at, ry); if (up) two(s => add('stone', put(box(L + .1, .2, 1.25, S1), { at: [s * w / 4, (side + top) / 2 + .08, -.47], rot: [0, 0, -s * q] }), at, ry));
     // long wedge stones round the arch
     const n = Math.round(a * 1.9), sp = h - rise; if (!far) for (let i = 0; i < n; i++) { const t0 = i / n * PI, t1 = (i + .94) / n * PI, R = a / 2, o = (t, d) => [Math.cos(t) * (R + d), sp + Math.sin(t) * (R + d)]; add('stone', plate([o(t0, .02), o(t0, .62), o(t1, .62), o(t1, .02)], .16, i % 2 ? S1 : S0).translate(0, 0, .04), at, ry); } two(s => add('stone', box(.62, .34, 1.1, S1, s * (a / 2 + .06), sp - .1, -.42), at, ry));
     const pane = (d, slot, hex) => add(slot, m.flat(arch(a, h, rise, far ? 5 : 14, .02), hex, -d), at, ry);
@@ -57,7 +57,7 @@ export function build(k, detail) {
   add('tiles', prism([[36.7, -25.5], [41.5, -25.5], [41.5, -62.5], [36.7, -62.5]], 9.7, 9.95, CLAY)); B.face([36.9, -25.5], [41.3, -25.5], B0, 9.8, S0, [{ x: 0, y: 5, w: 1.3, h: 2.2, plain: true, rise: .01, hex: S1 }]); B.slab([36.9, 8, -12], [36.9, 8, -5], [41.4, 5.3, -5], [41.4, 5.3, -25.5], CLAY); B.slab([36.9, 8, -25.5], [36.9, 8, -12], [41.4, 5.3, -25.5], [41.4, 5.2, -25.6], CLAY); B.face([41.3, -5], [41.3, -25.5], B0, 5.2, S0, rows(20.5, [2])); B.face([36.9, -5], [41.3, -5], B0, 5.2, S0);
 
   // skylights along the great nave and one of the low ones, copper on the ridges, pale ribs across the tiles
-  { const strip = (x, xr, v, r, z0, z1, a, b) => { const t = Math.atan2(r - v, Math.abs(xr - x)), s = Math.sign(x - xr), n = Math.round((z0 - z1) / 3.4), L = Math.abs(xr - x) / Math.cos(t); for (let i = 0; i < n; i++) { const f = (a + b) / 2, z = z0 + (z1 - z0) * (i + .5) / n; add('window', put(box(L * (b - a), .1, 3.1, 0x9fb0b2), { at: [xr + (x - xr) * f, r + (v - r) * f + .07, z], rot: [0, 0, -s * t] })); if (!far) add('paint', put(box(L * (b - a) + .16, .14, .12, 0xb9bdb8), { at: [xr + (x - xr) * f, r + (v - r) * f + .07, z - 1.65], rot: [0, 0, -s * t] })); } };
+  { const strip = (x, xr, v, r, z0, z1, a, b) => { const t = Math.atan2(r - v, Math.abs(xr - x)), s = Math.sign(x - xr), n = far ? 1 : Math.round((z0 - z1) / 3.4), L = Math.abs(xr - x) / Math.cos(t); for (let i = 0; i < n; i++) { const f = (a + b) / 2, z = z0 + (z1 - z0) * (i + .5) / n; add('window', put(box(L * (b - a), .1, (z0 - z1) / n - .3, 0x9fb0b2), { at: [xr + (x - xr) * f, r + (v - r) * f + .07, z], rot: [0, 0, -s * t] })); if (!far) add('paint', put(box(L * (b - a) + .16, .14, .12, 0xb9bdb8), { at: [xr + (x - xr) * f, r + (v - r) * f + .07, z - 1.65], rot: [0, 0, -s * t] })); } };
     strip(9.25, 0, 9.6, 14.15, -26, -112, .62, .84); strip(-9.25, 0, 9.6, 14.15, -26, -112, .62, .84); strip(27.3, 22.8, 9.9, 12, -30, -60, .3, .75);
     const ridge = (x, y, z0, z1) => add('paint', put(box(.34, .34, z0 - z1, 0x6f9c80), { at: [x, y + .06, (z0 + z1) / 2], rot: [0, 0, PI / 4] })); T.slice(0, 3).forEach((a, i) => ridge((a + T[i + 1]) / 2, 13.95, -26.4, i ? -86.2 : -61.8)); ridge(36.9, 11.5, -76, -149);
     const rib = (x0, x1, v, r, z) => { const xm = (x0 + x1) / 2, t = Math.atan2(r - v, (x1 - x0) / 2), L = (x1 - x0) / 2 / Math.cos(t); two(s => add('smooth', put(box(L, .1, .3, 0xb9ad98), { at: [xm + s * (x1 - x0) / 4, (v + r) / 2 + .05, z], rot: [0, 0, -s * t] }))); }; if (!far) { for (let i = 0; i < 3; i++) for (let z = -35; z > (i ? -86 : -62); z -= 10.2) rib(T[i], T[i + 1], 9.75, 13.95, z); for (let i = 0; i < 7; i++) { if (i === 3) continue; for (let z = -22; z > -61; z -= 9.6) rib(E[i], E[i + 1], 9.9, 12, z); } }

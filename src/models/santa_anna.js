@@ -1,7 +1,7 @@
 // Santa Anna, 12th to 15th century: the church of the canons of the Holy Sepulchre, hidden in a quiet yard two steps from Plaça de Catalunya.
 // Measured from the laser scan of 2021-23 (ICGC, LiDAR Territorial, CC BY 4.0). Own frame: x along the nave towards the altar,
 // z towards the yard (Plaça de Ramon Amadeu) and its door in the end of the transept. The cloister stands askew and has a frame of its own.
-import { mason } from './santa_maria_del_mar.js';
+import { figures, mason } from './santa_maria_del_mar.js';
 const D = Math.PI / 180, TURN = 14.9 * D, SKEW = 38 * D, CLO = [-24.3, 1];
 const toMap = ([x, z]) => [+(x * Math.cos(TURN) + z * Math.sin(TURN)).toFixed(2), +(-x * Math.sin(TURN) + z * Math.cos(TURN)).toFixed(2)];
 const PLOT = [[-41, -.3], [-21.8, -15.2], [-17.3, -11.6], [-10, -16.8], [-4.5, -11.8], [9, -14], [20.4, -14.2], [29.7, -14], [30, 6.6], [29.8, 14.3], [20, 14.3], [9, 14.2], [9, 13.6], [4.8, 13.6], [4.8, 6.4], [-8.5, 6.3], [-25.6, 19.6]].map(toMap);
@@ -15,8 +15,9 @@ export const meta = {
   solid: [PLOT],
 };
 
-export function build(k, detail) {
-  const far = detail > 0, m = mason(k, far), { THREE, box, plate, put, paint, prism } = k, PI = Math.PI, { arch, ring, foil, shift, sweep, course, cornice, belt, walls, saint, leaf, shaft } = m;
+export async function build(k, detail) {
+  await figures();
+  const far = detail > 0, m = mason(k, detail), { THREE, box, plate, put, paint, prism } = k, PI = Math.PI, { arch, ring, foil, shift, sweep, course, cornice, belt, walls, saint, leaf, shaft } = m;
   const S0 = 0xa1927b, S1 = 0xb0a188, S2 = 0x8d806b, DOOR = 0x3f2b1b, IRON = 0x1b1c1d, CLAY = 0x8f6d54, B0 = -1, two = f => { for (const s of [-1, 1]) f(s); };
   const opt = { ledges: [9.9, 12.4, 15.6, 17.3], cells: .26, most: 3.4, stone: { course: .27, block: .5, joint: .011, tone: .2, hue: .7, soot: 1.35 }, light: '.08 + .3 * exp(-y * .16) + .14 * smoothstep(14., 17., y)' }, B = m.site('anna', opt), { add, hall, slab } = B;
   const slit = (x, y, w = .8, h = 3.2) => ({ x, y, w, h, rise: w / 2, lights: 1, hood: .14, foils: 0, orders: 2, hex: S1 });
@@ -38,7 +39,7 @@ export function build(k, detail) {
   // ---------- the door of about 1300 in the end of the transept: pointed orders on slim shafts, a carved band of leaves for capitals
   { const x = 14.5, z = 14, W = 2.2, sp = 2.85, n = far ? 2 : 6; add('stone', [box(6.7, 7.2, .5, S0, x, 2.6, z + .2)].slice(far ? 0 : 1)); if (!far) add('stone', plate([[-3.35, B0], [3.35, B0], [3.35, 6.5], [-3.35, 6.5]], .5, S0, [arch(3.95, 5.65, 2.65, 10, B0 + .02)]), [x, 0, z + .22]);
     for (let i = 0; i < n; i++) { const w = 3.95 - i * .32, r = 2.65 - i * .2, d = z + .47 - i * .2; add('stone', sweep(arch(w, sp + r, r, far ? 4 : 11, sp), i % 2 ? [[-.16, -.22], [-.14, -.1], [-.05, 0], [.02, 0], [.05, -.1]] : [[-.16, -.22], [-.15, -.12], [-.11, -.01], [-.04, .03], [.02, 0], [.04, -.1]], i % 2 ? S0 : S1), [x, 0, d]); if (!far) two(s => { add('stone', [...shaft(.075, sp - .2, S1, x + s * (w / 2 - .07), .12, d - .04, .34), box(.26, .22, .28, S1, x + s * (w / 2 - .05), sp - .07, d - .06), box(.3, .5, .34, S0, x + s * (w / 2), -.12, d - .06)]); }); }
-    add('stone', sweep(arch(4.05, 5.72, 2.7, 12, sp - .1), m.drip(.2, .24), S1), [x, 0, z + .47]); two(s => add('stone', [box(.5, .3, .4, S1, x + s * 2.15, sp - .16, z + .55), course(1.3, cornice(.2, .16), S1, x + s * 2.7, sp - .05, z + .47)])); add('stone', [course(6.8, cornice(.3, .28), S1, x, 6.35, z + .47), plate(arch(2.35, sp + 1.7, 1.65, 8, sp - .3), .18, S1).translate(x, 0, z - .7), box(2.4, .36, .3, S1, x, sp - .12, z - .62), box(6, 8, .1, S2, x, 3, z - .95)]); if (!far) add('stone', saint(1.05, S1, { veil: true, holds: 'child', seed: 1 }).map(g => g.translate(x, sp + .08, z - .5)));
+    add('stone', sweep(arch(4.05, 5.72, 2.7, 12, sp - .1), m.drip(.2, .24), S1), [x, 0, z + .47]); two(s => add('stone', [box(.5, .3, .4, S1, x + s * 2.15, sp - .16, z + .55), course(1.3, cornice(.2, .16), S1, x + s * 2.7, sp - .05, z + .47)])); add('stone', [course(6.8, cornice(.3, .28), S1, x, 6.35, z + .47), plate(arch(2.35, sp + 1.7, 1.65, 8, sp - .3), .18, S1).translate(x, 0, z - .7), box(2.4, .36, .3, S1, x, sp - .12, z - .62), box(6, 8, .1, S2, x, 3, z - .95)]); if (!far) add('stone', saint(1.05, S1, { veil: true, holds: 'child'}).map(g => g.translate(x, sp + .08, z - .5)));
     const d = m.door(2.15, sp - .25, .01, DOOR, IRON, { bands: 5 }); add('timber', far ? box(2.2, 2.7, .1, DOOR, 0, 1.35, 0) : d.wood, [x, 0, z - .68]); add('paint', d.iron, [x, 0, z - .68]); add('smooth', [box(5.2, .16, 1.6, 0x8a8172, x, .02, z + 1), box(4.4, .16, 1, 0x8a8172, x, .16, z + .8)]); for (const q of far ? [] : [-3, 3]) { const l = m.lantern(IRON); add('paint', l.iron, [x + q, 3.5, z + .1]); add('glow', l.glow, [x + q, 3.5, z + .1]); }
     if (!far) { add('stone', sweep(arch(1.5, 2.7, 1.3, 8), [[-.1, -.1], [0, .1], [.16, .12], [.22, 0]], S1), [x, 7.1, z]); add('glass', m.flat(arch(1.5, 2.7, 1.3, 8), 0x20262c, .02), [x, 7.1, z]); add('stone', plate(arch(1.5, 2.7, 1.3, 8), .1, S1, [arch(.52, 1.9, .5, 5, .06).map(([a, b]) => [a - .36, b]), arch(.52, 1.9, .5, 5, .06).map(([a, b]) => [a + .36, b]), foil(.24, 4, 0, 2.12)]), [x, 7.1, z + .06]); } }
 

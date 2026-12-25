@@ -1,7 +1,7 @@
 // Sants Just i Pastor, 1342 to the 16th century: one tall Gothic nave between chapels, one finished tower and the stump of a second.
 // Measured from the laser scan of 2021-23 (ICGC, LiDAR Territorial, CC BY 4.0). Own frame: x to the right for somebody on
 // Plaça de Sant Just, z out of the front. Heights are the scan's, lowered by GROUND so that the square before the door lies at 0.
-import { mason } from './santa_maria_del_mar.js';
+import { figures, mason } from './santa_maria_del_mar.js';
 const TURN = 125.8 * Math.PI / 180, GROUND = -.8;
 const toMap = ([x, z]) => [+(x * Math.cos(TURN) + z * Math.sin(TURN)).toFixed(2), +(-x * Math.sin(TURN) + z * Math.cos(TURN)).toFixed(2)];
 const PLOT = [[-9, 18.3], [-9, 22], [-7.8, 23.4], [12.3, 23.5], [13.7, 21.9], [13.7, -17.2], [9.8, -17.2], [6.2, -21.2], [-1.2, -21.2], [-5, -17.2], [-8.8, -17], [-8.8, -9.6], [-19, -9.6], [-19, 4.6], [-8.8, 4.6]].map(toMap);
@@ -15,8 +15,9 @@ export const meta = {
   solid: [PLOT],
 };
 
-export function build(k, detail) {
-  const far = detail > 0, m = mason(k, far), { THREE, box, plate, put, paint, prism } = k, PI = Math.PI, { arch, ring, foil, shift, sweep, course, cornice, belt, walls, pinnacle, saint, leaf, shaft } = m;
+export async function build(k, detail) {
+  await figures();
+  const far = detail > 0, m = mason(k, detail), { THREE, box, plate, put, paint, prism } = k, PI = Math.PI, { arch, ring, foil, shift, sweep, course, cornice, belt, walls, pinnacle, saint, leaf, shaft } = m;
   const S0 = 0xa79a84, S1 = 0xb5a890, S2 = 0x958873, DOOR = 0x35261a, IRON = 0x1b1c1d, CLAY = 0x8f6d54, B0 = -.6, G0 = .8, two = f => { for (const s of [-1, 1]) f(s); };
   const B = m.site('just', { ledges: [12.9, 24.1, 28.6, 37.1], cells: .3, most: 4, stone: { course: .32, block: .62, tone: .17, soot: 1.4 }, light: '(kP.z > 17. ? .1 + .28 * exp(-y * .07) : .04) + .14 * smoothstep(26., 33., y)' }), { add, face } = B, C = 2.3;
   const tall = (x, y = 15, w = 1.9, h = 7.4) => ({ x, y, w, h, rise: w * .88, lights: 2, hood: .18, hex: S1 }), slit = (x, y, w = .8, h = 2.8) => ({ x, y, w, h, rise: w * .85, lights: 1, foils: 0, hood: .14, hex: S1 });
@@ -24,7 +25,7 @@ export function build(k, detail) {
   // ---------- the front: the porch bay, its door of three orders under a gable, and the great window behind
   { const Z = 23.45; add('stone', plate([[-3.5, B0], [8.1, B0], [8.1, 13.2], [-3.5, 13.2]], .8, S0, [shift(arch(4.5, 7.5, 3.6, 10, 0), C, G0)]), [0, 0, Z - .4]); add('stone', [course(11.7, cornice(.4, .34), S1, C, 12.8, Z), box(11.7, .55, .4, S0, C, 13.35, Z - .2), box(11.8, .14, .55, S1, C, 13.65, Z - .2)]); add('smooth', box(11.6, .16, 3.2, S2, C, 12.35, 21.6));
     const n = far ? 2 : 6; for (let i = 0; i < n; i++) { const w = 4.5 - i * .29, r = 3.6 - i * .2; add('stone', sweep(arch(w, 3.9 + r, r, far ? 4 : 12, .3), i % 2 ? [[-.145, -.26], [-.13, -.1], [-.05, 0], [.02, -.08]] : [[-.145, -.26], [-.14, -.12], [-.1, -.01], [-.03, .04], [.03, 0], [.05, -.1]], i % 2 ? S0 : S1), [C, G0, Z - .03 - i * .24]); if (!far) two(s => add('stone', [box(.2, .3, .3, S1, C + s * (w / 2 - .06), G0 + 3.8, Z - .08 - i * .24), leaf(.1, S1, C + s * (w / 2 - .1), G0 + 3.82, Z + .07 - i * .24), box(.24, .34, .3, S1, C + s * (w / 2 - .05), G0 + .2, Z - .08 - i * .24)])); }
-    const dz = Z - 1.5; add('stone', [plate(arch(3.1, 6.55, 2.7, 9, 3.6), .2, S1).translate(C, G0, dz), box(3.2, .4, .36, S1, C, G0 + 3.7, dz + .12), box(5.6, 9, .15, S2, C, 4.6, dz - .3)]); if (!far) { add('stone', saint(1.6, S1, { veil: true, holds: 'child', seed: 1 }).map(g => g.translate(C, G0 + 3.92, dz + .3))); two(s => add('stone', saint(1.15, S1, { holds: 'staff', halo: true, seed: 3 + s, turn: -s * .4 }).map(g => g.translate(C + s * .85, G0 + 3.92, dz + .26)))); }
+    const dz = Z - 1.5; add('stone', [plate(arch(3.1, 6.55, 2.7, 9, 3.6), .2, S1).translate(C, G0, dz), box(3.2, .4, .36, S1, C, G0 + 3.7, dz + .12), box(5.6, 9, .15, S2, C, 4.6, dz - .3)]); if (!far) { add('stone', saint(1.6, S1, { veil: true, holds: 'child'}).map(g => g.translate(C, G0 + 3.92, dz + .3))); two(s => add('stone', saint(1.15, S1, { holds: 'staff', halo: true, turn: -s * .4 }).map(g => g.translate(C + s * .85, G0 + 3.92, dz + .26)))); }
     const d = m.door(2.95, 3.55, .01, DOOR, IRON, { bands: 5 }); add('timber', far ? box(3, 3.5, .1, DOOR, 0, 1.75, 0) : d.wood, [C, G0, dz + .06]); add('paint', d.iron, [C, G0, dz + .06]);
     // gable with crockets between two pinnacles
     const a = Math.atan2(4.6, 3.05), hood = arch(4.7, 7.62, 3.68, 11, 0).filter(p => p[1] > 5.35); if (!far) add('stone', plate([[3.05, 5.3], [0, 9.9], [-3.05, 5.3], ...hood.slice().reverse()], .26, S1, [foil(.42, 3, 0, 8.4)]), [C, G0, Z + .12]); two(s => { add('stone', put(box(5.7, .2, .46, S1), { at: [C + s * 1.55, G0 + 7.62, Z + .14], rot: [0, 0, -s * a] })); if (!far) for (let i = 0; i < 7; i++) { const f = (i + .5) / 7.3; add('stone', put(m.crocket(.2, S1, s > 0 ? PI / 2 - a : PI / 2 + a), { at: [C + s * (3.05 * (1 - f) + .08), G0 + 5.35 + 4.6 * f, Z + .14] })); } add('stone', pinnacle(.52, 9.4, S1, { n: 6, shaft: .68 }).map(g => g.translate(C + s * 3.15, G0 - .4, Z + .16))); }); add('stone', [leaf(.26, S1, C, G0 + 10.1, Z + .14), leaf(.17, S1, C, G0 + 10.45, Z + .14)]); add('stone', course(11.8, [[0, 0], [.9, .18], [1.25, .18], [1.4, 0]], S1, C, 0, Z));
