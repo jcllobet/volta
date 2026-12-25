@@ -1,5 +1,5 @@
 """The Cadastre's buildings round the ride area (src/city.js) -> pickle for build_map.py.
-usage: cadastre.py cadastre_bu_08900.zip work/cadastre.pkl
+usage: cadastre.py cadastre_bu_08900.zip [another town's zip ...] work/cadastre.pkl
 The zip is the INSPIRE download of the Dirección General del Catastro (EPSG:25831). `building` gives year, use and outline of a cadastral
 building, `buildingpart` cuts it into pieces with a number of floors each; light wells and courtyards are simply not covered by any piece.
 Out: {ref: dict(year, use, units, parts=[(floors, [ring, hole, ...])])}, rings as (n, 2) arrays in world metres (x east, z south).
@@ -156,8 +156,8 @@ def block(items):
     return [(G[n][0], G[n][1], q) for n, p in zip(alive, slim) for q in shapely.get_parts(p) if q.area > 1]
 
 
-def main(src, out):
-    t = time.time(); blds = {}; bare = {}
+def read(src, blds, bare, t):
+    """Adds the houses of one town's zip."""
     with zipfile.ZipFile(src) as z:
         name = {k: next(n for n in z.namelist() if n.endswith(f'.{k}.gml')) for k in ('building', 'buildingpart')}
         for el in features(z, name['building'], EXT + 'Building'):
@@ -171,6 +171,11 @@ def main(src, out):
         for el in features(z, name['buildingpart'], EXT + 'BuildingPart'):
             ref = el.get(GML + 'id').split('.')[-1].split('_')[0]
             if ref in blds: blds[ref]['parts'] += [(number(el, 'numberOfFloorsAboveGround') or 0, r) for r in rings(el)]
+
+
+def main(*srcs, out):
+    t = time.time(); blds = {}; bare = {}
+    for src in srcs: read(src, blds, bare, t)
     lone = 0
     for ref, b in blds.items():   # no parts listed: the outline, one floor high
         if not b['parts']: b['parts'] = [(1, r) for r in bare[ref]]; lone += 1
@@ -180,4 +185,4 @@ def main(src, out):
     print('parts', sum(len(b['parts']) for b in blds.values()), 'without parts', lone, '%.0fs' % (time.time() - t))
 
 
-if __name__ == '__main__': main(*sys.argv[1:3])
+if __name__ == '__main__': main(*sys.argv[1:-1], out=sys.argv[-1])
