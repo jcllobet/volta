@@ -1,0 +1,85 @@
+{
+ "passeig-de-gracia": {
+  "1": {
+   "part": 0,
+   "p": [
+    -4.6,
+    1.45,
+    -17
+   ],
+   "yaw": 166.5,
+   "pitch": 5.5,
+   "f": 25,
+   "photo": "Passeig_de_Gracia_L3_remodelada.jpg"
+  },
+  "2": {
+   "part": 0,
+   "p": [
+    4.9,
+    1.6,
+    3
+   ],
+   "yaw": 194,
+   "pitch": 5,
+   "f": 25,
+   "photo": "Passeig_de_Gracia_L3_remodelada_2.jpg"
+  },
+  "3": {
+   "part": 0,
+   "p": [
+    6.1,
+    1.6,
+    2
+   ],
+   "yaw": -90,
+   "pitch": -3.5,
+   "f": 24,
+   "photo": "P240125020.jpg"
+  },
+  "4": {
+   "part": 1,
+   "p": [
+    4.9,
+    1.5,
+    28
+   ],
+   "yaw": -1,
+   "pitch": -5,
+   "f": 21,
+   "photo": "Passeig_de_Gr_cia_L4_2025.jpg"
+  },
+  "5": {
+   "part": 2,
+   "p": [
+    3.1,
+    1.5,
+    -20
+   ],
+   "yaw": 176,
+   "pitch": -3,
+   "f": 21,
+   "photo": "Passeig_de_Gr_cia_L2_2025.jpg"
+  },
+  "h0": {
+   "hall": "h0",
+   "photo": "P241230010.jpg",
+   "f": 22,
+   "back": true,
+   "far": 2.4,
+   "side": 1.2,
+   "yaw": 18
+  },
+  "h2": {
+   "hall": "h2",
+   "f": 22,
+   "photo": "Ballarins_nus__d__ngel_Orensanz__metro_Passeig_de_Gr_cia.jpg",
+   "eye": 1.5
+  },
+  "h3": {
+   "hall": "h3",
+   "f": 22,
+   "photo": "P050505082.jpg",
+   "eye": 1.4
+  }
+ }
+}
