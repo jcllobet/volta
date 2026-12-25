@@ -1,4 +1,4 @@
-// The open country beside the railway, for the trains that come out of the hill: Collserola, the Vallès, the valley of the Llobregat. It stands in the world below, in true height, under the street's own sky.
+// Read docs/TRAINS.md. The open country beside the railway, for the trains that come out of the hill: Collserola, the Vallès, the valley of the Llobregat. It stands in the world below, in true height, under the street's own sky.
 // Where the city's grid of heights reaches, the ground is the true one; beyond it only the height of the track is known, and hills are thought up from there. Nothing here is a survey: fields, woods and houses are of the kind that stands there, not those that stand there.
 import * as THREE from 'three';
 import { H, landUniforms } from '../land.js'; import { L } from '../light/chunks.js'; import { U } from '../data.js'; import { T, path } from './timetable.js'; import { halfOf } from './tunnel.js';

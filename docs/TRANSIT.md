@@ -23,7 +23,7 @@ From the GTFS files of TMB, AMB and FGC and from OpenStreetMap; packed as the ot
 - No frame may take more than .3 ms for this. No drawing here, and no three.js: it runs in tests and in a worker.
 
 ## Two worlds: `src/transit/below.js`
-Under the street a second scene, `below.scene`, stands in **true height** (metres above the sea) and in the same x and z. Materials there are `aloof` (`docs/LAND.md`). While the eye is under the ground only this scene is drawn, with the same renderer and `Finish`: the street costs nothing then, and 60 frames hold. On open tracks and viaducts the train is drawn in the street's scene.
+Under the street a second scene, `below.scene`, stands in **true height** (metres above the sea) and in the same x and z. Materials there are `aloof` (`docs/LAND.md`). While the eye is under the ground only this scene is drawn, with the same renderer and `Finish`: the street costs nothing then, and 60 frames hold. On open tracks and viaducts the trains stay in this scene too, and `src/transit/country.js` lays the land, the sky and the light of the hour round them.
 - `below.enter(entrance)`, `below.leave(entrance)`, `below.on`, `below.need(stationId)` (loads and builds beside the game, resolves when it can be walked), `below.drop(id)`. At most three stations and the tunnels between them stand at once.
 - No black screen, no loading screen: she walks down real steps from the pavement, and light and sound change on the way.
 
@@ -81,7 +81,7 @@ The survey writes the facts (`work/transit/facts/<id>.json`), the kit builds fro
 |---|---|
 | CORE | `src/transit/{index,below,floor,card,entrance,doors,lifts,riders,echo}.js`, `src/transit/kit/`, movement in `src/play/foot.js` |
 | TIME | `tools/transit*.py`, `tools/transit-check.mjs`, `public/data/transit/`, `src/transit/{clock,timetable,live,live-air}.js`, `src/play/day.js`, the line on the map |
-| TRAINS | `src/transit/{trains,tunnel,ride}.js`, `src/transit/stock/` |
+| TRAINS | `src/transit/{trains,tunnel,ride,aboard,say,country}.js`, `src/transit/stock/` (`docs/TRAINS.md`) |
 | BUSES | `src/transit/{buses,busride}.js`, `src/transit/bus/`, buses in `src/traffic.js`, `src/models/parada_bus.js` |
 | WALK | how a walk begins and ends (`src/play/walk.js`, the menu, the first screen), `src/play/edge.js` (the city's edge), `src/play/spawn.js`, `src/play/trip.js` and `src/transit/journey.js` (go there by metro) |
 
