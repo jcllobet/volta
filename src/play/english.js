@@ -11,6 +11,7 @@ const T = {
   thief: { ca: ['Ow! My leg! My leg!', 'Damn, damn, damn!'], es: ['Ow! It was only a joke!', 'I found it on the ground, I swear!'] },
   pigeons: { ca: ['My pigeons! I was feeding them!', 'Bravo! Out with the flying rats!'], es: ['Leave the pigeons alone, you brute!', 'Strike!'] },
   trick: { ca: ['Wow, what a level!', 'But that thing weighs twenty-nine kilos!', 'You’ll hurt yourself, child!'], es: ['Get in! On a Bicing!', 'Olé, you!', 'You’ll crack your skull!'] },
+  hello: { ca: ['Hello!', 'Hello!', 'Take care, love!', 'Goodbye now!', 'Hey, how’s it going!'], es: ['Hello!', 'Hello!', 'See you, dear!', 'Hello there!', 'What’s up!'] },
   fall: { ca: ['Ooh! That must hurt!', 'Ten out of ten for that crash!'], es: ['Blimey, what a wallop!', 'You could see that coming!'] },
 };
 /** The meaning of a line by its name in lines.js (walk-ca-03), or nothing if it is English already. */
