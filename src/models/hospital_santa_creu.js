@@ -18,7 +18,7 @@ export const meta = {
 export function build(k, detail) {
   const far = detail > 0, m = mason(k, far), { THREE, box, plate, put, paint, prism, hash } = k, PI = Math.PI, { arch, ring, foil, shift, sweep, course, cornice, belt, walls, saint, leaf } = m;
   const S0 = 0xa3957f, S1 = 0xb2a48c, S2 = 0x8f826e, WASH = 0xb39f7e, DOOR = 0x3c2a1c, IRON = 0x1b1c1d, CLAY = 0xa8775a, B0 = -1.4, N = 9, Z = i => -32.6 + i * 5.35;
-  const B = m.site('creu', { ledges: [6.2, 14.6], cells: .4, most: 7, stone: { course: .3, block: .6, tone: .19, soot: 1.35 }, glow: .3, clear: true, light: '(kP.x > -9. && kP.x < 29. && kP.z > -32. ? .12 + .2 * exp(-(y + .4) * .1) : .06 + .1 * exp(-(y + .4) * .1))' });
+  const B = m.site('creu', { ledges: [6.2, 14.6], cells: .4, most: 10, stone: { course: .3, block: .6, tone: .19, soot: 1.35 }, glow: .3, clear: true, light: '(kP.x > -9. && kP.x < 29. && kP.z > -32. ? .12 + .2 * exp(-(y + .4) * .1) : .06 + .1 * exp(-(y + .4) * .1))' });
   const { add, hall } = B, EA = 14.95, RI = 17.85, two = f => { for (const s of [-1, 1]) f(s); };
   const tall = (x, y = 8.3, w = 1.25, h = 4.9) => ({ x, y, w, h, rise: w * .85, lights: 1, hood: .16, foils: 0, orders: 1, hex: S1 }), pane = (x, y, w = 1.2, h = 1.9) => ({ x, y, w, h, rise: .01, plain: true, hex: S1 });
   /** iron bars before a ground-floor window */
