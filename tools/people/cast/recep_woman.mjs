@@ -1,5 +1,5 @@
 // FINE. The receptionist: nobody in particular. Dark bob, blouse and blazer.
 export default { fine: true, as: 'ped_woman', seed: 71, tall: 1.67, body: { male: 0, age: 31, muscle: .45, weight: .42, race: { caucasian: 1 }, face: { 'eyes/l-eye-scale-incr': .1, 'eyes/r-eye-scale-incr': .1 } }, skin: { tone: 0xdcab8c, red: .5, age: .1, tired: .25, lips: 0xb0585a, lipK: .75, freckles: .15 }, hairC: 0x2e1c12, eyes: 0x5a4028, brows: { h: .034, arch: .06 }, lash: { len: .8, up: 90 },
-  hair: { n: 520, kids: 5, len: { top: .24, side: .19, back: .2 }, hang: 1, lift: .014, sideLift: .008, part: .12, front: 7.98, recede: .02, mess: .25, clump: .5, steps: 11, w: .0019, flare: .2, burn: 7.2 },
+  hair: { n: 560, kids: 6, len: { top: .2, side: .15, back: .15 }, hang: 1, lift: .014, sideLift: .008, part: .12, front: 7.98, recede: .02, mess: .25, clump: .5, steps: 11, w: .0014, hairs: 7, flare: -.1, burn: 7.2 },
   colours: { top: 0xe9e4da, jacket: 0x2b3850, bottom: 0x23262c, shoes: 0x1a1716 },
   wear: (p, k) => { const s = k.shoes(p, { kind: 'shoe' }), t = k.trousers(p, { crease: 1, fit: .7 }), h = k.top(p, { slot: 'top', neck: 'v', vee: .07, fit: .9 }), j = k.top(p, { slot: 'jacket', fit: .95, layer: .006, open: .05, buttons: [1.0], lapel: 1, long: p.hip - .06 }); return [s, t, h, j]; } };
