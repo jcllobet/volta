@@ -1,5 +1,5 @@
 // The gates as src/transit/card.js opens them, the glass wings that move with them, the openings to the street and where people stand and walk.
-import { BUILT } from '../../doors.js'; import { material, K } from './light.js'; import { Bag } from './mesh.js'; import { EDGE, HILL, SEA, UP, HALL1, HALL2 } from './plan.js'; import { SQUARE, JONQ, SINK } from './halls.js';
+import { BUILT } from '../../doors.js'; import { material, K } from '../../kit/tubelight/light.js'; import { Bag } from '../../kit/tubelight/mesh.js'; import { EDGE, HILL, SEA, UP, HALL1, HALL2 } from './plan.js'; import { SQUARE, JONQ, SINK } from './halls.js';
 
 export function gates(k, S) {
   const { THREE } = k, B = new Bag(); B.quad([[0, .22, 0], [.31, .22, 0], [.31, 1.75, 0], [0, 1.75, 0]], [0, 0, 1], { c: 0xc3d0cd, gl: .95, y: 90 }); B.box([0, .22, -.012], [.03, 1.75, .012], { c: 0x9a9994, gl: .7, k: K.STEEL });

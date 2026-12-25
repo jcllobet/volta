@@ -67,3 +67,6 @@ export class Bag {
     const m = new THREE.Mesh(g, material); m.name = name; m.matrixAutoUpdate = false; this.p = this.n = this.t = this.u = this.k = this.i = null; return m;
   }
 }
+
+/** A sign of the sheet on a wall: middle [x, y, z], w by h, facing `to`; right is the way its lettering runs. */
+export const board = (B, at, id, [x, y, z], w, h, to, right, o = {}) => { const r = at[id], [a, b] = [w / 2, h / 2], up = o.up || [0, 1, 0], P = (i, j) => [x + right[0] * i * a + up[0] * j * b, y + right[1] * i * a + up[1] * j * b, z + right[2] * i * a + up[2] * j * b]; B.quad([P(-1, -1), P(1, -1), P(1, 1), P(-1, 1)], to, { k: K.SIGN, gl: .6, ...o }, [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]); };

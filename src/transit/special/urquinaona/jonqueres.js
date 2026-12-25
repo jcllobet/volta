@@ -1,6 +1,6 @@
 // The sea end: stairs up from both platforms, the room over the tunnel, the long white corridor, the hall with five gates and the steps to the corner of Via Laietana and Carrer de Jonqueres.
-import { K } from './light.js'; import { board } from './platforms.js'; import { SEA, HALL2 } from './plan.js'; import { JONQ } from './halls.js';
-import { steps, slope, rail, panelled, face, tubes, glow, cabinet, panes, posts, machine, floor, ceiling, guide, range } from './parts.js';
+import { K } from '../../kit/tubelight/light.js'; import { board } from '../../kit/tubelight/mesh.js'; import { SEA, HALL2 } from './plan.js'; import { JONQ } from './halls.js';
+import { steps, slope, rail, panelled, face, tubes, glow, cabinet, panes, posts, machine, floor, ceiling, guide, range } from '../../kit/tubelight/parts.js';
 
 export async function jonqueres({ part, at, S, F, way, sheets, GREY, WHITE, SHEET, DARK, DULL, STEEL, BLACK, GRANITE, GRANITED, SKY, TILED }) {
   const y = HALL2, H = y + 2.45, n = 22, d = .30, rest = [12], reach = n * d + 1.2, foot = SEA + .25, top = foot + reach, back = top + 8.2, side = top + 4.5, L = slope(y, n, d, rest), x0 = -6.5, x1 = 6.9;

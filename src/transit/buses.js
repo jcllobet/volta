@@ -41,11 +41,11 @@ export class Buses {
   jumped(dt, B) { const s = now().s, by = s - (this.was ?? s) - dt; this.was = s; if (Math.abs(by) < 45) return; const v = this.ride?.v; if (v?.run) v.run = Object.assign(Object.create(Object.getPrototypeOf(v.run)), v.run, { base: v.run.base + by }); this.reset(B); }
   /** Would nobody see a bus come or go at p? Behind the eye, or so far off that it is a dot. */
   hid(p) { const c = this.eye, x = p.x - c.position.x, z = p.z - c.position.z, d = Math.hypot(x, z), e = c.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, f = -(x * e[8] + z * e[10]) / l; return d > 225 || d > 30 && f < d * .2 - 9; }
-  /** Sets a bus down where the timetable has it, if it is near enough to be of use and far enough not to appear out of nothing. */
-  bring(r, B, s, near, live) {
+  /** Sets a bus down where the timetable has it, if it is near enough to be of use and far enough not to appear out of nothing. must: she is waiting for this one, so it gets its place even in a crush. */
+  bring(r, B, s, near, live, must) {
     const T = this.t, W = this.way(r), kind = kindOf(r.line), ti = T.types.findIndex(t => t.id === kind), k = T.types[ti]; if (!k?.fleet) return null; const m0 = this.target(r, s) + NOSE - k.L / 2; W.at(m0, A); const d = Math.hypot(A.x - B.x, A.z - B.z); if (d > FAR || d < near || live && !this.hid(A)) return null;
-    for (const off of [0, -14, 12, -28, 26]) { const m = clamp(m0 + off, 0, W.long - 1); W.at(m, A); const q = W.seq[A.i], near2 = Math.hypot(A.x - B.x, A.z - B.z); if (near2 < near || live && !this.hid(A)) continue; if (q.P) { const v = this.make(r, ti, k, 0, 0, 1, m); v.rm = m; this.pose(v, 1); this.rails.push(v); return v; }
-      const e = q.n >> 1, dir = q.n & 1 ? 1 : -1; if ((this.s.sig.get(e) || []).some(o => { const g = (dir > 0 ? o.s : q.L - o.s) - A.s - k.L / 2; return g > -k.L && g < 3; })) continue; const v = this.make(r, ti, k, e, clamp(A.s, .1, q.L - .1), dir, m); v.ri = A.i; T.plan(v, k); T.pose(v, 1); const me = T.box(v); if (T.v.some(o => Math.hypot(o.x - v.x, o.z - v.z) < 26 && this.hits(me, T.box(o)))) continue; k.n++; T.v.push(v); this.stats.put++; return v; }
+    for (const off of must ? [0, -14, 12, -28, 26, 0] : [0, -14, 12, -28, 26]) { const last = must && ++must > 6; const m = clamp(m0 + off, 0, W.long - 1); W.at(m, A); const q = W.seq[A.i], near2 = Math.hypot(A.x - B.x, A.z - B.z); if (near2 < near || live && !this.hid(A)) continue; if (q.P) { const v = this.make(r, ti, k, 0, 0, 1, m); v.rm = m; this.pose(v, 1); this.rails.push(v); return v; }
+      const e = q.n >> 1, dir = q.n & 1 ? 1 : -1; if (!last && (this.s.sig.get(e) || []).some(o => { const g = (dir > 0 ? o.s : q.L - o.s) - A.s - k.L / 2; return g > -k.L && g < 3; })) continue; const v = this.make(r, ti, k, e, clamp(A.s, .1, q.L - .1), dir, m); v.ri = A.i; T.plan(v, k); T.pose(v, 1); const me = T.box(v); if (T.v.some(o => Math.hypot(o.x - v.x, o.z - v.z) < 26 && this.hits(me, T.box(o)))) { if (!last) continue; v.squeeze = 9; } k.n++; T.v.push(v); this.stats.put++; return v; }
     return null;
   }
   hits(a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], f = Math.abs(dx * a[2] + dz * a[3]), g = Math.abs(dz * a[2] - dx * a[3]); return f < a[4] + b[4] + 2.5 && g < a[5] + b[5] + .5; }
@@ -55,7 +55,7 @@ export class Buses {
   metre(v) { return v.rm !== undefined ? v.rm : v.route.seq[v.ri].m + v.s; }
   /** Before the traffic moves: how fast it should be, and how far it is to the stop. */
   tend(v, dt, s, B) {
-    const T = this.t, k = T.types[v.t], m = this.metre(v), front = m + k.L / 2 - NOSE; v.metre = m; v.late = this.late(v.run, front, s); v.hurry = clamp(1 + v.late / 100, .62, 1.45); v.halt = this.serve(v, front, dt, s); if (!v.route) return; this.free(v, k, dt);
+    const T = this.t, k = T.types[v.t], m = this.metre(v), front = m + k.L / 2 - NOSE; v.metre = m; v.late = this.late(v.run, front, s); v.hurry = clamp(1 + v.late / 100, .5, 1.45); v.halt = this.serve(v, front, dt, s); if (!v.route) return; this.free(v, k, dt);
     if (Math.abs(v.late) > LATE && v !== T.aboard && !v.called && this.hid(v) && v.next < v.route.stops.length) { const w = v.route.at(this.target(v.run, s), F); if (this.hid(w)) { this.stats.right++; return this.away(v); } }
     const next = v.route.seq[v.ri + 1]; if (v.end && !v.way.length && v.route.seq[v.ri].L - v.s < k.L / 2 + 4) { if (next?.P) { T.v.splice(T.v.indexOf(v), 1); k.n--; v.rm = m; this.rails.push(v); } else if (v !== T.aboard && !next) this.rest(v); }
   }
@@ -93,7 +93,7 @@ export class Buses {
   /** After the traffic has moved: doors, kneeling, and the buses off the street join the picture. */
   after(dt) { const T = this.t, V = [...T.v.filter(v => v.row !== undefined), ...this.rails], at = this.here || T.v[0]; this.board.tick(V); for (const v of V) { this.lean(v, dt); if (v.at !== undefined && at) this.boarding?.tend(v, T.types[v.t].L > 14 ? ARTIC.doors : SHORT.doors, dt, at); } if (!this.real || !at) return; this.real.choose(V, at.x, at.z, this.ride.v || this.keep); this.real.draw(this.clock = (this.clock || 0) + dt); this.ride.after(dt); this.stops?.update(dt, at.x, at.z); }
   /** The clock has jumped, or she is somewhere else: all buses near p go to where they ought to be now, also those in sight. run: one that must be there. */
-  reset(p, run) { const T = this.t, mine = this.ride?.v; this.was = now().s; for (let i = T.v.length - 1; i >= 0; i--) if (T.v[i].row !== undefined && T.v[i] !== mine) T.drop(i); for (const v of this.rails) if (v !== mine) v.gone = 1; this.rails = this.rails.filter(v => v === mine); this.by.clear(); if (mine?.run) this.by.set(mine.run.id, mine); this.runs = runs(now(), { kind: ['bus'] }); this.age = 0; const s = now().s; if (run) this.bring(this.runs.find(r => r.id === run.id) || run, p, s, 0); for (const r of this.runs) if (this.way(r) && !this.by.has(r.id) && !(run && r.id === run.id)) this.bring(r, p, s, 12); }
+  reset(p, run) { const T = this.t, mine = this.ride?.v; this.was = now().s; for (let i = T.v.length - 1; i >= 0; i--) if (T.v[i].row !== undefined && T.v[i] !== mine) T.drop(i); for (const v of this.rails) if (v !== mine) v.gone = 1; this.rails = this.rails.filter(v => v === mine); this.by.clear(); if (mine?.run) this.by.set(mine.run.id, mine); this.runs = runs(now(), { kind: ['bus'] }); this.age = 0; const s = now().s; if (run) this.bring(this.runs.find(r => r.id === run.id) || run, p, s, 0, false, 1); for (const r of this.runs) if (this.way(r) && !this.by.has(r.id) && !(run && r.id === run.id)) this.bring(r, p, s, 12); }
   lean(v, dt) { v.kneel = damp(v.kneel || 0, v.open > .05 && !v.shut ? 1 : 0, 2.2, dt); v.roll = -.022 * v.kneel; v.y = -.028 * v.kneel; v.state.open = v.open; }
 }
 
