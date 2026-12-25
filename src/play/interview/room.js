@@ -4,7 +4,7 @@ import { THREE, box, cyl, lathe, rbox, rod, tube, torus, ball, capsule, put as m
 /** put() of the kit that also takes lists inside lists. */
 export const put = (g, o) => move(Array.isArray(g) ? g.flat(4) : g, o);
 export const SEAT = { you: [0, 1.0, 0], a: [-.52, -.96, 172], b: [.56, -.95, 188], c: [0, -.98, 180], h: .475 }, TABLE = { h: .74, w: 2.3, d: 1.15, z: .02 }, BOARD = { x: -3.55, y: 1.52, z: -.25, w: 2.5, h: 1.35 }, SCREEN = { x: 3.5, y: 1.55, z: -.35, w: 1.9, h: 1.07 };
-const FIN = { matte: [.82, 0], wood: [.52, 0], cloth: [.97, 0], paint: [.38, 0], metal: [.34, .9], brass: [.32, 1], gloss: [.12, 0], leaf: [.7, 0], leather: [.48, 0], beam: [.7, 0], duct: [.42, .5] };
+const FIN = { matte: [.82, 0], wood: [.52, 0], cloth: [.97, 0], paint: [.38, 0], metal: [.34, .9], brass: [.32, 1], gloss: [.12, 0], marble: [.3, 0], steel: [.42, .55], leaf: [.7, 0], leather: [.48, 0], beam: [.7, 0], duct: [.42, .5] };
 /** A place while it is built: add(finish, shapes) and tex(texture, plane) collect, done() joins them into a few meshes. */
 export class Place {
   constructor(name) { this.g = new THREE.Group(); this.g.name = name; this.parts = {}; this.trash = new Set(); this.tick = []; }
