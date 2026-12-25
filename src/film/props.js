@@ -6,6 +6,7 @@ import { box, cyl, lathe, ball, merge, rod } from '../shapes.js';
 import { decal, card, put, FONT } from '../kit.js';
 import { folk, gulls } from './folk.js';
 import { heaven, flare, trail } from './heaven.js';
+import { fell } from '../green/woods.js';
 const COL = [0xb3202c, 0xf1ead8, 0x1f4b8f, 0xe0a83a, 0x2e7d5b, 0xd8697a], RAD = Math.PI / 180;
 const paintM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 }), solid = L => { const m = new THREE.Mesh(merge(L), paintM); m.castShadow = m.receiveShadow = true; return m; };
 /** The first wall from a point in a compass direction, so that strings and signs meet the house fronts wherever those stand. */
@@ -31,7 +32,10 @@ export const PROPS = {
   /** The film stock of a shot: con, sat, cool, warm, bloom, key as in `look` of TIMES in sky.js. Also lets the eye settle at once in every frame, so that no shot depends on how fast this machine draws. */
   grade(L, look) { const o = new THREE.Object3D(), F = L.finish, was = { ...F.look }; o.userData.tick = () => { Object.assign(F.look, look); F.fresh = true; }; o.dispose = () => Object.assign(F.look, was); return o; },
   /** Takes street trees and their pits out of the way of a camera for one shot: [[x, z, radius], ...]. */
-  prune(L, at) { const o = new THREE.Object3D(), F = L.props.green?.forest; if (!F?.items) return o; const cut = F.items.filter(q => at.some(a => Math.hypot(q.x - a[0], q.z - a[1]) < a[2])).map(q => [q, q.sx, q.sy]), Q = F.far.geometry.attributes.aQ, far = (q, x, y) => { const i = F.T.indexOf(q); if (i >= 0) { Q.array[i * 4] = x; Q.array[i * 4 + 1] = y; Q.needsUpdate = true; } }; for (const [q] of cut) { q.sx = q.sy = 0; far(q, 0, 0); } F.last = null; o.dispose = () => { for (const [q, x, y] of cut) { q.sx = x; q.sy = y; far(q, x, y); } F.last = null; }; return o; },
+  prune(L, at) {
+    const o = new THREE.Object3D(), F = L.props.green?.forest; if (!F) return o; const near = (x, z) => at.some(a => Math.hypot(x - a[0], z - a[1]) < a[2]), cut = [], back = fell(at); for (const c of L.cells.live.values()) { const far = c.green && c.meshes.find(m => m.name === 'green:far')?.geometry.attributes.aQ; let i = 0; for (const q of c.green || []) { const k = q.kind.o.pic ? i++ : -1; if (!near(q.x, q.z)) continue; cut.push([q, q.sx, q.sy, k < 0 ? null : far, k]); } }
+    const put = (q, x, y, A, k) => { q.sx = x; q.sy = y; if (A) { A.array[k * 4] = x; A.array[k * 4 + 1] = y; A.needsUpdate = true; } }; for (const [q, , , A, k] of cut) put(q, 0, 0, A, k); F.last = null; o.dispose = () => { for (const [q, x, y, A, k] of cut) put(q, x, y, A, k); back(); F.last = null; }; return o;
+  },
   /** Cobbles laid over a square: corners [[x, z], ...], and the compass direction of the courses. */
   cobbles(L, P, yaw = 0) {
     const s = new THREE.Shape(P.map(p => new THREE.Vector2(p[0], -p[1]))), g = new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), a = g.attributes.position, uv = g.attributes.uv, c = Math.cos(yaw * RAD), k = Math.sin(yaw * RAD); for (let i = 0; i < a.count; i++) { a.setY(i, .132); uv.setXY(i, (a.getX(i) * c + a.getZ(i) * k) / 2, (a.getX(i) * k - a.getZ(i) * c) / 2); } const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ ...setts(), roughness: .78, color: 0xe6ddd2, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; return m;

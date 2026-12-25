@@ -87,6 +87,12 @@ export function treesNear(x, z, r, f) {
   if (!D) return; const { a, x0, z0, step } = D; for (let j = Math.floor((z - r - z0) / step); j <= (z + r - z0) / step; j++) for (let i = Math.floor((x - r - x0) / step); i <= (x + r - x0) / step; i++) { const k = at(i, j); if (k < 0 || !a[k]) continue; const b = a[k + 1], X = x0 + i * step + ((b >> 3 & 3) + .5) * step / 4, Z = z0 + j * step + ((b >> 5 & 3) + .5) * step / 4; if ((X - x) ** 2 + (Z - z) ** 2 < r * r) f(X, Z, a[k] / 8, b & 7, hash(i, j)); }
 }
 
+/** For the film: no trees of the woods within these circles [[x, z, radius], ...]. Returns what brings them back. */
+export function fell(at) {
+  if (!D) return () => {}; const { a, x0, z0, step } = D, was = []; for (const [x, z, r] of at) for (let j = Math.floor((z - r - z0) / step); j <= (z + r - z0) / step; j++) for (let i = Math.floor((x - r - x0) / step); i <= (x + r - x0) / step; i++) { if (i < 0 || j < 0 || i >= D.nx || j >= D.nz || Math.hypot(x0 + (i + .5) * step - x, z0 + (j + .5) * step - z) > r) continue; const k = (j * D.nx + i) * 4; was.push([k, a[k], a[k + 1], a[k + 3]]); a[k] = a[k + 1] = a[k + 3] = 0; }
+  const T = woodUniforms.tWoods.value; if (was.length) T.needsUpdate = true; return () => { for (const [k, h, b, u] of was.reverse()) { a[k] = h; a[k + 1] = b; a[k + 3] = u; } if (was.length) T.needsUpdate = true; };
+}
+
 const N = phone ? 16 : 32, SIZES = [64, 128, 256, 512, 1024], MAX = 900;
 /** The skin over the crowns. */
 export class Canopy {
