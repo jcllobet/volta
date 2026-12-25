@@ -83,6 +83,7 @@ export async function build(k, detail) {
   const figure = (h, x, y, z, hex = PALE, wings = false) => {
     if (far || mid && !wings) return bx('stone', h * .28, h, h * .25, hex, x, y, z);
     const n = Math.round((F[0] + x * 3 + F[1] + y + F[2] * 2) * 10), g = wings ? M.figure('angel', ['stand', 'offer', 'hold'][Math.abs(n) % 3], { h, level: mid || F[1] + y > 28 ? 1 : 2 }) : M.figure(['woman', 'veiled', 'apostle', 'bishop'][Math.abs(n) % 4], ['stand', 'hold', 'pray', 'offer'][Math.abs(n >> 2) % 4], { h, level: mid || F[1] + y > 20 ? 1 : 2 });
+    for (const q of [g].flat(9)) { const N = q.attributes.normal.array, U = q.attributes.uv.array; for (let i = 0; i < N.length; i += 3) if (!(Math.hypot(N[i], N[i + 1], N[i + 2]) > .1)) { N[i] = N[i + 2] = 0; N[i + 1] = 1; } for (let i = 0; i < U.length; i++) if (!(Math.abs(U[i]) < 1e6)) U[i] = 0; } // the coarsest bodies have a few empty corners
     M.tint(g, hex); M.put(g, { at: [x, y, z] }); const [X, Y, Z, c, s] = F; M.put(g, { at: [X, Y, Z], rot: [0, Math.atan2(s, c), 0] }); (S['=stone'] ||= []).push(g);
   };
   /** a field of small glazed stones; f(u, v) gives the colour, u and v from 0 to 1 */
@@ -99,7 +100,17 @@ export async function build(k, detail) {
   };
   /** three small windows with pointed stone heads under the eaves */
   const three = (holes, x, y = 18.7) => { for (const i of [-1, 0, 1]) { const X = x + i * .8, p = arch(.56, 1.75, 'pointed', far ? 2 : 3); holes.push(p.map(([a, b]) => [a + X, b + y])); pane(p, X, y, -.36); strip('stone', [...p.slice(1), p[0]], .13, 0, .13, STONE, X, y); } if (!far) for (const i of [-1.5, -.5, .5, 1.5]) bx('stone', .13, 1.35, .16, PALE, x + i * .8, y, .1); bx('stone', 2.8, .2, .3, STONE, x, y - .2, .06); };
-  const wall = (w, y0, y1, holes, hex = BRICK) => far || mid ? quad('brick', [-w / 2, y0, 0], [w / 2, y0, 0], [w / 2, y1, 0], [-w / 2, y1, 0], hex) : add('brick', k.plate([[-w / 2, y0], [w / 2, y0], [w / 2, y1], [-w / 2, y1]], .5, hex, holes).translate(0, 0, -.25));
+  /** a wall cut into one cell for each opening, so that the shade of a window stays at that window; only what can be seen from outside */
+  const wall = (w, y0, y1, holes, hex = BRICK) => {
+    if (far || mid) return quad('brick', [-w / 2, y0, 0], [w / 2, y0, 0], [w / 2, y1, 0], [-w / 2, y1, 0], hex);
+    const split = (list, a, lo, hi) => { const L = list.map(h => [Math.min(...h.map(p => p[a])), Math.max(...h.map(p => p[a])), [h]]).sort((p, q) => p[0] - q[0]), G = []; for (const q of L) { const g = G.at(-1); if (g && q[0] < g[1] + .02) { g[1] = Math.max(g[1], q[1]); g[2].push(...q[2]); } else G.push(q); } return G.map((g, n) => [n ? (G[n - 1][1] + g[0]) / 2 : lo, n < G.length - 1 ? (g[1] + G[n + 1][0]) / 2 : hi, g[2]]); };
+    if (!holes.length) return quad('brick', [-w / 2, y0, 0], [w / 2, y0, 0], [w / 2, y1, 0], [-w / 2, y1, 0], hex);
+    for (const [b, t, row] of split(holes, 1, y0, y1)) for (const [l, r, cell] of split(row, 0, -w / 2, w / 2)) {
+      const V = q => q.map(p => new THREE.Vector2(...p)), O = [[l, b], [r, b], [r, t], [l, t]], H = cell.map(h => THREE.ShapeUtils.area(V(h)) > 0 ? h.slice().reverse() : h), P = [O, ...H].flat();
+      for (const [u, v, q] of THREE.ShapeUtils.triangulateShape(V(O), H.map(V))) { const c = (P[v][0] - P[u][0]) * (P[q][1] - P[u][1]) - (P[v][1] - P[u][1]) * (P[q][0] - P[u][0]) > 0; tri('brick', [...P[u], 0], [...P[c ? v : q], 0], [...P[c ? q : v], 0], hex); }
+      for (const h of H) h.forEach((p, n) => { const q = h[(n + 1) % h.length]; quad('brick', [...p, 0], [...p, -.5], [...q, -.5], [...q, 0], hex); });
+    }
+  };
   /** corbel table under the eaves: brick teeth on a stone ledge */
   const teeth = (w, y) => { bx('stone', w, .2, .24, STONE, 0, y - 1.35, .04); bx('brick', w, .3, .5, DARK, 0, y - .35, .2); if (!far && !mid) for (let i = 0, n = Math.round(w / .74); i < n; i++) { const x = -w / 2 + (i + .5) * w / n; bx('brick', .24, .8, .34, i % 2 ? BRICK : DARK, x, y - 1.15, .16); bx('gold', .16, .16, .04, GOLD, x, y - .85, .35); } };
 
