@@ -1,5 +1,6 @@
 // Hospital de la Santa Creu i Sant Pau, the entrance pavilion, Lluís Domènech i Montaner 1905-10: two brick arms open to the city round a clock tower.
 // Heights and outline measured in the laser scan of the ICGC (LiDAR Territorial, CC BY 4.0). y = 0 is the street at the gates; the front door lies 3.8 m higher.
+import * as M from '../monument.js';
 const X0 = 2.2, R2 = Math.SQRT1_2, both = l => [l, l.map(([x, z]) => [2 * X0 - x, z]).reverse()];
 /** a place on the western arm: s metres along it towards the street corner, t metres out from the middle axis */
 const arm = (s, t) => [-(s + t) * R2, (s - t) * R2];
@@ -18,8 +19,9 @@ export const meta = {
 const BRICK = 0x94705a, DARK = 0x7c5a47, STONE = 0xc4b494, PALE = 0xd4c8ae, TILE = 0x9c6350, CREAM = 0xd2bc8c, PLINTH = 0xac9d80, GOLD = 0xcf9a3c, IRON = 0x24262a, GLASS = 0x26343c, FRAME = 0x5a6c5c, BLUE = 0x5f86ac, GRASS = 0x62663f;
 const DOOR = 3.8, EAVES = 22.9, MAIN_EAVES = 27.9, RIDGE = 32.5, TX = 2.25, TZ = -37.15;
 
-export function build(k, detail) {
-  const { THREE, hash } = k, far = detail > 0, S = {}, col = new THREE.Color(), PI = Math.PI, TAU = PI * 2;
+export async function build(k, detail) {
+  await M.figures(); const mason = M.mason(meta.id, detail);
+  const { THREE, hash } = k, far = detail === 1, mid = detail === 2, S = {}, col = new THREE.Color(), PI = Math.PI, TAU = PI * 2;
   // ---------- a small mesher with a frame that moves: x to the right along a wall, y up, z out of the wall
   let F = [0, 0, 0, 1, 0];
   const on = (x, y, z, a, f) => { const o = F, [X, Y, Z, c, s] = o; F = [X + x * c + z * s, Y + y, Z - x * s + z * c, c * Math.cos(a) - s * Math.sin(a), s * Math.cos(a) + c * Math.sin(a)]; f(); F = o; };
@@ -32,14 +34,15 @@ export function build(k, detail) {
   const quad = (slot, a, b, c, d, hex, m) => { tri(slot, a, b, c, hex, m); tri(slot, a, c, d, hex, m); };
   /** box standing on y */
   const bx = (slot, w, h, d, hex, x, y, z) => {
-    if (far && Math.max(w, d) * h < .9) return;
+    if (far && Math.max(w, d) * h < 1.5 || mid && Math.max(w, d) * h < .34) return;
     const a = x - w / 2, b = x + w / 2, e = y + h, f = z - d / 2, g = z + d / 2;
     quad(slot, [a, y, g], [b, y, g], [b, e, g], [a, e, g], hex); quad(slot, [b, y, f], [a, y, f], [a, e, f], [b, e, f], hex); quad(slot, [b, y, g], [b, y, f], [b, e, f], [b, e, g], hex);
     quad(slot, [a, y, f], [a, y, g], [a, e, g], [a, e, f], hex); quad(slot, [a, e, g], [b, e, g], [b, e, f], [a, e, f], hex); quad(slot, [a, y, f], [b, y, f], [b, y, g], [a, y, g], hex);
   };
   /** turned body: [[r, y], ...] from below, n sides; twist and folds bend the radius */
   const turn = (slot, prof, n, hex, x = 0, y = 0, z = 0, bend = null) => {
-    if (far) { if (Math.max(...prof.map(p => p[0])) < .33) return; n = Math.min(n, 5); }
+    if (far) { if (Math.max(...prof.map(p => p[0])) < .33) return; n = Math.min(n, 4); if (prof.length > 4) prof = [prof[0], prof[prof.length >> 1], prof.at(-1)]; }
+    if (mid) { if (Math.max(...prof.map(p => p[0])) < .2) return; n = n > 12 ? 10 : n > 6 ? 6 : 4; if (prof.length > 6) prof = prof.filter((p, i) => i % 2 === 0 || i === prof.length - 1); }
     const P = ([r, h], i, j) => { const a = (i + .5) / n * TAU, q = r * (bend ? bend(a, h, j) : 1); return [x + q * Math.sin(a), y + h, z + q * Math.cos(a)]; };
     for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < n; i++) quad(slot, P(prof[j], i, j), P(prof[j], i + 1, j), P(prof[j + 1], i + 1, j + 1), P(prof[j + 1], i, j + 1), hex);
   };
@@ -54,30 +57,33 @@ export function build(k, detail) {
   const front = (p, q, inside, f) => { const mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2; let nx = -(q[1] - p[1]), nz = q[0] - p[0]; const l = Math.hypot(nx, nz); if (nx * (mx - inside[0]) + nz * (mz - inside[1]) < 0) { nx = -nx; nz = -nz; } on(mx, 0, mz, Math.atan2(nx, nz), () => f(l)); };
 
   // ---------- parts of a front
-  const arch = (w, h, rise = 'round', n = far ? 3 : 10) => k.archPts(w, h, rise, n), line = (w, h, rise) => { const p = arch(w, h, rise); return [...p.slice(1), p[0]]; };
+  const arch = (w, h, rise = 'round', n = far ? 3 : mid ? 5 : 10) => k.archPts(w, h, rise, n), line = (w, h, rise) => { const p = arch(w, h, rise); return [...p.slice(1), p[0]]; };
   /** a moulding along a line on the wall: wid metres outwards, standing from z0 to z1 */
   const strip = (slot, pts, wid, z0, z1, hex, x = 0, y = 0) => {
-    if (far && wid < .3) return;
+    if (far || mid && wid < .2) return;
     const n = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], u = b[0] - a[0], v = b[1] - a[1], l = Math.hypot(u, v) || 1; return [v / l, -u / l]; });
     for (let i = 0; i < pts.length - 1; i++) {
       const p = pts[i], q = pts[i + 1], a = [x + p[0], y + p[1]], b = [x + q[0], y + q[1]], A = [a[0] + n[i][0] * wid, a[1] + n[i][1] * wid], B = [b[0] + n[i + 1][0] * wid, b[1] + n[i + 1][1] * wid];
-      quad(slot, [...a, z1], [...A, z1], [...B, z1], [...b, z1], hex); if (far) continue; quad(slot, [...A, z1], [...A, z0], [...B, z0], [...B, z1], hex); quad(slot, [...a, z0], [...a, z1], [...b, z1], [...b, z0], hex);
+      quad(slot, [...a, z1], [...A, z1], [...B, z1], [...b, z1], hex); if (far) continue; quad(slot, [...A, z1], [...A, z0], [...B, z0], [...B, z1], hex); if (!mid) quad(slot, [...a, z0], [...a, z1], [...b, z1], [...b, z0], hex);
     }
   };
-  const pane = (pts, x, y, z, hex = GLASS) => { if (far) z = .03; const c = pts.reduce((t, p) => [t[0] + p[0] / pts.length, t[1] + p[1] / pts.length], [0, 0]); pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; tri('window', [x + c[0], y + c[1], z], [x + p[0], y + p[1], z], [x + q[0], y + q[1], z], hex); }); };
-  const bars = (w, h, x, y, z, nx, ny, hex = FRAME) => { if (far) return; for (let i = 0; i <= nx; i++) bx('metal', i % nx ? .06 : .1, h, .08, hex, x - w / 2 + w * i / nx, y, z); for (let j = 0; j <= ny; j++) bx('metal', w, .06, .07, hex, x, y + (h - .06) * j / ny, z); };
+  const pane = (pts, x, y, z, hex = GLASS) => { if (far) { const X = pts.map(p => p[0]), Y = pts.map(p => p[1]), a = x + Math.min(...X), b = x + Math.max(...X), c = y + Math.min(...Y), e = y + Math.max(...Y) - (b - a) * .1; return quad('window', [a, c, .03], [b, c, .03], [b, e, .03], [a, e, .03], hex); } const c = pts.reduce((t, p) => [t[0] + p[0] / pts.length, t[1] + p[1] / pts.length], [0, 0]); pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; tri('window', [x + c[0], y + c[1], z], [x + p[0], y + p[1], z], [x + q[0], y + q[1], z], hex); }); };
+  /** glazing bars: only the three sides one sees */
+  const bars = (w, h, x, y, z, nx, ny, hex = FRAME) => {
+    if (far || mid) return; const x0 = x - w / 2, x1 = x + w / 2, b = z + .04, c = z - .04;
+    for (let i = 0; i <= nx; i++) { const X = x0 + w * i / nx, e = i % nx ? .03 : .05; quad('metal', [X - e, y, b], [X + e, y, b], [X + e, y + h, b], [X - e, y + h, b], hex); quad('metal', [X + e, y, b], [X + e, y, c], [X + e, y + h, c], [X + e, y + h, b], hex); quad('metal', [X - e, y, c], [X - e, y, b], [X - e, y + h, b], [X - e, y + h, c], hex); }
+    for (let j = 0; j <= ny; j++) { const Y = y + (h - .06) * j / ny, e = Y + .06; quad('metal', [x0, Y, b], [x1, Y, b], [x1, e, b], [x0, e, b], hex); quad('metal', [x0, e, b], [x1, e, b], [x1, e, c], [x0, e, c], hex); }
+  };
   const shaft = (r, h, x, y, z, hex = PALE) => turn('stone', [[r * 1.5, 0], [r * 1.5, h * .05], [r, h * .1], [r, h * .82], [r * 1.35, h * .87], [r * 1.8, h * .97], [r * 1.8, h]], 8, hex, x, y, z);
   const ball = (slot, r, x, y, z, hex, n = 8) => turn(slot, Array.from({ length: far ? 4 : 7 }, (_, i, m = far ? 3 : 6) => [r * Math.sin(i / m * PI), -r * Math.cos(i / m * PI)]), n, hex, x, y, z);
-  /** a draped figure h metres tall, facing z; wings for angels */
+  /** a statue h metres tall, facing z; wings for angels. Many of them, so the coarser bodies */
   const figure = (h, x, y, z, hex = PALE, wings = false) => {
     if (far) return bx('stone', h * .28, h, h * .25, hex, x, y, z);
-    const q = h / 1.8; turn('stone', [[.3, 0], [.29, .3], [.24, .8], [.2, 1.05], [.25, 1.35], [.2, 1.48], [.07, 1.53], [.07, 1.58]].map(([r, v]) => [r * q, v * q]), 14, hex, x, y, z, (a, v) => (1 + (v < q ? .13 * Math.sin(a * 7) : 0)) * (1 - .22 * Math.abs(Math.cos(a))));
-    ball('stone', .12 * q, x, y + 1.68 * q, z + .02 * q, hex, 7);
-    for (const e of [-1, 1]) { bx('stone', .1 * q, .42 * q, .12 * q, hex, x + e * .26 * q, y + .98 * q, z + .04 * q); bx('stone', .1 * q, .1 * q, .3 * q, hex, x + e * .2 * q, y + .98 * q, z + .2 * q); }
-    if (wings) for (const e of [-1, 1]) for (let i = 0; i < 5; i++) { const a = [x + e * .12 * q, y + (1.4 - i * .06) * q, z - .16 * q], b = [x + e * (.95 - i * .13) * q, y + (1.72 - i * .24) * q, z - .3 * q], c = [x + e * (.8 - i * .13) * q, y + (1.45 - i * .24) * q, z - .3 * q]; tri('stone', a, e > 0 ? c : b, e > 0 ? b : c, hex); tri('stone', a, e > 0 ? b : c, e > 0 ? c : b, hex); }
+    const n = Math.round((F[0] + x * 3 + F[1] + y + F[2] * 2) * 10), g = wings ? M.figure('angel', ['stand', 'offer', 'hold'][Math.abs(n) % 3], { h, level: mid || h > 2.4 ? 1 : 2 }) : M.figure(['woman', 'veiled', 'apostle', 'bishop'][Math.abs(n) % 4], ['stand', 'hold', 'pray', 'offer'][Math.abs(n >> 2) % 4], { h, level: mid || h > 2.2 ? 1 : 2 });
+    M.tint(g, hex); M.put(g, { at: [x, y, z] }); const [X, Y, Z, c, s] = F; M.put(g, { at: [X, Y, Z], rot: [0, Math.atan2(s, c), 0] }); (S['=stone'] ||= []).push(g);
   };
   /** a field of small glazed stones; f(u, v) gives the colour, u and v from 0 to 1 */
-  const mosaic = (w, h, x, y, z, f, d = .16) => { const nx = far ? 1 : Math.max(2, Math.round(w / d)), ny = far ? 1 : Math.max(2, Math.round(h / d)); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const a = x - w / 2 + w * i / nx, b = a + w / nx, c = y + h * j / ny, e = c + h / ny, hex = f((i + .5) / nx, (j + .5) / ny); if (hex !== null) quad('plain', [a, c, z], [b, c, z], [b, e, z], [a, e, z], hex, .86 + hash(i + x * 7, j) * .2); } };
+  const mosaic = (w, h, x, y, z, f, d = .16) => { if (mid) d *= 3; const nx = far ? 1 : Math.max(2, Math.round(w / d)), ny = far ? 1 : Math.max(2, Math.round(h / d)); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const a = x - w / 2 + w * i / nx, b = a + w / nx, c = y + h * j / ny, e = c + h / ny, hex = f((i + .5) / nx, (j + .5) / ny); if (hex !== null) quad('plain', [a, c, z], [b, c, z], [b, e, z], [a, e, z], hex, .86 + hash(i + x * 7, j) * .2); } };
 
   /** arched windows of the ground floor: stone arch on little columns */
   const lowArch = (holes, x, w = 2.1, y = 6.3, h = 4.1) => { holes.push(arch(w, h).map(([a, b]) => [a + x, b + y])); strip('stone', line(w, h), .3, 0, .14, STONE, x, y); strip('stone', line(w + .6, h + .3), .12, 0, .24, PALE, x, y); pane(arch(w, h), x, y, -.42); bars(w - .06, h - w / 2, x, y, -.36, 2, 3); bx('stone', w + 1, .22, .4, STONE, x, y - .22, .1); };
@@ -86,7 +92,7 @@ export function build(k, detail) {
     holes.push([[x - w / 2, y], [x + w / 2, y], [x + w / 2, y + 2.5], [x - w / 2, y + 2.5]]); pane([[-w / 2, 0], [w / 2, 0], [w / 2, 2.5], [-w / 2, 2.5]], x, y, -.4); bars(w, 2.5, x, y, -.34, 2, 2);
     bx('stone', w + .7, .24, .34, STONE, x, y - .24, .08); bx('stone', .16, 2.5, .3, STONE, x, y, -.1); for (const e of [-1, 1]) { bx('stone', .2, 2.7, .22, STONE, x + e * (w / 2 + .1), y, .06); turn('stone', [[.1, 0], [.12, .8], [.17, .9], [.02, 1.5]], 6, PALE, x + e * (w / 2 + .3), y + 2.5, .14); }
     const lobe = u => { const c = Math.abs(u - .5) * 2; return c < .42 ? .62 + .38 * Math.sqrt(Math.max(0, 1 - (c / .42) ** 2)) : .62 * Math.sqrt(Math.max(.02, 1 - ((c - .5) / .5) ** 2)); };
-    mosaic(w + .3, 1.35, x, y + 2.55, .08, (u, v) => v > lobe(u) ? null : v > lobe(u) - .14 ? STONE : Math.hypot((u - .5) * 1.6, v - .42) < .2 ? BLUE : (Math.floor(u * 12) + Math.floor(v * 8)) % 3 ? 0xdfe2e0 : 0x9fb6cc, .14);
+    mosaic(w + .3, 1.35, x, y + 2.55, .08, (u, v) => v > lobe(u) ? null : v > lobe(u) - .14 ? STONE : Math.hypot((u - .5) * 1.6, v - .42) < .2 ? BLUE : (Math.floor(u * 12) + Math.floor(v * 8)) % 3 ? 0xdfe2e0 : 0x9fb6cc, .19);
   };
   /** three small windows with pointed stone heads under the eaves */
   const three = (holes, x, y = 18.7) => { for (const i of [-1, 0, 1]) { const X = x + i * .8, p = arch(.56, 1.75, 'pointed'); holes.push(p.map(([a, b]) => [a + X, b + y])); pane(p, X, y, -.36); strip('stone', line(.56, 1.75, 'pointed'), .13, 0, .13, STONE, X, y); } if (!far) for (const i of [-1.5, -.5, .5, 1.5]) shaft(.07, 1.3, x + i * .8, y, .1); bx('stone', 2.8, .2, .3, STONE, x, y - .2, .06); };
@@ -97,17 +103,17 @@ export function build(k, detail) {
   // ---------- the two arms
   for (const e of [-1, 1]) {
     const at = p => e < 0 ? p : [2 * X0 - p[0], p[1]], q = (s, t) => at(arm(s, t)), mid = q(8, 40), core = q(-8, 38.3), hall = at([-9, -43]);
-    const r = turned(WING.map(at)); band('stone', grow(r, .3), -1, grow(r, .3), 5.7, PLINTH); band('stone', grow(r, .3), 5.7, r, 6, STONE); course(r, 11.7, .32, .16);
+    const r = turned(WING.map(at)); band('ashlar', grow(r, .3), -1, grow(r, .3), 5.7, PLINTH); band('stone', grow(r, .3), 5.7, r, 6, STONE); course(r, 11.7, .32, .16);
     const long = (a, b, c, n) => front(a, b, c, w => { const h = [], g = w / n; for (let i = 0; i < n; i++) { const x = -w / 2 + (i + .5) * g; for (const o of g > 5 ? [-1.35, 1.35] : [0]) lowArch(h, x + o); shell(h, x); three(h, x); if (!far && g > 5) for (const o of [0, g / 2]) mosaic(.7, .7, x + o, 10.4, .05, (u, v) => Math.abs(Math.hypot(u - .5, v - .5) - .33) < .14 ? PALE : null, .1); } wall(w, 5.9, EAVES, h); teeth(w, EAVES); });
     long(at([-8.5, -36.6]), q(2.8, 32), core, 4); long(q(2.8, 44.6), at([-13.8, -49.4]), core, 5); long(at([-6.1, -49.4]), at([-13.8, -49.4]), hall, 2); long(at([-6.1, -36.5]), at([-8.5, -36.6]), hall, 1);
     long(q(13.7, 30.2), q(13.7, 49.8), mid, 4); long(q(2.8, 44.6), q(2.8, 49.8), mid, 1); front(q(2.8, 30.2), q(2.8, 32), mid, w => wall(w, 5.9, EAVES, []));
     // the end gables: blind brick, the mosaic with the hospital's history under stone canopies, the tablet with the arms on top
     for (const [t, i] of [[30.2, 1], [49.8, -1]]) front(q(2.8, t), q(13.7, t), mid, w => {
       const h = []; for (const x of [-2.9, 2.9]) { lowArch(h, x, 1.7); shell(h, x, 1.7); } three(h, 0); wall(w, 5.9, EAVES, h);
-      mosaic(3, 3.2, 0, 7, .07, (u, v) => { const m = Math.hypot((u - .5) * 1.3, v - .62); return v < .12 || v > .93 ? GOLD : m < .17 ? 0xc99a78 : m < .24 ? GOLD : v < .5 && Math.abs(u - .5) < .3 ? [0x8a4238, 0x4a6a8c, 0xc8bfa4][Math.floor(u * 9) % 3] : v > .55 ? 0xc9a94e : 0x6f8a5c; }, .11);
+      mosaic(3, 3.2, 0, 7, .07, (u, v) => { const m = Math.hypot((u - .5) * 1.3, v - .62); return v < .12 || v > .93 ? GOLD : m < .17 ? 0xc99a78 : m < .24 ? GOLD : v < .5 && Math.abs(u - .5) < .3 ? [0x8a4238, 0x4a6a8c, 0xc8bfa4][Math.floor(u * 9) % 3] : v > .55 ? 0xc9a94e : 0x6f8a5c; }, .15);
       strip('stone', line(3.2, 3.5, 'segment'), .22, 0, .4, STONE, 0, 6.9); for (const x of [-1.8, 1.8]) { shaft(.14, 3, x, 7, .3); turn('stone', [[.2, 0], [.24, .3], [.02, 1.2]], 6, PALE, x, 10, .3); }
       const y = 27.2, a = w / 2 + .15, z = -.5, out = [[-a, EAVES], [a, EAVES], [a, EAVES + .7], [2, y - .7], [1.2, y], [-1.2, y], [-2, y - .7], [-a, EAVES + .7]];
-      add('brick', k.plate([[-a, EAVES - .05], ...out.slice(1)], .6, BRICK).translate(0, 0, -.2)); add('stone', k.plate([[-1.15, y - 1.6], [1.15, y - 1.6], [1.15, y + 1.5], [-1.15, y + 1.5]], .8, STONE, [], .06).translate(0, 0, -.15));
+      add('brick', k.plate([[-a, EAVES - .05], ...out.slice(1)], .6, BRICK).translate(0, 0, -.3)); add('stone', k.plate([[-1.15, y - 1.6], [1.15, y - 1.6], [1.15, y + 1.5], [-1.15, y + 1.5]], .8, STONE, [], .06).translate(0, 0, -.15));
       strip('stone', [[a, EAVES + .65], [2, y - .75], [1.15, y]], .28, z, .3, PALE); strip('stone', [[-1.15, y], [-2, y - .75], [-a, EAVES + .65]], .28, z, .3, PALE);
       if (!far) { mosaic(1.7, 2.1, 0, y - 1.2, .27, (u, v) => { const c = Math.abs(u - .5) * 2, s = v < .5 ? Math.sqrt(v / .5) * .85 : .85; return c > s ? null : v > .78 ? GOLD : Math.floor(u * 7) % 2 ? 0xb79a5c : 0x9d8a66; }, .1); }
       void i;
@@ -125,7 +131,7 @@ export function build(k, detail) {
   }
 
   // ---------- the middle: foot, back and flanks, then the front with its three bays
-  const m = turned(MAIN), [x0, x1, z0, z1] = [-5.8, 10.2, -53.2, -32.6]; band('stone', grow(m, .25), -1, grow(m, .25), DOOR, PLINTH);
+  const m = turned(MAIN), [x0, x1, z0, z1] = [-5.8, 10.2, -53.2, -32.6]; band('ashlar', grow(m, .25), -1, grow(m, .25), DOOR, PLINTH);
   for (const [a, b] of [[[x0, z0], [x0, z1]], [[x1, z0], [x1, z1]]]) front(a, b, [X0, -43], w => { wall(w, DOOR, MAIN_EAVES, []); on(0, 0, 0, 0, () => teeth(w, MAIN_EAVES)); });
   front([x0, z0], [x1, z0], [X0, -43], w => { const h = []; for (const x of [-5, 0, 5]) { lowArch(h, x, 2.6, DOOR + .2, 5.4); h.push(arch(2.4, 4).map(([a, b]) => [a + x, b + 13])); pane(arch(2.4, 4), x, 13, -.4); bars(2.3, 2.8, x, 13, -.34, 3, 3); strip('stone', line(2.4, 4), .3, 0, .16, STONE, x, 13); three(h, x, 21); } wall(w, DOOR, MAIN_EAVES, h); bx('stone', w, .4, .4, STONE, 0, 11.6, .1); tri('brick', [-w / 2, MAIN_EAVES, 0], [w / 2, MAIN_EAVES, 0], [0, RIDGE, 0], BRICK); });
   quad('roof', [x1 + .5, MAIN_EAVES - .2, z1 + .35], [x1 + .5, MAIN_EAVES - .2, z0 - .35], [X0, RIDGE + .12, z0 - .35], [X0, RIDGE + .12, z1 + .35], TILE); quad('roof', [x0 - .5, MAIN_EAVES - .2, z0 - .35], [x0 - .5, MAIN_EAVES - .2, z1 + .35], [X0, RIDGE + .12, z1 + .35], [X0, RIDGE + .12, z0 - .35], TILE);
@@ -147,8 +153,8 @@ export function build(k, detail) {
     // balcony over the porch
     bx('stone', 16.2, .35, 1.3, STONE, 0, 11.2, .5); bx('stone', 16.2, .16, .28, PALE, 0, 12.4, 1); if (!far) for (let i = 0; i < 46; i++) bx('stone', .12, .85, .14, PALE, -7.9 + i * .351, 11.55, 1);
     // saints and virtues on gold, the arms of the hospital between two winged healers
-    for (const x of [-5.35, 5.35]) { mosaic(3.3, 3.3, x, 18.95, .04, (u, v) => (Math.floor(u * 20) + Math.floor(v * 20)) % 5 ? 0xd2a648 : 0xb98a34, .12); for (const i of [-1.1, 0, 1.1]) { figure(2.5, x + i, 19.1, .3); bx('stone', .8, .2, .6, STONE, x + i, 21.9, .25); turn('stone', [[.36, 0], [.3, .25], [.02, .7]], 6, PALE, x + i, 22.1, .28); } bx('stone', 3.5, .25, .6, STONE, x, 18.7, .25); }
-    mosaic(4, 4, 0, 19.1, .05, (u, v) => Math.hypot(u - .5, v - .5) > .5 ? null : hash(Math.floor(u * 25), Math.floor(v * 25)) > .86 ? GOLD : 0x46688e, .13); strip('stone', Array.from({ length: far ? 9 : 25 }, (_, i, n = far ? 8 : 24) => [2 * Math.cos(i / n * TAU), 2 * Math.sin(i / n * TAU)]), .3, 0, .34, PALE, 0, 21.1);
+    for (const x of [-5.35, 5.35]) { mosaic(3.3, 3.3, x, 18.95, .04, (u, v) => (Math.floor(u * 20) + Math.floor(v * 20)) % 5 ? 0xd2a648 : 0xb98a34, .2); for (const i of [-1.1, 0, 1.1]) { figure(2.5, x + i, 19.1, .3); bx('stone', .8, .2, .6, STONE, x + i, 21.9, .25); turn('stone', [[.36, 0], [.3, .25], [.02, .7]], 6, PALE, x + i, 22.1, .28); } bx('stone', 3.5, .25, .6, STONE, x, 18.7, .25); }
+    mosaic(4, 4, 0, 19.1, .05, (u, v) => Math.hypot(u - .5, v - .5) > .5 ? null : hash(Math.floor(u * 25), Math.floor(v * 25)) > .86 ? GOLD : 0x46688e, .2); strip('stone', Array.from({ length: far ? 9 : 25 }, (_, i, n = far ? 8 : 24) => [2 * Math.cos(i / n * TAU), 2 * Math.sin(i / n * TAU)]), .3, 0, .34, PALE, 0, 21.1);
     add('stone', k.plate([[-.85, 20.7], [0, 19.5], [.85, 20.7], [.85, 22.2], [-.85, 22.2]], .3, 0xc9ab66, [], .05).translate(0, 0, .25)); if (!far) for (const i of [-.5, 0, .5]) bx('gold', .16, 1.4, .08, GOLD, i, 20.7, .42); for (const i of [-.6, -.2, .2, .6]) bx('gold', .2, .45, .3, GOLD, i, 22.25, .25); figure(2.5, -1.35, 19.6, .35, PALE, true); figure(2.5, 1.35, 19.6, .35, PALE, true);
     bx('stone', 4.8, .2, .5, STONE, 0, 24.9, .2); bx('stone', 4.8, .12, .2, PALE, 0, 24.65, .4); if (!far) for (let i = 0; i < 12; i++) bx('stone', .14, .85, .12, PALE, -2.1 + i * .382, 23.75, .3); bx('stone', 4.8, .18, .5, STONE, 0, 23.55, .2); bx('stone', 16, .3, .36, STONE, 0, 18.35, .1);
     // piers with figures under canopies
@@ -192,10 +198,10 @@ export function build(k, detail) {
 
   // ---------- the forecourt: lawns rising to the arms, the wide stairs
   const lift = z => { const f = Math.min(1, Math.max(0, (-2 - z) / 24)); return DOOR * f * f * (3 - 2 * f) + .06; }, edge = z => z < -11.7 ? -43.2 - z : -8 - (10 - z) * 1.06;
-  for (const e of [-1, 1]) for (let z = 6; z > -36; z -= 2) { const p = (x, Z) => [e < 0 ? x : 2 * X0 - x, lift(Z), Z], a = [p(edge(z), z), p(-5.6, z), p(-5.6, z - 2), p(Math.min(-5.6, edge(z - 2)), z - 2)]; quad('plain', ...(e < 0 ? a : a.reverse()), z > -4 ? 0xb4ab98 : GRASS); }
+  for (const e of [-1, 1]) for (let z = 6; z > -36; z -= 2) { const p = (x, Z) => [e < 0 ? x : 2 * X0 - x, lift(Z), Z], a = [p(edge(z), z), p(-5.6, z), p(-5.6, z - 2), p(Math.min(-5.6, edge(z - 2)), z - 2)]; quad('stone', ...(e < 0 ? a : a.reverse()), z > -4 ? 0xb4ab98 : GRASS); }
   for (let i = 0, n = 22; i < n; i++) bx('stone', 15, .19, 7.6 - i * .02 + (n - i) * .35, 0xb9b2a2, X0, (DOOR / n) * i - .02, -29.2 + (n - i) * .35 / 2); bx('stone', 15, .2, 4, 0xb9b2a2, X0, DOOR - .2, -30.8);
   // two date palms
-  for (const x of [-10.2, 14.4]) on(x, lift(-20), -20, 0, () => { turn('stone', [[.42, 0], [.34, 1], [.3, 11.5], [.45, 12]], 8, 0x6d5c48); for (let i = 0, n = far ? 9 : 34; i < n; i++) on(0, 12, 0, i * 2.4, () => { const up = 1.6 - (i % 7) * .42; let o = [0, 0]; for (let j = 1; j <= 5; j++) { const f = j / 5, q = [3.4 * f, up * f * 2.2 - 2.6 * f * f], w = .42 * Math.sin(Math.min(1, f * 1.05) * PI) + .1, v = .42 * Math.sin((f - .2) * PI) + .1; for (const s of [-1, 1]) { const a = [0, o[1], o[0]], b = [0, q[1], q[0]], c = [s * w, q[1] - .25, q[0]], d = [s * v, o[1] - .25, o[0]]; quad('plain', ...(s > 0 ? [a, d, c, b] : [a, b, c, d]), i % 3 ? 0x5a6c3c : 0x6d7a45); } o = q; } }); });
+  for (const x of [-10.2, 14.4]) on(x, lift(-20), -20, 0, () => { turn('stone', [[.42, 0], [.34, 1], [.3, 11.5], [.45, 12]], 8, 0x6d5c48); for (let i = 0, n = far ? 9 : 34; i < n; i++) on(0, 12, 0, i * 2.4, () => { const up = 1.6 - (i % 7) * .42; let o = [0, 0]; for (let j = 1; j <= 5; j++) { const f = j / 5, q = [3.4 * f, up * f * 2.2 - 2.6 * f * f], w = .42 * Math.sin(Math.min(1, f * 1.05) * PI) + .1, v = .42 * Math.sin((f - .2) * PI) + .1; for (const s of [-1, 1]) { const a = [0, o[1], o[0]], b = [0, q[1], q[0]], c = [s * w, q[1] - .25, q[0]], d = [s * v, o[1] - .25, o[0]]; quad('stone', ...(s > 0 ? [a, d, c, b] : [a, b, c, d]), i % 3 ? 0x5a6c3c : 0x6d7a45); } o = q; } }); });
 
   // ---------- the gates: two round brick towers, pairs of columns, iron between them
   const twin = (x, z, h = 5.4) => { bx('stone', 2, .9, 1.5, PLINTH, x, -.3, z); for (const d of [-.6, .6]) turn('brick', [[.36, .6], [.36, h - 1.6]], 10, BRICK, x + d, 0, z); bx('stone', 2.1, .3, 1.3, STONE, x, h - 1.65, z); turn('brick', [[1, h - 1.4], [.7, h - .4]], 4, BRICK, x, 0, z); add('stone', k.plate([[0, -.6], [.6, 0], [0, .6], [-.6, 0]], .3, PALE, [], .04).translate(x, h - .9, z + .75)); turn('stone', [[.7, h - .4], [1, h - .1], [.9, h + .1], [.3, h + .15], [.36, h + .6], [0, h + .95]], 8, STONE, x, 0, z); };
@@ -217,8 +223,13 @@ export function build(k, detail) {
     const g = [[-9.3, 9.4], [-14.7, 4.2], [-20.1, -1], [-25.5, -6.2], [-31, -11.4]].map(([x, y]) => [at(x), y]); for (let i = 0; i < 4; i++) { rail(g[i], g[i + 1]); if (i) { const [x, y] = g[i]; bx('stone', .9, .8, .9, PLINTH, x, -.3, y); turn('brick', [[.36, .5], [.36, 3.1]], 10, BRICK, x, 0, y); turn('stone', [[.4, 3.1], [.62, 3.4], [.55, 3.6], [.3, 3.7], [.3, 4], [0, 4.2]], 8, STONE, x, 0, y); } }
   }
 
-  // ---------- hand over
-  const parts = {};
-  for (const slot in S) { if (slot.endsWith('+')) { (parts[slot.slice(0, -1)] ||= []).push(...S[slot]); continue; } const g = new THREE.BufferGeometry(); for (const [name, key] of [['position', 'p'], ['normal', 'n'], ['color', 'c']]) g.setAttribute(name, new THREE.Float32BufferAttribute(S[slot][key], 3)); (parts[slot] ||= []).push(g); }
-  return { parts };
+  // ---------- hand over to the masons' kit: stones that weather, with floodlight at night
+  const flood = { color: 0xffd39a, power: .38, lamps: [[2, .5, 2, 30], [-14, 3, -12, 26], [18, 3, -12, 26], [2, 4.5, -26, 34], [2, 34, -30, 26], [-40, .5, -6, 24], [44, .5, -6, 24]] }, look = { color: 0xffffff, flood }, KIND = { brick: ['brick', { ...look, color2: 0xdccfc4 }, 1], stone: ['montjuic', { ...look, color2: 0xe4d8c6 }, 0], ashlar: ['montjuic', { ...look, color2: 0xe4d8c6 }, 1], roof: ['tile', { ...look, color2: 0xd8c4b8 }, 1], plain: ['ceramic', { ...look, color2: 0xe6e2da }, 0], gold: ['ceramic', { ...look, color2: 0xe6e2da }, 0], metal: ['iron', { ...look, color2: 0xd8b8a0 }, 0] }, lit = {};
+  for (const slot in S) {
+    if (slot[0] === '=') { mason.add(M.stone(KIND.stone[0], KIND.stone[1]), S[slot]); continue; }
+    const name = slot.replace('+', ''); let list = S[slot]; if (!slot.endsWith('+')) { const g = new THREE.BufferGeometry(); for (const [a, key] of [['position', 'p'], ['normal', 'n'], ['color', 'c']]) g.setAttribute(a, new THREE.Float32BufferAttribute(S[slot][key], 3)); list = [g]; }
+    if (!KIND[name]) { (lit[name] ||= []).push(...list); continue; }
+    const [kind, o, blocks] = KIND[name]; for (const g of list) { const q = M.own(g, { blocks }); mason.add(M.stone(kind, o), mason.near && blocks && slot !== 'roof' ? M.fine(q, 6) : q); }
+  }
+  return { ...await mason.done(), parts: lit };
 }
