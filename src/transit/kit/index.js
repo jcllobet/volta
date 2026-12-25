@@ -31,11 +31,11 @@ export function bare(id, facts = {}) { const S = T.stations.get(id), L = [], at 
 async function plan(id, facts, below, file) {
   for (const [i, t] of T.tracks.entries()) if (t.stops.some(s => s.stop.station === id)) { track(i); await breath(); }
   const parts = (facts.parts || bare(id, facts)).map(p => ({ part: p, V: survey(id, p) })).filter(q => q.V); if (!parts.length) throw new Error('no plan of ' + id);
-  const A = parts[0].V.A, S = station(id, { x: A.x, z: A.z, y: A.y, yaw: A.yaw }, facts); S.station = T.stations.get(id); S.sheet = new Sheet(2048, file?.pictures ? 3072 : 1536); S.parts = []; S.pictures = file?.pictures || {}; await file?.before?.(K, S);
+  const A = parts[0].V.A, S = station(id, { x: A.x, z: A.z, y: A.y, yaw: A.yaw }, facts); S.station = T.stations.get(id); S.sheet = new Sheet(2048, (file?.pictures ? 3072 : 2048) + 512 * Math.max(0, parts.length - 2)); S.parts = []; S.pictures = file?.pictures || {}; await file?.before?.(K, S);
   for (const [i, { part, V }] of parts.entries()) { S.parts.push(platform(S, part, V, S.sheet, 'p' + i)); await breath(); }
   await halls(S, below); for (const P of S.parts) { S.floors.in(P.zone); await P.finish(P.holes); await breath(); } S.floors.in(null);
   const P = S.parts[0], q = P.strips.find(q => q.wall > 0) || P.strips[0], x = q.wall ? (q.x0 + q.x1) / 2 : q.x0 + 1.2, [px, pz] = P.way.out(x, P.half * .6); S.start = S.world(px, P.y, pz, P.way.at(-P.half * .6).yaw); S.sheet.map.needsUpdate = true;
-  let t = 9; S.ticks.push(dt => { if ((t += dt) < .5 || !T.ready) return; t = 0; const c = now(); for (const q of S.screens) { const L = departures(q.stops, c, 2, P => q.ways.has(P.way)); q.scr.draw(L[0]?.line || q.line, L[0]?.to || q.to, L.length ? L.map(d => time(d, c)) : ['Fora de servei']); } });
+  let t = 9; S.ticks.push(dt => { if ((t += dt) < .5 || !T.ready) return; t = 0; const c = now(); for (const q of S.screens) { const L = departures(q.stops, c, 2, P => q.ways.has(P.way)); q.wait = L[0]?.wait ?? 1e9; q.scr.draw(L[0]?.line || q.line, L[0]?.to || q.to, L.length ? L.map(d => time(d, c)) : ['Fora de servei']); } });
   return S;
 }
 const two = n => String(n).padStart(2, '0'), time = (d, c) => { const w = Math.max(0, d.s - c.s); return w > 3600 ? `${two(Math.floor(d.s / 3600) % 24)}:${two(Math.floor(d.s / 60) % 60)} h` : w < 25 ? 'Entra' : w < 600 ? `${two(Math.floor(w / 60))}:${two(Math.floor(w % 60))}` : `${Math.round(w / 60)} min`; };

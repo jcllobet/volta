@@ -21,12 +21,12 @@ export class Lifts {
     const F = this.F, p = F.pos; for (const L of this.all) {
       const d = L.car.doors[0], mine = F.car === L.car, r = Math.hypot(p.x - L.x, p.z - L.z), at = L.y === L.hi ? 1 : L.y === L.lo ? 0 : -1, here = !mine && r < 2.6 && !F.car ? (F.floor ? (Math.abs(F.y - L.lo) < 1.5 && F.floor === L.S.floors ? 0 : -1) : 1) : -1; if (here >= 0 && at !== here && L.to === at) L.to = here; L.wait = Math.max(0, L.wait - dt);
       const open = at === L.to && at >= 0 && (here === at || (mine && L.wait === 0 && !L.go)) ? 1 : 0; d.open = Math.max(0, Math.min(1, d.open + (open ? 1 : -1) * dt * 1.1)); if (open && d.open < .05) this.b.G.sound.ping(880, .5, .03);
-      if (at !== L.to && d.open === 0) { L.go = true; const end = L.to ? L.hi : L.lo, long = Math.max(3.2, (L.hi - L.lo) / SPEED); L.u = Math.min(1, (L.u ?? 0) + dt / long); L.y = L.u >= 1 ? end : (L.to ? L.lo : L.hi) + (end - (L.to ? L.lo : L.hi)) * soft(L.u); if (L.u >= 1) { L.u = 0; L.go = false; L.wait = .3; } }
-      L.g.position.y = L.y; L.g.updateMatrixWorld(true); L.car.matrix.copy(L.g.matrixWorld); L.doors.forEach((m, i) => m.position.set(W + .01, 0, i ? .5 * d.open : -.5 - .5 * d.open)); L.car.outside = L.y > L.hi - .4; if (mine) F.from = L.car.outside ? null : L.S.floors;
+      if (at !== L.to && d.open === 0) { L.go = true; const end = L.to ? L.hi : L.lo, long = Math.max(3.2, Math.abs(L.hi - L.lo) / SPEED); L.u = Math.min(1, (L.u ?? 0) + dt / long); L.y = L.u >= 1 ? end : (L.to ? L.lo : L.hi) + (end - (L.to ? L.lo : L.hi)) * soft(L.u); if (L.u >= 1) { L.u = 0; L.go = false; L.wait = .3; } }
+      L.g.position.y = L.y; L.g.updateMatrixWorld(true); L.car.matrix.copy(L.g.matrixWorld); L.doors.forEach((m, i) => m.position.set(W + .01, 0, i ? .5 * d.open : -.5 - .5 * d.open)); L.car.outside = Math.abs(L.y - L.hi) < .4; if (mine) F.from = L.car.outside ? null : L.S.floors;
     }
   }
   /** The cabin stands in the world that is being drawn. */
   frame() { const home = this.b.mode === 'street' ? this.b.street : this.b.scene; for (const L of this.all) if (L.g.parent !== home) home.add(L.g); }
   key(k) { const L = this.F.car?.lift; if (k !== 'use' || !L || L.go) return false; L.to = L.to ? 0 : 1; L.wait = 0; emit('lift', { up: !!L.to }); return true; }
-  hint() { const L = this.F.car?.lift; return L && !L.go ? `<kbd class="tap">E</kbd> ${L.to ? 'Down to the trains' : 'Up to the street'}` : ''; }
+  hint() { const L = this.F.car?.lift; return L && !L.go ? `<kbd class="tap">E</kbd> ${L.to ? L.lo < L.hi ? 'Down to the trains' : 'Up to the trains' : L.lo < L.hi ? 'Up to the street' : 'Down to the street'}` : ''; }
 }
