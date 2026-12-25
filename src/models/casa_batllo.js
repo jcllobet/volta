@@ -35,9 +35,9 @@ function mason(k, far, mid = false) {
   };
   /** turned body: prof [[r, y], ...] from below */
   const turn = (s, prof, n, hex, m, a0 = 0, a1 = TAU, wob) => sheet(s, prof.map(([r, y]) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n, q = wob ? r * wob(a, y) : r; return [q * Math.sin(a), y, q * Math.cos(a)]; })), hex, m, a1 - a0 > 6.28);
-  const orb = (s, r, x, y, z, hex, n = 8, sy = 1) => (mid && r < .13) ? 0 : on(x, y, z, 0, () => turn(s, Array.from({ length: Math.max(4, n >> 1) + 1 }, (_, i, h = Math.max(4, n >> 1)) => { const a = -PI / 2 + i / h * PI; return [Math.max(.0005, r * Math.cos(a)), r * sy * Math.sin(a)]; }), n, hex));
+  const orb = (s, r, x, y, z, hex, n = 8, sy = 1) => (mid && r < .13) ? 0 : (F[1] + y > 13 && r < .2 && n > 5) ? orb(s, r, x, y, z, hex, 5, sy) : on(x, y, z, 0, () => turn(s, Array.from({ length: Math.max(4, n >> 1) + 1 }, (_, i, h = Math.max(4, n >> 1)) => { const a = -PI / 2 + i / h * PI; return [Math.max(.0005, r * Math.cos(a)), r * sy * Math.sin(a)]; }), n, hex));
   /** round bar through points, radius r or f(t) */
-  const bar = (s, pts, r, hex, n = 6, m = 1, keep = false) => { if (mid) { if ((typeof r === 'function' ? Math.max(r(0), r(.5), r(1)) : r) < .036) return; n = Math.min(n, 4); }
+  const bar = (s, pts, r, hex, n = 6, m = 1, keep = false) => { if (mid) { if ((typeof r === 'function' ? Math.max(r(0), r(.5), r(1)) : r) < .036) return; n = Math.min(n, 4); } else if (F[1] + pts[0][1] > 13 && typeof r === 'number' && r < .07) n = Math.min(n, 4);
     let u = null; const R = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1, t = d.map(v => v / l); if (!u) u = Math.abs(t[1]) > .9 ? [1, 0, 0] : [0, 1, 0]; const e = u[0] * t[0] + u[1] * t[1] + u[2] * t[2], q = [u[0] - e * t[0], u[1] - e * t[1], u[2] - e * t[2]], ql = Math.hypot(...q) || 1; u = q.map(v => v / ql); const w = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]], rr = typeof r === 'function' ? r(i / (pts.length - 1)) : r;
       return Array.from({ length: n + 1 }, (_, j) => { const g = -j / n * TAU, c = Math.cos(g) * rr, z = Math.sin(g) * rr; return [p[0] + u[0] * c + w[0] * z, p[1] + u[1] * c + w[1] * z, p[2] + u[2] * c + w[2] * z]; }); });
     sheet(s, R.map(r => r.slice().reverse()), hex, () => m, true, keep);
@@ -68,10 +68,12 @@ function mason(k, far, mid = false) {
       if (g === undefined) { const t = Math.abs(ny) > .9 ? [1, 0, 0] : [nz, 0, -nx], tl = Math.hypot(...t) || 1; t[0] /= tl; t[2] /= tl; const b = [ny * t[2] - nz * t[1], nz * t[0] - nx * t[2], nx * t[1] - ny * t[0]]; let open = 0; for (const [u, v, w] of D) { const dx = nx * w + t[0] * u + b[0] * v, dy = ny * w + t[1] * u + b[1] * v, dz = nz * w + t[2] * u + b[2] * v; let free = 1; for (let r = 1; r <= 4; r++) { const q = h * (.9 + r * .95); if (occ.has(key(p[i] + dx * q, p[i + 1] + dy * q, p[i + 2] + dz * q))) { free = (r - 1) / 5; break; } } open += free; } memo.set(kk, g = 1 - power + power * open / D.length); }
       c[i] *= g; c[i + 1] *= g; c[i + 2] *= g; } }
   };
+  /** a finished shape set into the moving frame, coloured by hex, darker where it looks down */
+  const set = (s, g, hex) => { const P = g.attributes.position, N = g.attributes.normal, I = g.index, o = slot(s), c = lin(hex); for (let i = 0, n = I ? I.count : P.count; i < n; i++) { const j = I ? I.getX(i) : i, y = N.getY(j); vert(o, [P.getX(j), P.getY(j), P.getZ(j)], [N.getX(j), y, N.getZ(j)], c, .8 + .2 * y); } };
   /** one material less: what was put in a goes with b */
   const into = (b, ...from) => { for (const a of from) { const o = S[a]; if (!o) continue; const q = S[b] ||= { p: [], n: [], c: [] }; for (const t of ['p', 'n', 'c']) for (const v of o[t]) q[t].push(v); delete S[a]; } };
   const geo = o => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(o.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3)); return g; };
-  return { S, mid, on, tri, quad, bx, sheet, turn, orb, bar, sculpt, nooks, into, geo, hash, PI, TAU };
+  return { S, mid, on, tri, quad, bx, sheet, turn, orb, bar, sculpt, nooks, into, set, slot, vert, lin, geo, hash, PI, TAU };
 }
 const mix = (a, b, t) => a + (b - a) * t, clip = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (a, b, v) => { const t = clip((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** value at x on a smooth line through [[x, y], ...] that never swings past its points */
