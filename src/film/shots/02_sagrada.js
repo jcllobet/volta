@@ -1,0 +1,11 @@
+// The Sagrada Familia: straight up a bell tower of the Nativity front in raking morning light, round its tip, and there is the cross of Jesus with the sun behind it on the last beat.
+// Heights are above the sea: the floor of the temple lies at 35 m, the middle of the cross at 203 m.
+export default {
+  id: 'sagrada', file: '02_sagrada', beats: 4, time: [[0, 'dawn']], sun: { az: 118, el: 9 }, take: 2, haze: .8, sea: 1,
+  build: [['grade', { con: 1.6, sat: 1.12, cool: 1.2, warm: .8, bloom: .06, key: .34 }]],
+  cam: { f: 0, hand: .1, keys: [
+    { t: 0, p: [402, 40, -1884], look: [386, 82, -1862], mm: 26, roll: -4 },
+    { t: .85, p: [403, 104, -1889], look: [382, 138, -1862], mm: 26 },
+    { t: 1.6, p: [352, 180, -1904], look: [363, 194, -1843], mm: 30, roll: 4 },
+    { t: 2.4, p: [301, 192, -1876], look: [363.8, 201, -1842.8], mm: 46, roll: 0 }], ends: [1, .1] },
+};

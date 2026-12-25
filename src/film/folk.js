@@ -8,6 +8,7 @@ import { Crowd, loadBody } from '../people/crowd.js';
 import { solve, stride, HOLD } from '../people/pose.js';
 import { things } from '../people/things.js';
 import { CAST, palette } from '../people/cast.js';
+import { H } from '../land.js';
 const RAD = Math.PI / 180, SLOT = ['fix', 'skin', 'hair', 'top', 'jacket', 'bottom', 'shoes', 'acc', 'acc2', 'held', 'held2'], C = new THREE.Color();
 const WHO = ['office_man', 'suit_man', 'office_woman', 'trench_woman', 'student_f', 'student_m', 'old_man', 'old_woman', 'tourist_man', 'tourist_woman', 'dad', 'shopper_woman', 'chore_man', 'hijab_woman', 'biker_woman', 'gilet_man', 'teen', 'sweeper'];
 let made = null;
@@ -37,7 +38,7 @@ function posy(id, bone, cols) {
 }
 let extra = null; const held = () => extra ??= [...things(), posy('tulips', 22, [0xd8263c, 0xf2b01e, 0xe8527e]), posy('tulipsL', 23, [0xf2b01e, 0xf4ece0, 0xe8743c]), posy('pinks', 22, [0xe8527e, 0xf4d3de, 0x9a4fb0])];
 
-/** list: [{ who, at: [x, z], yaw: degrees, pal, wear: { jacket: colour, ... }, L, R: arms, has: things held, look, nod, lean, twist, y, scale, v: metres a second, see: [x, z] or 'lead', juggle }, ...]. lead(t): where the rider is. */
+/** list: [{ who, at: [x, z], yaw: degrees, pal, wear: { jacket: colour, ... }, L, R: arms, has: things held, look, nod, lean, twist, y, scale, v: metres a second, see: [x, z] or 'lead', juggle, sea: metres above the sea of what they stand on, on a terrace }, ...]. lead(t): where the rider is. */
 export function folk(L, list) {
   const G = new THREE.Group(); if (!bodies || !list?.length) return G; const used = bodies.filter(b => list.some(p => p.who === b.id)), c = new Crowd(used.map(b => ({ ...b, x: b.x.slice(), a: b.a.slice() })), held(), list.length), by = Object.fromEntries(c.bodies.map(b => [b.id, b])); G.add(c); const arm = (a, k, t, s) => { const f = ARMS[a]; if (!f) return a || null; HOLD[k] = typeof f === 'function' ? f(t, s) : f; return k; };
   const P = list.filter(p => by[p.who]).map((p, i) => { const b = by[p.who], pal = palette(p.who, p.pal ?? i, i * 7 + 3); for (const k in p.wear || {}) { const o = SLOT.indexOf(k) * 4; C.set(p.wear[k]); pal[o] = C.r; pal[o + 1] = C.g; pal[o + 2] = C.b; } c.colours(i, pal); return { ...p, b, i, s0: { gait: 1, stoop: CAST[p.who].stoop || 0, sway: 1, run: 0, sit: p.sit || 0, sip: 0, tilt: p.tilt || 0, scale: 1, seed: i * 1.37 + 2 } }; });
@@ -45,7 +46,7 @@ export function folk(L, list) {
   G.userData.tick = t => {
     c.begin(); for (const p of P) { const v = p.v || 0, a = p.yaw * RAD, x = p.at[0] + Math.sin(a) * v * t, z = p.at[1] - Math.cos(a) * v * t, s = p.s0, T = t + p.i * 3.1, to = p.see; s.t = T; s.v = v; s.go = v > .1 ? 1 : 0; s.run = v > 2.1 ? 1 : 0; s.ph = (p.i * .37 + v * t / stride(v || 1, p.b.H, 1)) % 1; s.L = arm(p.L, 'filmL', T, p.i); s.R = arm(p.R, 'filmR', T, p.i); s.lean = p.lean || 0; s.nod = p.nod || 0; s.twist = p.twist || 0; s.look = p.look || 0;
       if (to) { const q = typeof to === 'function' ? to(t) : to; let d = a - Math.atan2(q[0] - x, z - q[1]); d = Math.atan2(Math.sin(d), Math.cos(d)); s.look = Math.max(-1.1, Math.min(1.1, d)) * .85; s.twist += s.look * .25; }
-      solve(p.b, s, c.bonesOf(p.i)); c.place(p.i, x, p.y ?? .12, z, a, p.scale || 1, p.wide || 1, p.b.layer); c.add(c.main, p.b.lods[0], p.i); c.add(c.dark, p.b.lods[1], p.i); for (const h of p.has || []) if (c.items[h]) { c.add(c.main, c.items[h], p.i); c.add(c.dark, c.items[h], p.i); } }
+      solve(p.b, s, c.bonesOf(p.i)); c.place(p.i, x, p.sea === undefined ? p.y ?? .12 : p.sea - H(x, z), z, a, p.scale || 1, p.wide || 1, p.b.layer); c.add(c.main, p.b.lods[0], p.i); c.add(c.dark, p.b.lods[1], p.i); for (const h of p.has || []) if (c.items[h]) { c.add(c.main, c.items[h], p.i); c.add(c.dark, c.items[h], p.i); } }
     c.end(); balls.forEach((m, i) => { const u = (t * 1.15 + i / 4) % 1, k = Math.floor(t * 1.15 + i / 4) % 2 ? 1 : -1, a = J.yaw * RAD, side = k * (-.3 + .6 * u), up = 1.35 + 5.6 * u * (1 - u) * .95; m.position.set(J.at[0] + Math.cos(a) * side + Math.sin(a) * .38, (J.y ?? .12) + up, J.at[1] + Math.sin(a) * side - Math.cos(a) * .38); });
   };
   G.userData.tick(0); return G;
