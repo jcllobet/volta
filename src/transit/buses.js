@@ -6,6 +6,8 @@ import { Ways } from './bus/way.js';
 import { T as NET, net, runs } from './timetable.js';
 import { now } from './clock.js';
 import { LED } from '../models/tmb_bus.js';
+import { Real } from './bus/real.js';
+import { BusRide } from './busride.js';
 const NOSE = 1.3, FAR = 262, LATE = 55; // metres from the stop's post to the front of the bus; how far away buses are kept; seconds
 /** Lines that run with the long bus. The timetable does not say it. */
 const LONG = new Set(['H8', 'H10', 'H12', 'H16', 'D20', 'D50', 'V15', 'X1']);
@@ -25,10 +27,10 @@ export class Buses {
 
   /** Which trips are under way. A few are looked at each frame, so that a thousand buses cost nothing. */
   before(dt, B, on, cold) {
-    if (!this.ways?.ok || !on) return; this.age += dt; if (this.age > 2 || cold) { this.age = 0; this.runs = runs(now(), { kind: ['bus'] }); }
+    this.here = B; if (!this.ways?.ok || !on) return; this.age += dt; if (this.age > 2 || cold) { this.age = 0; this.runs = runs(now(), { kind: ['bus'] }); }
     const T = this.t, s = now().s; this.by.clear(); for (const v of T.v) if (v.run) this.by.set(v.run.id, v); for (const v of this.rails) this.by.set(v.run.id, v);
     for (let i = 0, n = cold ? this.runs.length : Math.min(28, this.runs.length); i < n; i++) { const r = this.runs[this.cur++ % this.runs.length]; if (!this.by.has(r.id) && this.way(r) && s < r.base + r.R.arr[r.pattern.stops.length - 1]) this.bring(r, B, s, cold ? 24 : 105); }
-    for (const v of T.v) if (v.route) this.tend(v, dt, s, B);
+    this.ride?.before(dt); for (const v of T.v) if (v.route) this.tend(v, dt, s, B);
     for (let i = this.rails.length - 1; i >= 0; i--) this.rail(this.rails[i], i, dt, s, B);
   }
   /** Sets a bus down where the timetable has it, if it is near enough to be of use and far enough not to appear out of nothing. */
@@ -52,8 +54,8 @@ export class Buses {
   /** Stops, opens, waits, shuts. Returns the metres to where the front must stand. */
   serve(v, front, dt, s) {
     const R = v.route.stops, T = this.t; if (v.next >= R.length) return 99; let d = R[v.next] - front; const near = v.by && v.by.run && v.by.open > .2 && d < 16; // a second bus opens behind the first
-    if (v.at === undefined) { if (d < -3) { v.next++; return 99; } if ((d < 1.1 || near) && v.v < .25) { v.at = v.next; v.dwell = 0; v.stood = 0; } return v.at === undefined ? d : 0; }
-    v.dwell += dt; const last = v.at === R.length - 1, due = v.run.base + v.run.R.dep[v.at], wait = v.wants?.(v) || v.hold, min = 6 + (v.hue * 3), go = !wait && v.dwell > min && (last || s > due - 4 || v.dwell > (v.at ? 45 : 600)); if (go) v.shut = true;
+    if (v.at === undefined) { if (d < -3 || d < 30 && this.ride && !this.ride.wants(v)) { v.next++; return 99; } if ((d < 1.1 || near) && v.v < .25) { v.at = v.next; v.dwell = 0; v.stood = 0; } return v.at === undefined ? d : 0; }
+    v.dwell += dt; const last = v.at === R.length - 1, due = v.run.base + v.run.R.dep[v.at], wait = v.hold && v.dwell < 40, min = 6 + (v.hue * 3), go = !wait && v.dwell > min && (last || s > due - 4 || v.dwell > (v.at ? 45 : 600)); if (go) v.shut = true;
     if (!v.shut) v.open = clamp(v.open + dt / 1.3, 0, 1) * (v.dwell > .5 ? 1 : 0); else { v.open = Math.max(0, v.open - dt / 1.5); if (!v.open) { v.shut = false; v.gone1 = v.at; v.at = undefined; v.next++; if (last) { this.end(v); return 99; } } } return 0;
   }
   /** The last stop: everybody out, the sign says so, and it drives on until nobody looks. */
@@ -74,9 +76,11 @@ export class Buses {
     let dx = v.fx - v.rx, dz = v.fz - v.rz; const l = Math.hypot(dx, dz); if (l < .01) { dx = f.dx; dz = f.dz; } else { dx /= l; dz /= l; } v.rx = v.fx - dx * h * 2; v.rz = v.fz - dz * h * 2; v.x = (v.fx + v.rx) / 2; v.z = (v.fz + v.rz) / 2; v.yaw = Math.atan2(dx, -dz); v.B = T.box(v); v.hidden = !this.s.nearest(v.x, v.z, 22, 8); // under the hill, as in the Túnel de la Rovira
   }
   /** After the traffic has moved: doors, kneeling, and the buses off the street join the picture. */
-  after(dt) { const T = this.t; this.board.tick(T.v); for (const v of T.v) if (v.run) this.lean(v, dt); for (const v of this.rails) { this.lean(v, dt); const q = v.state; q.speed = v.v; q.brake = v.brake; q.roll += v.v * dt / .48; } }
+  after(dt) { const T = this.t, V = [...T.v.filter(v => v.row !== undefined), ...this.rails], at = this.here || T.v[0]; this.board.tick(V); for (const v of V) this.lean(v, dt); if (!this.real || !at) return; this.real.choose(V, at.x, at.z, this.ride.v || this.keep); this.real.draw(this.clock = (this.clock || 0) + dt); this.ride.after(dt); }
+  /** The clock has jumped, or she is somewhere else: all buses near p go to where they ought to be now, also those in sight. run: one that must be there. */
+  reset(p, run) { const T = this.t; for (let i = T.v.length - 1; i >= 0; i--) if (T.v[i].row !== undefined) T.drop(i); for (const v of this.rails) v.gone = 1; this.rails.length = 0; this.by.clear(); this.runs = runs(now(), { kind: ['bus'] }); this.age = 0; const s = now().s; if (run) this.bring(this.runs.find(r => r.id === run.id) || run, p, s, 0); for (const r of this.runs) if (this.way(r) && !(run && r.id === run.id)) this.bring(r, p, s, 12); }
   lean(v, dt) { v.kneel = damp(v.kneel || 0, v.open > .05 && !v.shut ? 1 : 0, 2.2, dt); v.roll = -.022 * v.kneel; v.y = -.028 * v.kneel; v.state.open = v.open; }
 }
 
 /** Called once by src/transit/index.js. G: window.LDN */
-export async function buses(G) { await net(); const B = G.buses = new Buses(G); await B.load(); G.traffic.lines = null; return B; }
+export async function buses(G) { await net(); const B = G.buses = new Buses(G); await B.load(); G.traffic.lines = null; B.real = new Real(G); B.ride = new BusRide(G, B); return B; }
