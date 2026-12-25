@@ -18,7 +18,7 @@ export function facts(f) {
   Object.assign(f.halls[0], { wall: [{ from: 0, to: 2.9, ...BRICK, size: [8, 290] }], floor: RED, ceiling: { kind: 'panel', color: '#d9c594', joint: '#4c3f26', size: [12, 500] }, gaps: [{ wall: 'right', at: -2.35, half: 1.5 }] });
 }
 export function before(K, S) { S.skip = new Set(['E.91801', 'E.1091801']); }
-export async function halls(k, S, below) {
+export async function annex(k, S, below) {
   const [A, lo, up] = S.parts, green = { kind: 'panel', color: '#122126', joint: '#050a0b', gloss: .97, size: [200, 290], gap: .5 }, red = { kind: 'granite', color: '#94503d', joint: '#94503d', gloss: .92, size: [600, 600], gap: .1 }, slats = { kind: 'panel', color: '#cdbfa9', joint: '#1c1712', gloss: .35, size: [14, 600], gap: 3 }, white = { kind: 'paint', color: '#e9ebea', gloss: .3 };
   const w = S.well = await well(S, { P: [lo, up], at: -36, r: 14, top: 1.2, flights: 3, hood: 4.4, plain: true, lid: { kind: 'paint', color: '#aeb6b6', gloss: .2 }, floor: { ...red }, wall: white, beam: white, liftGlass: '#9fb4b0', bands: k => k === 4 ? [[2.9, green], [99, null]] : k < 2 ? [[2.4, { ...green, color: '#3a4346' }], [99, null]] : null,
     extra: ({ way, Z, r, Y, N, lit, f }) => { // the oval eye with black fins over the void

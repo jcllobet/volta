@@ -26,7 +26,7 @@ const KIND = {
 };
 /** Fills the free walls of a hall. d: { way, x0, x1, Lh, y, hh, gz, light, ports, X, far, dw, sides, row: [x of its first cabinet, how many gates, metres between them] } */
 export async function furnish(S, h, d) {
-  const { way, x0, x1, Lh, y, hh, gz, light, ports, X, far, dw, sides, row, solid = [] } = d, F = S.floors, fin = o => S.finishes.add(o), sh = S.sheet, f = { white: fin({ kind: 'paint', color: '#e4e3de', gloss: .6 }), red: fin({ kind: 'paint', color: '#b9121e', gloss: .7 }), black: fin({ kind: 'paint', color: '#0e0f10', gloss: .6 }), steel: fin({ kind: 'metal', color: '#b4b8b9', gloss: .75 }), yellow: fin({ kind: 'paint', color: '#eccb00', gloss: .65 }) };
+  const { way, x0, x1, Lh, y, hh, gz, light, ports, X, far, dw, sides, row, zone, solid = [] } = d, F = S.floors, fin = o => S.finishes.add(o), sh = S.sheet, f = { white: fin({ kind: 'paint', color: '#e4e3de', gloss: .6 }), red: fin({ kind: 'paint', color: '#b9121e', gloss: .7 }), black: fin({ kind: 'paint', color: '#0e0f10', gloss: .6 }), steel: fin({ kind: 'metal', color: '#b4b8b9', gloss: .75 }), yellow: fin({ kind: 'paint', color: '#eccb00', gloss: .65 }) };
   let seed = 7; for (const c of S.id + h.id) seed = (seed * 31 + c.charCodeAt(0)) % 99991; let shown = seed % 6; const pick = n => (seed = (seed * 16807 + 11) % 2147483647) % n;
   // the free pieces of wall: a, b along it; at(u) its place and which way it looks
   const W = [], cut = (a, b, gaps, wall) => { let u = a; for (const [g, r] of [...gaps].sort((p, q) => p[0] - q[0])) { if (g - r - .2 - u > .5) W.push({ ...wall, a: u, b: g - r - .2 }); u = Math.max(u, g + r + .2); } if (b - u > .5) W.push({ ...wall, a: u, b }); };
@@ -47,5 +47,6 @@ export async function furnish(S, h, d) {
     for (const q of put) stand(m, q, K => K.pic?.(m, sh, q.i)); if (put.head) { const [x, z] = put.head.wall.at(put.head.u); m.at(x, y, z, put.head.wall.yaw, () => hang(m, PIC.tickets(sh), 0, 2.13, .104, put.head.w, put.head.w / 7, 0, .5)); }
     const [g0, n, pitch] = row; for (const [out, z, yaw] of [[0, gz - .094, Math.PI], [1, gz + .094, 0]]) { const r = PIC.over(sh, out); for (let i = 0; i < n; i += 4) { const c = Math.min(4, n - i), w = c * pitch, u = r[0] + (r[2] - r[0]) * c / 4; hang(m, [r[0], r[1], u, r[3]], g0 + (yaw ? i + c / 2 : i + c / 2) * pitch, y + 2.23, z, w, .3, yaw, .75); } }
   }));
+  for (const q of put) if (q.kind === 'machine') { const [x, z] = q.wall.at(q.u), c = Math.cos(q.wall.yaw), s = Math.sin(q.wall.yaw), [px, pz] = way.out(x - s * 1.3, z + c * 1.3); S.spots.push({ ...S.world(px, y, pz, 0), look: way.at(-z).yaw + (S.frame.yaw || 0) + q.wall.yaw, buy: 1, side: 1, hall: zone, zone }); } /* here people buy (flow.js) */
   for (const q of put) { const K = KIND[q.kind]; if (K.d < .2) continue; const c = Math.cos(q.wall.yaw), s = Math.sin(q.wall.yaw), [x, z] = q.wall.at(q.u), P = [[-K.w / 2 + .03, 0], [-K.w / 2 + .03, K.d], [K.w / 2 - .03, K.d], [K.w / 2 - .03, 0]].map(([a, b]) => [x + a * c - b * s, z + a * s + b * c]); for (let i = 0; i < 3; i++) F.fence(way, P[i], P[i + 1], y, y + 2); }
 }
