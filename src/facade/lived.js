@@ -10,7 +10,7 @@ const OLD = new Set(['gotic', 'raval', 'born', 'barceloneta', 'poblesec', 'graci
 
 /** Called once by finish(), with the same answer each time, so that the wall, its mouldings and its far version agree. */
 export function aged(L, f) {
-  const p = f.plot; if (!p || p.seed === undefined) return L; const r = k => hash(p.seed, 900 + k), told = p.color !== undefined, brick = L.wall === 'stock' || L.wall === 'red', low = f.H < 17 && f.W < 16; L.dirt = clamp((L.dirt ?? .5) * (.5 + .95 * r(1)), .04, 1); if (p.read?.photo && told) { if (L.trim !== undefined) L.trim = dull(L.trim, .3); return L; } // seen as it is
+  const p = f.plot; if (!p || p.seed === undefined) return L; const r = k => hash(p.seed, 900 + k), told = p.color !== undefined, brick = L.wall === 'stock' || L.wall === 'red', low = f.H < 17 && f.W < 16; L.dirt = clamp((L.dirt ?? .5) * (.5 + .95 * r(1)), .04, 1); if (p.read && p.era !== 'modern') L.dirt = clamp(L.dirt, .38, 1); if (p.read?.photo && told) { if (L.trim !== undefined) L.trim = dull(L.trim, .3); return L; } // seen as it is
   if (brick) { const red = L.wall === 'red'; if (!told && low && OLD.has(p.district) && r(2) < (red ? .05 : .1)) { L.bare = L.color; L.wall = 'painted'; L.color = PAINTED[Math.floor(r(3) * PAINTED.length)]; L.dirt *= .8; L.trim = mix(L.trim ?? L.color, L.color, .5); } else L.color = tone(mix(dull(L.color, red ? .5 : .42), (red ? RED : STOCK)[Math.floor(r(4) * 5)], .5 * r(5)), (told ? .94 : .86) + (told ? .12 : .3) * r(6)); }
   else if (L.wall === 'stucco') L.color = tone(mix(L.color, LIME[Math.floor(r(4) * 4)], .3 * r(5)), .9 + .12 * r(6));
   else if (L.wall === 'stone' || L.wall === 'smooth') L.color = tone(mix(L.color, r(4) < .6 ? 0xae9a7c : 0xa9a08e, .35 * r(5)), .9 + .14 * r(6));

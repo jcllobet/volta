@@ -13,7 +13,7 @@ export function layout(f, h) {
 export function dress(f, h) {
   const { p, n, B, skin, gable } = plan(f, h), L = f.L; f.band('coping', f.H - .14, { far: true, slot: 'metal', color: 0x8f9596 }); if (!n) return;
   if (skin !== 'metal') for (let i = 0; i <= n; i++) f.put('bcnm_fin', h.clamp(i * B, .2, f.W - .2), .12, { far: true, trimColor: L.trim, o: { w: .4, h: f.H - .3, d: .14, mat: 'trim' } });
-  for (const o of f.open(0)) if (o.door) f.put('bcno_dock', o.x, .12, { far: true, color: L.floors[0].door.color, o: { w: o.w, h: o.h, roof: h.chance(p, 'roof', .3) && f.pave > 2.2 ? 1 : 0, buffers: 1 } });
+  for (const o of f.open(0)) if (o.door) f.put('bcno_dock', o.x, .12, { far: true, color: L.floors[0].door?.color ?? 0x8d8f8c, o: { w: o.w, h: o.h, roof: h.chance(p, 'roof', .3) && f.pave > 2.2 ? 1 : 0, buffers: 1 } });
   for (const q of L.floors) if ((q.wall ?? L.wall) === 'metal') { const m = Math.max(1, Math.round(f.W / 12)); for (let i = 0; i < m; i++) f.put('ribs', (i + .5) * f.W / m, q.y + (q.i ? 0 : .15), { color: q.color ?? L.color, o: { w: f.W / m, h: (q.i === L.floors.length - 1 ? f.H - .2 - q.y : q.h) - (q.i ? 0 : .15), top: q.win.sill + q.win.h + .1, foot: q.i || !q.doors ? q.win.sill - .1 : 0 } }); }
   if (gable !== 'none') f.put('crown', f.W / 2, f.H - .02, { far: true, stay: true, z: -.12, o: { w: f.W, kind: gable } }); if (f.main && h.chance(p, 'board', .55)) f.sign(Math.min(f.W - 3, B * .5 + 1.4), Math.max(3.2, f.H - 1.6), 4.4, .8, f.name(0), h.pick(p, 'bc', [0xd6d2c6, 0x27405a, 0x7a2a22]), { z: .2 });
   f.each(o => { if (!o.door && !o.blank && h.hash(p.seed + o.i, 91) < .18) f.put('vent', o.x, Math.max(2.6, o.y - .8), { z: .1, o: { kind: 'unit' } }); });
