@@ -10,6 +10,6 @@ export default {
   wish: { at: seen(.6, 5.2, 34), yaw: AIM, width: 18.4, size: .70, drop: 4.15, times: [[.55, 3.1], [3.45, 5.0]], rider: { from: seen(-40, 13.6, 30), into: STAR, gone: 5.95, up: 1.0, ahead: .7, front: 1.2, soft: .2 } },
   lead: { who: 'santa', air: 'pen', along: [AIM + 90, 7], smile: 1, tray: ['parcel', 'pigeon', 'cap'], wind: 1 },
   key: { off: [-1.9, 2.8, -3], at: [0, 1.1, 0], k: 70, c: 0xffd9a0, angle: .8, reach: 14 },
-  words: [{ t: 6.3, len: 2.2, hold: 1, kind: 'title', text: 'Barcelona by bike', size: .032, under: ADDRESS, y: .95 }],
+  words: [{ t: 6.3, len: 2.2, hold: 1, kind: 'title', text: 'Barcelona by bike', size: .042, under: ADDRESS, y: .885 }],
   cam: { f: 0, hand: 0, keys: [{ t: 0, p: EYE, look: seen(0, 0, 60), mm: MM }] },
 };

@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { hash } from '../data.js';
-import { cutGeometry, lies } from '../land.js';
+import { cutGeometry, lies, whole, H } from '../land.js';
+import { soffits } from '../models/encants_bcn.js';
 import { track } from './track.js';
 import { box, cyl, lathe, ball, merge, rod } from '../shapes.js';
 import { decal, card, put, FONT } from '../kit.js';
@@ -40,6 +41,13 @@ export const PROPS = {
   ramp(L, { from, to, wide = 2.4 }) { const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), l = a.distanceTo(b), n = Math.round(l / .19), p = []; for (let i = 0; i < n; i++) p.push(box(wide + (hash(i, 3) - .5) * .06, .04, .18, [0x6d5238, 0x7a5e41, 0x5f4832, 0x806648][Math.floor(hash(i, 1) * 4)], (hash(i, 2) - .5) * .03, -.02 + (hash(i, 4) - .5) * .004, l / 2 - (i + .5) * .19)); for (const s of [-1, 0, 1]) p.push(box(.09, .16, l, 0x4d3a28, s * wide * .42, -.12, 0)); const m = solid(p); m.position.copy(a).add(b).multiplyScalar(.5); m.lookAt(a); return m; },
   /** The film stock of a shot: con, sat, cool, warm, bloom, key as in `look` of TIMES in sky.js. Also lets the eye settle at once in every frame, so that no shot depends on how fast this machine draws. */
   grade(L, look) { const o = new THREE.Object3D(), F = L.finish, was = { ...F.look }, T = Object.entries(look).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, track(v)]); o.userData.tick = t => { Object.assign(F.look, look); for (const [k, f] of T) F.look[k] = f(t); F.fresh = true; }; o.dispose = () => Object.assign(F.look, was); return o; },
+  /** The canopy of the Encants as a true mirror: what stands round `at` [x, metres up, z], seen from there, folded over its strips. */
+  mirror(L, at) {
+    const q = L.world.marks.find(m => m.id === 'encants_bcn'), T = soffits(hash), P = [], C = []; T.forEach((f, i) => f.forEach(p => { P.push(p[0], p[1] - .08, p[2]); const k = 1.25 + .3 * hash(i, 9); C.push(k, k * .93, k * .8); }));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
+    const R = L.renderer, rt = new THREE.WebGLCubeRenderTarget(1024, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), eye = new THREE.CubeCamera(.5, 9000, rt), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, envMap: rt.texture, side: THREE.DoubleSide, fog: false })), o = new THREE.Group(); o.add(m); m.frustumCulled = false; o.position.set(q.x, q.y, q.z); const w = whole(o); eye.position.set(at[0], H(at[0], at[2]) + at[1], at[2]);
+    let n = 0; w.userData.tick = () => { if (n++ > 1) return; m.visible = false; eye.update(R, L.scene); m.visible = true; }; w.dispose = () => { rt.dispose(); }; return w;
+  },
   /** Takes street trees and their pits out of the way of a camera for one shot: [[x, z, radius], ...]. */
   prune(L, at) {
     const o = new THREE.Object3D(), F = L.props.green?.forest; if (!F) return o; const near = (x, z) => at.some(a => Math.hypot(x - a[0], z - a[1]) < a[2]), cut = [], back = fell(at); for (const c of L.cells.live.values()) { const far = c.green && c.meshes.find(m => m.name === 'green:far')?.geometry.attributes.aQ; let i = 0; for (const q of c.green || []) { const k = q.kind.o.pic ? i++ : -1; if (!near(q.x, q.z)) continue; cut.push([q, q.sx, q.sy, k < 0 ? null : far, k]); } }

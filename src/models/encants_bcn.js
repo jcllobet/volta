@@ -3,6 +3,17 @@
 const S2 = Math.SQRT1_2, xz = (u, v) => [+(S2 * (u + v)).toFixed(2), +(S2 * (u - v)).toFixed(2)], U0 = -43.6, U1 = 92.7, V0 = -78.6, vMax = u => u < -20.9 ? 36.3 : 36.3 - 1.006 * (u + 20.9);
 const PLOT = [[U0, V0], [U1, V0], [-20.9, 36.3], [U0, 36.3]].map(p => xz(...p));
 
+/** The canopy's folded strips; hash: the city's own dice. For each strip its two edges A and B, and its triangles seen from below. */
+const N = 8, DU = (U1 - U0) / N, RIBBON = hash => Array.from({ length: N }, (_, s) => {
+  const a = U0 + s * DU + .25, b = a + DU - .5, ta = Math.max(V0 + 2, vMax(a)), tb = Math.max(V0 + 2, vMax(b)), m = Math.max(2, Math.round((ta - V0) / 19)), base = 17.5 + [1.5, 4.2, .5, 5.2, 2, 4.8, 1, 3][s], Q = (u, v, y) => { const [x, z] = xz(u, v); return [x, y, z]; };
+  const h = (i, e) => base + (hash(s * 5 + i, e + 3) - .5) * 9.5 + (i === 0 ? 1.5 : 0) + (i === m ? 3.2 : 0), A = [], B = [], T = []; for (let i = 0; i <= m; i++) { const t = i / m; A.push(Q(a, V0 + (ta - V0) * t, h(i, 0))); B.push(Q(b, V0 + (tb - V0) * t, h(i, 1))); }
+  const e = p => [p[0] - A[0][0], p[2] - A[0][2]], [bx, bz] = e(B[0]), [ax, az] = e(A[1]), down = bz * ax - bx * az < 0;
+  for (let i = 0; i < m; i++) { const [p, q, r, t] = [A[i], B[i], B[i + 1], A[i + 1]], F = (i + s) % 2 ? [[p, q, r], [p, r, t]] : [[p, q, t], [q, r, t]]; for (const f of F) T.push(down ? f : [f[0], f[2], f[1]]); }
+  return { A, B, m, T };
+});
+/** All triangles of the canopy from below, for the film's true mirror (src/film/props.js). */
+export const soffits = hash => RIBBON(hash).flatMap(r => r.T);
+
 export const meta = {
   id: 'encants_bcn', name: 'Mercat dels Encants',
   about: "The mirrored roof hangs 25 metres above the stalls: from the street you can watch the flea market in it, upside down.",
@@ -14,14 +25,13 @@ export function build(k, detail) {
   const tri = (T, hex) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(T, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(T.length / 3 * 2), 2)); g.computeVertexNormals(); return paint(g, hex); };
   const Q = (u, v, y) => { const [x, z] = xz(u, v); return [x, y, z]; }, GOLD = [0x8c7447, 0x6b5633, 0xa88d58, 0x40341f, 0xc2ab7c];
   // each strip is a ribbon of big triangles; neighbours fold differently, so sky shows between them
+  const strips = RIBBON(hash);
   for (let s = 0; s < n; s++) {
-    const a = U0 + s * du + .25, b = a + du - .5, ta = Math.max(V0 + 2, vMax(a)), tb = Math.max(V0 + 2, vMax(b)), m = Math.max(2, Math.round((ta - V0) / 19)), base = 17.5 + [1.5, 4.2, .5, 5.2, 2, 4.8, 1, 3][s];
-    const h = (i, e) => base + (hash(s * 5 + i, e + 3) - .5) * 9.5 + (i === 0 ? 1.5 : 0) + (i === m ? 3.2 : 0), A = [], B = []; for (let i = 0; i <= m; i++) { const t = i / m; A.push(Q(a, V0 + (ta - V0) * t, h(i, 0))); B.push(Q(b, V0 + (tb - V0) * t, h(i, 1))); }
+    const { A, B, m, T } = strips[s];
     const up = p => [p[0], p[1] + .55, p[2]], face = (p, q, r, i) => { soffit(p, q, r, i * 31 + s * 7); const [x, y, z] = [up(p), up(r), up(q)]; P.metal.push(tri([...x, ...y, ...z], 0x9b9f9e)); };
     // the mirror shows the market in pieces: gold sheet, broken by dark and bright patches
     const soffit = (p, q, r, id) => { const n = far ? 3 : 9, at = (a, b) => p.map((v, c) => v + (q[c] - v) * a / n + (r[c] - v) * b / n), T = [[], [], [], [], []]; for (let a = 0; a < n; a++) for (let b = 0; b < n - a; b++) { const f = h => T[Math.min(4, Math.floor(h * 5))]; f(hash(id + a, b)).push(...at(a, b), ...at(a + 1, b), ...at(a, b + 1)); if (b < n - a - 1) f(hash(id + a, b + 50)).push(...at(a + 1, b), ...at(a + 1, b + 1), ...at(a, b + 1)); } T.forEach((t, c) => t.length && P.paint.push(tri(t, GOLD[c]))); };
-    const dir = new THREE.Vector3().subVectors(new THREE.Vector3(...B[0]), new THREE.Vector3(...A[0])).cross(new THREE.Vector3().subVectors(new THREE.Vector3(...A[1]), new THREE.Vector3(...A[0]))).y < 0;
-    for (let i = 0; i < m; i++) { const [p, q, r, t] = [A[i], B[i], B[i + 1], A[i + 1]], F = (i + s) % 2 ? [[p, q, r], [p, r, t]] : [[p, q, t], [q, r, t]]; F.forEach((f, j) => dir ? face(f[0], f[1], f[2], i * 2 + j) : face(f[0], f[2], f[1], i * 2 + j)); }
+    T.forEach((f, i) => face(...f, i));
     const rim = [...A, ...B.slice().reverse()]; for (let i = 0; i < rim.length; i++) { const p = rim[i], q = rim[(i + 1) % rim.length]; for (const [c, d] of [[p, q], [q, p]]) P.metal.push(tri([...c, ...d, ...up(d), ...c, ...up(d), ...up(c)], 0x74797a)); }
     // posts under the folds
     for (let i = 0; i <= m; i++) for (const [p, e] of [[A[i], 1.2], [B[i], -1.2]]) { if (s % 2 && i % 2) continue; P.metal.push(cyl(.17, .2, p[1] + .1, 0x4f5455, far ? 5 : 10, p[0] + S2 * e, p[1] / 2, p[2] + S2 * e)); }
