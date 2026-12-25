@@ -8,7 +8,7 @@ import { U } from '../data.js';
 export const TILE = Object.fromEntries(['planeA', 'planeB', 'planeC', 'lime', 'chestnut', 'cherry', 'birch', 'holly', 'box', 'willow', 'ivy', 'laurel', 'flowerA', 'flowerB', 'tall', 'lawn', 'feather', 'palm', 'pine', 'cypress'].map((n, i) => [n, i]));
 export const BARK = { plane: 1, ridged: 2, cherry: 3, birch: 4, scaly: 5, smooth: 6, plain: 7, leafy: 8 }, ROWS = 5, SOLID = [.96875, 3.875 / ROWS]; // ROWS: tiles down the leaf sheet, four across. SOLID: a white spot on it
 export const FAR = { a: 36, b: 84, band: 8, keep: .74, less: .36, shade: .3 }; // full tree up to a, thinned tree up to b, then a picture; share of cards kept by the thinned tree at high quality, and below
-export const G = { uEye: { value: new THREE.Vector4(0, 0, 0, 0) }, tLeaf: { value: null }, tTilt: { value: null }, tBark: { value: null }, uFull: { value: 1 } }; // uEye: rider x, z; w: 1 = seen from high above. uFull: 1 at high quality, 0 below
+export const G = { uEye: { value: new THREE.Vector4(0, 0, 0, 0) }, tLeaf: { value: null }, tTilt: { value: null }, tBark: { value: null }, uFull: { value: 1 }, uPart: { value: 0 } }; // uPart: 1 = leaves make way for the camera, for one who flies among them. uEye: rider x, z; w: 1 = seen from high above. uFull: 1 at high quality, 0 below
 
 // ---------- pictures. A plain colour stands in until they have loaded
 const blank = (rgba, w = 1) => { const t = new THREE.DataTexture(new Uint8Array(w * w * 4).map((_, i) => rgba[i % 4]), w, w); t.needsUpdate = true; return t; };
@@ -79,7 +79,7 @@ export const LIGHT = `
 export const TINT = `vec3 treeTint(float t) { return mix(vec3(.86, .94, 1.), vec3(1.08, 1.03, .86), t) * (.8 + .34 * fract(t * 157.6)) * mix(vec3(1.24, 1.08, .76), vec3(1.), step(.065, fract(t * 97.3))); }`;
 export const NOISE = `float gh(vec3 p) { p = fract(p * .1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }`;
 const VERT = `
-  attribute vec3 aC; attribute vec4 aT, aG; varying vec4 vT; varying vec2 vB; varying float vFade; flat varying float vKind; varying vec3 vL; uniform vec4 uEye; uniform float uTime, uWind, uFull;
+  attribute vec3 aC; attribute vec4 aT, aG; varying vec4 vT; varying vec2 vB; varying float vFade; flat varying float vKind; varying vec3 vL; uniform vec4 uEye; uniform float uTime, uWind, uFull, uPart;
   #ifdef USE_INSTANCING
     attribute vec4 aI;
   #endif
@@ -93,7 +93,11 @@ const MOVE = shadow => `
     #endif
     vec2 at = o + position.xz; float gust = .3 + .95 * smoothstep(-.7, 1.5, sin(dot(at, vec2(.043, .027)) - uTime * .62) + .6 * sin(dot(at, vec2(-.037, .081)) - uTime * .97 + 1.7)); // gusts cross the town, so that trees stir one after another
     if (aG.y < -.5) { float q = dot(aC, vec3(1.7, .9, 2.3)) + ph; transformed += vec3(sin(uTime * 1.1 + q), sin(uTime * 1.7 + q * 1.9) * .8 + .3 * sin(uTime * 4.3 + q * 3.), cos(uTime * .9 + q * 1.4)) * .13 * aG.w * aG.w * uWind * gust; } // a palm frond never shrinks or thins, it nods
-    else if (aG.x < .5) { float s = clamp((f * keep - aG.y * .94) / .06, 0., 1.) * min(2.4, 1. / sqrt(f)); s = f * keep > .98 ? 1. : s * hole; transformed = mix(aC, transformed, s); float q = dot(aC, vec3(1.7, .9, 2.3)) + ph; vec3 w = vec3(sin(uTime * 1.3 + q), sin(uTime * 1.9 + q * 1.7) * .5, cos(uTime * 1.1 + q * 1.3)) * .035 + vec3(sin(uTime * 4.7 + q * 9.), sin(uTime * 5.9 + q * 7.), cos(uTime * 5.3 + q * 8.)) * .02 * aG.w * gust; transformed += w * uWind * gust * min(1., aG.z * 3.); }
+    else if (aG.x < .5) { float s = clamp((f * keep - aG.y * .94) / .06, 0., 1.) * min(2.4, 1. / sqrt(f)); s = f * keep > .98 ? 1. : s * hole; ${shadow ? '' : `
+    #ifdef USE_INSTANCING
+      if (uPart > 0.) s *= mix(1., smoothstep(.8, 2.8, distance((modelMatrix * instanceMatrix * vec4(aC, 1.)).xyz, cameraPosition)), uPart);
+    #endif
+    `} transformed = mix(aC, transformed, s); float q = dot(aC, vec3(1.7, .9, 2.3)) + ph; vec3 w = vec3(sin(uTime * 1.3 + q), sin(uTime * 1.9 + q * 1.7) * .5, cos(uTime * 1.1 + q * 1.3)) * .035 + vec3(sin(uTime * 4.7 + q * 9.), sin(uTime * 5.9 + q * 7.), cos(uTime * 5.3 + q * 8.)) * .02 * aG.w * gust; transformed += w * uWind * gust * min(1., aG.z * 3.); }
     transformed.xz += vec2(sin(uTime * .7 + ph), cos(uTime * .53 + ph * 1.7)) * aG.z * aG.z * .085 * uWind * gust; ${shadow ? '' : 'vB.x = aG.w * gust * uWind * sin(uTime * 6.1 + dot(aC, vec3(31., 17., 23.)));'} }`;
 
 export const mat = new THREE.MeshStandardMaterial({ roughness: .8, side: THREE.DoubleSide, alphaToCoverage: true }); mat.name = 'green'; mat.map = G.tLeaf.value;
