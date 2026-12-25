@@ -75,6 +75,30 @@ export function halts() {
   return stations.sort((a, b) => b.rank - a.rank);
 }
 
+// ---- the card of a train, a bus, a station or a stop
+
+/** Fills `box`. host: { whole, close(), goal(b), turn(run), ride(run) }. */
+export class Card {
+  constructor(b, box, host) {
+    this.b = b; this.run = b.run || null; this.host = host; box.innerHTML = ''; const el = (t, c, h, p = box) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; p.append(e); return e; }, go = document.createElement('div'), but = (t, f, main) => { const q = el('button', main ? 'main' : '', '', go); q.textContent = t; q.onclick = () => f(q); return q; }; go.className = 'go';
+    const shut = el('button', 'shut', '×'); shut.setAttribute('aria-label', 'Close the card'); shut.onclick = () => host.close();
+    if (b.run) {
+      const r = b.run, say = q => q.textContent = host.whole ? 'All lines' : 'Whole line'; el('div', 'live-head', `<b style="--c:${r.line.color};--t:${r.line.text}" class="${r.pattern.bus ? 'bus' : ''}">${esc(r.line.id)}</b><h3>to ${esc(r.to)}</h3>`); this.state = el('p', 'live-state', ''); this.bar = el('div', 'live-bar', '<i></i><i></i><i></i>'); this.bar.style.setProperty('--c', r.line.color);
+      but('Ride along', () => host.ride(this.run), true); say(but('Whole line', q => { host.turn(this.run); say(q); }));
+    } else { el('h3', '', esc(b.label)); if (b.live === 'station') el('p', 'live-lines', b.s.lines.map(id => { const l = T.lines.find(q => q.id === id && q.kind !== 'bus'); return l ? `<b style="--c:${l.color};--t:${l.text}">${id}</b>` : ''; }).join('')); this.list = el('table', 'live-next', ''); but('Go there', () => host.goal(b), true); }
+    box.append(go); this.fresh(now());
+  }
+  /** Brings what is written up to date, without making the card anew. */
+  fresh(clock) {
+    if (this.run) {
+      const r = runs(clock).find(q => q.id === this.run.id); if (!r) return this.host.close(); this.run = r; const N = r.next.slice(0, 3), here = r.stop, st = here ? `Standing at ${esc(nameOf(here))}` : `Moving, ${Math.round(r.v * 3.6)} km/h`, set = (e, t) => { if (e.dataset.t !== t) { e.dataset.t = t; e.innerHTML = t; } };
+      set(this.state, `<s class="${here ? 'still' : ''}" style="--c:${r.line.color}"></s>${st}`); this.bar.classList.toggle('last', N.length < 2); [...this.bar.children].forEach((e, i) => { const n = N[i]; set(e, n ? `<span>${esc(nameOf(n.stop))}</span><small>${wait(n.s - clock.s) || text(n.s)}</small>` : ''); });
+    } else {
+      const s = this.b.s, h = departures(s.stops ? s : [s], clock, 8).map(q => `<tr><td><b class="${q.line.kind === 'bus' ? 'bus' : ''}" style="--c:${q.line.color};--t:${q.line.text}">${esc(q.line.id)}</b></td><td>${esc(q.to)}</td><td>${wait(q.wait) || text(q.s)}</td></tr>`).join(''); if (h !== this.html) { this.html = h; this.list.innerHTML = h || '<tr><td>Nothing leaves from here in the next days</td></tr>'; }
+    }
+  }
+}
+
 // ---- on the big map
 
 export class Live {
@@ -136,7 +160,7 @@ export class Live {
     let n = 0; for (const r of L) { const main = r === chosen || r === over; if (!(k > .85 || main) || !r.s0 || r.v0 < .9 && !main || n > 24) continue; const [a, b] = says(r), y = r.py - r.s0.height / 2 - 15 * d; g.quiet = true; const wd = pill(g, 0, 0, a, b, d); g.quiet = false; const ok = this.room.take(r.px, y, wd + 6 * d, 22 * d, main), id = r.id + '/', v = clamp((this.seen.get(id) || 0) + (ok ? 1 : -1) * dt * 5, 0, 1); held.set(id, v || .0001); if (!v) continue; n++; g.globalAlpha = this.fade * v; pill(g, r.px, y, a, b, d, night, r.line.color); }
     if (k > .9) { const H = Math.round(13 * d); let m = 0; for (const r of B) { const main = r === chosen || r === over; if (m > 60 && !main) break; const s = sign(r.line, main ? Math.round(16 * d) : H, night), ok = this.room.take(r.px, r.py - 13 * d, s.width + 3 * d, s.height + 2 * d, main), v = clamp((this.seen.get(r.id) || 0) + (ok ? 1 : -1) * dt * 5, 0, 1); held.set(r.id, v || .0001); if (!v) continue; m++; g.globalAlpha = this.fade * v; g.drawImage(s, r.px - s.width / 2, r.py - 13 * d - s.height / 2); } }
     else for (const r of [chosen, over]) if (r?.pattern.bus && B.includes(r)) { const s = sign(r.line, Math.round(16 * d), night); g.globalAlpha = 1; g.drawImage(s, r.px - s.width / 2, r.py - 14 * d - s.height / 2); }
-    g.globalAlpha = 1; this.seen = held; this.t = (this.t || 0) + dt; if (this.t > .25) { this.t = 0; this.fresh(clock); }
+    g.globalAlpha = 1; this.seen = held; this.t = (this.t || 0) + dt; if (this.t > .25) { this.t = 0; this.card?.fresh(clock); }
   }
 
   /** What lies under the pointer: a train, then a bus, then a station or a stop. */
@@ -146,23 +170,11 @@ export class Live {
   }
 
   // ---- the card
-  pick(b, box) {
-    const M = this.map; this.card = b?.live ? { b, run: b.run || null, box } : null; if (!b?.live) { this.follow = null; this.whole = null; M.dirty = true; return; } box.innerHTML = ''; const el = (t, c, h, p = box) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; p.append(e); return e; }; const shut = el('button', 'shut', '×'); shut.setAttribute('aria-label', 'Close the card'); shut.onclick = () => M.pick(null); const go = document.createElement('div'); go.className = 'go'; const but = (t, f, main) => { const q = el('button', main ? 'main' : '', '', go); q.textContent = t; q.onclick = f; return q; };
-    if (b.run) {
-      const r = b.run; el('div', 'live-head', `<b style="--c:${r.line.color};--t:${r.line.text}" class="${r.pattern.bus ? 'bus' : ''}">${esc(r.line.id)}</b><h3>to ${esc(r.to)}</h3>`); this.card.state = el('p', 'live-state', ''); this.card.bar = el('div', 'live-bar', '<i></i><i></i><i></i>'); this.card.bar.style.setProperty('--c', r.line.color); this.card.what = '';
-      but('Ride along', () => this.ride(r), true); const q = but('Whole line', () => { this.whole ? this.whole = null : this.show(r); q.textContent = this.whole ? 'All lines' : 'Whole line'; M.dirty = true; }); if (this.whole) q.textContent = 'All lines'; if (this.whole && this.whole.line !== r.line) { this.whole = null; q.textContent = 'Whole line'; } this.follow = r; this.near = false;
-    } else { this.follow = null; el('h3', '', esc(b.label)); if (b.live === 'station') el('p', 'live-lines', b.s.lines.map(id => { const l = T.lines.find(q => q.id === id && q.kind !== 'bus'); return l ? `<b style="--c:${l.color};--t:${l.text}">${id}</b>` : ''; }).join('')); this.card.list = el('table', 'live-next', ''); but('Go there', () => { M.gps.set({ x: b.x, z: b.z, name: b.label }); M.pick({ goal: true }); }, true); }
-    box.append(go); this.fresh(now()); M.dirty = true;
-  }
-  /** Fills the open card anew, without making it anew. */
-  fresh(clock) {
-    const C = this.card; if (!C) return;
-    if (C.run) {
-      const r = runs(clock).find(q => q.id === C.run.id); if (!r) { this.map.pick(null); return; } C.run = r; const N = r.next.slice(0, 3), here = r.stop, st = here ? `Standing at ${esc(nameOf(here))}` : `Moving, ${Math.round(r.v * 3.6)} km/h`; C.state.innerHTML = `<s class="${here ? 'still' : ''}" style="--c:${r.line.color}"></s>${st}`; const what = r.i + '/' + !!here, L = N.map(n => `<span>${esc(nameOf(n.stop))}</span><small>${wait(n.s - clock.s) || text(n.s)}</small>`); C.bar.classList.toggle('last', N.length < 2); [...C.bar.children].forEach((e, i) => { const t = L[i] || ''; if (e.dataset.t !== t) { e.dataset.t = t; e.innerHTML = t; } }); const part = here ? 0 : clamp((r.m - r.pattern.at[r.i]) / (r.pattern.at[r.i + 1] - r.pattern.at[r.i] || 1), 0, 1); C.bar.style.setProperty('--p', part.toFixed(3)); C.what = what;
-    } else if (C.list) {
-      const s = C.b.s, L = departures(s.stops ? s : [s], clock, 8), h = L.map(q => `<tr><td><b class="${q.line.kind === 'bus' ? 'bus' : ''}" style="--c:${q.line.color};--t:${q.line.text}">${esc(q.line.id)}</b></td><td>${esc(q.to)}</td><td>${wait(q.wait) || text(q.s)}</td></tr>`).join(''); if (h !== C.html) { C.html = h; C.list.innerHTML = h || '<tr><td>Nothing leaves from here in the next days</td></tr>'; }
-    }
-  }
+  pick(b, box) { this.card = b?.live ? new Card(b, box, this) : null; if (!b?.live) { this.follow = null; this.whole = null; } else { this.follow = b.run || null; this.near = false; if (b.run && this.whole && this.whole.line !== b.run.line) this.whole = null; } this.map.dirty = true; }
+  close() { this.map.pick(null); }
+  goal(b) { this.map.gps.set({ x: b.x, z: b.z, name: b.label }); this.map.pick({ goal: true }); }
+  /** Shows the whole of its line, or all lines again. True if one line is shown. */
+  turn(r) { this.whole ? this.whole = null : this.show(r); this.map.dirty = true; return !!this.whole; }
   show(r) { const M = this.map, bus = r.pattern.bus, P = bus ? path(r.pattern) : drawn().find(q => q.id === (SAME[r.line.id] || r.line.id)).P; this.whole = { id: SAME[r.line.id] || r.line.id, line: r.line, bus, run: r }; this.follow = null; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let i = 0; i < P.x.length; i++) { a = Math.min(a, P.x[i]); b = Math.max(b, P.x[i]); c = Math.min(c, P.z[i]); d = Math.max(d, P.z[i]); } M.glide((a + b) / 2, (c + d) / 2, clamp(.84 * Math.min(innerWidth / (b - a + 300), innerHeight / (d - c + 300)), M.least(), 1.2)); }
   /** She goes along: whoever draws the train puts her aboard and says so with run.aboard; else the map stays with it. */
   ride(r) { this.whole = null; emit('ridealong', r); if (r.aboard) { this.map.leave(); return; } this.follow = r; this.near = false; place(r, r.line.length / 2, this.p); this.map.glide(this.p.x, this.p.z, 2.2); }
@@ -171,7 +183,7 @@ export class Live {
   tell(clock) { const t = text(clock.s), k = t + isReal(); if (k === this.told) return; this.told = k; const [i, b, s] = this.top.children; b.textContent = t; i.className = isReal() ? 'real' : ''; s.textContent = isReal() ? 'Trains and buses by their timetable' : new Date(moment()).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }); }
 }
 
-function style() {
+export function style() {
   if (document.getElementById('live-css')) return; const s = document.createElement('style'); s.id = 'live-css'; s.textContent = `
 .live-ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
 .live-clock { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; height: 36px; padding: 0 15px; border-radius: 18px; background: #fffdf8f0; color: #16181c; box-shadow: 0 3px 14px #0003; font: 500 14px/1 Cabin, sans-serif; white-space: nowrap; pointer-events: none; transition: opacity .3s } .live-clock.off { opacity: 0 }
@@ -181,5 +193,6 @@ function style() {
 .live-state { display: flex; align-items: center; gap: 8px; margin: 11px 0 0 !important; font-weight: 600; font-variant-numeric: tabular-nums } .live-state s { width: 9px; height: 9px; border-radius: 5px; background: var(--c) } .live-state s.still { background: none; box-shadow: inset 0 0 0 2.5px var(--c) }
 .live-bar { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 0; padding-top: 17px } .live-bar::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 4px; border-radius: 2px; background: var(--c); opacity: .85 } .live-bar.last::before { right: 66% }
 .live-bar i { position: relative; font-style: normal; min-width: 0 } .live-bar i:not(:empty)::before { content: ''; position: absolute; left: 0; top: -17px; width: 6px; height: 6px; border-radius: 6px; background: #fffdf8; border: 3px solid var(--c) } .live-bar span { display: block; font: 700 14px/1.15 Cabin, sans-serif } .live-bar small { display: block; margin-top: 2px; font-size: 13px; color: #5d584c; font-variant-numeric: tabular-nums }
+.gps-card.live-air { left: auto; right: 20px; bottom: auto; top: 74px; pointer-events: auto; z-index: 3 } .live-air button { cursor: pointer }
 .live-lines { display: flex; flex-wrap: wrap; gap: 5px } .live-lines b { height: 24px; min-width: 24px; line-height: 24px; font-size: 15px } .live-next { width: 100%; border-collapse: collapse; margin-top: 8px } .live-next td { padding: 4px 0; border-top: 1px solid #0001; font: 500 15px/1.2 Cabin, sans-serif } .live-next td:first-child { width: 1px; padding-right: 10px } .live-next td:last-child { text-align: right; white-space: nowrap; padding-left: 10px; font-weight: 700; font-variant-numeric: tabular-nums } .live-next b { height: 23px; min-width: 23px; line-height: 23px; font-size: 14px }`; document.head.append(s);
 }
