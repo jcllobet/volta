@@ -1,7 +1,7 @@
 // The tubes between stations: walls, bed, rails, cables, lamps. One mesh for each piece of track of the timetable (from stop to stop), one draw each. Two tracks side by side share a tube.
 // The light is worked out in the shader: small lamps at even steps, the head of a train, and the lit windows of a train that glide over the wall beside it.
 import * as THREE from 'three';
-import { T, track } from './timetable.js';
+import { T, track } from './timetable.js'; import { breath } from './kit/breath.js';
 export const BED = -.27, WIRE = 4.4; // metres from the rail: the concrete the track lies on, and the bar the current comes from
 const REACH = 330, STEP = 5, KIND = { wall: 0, bed: 1, rail: 2, iron: 3, cable: 4, lamp: 5, niche: 6, red: 7, green: 8 };
 
@@ -30,7 +30,7 @@ void main() { int k = int(vQ.w + .5); vec3 n = normalize(vN), v = normalize(vE);
 
 /** Where platforms lie: middle of the platform and half its length, for every stop of the rails. half(station id) may answer later. */
 const halves = new Map();
-export function half(id) { const h = halves.get(id); if (h !== undefined) return h; halves.set(id, null); fetch(`./data/transit/stations/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(j => halves.set(id, j?.parts ? Object.fromEntries(j.parts.map(p => [p.line, (p.length || 90) / 2])) : Object.fromEntries((T.stations.get(id)?.lines || []).map(l => [l, /^L\d/.test(l) && !/^L([678]|12)$/.test(l) ? 45 : 42]))) /* as bare() of the kit */); return null; }
+export function half(id) { const h = halves.get(id); if (h !== undefined) return h; halves.set(id, null); fetch(`./data/transit/stations/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(j => halves.set(id, j?.parts ? Object.fromEntries(j.parts.map(p => [p.line, p.reach || (p.length || 90) / 2])) : Object.fromEntries((T.stations.get(id)?.lines || []).map(l => [l, /^L\d/.test(l) && !/^L([678]|12)$/.test(l) ? 45 : 42]))) /* as bare() of the kit */); return null; }
 export const halfOf = (stop, lines) => { const h = halves.get(stop.station); if (!h) return null; for (const l of lines) for (const k in h) if (k.split(/[\/:, ]+/).some(q => q === l || q === l.replace(/[NS]$/, ''))) return h[k]; return Object.values(h)[0] ?? 0; };
 
 /** Piece p as the trains of track t run on it: a station may have laid its rails anew (settle of Urquinaona). */
@@ -59,7 +59,7 @@ export class Tunnels {
     for (const p of want) if (!this.on.has(p)) { const o = this.P[p]; let wait = false; for (const s of this.stops) if (Math.hypot(s.x - x, s.z - z) < REACH + 500 && s.stop.station && halves.get(s.stop.station) == null) { half(s.stop.station); if (halves.get(s.stop.station) === null) wait = true; } if (wait) continue; const c = { mesh: null }; this.on.set(p, c); this.build(o, c); }
   }
   async build(o, c) { /* a piece ends at stations far from her: their platforms must be known before it is cut */ for (const s of this.stops) { if (!s.stop.station) continue; const b = this.locate(o, s.x, s.z); if (!b || b.r > 90) continue; half(s.stop.station); for (let i = 0; i < 150 && halves.get(s.stop.station) === null; i++) await new Promise(q => setTimeout(q, 20)); }
-    const it = this.make(o); let r, t = performance.now(); while (!(r = it.next()).done) if (performance.now() - t > 4) { await new Promise(q => setTimeout(q)); t = performance.now(); } if (!r.value) { c.mesh = new THREE.Mesh(); return; } const m = r.value; await this.below.ready(m); this.home.add(m); c.mesh = m; c.o = o; }
+    const it = this.make(o); let r; await breath(); while (!(r = it.next()).done) await breath(); if (!r.value) { c.mesh = new THREE.Mesh(); return; } const m = r.value; await this.below.ready(m); this.home.add(m); c.mesh = m; c.o = o; }
   /** Shapes of one piece: samples along it, each knowing its neighbour track, cut where platforms stand. */
   *make(o) {
     const { q } = o, L = o.m[o.m.length - 1], S = [], others = new Set(), O = [q.x[0], q.y[0], q.z[0]]; for (let k = 0; k < q.x.length; k += 4) for (const p of this.near(q.x[k], q.z[k], 20)) if (p !== o.i) others.add(p); yield; const pieces = [...others].map(p => this.P[p]).filter(Boolean), cuts = [0, L]; for (let i = 0; i < (q.about || []).length; i += 2) cuts.push(q.about[i]);

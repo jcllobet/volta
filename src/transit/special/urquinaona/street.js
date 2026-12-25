@@ -38,13 +38,13 @@ function corner(B, G, P, half, long) {
   for (const z of range(-long - 1.3, -long - .1, .085)) B.box([-half, -.02, z], [half, .012, z + .045], { c: 0x7f7c76 }, 'y-');
 }
 /** Puts both into the street; they stay. The dark over the steps is seen from afar, until the pavement is cut open (src/transit/entrance.js). */
-export function stand(street) {
+export async function stand(street, G) {
   const map = sheet(), rough = { vertexColors: true, roughness: .45, metalness: 0 }, stuff = [new THREE.MeshStandardMaterial(rough), new THREE.MeshStandardMaterial({ ...rough, roughness: .06, transparent: true, opacity: .34, side: THREE.DoubleSide, depthWrite: false }), new THREE.MeshStandardMaterial({ map, roughness: .4, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .12 })].map(aloof);
   const c = Math.cos(FRAME.yaw), s = Math.sin(FRAME.yaw), world = (x, z) => [FRAME.x + x * c - z * s, FRAME.z + x * s + z * c];
   for (const w of WELLS) {
     const bags = [new Bag(), new Bag(), new Bag()], cw = Math.cos(w.yaw), sw = Math.sin(w.yaw), ground = (x, z) => H(...world(w.x + x * cw - z * sw, w.z + x * sw + z * cw)) - FRAME.y - w.y + .03; (w.kind === 'square' ? square : corner)(...bags, w.half, w.long); const [x, z] = [w.half, w.long]; bags[0].quad([[-x, 0], [x, 0], [x, -z], [-x, -z]].map(([a, b]) => [a, ground(a, b), b]), [0, 1, 0], DEEP);
     const g = new THREE.Group(), [gx, gz] = world(w.x, w.z); g.name = 'entrance of Urquinaona'; g.position.set(gx, FRAME.y + w.y, gz); g.rotation.y = -(FRAME.yaw + w.yaw);
     bags.forEach((b, i) => { const m = b.mesh(stuff[i], g.name), G = m.geometry, t = G.attributes.tint, col = new Uint8Array(t.count * 3); for (let k = 0; k < t.count; k++) for (let j = 0; j < 3; j++) col[k * 3 + j] = Math.round(255 * Math.pow(t.array[k * 4 + j] / 255, 2.2)); G.setAttribute('color', new THREE.BufferAttribute(col, 3, true)); G.setAttribute('uv', G.attributes.at); for (const a of ['tint', 'kind', 'at']) G.deleteAttribute(a); m.castShadow = i !== 1; m.receiveShadow = true; m.renderOrder = i === 1 ? 2 : 0; g.add(m); });
-    street.add(g); g.updateMatrixWorld(true);
+    g.updateMatrixWorld(true); if (G) { const r = G.renderer, t = r.getRenderTarget(); r.setRenderTarget(G.finish.rt); const c = r.compileAsync(g, G.camera, street); r.setRenderTarget(t); await c; } street.add(g);
   }
 }

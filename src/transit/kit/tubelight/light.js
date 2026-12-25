@@ -20,7 +20,7 @@ void main() {
 
 const FS = /* glsl */`
 precision highp float;
-uniform vec4 uA[${NL}]; uniform vec4 uB[${NL}]; uniform vec4 uC[${NL}]; uniform int uN; uniform vec3 uSky; uniform vec3 uGround; uniform float uHall; uniform sampler2D uInk; uniform vec4 uForm; uniform vec2 uDim;
+uniform vec4 uA[${NL}]; uniform vec4 uB[${NL}]; uniform vec4 uC[${NL}]; uniform int uN; uniform vec3 uSky; uniform vec3 uGround; uniform float uHall; uniform sampler2D uInk; uniform float uGain; uniform vec4 uForm; uniform vec2 uDim;
 varying vec3 vP; varying vec3 vN; varying vec2 vU; varying vec4 vT; flat varying vec4 vK; flat varying vec3 vE;
 const float PI = 3.14159265;
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -118,18 +118,20 @@ void main() {
   vec3 amb = mix(uGround, uSky, n.y * .5 + .5); if (uHall > .5) { amb *= P.y < 0. ? .32 * mix(1., .6, smoothstep(0., -1.1, P.y)) : 1.; amb *= smoothstep(66., 47., abs(P.z)) * .85 + .15; }
   vec3 F = F0 + (max(vec3(gl), F0) - F0) * pow(clamp(1. - nv, 0., 1.), mir > 1. ? 3.6 : 5.); spe *= smoothstep(.0, .32, gl) * spark * mix(1., occ, .6); vec3 c = col * (1. - metal * .84) * (dif + amb) * occ + spe + room(P, R) * F * smoothstep(.25, .8, gl) * (metal > .3 ? 1.5 : min(mir, 1.6)) * occ; { float lum = dot(c, vec3(.3, .59, .11)); c *= .60 + .40 * smoothstep(.0, .11, lum); } c += glow; if (any(equal(floatBitsToUint(c) & uvec3(0x7f800000u), uvec3(0x7f800000u)))) c = vec3(.02); c = clamp(c, 0., 48.); if (k != ${K.GLOW}) c = max(mix(vec3(dot(c, vec3(.3, .59, .11))), c, mix(1.17, .75, metal)), vec3(-.2)); // the film curve of finish.js pales every strong colour: a share below nought keeps enamel deep
  
-  gl_FragColor = vec4(c, k == ${K.PLAIN} && vK.y > .5 ? vK.y / 255. : 1.);
+  c *= uGain; gl_FragColor = vec4(c, k == ${K.PLAIN} && vK.y > .5 ? vK.y / 255. : 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
 
+/** How bright all of it stands in the picture: a street is developed much lighter than a hall, so from up there the inside is held back. */
+export const GAIN = { value: 1 };
 const v4 = () => Array.from({ length: NL }, () => new THREE.Vector4());
 /** lines: [{ a: [x, y, z], b: [x, y, z], color: [r, g, b], power, side, width, every }]; side 1 or -1: a tray over it opens to the tracks, 2 or -2: a tube behind the band that lights the wall, 3: a tray above it all along, 0: free.
  * hall: a platform hall about x 0; form: the edge of its platforms, the under side of the band, the wall, the vault (metres); dim: from where to where along z the strips of a ceiling grow lighter. */
 export function material({ lines, sky, ground, hall = false, ink, glass = false, form = [3.09, 1.92, 5.95, 3.95], dim = [-1e4, -9e3] }) {
   const A = v4(), B = v4(), C = v4(); lines.slice(0, NL).forEach((l, i) => { A[i].set(...l.a, l.width ?? .02); B[i].set(...l.b, l.every ?? 0); C[i].set(...l.color.map(c => c * l.power), l.side ?? 0); });
   if (lines.length > NL) console.warn('urquinaona: more than', NL, 'lines of light in one part');
-  return aloof(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: glass, depthWrite: !glass, side: glass ? THREE.DoubleSide : THREE.FrontSide, uniforms: { uA: { value: A }, uB: { value: B }, uC: { value: C }, uN: { value: Math.min(NL, lines.length) }, uSky: { value: new THREE.Vector3(...sky) }, uGround: { value: new THREE.Vector3(...ground) }, uHall: { value: hall ? 1 : 0 }, uInk: { value: ink }, uForm: { value: new THREE.Vector4(...form) }, uDim: { value: new THREE.Vector2(...dim) }, uStep: { value: new THREE.Vector3(-1e3, 1e3, 0) } } }));
+  return aloof(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: glass, depthWrite: !glass, side: glass ? THREE.DoubleSide : THREE.FrontSide, uniforms: { uA: { value: A }, uB: { value: B }, uC: { value: C }, uN: { value: Math.min(NL, lines.length) }, uSky: { value: new THREE.Vector3(...sky) }, uGround: { value: new THREE.Vector3(...ground) }, uHall: { value: hall ? 1 : 0 }, uInk: { value: ink }, uGain: GAIN, uForm: { value: new THREE.Vector4(...form) }, uDim: { value: new THREE.Vector2(...dim) }, uStep: { value: new THREE.Vector3(-1e3, 1e3, 0) } } }));
 }
 
 /** The soft dark of Bag.shade. */
