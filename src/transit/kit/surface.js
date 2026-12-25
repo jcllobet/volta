@@ -8,7 +8,7 @@ export const KIND = { plain: 0, tile: 1, panel: 2, mosaic: 3, concrete: 4, brick
 
 const VERT = /* glsl */`
 attribute float f, k, turn; attribute vec3 tint, straight; varying vec3 vP, vN, vE, vT, vW; // straight, turn: where the point would lie if its room ran straight on. All light is worked out there
- varying vec2 vU; varying float vK; flat varying int vF;
+ varying vec2 vU; varying float vK, vY; flat varying int vF;
 #ifdef MAPPED
 varying vec2 vM;
 #endif
@@ -26,11 +26,11 @@ void main() { vec4 p = vec4(position, 1.); vec3 n = normal;
 #ifdef MAPPED
   vM = uv;
 #endif
-  gl_Position = projectionMatrix * modelViewMatrix * p; }`;
+  vY = (modelMatrix * p).y; gl_Position = projectionMatrix * modelViewMatrix * p; }`;
 
 const FRAG = /* glsl */`
 precision highp float; precision highp int;
-varying vec3 vP, vN, vE, vT, vW; varying vec2 vU; varying float vK; flat varying int vF;
+varying vec3 vP, vN, vE, vT, vW; varying vec2 vU; varying float vK, vY; flat varying int vF; uniform sampler2D uMirror; uniform vec4 uMir; // mirror.js: 1 / width, 1 / height, height of its floor, how much of it
 uniform vec4 uF[${FINISHES * 3}], uA[${TUBES}], uB[${TUBES}], uBox[2], uDay[2], uBlob[12]; uniform vec3 uAmb, uSky, uRoom[3]; uniform float uTime, uSeed;
 #ifdef MAPPED
 varying vec2 vM; uniform sampler2D map; uniform float uGlow;
@@ -90,7 +90,11 @@ void main() {
   vec3 day = vec3(0.); if (uDay[1].w > 0.) { vec3 d = uDay[0].xyz - vP; d.xz -= clamp(d.xz, -uDay[1].xy, uDay[1].xy) * .7; float l2 = dot(d, d), l = sqrt(l2), ar = 4. * uDay[1].x * uDay[1].y, up = clamp(d.y / l, 0., 1.); day = uSky * ar * up * max(dot(n, d / l) * .8 + .2, 0.) / (3.14159 * l2 + ar * .8); }
   E += uAmb * (.75 - .25 * n.y); vec3 lit = c * (E + day) * nook;
   vec3 f0 = metal > .5 ? c * .85 : vec3(.04), spec = f0 + (1. - f0) * F * mix(.25, n.y > .7 ? .6 : .9, gloss); vec3 o = metal > .5 ? c * (E + day) * .22 * nook : lit * (1. - spec);
-  o += spec * (S + (env + day * .5) * mix(.35, 1., gloss)) * mix(nook, 1., .4) * (metal > .5 ? 1. : smoothstep(.0, .25, gloss));
+  vec3 seen = S + (env + day * .5) * mix(.35, 1., gloss);
+  if (n.y > .7 && uMir.w > 0. && gloss > .06 && abs(vY - uMir.z) < .05) { // the true picture of the room: sharp close under things, broken where slabs tilt, drawn out towards the eye where the polish has gone
+    vec2 at = gl_FragCoord.xy * uMir.xy; at.y = 1. - at.y; at += vec2(dot(n, normalize(cross(v, vec3(0., 1., 0.)))), dot(n, normalize(vec3(v.x, 0., v.z)))) * vec2(.26, .55) * (.35 + .65 * nv); float dull = 1. - clamp(gloss * .62 + shine * .38, 0., 1.), lod = 1.5 + 3.3 * dull, st = .009 + .05 * dull; vec3 m = vec3(0.); for (int i = -2; i < 3; i++) { float g = float(i); m += min(textureLod(uMirror, at + vec2(0., g * st), lod).rgb, vec3(9.)) * (i == 0 ? .34 : abs(g) < 1.5 ? .22 : .11); }
+    seen = mix(seen, m * mix(.55, 1.15, gloss) + S * .10, uMir.w); }
+  o += spec * seen * mix(nook, 1., .4) * (metal > .5 ? 1. : smoothstep(.0, .25, gloss));
 #ifdef MAPPED
   o = mix(o, c * glow, step(.01, glow));
 #endif
@@ -102,7 +106,8 @@ void main() {
 
 const v = x => ({ value: x }), four = n => Array.from({ length: n }, () => new THREE.Vector4());
 /** What all rooms share: the time, the light of the sky at a stairway, and where people stand. */
-export const COMMON = { uTime: v(0), uSky: v(new THREE.Vector3(1, 1.05, 1.15)), uBlob: v(four(12)) };
+const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
+export const COMMON = { uMirror: v(blank), uMir: v(new THREE.Vector4()), uTime: v(0), uSky: v(new THREE.Vector3(1, 1.05, 1.15)), uBlob: v(four(12)) };
 /** The table of finishes of one station. add(o) -> number; o: { kind, color, joint, gloss, size: [cm, cm], gap (cm), bond, glow }. */
 export class Finishes {
   constructor() { this.u = v(four(FINISHES * 3)); this.m = new Map(); this.n = 0; }
