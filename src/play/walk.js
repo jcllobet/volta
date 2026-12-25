@@ -92,13 +92,15 @@ export class Walk {
     if (this.seat) { if (I.go || I.hop) this.rise(); if (this.locked) B.look = 0; was(dt, I); return; }
     let J = I, x = 0; const own = !F.act && !F.shot; if (own && this.locked) { const K = this.K, z = (K.go ? 1 : 0) - (K.brake ? 1 : 0); x = I.steer; J = { ...I, go: !!(x || z), brake: false, steer: 0 }; if (x || z) F.yaw += angleTo(F.yaw, this.head + Math.atan2(x, z)) * (1 - Math.exp(-dt * 13)); else if (!F.view) F.yaw = this.head; }
     else if (own && I.looking && I.go) { const q = B.look * (1 - Math.exp(-dt * 6)); F.yaw += q; B.camYaw += q; B.look -= q; } // whoever drags while she walks steers her
-    const ox = p.x, oz = p.z; was(dt, J); if (own && this.above) { if (J.go) this.round(dt, p, ox, oz); this.meet(dt); } if (this.at >= 0) this.teach(dt, J, Math.hypot(p.x - ox, p.z - oz));
+    const ox = p.x, oz = p.z, bump = F.s.bumpPosts; if (this.thin > 0) { this.thin -= dt; F.s.bumpPosts = () => null; } was(dt, J); F.s.bumpPosts = bump; if (own && this.above) { if (!J.go || Math.abs(J.steer) > .3) this.out = null; if (J.go) this.round(dt, p, ox, oz); this.meet(dt); } if (this.at >= 0) this.teach(dt, J, Math.hypot(p.x - ox, p.z - oz));
   }
-  /** Something small stands in the way (a post, a chair, the corner of a stall): she goes round it instead of marching on the spot. */
+  /** Something stands in the way (a post, a board before a shop, the corner of a stall): she looks for a way round it, even if that means a step back, instead of marching on the spot. */
   round(dt, p, ox, oz) {
-    const F = this.foot, s = Math.sin(F.yaw), c = -Math.cos(F.yaw), got = (p.x - ox) * s + (p.z - oz) * c, d = Math.max(F.v, SLOW * .7) * dt; if (got > d * .45) { this.jam = 0; return; } this.jam += dt; let best = null, bs = d * .12;
-    for (const a of [.55, 1, 1.4]) for (const m of [this.side, -this.side]) { const y = F.yaw + a * m, q = { x: p.x, z: p.z }; for (let i = 0; i < 4; i++) { q.x += Math.sin(y) * .12; q.z -= Math.cos(y) * .12; F.s.resolve(q, .28); F.s.bumpPosts(q, .2); } const g = ((q.x - p.x) * s + (q.z - p.z) * c) / .48 * d, w = Math.hypot(q.x - p.x, q.z - p.z) / .48, sc = g + w * d * .35 - (m === this.side ? 0 : d * .15); if (w > .6 && sc > bs + d * .12) { bs = sc; best = [y, m]; } }
-    if (!best) return; this.side = best[1]; const y = best[0]; p.x += Math.sin(y) * d * .85; p.z -= Math.cos(y) * d * .85; F.s.resolve(p, .28); F.s.bumpPosts(p, .2); F.v = Math.max(F.v, SLOW * .7);
+    const F = this.foot, S = F.s, s = Math.sin(F.yaw), c = -Math.cos(F.yaw), got = (p.x - ox) * s + (p.z - oz) * c, d = Math.max(F.v, SLOW * .7) * dt, go = (q, y, m) => { for (let i = Math.round(m / .12); i > 0; i--) { q.x += Math.sin(y) * .12; q.z -= Math.cos(y) * .12; S.resolve(q, .28); S.bumpPosts(q, .2); } return q; };
+    if (this.out) { const o = this.out, k = Math.abs(o.a) > 1.2 ? 1.9 : .9; p.x += Math.sin(F.yaw + o.a) * d * k; p.z -= Math.cos(F.yaw + o.a) * d * k; S.resolve(p, .28); S.bumpPosts(p, .2); F.v = Math.max(F.v, SLOW * .7); if ((o.m -= d) <= 0) this.out = null; return; }
+    if (got > d * .45) { this.jam = Math.max(0, this.jam - dt * 2); return; } this.jam += dt; if (this.jam < .06 || (this.look = (this.look || 0) - dt) > 0) return; this.look = .12; let best = null, bs = .3;
+    for (const a of [.55, 1, 1.4, 1.9, 2.5, 3.1]) for (const m of [this.side, -this.side]) for (const l of [.36, .84]) { const q = go(go({ x: p.x, z: p.z }, F.yaw + a * m, l), F.yaw, .72), sc = (q.x - p.x) * s + (q.z - p.z) * c - a * .1 - l * .1 - (m === this.side ? 0 : .06); if (sc > bs) { bs = sc; best = { a: a * m, m: l, side: m }; } }
+    if (best) { this.side = best.side; this.out = best; } else if (this.jam > 1.4) { this.thin = .7; this.jam = 0; } /* wedged between a board and a wall: she squeezes past what is no wall */
   }
   /** Passers-by make room for a walker, look up, and now and then say good day. */
   meet(dt) {
