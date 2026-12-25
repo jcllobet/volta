@@ -28,7 +28,7 @@ const SURFACE = `{ vec3 p = sP, fl = normalize(cross(dFdx(sP), dFdy(sP))); vec3 
   float big = sn(p * .22 + 4.), mid = sn(p * 1.3), fine = mix(.5, sn(p * 9.), nr), run = sn(vec3(p.x * 2.4, p.y * .16, p.z * 2.4));
   bool old = K == 0 || K == 1, stone = K <= 3 || K == 9 || K == 13;
   if (K == 0 || K == 2 || K == 10) { vec3 b = K == 10 ? ashlar(p, n, .075, .26, px) : K == 0 ? ashlar(p, n, .36, .7, px) : ashlar(p, n, .52, 1.15, px); if (abs(n.y) > .8) b = vec3(.5, 0., 1.); float t = b.x - .5; c *= 1. + t * (K == 0 ? .42 : .3) * nf; c = mix(c, c * vec3(1.08, .97, .88), step(.72, b.x) * .6 * nf); c *= 1. - b.y * (K == 0 ? .34 : K == 10 ? .3 : .16); sHi = b.z * (K == 0 ? .014 : .005) + (K == 0 ? .03 : .008) * (sn(p * 7. + b.x * 40.) + .5 * sn(p * 17.)) - b.y * (K == 0 ? .016 : .004); if (K == 10) sHi *= .25; }
-  else if (K == 1) { float a = 1. - abs(2. * sn(p * 2.9) - 1.), b = 1. - abs(2. * sn(p * 6.7 + 5.) - 1.); a *= a; b *= b; c *= mix(.58, 1.12, a * .55 + b * .45) * (.88 + .24 * mid); sHi = .075 * a + .036 * b + .01 * sn(p * 19.); } 
+  else if (K == 1) { float a = 1. - abs(2. * sn(p * 2.9) - 1.), b = 1. - abs(2. * sn(p * 6.7 + 5.) - 1.); a *= a; b *= b; c *= mix(.76, 1.08, a * .55 + b * .45) * (.88 + .24 * mid); sHi = .075 * a + .036 * b + .01 * sn(p * 19.); } 
   else if (K == 13) { c *= .84 + .3 * mid; sHi = .012 * sn(p * 9.) + .006 * sn(p * 23.); }
   else if (K == 3) { c *= .95 + .1 * mid; sHi = .004 * sn(p * 11.); sRo = .8; }
   else if (K == 9) { c *= .8 + .45 * sn(p * 3.); sHi = .008 * sn(p * 12.); sRo = .7; }
