@@ -29,4 +29,4 @@ export const platform = clone((b, part) => ({ L3: l3, L5: l5 })[part.line](b));
 /** The path of orange terrazzo from the gates to the way out. */
 const path = (k, d, fin) => { const w = Math.min(4.2, (d.x1 - d.x0) * .5), m = (d.x0 + d.x1) / 2; k.floor(m - w / 2, -d.Lh, m + w / 2, 0, d.y + .002, fin({ kind: 'terrazzo', color: '#a85428', joint: '#8a431f', gloss: 1.6, size: [120, 120], gap: .1 })); }, GREEN = { f: { kind: 'stone', color: '#1f2a24', joint: '#0f1512', gloss: .9, size: [90, 120] }, r: .42, at: [[.17, .62], [.83, .62]] };
 export const dress = dressing({ rossello: { more: path, columns: GREEN }, diagonal: { more: path }, 'l5-besos': { spots: 5 }, 'l5-llobregat': { spots: 5 } });
-export const sheet = 3520; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece
+export const sheet = 3968; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece

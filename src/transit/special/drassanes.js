@@ -14,4 +14,4 @@ async function look(b) {
 }
 export const platform = clone(look);
 export const dress = dressing({ '*': { columns: { f: { kind: 'paint', color: '#1b1816', gloss: .35 }, r: .27, at: [[.16, .6], [.84, .6]] } } });
-export const sheet = 1856; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece
+export const sheet = 2304; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece

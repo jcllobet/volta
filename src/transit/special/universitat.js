@@ -24,4 +24,4 @@ export const platform = clone((b, part) => (part.line === 'L1' ? red : l2)(b));
 /** The orange dish in the ceiling of the hall. */
 const dish = (k, d, fin) => { const m = (d.x0 + d.x1) / 2; k.ceil(m - 2.6, -d.Lh + 1.2, m + 2.6, d.gz - 1.6, d.y + d.hh - .14, fin({ kind: 'paint', color: '#b5611f', gloss: .5 })); };
 export const dress = dressing({ '*': { more: dish, piers: { f: RED, w: .5, d: .24 } } });
-export const sheet = 2272; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece
+export const sheet = 2720; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece

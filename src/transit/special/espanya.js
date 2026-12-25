@@ -31,4 +31,4 @@ async function fgc(b, part) {
 }
 export const platform = clone((b, part) => (part.line === 'L1' ? l1 : part.line === 'L3' ? l3 : fgc)(b, part));
 export const dress = dressing({ '*': { beams: { f: { kind: 'paint', color: '#0d0d0e', gloss: .3 }, every: 1.3, h: .08, w: .1 } }, 'l1-oest': { columns: { f: { kind: 'stone', color: '#8a4a22', joint: '#5a2f16', gloss: .8, size: [60, 150] }, r: .4, at: [[.15, .6], [.85, .6]] } } });
-export const sheet = 2784; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece
+export const sheet = 3232; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece
