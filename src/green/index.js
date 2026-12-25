@@ -13,7 +13,7 @@ export class Greenery {
   constructor(props) { this.p = props; this.scene = props.scene; this.s = props.s; this.forest = new Forest(this.scene); }
   /** Which way a tree is turned. The crowns of street planes lean along their own +x: that side goes over the carriageway, or the two rows never meet. */
   lean(o, k, pit) { const h = hash(o.id, 7), q = /plane_tree\/[12]/.test(P.KINDS[k]) && (pit === 1 || pit === 2) && this.s.nearest(o.x, o.z, 20, 6); return q ? Math.atan2(q.z - o.z, q.x - o.x) + (h - .5) * .8 : h * 6.283; }
-  /** Everything place.js works out. tools/green-place.mjs saves it. */
+  /** Everything place.js works out. tools/bake.mjs saves it. */
   layout(c, trees, L) { const { s } = this, pond = new Grid(20); for (const q of [c, ...(c.around || [])]) { const E = q.pack.lines('pondedge'); for (let i = 0; i < E.n; i++) { const p = E.of(i); for (let k = 0; k < p.length; k += 2) { const o = [p[k], p[k + 1]]; pond.add(o, o[0], o[1], o[0], o[1]); } } } const wet = (x, z) => { for (const q of pond.near(x, z, 8)) if (Math.hypot(q[0] - x, q[1] - z) < 8) return true; return false; }; return { trees: P.trees(c.K.tree, s, wet), ...(L ? { plants: P.plants(s, trees, L, wet, c) } : {}) }; }
   async build(say) {
     await load(); const F = this.forest, kinds = this.kinds = [];

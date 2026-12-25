@@ -37,7 +37,7 @@ Limits: 10,500 triangles near, about a third of that thinned. At most 17 shapes 
 
 A leaf on the sheet is drawn at its true size for a card of about 1 m: with `size` over 1.3 the leaves look like dinner plates.
 
-Then: 1. `node tools/catalogue.mjs`. 2. `node tools/shoot.mjs rowan_tree`. 3. In `src/green/place.js` add `'rowan_tree/0': [height, crown radius]` at the **end** of `SIZE` and choose it in `trees()`. 4. `node tools/green-place.mjs` works everything out in the real game and writes `public/data/green.json`.
+Then: 1. `node tools/catalogue.mjs`. 2. `node tools/shoot.mjs rowan_tree`. 3. In `src/green/place.js` add `'rowan_tree/0': [height, crown radius]` at the **end** of `SIZE` and choose it in `trees()`. 4. `node tools/bake.mjs` works everything out in the real game and writes `public/data/green.json`.
 
 ## Add a plant, pot or bed
 
@@ -58,7 +58,7 @@ export const build = (k, detail) => stand(green, detail);
 
 `see`: it has faded out by this many metres. `max`, `maxMid`: most copies near and thinned. `shadow: false` for flat or tiny things. Flowers are painted pale: tint `flowerA` (round heads) or `flowerB` (open trumpets), up to 2. `sky` (0 to 1) darkens the inside. The solid heart of a hedge or ball takes `{ kind: 'leafy' }` as its last argument: it is painted with leaves, so gaps between the cards never show a bare box. `rank` (0 to 1): low ranks stay when the plant thins. Random numbers come only from `b.r(a, b)`.
 
-Kinds that hang: the back of `window_box` and `ivy_wall` is at z = 0 and they face -z; `hanging_basket` clamps to a post at x = z = 0 with its arm 1.1 m up. Add the name at the end of `PLANTS` in `place.js` and place it in `plants()` with `put(kind, x, z, yaw, size, height)`, then run `node tools/green-place.mjs`.
+Kinds that hang: the back of `window_box` and `ivy_wall` is at z = 0 and they face -z; `hanging_basket` clamps to a post at x = z = 0 with its arm 1.1 m up. Add the name at the end of `PLANTS` in `place.js` and place it in `plants()` with `put(kind, x, z, yaw, size, height)`, then run `node tools/bake.mjs`.
 
 ## How it works
 
@@ -78,4 +78,4 @@ Added in the night of 23 December:
 
 The leaf and bark sheets are painted by `tools/green-paint.js`; `node tools/green-bake.mjs` writes them to `public/data/green-*.webp`. Only the fine height detail in the bark comes from a photograph, the CC0 one already in `tx-bark-h.webp`.
 
-Run `node tools/green-place.mjs` again whenever lamps, cafes, benches, docks or walls move.
+Run `node tools/bake.mjs` again whenever lamps, cafes, benches, docks or walls move.

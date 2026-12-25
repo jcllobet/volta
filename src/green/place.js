@@ -1,4 +1,4 @@
-// Decides which tree grows where, how big it is, and where hedges, shrubs, beds, baskets and planters go. Slow, so tools/green-place.mjs runs it once in the real game
+// Decides which tree grows where, how big it is, and where hedges, shrubs, beds, baskets and planters go. Slow, so tools/bake.mjs runs it once in the real game
 // and saves public/data/green.json; the game only unpacks the answer.
 import { hash, clamp, lerp } from '../data.js';
 import { noise } from './grow.js';
