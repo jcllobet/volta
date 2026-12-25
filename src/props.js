@@ -52,11 +52,11 @@ const lean = (id, L) => { const [a, bad = 0] = LEAN[id] || []; if (a) L.forEach(
 
 export class Props {
   /** sp: streets.json. The docks are known for the whole city from the start, their bikes only where the window is. */
-  constructor(sp, scene, T, streets, world, extras) {
+  constructor(sp, scene, T, streets, world) {
     this.kinds = sp.head.kinds; this.names = sp.head.names; this.scene = scene; this.s = streets; this.w = world; this.last = null; this.docks = []; const D = sp.get('docks'), id = sp.get('dockid'); this.dockBy = new Map(); for (let i = 0; i < id.length; i++) { const d = { ...this.point(D, i, id[i]), slots: [] }; this.docks.push(d); this.dockBy.set(d.id, d); }
     // a dock deep inside a plaza is moved to the kerb of the nearest street
     for (const d of this.docks) { const g = streets.nearest(d.x, d.z, 140, 6); if (g && Math.hypot(g.x - d.x, g.z - d.z) > 34) { const l = Math.hypot(g.x - d.x, g.z - d.z), k = streets.w[g.e] / 2 + 2.2, dx = (d.x - g.x) / l, dz = (d.z - g.z) / l; d.x = g.x + dx * k; d.z = g.z + dz * k; d.raw = Math.atan2(g.dz, g.dx); } d.road = streets.nearest(d.x, d.z, 40); }
-    this.X = extras; this.T = T; this.jobs = []; this.crowds = new Map(); this.trees = new Grid(24); this.vents = new Grid(48); this.L = { things: {} }; // L: the few lists that the ears go through
+    this.T = T; this.jobs = []; this.crowds = new Map(); this.trees = new Grid(24); this.vents = new Grid(48); this.L = { things: {} }; // L: the few lists that the ears go through
     // lamps at the heads of traffic lights, one shared phase per compass direction
     const m = this.lights = new THREE.InstancedMesh(new THREE.SphereGeometry(.088, 10, 8), new THREE.MeshBasicMaterial({ toneMapped: false }), 1800); m.count = 0; m.frustumCulled = false; scene.add(m); this.sigGrid = new Grid(48);
     this.pools = Array.from({ length: 6 }, () => { const l = new THREE.PointLight(0xffc67e, 0, 17, 1.6); scene.add(l); return l; }); this.lampGrid = new Grid(48); this.phase = ''; m.onBeforeRender = (r, s, cam) => cam.getWorldDirection(VIEW.d);
@@ -69,9 +69,9 @@ export class Props {
     for (const i of S.solid.near(q.x + ex / 2, q.z + ez / 2, (L + 5) / 2 + 1)) { const g = S.side(i), wx = g[2] - g[0], wz = g[3] - g[1], D = ex * wz - ez * wx; if (Math.abs(D) < 1e-6) continue; const t = ((g[0] - q.x) * wz - (g[1] - q.z) * wx) / D, u = ((g[0] - q.x) * ez - (g[1] - q.z) * ex) / D; if (t > .02 && t < b && u >= 0 && u <= 1) { const l = Math.hypot(wx, wz), k = Math.max(0, 1.6 / l); if (l < 3) continue; const v = Math.min(1 - k, Math.max(k, u)); b = t; let nx = wz / l, nz = -wx / l; if (nx * dx + nz * dz > 0) { nx = -nx; nz = -nz; } n = { x: g[0] + wx * v, z: g[1] + wz * v, nx, nz, l, yaw: Math.atan2(nx, -nz) }; } }
     return n;
   }
-  /** Works out where everything stands. Slow, so tools/bake.mjs runs it once and the game loads the answer. */
-  layout() {
-    const out = {}, { K, X, s: S } = this, split = (L, f) => [L.filter(f), L.filter(o => !f(o))];
+  /** Works out where everything stands in a cell. Slow, so tools/bake.mjs runs it once and the game loads the answer. X: the lists of extras.json, edges: the streets of the cell. */
+  layout({ K }, X, edges) {
+    const out = {}, { s: S } = this, split = (L, f) => [L.filter(f), L.filter(o => !f(o))];
     const at = (x, z, yaw, o = {}) => ({ x, y: KERB, z, yaw, state: {}, ...o }), once = r => { const g = new Grid(20); return o => { for (const q of g.near(o.x, o.z, r)) if (Math.hypot(q.x - o.x, q.z - o.z) < r) return false; g.add(o, o.x, o.z, o.x, o.z); return true; }; }, free = once(2.2), paved = (x, z) => S.surface(x, z) >= 1 && !S.resolve({ x, z }, .5), street = o => { const q = S.nearest(o.x, o.z, 30, 7); return q ? S.names[S.name[q.e] - 1] || '' : ''; };
     // telephone and post
     const phones = K.phone.filter(once(.85)), modern = this.near(X.modern, 1.2), k2 = this.near(X.k2, 1.2), [K2, rest] = split(phones.filter(o => !modern(o)), k2), ed = this.near(X.edward, 1.5), [E7, pb] = split(K.post, ed); phones.filter(o => !modern(o)).forEach(free);
@@ -91,17 +91,12 @@ export class Props {
     const fl = wall(X.florist).map(f => off(f, 1.1)).filter(o => paved(o.x, o.z)), fr = wall(X.fruit).map(f => off(f, 1.3)).filter(o => paved(o.x, o.z)), nw = wall(X.news, i => i % 2 === 0).map(f => off(f, 1.1)).filter(o => paved(o.x, o.z) && paved(o.x + Math.sin(o.yaw) * 1.4, o.z - Math.cos(o.yaw) * 1.4)).filter(free);
     for (const [i, q] of X.market.entries()) { const [x, z] = project(q[0], q[1]), r = S.nearest(x, z, 60, 7); if (!r) continue; for (let k = -5; k <= 5; k++) { const a = Math.max(2, Math.min(S.len[r.e] - 2, r.s + k * 4.6)), o = S.at(r.e, a), sd = (k + i) & 1 ? 1 : -1, d = S.w[r.e] / 2 + 1.3, p = at(o.x - o.dz * sd * d, o.z + o.dx * sd * d, Math.atan2(o.dz * sd, o.dx * sd), { id: k }); if (S.surface(p.x, p.z) >= 1 && !S.resolve({ x: p.x, z: p.z }, .8) && free(p) && free(at(p.x + 1, p.z, 0))) ((k + 9 + i) % 3 ? fr : fl).push(p); } }
     out.flower_stall = fl; out.fruit_stall = fr; out.news_stand = nw; this.stalls = [...fl, ...fr, ...nw]; this.cafes = cafes; this.pubs = pubs;
-    const rw = []; for (let e = 7; e < S.n && rw.length < 16; e += 211) { if (S.rank[e] > 5 || S.len[e] < 40) continue; const o = S.at(e, S.len[e] / 2), d = S.w[e] / 2 + 2, x = o.x - o.dz * d, z = o.z + o.dx * d; if ([[0, 0], [2, 0], [-2, 0], [0, 1.2], [0, -1.2]].every(([a, b]) => paved(x + o.dx * a - o.dz * b, z + o.dz * a + o.dx * b)) && free({ x, z })) rw.push(at(x, z, Math.atan2(o.dz, o.dx))); } out.road_works = rw;
+    const rw = []; for (const e of edges) { if (hash(e, 211) > 1 / 211 || S.rank[e] > 5 || S.len[e] < 40) continue; const o = S.at(e, S.len[e] / 2), d = S.w[e] / 2 + 2, x = o.x - o.dz * d, z = o.z + o.dx * d; if ([[0, 0], [2, 0], [-2, 0], [0, 1.2], [0, -1.2]].every(([a, b]) => paved(x + o.dx * a - o.dz * b, z + o.dz * a + o.dx * b)) && free({ x, z })) rw.push(at(x, z, Math.atan2(o.dz, o.dx))); } out.road_works = rw;
     out.docks = K.dock.map(d => this.stand(d));
     return out;
   }
   /** A hire dock: a row of docking points, most of them holding a bike. */
   stand(d) { const S = this.s; const n = Math.min(30, Math.max(8, d.v || 18)), c = Math.cos(d.raw), s = Math.sin(d.raw), near = S.nearest(d.x, d.z, 40), sd = near ? Math.sign((d.x - near.x) * -s + (d.z - near.z) * c) || 1 : 1, nose = d.raw + sd * Q, L = []; for (let i = 0; i < n; i++) { const a = (i - n / 2) * .78, x = d.x + c * a, z = d.z + s * a; if (S.surface(x, z) >= 1 && !S.resolve({ x, z }, .5)) L.push([x, z]); } if (!L.length) L.push([d.x, d.z]); const tx = d.x + c * (n / 2 + .8) * .78, tz = d.z + s * (n / 2 + .8) * .78; return { yaw: nose + Q, slots: L, sign: S.resolve({ x: tx, z: tz }, .3) ? null : [tx, tz] }; }
-  /** The second, slower half: parked cars, then every model that says in meta.place where it belongs. Only tools/bake.mjs and tools/placed.mjs get here. */
-  async furnish(L, only) {
-    const { Placer } = await import('./placing.js'), P = await new Placer(this).ready(L); if (L.rows) P.keep(L, { ...CAT, ...Object.fromEntries(Object.values(KINDS).map(m => [m.id, { meta: m }])) }); else { P.rows(); L.things = {}; } const list = [...Object.values(CAT).map(m => m.meta), ...Object.values(KINDS)].filter(m => m?.place?.size && (!only || only.includes(m.id))).sort((a, b) => (a.place.order ?? 50) - (b.place.order ?? 50) || (a.id < b.id ? -1 : 1));
-    for (const m of list) { const t = performance.now(); L.things[m.id] = P.place(m.id, m.place); console.info(`${m.id}: ${L.things[m.id].length} places, ${Math.round(performance.now() - t)} ms`); } L.rows = P.R; P.done(); return L;
-  }
   static pack(L, cx, cz) { const c = v => Math.round(v * 100) / 100, o = { docks: L.docks.map(d => [c(d.yaw), d.sign ? d.sign.map(c) : 0, d.slots.flat().map(c)]), rows: (L.rows || []).map(r => r.map(v => typeof v === 'number' ? Math.round(v * 10) / 10 : v)), things: {} }; for (const k in L) if (!['docks', 'rows', 'things'].includes(k) && L[k].length) o[k] = squeeze(L[k], cx, cz); for (const k in L.things) if (L.things[k].length) o.things[k] = squeeze(L.things[k], cx, cz); return o; }
   static unpack(o, cx, cz) { const L = { docks: o.docks.map(([yaw, sign, s]) => ({ yaw, sign: sign || null, slots: Array.from({ length: s.length / 2 }, (_, i) => [s[i * 2], s[i * 2 + 1]]) })) }; for (const k in o) if (!['docks', 'rows', 'things'].includes(k)) L[k] = loosen(o[k], cx, cz); L.rows = o.rows || []; L.things = {}; for (const k in o.things) L.things[k] = loosen(o.things[k], cx, cz); return L; }
   /** Makes every crowd once, empty: used says which models the city has at all. The cells then put their things in. */

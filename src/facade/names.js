@@ -47,6 +47,8 @@ export function sign(f, i = 0) {
   f.at(X, O); const { x, z } = O; if (!u) for (let t = 0; t < 12; t++) { u = made(f.seed + i * 131, t); const r = / /.test(u.name) ? 300 : 90; if (!(called.get(u.name) || []).some(v => v.own === own && Math.hypot(v.x - x, v.z - z) < r)) break; } // no made-up name comes twice within sight
   u.x = x; u.z = z; m.set(key, place(u)); return u.slot;
 }
+/** Runs f with new shops booked to `owner`: fronts are dressed long after their cell was built, while another one may be under way. */
+export function forOwner(owner, f) { const was = own; own = owner; try { return f(); } finally { own = was; } }
 /** A cell goes: its shops give their places on the sheet back. */
 export function forgetNames(owner) { const off = (L, u) => { const i = L ? L.indexOf(u) : -1; if (i >= 0) { L[i] = L[L.length - 1]; L.pop(); } }; for (const u of owner.shops) { off(users[u.slot], u); off(cells.get(Math.floor(u.x / CELL) * 8192 + Math.floor(u.z / CELL)), u); const L = called.get(u.name); off(L, u); if (!L?.length) called.delete(u.name); } owner.shops = []; stats.shops = 0; last = null; }
 /** What the shop with this number on this plot sells and shows: { sells, rooms } or undefined if the style may choose. */

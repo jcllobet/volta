@@ -41,6 +41,7 @@ export class Houses {
   *remove(c) { this.relief.leave(c); this.book.give(c); forgetNames(c); for (const m of c.houses || []) this.meshes.delete(m); c.houses = c.roofs = null; }
   update(x, z, high, ms) { followNames(x, z); return this.relief.update(x, z, high, ms); }
 }
+const names = r => paintNames(r); // out here, or every mesh would keep the whole building site of its cell alive
 function* buildHouses(cell, H) { let undo = null; const pack = cell.pack, S = H.s, skip = new Set(), gid = pack.get('gid'), own = pack.head.own, mine = i => ({ has: j => H.gone[i]?.has(gid[j]) }); skip.open = mine('open'); for (let i = 0; i < own; i++) if (H.gone.has(gid[i])) skip.add(i); for (const i of covered(pack)) skip.add(i);
   const road = i => { const g = S.segs[i]; return [g[0], g[1], g[2], g[3] - g[1], g[4] - g[2], g[5], g[6], S.w[g[0]]]; }; /* street, start, way, length, metres before it, width */ let arches = [];
   const ring = pack.lines('ring'), rings = pack.get('rings'), G = Object.fromEntries(['h', 'mh', 'rh', 'rdir', 'mat', 'col', 'rcol', 'roof', 'use', 'name', 'seed', 'lm'].map(k => [k, pack.get(k)]));
@@ -240,9 +241,9 @@ function* buildHouses(cell, H) { let undo = null; const pack = cell.pack, S = H.
   for (const [key, { o }] of tiles) { // fronts say where their record starts, which is known only now
     const c = o.n; for (let i = 0; i < c; i++) if (o.s[i * 4] === 40) { const r = o.id[i * 2] * 65536 + o.id[i * 2 + 1] + at; o.id[i * 2] = r >> 16; o.id[i * 2 + 1] = r & 65535; } yield; if (!c) continue;
     const g = new THREE.BufferGeometry(), put = (nm, a, s, norm) => g.setAttribute(nm, new THREE.BufferAttribute(a.slice(0, c * s), s, norm)); put('position', o.p, 3); put('normal', o.nr, 4, true); put('aUv', o.uv, 2); put('aW', o.w, 3); yield; put('aS', o.s, 4); put('aId', o.id, 2); put('aC', o.c, 4, true); g.setIndex(new THREE.BufferAttribute(c > 65535 ? new Uint32Array(o.ix) : new Uint16Array(o.ix), 1)); yield; g.computeBoundingSphere(); g.computeBoundingBox(); shed(g);
-    const mesh = new THREE.Mesh(g, mat); mesh.castShadow = mesh.receiveShadow = true; mesh.onBeforeRender = r => paintNames(r); mesh.name = key; cell.put(mesh); cell.houses.push(mesh); H.meshes.add(mesh); Buf.free.push(o); yield;
+    const mesh = new THREE.Mesh(g, mat); mesh.castShadow = mesh.receiveShadow = true; mesh.onBeforeRender = names; mesh.name = key; cell.put(mesh); cell.houses.push(mesh); H.meshes.add(mesh); Buf.free.push(o); yield;
   }
-  cell.roofs = sortBits(bits);
+  cell.roofs = sortBits(bits); records.a = survey.b = survey.r = survey.host = null;
 }
 /** Roof things by tile of 512 m, biggest first, so that far tiles can draw only the start of their list. */
 function sortBits(b) { const T = new Map(), S = 512; for (let i = 0; i < b.length; i += 9) { const k = Math.floor(b[i + 1] / S) + ',' + Math.floor(b[i + 3] / S); if (!T.has(k)) T.set(k, []); T.get(k).push(i); }
