@@ -16,7 +16,7 @@
     { "id": "pigeon",    "beats": 10, "title": "Pigeon",                       "cues": { "towers": 2, "eyes": 3, "churro": 5, "drop": 6, "splat": 7, "land": 9 } },
     { "id": "interview", "beats": 20, "title": "THE INTERVIEW",                "cues": { "cookie": -4, "bite": -3.25, "stamp": -1.5 } },
     { "id": "carmel",    "beats": 5,  "title": "Bunkers del Carmel",           "cues": { "lamps": 0 } },
-    { "id": "ramp",      "beats": 5,  "title": "No brakes",                    "cues": { "coat": 2.5, "hush": -1 } },
+    { "id": "ramp",      "beats": 5,  "title": "No brakes",                    "cues": { "coat": 4.25, "hush": -1 } },
     { "id": "moon",      "beats": 8,  "title": "The moon: SANTA",              "cues": { "wave": 5 } },
     { "id": "bonnadal",  "beats": 14, "title": "Bon Nadal",                    "cues": { "write": 0, "title": 10 } }
   ]
