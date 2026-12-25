@@ -49,6 +49,8 @@ Listed in `special/list.js`: `whole` builds everything itself, `more` adds to wh
   - `shape`: `quad box floor ceil wall rod pipe sweep at dye` (`kit/shape.js`). uv are metres along the surface by themselves, so tiles run on round corners.
   - `S.floors`: what she can walk on, in the same frame. `S.world(x, y, z, yaw)`: a place in the world. `S.start = S.world(...)`: where one stands after a jump here.
   - `S.group` for meshes of your own (materials `aloof`), `S.ticks.push(dt => ...)`, `S.readers`, `S.seats`, `S.lifts`, `S.mouths`, `S.spots` (where people stand).
+- For the people and the robot: `S.routes.push({ door, zones, part, side, pts })`, `pts` in the world from the platform to the pavement; `S.spots` and `S.seats` carry the `zone` they are in. `S.mouths`: a hole in the pavement, `{ id, station, door, x, z, yaw, top, zone, S, open, half }`.
+- Zones: `S.floors.in('p0')` before a room and its floors, `S.floors.link(a, b)` for each doorway. Names begin with p (platform), h (hall), e (way to the street); a passage from hall to platform is h0s0. Only rooms at most three doors away are drawn, and walls count only in the zone she is in.
 - See it: `below.enter({ station: '<id>' })`. `kit/testhall.js` is a small one to copy from, `tools/transit/core.mjs` drives her through it.
 
 ## The card: `src/transit/card.js`
@@ -67,10 +69,17 @@ The survey writes the facts (`work/transit/facts/<id>.json`), the kit builds fro
   "own": ["what makes this station itself, one sentence each: art, murals, odd corners, colours"], "sources": [{ "url": "", "what": "" }], "sure": { "depth": .8, "layout": 1, "finish": .9 } }
 ```
 
+## The way down (CORE)
+- `public/data/transit/doors.json`, `[station, x, z, yaw, kind, id, street]`: every way down of the municipality on a free piece of pavement, found in the real game by `tools/transit/doors.mjs`. The street shows these and no others (`src/transit/doors.js`, `wells()` in `src/props.js`). Run it again when facts of the entrances change.
+- Within 75 m the station is built beside the game (`breath()` in `kit/shape.js` lets a frame through every 4 ms). Then the painted card of the well goes, a stencil opens the pavement and the real steps show through it (`src/transit/entrance.js`).
+- `below.mode`: `street`, `mouth` (eye under the ground, the opening may be in the picture: first the street, then this world over it), `below` (this world only; street, traffic and birds rest).
+- `kit/halls.js` fits a hall between the platforms and the stairs and gives each corridor the way that is short and crosses nothing. Where nothing fits, or a station lies above the street, the door is a lift.
+- Tests: `node tools/transit/facts.mjs` brings the survey in; `node tools/transit/core.mjs all` builds every station and walks every route both ways (30 s); `plan:<id>`, `look:<id>`, `hall:<id>`, `walk:<id>`, `lift:<id>`, `train:<id>`, `seam:<id>:<time>`, `pace:<id>`, `prof:<id>` for one.
+
 ## Files and who owns them
 | Part | Files |
 |---|---|
-| CORE | `src/transit/{index,below,floor,card,entrance}.js`, `src/transit/kit/`, movement in `src/play/foot.js` |
+| CORE | `src/transit/{index,below,floor,card,entrance,doors,lifts,riders,echo}.js`, `src/transit/kit/`, movement in `src/play/foot.js` |
 | TIME | `tools/transit*.py`, `tools/transit-check.mjs`, `public/data/transit/`, `src/transit/{clock,timetable,live,live-air}.js`, `src/play/day.js`, the line on the map |
 | TRAINS | `src/transit/{trains,tunnel,ride}.js`, `src/transit/stock/` |
 | BUSES | `src/transit/{buses,busride}.js`, `src/transit/bus/`, buses in `src/traffic.js`, `src/models/parada_bus.js` |

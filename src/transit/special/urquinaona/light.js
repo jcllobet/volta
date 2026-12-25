@@ -6,15 +6,16 @@ import { aloof } from '../../../land.js';
 
 export const NL = 10;
 /** What a face is made of: the first number of its `kind`. */
-export const K = { PLAIN: 0, VAULT: 1, FLOOR: 2, STRIPS: 3, PANEL: 4, STEEL: 5, GRIME: 6, BED: 7, GRATE: 8, SIGN: 9, GLOW: 10, STONE: 11, RIB: 12, TILES: 13, SLATS: 14, RUBBER: 15, PERF: 16, BLUE: 17, MOSAIC: 18, BROWN: 19 };
+export const K = { PLAIN: 0, VAULT: 1, FLOOR: 2, STRIPS: 3, PANEL: 4, STEEL: 5, GRIME: 6, BED: 7, GRATE: 8, SIGN: 9, GLOW: 10, STONE: 11, RIB: 12, TILES: 13, SLATS: 14, RUBBER: 15, PERF: 16, BLUE: 17, MOSAIC: 18, BROWN: 19, OLD: 20 };
 
 const VS = /* glsl */`
-attribute vec4 tint; attribute vec4 kind; attribute vec2 at;
+attribute vec4 tint; attribute vec4 kind; attribute vec2 at; uniform vec3 uStep;
 varying vec3 vP; varying vec3 vN; varying vec2 vU; varying vec4 vT; flat varying vec4 vK; flat varying vec3 vE;
 void main() {
-  vP = position; vN = normal; vU = at; vT = tint; vK = kind; mat3 m = mat3(modelMatrix);
+  vec3 pos = position; pos.y = clamp(pos.y + uStep.z, uStep.x, uStep.y) - uStep.z; // moving steps lie flat at both ends
+  vP = pos; vN = normal; vU = at; vT = tint; vK = kind; mat3 m = mat3(modelMatrix);
   vE = transpose(m) * (cameraPosition - modelMatrix[3].xyz);
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.);
 }`;
 
 const FS = /* glsl */`
@@ -48,7 +49,7 @@ float seen(int i, vec3 p) {
 }
 // what a mirror would see in a platform hall: the two walls with their bands, the vault, the dark over the tracks
 vec3 room(vec3 p, vec3 r) {
-  if (uHall < .5) return mix(uGround * .7, uSky * 1.5, smoothstep(-.5, .7, r.y));
+  if (uHall < .5) return r.y < 0. ? mix(uSky * 1.9, uGround * .9, smoothstep(.02, .45, -r.y)) : mix(uSky * 1.9, uSky * .45, smoothstep(.06, .40, r.y));
   float side = r.x < 0. ? -1. : 1., tx = (side * 5.95 - p.x) / (abs(r.x) < 1e-4 ? 1e-4 * side : r.x), ty = r.y > 0. ? (3.95 - p.y) / r.y : 1e3, y = p.y + r.y * tx;
   vec3 c = tx < ty ? (y < -.02 ? vec3(.012) : y < .75 ? vec3(.62, .38, .02) : y < 1.9 ? vec3(.66, .65, .62) : y < 2.13 ? vec3(.7, .42, .02) : y < 2.3 ? vec3(.02) : vec3(.08, .075, .065)) : vec3(.17, .155, .13);
   return c * (p.y < -.03 ? .22 : 1.) * smoothstep(56., 44., abs(p.z + r.z * min(tx, ty)));
@@ -61,7 +62,7 @@ void main() {
     vec2 size = vec2(.075, .15), g = u / size; float row = floor(g.x); g.y += mod(row, 2.) * .5 + (h1(vec2(row, 3.)) - .5) * .12; vec2 c = vec2(row, floor(g.y)), fg = f / size; vec3 h = h3(c + 11.);
     float jw = .035 + .05 * ns(c * .21); float j = max(ln(g.x, jw, fg.x), ln(g.y, jw * .5, fg.y)); float far = smoothstep(.25, 1.1, max(fg.x, fg.y));
     float dirt = fb(u * vec2(.55, .38) + 4.), patch_ = fb(u * vec2(.9, .7) + 31.);
-    vec3 tile = mix(vec3(.66, .60, .505), vec3(.55, .495, .41), h.x * h.x); tile = mix(tile, vec3(.43, .345, .12), step(.965, h.y) * smoothstep(.5, .65, patch_) * .7); tile *= .80 + .34 * dirt + .10 * (h.z - .5);
+    vec3 tile = mix(vec3(.615, .55, .465), vec3(.50, .44, .365), h.x * h.x); tile = mix(tile, vec3(.43, .345, .12), step(.965, h.y) * smoothstep(.5, .65, patch_) * .7); tile *= .80 + .34 * dirt + .10 * (h.z - .5);
     float worn = smoothstep(.60, .70, patch_ + .10 * (h.x - .5)); tile = mix(tile, tile * vec3(.60, .57, .52), worn * (.35 + .65 * h.z));
     float gone = step(.993, h.z) * step(.55, patch_) ; tile = mix(tile, vec3(.16, .135, .11), gone);
     float black = smoothstep(.5, .85, dirt) * .55 + worn * .35; vec3 joint = mix(vec3(.50, .47, .41), vec3(.10, .085, .07), clamp(black + .25 * ns(u * 5.), 0., 1.));
@@ -78,7 +79,7 @@ void main() {
     if (vK.y > .5) { float stripe = step2(.5, fract(u.y / .5), f.y / .5), z = 1. - step2(.30, x, f.x), chip = smoothstep(.60, .66, fb(u * 9.)); col = mix(col, mix(mix(vec3(.60, .045, .04), vec3(.70, .68, .65), stripe), vec3(.30, .27, .24), chip * .8), z); }
     gl = mix(.72, .3, max(max(j, dj), rib * .6)) - .10 * w; n = normalize(n + vec3(h.y - .5, 0., h.z - .5) * .012 + vec3(rib * (fract(x / .021) - .5) * .5 * (1. - smoothstep(.1, .5, f.x / .021)), 0., 0.));
   } else if (k == ${K.TILES}) { // floors of the halls: size in cm in kind.y, joint in kind.z
-    float T = vK.y * .01; vec2 g = u / T, fg = f / T, c = floor(g); vec3 h = h3(c + seed); float j = max(ln(g.x, .012, fg.x), ln(g.y, .012, fg.y)); float w = fb(u * 1.3); col = base * (.90 + .13 * h.x) * (.84 + .28 * w); col = mix(col, base * .16, j * (vK.z > .5 ? vK.z / 255. : .85)); gl = gl * mix(1., .4, j) - .08 * w; n = normalize(n + vec3(h.y - .5, 0., h.z - .5) * .010);
+    float T = vK.y * .01; vec2 g = u / T, fg = f / T, c = floor(g); vec3 h = h3(c + seed); float j = max(ln(g.x, .015, fg.x), ln(g.y, .015, fg.y)); float w = fb(u * 1.3); col = base * (.90 + .13 * h.x) * (.84 + .28 * w); col = mix(col, base * .16, j * (vK.z > .5 ? vK.z / 255. : .85)); gl = gl * mix(1., .4, j) - .08 * w; n = normalize(n + vec3(h.y - .5, 0., h.z - .5) * .010);
     { vec2 q = u / .9, i = floor(q); vec3 r = h3(i + seed + 50.); float d = length((q - i - .15 - .7 * r.xy) * .9); col = mix(col, vec3(.05, .045, .04), step(.72, r.z) * (1. - smoothstep(.011, .017, d + .004 * ns(u * 160.))) * .75); }
   } else if (k == ${K.RUBBER}) { float w = vK.z > .5 ? vK.z / 1000. : .04, l = ln(u.x / w, .24, f.x / w), j = ln(u.y / .34, .012, f.y / .34); col = mix(base, base * (vK.y > .5 ? vK.y / 100. : .36), max(l, j)) * (.85 + .3 * fb(u * 2.)); gl = mix(gl, .2, l); }
   else if (k == ${K.STRIPS}) { // 1972: strips across the station, u.y along the station
@@ -87,14 +88,19 @@ void main() {
     float w = .152, g = u.x / w, c = floor(g), j = ln(g, .016, f.x / w); vec3 h = h3(vec2(c, seed)); float yel = 1. - step2(vK.y * .01, u.x, f.x); vec3 wh = vec3(.74, .725, .69), ye = mix(vec3(.80, .50, .012), vec3(.78, .58, .10), vK.z / 255.); col = mix(wh, ye, yel) * (.955 + .06 * h.x);
     float d = fb(vec2(u.y * .8, u.x * 2.2) + seed); col *= .93 + .12 * d; col = mix(col, col * vec3(.80, .76, .68), smoothstep(.30, 0., u.x) * .5); col = mix(col, col * .42, j * .75); gl = .62; n = normalize(n + tU * ((fract(g) - .5) * .035 + (h.y - .5) * .012));
   } else if (k == ${K.RIB}) { // u.x along the rib, u.y across it (0 to 1)
-    float w = .062; vec2 q = vec2((fract(u.x / w) - .5) * w, (u.y - .5) * .075); float r = length(q), a = clamp((.0175 - r) / max(f.x, 1e-4) + .5, 0., 1.) * step(.16, u.x) * step(u.x, 1.55); col = mix(vec3(.20, .195, .185), u.x < vK.y * .01 ? vec3(.62, .40, .02) : vec3(.60, .59, .56), a); metal = .55 * (1. - a); gl = .62; float rim = smoothstep(.026, .018, r) * (1. - a); col *= 1. - .6 * rim * step(.16, u.x);
+    float w = .062; vec2 q = vec2((fract(u.x / w) - .5) * w, (u.y - .5) * .075); float r = length(q), a = clamp((.0175 - r) / max(f.x, 1e-4) + .5, 0., 1.) * step(.16, u.x) * step(u.x, 1.55); col = mix(vec3(.33, .32, .30), u.x < vK.y * .01 ? vec3(.62, .40, .02) : vec3(.60, .59, .56), a); metal = .55 * (1. - a); gl = .62; float rim = smoothstep(.026, .018, r) * (1. - a); col *= 1. - .6 * rim * step(.16, u.x);
   } else if (k == ${K.STEEL}) { metal = .85; float b = ns(vec2(u.x * 3., u.y * 420.)) * .5 + ns(u * 6.) * .5; col = base * (.82 + .3 * b); gl = gl * (.86 + .2 * b); }
-  else if (k == ${K.PERF}) { metal = .8; vec2 g = u / .021; g.x += floor(g.y) * .5; float r = length(fract(g) - .5), ff = f.x / .021, hole = mix(clamp((.33 - r) / max(ff, 1e-3) + .5, 0., 1.), .34, smoothstep(.4, 1.2, ff)); col = mix(base, vec3(.30, .20, .03), hole); metal *= 1. - hole; gl = mix(.72, .1, hole); }
+  else if (k == ${K.PERF}) { metal = .8; vec2 g = u / .021; g.x += floor(g.y) * .5; float r = length(fract(g) - .5), ff = f.x / .021, hole = mix(clamp((.33 - r) / max(ff, 1e-3) + .5, 0., 1.), .34, smoothstep(.4, 1.2, ff)); col = mix(base, vec3(.055, .052, .048), hole); metal *= 1. - hole; gl = mix(.72, .1, hole); }
   else if (k == ${K.GRIME}) { float d = fb(u * vec2(1.3, 2.7) + seed), e = fb(u * vec2(6., 11.) + 3.); col = base * (.35 + 1.1 * d) * (.7 + .6 * e); col = mix(col, vec3(.30, .28, .25), smoothstep(.70, .78, d * .62 + e * .42) * vK.y / 255.); float cb = ln(u.x / .055 + .8 * ns(vec2(u.y * .35, floor(u.x / .055))), .22, f.x / .055); col = mix(col, col * .35, cb * vK.z / 255.); gl = .28 + .3 * cb * vK.z / 255.; }
   else if (k == ${K.BED}) { float d = fb(u * vec2(1.2, .5) + 2.), e = ns(u * vec2(34., 26.)); col = base * (.55 + .8 * d) * (.82 + .3 * e); float j = ln(u.y / 6.1, .0022, f.y / 6.1); col = mix(col, vec3(.02), j); col = mix(col, vec3(.05, .032, .022), smoothstep(.5, .8, fb(u * 3.1 + 40.)) * .35); gl = .22; }
-  else if (k == ${K.GRATE}) { vec2 g = u / .034; vec2 fg = f / .034; float b = max(ln(g.x, .17, fg.x), ln(g.y, .17, fg.y)); col = mix(vec3(.006), base, b); gl = .35; }
+  else if (k == ${K.GRATE}) { vec2 g = u / .034; vec2 fg = f / .034; float b = max(ln(g.x, .17, fg.x), ln(g.y, .17, fg.y)); col = mix(vec3(.006), base, b); gl = .12; }
   else if (k == ${K.STONE}) { float s = h1(floor(u * 260.)), t = ns(u * 90.), far = smoothstep(.002, .008, max(f.x, f.y)); col = base * mix(.62 + .55 * s * t + .25 * t, .93, far) * (.78 + .4 * fb(u * 1.9 + seed)); }
-  else if (k == ${K.MOSAIC}) { vec2 g = u / .058, c = floor(g), fg = f / .058; vec3 h = h3(c + 5.); float j = max(ln(g.x, .05, fg.x), ln(g.y, .05, fg.y)); col = base * (.86 + .16 * h.x) * (.75 + .4 * fb(u * 1.5)); col = mix(col, vec3(.13, .11, .09), j * .8); gl = .78; n = normalize(n + (tU * (h.y - .5) + tV * (h.z - .5)) * .05); }
+  else if (k == ${K.MOSAIC}) { vec2 g = u / .058, c = floor(g), fg = f / .058; float under = -2.56 + sqrt(max(0., 48.5 - P.x * P.x)) - P.y; vec3 h = h3(c + 5.); float j = max(ln(g.x, .05, fg.x), ln(g.y, .05, fg.y)); col = base * (.86 + .16 * h.x) * (.75 + .4 * fb(u * 1.5)); col = mix(col, vec3(.13, .11, .09), j * .8); gl = .78; n = normalize(n + (tU * (h.y - .5) + tV * (h.z - .5)) * .05);
+    if (vK.y > .5) { // round the old arch: plaster that has come through, and under the vault what is left of a painted frieze
+      float e = fb(u * 2.3 + 9.), big = fb(u * vec2(.75, .95) + 3.7), rag = (e - .5) * .55, pl = smoothstep(.505, .52, big + rag * .5) * step(1.72, P.y + rag); vec3 plaster = vec3(.60, .555, .49) * (.72 + .45 * e); plaster = mix(plaster, vec3(.20, .17, .14), smoothstep(.62, .8, fb(u * 5.)) * .5); col = mix(col, plaster, pl); gl = mix(gl, .1, pl);
+      float a = P.x * 1.1, keep = smoothstep(.55, .565, ns(vec2(a * 1.5 + 4., 2.)) + rag * .8) * (1. - smoothstep(.30, .32, under + rag * .25)); vec2 q = vec2(a, under) / .15; float leaf = abs(fract(a * 1.6 + sin(under * 17.) * .22) - .5), fr = length(fract(vec2(a, under) * vec2(4.2, 5.) + .3) - .5); vec3 paint = mix(vec3(.030, .042, .095), vec3(.105, .105, .055), smoothstep(.20, .14, leaf)); paint = mix(paint, vec3(.34, .18, .05), smoothstep(.24, .18, fr) * step(.45, h1(floor(vec2(a, under) * vec2(4.2, 5.) + .3)))); paint = mix(paint, vec3(.34, .31, .25), step(.27, under)); paint *= .75 + .5 * e; paint = mix(paint, vec3(.05, .045, .04), max(ln(q.x, .02, fwidth(q.x)), ln(q.y, .02, fwidth(q.y))) * .8); col = mix(col, paint, keep); gl = mix(gl, .7, keep); } }
+  else if (k == ${K.OLD}) { // the lining of the old tunnel: soot above, below it paint that peels off damp masonry; u.x round it, u.y along
+    float d = fb(u * vec2(.8, .45) + 3.), e = fb(u * vec2(3.4, 2.1) + 5.), low = smoothstep(3.1, 1.9, P.y + (d - .5) * 1.4); col = mix(vec3(.013, .013, .017), mix(vec3(.026, .019, .018), vec3(.085, .062, .055), d), low); col = mix(col, vec3(.25, .225, .21), smoothstep(.565, .62, e * .62 + d * .40) * low * .8); col *= .7 + .6 * ns(u * vec2(23., 19.)); gl = .3; n = normalize(n + (tU * (ns(u * 8.) - .5) + tV * (ns(u * 8. + 40.) - .5)) * .55 + (tU * (e - .5) + tV * (d - .5)) * .5); }
   else if (k == ${K.SLATS}) { float w = .115, g = u.x / w, j = ln(g, .16, f.x / w); col = mix(base * (.75 + .5 * h1(vec2(floor(g), seed))), vec3(.002), j); gl = .4; }
   else if (k == ${K.BROWN}) { float w = .30, g = u.x / w, j = ln(g, .03, f.x / w); col = base * (.72 + .5 * fb(u * vec2(2.2, 3.4))); vec2 q = vec2(fract(g) - .5, fract(u.y / .3 + .5 * mod(floor(g), 2.)) - .5) * .3; col *= 1. - .8 * clamp((.011 - length(q)) / max(f.x, 1e-3) + .5, 0., 1.); col = mix(col, vec3(.34, .31, .29), j * .75); gl = .66; }
   else if (k == ${K.SIGN}) { vec4 t = texture2D(uInk, u); if (vK.y > 1.5 && t.a < .5) discard; col = t.rgb * (vK.y > .5 && vK.y < 1.5 ? .56 : 1.); if (vK.z > .5) glow = t.rgb * vK.z * .02; gl = vT.a; }
@@ -106,9 +112,9 @@ void main() {
     // the spot of the line nearest to the mirrored look
     vec3 a = A - P, b = B - P, ab = b - a; float rr = dot(R, ab), t = clamp((dot(R, a) * rr - dot(a, ab)) / max(dot(ab, ab) - rr * rr, 1e-4), 0., 1.); vec3 q = a + ab * t; float d2 = dot(q, q), d = sqrt(d2), len = length(ab); vec3 l = q / d; float nl = dot(n, l); if (nl <= 0.) continue;
     vec3 h = normalize(l + V); float nh = max(dot(n, h), 0.), wide = clamp(a2 + uA[i].w / (d * 3.), 0., 1.), D = nh * nh * (a2 - 1.) + 1.; D = a2 / (PI * D * D); float norm = a2 / max(wide * wide, 1e-5) * wide * .5; vec3 F = F0 + (1. - F0) * pow(1. - max(dot(h, V), 0.), 5.);
-    float gap = uB[i].w > 0. ? mix(1., .12, ln(t * len / uB[i].w, .045, d * .006 + ro * 2.)) : 1.; float kk = ro * .5; float G = 1. / ((nl * (1. - kk) + kk) * (nv * (1. - kk) + kk) * 4.); spe += uC[i].rgb * F * (D * norm * G * nl * s * gap * 2.2 / max(d, .12)); }
+    float gap = uB[i].w > 0. ? mix(1., .12, ln(t * len / uB[i].w, .045, d * .006 + ro * 2.)) : 1.; float kk = ro * .5; float G = 1. / ((nl * (1. - kk) + kk) * (nv * (1. - kk) + kk) * 4.); spe += uC[i].rgb * F * (D * norm * G * nl * s * gap * min(1., len / d) * 2.2 * (1. - .55 * metal) / max(d, .12)); }
   vec3 amb = mix(uGround, uSky, n.y * .5 + .5); if (uHall > .5) { amb *= P.y < 0. ? .30 * mix(1., .55, smoothstep(0., -1.1, P.y)) : 1.; amb *= smoothstep(66., 47., abs(P.z)) * .85 + .15; }
-  vec3 F = F0 + (max(vec3(gl), F0) - F0) * pow(1. - nv, 5.); vec3 c = col * (1. - metal * .42) * (dif + amb) * occ + spe + room(P, R) * F * smoothstep(.25, .8, gl) * (metal > .3 ? 1.3 : 1.) + glow;
+  vec3 F = F0 + (max(vec3(gl), F0) - F0) * pow(1. - nv, 5.); spe *= smoothstep(.0, .32, gl); vec3 c = col * (1. - metal * .66) * (dif + amb) * occ + spe + room(P, R) * F * smoothstep(.25, .8, gl) * (metal > .3 ? 1.55 : 1.) + glow;
   gl_FragColor = vec4(c, k == ${K.PLAIN} && vK.y > .5 ? vK.y / 255. : 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -119,5 +125,5 @@ const v4 = () => Array.from({ length: NL }, () => new THREE.Vector4());
 export function material({ lines, sky, ground, hall = false, ink, glass = false }) {
   const A = v4(), B = v4(), C = v4(); lines.slice(0, NL).forEach((l, i) => { A[i].set(...l.a, l.width ?? .02); B[i].set(...l.b, l.every ?? 0); C[i].set(...l.color.map(c => c * l.power), l.side ?? 0); });
   if (lines.length > NL) console.warn('urquinaona: more than', NL, 'lines of light in one part');
-  return aloof(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: glass, depthWrite: !glass, side: glass ? THREE.DoubleSide : THREE.FrontSide, uniforms: { uA: { value: A }, uB: { value: B }, uC: { value: C }, uN: { value: Math.min(NL, lines.length) }, uSky: { value: new THREE.Vector3(...sky) }, uGround: { value: new THREE.Vector3(...ground) }, uHall: { value: hall ? 1 : 0 }, uInk: { value: ink }, uTime: { value: 0 } } }));
+  return aloof(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: glass, depthWrite: !glass, side: glass ? THREE.DoubleSide : THREE.FrontSide, uniforms: { uA: { value: A }, uB: { value: B }, uC: { value: C }, uN: { value: Math.min(NL, lines.length) }, uSky: { value: new THREE.Vector3(...sky) }, uGround: { value: new THREE.Vector3(...ground) }, uHall: { value: hall ? 1 : 0 }, uInk: { value: ink }, uTime: { value: 0 }, uStep: { value: new THREE.Vector3(-1e3, 1e3, 0) } } }));
 }

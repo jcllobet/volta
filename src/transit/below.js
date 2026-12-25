@@ -23,7 +23,7 @@ export class Below {
   // ---- stations
   /** Loads and builds a station beside the game; resolves with { id, floors, group, mouths } when it can be walked. */
   need(id) { let s = this.stations.get(id); if (!s) { this.stations.set(id, s = this.build(id)); s.catch(e => { console.error('station ' + id, e); this.stations.delete(id); }); } return s; }
-  async build(id) { const kit = await import('./kit/index.js'), S = await kit.build(id, this); S.group.updateMatrixWorld(true); await this.ready(S.group); await this.ship(S); this.scene.add(S.group); this.mouths.push(...S.mouths || []); S.live = true; this.here.add(S); if (S.lifts?.length) this.lifts?.add(S); S.enter?.(); emit('station', { id, on: true }); return S; }
+  async build(id) { const kit = await import('./kit/index.js'), S = await kit.build(id, this); S.group.updateMatrixWorld(true); await this.ready(S.group); await this.ship(S); this.scene.add(S.group); this.mouths.push(...S.mouths || []); S.live = true; S.cars = this.cars; this.here.add(S); if (S.lifts?.length) this.lifts?.add(S); S.enter?.(); emit('station', { id, on: true }); return S; }
   drop(id) { const s = this.stations.get(id); if (!s) return; this.stations.delete(id); s.then(S => { S.live = false; this.here.delete(S); this.lifts?.drop(S); S.exit?.(); this.scene.remove(S.group); this.mouths = this.mouths.filter(m => !S.mouths?.includes(m)); S.dispose(); emit('station', { id, on: false }); }); }
   /** Shaders are made before anything is seen, and shapes go to the graphics card a few at a time. */
   async ready(o) { const { renderer: r, camera, finish } = this.G, L = [], P = []; o.traverse(q => q.isMesh && L.push(q)); for (const q of L) { const t = r.getRenderTarget(); r.setRenderTarget(finish.rt); P.push(r.compileAsync(q, camera, this.scene)); r.setRenderTarget(t); await breath(); } await Promise.all(P); }
@@ -57,7 +57,7 @@ export class Below {
     const F = this.foot, eye = camera.position.y + (F.deep ? F.lift : H(camera.position.x, camera.position.z)), near = this.near = this.mouth(camera), deep = F.deep, on = deep && near && F.floor === near.S.floors && near.S.floors.now === near.zone; let mode = 'street';
     if (deep) mode = on ? eye > near.top - .02 ? 'street' : seen(near, camera, eye) ? 'mouth' : 'below' : F.car?.outside ? 'street' : 'below';
     this.mode = mode; const top = near ? near.top : H(camera.position.x, camera.position.z); this.depth = mode === 'street' ? 0 : on ? soft(top - eye, 0, 3.2) : 1; this.rooms(mode); const home = mode === 'street' ? this.street : this.scene; if (this.hero.parent !== home) home.add(this.hero);
-    for (const p of this.parts) p.frame?.(dt, camera); COMMON.uTime.value = U.uTime.value; COMMON.uSky.value.copy(L.lSky.value).multiplyScalar(.75).addScaledVector(L.lSunC.value, .035); this.blobs(); if (this.quick) this.quick(mode);
+    for (const p of this.parts) p.frame?.(dt, camera); this.tubes(); COMMON.uTime.value = U.uTime.value; COMMON.uSky.value.copy(L.lSky.value).multiplyScalar(.75).addScaledVector(L.lSunC.value, .035); this.blobs(); if (this.quick) this.quick(mode);
     if (mode === 'street') { this.open(F.on ? near : null); finish.render(scene, camera, ex); for (const p of this.parts) p.after?.(dt, camera); return; } this.open(null);
     const p = F.pos; this.sun.target.position.set(p.x, F.y, p.z); this.sun.position.set(p.x + 1.2, F.y + 9, p.z + .8); this.sun.shadow.autoUpdate = true;
     const k = this.depth, keep = {}, night = U.uNight.value, wet = U.uWet.value; for (const q in INSIDE) { keep[q] = LOOK[q]; LOOK[q] = lerp(LOOK[q], INSIDE[q], k); }
@@ -69,6 +69,8 @@ export class Below {
   open(m) { this.doors.open(m); }
   /** Only the rooms a few doors away are drawn: old stations cross themselves on the plan. */
   rooms(mode) { for (const S of this.here) { if (!S.zones?.size) continue; const mine = this.foot.floor === S.floors && S.floors.now, near = mine ? S.floors.round(S.floors.now, 3) : null, key = mine || (this.foot.car ? 'car' : ''); if (S.shownFor === key) continue; S.shownFor = key; for (const [z, L] of S.zones) for (const o of L) o.visible = near ? near.has(z) : /^p|s\d+$/.test(z); } }
+  /** The tubes of the lines pass beside and under the halls, where nobody can see them. */
+  tubes() { const z = this.foot.floor?.now, on = !z || !/^[he]/.test(z) || /s\d+$/.test(z); for (const c of this.trains?.tunnels?.on?.values() || []) if (c.mesh) c.mesh.visible = on; }
   told(m, down) { emit('below', { on: down, station: m.station, entrance: m.id }); }
   /** Soft shade under her and those round her. */
   blobs() { const L = COMMON.uBlob.value, F = this.foot; for (const q of L) q.w = 0; if (F.deep && !F.car) this.blob = { x: F.pos.x, y: F.y, z: F.pos.z }; else this.blob = null; }
