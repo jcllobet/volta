@@ -29,13 +29,15 @@ export class Honk {
   update(dt, B, bf, bv, live) {
     this.t += dt; this.B = B; this.bf = bf; const t = this.t; for (let i = this.due.length - 1; i >= 0; i--) if (this.due[i][0] <= t) { const [, v, why, long] = this.due.splice(i, 1)[0]; this.blow(v, why, long); }
     if (live) for (const v of this.traffic.v) {
-      const dx = B.x - v.x, dz = B.z - v.z; if (dx * dx + dz * dz > 3600 || !v.B) continue; const s = this.state(v), T = this.kindOf(v), kind = horn(T), A = v.B, H = T.L / 2, f = dx * A[2] + dz * A[3], side = dz * A[2] - dx * A[3], lat = Math.abs(side), ahead = f - H, stop = dt > 0 ? (s.pv - v.v) / dt : 0;
-      if (s.stamp > 0) { s.stamp -= dt; v.v = Math.max(0, v.v - 8 * dt); } s.pv = v.v; s.dive = damp(s.dive, clamp(stop / 6, 0, 1.2), stop > 2 ? 9 : 5, dt); v.pitch = s.dive > .01 ? -s.dive * (T.L > 6 ? .012 : .03) : 0; if (!kind) continue;
+      const dx = B.x - v.x, dz = B.z - v.z; if (dx * dx + dz * dz > 3600 || !v.B) { v.sulk = false; continue; } const s = this.state(v), T = this.kindOf(v), kind = horn(T), A = v.B, H = T.L / 2, f = dx * A[2] + dz * A[3], side = dz * A[2] - dx * A[3], lat = Math.abs(side), ahead = f - H, stop = dt > 0 ? (s.pv - v.v) / dt : 0;
+      if (s.stamp > 0) { s.stamp -= dt; v.v = Math.max(0, v.v - 8 * dt); } s.pv = v.v; s.dive = damp(s.dive, clamp(stop / 6, 0, 1.2), stop > 2 ? 9 : 5, dt); v.sulk = false; v.pitch = s.dive > .01 ? -s.dive * (T.L > 6 ? .012 : .03) : 0; if (!kind) continue;
       const mine = ahead > -.6 && ahead < 9 && lat < T.w + .95 && !(v.bd < ahead - .5), along = bf[0] * A[2] + bf[1] * A[3];
       // cut up: you turn in right before a car that has to stamp on the brake
-      if (mine && stop > 3.5 && ahead < 5 + v.v && v.v > 1.8 && t - s.cut > 9 && !v.held) { s.cut = t; this.blow(v, 'cut', kind !== 'bus' || v.v > 4); }
+      if (mine && stop > 3.5 && ahead < 5 + v.v && v.v > 1.8 && t - s.cut > 9 && !v.held && !s.step) { s.cut = t; this.blow(v, 'cut', kind !== 'bus' || v.v > 4); }
       // passing within an arm's length of moving metal
       if (bv > 3.5 && t - s.by > 10) { const gap = Math.hypot(Math.max(0, Math.abs(f) - H - .9), Math.max(0, lat - T.w - .35)), rel = Math.hypot(bf[0] * bv - A[2] * v.v, bf[1] * bv - A[3] * v.v); if (gap < .55 && gap > .02 && rel > 3.5 && v.v > .8) { s.by = t; emit('nearmiss', { what: 'car', d: +gap.toFixed(2), x: v.x, z: v.z }); if (along < .3 && this.dice() < .7) this.blow(v, 'near', false); } }
+      // you stand or creep in the middle of their lane: they stay behind you until they have had their say, and only then look for a way round. Scooters never wait
+      v.sulk = kind !== 'scooter' && bv < 2.6 && ahead > -.6 && ahead < 26 && lat < T.w * .95 && along > -.5 && Math.abs(v.side) < .5 && s.held < SHOUT * PATIENCE[kind] + 1.5;
       // held up: waiting for a light or for the car in front does not count
       if (mine && !v.held && !v.kept && bv < 4.5 && v.v < 3.5) s.held += dt * (v.v < .8 ? 1 : .4); else { s.held = Math.max(0, s.held - dt * 2.5); if (!s.held) s.step = 0; continue; }
       const w = s.held / PATIENCE[kind]; if (s.step === 0 && w > TOOT) { s.step = 1; this.blow(v, 'held', false); } else if (s.step === 1 && w > LONG) { s.step = 2; this.blow(v, 'held', true); this.flash(v); this.chorus(v); } else if (s.step === 2 && w > SHOUT) { if (this.voices.kept) continue; if (this.voices.say('driver', [this.driver(v)]) || w > SHOUT + 5) { s.step = 3; s.next = s.held + 4 + this.dice() * 3; } } else if (s.step === 3 && s.held > s.next && s.held < 40) { s.next = s.held + 6 + this.dice() * 6; this.blow(v, 'held', this.dice() < .6); this.flash(v); if (this.dice() < .5) this.chorus(v); }
