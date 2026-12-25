@@ -251,3 +251,32 @@ Everything at street level behind and on the glass is in `src/facade/shops.js`; 
 - By day the room is dim and the glass mirrors a real row of the game's own shops (`over()`): `work/strip.mjs` photographs it square on, 42 x 10 m, day in the colours and what is lit at night in the alpha, which is not multiplied in. Take it again if the shops change much. At night the room glows, two in five shops that are not cafes stand dark or lit only in the window, a few have the shutter down.
 - The same picture serves many shops, so they are told apart in the shader: dummies wear other colours (`dyed()`), some cafes have a net on a rod, some offices blinds. The bills on the glass are still the English ones of the sheet.
 - Lettering (`BOARD`): painted, cut letters with a thickness, gilded, lit from behind, a glowing box, a glass tube; two kinds come with a row of `fascialamp`s. The kind travels to the mouldings as `index + 1024 * kind`.
+
+## Ground floors: openings
+
+The wall comes down to the pavement and is cut by separate openings; what stands in them is not the style's business. A style gives
+
+```js
+floors[0] = { h: 4.9, openings: [{ x: 1.9, w: 2.3, h: 3.9, head: 'segment', use: 'shop', recess: .25 }, ...], base: { mat: 'smooth', color: 0xa79a83, plinth: .8, plinthColor: 0x77736b, plinthMat: 'granite' } }
+```
+
+- `x` middle of the opening in metres from the left edge of the front, `w`, `h` (to the top of the head), at most 14, not overlapping. `head`: `flat`, `segment` (rise .16 of the width), `arch` (half), `basket` (.3).
+- `use`: `shop`, `bar`, `door` (the house door: two leaves; give `old: true` for wood and iron in a house of the sixties), `window` (`sill` 1.1 unless given; barred, frosted), `garage`, `blind` (walled up). `recess` .1 to .4, doors to .7. `shut: 1` always closed, `shut: 0` never; else it is decided.
+- `base.mat` is a surface (`smooth stone granite tile concrete stucco` ...). Below `plinth` metres stands `plinthMat` in `plinthColor`.
+- Mezzanine: make the openings as high as shop and mezzanine together; the part above the sign becomes glass, a panel or louvres by itself.
+- In `dress()`, `f.open(0)` returns the openings as `{ x, y, w, h, arch, use, door, i }`, for stone frames, keystones, portals. Leave signs, awnings, shutters and doors alone: `lease()` and `outfit()` in `src/facade/chains.js` do them. `f.name()` returns -1 and `f.shopfront()` does nothing now.
+- A style that still gives `shops`, or windows in a house where the map knows a shop, gets openings made for it (`pierced()` in `src/facade/openings.js`): copy from there. Late houses get wide bays and granite or tile, old ones stone and arches.
+
+Names: `lease()` lets the openings to the real businesses of that stretch, in their order, each once. Nobody is invented: what is left is a shutter, papered glass or EN LLOGUER. Give a house as many `shop` openings as it really has; openings wider than 2.7 m are split where the street has more shops than openings.
+
+`node tools/facade.mjs <style> --use shop --shops "Zara/clothes,Bar Pepe/bar,..."` puts real names on the sample street.
+
+## Shops by data
+
+What stands in an opening is decided in three steps, the same every time a front is laid out.
+
+1. `callers()` and `admit()` in `names.js`: which businesses of `shopnames.json` open onto this front, chains and shops before offices. `lease()` in `chains.js` gives them the openings in the order in which they stand.
+2. **A chain** (`tools/brands.txt`, one line each: words of its name, logo, kind, sign, frame, room, extras) looks the same everywhere. **A trade** (`trades.js`) is told by words in the name together with the kind of the map: fruit, bazaar, bodega, barber, locutori ... and `EMBLEM`, the old wooden shops. The chain's kind corrects the map's.
+3. `outfit()` hangs signs, blade signs, posters, awnings and goods; the parts are `signbox`, `signboard`, `bladebox`, `greencross`, `film`, `plate`, `gual`, `woodfront`, `out_*`.
+
+After a change in `tools/brands.txt`: `node tools/brands.mjs --check` lists which shops each chain takes, `--fetch` gets missing logos from Wikimedia Commons (in the background, it takes long), without arguments it writes `public/data/brands.json` and `brands.webp` and the overview `work/brands.png`. `brands.json` names the source of each logo. `node --test tools/brands.test.mjs` and `node tools/shops-check.mjs [--left]` check names and doors.
