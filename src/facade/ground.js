@@ -36,3 +36,6 @@ export function foot(f, h, o = {}) {
   for (const v of O) if (v.use === 'door' && f.main) { f.put('bells', v.x + (r(6) < .5 ? -1 : 1) * (v.w / 2 + .2), 1.35, { z: .02, o: { k: p.seed % 3 } }); if (r(7) < .5) f.put('steps', v.x, .12, { o: { w: v.w + .1 } }); }
   let g = 0; for (let i = 1; i < O.length && g < 2; i++) { const u = O[i - 1], v = O[i], a = u.x + u.w / 2, w = v.x - v.w / 2 - a; if (w > .62 && r(20 + i) < .28) { f.put('meter', a + w / 2, top > .8 ? .2 : .45, { z: .055, o: { k: (p.seed + i) % 3 } }); g++; } else if (w > .7 && (p.read ? p.read.graf * .4 : .3) > r(30 + i)) f.put('scrawl', a + w / 2, 1.3 + .4 * r(40 + i), { z: .012, o: { k: (p.seed + i * 3) % 7 } }); }
 }
+const SLATS = { g: [0x43544a, 0x4b5a50, 0x52605b, 0x3f5a47], b: [0x57443a, 0x6a594b, 0x5b4030, 0x6a4a35], w: [0xcfc7b2, 0xd9d3c4, 0xc6bfae], y: [0x8a8578, 0x716f68, 0x7d8083] };
+/** The colour of the blinds: what the photograph shows, else one of the style's own. */
+export const blindOf = (p, h, list) => h.pick(p, 'blind', SLATS[p.read?.blind] ?? list);
