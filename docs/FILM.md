@@ -16,7 +16,7 @@ Finished shots are kept in `work/film/final` (or `preview`). If the job stops, r
 |---|---|
 | `sheet arc 5` | five pictures a second of one shot |
 | `check` | cameras or riders through walls, posts and trees |
-| `look name "x,y,z>x,y,z@35" --time gold` | try a camera anywhere |
+| `look name "x,y,z>x,y,z@35" --time gold --sun 316,8` | try a camera anywhere; --sun: bearing and height of the sun |
 | `still id@1.5 --set '{"ev":.4}'` | try other values without touching the page |
 | `node tools/santa.mjs sheet` | the man himself in a studio, without the city (10 s) |
 | `node --test tools/film/film.test.mjs` | checks that need no browser |
