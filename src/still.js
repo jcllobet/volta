@@ -26,8 +26,8 @@ export class Still extends Fleet {
     for (const c of [this.a, this.b]) for (const m of c?.meshes || []) if (m.tinted) m.setColorAt(0, col.set(0xffffff)); // so that the coloured shader is ready before the ride
     this.moving = this.moves = false; return this;
   }
-  place(x, z, high = false) {
-    const { near, far, maxNear, maxFar } = this.o, n = [], f = []; if (!high) for (const q of this.grid.near(x, z, far)) { if (q.gone) continue; const dx = q.x - x, dz = q.z - z, d = q.d = Math.hypot(dx, dz); if (d > far || (d > 17 && dx * VIEW.x + dz * VIEW.z < d * .2)) continue; (d < near ? n : f).push(q); }
+  place(x, z, rise = 0) {
+    const { near, far, maxNear, maxFar } = this.o, n = [], f = []; if (rise < far) for (const q of this.grid.near(x, z, far)) { if (q.gone) continue; const dx = q.x - x, dz = q.z - z, d = q.d = Math.hypot(dx, dz, rise); if (d > far || (d > 17 && !rise && dx * VIEW.x + dz * VIEW.z < d * .2)) continue; (d < near ? n : f).push(q); }
     const by = (p, q) => p.d - q.d; if (n.length > maxNear) { n.sort(by); f.push(...n.splice(maxNear)); } if (f.length > maxFar) { f.sort(by); f.length = maxFar; } this.fill(this.a, n); if (this.b) this.fill(this.b, f);
   }
   fill(c, items) {
