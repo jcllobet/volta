@@ -10,7 +10,12 @@ export function flagship(k, detail, o, id, v) {
   xs.forEach((x, i) => { const door = i === di, t = v.t ?? .045, fr = v.frame ?? 0x18191b, h = y1 - (door ? 0 : foot);
     if (door) { const dw = Math.min(ow, v.doorW ?? 2); s.pane({ x, y: 0, w: ow, h, z, t, hex: fr, slot: v.frameSlot || 'paint', rows: h - g.dh > .4 ? [g.dh / h] : [], cols: ow > dw + .3 ? [.5 - dw / ow / 2, .5 + dw / ow / 2] : [], open: true }); if (h > g.dh + .1) add('clear', box(ow, h - g.dh, .01, 0xb8c6c6, x, (h + g.dh) / 2, z)); if (ow > dw + .3) for (const q of [-1, 1]) add('clear', box((ow - dw) / 2, g.dh, .01, 0xb8c6c6, x + q * (dw + ow) / 4, g.dh / 2, z)); add('matte', box(dw, .025, 1, v.mat ?? 0x2a2a2c, x, .035, z - .55)); }
     else { s.pane({ x, y: foot, w: ow, h, z, t, hex: fr, slot: v.frameSlot || 'paint', cols: v.cols?.(ow) || [], rows: v.rows || [] }); v.show?.(s, x, ow, h, i, foot, z); } });
-  s.box({ h: H - .35, z: z - .02, deep: 2.45 + z, ...v.room }); if (v.spots !== 0) s.spots(H - .4, { zs: [z - .35, z - 1.4], hex: v.lamp ?? 0xe8dcc8 }); v.sign?.(s, g); (v.inside || people)(s, g); v.over?.(s, g); return s.done();
+  s.box({ h: H - .35, z: z - .02, deep: 2.45 + z, ...v.room }); if (H > 6) upper(s, g, v); if (v.spots !== 0) s.spots(H - .4, { zs: [z - .35, z - 1.4], hex: v.lamp ?? 0xe8dcc8 }); v.sign?.(s, g); (v.inside || people)(s, g); v.over?.(s, g); return s.done();
+}
+/** Fronts of two storeys: the floor above, seen through the same glass, with lamps under it, dummies at its edge and rails behind. */
+function upper(s, g, v) {
+  const { box } = s.k, y = Math.min(3.7, s.H * .5), c = v.room?.ceil ?? 0xf0ede6; s.room(box(s.W - .1, .32, 1.55, c, 0, y, -1.62)); s.add('signal', box(s.W - .1, .03, .03, 0x8a8478, 0, y - .17, -.84)); s.spots(y - .17, { zs: [-1.25, -2], hex: v.lamp ?? 0xe8dcc8 }); s.add('clear', box(s.W - .1, .95, .012, 0xc6d0d0, 0, y + .64, -.86));
+  g.xs.forEach((x, i) => { s.rail(x + .1, -2, g.ow * .7, { y: 1.45, colors: v.goods, up: y + .16 }); if (!s.far) { for (const q of [-.3, .12]) s.dummy(x + q * g.ow, -1.15, { y: y + .16, coat: s.pick(v.goods || CLOTHES), legs: s.pick(v.goods || CLOTHES) }); if (i % 2) s.person(x + g.ow * .36, -1.2, { y: y + .16, turn: .3 }); } });
 }
 /** A few customers and rails, the ordinary floor of a clothes shop. */
 export function people(s, g, { colors = CLOTHES, n = Math.round(s.W / 3), rails = 1, long = .85 } = {}) {
