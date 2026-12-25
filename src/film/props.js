@@ -6,6 +6,8 @@ import { box, cyl, lathe, ball, merge, rod } from '../shapes.js';
 import { decal, card, put, FONT } from '../kit.js';
 import { folk, gulls } from './folk.js';
 import { heaven, flare, trail } from './heaven.js';
+import { tray, drop } from './pigeon.js';
+import { players } from './player.js';
 import { fell } from '../green/woods.js';
 const COL = [0xb3202c, 0xf1ead8, 0x1f4b8f, 0xe0a83a, 0x2e7d5b, 0xd8697a], RAD = Math.PI / 180;
 const paintM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 }), solid = L => { const m = new THREE.Mesh(merge(L), paintM); m.castShadow = m.receiveShadow = true; return m; };
@@ -25,6 +27,8 @@ export const PROPS = {
   /** People with a part to play: see folk.js. */
   folk(L, list) { return folk(L, list); },
   gulls(L, list) { return gulls(L, list); },
+  /** Finely made people for close shots (player.js); the pigeon in the tray, and what it drops (pigeon.js). */
+  players, tray, drop,
   /** The night sky of the end of the film, a star with rays, and a trail of sparks: see heaven.js. */
   heaven, flare, trail,
   /** A ramp of planks from one place to another: from, to: [x, y, z] of its middle line, wide in metres. */
