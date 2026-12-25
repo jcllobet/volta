@@ -160,7 +160,7 @@ def chain(M):
         if w < 0:
             j = i
             while j < len(M) and M[j][1] < 0: j += 1
-            pieces.append(('line', [M[k][0][:2] for k in range(i, j)])); i = j; continue
+            P = [M[k][0][:2] for k in range(i, j)]; pieces.append(('line', [(round(x, 1), round(z, 1)) for x, z in thin(P, 2 if any(inside(*q) for q in P) else 12)])); i = j; continue
         L = [w]; i += 1
         while i < len(M) and M[i][1] >= 0:
             if M[i][1] != L[-1]: L += between(L[-1], M[i][1])
@@ -242,7 +242,7 @@ for f in FILES:
         if not done[sh]: continue
         pieces, W, on, off, true, dist = done[sh]; m = along(W, [stops[s] for s in S]); p = []
         for kind, L in pieces:
-            if kind == 'line': T = thin(L, 2 if any(inside(*q) for q in L) else 12); p.append([round(v, 1) for q in T for v in q]); continue
+            if kind == 'line': p.append([v for q in L for v in q]); continue
             p.append([L[0], ''.join(ABC[exits(end(a)).index(b)] for a, b in zip(L, L[1:]))])
         q = [round(v * 10) for v in m]; line = routes[rid]['route_short_name']; ways.append({'l': line, 'op': op, 'd': int(d or 0), 'k': b36(fnv(','.join(S))), 'n': len(S), 'on': round(on, 3), 'p': p, 's': [q[0]] + [b - a for a, b in zip(q, q[1:])]})
         gap = [min(math.hypot(w[0] - stops[s][0], w[1] - stops[s][1]) for w in W) for s in S]
