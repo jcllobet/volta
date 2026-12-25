@@ -2,6 +2,7 @@
 // Slow and thorough, so tools/bake.mjs runs it once for each cell (src/baking.js) and the game only loads the answer. The rules are explained in docs/STREETS.md.
 import { hash, project, clamp } from './data.js';
 import { CELL, cellOf } from './pack.js';
+import { SIDE } from './city.js';
 import { KERB } from './ground.js';
 import { Grid } from './streets.js';
 import { SIGHTS, STARTS } from './places.js';
@@ -121,7 +122,7 @@ export class Placer {
       const [g0, g1] = P.group || [1, 1], step = q.fill ? W : W + (P.gap ?? .1), room = q.front?.kind === 'home' && !P.up ? Math.max(1, Math.floor((q.front.bw - 1.2 + step - W) / step)) : 99, n = q.fill || Math.min(room, g0 + Math.min(g1 - g0, Math.floor(r(q.key[0], q.key[1] + 31) * (g1 - g0 + 1)))), put = []; // no more than fit between two doors
       for (let i = 0; i < n; i++) {
         const a = (i - (n - 1) / 2) * step, j = (r(q.key[0], q.key[1] * 9 + i + 60) - .5) * (P.jitter || 0), x = q.x + q.tx * a + q.rx * j, z = q.z + q.tz * a + q.rz * j, R = Math.min(W, D) / 2, big = Math.max(W, D), m = Math.ceil(big / (R * 2)), wide = W >= D, spots = []; let good = true;
-        const face = P.face ?? 'road', f = face === 'road' ? [q.rx, q.rz] : face === 'wall' ? [-q.rx, -q.rz] : face === 'along' ? [q.tx, q.tz] : face === 'traffic' ? (S.one[q.e] ? [-q.tx, -q.tz] : [-q.rz, q.rx]) : null, yaw = (f ? look(...f) : r(q.key[0], q.key[1] + i * 7 + 5) * 6.283) + (P.turn ? (r(q.key[1] + i, q.key[0]) - .5) * 2 * P.turn : 0); for (let k = 0; k < m; k++) { const b = m === 1 ? 0 : (k / (m - 1) - .5) * (big - R * 2); spots.push([x + (wide ? q.tx : q.rx) * b, z + (wide ? q.tz : q.rz) * b, R]); } // the footprint, as a row of circles
+        const face = P.face ?? 'road', f = face === 'road' ? [q.rx, q.rz] : face === 'wall' ? [-q.rx, -q.rz] : face === 'along' ? [q.tx, q.tz] : face === 'traffic' ? (S.one[q.e] ? [-q.tx, -q.tz] : [SIDE * q.rz, -SIDE * q.rx]) : null, yaw = (f ? look(...f) : r(q.key[0], q.key[1] + i * 7 + 5) * 6.283) + (P.turn ? (r(q.key[1] + i, q.key[0]) - .5) * 2 * P.turn : 0); for (let k = 0; k < m; k++) { const b = m === 1 ? 0 : (k / (m - 1) - .5) * (big - R * 2); spots.push([x + (wide ? q.tx : q.rx) * b, z + (wide ? q.tz : q.rz) * b, R]); } // the footprint, as a row of circles
         if (!P.up && how !== 'bay') for (const [sx, sz, sr] of spots) { const g = S.surface(sx, sz); if (!flat && how !== 'road' && this.inLane(sx, sz, sr)) good = false; if (how === 'road' ? g !== 0 : g < 1) good = false; else if (!flat && (!this.free(sx, sz, sr + pad) || (how !== 'front' && S.resolve({ x: sx, z: sz }, Math.max(.05, sr - .12))))) good = false; }
         if (good) put.push([{ x, y: q.y, z, yaw }, spots]); else if (q.fill) { put.length = 0; break; }
       }

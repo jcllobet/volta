@@ -5,6 +5,7 @@ import { compile, single, Crowd, materials, LAZY, FINISH, uber, scans } from './
 import { U, project } from './data.js';
 import { Grid } from './streets.js';
 import { HIDDEN } from './hidden.js';
+import { rimAt } from './outline.js';
 import { shedAll } from './lean.js';
 import { whole } from './land.js';
 
@@ -32,7 +33,7 @@ export const forget = () => cache.clear();
 /** One detailed model that shares nothing with the city, for the album's own little stage. */
 export async function fresh(id) { if (!CAT[id]) return null; const c = await compile(CAT[id], 0, rest); for (const p of c.list) if (p.slot !== 'extra') slim(p.geo); return c; }
 export const has = id => !!CAT[id];
-export const landmarks = () => Object.values(CAT).filter(m => m.meta?.kind === 'landmark' && m.meta.at);
+export const landmarks = () => Object.values(CAT).filter(m => m.meta?.kind === 'landmark' && m.meta.at && rimAt(...project(...m.meta.at)) > 0);
 const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, az] = P[i], [bx, bz] = P[j]; if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) c = !c; } return c; };
 /** Ids of the map buildings whose middle (mean of the outer ring) lies in a landmark's `covers`: outlines of [x, z] in metres from its meta.at. */
 export function covered(pack, marks = landmarks()) {

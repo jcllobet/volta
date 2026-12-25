@@ -1,8 +1,9 @@
 // What happens in the street, told to whoever wants to know. The street (react, honk, thieves) and the points talk only through here.
-// The street sends:  shout {id, when, lang, who, text, x, z}   honk {kind, why, x, z}   theft {x, z}   thiefdown {x, z}   thiefgone {x, z}
-//                    pigeons {n, x, z}   nearmiss {what, d, x, z}   redlight {x, z}   walkzone {on}   innocent {x, z}
+// The street sends:  shout {id, when, lang, who, text, x, z}   honk {kind, why, long, x, z}   theft {what, x, z}   thiefdown {wheelie, v, x, z}   thiefgone {how, x, z}
+//                    pigeons {n, kind, x, z}   nearmiss {what, d, x, z}   redlight {x, z}   walkzone {on}   innocent {x, z}
 // The points send:   finger {x, z}   trick {name}   fall {}   combo {n}
-// x, z are game metres, d is metres; what is 'person' or 'car'; kind is small, big, taxi, bus or scooter.
+// x, z are game metres, d is metres; what is 'person' or 'car'; a horn's kind is small, big, taxi, bus or scooter, its why held, cut, red, near, queue or finger;
+// a flock's kind is pigeon or parakeet; how is far, time or metro; v is your speed in metres a second.
 const ears = new Map();
 
 /** Calls fn(data) at every event of this name. Gives back a function that stops it. */
