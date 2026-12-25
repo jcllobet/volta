@@ -37,7 +37,7 @@ Limits: 10,500 triangles near, about a third of that thinned. At most 17 shapes 
 
 A leaf on the sheet is drawn at its true size for a card of about 1 m: with `size` over 1.3 the leaves look like dinner plates.
 
-Then: 1. `node tools/catalogue.mjs`. 2. `node tools/shoot.mjs rowan_tree`. 3. In `src/green/place.js` add `'rowan_tree/0': [height, crown radius]` at the **end** of `SIZE` and choose it in `trees()`. 4. `node tools/bake.mjs` works everything out in the real game and writes `public/data/green.json`.
+Then: 1. `node tools/catalogue.mjs`. 2. `node tools/shoot.mjs rowan_tree`. 3. In `src/green/place.js` add `'rowan_tree/0': [height, crown radius]` at the **end** of `SIZE` and choose it in `trees()`. 4. `node tools/bake.mjs` works everything out in the real game and writes it into the cells' `.street.json`.
 
 ## Add a plant, pot or bed
 
