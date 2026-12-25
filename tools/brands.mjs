@@ -22,7 +22,7 @@ if (missing.length && process.argv.includes('--fetch')) {
 if (process.argv.includes('--fetch')) { console.log('all fetched'); process.exit(0); }
 
 // ---------- the sheet
-const EXTRA = [['tabacs', 'S:TABACS'], ['estanc', 'File:'], ['farmacia', 'S:FARMÀCIA'], ['open24', 'S:24h'], ['obert', 'R:OBERT']].filter(e => e[1] !== 'File:'), jobs = [];
+const EXTRA = [['lloguer', 'S:EN LLOGUER'], ['alquila', 'S:SE ALQUILA'], ['phone', 'S:Tel. 93 000 00 00'], ['gual', 'S:GUAL PERMANENT'], ['menu', 'S:MENÚ DEL DIA']], jobs = [];
 for (const b of list) { const f = found[b.id]; if (f?.on) jobs.push({ id: b.id, on: f.on, svg: f.on.endsWith('.svg') ? fs.readFileSync(path.join(DIR, f.on), 'utf8').match(/<svg[^>]*>/s)?.[0] : null, board: b.board }); jobs.push({ id: b.id + '/w', text: b.text }); } for (const [id, text] of EXTRA) jobs.push({ id: '+' + id, text });
 const s = await serve(), g = await open(`http://127.0.0.1:${s.port}/tools/blank.html`, { w: 400, h: 300 }), cells = new Map();
 for (const j of jobs) { try { const r = await g.p.evaluate(draw, { ...j, FONTS, SPREAD, url: j.on && '/work/logos/' + encodeURIComponent(j.on) }); if (!r) throw new Error('empty'); cells.set(j.id, { ...r, px: Buffer.from(r.px, 'base64') }); } catch (e) { console.log('NOT DRAWN', j.id, e.message.slice(0, 160)); } }

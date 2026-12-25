@@ -61,19 +61,31 @@ export const unit = (p, slot) => { for (const u of UNITS.get(p)?.values() || [])
 export const goods = kind => { const k = KIND[kind]; return k && { sells: k[0], rooms: k[1] }; };
 /** What the shop with this number on this plot sells and shows: { sells, rooms } or undefined if the style may choose. */
 export function trade(p, slot) { for (const u of UNITS.get(p)?.values() || []) if (u.slot === slot) { const k = KIND[u.kind]; return k && { sells: k[0], rooms: k[1] }; } }
-/** The name over unit i of a front whose layout is L. */
-export const shopName = (f, L, i) => { const slot = L.floors[0].shops?.[i]?.sign; for (const u of UNITS.get(f.plot)?.values() || []) if (u.slot === slot) return u.name; };
+/** The businesses that open onto front f: [{ b, t (metres from its left), rank }], the most likely shops first. Asked once and remembered. */
+export function callers(f) {
+  let m = UNITS.get(f.plot); if (!m) UNITS.set(f.plot, m = new Map()); const key = `c ${f.pts[0].toFixed(1)} ${f.pts[1].toFixed(1)} ${f.W.toFixed(1)}`; if (m.has(key)) return m.get(key); const C = [], n = f.S.length; f.at(f.W / 2, O); const { x, z } = O, deep = Math.min(30, (f.plot.D ?? 12) + 1);
+  round(x, z, f.W / 2 + deep, b => { if (biz.used[b]) return; const bx = biz.X[b], bz = biz.Z[b]; let best = null; for (let i = 1; i < n; i++) { const ax = f.pts[i * 2 - 2], az = f.pts[i * 2 - 1], l = f.S[i] - f.S[i - 1] || 1, tx = (f.pts[i * 2] - ax) / l, tz = (f.pts[i * 2 + 1] - az) / l, t = (bx - ax) * tx + (bz - az) * tz, out = -(bx - ax) * tz + (bz - az) * tx; if (t < -1 || t > l + 1 || out > 5 || out < -deep) continue; if (!best || Math.abs(out) < best.d) best = { d: Math.abs(out), t: f.S[i - 1] + clamp(t, 0, l) }; }
+    if (!best) return; if (f.sides?.length) { const d = away(f, bx, bz); if (f.sides.some(g => g !== f && g.e >= 0 && away(g, bx, bz) < d - .8)) return; } C.push({ b, t: best.t, rank: (known(biz.name[b]) ? 0 : 4) + (OFF[biz.K[b]] || 0) * 3 + best.d * .12 }); });
+  C.sort((a, b) => a.rank - b.rank); C.key = key; C.taken = null; m.set(key, C); return C;
+}
+/** Lets n of them have a door on this front: units { name, kind, slot, trade, t, x, z } from left to right. The others stay free for another front. */
+export function admit(f, n) {
+  const C = callers(f); if (C.taken) return C.taken; const m = UNITS.get(f.plot), L = []; for (const c of C) { if (L.length >= n) break; if (biz.used[c.b]) continue; biz.used[c.b] = 1; f.at(clamp(c.t, .01, f.W - .01), O); const u = { name: biz.name[c.b], kind: biz.K[c.b], real: true, t: c.t, x: O.x, z: O.z, no: c.b }; u.trade = tradeOf(u.name, u.kind); const k = u.trade?.id === 'emblem' ? -1 : chainOf(u.name, hash(f.seed, 641 + c.b % 97)); if (k >= 0) { u.slot = k; u.kind = chain(k).kind; u.trade = null; } else place(u); L.push(u); stats.real++; m.set(`${C.key} ${c.b}`, u); }
+  return C.taken = L.sort((a, b) => a.t - b.t);
+}
+/** The name over opening i of a front whose layout is L. */
+export const shopName = (f, L, i) => L.floors[0].openings?.[i]?.unit?.name;
 /** For tests: the shops of a plot; how many businesses the map has inside the ride area, how many of them hang over a door. */
-export const unitsOf = p => [...new Set(UNITS.get(p)?.values() || [])], bizCount = () => { let n = 0, used = 0; for (let i = 0; i < biz.n; i++) if (biz.X[i] > -2927 && biz.X[i] < 2927 && biz.Z[i] > -3109 && biz.Z[i] < 2276) { n++; if (biz.used[i]) used++; } return { n, used }; };
+export const unitsOf = p => [...new Set(UNITS.get(p)?.values() || [])].filter(u => u.name), bizCount = () => { let n = 0, used = 0; for (let i = 0; i < biz.n; i++) if (biz.X[i] > -2927 && biz.X[i] < 2927 && biz.Z[i] > -3109 && biz.Z[i] < 2276) { n++; if (biz.used[i]) used++; } return { n, used }; };
 /** The names a plot carries, for tests. */
 export const namesOf = p => [...UNITS.get(p)?.values() || []].map(u => u.name);
 
 // ---------- painting
-const W = 512, H = 48, FONT = [['600', 'Georgia, serif', 37], ['700', '"Gill Sans", Optima, sans-serif', 34], ['500', 'Baskerville, Georgia, serif', 37], ['700', '"Helvetica Neue", Arial, sans-serif', 32], ['italic 600', 'Georgia, serif', 37]]; let g, tex, shown = [], queue = [], last = null, frame = -1, hurry = false;
+const W = 512, H = 48, FONT = [['700', '"Helvetica Neue", Arial, sans-serif', 35], ['800', '"Avenir Next Condensed", "Arial Narrow", sans-serif', 39], ['400', '"Arial Rounded MT Bold", Arial, sans-serif', 34], ['600', '"Gill Sans", "Gill Sans MT", sans-serif', 38], ['700', 'Futura, "Century Gothic", sans-serif', 33], ['700', 'Verdana, sans-serif', 31], ['900', '"Arial Black", Arial, sans-serif', 30]], OLD = ['600', 'Georgia, serif', 38]; let g, tex, shown = [], queue = [], last = null, frame = -1, hurry = false;
 const levels = [0, 1, 2, 3, 4].map(l => { const t = new THREE.DataTexture(new Uint8Array((W >> l) * (H >> l)), W >> l, H >> l, THREE.RedFormat); return t; }), spot = new THREE.Vector2();
 /** Writes one name into the small canvas. A long one gets smaller letters, then loses its last words; it is never squeezed. */
 function write(name) {
-  g ??= Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); if (!name) return; let k = 7; for (let i = 0; i < name.length; i++) k = (k * 31 + name.charCodeAt(i)) & 0xffff; const [w, fam, px] = FONT[k % FONT.length]; let s = k % 5 === 1 || k % 5 === 3 ? name.toUpperCase() : name; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g ??= Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); if (!name) return; let k = 7; for (let i = 0; i < name.length; i++) k = (k * 31 + name.charCodeAt(i)) & 0xffff; const [w, fam, px] = tradeOf(name, '')?.id === 'emblem' ? OLD : FONT[k % FONT.length]; let s = (k >> 3) % 2 ? name.toUpperCase() : name; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const fit = min => { g.font = `${w} ${px}px ${fam}`; const q = Math.min(px, Math.floor(px * 484 / g.measureText(s).width)); g.font = `${w} ${Math.max(q, min)}px ${fam}`; return q >= min; }; while (!fit(21) && /\s/.test(s)) s = s.replace(/[\s,.&–-]+\S*$/, '').replace(/\s+(de|del|dels|la|el|les|els|i|y|a|en|amb|the|and|d[’'])$/i, ''); fit(12); g.fillText(s, W / 2, H / 2 + 1);
 }
 function put(renderer, slot, name) {

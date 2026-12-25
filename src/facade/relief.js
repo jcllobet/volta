@@ -2,11 +2,11 @@
 // Parts are built once and stamped into one mesh per 32 m square, so thirty styles cost no more draw calls than one.
 // With distance everything small sinks back into the wall, where the shader has already painted it; nothing pops.
 import * as THREE from 'three';
-import { WORN, BOARD, look, letters } from './shops.js';
+import { WORN, BOARD } from './shops.js';
 import { FIT as K } from './fit.js';
 import { U, project } from '../data.js';
 import { SKIN, SOAK, MIRROR, ACROSS, surfaces } from './shader.js';
-import { SURF, H, Front, finish, openings, sign } from './layout.js';
+import { SURF, H, Front, finish, openings } from './layout.js';
 import { PARTS, STYLES } from './index.js';
 import { clutter, LIVED } from './lived.js';
 import { Stores } from './stores.js';
@@ -75,12 +75,11 @@ export const TOOLS = {
   sign(x, y, w, h, index, paint, q = {}) { if (index >= CHAIN && chain(index)) { this.board(chain(index), x, w, y - h * .2, h * 1.4, q.z ?? .1); return; } if (index < 0 || index > 8191 || this.simple || this.gaps?.some(g => g[2] && y < g[2] - .1 && x > g[0] - .05 && x < g[1] + .05)) return; this.list.push({ z: .1, ...q, id: 1, slot: 'sign', x, y, w, h, index, color: paint }); },
   /** The dark area in front of a basement, seen from above. */
   pit(x, w, d, q = {}) { if (this.simple) return; this.list.push({ y: .135, z: .02, deep: 2.4, ...q, id: 1, slot: 'pit', x, w, d }); },
-  /** Real joinery over every shop on the ground floor, with its name; now and then a blind, a hanging sign or an alarm. o.kind: 'old' | 'plain', o.blinds, o.signs: how often (0 to 1) */
-  shopfront(o = {}) { const q = this.L.floors[0]; (q.shops || []).forEach((s, i) => { if (this.fitted(s, i, q, o)) return; const x = q.x0 + (i + .5) * q.bw, w = q.bw, shut = s.sells === 'shut', r = k => this.rnd(k * 17 + i * 5 + 300), kind = o.kind || (r(1) < .7 ? 'old' : 'plain'); this.put('shopfront', x, 0, { color: s.paint, far: true, o: { w, top: s.top, fascia: s.fascia, stall: shut ? 0 : s.stall, door: shut ? 'none' : s.door, kind } }); const fh = s.fascia * .8; const sty = letters(look(s, this, i)), bw = Math.min(w * (w < 5.5 ? .64 : .76), s.fascia * 9.2); if (s.sign >= 0 && (sty === 2 || sty === 3)) this.put('fascialamp', x, s.top + (kind === 'old' ? .11 : .05), { color: 0xffffff, o: { w: bw, n: 4, old: kind === 'old' ? 1 : 0 } }); if (s.sign >= 0) this.sign(x, s.top - s.fascia * .9, bw, fh, s.sign + sty * 1024, s.paint, { z: kind === 'old' ? .125 : .095 });
-    if (!shut && r(2) < (o.blinds ?? .22) && s.top - s.fascia > 2.75) this.put('awning', x, s.top - s.fascia + .02, { z: .12, color: [0x7a1f24, 0x21402f, 0x1f2f4a, 0x2a2a2c, 0xb99a5a][Math.floor(r(3) * 5)], far: true, o: { w: w - .5, d: .9 + .4 * r(4), drop: Math.min(.5, s.top - s.fascia - 2.62), stripes: r(5) < .5 ? 1 : 0 } }); if (r(6) < (o.signs ?? .4)) this.hangsign(x + (r(7) < .5 ? -1 : 1) * (w / 2 - .13), Math.min(s.top + .75, q.h + .5), s.sign, s.paint); if (r(8) < .3) this.put('alarm', x + (r(9) - .5) * w * .7, q.h + .25, { color: r(9) < .5 ? 0xd9b12f : 0xcfd3d4 }); }); },
+  /** Older styles ask for painted joinery over their shops here. There is none in Barcelona: a shop stands in its opening, and outfit() in chains.js hangs its signs. */
+  shopfront() {},
   /** A board on an iron arm, edge on to the wall, lettered on both sides. */
   hangsign(x, y, index, paint, q = {}) { if (y < 3.1) y = 3.1; this.put('hangsign', x, y, { color: paint, far: true, o: { w: .75, h: .62 }, ...q }); if (index >= 0) this.sign(x, y - .52, .72, .2, index, paint, { z: .14 + .375, turn: Math.PI / 2, off: .0195, both: true }); },
-  name(i = 0) { return sign(this, i); }, open(k) { return openings(this.L, this, this.L.floors[k]); },
+  name() { return -1; }, open(k) { return openings(this.L, this, this.L.floors[k]); },
   /** Calls fn for every window (and door, when doors is true) above and including floor k. */
   each(fn, { from = 0, to = 99, doors = false, blanks = false } = {}) { for (const q of this.L.floors) if (q.i >= from && q.i <= to) for (const o of openings(this.L, this, q)) if ((doors || !o.door) && (blanks || !o.blank)) fn(o, q); },
 };
@@ -130,7 +129,7 @@ export class Relief {
 }
 
 function reliefMat(T, signTex) {
-  const m = new THREE.MeshStandardMaterial({ roughness: .9 }); m.name = 'relief'; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2;
+  const m = new THREE.MeshStandardMaterial({ roughness: .9 }); m.name = 'relief'; m.alphaToCoverage = true; /* letters without a board */ m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, surfaces(T), { tSign: { value: signTex }, uTime: U.uTime }, LOGO);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aD, aI; attribute vec4 aC, aM; varying vec3 rC, rW, rN; flat varying vec3 rK; varying vec2 rU; vec4 ub(vec4 v) { return v + step(v, vec4(-.5)) * 256.; }')
@@ -138,7 +137,7 @@ function reliefMat(T, signTex) {
         if (cls < 1.5) transformed.xz -= vec2(cos(an), sin(an)) * aD * f * .95; else if (cls < 2.5) transformed.y -= 0.; rC = c.rgb / 255.; rK = vec3(c.w, m.z, floor(m.y / 4.) * 128. + aI); rU = m.zw / 255.; rW = w; rN = normalize(normal); }`);
     s.fragmentShader = s.fragmentShader.replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>
       void board(vec3 base, vec4 nB, vec3 tg, vec3 n); void logo(vec3 base, vec4 nB, vec3 tg, vec3 n); void panel(vec3 base, vec4 nB, float lit); void chemist(); // in shops.js and brands.js, like lived()
-      varying vec3 rC, rW, rN; flat varying vec3 rK; varying vec2 rU; uniform sampler2D tSign; vec3 fCol, fEmis, fN; float fRough, fMetal, fGlass, fStreet, fSunny = 0.; vec3 fHouse = vec3(.3, .26, .215); ${SKIN}
+      varying vec3 rC, rW, rN; flat varying vec3 rK; varying vec2 rU; uniform sampler2D tSign; vec3 fCol, fEmis, fN; float fRough, fMetal, fGlass, fStreet, fSunny = 0., fA = 1.; vec3 fHouse = vec3(.3, .26, .215); ${SKIN}
 ${SOAK}
       void relief() { fEmis = vec3(0.); fMetal = 0.; fGlass = 0.; fStreet = 0.; float k = floor(rK.x + .5); vec3 base = srgb(rC), n = normalize(rN); vec3 tg = abs(n.y) > .75 ? vec3(1., 0., 0.) : normalize(vec3(n.z, 0., -n.x)); vec2 p = abs(n.y) > .75 ? rW.xz : vec2(dot(rW, tg), rW.y); fN = n;
         float aa = max(fwidth(p.x), fwidth(p.y)) * .7 + 1e-4, far = smoothstep(.04, .22, aa); vec4 nA = texture2D(tNoise, p / 17.), nB = texture2D(tNoise, p / 3.1);
@@ -151,7 +150,7 @@ ${SOAK}
         else if (k < 21.5) { // the area in front of a basement: a box looked into from above, with a window in the house wall
           vec3 sz = vec3(rC.r * 25.5, rC.b * 4.25, rC.g * 2.55), nw = vec3(cos(rK.y), 0., sin(rK.y)); vec3 V = normalize(rW - cameraPosition); vec3 ax = normalize(dFdx(rW) * dFdy(rU.y) - dFdy(rW) * dFdx(rU.y)) * sign(dFdx(rU.x) * dFdy(rU.y) - dFdy(rU.x) * dFdx(rU.y)); ax = normalize(vec3(ax.x, 0., ax.z)); vec3 oz = vec3(-ax.z, 0., ax.x); vec3 d = vec3(dot(V, ax), min(V.y, -.02), dot(V, oz)), o = vec3(rU.x * sz.x, 0., rU.y * sz.z), hi = vec3(sz.x, 0., sz.z), lo = vec3(0., -sz.y, 0.); vec3 t = (mix(lo, hi, step(0., d)) - o) / d; t.y = -sz.y / d.y; float h = min(min(t.x, t.y), t.z); vec3 e = o + d * h; float deep = 1. + e.y / sz.y; vec3 c = h == t.y ? vec3(.2, .19, .175) : vec3(.6, .58, .53); if (h == t.z && d.z < 0.) { float wx = abs(fract(e.x / 2.2) - .5) * 2.2; vec2 w = vec2(wx, e.y + sz.y * .52); float in1 = step(w.x, .52) * step(abs(w.y), .68); c = mix(c, step(w.x, .47) * step(abs(w.y), .62) > .5 ? vec3(.03) + .2 * (step(abs(w.y), .025) + step(abs(w.x - .16), .012)) : vec3(.62), in1); fEmis = in1 * step(.5, h1(floor(e.x / 2.2), sz.x)) * vec3(1., .7, .4) * uNight * .25; } fCol = c * (.16 + .5 * deep * deep) * (.8 + .4 * nB.r); fRough = .95; fN = vec3(0., 1., 0.); }
         else if (k < 22.5) { fCol = base * (.75 + .4 * nA.r); fRough = .55; fMetal = .15; } else if (k < 23.5) logo(base, nB, tg, n); else if (k < 25.5) panel(base, nB, step(k, 24.5)); else chemist(); } ${WORN} ${BOARD} ${LOGOS}`)
-      .replace('#include <color_fragment>', 'relief(); lived(); diffuseColor.rgb = fCol;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(fRough, fRough * .6, uWet * step(.3, fRough));').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = fMetal;').replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(fN, 0.)).xyz);')
+      .replace('#include <color_fragment>', 'relief(); lived(); diffuseColor = vec4(fCol, fA);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(fRough, fRough * .6, uWet * step(.3, fRough));').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = fMetal;').replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(fN, 0.)).xyz);')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += fEmis;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + MIRROR).replace('#include <lights_fragment_maps>', ACROSS);
   };
   return m;

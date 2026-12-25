@@ -14,18 +14,20 @@ const NAMED = LIST.filter(m => !m.meta.at && m.meta.names?.length);
 export const storeOf = name => name ? NAMED.find(m => m.meta.names.some(r => r.test(name))) : undefined;
 
 /** Looks whether a store stands on front f, whose layout is L. It then gets f.gaps = [[from, to, top], ...] and the wall is left open there.
- *  called(i): the name over unit i of the ground floor. Returns the sites. */
+ *  called(i): the name over opening i of the ground floor. Returns the sites. */
 export function claim(f, L, called) {
   const q = L.floors[0], want = [], out = []; if (!q || f.y0 > .5 || f.W < 1.6) return out;
   const test = typeof window !== 'undefined' && window.STORE; if (test) { f.at(f.W / 2, at); if (Math.abs(at.x) < 2 && at.z < 0) want.push([STORES[test], f.W / 2, true]); }
   else {
     for (const s of places()) { if (Math.abs(s.x - f.pts[0]) > f.W + 8 || Math.abs(s.z - f.pts[1]) > f.W + 8) continue; const p = f.pts; for (let i = 1; i < f.S.length; i++) { const l = f.S[i] - f.S[i - 1]; if (l < 1.5) continue; const tx = (p[i * 2] - p[i * 2 - 2]) / l, tz = (p[i * 2 + 1] - p[i * 2 - 1]) / l, dx = s.x - p[i * 2 - 2], dz = s.z - p[i * 2 - 1], t = dx * tx + dz * tz, o = -dx * tz + dz * tx; if (t < -.5 || t > l + .5 || Math.abs(o) > (s.nx || s.nz ? 9 : 5) || (s.nx || s.nz) && s.nx * -tz + s.nz * tx < .75) continue; want.push([s.m, f.S[i - 1] + clamp(t, 0, l), true]); break; } }
-    if (q.shops && NAMED.length) q.shops.forEach((s, i) => { const m = storeOf(called?.(i)); if (m) want.push([m, q.x0 + (i + .5) * q.bw, false]); });
+    if (q.openings && NAMED.length) q.openings.forEach((o, i) => { const m = !o.cont && storeOf(called?.(i)); if (m) want.push([m, o.x, false]); });
   }
   for (const [m, X] of want) {
     let k = 1; while (k < f.S.length - 1 && X > f.S[k]) k++; const lo = f.S[k - 1], hi = f.S[k], [w0, w1] = m.meta.width || [4, 8], full = hi - lo; let W = Math.min(w1, full), a, b; // a store stands on one straight stretch of wall
-    if (q.n > 0 && q.bw > .8) { // whole bays of the house, so that no window or shop is cut in two
-      const n = clamp(Math.round(Math.min(W, Math.max(w0, q.shops ? q.bw : (w0 + w1) / 2)) / q.bw), 1, q.n); let i = clamp(Math.round((X - q.x0) / q.bw - n / 2), 0, q.n - n), c = n; while (c * q.bw < Math.min(w0, full) - .05 && c < q.n) { c++; if (i + c > q.n) i--; } a = i ? q.x0 + i * q.bw : 0; b = i + c < q.n ? q.x0 + (i + c) * q.bw : f.W; } else { a = X - W / 2; b = X + W / 2; }
+    if (q.openings?.length > 1) { // whole openings with half the piers beside them, so that no shop is cut in two
+      const O = q.openings, cut = i => i <= 0 ? 0 : i >= O.length ? f.W : (O[i - 1].x + O[i - 1].w / 2 + O[i].x - O[i].w / 2) / 2, need = Math.min(w0, full) - .05; let i = O.findIndex((o, i) => X < cut(i + 1)), j = i + 1; if (i < 0) i = O.length - 1, j = O.length; while (cut(j) - cut(i) < need && (i > 0 || j < O.length)) { const l = i > 0 ? X - cut(i - 1) : 1e9, r = j < O.length ? cut(j + 1) - X : 1e9; if (l < r) i--; else j++; } a = cut(i); b = cut(j); }
+    else if (q.n > 0 && q.bw > .8 && !q.openings) { // whole bays of windows
+      const n = clamp(Math.round(Math.min(W, Math.max(w0, (w0 + w1) / 2)) / q.bw), 1, q.n), i = clamp(Math.round((X - q.x0) / q.bw - n / 2), 0, q.n - n); a = i ? q.x0 + i * q.bw : 0; b = i + n < q.n ? q.x0 + (i + n) * q.bw : f.W; } else { a = X - W / 2; b = X + W / 2; }
     a = Math.max(a, lo); b = Math.min(b, hi); if (a - lo < .5) a = lo; if (hi - b < .5) b = hi; if (out.some(s => a < s.b - .05 && b > s.a + .05) || f.gaps?.some(g => a < g[1] && b > g[0])) continue;
     W = Math.min(w1, b - a); let H = 0; for (let i = 0; i < (m.meta.floors || 1) && i < L.floors.length; i++) H += L.floors[i].h; H = Math.min(H, f.H - .3); const c = clamp(X, a + W / 2, b - W / 2); f.at(c, at);
     out.push({ m, a, b, W, H: H - PAVE, x: at.x, z: at.z, nx: at.nx, nz: at.nz, off: c - (a + b) / 2, seed: f.seed, wall: L.bare ?? L.color, group: [null, null], d: 1e9 }); (f.gaps ??= []).push([a, b, H]); stats.placed.push([m.meta.id, Math.round(at.x), Math.round(at.z), +W.toFixed(1), +H.toFixed(1)]);
