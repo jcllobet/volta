@@ -14,6 +14,8 @@ export const KIND = { pine: 1, oak: 2, broadleaf: 3, cypress: 4, olive: 5, arbut
 const CROWN = [[0, 0, 0], [1.6, .17, 4.1], [1.7, .2, 4.2], [1.7, .2, 4.4], [.75, .03, 1.2], [1.6, .14, 2.8], [1.7, .16, 3]];
 export const crownOf = (k, h) => Math.min(CROWN[k][2], CROWN[k][0] + CROWN[k][1] * h);
 const blank = () => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAIntegerFormat, THREE.UnsignedByteType); t.internalFormat = 'RGBA8UI'; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; };
+/** The square of trees that are drawn as pictures: its first tree east and south, how many a side. forest.js moves it. */
+export const uGrid = { value: new THREE.Vector4(0, 0, 1, 0) };
 export const woodUniforms = { tWoods: { value: blank() }, uWoods: { value: new THREE.Vector4(1e7, 1e7, .2, 5) } };
 
 /** groundOf(p): how much of the ground at p is litter, scrub or meadow, lawn, bare; all nought where the woods are not. crown(p): the top of the canopy at p. */
@@ -32,7 +34,8 @@ export const WOOD_TREE = /* glsl */`
 #define WOOD_TREE
 float woodHash(ivec2 e) { uint h = uint(e.x) * 374761393u + uint(e.y) * 668265263u; h = (h ^ (h >> 13u)) * 1274126177u; return float((h ^ (h >> 16u)) >> 8u) / 16777216.; }
 float crownOf(uint k, float h) { vec3 t = ${CROWN.slice(1).map((c, i) => (i < CROWN.length - 2 ? `k == ${i + 1}u ? ` : '') + `vec3(${c.map(v => v.toFixed(2))})`).join(' : ')}; return min(t.z, t.x + t.y * h); }
-uint woodTree(ivec2 e, out highp vec2 at, out float h, out float r, out float c) { uvec4 v = woodAt(e); uint k = v.g & 7u; h = float(v.r) * .125; if (v.r == 0u) k = 0u; r = crownOf(k, h); c = woodHash(e); at = uWoods.xy + (vec2(e) + (vec2(float((v.g >> 3u) & 3u), float((v.g >> 5u) & 3u)) + .5) * .25) * uWoods.w; return k; }
+uint woodTree(ivec2 e, out highp vec2 at, out float h, out float r, out float c) { uvec4 v = woodAt(e); uint k = v.g & 7u; h = float(v.r) * .125; if (v.r == 0u) k = 0u; r = crownOf(k, h); c = woodHash(e); if (k == 0u && v.b > 0u && v.b < 3u && (v.a >> 4u) > 2u && (v.a & 15u) > 1u) { float s = fract(c * 37.); h = float(v.a & 15u) * .25 + .5; r = 2.3 + 1.2 * fract(c * 91.); at = uWoods.xy + (vec2(e) + .3 + .4 * vec2(s, fract(s * 53.))) * uWoods.w; return 7u; }
+  at = uWoods.xy + (vec2(e) + (vec2(float((v.g >> 3u) & 3u), float((v.g >> 5u) & 3u)) + .5) * .25) * uWoods.w; return k; }
 #endif
 `;
 const CANOPY = /* glsl */`${WOODS_GROUND} ${WOOD_TREE}
@@ -44,16 +47,16 @@ Crown crown(highp vec2 p) { // the highest crown over p. Its outline is ragged: 
   p += (vec2(wn(p * .42), wn(p.yx * .42 + 19.)) - .5) * 1.7; Crown b; b.y = 0.; b.d = vec2(0.); b.r = 1.; b.h = 1.; b.kind = 0.; b.seed = 0.; highp vec2 q = (p - uWoods.xy) * uWoods.z; ivec2 c = ivec2(floor(q)); vec2 f = (q - vec2(c)) * uWoods.w;
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { ivec2 e = c + ivec2(i, j); uvec4 v = woodAt(e); if (v.b == 0u) continue; uint k = v.g & 7u; vec2 o = f - vec2(i, j) * uWoods.w;
     if (k > 0u) { float h = float(v.r) * .125, r = crownOf(k, h); vec2 d = o - (vec2(float((v.g >> 3u) & 3u), float((v.g >> 5u) & 3u)) + .5) * 1.25; float g = dot(d, d) / (r * r), y = h * (1. - .5 * g); if (g < 1. && y > b.y) { b.y = y; b.d = d; b.r = r; b.h = h; b.kind = float(k); b.seed = woodHash(e); } }
-    uint thick = v.a >> 4u; float u = float(v.a & 15u) * .25; if (v.b < 3u && thick > 2u && u > .4) { float s = wh(vec2(e) + 71.); vec2 d = o - vec2(1.6 + 1.8 * s, 1.6 + 1.8 * fract(s * 37.)); float r = 2.6 + 1.5 * fract(s * 91.), g = dot(d, d) / (r * r), y = (u + .5) * (1. - .6 * g); if (g < 1. && y > b.y) { b.y = y; b.d = d; b.r = r; b.h = u + .5; b.kind = 7.; b.seed = s; } } }
+    uint thick = v.a >> 4u; float u = float(v.a & 15u) * .25; if (v.b < 3u && thick > 2u && u > .4) { float s = woodHash(e), t = fract(s * 37.); vec2 d = o - (.3 + .4 * vec2(t, fract(t * 53.))) * uWoods.w; float r = 2.7 + 1.2 * fract(s * 91.), g = dot(d, d) / (r * r), y = (u + .5) * (1. - .6 * g); if (g < 1. && y > b.y) { b.y = y; b.d = d; b.r = r; b.h = u + .5; b.kind = 7.; b.seed = s; } } }
   return b; }`;
 const NEAR = [WOOD.b - 8, WOOD.b + 16]; // the canopy rises between these distances from the rider
-const VPARS = `attribute vec4 aW; uniform vec4 uEye; varying float vTop; ${CANOPY}`, VPOS = /* glsl */`
+const VPARS = `attribute vec4 aW; uniform highp vec4 uGrid; uniform vec4 uEye; varying float vTop; ${CANOPY}`, VPOS = /* glsl */`
   highp vec2 wp = aW.xy + position.xz * aW.z; float landOwn = landAt(wp); Crown wc = crown(wp); float rise = uEye.w > .5 ? 1. : smoothstep(${NEAR[0].toFixed(1)}, ${NEAR[1].toFixed(1)}, distance(uEye.xy, wp)); float wy = wc.y * rise;
-  vec3 transformed = vec3(wp.x, wy < .3 ? -2.5 : wy, wp.y); if (wy >= .3) transformed.y *= mix(1., .84, smoothstep(700., 450., distance(cameraPosition.xz, wp))); transformed.y -= position.y * (3. + aW.z * .25); vTop = wy; /* under the pictures the skin lies lower: it is the shade between the crowns */`;
+  vec3 transformed = vec3(wp.x, wy < .3 ? -2.5 : wy, wp.y); if (wy >= .3) transformed.y *= mix(1., .62, smoothstep(1., .86, distance(wp, (uGrid.xy + uGrid.z * .5) * uWoods.w + uWoods.xy) / (uGrid.z * .5 * uWoods.w))); transformed.y -= position.y * (3. + aW.z * .25); vTop = wy; /* under the pictures the skin lies lower: it is the shade between the crowns */`;
 
 const canopyMat = owns(new THREE.MeshStandardMaterial({ roughness: 1 })); canopyMat.name = 'green-canopy';
 canopyMat.onBeforeCompile = s => {
-  Object.assign(s.uniforms, woodUniforms, { uEye: G.uEye, uNight: U.uNight, uWet: U.uWet });
+  Object.assign(s.uniforms, woodUniforms, { uGrid, uEye: G.uEye, uNight: U.uNight, uWet: U.uWet });
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying highp vec3 vP;\n' + VPARS).replace('#include <begin_vertex>', VPOS + ' vP = vec3(transformed.x, transformed.y, transformed.z);').replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0., 1., 0.);');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying highp vec3 vP; varying float vTop; uniform float uNight, uWet; ${CANOPY} ${NOISE} ${TINT} vec3 wN; float wSky; vec3 S3(float r, float g, float b) { return pow(vec3(r, g, b) / 255., vec3(2.2)); }`).replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + LIGHT)
     .replace('#include <map_fragment>', /* glsl */`
@@ -67,7 +70,7 @@ canopyMat.onBeforeCompile = s => {
     .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize((viewMatrix * vec4(wN, 0.)).xyz), nonPerturbedNormal = normal; float faceDirection = 1.;')
     .replace('#include <lights_physical_fragment>', '').replace('#include <lights_fragment_begin>', 'reflectedLight.directDiffuse = greenLight(diffuseColor.rgb, normal, normalize(vViewPosition), .3, clamp(wSky, 0., 1.), 0., -vViewPosition, normal); if (uHz.x > 0.) reflectedLight.directDiffuse *= mix(1., hzCloud(cameraPosition.xz + (vec4(-vViewPosition, 0.) * viewMatrix).xz), .8);').replace('#include <lights_fragment_maps>', '').replace('#include <lights_fragment_end>', '').replace('#include <aomap_fragment>', '').replace('#include <opaque_fragment>', 'gl_FragColor = vec4(outgoingLight, .9);'); // alpha: a note to light/finish.js, no mirror here
 }; canopyMat.customProgramCacheKey = () => 'green-canopy';
-const canopyDepth = owns(new THREE.MeshDepthMaterial()); canopyDepth.onBeforeCompile = s => { Object.assign(s.uniforms, woodUniforms, { uEye: G.uEye }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VPARS).replace('#include <begin_vertex>', VPOS + ' transformed.y *= .86;'); }; canopyDepth.customProgramCacheKey = () => 'green-canopy-depth';
+const canopyDepth = owns(new THREE.MeshDepthMaterial()); canopyDepth.onBeforeCompile = s => { Object.assign(s.uniforms, woodUniforms, { uGrid, uEye: G.uEye }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VPARS).replace('#include <begin_vertex>', VPOS + ' transformed.y *= .86;'); }; canopyDepth.customProgramCacheKey = () => 'green-canopy-depth';
 
 /** Reads the file. */
 let D = null; export const ready = () => !!D;

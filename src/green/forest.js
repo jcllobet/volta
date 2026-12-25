@@ -7,9 +7,9 @@ import { MASK, IN_TOWN } from '../cells.js';
 import { Grid } from '../streets.js';
 import { L } from '../light/chunks.js';
 import { owns } from '../land.js';
-import { woodUniforms, WOODS_GROUND, WOOD_TREE } from './woods.js';
+import { woodUniforms, uGrid, WOODS_GROUND, WOOD_TREE } from './woods.js';
 import { mat, depthMat, load, G, FAR, WOOD, LIGHT, NOISE, TINT } from './mat.js';
-const AHEAD = new THREE.Vector3(), VIEWS = 8, PX = phone ? 128 : 256, COLS = 16, ROWS = 12, SHADE = 178; // pictures per tree, their size, the sheet; how far trees still throw a shadow
+const AHEAD = new THREE.Vector3(), VIEWS = 8, PX = phone ? 128 : 256, COLS = 16, ROWS = 13, SHADE = 178; // pictures per tree, their size, the sheet; how far trees still throw a shadow
 
 const view = (geo, [s, n]) => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g.setDrawRange(s, n); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox; return g; };
 export class Copies { // one InstancedMesh with a tint, a reach and a wind phase for each copy
@@ -26,7 +26,7 @@ class Stand {
 /** One kind of tree or plant: near copies, thinned copies, and shapes that only throw a shadow. */
 class Kind {
   constructor(scene, id, v, geo, o) { this.id = id; this.v = v; this.geo = geo; this.o = o; const R = geo.userData; this.near = new Copies(scene, geo, R.a, o.max ?? 36, id); this.mid = new Copies(scene, geo, R.b, o.maxMid ?? 170, id + ':mid'); this.all = [this.near, this.mid]; for (const [q, a] of [[this.near, R.a], [this.mid, R.b]]) { q.m.onBeforeShadow = () => q.g.setDrawRange(R.s[0], R.s[1]); q.m.onBeforeRender = () => { const w = q === this.mid && !G.uFull.value ? R.b2 : a; q.g.setDrawRange(w[0], w[1]); }; }
-    if (o.pic) { const f = this.far = new Copies(scene, geo, R.c, 260, id + ':shade'), m = f.m; m.onBeforeShadow = () => { m.count = f.n; }; m.onBeforeRender = () => { m.count = 0; }; m.renderOrder = -5; this.all.push(f); } else { this.mid.m.castShadow = (o.see ?? 60) > 50 && o.shadow !== false; if (o.shadow === false) this.near.m.castShadow = false; } }
+    if (o.pic && !o.see) { const f = this.far = new Copies(scene, geo, R.c, 260, id + ':shade'), m = f.m; m.onBeforeShadow = () => { m.count = f.n; }; m.onBeforeRender = () => { m.count = 0; }; m.renderOrder = -5; this.all.push(f); } else { this.mid.m.castShadow = (o.see ?? 60) > 50 && o.shadow !== false; if (o.shadow === false) this.near.m.castShadow = false; } }
 }
 
 // ---------- the pictures. Colour is kept multiplied by its cover, so that small versions average correctly; the shader divides it again
@@ -37,7 +37,7 @@ const bakeMat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE
     void main() { vec3 c = vT.rgb, n = normalize(vN); if (vK < .5) { vec4 t = texture(tLeaf, vU); vec3 fn = normalize(cross(dFdx(vP), dFdy(vP))); if (t.a * smoothstep(.0, .3, abs(fn.z)) < .4) discard; c *= t.rgb; vec3 k = texture(tTilt, vU).rgb; n = normalize(n + vec3(k.x * 2. - 1., 0., k.y * 2. - 1.) * .5); } else if (vK < 6.5) c *= texture(tBark, vec3(vB, vK - 1.)).rgb;
       o = mode < .5 ? vec4(sqrt(clamp(c, 0., 1.)), 1.) : vec4(n * .5 + .5, max(vT.a, .06)); }` });
 /** wood: the trees are read out of the bytes of woods.js by the graphics card, a square of uGrid.z trees a side round uGrid.xy, instead of coming as attributes. */
-const uGrid = { value: new THREE.Vector4(0, 0, 1, 0) }, uKinds = { value: Array.from({ length: 16 }, () => new THREE.Vector4(1, 1, 1, 0)) };
+const uKinds = { value: Array.from({ length: 16 }, () => new THREE.Vector4(1, 1, 1, 0)) };
 const pictureMat = wood => { const farMat = owns(new THREE.MeshStandardMaterial({ roughness: 1, alphaToCoverage: true, side: THREE.DoubleSide })); farMat.name = wood ? 'green-wood-far' : 'green-far';
 farMat.onBeforeCompile = s => {
   if (wood) Object.assign(s.uniforms, woodUniforms, { uGrid, uKinds }); Object.assign(s.uniforms, pic, { uEye: G.uEye, uNight: U.uNight, uWet: U.uWet, tReady: MASK });
@@ -100,7 +100,7 @@ export class Forest {
     if (!high) { for (const o of W.near(x, z, WOOD.b + 11)) { const k = o.kind.stand; if (!(o.d < WOOD.a + 3 && k.near.add(o, 2, 0))) k.mid.add(o, 2, 0); } for (const o of W.bushes(x, z, 36)) { const k = o.kind; if (!(o.d < 15 && k.near.add(o, 0, k.o.see))) k.mid.add(o, 0, k.o.see); } }
     for (const k of this.stands) { k.near.end(); k.mid.end(); }
     const p = this.stood ??= (() => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 0; const m = new THREE.Mesh(g, woodMat); m.name = 'green:wood pictures'; m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 1; this.scene.add(m); return m; })();
-    for (const [k, L] of Object.entries(W.by)) for (let v = 0; v < 2; v++) { const K = L[v % L.length], u = K.geo.userData; uKinds.value[k * 2 + v].set(u.h, u.crown?.r ?? 3, K.size ?? 20, K.row); }
+    for (const [k, L] of [...Object.entries(W.by), [7, W.scrub]]) for (let v = 0; v < 2; v++) { const K = L[v % L.length], u = K.geo.userData; uKinds.value[k * 2 + v].set(u.h, u.crown?.r ?? 3, K.size ?? 20, K.row); }
   }
   /** Where the pictures of the wood stand: round the rider, or from the air round the spot looked at. Called once a frame with the camera. */
   spread(cam, high) {
