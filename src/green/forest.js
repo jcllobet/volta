@@ -9,7 +9,7 @@ import { L } from '../light/chunks.js';
 import { owns } from '../land.js';
 import { woodUniforms, uGrid, WOODS_GROUND, WOOD_TREE } from './woods.js';
 import { mat, depthMat, load, G, FAR, WOOD, DRY, LIGHT, NOISE, TINT } from './mat.js';
-const AHEAD = new THREE.Vector3(), VIEWS = 8, PX = phone ? 128 : 256, COLS = 16, ROWS = 13, SHADE = 178; // pictures per tree, their size, the sheet; how far trees still throw a shadow
+const AHEAD = new THREE.Vector3(), VIEWS = 8, PX = phone ? 128 : 256, COLS = 16, ROWS = 14, SHADE = 178; // pictures per tree, their size, the sheet; how far trees still throw a shadow
 
 const view = (geo, [s, n]) => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g.setDrawRange(s, n); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox; return g; };
 export class Copies { // one InstancedMesh with a tint, a reach and a wind phase for each copy

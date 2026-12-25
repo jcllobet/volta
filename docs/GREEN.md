@@ -33,7 +33,7 @@ Metres, foot at 0, 0, 0, y up. With several shapes: `green = { variants: 3, make
 | `hang` | curtains of this length (willow) |
 | `lush`, `thick` | light inside the crown; how much each card shades those below |
 
-Limits: 10,500 triangles near, about a third of that thinned. At most 23 shapes with `pic` in all (16 x 13 pictures of 256 px, nine each); there are 23 now, so the sheet is full. For more, raise `ROWS` in `forest.js`.
+Limits: 10,500 triangles near, about a third of that thinned. At most 24 shapes with `pic` in all (16 x 14 pictures of 256 px, nine each); there are 24 now, so the sheet is full. For more, raise `ROWS` in `forest.js`.
 
 A leaf on the sheet is drawn at its true size for a card of about 1 m: with `size` over 1.3 the leaves look like dinner plates.
 
