@@ -1,6 +1,6 @@
 // Metro, FGC and bus on the maps, and the guide: a journey of src/transit/journey.js followed leg by leg, with the line on the ground to the right entrance and a small card that says what comes next.
 //   offer(card, row, goal)   puts the journey into the goal's card on the big map      start(journey, goal)   stop()      draw(g, X, Y, d)   its lines on the big map
-import { net, T, departures } from '../transit/timetable.js';
+import { net, T, departures, path } from '../transit/timetable.js';
 import { now, text } from '../transit/clock.js';
 import { plan } from '../transit/journey.js';
 import { metres } from './gps.js';
@@ -63,6 +63,6 @@ export class Trip {
 
   /** Each ride in its own colour, on the big map. */
   draw(g, X, Y, d) {
-    const J = this.on ? this.J : this.gps.goal && this.gps.big.chosen?.goal ? this.seen : null; if (!J) return; g.lineCap = g.lineJoin = 'round'; for (const l of J.legs) { if (l.how !== 'ride') continue; g.beginPath(); for (let i = l.i; i <= l.j; i++) { const s = l.P.stops[i]; i === l.i ? g.moveTo(X(s.x), Y(s.z)) : g.lineTo(X(s.x), Y(s.z)); } g.strokeStyle = '#fff'; g.lineWidth = 9 * d; g.stroke(); g.strokeStyle = l.line.color; g.lineWidth = 5.5 * d; g.stroke(); for (let i = l.i; i <= l.j; i++) { const s = l.P.stops[i], big = i === l.i || i === l.j; g.beginPath(); g.arc(X(s.x), Y(s.z), (big ? 6 : 3.4) * d, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = big ? '#14161a' : l.line.color; g.lineWidth = (big ? 2.4 : 1.6) * d; g.stroke(); } }
+    const J = this.on ? this.J : this.gps.goal && this.gps.big.chosen?.goal ? this.seen : null; if (!J) return; g.lineCap = g.lineJoin = 'round'; for (const l of J.legs) { if (l.how !== 'ride') continue; const W = path(l.P), m0 = l.P.at[l.i], m1 = l.P.at[l.j]; g.beginPath(); g.moveTo(X(l.stop.x), Y(l.stop.z)); for (let i = 0; i < W.m.length; i++) if (W.m[i] > m0 && W.m[i] < m1) g.lineTo(X(W.x[i]), Y(W.z[i])); g.lineTo(X(l.off.x), Y(l.off.z)); g.strokeStyle = '#fff'; g.lineWidth = 9 * d; g.stroke(); g.strokeStyle = l.line.color; g.lineWidth = 5.5 * d; g.stroke(); for (let i = l.i; i <= l.j; i++) { const s = l.P.stops[i], big = i === l.i || i === l.j; g.beginPath(); g.arc(X(s.x), Y(s.z), (big ? 6 : 3.4) * d, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = big ? '#14161a' : l.line.color; g.lineWidth = (big ? 2.4 : 1.6) * d; g.stroke(); } }
   }
 }
