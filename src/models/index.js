@@ -349,6 +349,17 @@ export const CREDITS = [
   ]
  },
  {
+  "id": "env-icgc",
+  "name": "LiDAR Territorial (laser scan of Catalonia, 2021 to 2023)",
+  "by": "Institut Cartogràfic i Geològic de Catalunya (ICGC)",
+  "licence": "CC BY 4.0",
+  "url": "https://datacloud.icgc.cat/datacloud/lidar-territorial/",
+  "changed": "used to measure the monuments; no points are shipped",
+  "usedBy": [
+   "photograph"
+  ]
+ },
+ {
   "id": "mini",
   "name": "British compact car - Low poly model",
   "by": "Daniel Zhabotinsky",
