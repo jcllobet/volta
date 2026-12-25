@@ -12,6 +12,7 @@ import { weather } from './clutter/age.js';
 import { district } from './facade/quarters.js';
 import { squeeze, loosen } from './pack.js';
 import { H } from './land.js';
+import { above } from './sticky.js';
 const Q = Math.PI / 2, face = o => o.yaw + Q; // the map's angles point at the road; models look along -z
 
 // id: [how near the full model shows, how far the light one does, how many; width of the obstacle]
@@ -138,8 +139,9 @@ export class Props {
     if (KINDS[id]) this.clutter.add(id, list, c); else c.give(id, list);
   }
   *edges(re) { const S = this.s; for (let e = 0; e < S.n; e++) if (S.name[e] && re.test(S.names[S.name[e] - 1])) yield e; }
-  update(x, z, t, all) {
-    this.green?.update(x, z, t, all); this.clutter?.update(x, z, all);
+  /** rise: how far the eye is above the street (riseOf). */
+  update(x, z, t, rise = 0) {
+    const all = above('signals', rise, 130); this.green?.update(x, z, t, rise); this.clutter?.update(x, z, rise);
     const night = U.uNight.value, ph = lightState(0, t) + '' + lightState(1, t), moved = !this.last || Math.hypot(this.last[0] - x, this.last[1] - z) > 7 || this.all !== all; if (moved || ph !== this.phase) { this.phase = ph; this.signals(x, z, t, all); }
     { const d = VIEW.d, l = Math.hypot(d.x, d.z); if (l > .2 && (d.x * VIEW.x + d.z * VIEW.z) / l < .94) { VIEW.x = d.x / l; VIEW.z = d.z / l; for (const f of this.stills || []) f.dirty = true; if (this.clutter) this.clutter.dirty = true; } } // turned round: other things are in sight
     if (!moved) return; this.last = [x, z]; this.all = all;
