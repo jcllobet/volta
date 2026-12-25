@@ -2,7 +2,7 @@
 // Outline, storeys and roof measured in the laser scan of the ICGC (LiDAR Territorial, CC BY 4.0). Own frame: x runs along Carrer de les Carolines, z towards the street.
 import * as M from '../monument.js';
 const A = 30.9 * Math.PI / 180, RING = [[-7.2, 12.6], [6, 4.7], [-3, -11.2], [-16.2, -3.2], [-14.6, .8], [-9.8, 8.6]];
-const world = (x, z) => [x * Math.cos(A) + z * Math.sin(A), -x * Math.sin(A) + z * Math.cos(A)], LAMPS = [[-10, 13, 14], [0, 13, 14], [-19, 4, 14], [-20, -6, 14], [8, -2, 12]].map(([x, z, r]) => [world(x, z)[0], .3, world(x, z)[1], r + 6]);
+const world = (x, z) => [x * Math.cos(A) + z * Math.sin(A), -x * Math.sin(A) + z * Math.cos(A)], LAMPS = [[-10, 13, 14], [0, 13, 14], [-19, 4, 14], [-20, -6, 14], [8, -2, 12]].map(([x, z, r]) => [world(x, z)[0], .3, world(x, z)[1], r + 6]), RUBBLE = { course: .24, length: .36, joint: .022, relief: 1.7, vary: .5 };
 export const meta = {
   id: 'casa_vicens', name: 'Casa Vicens',
   about: 'Gaudí found yellow marigolds and a palm on the empty plot: the flowers became the tiles, the palm leaves the iron fence.',
@@ -49,6 +49,7 @@ export async function build(k, detail) {
   const area = r => r.reduce((t, [x, z], i) => { const [X, Z] = r[(i + 1) % r.length]; return t + x * Z - X * z; }, 0), turned = r => area(r) > 0 ? r.slice().reverse() : r;
   const grow = (r, d) => r.map(([x, z], i) => { const [a, b] = r[(i + r.length - 1) % r.length], [c, e] = r[(i + 1) % r.length], l = Math.hypot(x - a, z - b), m = Math.hypot(c - x, e - z), n = [-(z - b) / l, (x - a) / l], o = [-(e - z) / m, (c - x) / m], q = d / (1 + n[0] * o[0] + n[1] * o[1]); return [x + (n[0] + o[0]) * q, z + (n[1] + o[1]) * q]; });
   const band = (slot, r, y, R, Y, hex) => r.forEach((p, i) => { const j = (i + 1) % r.length, q = r[j], P = R[i], Q = R[j]; quad(slot, [p[0], y, p[1]], [q[0], y, q[1]], [Q[0], Y, Q[1]], [P[0], Y, P[1]], hex); });
+  const course = (r, y, h, d, hex = STONE) => { const o = grow(r, d); band('stone', r, y, o, y + h * .35, hex); band('stone', o, y + h * .35, o, y + h * .8, hex); band('stone', o, y + h * .8, r, y + h, hex); };
   /** stands on the wall between two ground points, x = 0 in its middle, z out of the wall; inside: a point behind it */
   const front = (p, q, inside, f) => { const mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2; let nx = -(q[1] - p[1]), nz = q[0] - p[0]; const l = Math.hypot(nx, nz); if (nx * (mx - inside[0]) + nz * (mz - inside[1]) < 0) { nx = -nx; nz = -nz; } on(mx, 0, mz, Math.atan2(nx, nz), () => f(l)); };
 
@@ -167,7 +168,7 @@ export async function build(k, detail) {
       q.strokeStyle = 'rgba(70,60,48,.55)'; q.lineWidth = 7; q.strokeRect(0, 0, 256, 256); q.restore(); }
   }
   // ---------- hand over to the masons' kit: stones that weather, with floodlight at night
-  const flood = { color: 0xffd39a, power: .38, lamps: LAMPS }, look = { color: 0xffffff, flood }, KIND = { brick: ['brick', { ...look, color2: 0xdccfc4 }, 1], stone: ['montjuic', { ...look, color2: 0xe4d8c6 }, 0], ashlar: ['montjuic', { ...look, color2: 0xe4d8c6 }, 1], roof: ['tile', { ...look, color2: 0xd8c4b8 }, 1], plain: ['ceramic', { ...look, color2: 0xe6e2da }, 0], gold: ['ceramic', { ...look, color2: 0xe6e2da }, 0], metal: ['iron', { ...look, color2: 0xd8b8a0 }, 0] }, lit = {};
+  const flood = { color: 0xffd39a, power: .38, lamps: LAMPS }, look = { color: 0xffffff, flood }, KIND = { brick: ['brick', { ...look, color2: 0xdccfc4 }, 1], stone: ['montjuic', { ...look, color2: 0xe4d8c6 }, 0], ashlar: ['montjuic', { ...look, ...RUBBLE, color2: 0xe4d8c6 }, 1], roof: ['tile', { ...look, color2: 0xd8c4b8 }, 1], plain: ['ceramic', { ...look, color2: 0xe6e2da }, 0], gold: ['ceramic', { ...look, color2: 0xe6e2da }, 0], metal: ['iron', { ...look, color2: 0xd8b8a0 }, 0] }, lit = {};
   for (const slot in S) {
     if (slot[0] === '=') { mason.add(M.stone(KIND.stone[0], KIND.stone[1]), S[slot]); continue; }
     const name = slot.replace('+', ''); let list = S[slot]; if (!slot.endsWith('+')) { const g = new THREE.BufferGeometry(); for (const [a, key] of [['position', 'p'], ['normal', 'n'], ['color', 'c']]) g.setAttribute(a, new THREE.Float32BufferAttribute(S[slot][key], 3)); list = [g]; }
