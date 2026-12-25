@@ -9,6 +9,9 @@ import { LED } from '../models/tmb_bus.js';
 import { Real } from './bus/real.js';
 import { BusRide } from './busride.js';
 import { Stops } from './bus/stops.js';
+import { Boarding } from './bus/boarding.js';
+import { spec as SHORT } from '../models/tmb_bus.js';
+import { spec as ARTIC } from '../models/tmb_bus_long.js';
 const NOSE = 1.3, FAR = 262, LATE = 55; // metres from the stop's post to the front of the bus; how far away buses are kept; seconds
 /** Lines that run with the long bus. The timetable does not say it. */
 const LONG = new Set(['H8', 'H10', 'H12', 'H16', 'D20', 'D50', 'V15', 'X1']);
@@ -55,10 +58,12 @@ export class Buses {
   /** Stops, opens, waits, shuts. Returns the metres to where the front must stand. */
   serve(v, front, dt, s) {
     const R = v.route.stops, T = this.t; if (v.next >= R.length) return 99; let d = R[v.next] - front; const near = v.by && v.by.run && v.by.open > .2 && d < 16; // a second bus opens behind the first
-    if (v.at === undefined) { if (d < -3 || d < 30 && this.ride && !this.ride.wants(v)) { v.next++; return 99; } if ((d < 1.1 || near) && v.v < .25) { v.at = v.next; v.dwell = 0; v.stood = 0; } return v.at === undefined ? d : 0; }
-    v.dwell += dt; const last = v.at === R.length - 1, due = v.run.base + v.run.R.dep[v.at], wait = v.hold && v.dwell < 40, min = 6 + (v.hue * 3), go = !wait && v.dwell > min && (last || s > due - 4 || v.dwell > (v.at ? 45 : 600)); if (go) v.shut = true;
+    if (v.at === undefined) { if (d < -3 || d < 30 && this.ride && !this.ride.wants(v)) { v.next++; return 99; } if ((d < 1.1 || near) && v.v < .25) { v.at = v.next; v.dwell = 0; v.steps = 0; this.heard(v, 0); } return v.at === undefined ? d : 0; }
+    v.dwell += dt; const last = v.at === R.length - 1, due = v.run.base + v.run.R.dep[v.at], wait = (v.hold || v.steps > 0) && v.dwell < 40, min = 6 + (v.hue * 3), go = !wait && v.dwell > min && (last || s > due - 4 || v.dwell > (v.at ? 45 : 600)); if (go) { v.shut = true; this.heard(v, 1); }
     if (!v.shut) v.open = clamp(v.open + dt / 1.3, 0, 1) * (v.dwell > .5 ? 1 : 0); else { v.open = Math.max(0, v.open - dt / 1.5); if (!v.open) { v.shut = false; v.gone1 = v.at; v.at = undefined; v.next++; if (last) { this.end(v); return 99; } } } return 0;
   }
+  /** Doors: a breath of air and the leaves; shutting, three short notes before. */
+  heard(v, shut) { const S = this.sound, d = this.here ? Math.hypot(v.x - this.here.x, v.z - this.here.z) : 99; if (!S?.m || d > 34) return; const g = 1 / (1 + (d / 7) ** 2); if (shut) for (const k of [0, .22, .44]) S.m.ping?.(1480, .1, .03 * g, 'sine', k); S.m.shot('grit0', { gain: .2 * g, rate: 1.9, bus: S.m.bike, send: .15, at: shut ? .6 : .1 }); S.m.shot('gear', { gain: .12 * g, rate: .5, bus: S.m.bike, send: .15, at: shut ? 1.7 : .9 }); }
   /** The last stop: everybody out, the sign says so, and it drives on until nobody looks. */
   end(v) { if (this.t.aboard === v) return; v.row = this.board.row('', 'Fora de servei'); v.run = v.route = null; v.halt = 99; v.hurry = 1; v.end = 0; v.open = 0; }
   rest(v) { if (this.t.unseen(v, { x: this.t.bx, z: this.t.bz })) this.away(v); }
@@ -77,11 +82,11 @@ export class Buses {
     let dx = v.fx - v.rx, dz = v.fz - v.rz; const l = Math.hypot(dx, dz); if (l < .01) { dx = f.dx; dz = f.dz; } else { dx /= l; dz /= l; } v.rx = v.fx - dx * h * 2; v.rz = v.fz - dz * h * 2; v.x = (v.fx + v.rx) / 2; v.z = (v.fz + v.rz) / 2; v.yaw = Math.atan2(dx, -dz); v.B = T.box(v); v.hidden = !this.s.nearest(v.x, v.z, 22, 8); // under the hill, as in the Túnel de la Rovira
   }
   /** After the traffic has moved: doors, kneeling, and the buses off the street join the picture. */
-  after(dt) { const T = this.t, V = [...T.v.filter(v => v.row !== undefined), ...this.rails], at = this.here || T.v[0]; this.board.tick(V); for (const v of V) this.lean(v, dt); if (!this.real || !at) return; this.real.choose(V, at.x, at.z, this.ride.v || this.keep); this.real.draw(this.clock = (this.clock || 0) + dt); this.ride.after(dt); this.stops?.update(dt, at.x, at.z); }
+  after(dt) { const T = this.t, V = [...T.v.filter(v => v.row !== undefined), ...this.rails], at = this.here || T.v[0]; this.board.tick(V); for (const v of V) { this.lean(v, dt); if (v.at !== undefined && at) this.boarding?.tend(v, T.types[v.t].L > 14 ? ARTIC.doors : SHORT.doors, dt, at); } if (!this.real || !at) return; this.real.choose(V, at.x, at.z, this.ride.v || this.keep); this.real.draw(this.clock = (this.clock || 0) + dt); this.ride.after(dt); this.stops?.update(dt, at.x, at.z); }
   /** The clock has jumped, or she is somewhere else: all buses near p go to where they ought to be now, also those in sight. run: one that must be there. */
   reset(p, run) { const T = this.t; for (let i = T.v.length - 1; i >= 0; i--) if (T.v[i].row !== undefined) T.drop(i); for (const v of this.rails) v.gone = 1; this.rails.length = 0; this.by.clear(); this.runs = runs(now(), { kind: ['bus'] }); this.age = 0; const s = now().s; if (run) this.bring(this.runs.find(r => r.id === run.id) || run, p, s, 0); for (const r of this.runs) if (this.way(r) && !(run && r.id === run.id)) this.bring(r, p, s, 12); }
   lean(v, dt) { v.kneel = damp(v.kneel || 0, v.open > .05 && !v.shut ? 1 : 0, 2.2, dt); v.roll = -.022 * v.kneel; v.y = -.028 * v.kneel; v.state.open = v.open; }
 }
 
 /** Called once by src/transit/index.js. G: window.LDN */
-export async function buses(G) { await net(); const B = G.buses = new Buses(G); await B.load(); G.traffic.lines = null; B.real = new Real(G); B.ride = new BusRide(G, B); B.stops = await new Stops(G).load(); return B; }
+export async function buses(G) { await net(); const B = G.buses = new Buses(G); await B.load(); G.traffic.lines = null; B.real = new Real(G); B.ride = new BusRide(G, B); B.sound = G.sound; B.boarding = new Boarding({ people: G.traffic.people, streets: G.streets }); B.stops = await new Stops(G).load(); return B; }
