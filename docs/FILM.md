@@ -48,5 +48,15 @@ In a browser, `?film` plays the film, `?film=soho` one shot, `?film&standin` use
 - `['gulls', [[x, y, z, heading, speed, bank], ...]]`, `['board', x, z, yaw, [big word, lines...]]`, `['prune', [[x, z, radius], ...]]` (street trees out of the camera's way).
 - `['grade', { con, sat, cool, warm, bloom, key }]`: the look of this shot, and an eye that settles at once, so that exposure does not depend on how fast the machine draws. `sun: { az, el, si, exp }` also sets the sun's strength and the exposure.
 
+## The second film: its sound
+
+    uv run --with numpy,scipy,numba,pillow tools/score2.py video
+
+writes `work/film/score.wav`, `score.png` (spectrogram, loudness) and `score-scratch.mp4` (a card for each shot, on the beat). `tools/score2.cut.json` is the only table: length of each shot in beats, and cues such as `lock`, `splat`, `stamp` in beats from its start (negative: from its end). Change a number and music, noises and places for voices follow. `interview=34 out=other` tries another length without touching the table.
+
+- `score2_band.py`: instruments and rooms. `score2_city.py`: noises. `score2.py`: the score, the places for voices, the mix.
+- The carol is "Fum, fum, fum" as printed in *Segona serie de cançons populars catalanes* (1909). At 100 beats a minute its first line falls in shot 14, the three "fum" on beats 1 to 3 of shot 15, silence on beat 5, the second half on the cut to the moon, and the last three "fum" on beats 8 to 10 of shot 17, together with "Ho, ho, ho".
+- The lines and their times go to `work/film2/voices.json`. Put recordings at `work/film2/voices/<id>.wav` and run it again: the interview then takes the real length of each line.
+
 ## Voices: credit
 The film's 29 spoken lines are machine-made with **Kokoro-82M** by hexgrad (Apache 2.0, https://huggingface.co/hexgrad/Kokoro-82M), run locally. They are not recordings of real people. The voices are only in the film, not in the game, so the game's credits do not list them.

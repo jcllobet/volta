@@ -15,7 +15,7 @@ def weigh(x, sr):  # the ear's weighting of ITU-R BS.1770, at 48 kHz
 def loudness(x, sr, w=.4, hop=.1):
     p = np.cumsum(np.concatenate([[0], np.sum(weigh(x, sr) ** 2, 0)])); n, h = int(w * sr), int(hop * sr); i = np.arange(0, x.shape[1] - n, h); return (i + n / 2) / sr, -.691 + 10 * np.log10((p[i + n] - p[i]) / n + 1e-12)
 def chart(p, name, out, shots, B, rows):
-    x, sr = read(p); W, H1, H2 = 1800, 560, 300; X0 = 60; img = Image.new('RGB', (W + X0 + 20, H1 + H2 + 90), '#111'); d = ImageDraw.Draw(img); LEN = x.shape[1] / sr; px = lambda t: X0 + t / LEN * W
+    x, sr = read(p); W, H1, H2 = 1800, 560, 300; X0 = 60; img = Image.new('RGB', (W + X0 + 20, H1 + H2 + 110), '#111'); d = ImageDraw.Draw(img); LEN = x.shape[1] / sr; px = lambda t: X0 + t / LEN * W
     f, t, s = stft(x.mean(0), sr, nperseg=8192, noverlap=8192 - 1500); s = 20 * np.log10(np.abs(s) + 1e-7); fy = np.exp(np.linspace(np.log(16000), np.log(40), H1)); g = s[np.clip(np.searchsorted(f, fy), 0, len(f) - 1)][:, np.clip((np.arange(W) / W * s.shape[1]).astype(int), 0, s.shape[1] - 1)]; v = np.clip((g + 95) / 75, 0, 1); rgb = np.stack([np.clip(v * 1.9, 0, 1), np.clip(v * 1.8 - .55, 0, 1), np.clip(.5 * np.sin(v * 5) + .1, 0, 1) * (v < .8) + (v >= .8) * v], -1); img.paste(Image.fromarray((rgb * 255).astype('u1')), (X0, 40))
     for hz in (50, 100, 200, 440, 1000, 2000, 5000, 10000): y = 40 + int(H1 * np.log(16000 / hz) / np.log(400)); d.line((X0 - 6, y, X0, y), fill='#ccc'); d.text((4, y - 8), str(hz), font=font(14), fill='#ccc')
     top = 60 + H1; yy = lambda q: top + H2 * (np.clip(-q, 5, 65) - 5) / 60

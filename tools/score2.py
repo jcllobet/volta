@@ -246,8 +246,8 @@ AT = {p['id']: p['at'] for p in PLACE}
 def says(id, who, words, how, shot, at, most, **k): PLACE.append(dict(id=id, who=who, words=words, how=how, shot=shot, at=at, most=most, needs=most, **k)); AT[id] = at
 says('r1', 'Old man on La Rambla', 'Però on vas, animal?', 'Recorded: public/data/voices/walk-ca-04.mp3', 'rambla', T('rambla', cue('rambla', 'shout'), 0), 1.4, clip='walk-ca-04', pan=-.45)
 says('p1', 'Bald man', '(splat line, to come)', 'One short cry, looking up. Up to 0.9 s.', 'pigeon', T('pigeon', cue('pigeon', 'splat'), 0) + .42, .9, pan=.1, gain=4)
-says('z1', 'Voice', 'Ho, ho, ho.', 'The deep voice of the interview, now laughing out loud over the town. Exactly one "ho" every 0.6 seconds: it sings the "fum, fum, fum" of the band.', 'bonnadal', G(fum3), 1.75, gain=6, duck=9)
-says('z2', 'Voice', 'Bon Nadal!', 'Same breath, big and warm, Catalan (bon nə-DAL).', 'bonnadal', G(fum3 + 3.35), 1.2, gain=6, duck=7)
+says('z1', 'Voice', 'Ho, ho, ho.', 'The deep voice of the interview, now laughing out loud over the town. Exactly one "ho" every 0.6 seconds: it sings the "fum, fum, fum" of the band.', 'bonnadal', G(fum3), 1.75, gain=4, duck=4.5)
+says('z2', 'Voice', 'Bon Nadal!', 'Same breath, big and warm, Catalan (bon nə-DAL).', 'bonnadal', G(fum3 + 3.35), 1.2, gain=4, duck=3.5)
 PLACE.sort(key=lambda p: p['at'])
 # the hands of the interview follow the words
 i = 'interview'; GLS = lambda x, t, g=1.0, p=0.0: (AIR.put(x, t, g, p), GL.put(x, t, g * .8, p)); GLS(C.rustle(.5, .8), T(i) + .02, .8, -.3); GLS(C.rustle(.28, .6, 30), AT['i2'] - .22, .7, .1); GLS(C.rustle(.42, .9), AT['i4'] - .30, .8, -.3); GLS(C.modal(2900, ((1, 1, .02), (1.8, .5, .015)), .05, .5, 4000), AT['i6'] + .5, .05, .35)
