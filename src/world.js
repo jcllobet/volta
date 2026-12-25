@@ -89,11 +89,17 @@ export class World {
     if (want && !this.busy) { this.busy = true; this.bring(want).then(() => setTimeout(() => this.busy = false, 90)); }
   }
   /** Builds the detailed landmark, lets the graphics card prepare it in the background, and only then shows it. */
-  async bring(want) {
-    const c = await model(want.id, 0, false); if (c && c !== 'later') { await rest(); const o = whole(single(c)); o.position.set(want.x, want.y, want.z); fix(o, c); if (this.lean) shedAll(o); await this.prepare?.(o); want.near = o; o.visible = false; this.scene.add(o); if (want.lazy && want.r === 12) { const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); want.r = Math.hypot(s.x, s.z) / 2; want.h = b.max.y; } } else want.reach = -1;
+  async bring(want, curtain = false) {
+    const c = await model(want.id, 0, false); if (c && c !== 'later') { await rest(); const o = whole(single(c)); o.position.set(want.x, want.y, want.z); fix(o, c); if (this.lean) shedAll(o); await this.prepare?.(o); if (!curtain) await this.ship(o); want.near = o; o.visible = false; this.scene.add(o); if (want.lazy && want.r === 12) { const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); want.r = Math.hypot(s.x, s.z) / 2; want.h = b.max.y; } } else want.reach = -1;
+  }
+  /** Hands the shapes of a landmark to the graphics card a few each frame, each in the picture once with nothing in it. All at once cost up to 200 ms on the way past. */
+  async ship(o) {
+    const frame = () => new Promise(r => requestAnimationFrame(r)), L = o.meshes.map(m => [m, m.visible, m.frustumCulled, m.geometry.drawRange.count]); for (const m of o.meshes) m.visible = false; o.visible = true; this.scene.add(o); let n = 0, now = [];
+    const done = async () => { await frame(); await frame(); for (const [m, , cull, count] of now) { m.visible = false; m.frustumCulled = cull; m.geometry.drawRange.count = count; } now = []; n = 0; };
+    for (const q of L) { const m = q[0]; if (now.some(p => p[0].geometry === m.geometry)) continue; now.push(q); m.visible = true; m.frustumCulled = false; m.geometry.drawRange.count = 0; for (const a of [...Object.values(m.geometry.attributes), m.geometry.index]) n += a?.array?.byteLength || 0; if (n > 1.2e6) await done(); } await done(); for (const [m, seen] of L) m.visible = seen;
   }
   /** Everything close to a starting point, loaded before the curtain goes up. */
-  async preload(x, z, n = 8, ms = 1500) { const L = this.marks.map(m => [Math.hypot(m.cx - x, m.cz - z) - m.r - m.reach, m]).filter(q => q[0] < 0 && !q[1].near).sort((a, b) => a[0] - b[0]).slice(0, n); let i = 0; const t = performance.now(), one = async () => { while (i < L.length && (i < 2 || performance.now() - t < ms)) await this.bring(L[i++][1]); }; await Promise.all([one(), one(), one(), one()]); } // a slow computer builds the rest of them on the way
+  async preload(x, z, n = 8, ms = 1500) { const L = this.marks.map(m => [Math.hypot(m.cx - x, m.cz - z) - m.r - m.reach, m]).filter(q => q[0] < 0 && !q[1].near).sort((a, b) => a[0] - b[0]).slice(0, n); let i = 0; const t = performance.now(), one = async () => { while (i < L.length && (i < 2 || performance.now() - t < ms)) await this.bring(L[i++][1], true); }; await Promise.all([one(), one(), one(), one()]); } // a slow computer builds the rest of them on the way
 }
 const rest = () => new Promise(r => setTimeout(r));
 /** Works out where a landmark's pieces are; for good, if none of them ever moves. */

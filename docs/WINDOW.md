@@ -35,6 +35,8 @@ Rules:
 - Crowds (`Fleet`, `Still`, `Clutter`, `Forest`) are made once, empty; cells `join` and `leave`.
 - The graph answers everywhere (`streets.nearest`, `where`, `game.path`). What lies underfoot and what is solid is known only in the window: `streets.surface` says -1 outside.
 
+Landmarks are not in the cells: all stand from the start (`src/world.js`), the near version of one is built when the rider comes close and handed to the graphics card piece by piece (`ship`). `src/footing.js` says how high each stands and builds the stone under it where the hill falls away.
+
 ## Maps that wrap round
 The light map (`src/light/town.js`) and the ears' height map are as wide as the window and wrap round: a cell always lies on the same dots and overwrites the one five cells away. Nothing moves when the window does.
 

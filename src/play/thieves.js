@@ -21,7 +21,7 @@ export class Thieves {
     this.tag = document.createElement('div'); this.tag.className = 'hunted off'; ui.root.append(this.tag);
   }
   dice() { return hash(this.k++, 6151); }
-  metros() { const L = this.props.L; return L.metro_entrada || L.things.metro_entrada || []; }
+  metros() { const L = this.props.L; return L.tube_entrance || []; }
   /** Seconds between two thefts here, on average. */
   often(x, z) { if (onRambla(this.s, x, z)) return 115; for (const [a, b, r, s] of SPOTS) if (Math.hypot(a - x, b - z) < r) return s; for (const o of this.metros()) if (Math.hypot(o.x - x, o.z - z) < 40) return 420; if (off(x, z, SHORE.slice(0, 13)) < 160) return 420; return RARE; }
   ahead(p) { const B = this.B, dx = p.x - B.x, dz = p.z - B.z, d = Math.hypot(dx, dz); return { d, f: (dx * this.bf[0] + dz * this.bf[1]) / (d || 1) }; }
