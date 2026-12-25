@@ -19,7 +19,7 @@ export class Below {
   get on() { return this.mode === 'below'; }
   /** Where she is, for the plate that names the street above ground: the station and its lines, or the train and its next stop. Null in the street. */
   get place() {
-    const F = this.foot, r = F.car?.train?.run; if (r) { const n = r.next?.[0]?.stop; return { street: `${r.line.name} ${r.headsign || ''}`.trim(), hood: n?.name ? 'Next: ' + n.name : 'Metro', cross: '' }; }
+    const F = this.foot, r = F.car?.train?.run; if (r) { const n = r.next?.[0]?.stop; return { street: `${r.line.id} ${r.headsign || ''}`.trim(), hood: n?.name ? 'Next: ' + n.name : 'Metro', cross: '' }; }
     const S = F.floor && [...this.here].find(q => q.floors === F.floor); return S ? { street: S.facts.name, hood: [...new Set((S.facts.parts || []).flatMap(q => q.line.split('/')))].join(' · '), cross: '' } : null;
   }
   /** TRAINS, BUSES and others: { update(dt) before she moves, frame(dt, camera) before a picture }. */
