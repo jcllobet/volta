@@ -19,11 +19,11 @@ float jLine(float d, float w) { return jIn(abs(d) - w); }
 vec3 jSeam(vec3 c, float d, float along, float show) { float g = exp(-d * d / 1.4e-6) * show; jH -= g * .0011; c *= 1. - .45 * g; float st = jLine(d - .005, .00042) * smoothstep(.25, .45, abs(fract(along / .0042) - .5) * 1.6) * show; jH += st * .0003; return mix(c, c * 1.55 + .012, st * .8); }`)
       .replace('#include <roughnessmap_fragment>', `
 { vec3 r = vRest; float ax = abs(r.x), sg = r.x < 0. ? -1. : 1., cloth = step(3.5, vSlot) * step(vSlot, 4.5), trim = step(7.5, vSlot), front = 1. - step(${f(C[2] - .02)}, r.z); jOn = max(cloth, trim);
-  if (jOn > .5) { vec3 q = vec3(ax, r.yz), S = ${v3(S)}, E = ${v3(E)}, H = ${v3(H)}, u = E - S, w = H - E; float a = dot(q - S, u) / dot(u, u), b = dot(q - E, w) / dot(w, w), L = b > 0. && a > .7 ? 1. + b : min(a, 1.), hole = ax - S.x + .012 + (r.y - S.y) * .1, sl = step(.0, hole) * step(.32, vArm);
+  if (jOn > .5) { vec3 q = vec3(ax, r.yz), S = ${v3(S)}, E = ${v3(E)}, H = ${v3(H)}, u = E - S, w = H - E; float a = dot(q - S, u) / dot(u, u), b = dot(q - E, w) / dot(w, w), L = b > 0. && a > .7 ? 1. + b : min(a, 1.), hole = ax - S.x + .012 + (r.y - S.y) * .1, sl = r.y > S.y - .10 ? step(0., hole) * step(.2, vArm) : step(.5, vArm); /* above the armpit the seam decides, below it whose cloth it is */
     vec3 shade = diffuseColor.rgb, blue = vec3(.012, .245, .56), slate = vec3(.024, .034, .052), silver = vec3(.50, .52, .54), c; float y0 = ${f(N[1] - .205)}, bw = .017, arm0 = 1.10, lm = length(w), hex = .5 + .5 * sin(r.y * 5200.) * sin((r.x + r.z) * 5200.);
     if (cloth > .5) {
-      float d = sl > .5 ? (L - arm0 - .07) * lm : y0 - r.y, band = jLine(d, bw), low = jIn(-d); c = mix(blue, slate, low); c = mix(c, silver * (.86 + .14 * hex), band); jSh = band; jH += band * .0004;
-      float al = sl > .5 ? atan(r.z - S.z, r.x) * .05 : r.x + r.z; c = jSeam(c, d - bw, al, 1.); c = jSeam(c, -d - bw, al, 1.);
+      float d1 = (L - arm0 - .07) * lm, d0 = y0 - r.y, d = sl > .5 ? d1 : d0, band = sl > .5 ? jLine(d1, bw) * step(.9, L) : jLine(d0, bw), low = sl > .5 ? jIn(-d1) * step(.9, L) : jIn(-d0); /* each with its own edge: where sleeve meets body the two must not be smoothed into one another */ c = mix(blue, slate, low); c = mix(c, silver * (.86 + .14 * hex), band); jSh = band; jH += band * .0004;
+      float al = sl > .5 ? atan(r.z - S.z, r.x) * .05 : r.x + r.z; c = jSeam(c, d - bw, al, 1.); c = jSeam(c, -d - bw, al, 1.); { /* a dark panel under the arm */ float pan = S.x - .026 - ax + max(0., r.y - S.y + .15) * .5; if (sl < .5 && r.y < S.y - .085) { c = mix(c, slate, jIn(pan)); jSh *= 1. - jIn(pan); c = jSeam(c, -pan, r.y, 1.); } } if (sl > .5 && L < .9) c = blue;
       c = jSeam(c, hole, r.y, step(.2, vArm) * step(${f(S[1] - .10)}, r.y)); c = jSeam(c, r.z - ${f(J[2][2] + .01)}, r.y, (1. - sl) * step(.1, ax)); c *= shade; /* folds and shade of the cloth */ } else c = shade;
     if (gl_FrontFacing == false) c = slate * shade; /* the lining */
     /* cloth is never flat: it puckers along the zip and the armholes, and waves a little everywhere */
@@ -34,12 +34,12 @@ vec3 jSeam(vec3 c, float d, float along, float show) { float g = exp(-d * d / 1.
     vec2 zp = vec2(r.x, r.y - top); float sd = length(max(abs(zp - vec2(0., -.004)) - vec2(.0032, .0052), 0.)) - .0016, pd = length(max(abs(zp - vec2(.0004, -.022)) - vec2(.0014, .0105), 0.)) - .0012, sl2 = max(jIn(sd), jIn(pd)) * front * cloth; c = mix(c, vec3(.42, .43, .45), sl2); jH += sl2 * .0022; jSh = mix(jSh, .8, sl2);
     /* the signs: the word on the left breast, the other on both upper sleeves */
     ${on ? `vec2 g = vec2(-(r.x + ${f(S[0] * .58)}) / .092, (r.y - y0 - .121) / .046) + .5; float ink = 0.; vec2 gx = dFdx(g), gy = dFdy(g); if (g.x > 0. && g.x < 1. && g.y > 0. && g.y < 1. && front > .5 && sl < .5) ink = textureGrad(tSign, vec2(g.x * .5, g.y), gx * vec2(.5, 1.), gy * vec2(.5, 1.)).r;
-    vec2 e = vec2((r.z - ${f(S[2])} - (a * ${f(E[2] - S[2])})) * sg / .074, (.52 - a) * ${f(Math.hypot(...E.map((x, i) => x - S[i])))} / .037) + .5; vec2 ex = dFdx(e), ey = dFdy(e); if (e.x > 0. && e.x < 1. && e.y > 0. && e.y < 1. && sl > .5 && ax > ${f(S[0])} + a * ${f(E[0] - S[0])}) ink = textureGrad(tSign, vec2(.5 + e.x * .5, e.y), ex * vec2(.5, 1.), ey * vec2(.5, 1.)).r;
+    vec2 e = vec2((r.z - ${f(S[2])} - (a * ${f(E[2] - S[2])})) * -sg / .074, (.52 - a) * ${f(Math.hypot(...E.map((x, i) => x - S[i])))} / .037) + .5; vec2 ex = dFdx(e), ey = dFdy(e); if (e.x > 0. && e.x < 1. && e.y > 0. && e.y < 1. && sl > .5 && ax > ${f(S[0])} + a * ${f(E[0] - S[0])}) ink = textureGrad(tSign, vec2(.5 + e.x * .5, e.y), ex * vec2(.5, 1.), ey * vec2(.5, 1.)).r;
     c = mix(c, vec3(.80, .82, .84) * (.6 + .4 * shade), ink * cloth); jH += ink * .00025; jSh = max(jSh, ink * .4);` : ''}
     diffuseColor.rgb = c; } }
 #include <roughnessmap_fragment>`)
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nvec3 jN = normal;')
-      .replace('#include <lights_physical_fragment>', `if (jOn > .5) { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); vec3 R1 = cross(sy, normal), R2 = cross(normal, sx); float det = dot(sx, R1), hx = clamp(dFdx(jH), -.0012, .0012), hy = clamp(dFdy(jH), -.0012, .0012); normal = normalize(abs(det) * normal - sign(det) * (hx * R1 + hy * R2) * .8); roughnessFactor = mix(roughnessFactor, .34, jSh); }
+      .replace('#include <lights_physical_fragment>', `if (jOn > .5) { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); vec3 R1 = cross(sy, normal), R2 = cross(normal, sx); float det = dot(sx, R1), hx = dFdx(jH), hy = dFdy(jH); if (max(abs(hx), abs(hy)) > .0009) hx = hy = 0.; /* a jump is an edge, not a slope */ normal = normalize(abs(det) * normal - sign(det) * (hx * R1 + hy * R2) * .8); roughnessFactor = mix(roughnessFactor, .34, jSh); }
 #include <lights_physical_fragment>`); own(s); };
   m.needsUpdate = true; return tex;
 }

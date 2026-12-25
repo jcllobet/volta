@@ -108,10 +108,13 @@ class Guest {
   sharp(cam, H) { const px = 2 * Math.tan(cam.fov * RAD / 2) / H; for (const [n, m] of Object.entries(this.s.M)) if (n[0] === '~') m.material.userData.u.uPx.value = px; }
 }
 
+/** The builder leaves crumbs of the head's skin at two fingertips, painted black: all skin of the head's own mesh far below the neck goes. */
+function noCrumbs(face) { const g = face.children.find(m => m.name === 'face-skin').geometry, y = g.attributes.position, low = face.d.b.J[4][1] - .3, I = g.index.array, keep = []; for (let i = 0; i < I.length; i += 3) if (Math.min(y.getY(I[i]), y.getY(I[i + 1]), y.getY(I[i + 2])) > low) keep.push(I[i], I[i + 1], I[i + 2]); if (keep.length < I.length) g.setIndex(keep); }
+
 /** S.play: { lines, marta, oriol, guest: { reach, cuff, grab }, bite, stamp }: seconds of the shot. */
 export async function office(L, S) {
   const back = alone(), scene = new THREE.Scene(), P = room(), q = S.play, [sound, out] = await Promise.all([fetch('./data/film-voices.json').then(r => r.json()), view(scene, true)]); scene.add(P.g);
-  const says = who => q.lines.filter(l => l.who === who).map(l => new Line(l, sound[l.id])), M = await new Player({ id: 'film-marta', sit: .475, seed: 4, at: [-.52, -.93], yaw: 170, ...q.marta }, says('Marta')).load(), O = await new Player({ id: 'film-oriol', sit: .475, seed: 7, at: [.56, -.92], yaw: 190, ...q.oriol }, says('Oriol')).load(), G = await new Guest(q.guest).load(scene); for (const s of [M, O]) P.keep(jacket(s.face, BRAND)); scene.add(M.face, O.face);
+  const says = who => q.lines.filter(l => l.who === who).map(l => new Line(l, sound[l.id])), M = await new Player({ id: 'film-marta', sit: .475, seed: 4, at: [-.52, -.93], yaw: 170, ...q.marta }, says('Marta')).load(), O = await new Player({ id: 'film-oriol', sit: .475, seed: 7, at: [.56, -.92], yaw: 190, ...q.oriol }, says('Oriol')).load(), G = await new Guest(q.guest).load(scene); for (const s of [M, O]) { P.keep(jacket(s.face, BRAND)); noCrumbs(s.face); } scene.add(M.face, O.face);
   out.show({ kind: 'sunset', height: 66, turn: S.turn ?? 0 }); out.u.uSun.value.set(-.70, .15, -.70).normalize(); out.u.uSunC.value.multiplyScalar(1.15);
   // things that move: the biscuit, the paper, the stamp; and the helmet that lies there
   const cookie = biscuit(), cv = P.paint(840, 1188, CV), paper = P.panel(.21, .297, 0, 0, 0, 0, { map: cv, rough: .9 }); paper.castShadow = true; { const back = new THREE.Mesh(paper.geometry, P.keep(new THREE.MeshStandardMaterial({ color: 0xf2eee4, roughness: .9, side: THREE.BackSide }))); back.receiveShadow = true; paper.add(back); } const ink = P.panel(.112, .047, 0, 0, 0, 0, { map: P.paint(720, 302, INK), clear: true, rough: .6 }); ink.rotation.set(-Math.PI / 2, 0, .15, 'YXZ'); ink.position.copy(PAPER).add(V(.034, .0012, .062)); scene.add(cookie);
