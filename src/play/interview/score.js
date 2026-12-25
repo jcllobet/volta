@@ -16,7 +16,8 @@ export class Score {
   buzz() { for (let i = 0; i < 3; i++) this.tone(118, .9, .08, { type: 'sawtooth', to: this.fx }); this.hiss(.12, 900, 1, .3, 'bandpass', .9); }
   door(at = 0) { this.hiss(.16, 210, .8, .9, 'bandpass', at); this.hiss(.05, 1700, 2, .2, 'bandpass', at + .05); }
   key() { for (const at of [0, .09, .24]) { this.hiss(.03, 3800, 5, .3, 'bandpass', at); this.tone(2100 + at * 900, .05, .03, { at, type: 'triangle' }); } this.hiss(.07, 900, 2, .5, 'bandpass', .3); this.tone(170, 1.1, .012, { type: 'sawtooth', at: .42, bend: 1.7 }); }
-  lift(s = 3) { this.tone(74, s, .16, { type: 'sawtooth', attack: .5, to: this.fx }); this.hiss(s, 300, .7, .12); this.tone(988, .8, .1, { at: s }); }
+  lift(s = 3) { this.tone(74, s, .16, { type: 'sawtooth', attack: .5, to: this.fx }); this.hiss(s, 300, .7, .12); }
+  gong() { this.tone(784, 1.1, .11); this.tone(622, 1.3, .1, { at: .28 }); } slide() { this.hiss(1.0, 520, .8, .28, 'bandpass', .05); this.hiss(.08, 240, 1, .6, 'bandpass', 1.05); }
   coffee() { this.hiss(1.5, 5200, .8, .24); this.hiss(2.6, 700, 2, .2, 'bandpass', 1.1); this.tone(100, 2.4, .05, { type: 'square', at: .2 }); this.hiss(.05, 2600, 3, .3, 'bandpass', 3.6); }
   pen() { for (let i = 0; i < 6; i++) this.hiss(.09, 3600 + Math.random() * 900, 2, .05, 'bandpass', i * .13); } paper() { this.hiss(.35, 3200, .7, .12); }
   /** The tone of a place: street, stairs, room, lab, bar, roof. */
