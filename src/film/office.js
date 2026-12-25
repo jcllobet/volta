@@ -15,7 +15,7 @@ import { track, smooth } from './track.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, TOP = TABLE.h, FIRM = 'NIT DE REIS LOGISTICS', PLATE = V(.10, TOP, .06), PAPER = V(-.24, TOP + .003, .06), GUEST = V(0, 0, 1.0);
 
 // ---------- the light of the town must not reach in here: no roofs around, no lamps, no far shade
-function alone() {
+export function alone() {
   const data = new Uint8Array(20); data.set([255, 255, 128, 128, 255, 255, 128, 128, 0, 0, 0, 0, 0, 0, 0, 0, 90, 90, 90, 0]);
   const open = new THREE.DataArrayTexture(data, 1, 1, 5); open.minFilter = open.magFilter = THREE.LinearFilter; open.needsUpdate = true;
   const keep = ['lTown', 'lMap', 'lSun', 'lSh', 'lQ', 'lAir'].map(k => [k, LIT[k].value]);
