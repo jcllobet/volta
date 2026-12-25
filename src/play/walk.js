@@ -38,7 +38,7 @@ export class Walk {
   async land(x, z, yaw, g) { this.spawner?.hide(); const far = Math.hypot(x - this.bike.pos.x, z - this.bike.pos.z) > 150; if (!this.free) return this.A.land(g?.x ?? x, g?.z ?? z, yaw * 180 / Math.PI); const there = this.A.to(x, z, yaw); if (far) this.glide(0); /* no flight through the houses between */ await there; if (this.free) this.stand(x, z, yaw); }
   /** Once a step of the world, on whichever way. The edge of the city and the choice of places come once the ride runs. */
   step(dt) { this.edge?.step(dt); this.trip?.step(dt); if (this.asked || (this.age = (this.age || 0) + dt) < 4) return; this.asked = true; this.rest(); }
-  async rest() { const { Edge } = await import('./edge.js'); this.edge = new Edge({ walk: this, foot: this.foot, bike: this.bike, ground: this.ground, ui: this.ui, A: this.A, mode: this.mode }); }
+  async rest() { const [{ Edge }, { Trip }] = await Promise.all([import('./edge.js'), import('./trip.js')]); this.trip = new Trip(this); this.edge = new Edge({ walk: this, foot: this.foot, bike: this.bike, ground: this.ground, ui: this.ui, A: this.A, mode: this.mode }); }
   /** The menu's "Start somewhere else". */
   async somewhere() { const { Spawn } = await import('./spawn.js'); (this.spawner ||= new Spawn(this)).show(null); }
   /** Off the bike at once, wherever that is. The hire ends without a bill: this is a walk, not a bike left in the street. */
