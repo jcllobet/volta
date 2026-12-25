@@ -1,0 +1,65 @@
+{
+ "id": "novameat", "name": "novameat", "seen": "2026-12-25", "site": "https://www.novameat.com/en/", "room": "factory", "gift": "bag",
+ "facts": ["Makes a plant-based cut by blending natural ingredients with patented technology (novameat.com)", "Its products are \"specially created for food makers\" (novameat.com)", "Co-funded by the European Innovation Council's Accelerator (novameat.com)"],
+ "slots": {"product": "the cut without an animal", "customer": "a canteen chef in Cornellà", "customers": "chefs", "mishap": "the sample thaws in the taxi"},
+ "people": {
+  "a": {"cast": "shopper_woman", "name": "Valentina Acosta", "title": "Runs the pilot plant", "voice": {"gender": "f", "age": 39, "accent": "Uruguayan, long in Barcelona", "mood": "generous, loud, knows meat from home"}},
+  "b": {"cast": "sat-aina", "name": "Gemma Borrell", "title": "Looks after texture", "voice": {"gender": "f", "age": 33, "accent": "Vic", "mood": "scientific, dry, pulls at everything"}} },
+ "receptionist": {"cast": "guardia", "name": "Fermí"},
+ "posters": ["Pull it, then talk", "The pan is the judge", "Chefs hate lectures"], "board": "Why is it dry at 13:40?",
+ "goals": [],
+ "hints": [
+  {"id": "h_fork", "where": "poster", "text": "\"Pull it, then talk.\" A photo of two forks and between them a long, long fibre. \"Record: 11 cm. Gemma screamed. In a whisper.\""},
+  {"id": "h_lamp", "where": "demo", "text": "On the work surface stand six trays under a heat lamp, each with a clock: 0, 10, 20, 30, 40, 50 minutes. The last one looks tired. Beside it: \"This is how it is eaten.\""},
+  {"id": "h_blind", "where": "desk", "text": "Fermí at the desk: \"They taste blind, with a scarf. I am allowed to take part because I am not polite. I said \"shoe\" once. It is in the minutes.\""},
+  {"id": "h_asado", "where": "bar", "text": "Two people are washing trays, one says: \"Valentina put it on the grill for her uncles in Montevideo, between the real ones. Nobody said a word. One of them asked who the butcher was.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "a", "say": "Ah, a fresh mouth! Quickly, here is a scarf, close your eyes, open your mouth. Two pieces, one after the other. Do not tell me whether you like it. Tell me what it does.", "do": "stand", "shot": "wide", "options": [
+   {"text": "The first one gives way too early. The second one resists at first, and then it lets go. In layers.", "tone": "honest", "add": {"craft": 8, "fit": 3}, "then": "late"},
+   {"text": "The first one: shoe. I have heard that one is allowed to say that here.", "tone": "bold", "secret": "h_blind", "add": {"nerve": 6, "fit": 2}, "sets": "homework", "then": "shoe"},
+   {"text": "I am not sure. I would need the third, the fourth and a glass of wine.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "third"},
+   {"text": "Mm. Very good. Both.", "tone": "safe", "add": {"fit": -3, "craft": -3}, "then": "good"}] },
+  "late": {"who": "b", "say": "\"In layers.\" Valentina, that is the word that I have been looking for since October. I have written \"lamellar\", and everybody fell asleep.", "do": "nod", "shot": "close"},
+  "shoe": {"who": "a", "say": "Fermí has a school now! Yes, shoe. That was Monday's. I was in a hurry on Monday.", "do": "laugh", "shot": "close"},
+  "third": {"who": "a", "say": "You belong to my family. There is one like you at every table, and he goes home last.", "do": "laugh", "shot": "close"},
+  "good": {"who": "b", "say": "One of them was cardboard. For control. ... Not really. But for a moment you believed it.", "do": "think", "shot": "close"} } },
+ "case": { "goal": {"text": "Find out what happens at 13:40", "flag": "tray"}, "nodes": {
+  "q": {"who": "b", "say": "A chef in a canteen in Cornellà. At our place he loved it, juicy, long fibres. Now he rings: \"In my kitchen it is dry.\" Same batch, same pan, same oil. What do you want to know?", "do": "point", "shot": "screen", "seconds": 20, "options": [
+   {"text": "When does he cook it, and when is it eaten? In between there is something that we do not have here.", "tone": "honest", "add": {"craft": 10, "fit": 2}, "sets": "tray", "then": "serve"},
+   {"text": "How long is it under the lamp? You have a sixth tray over there, and it looks like his telephone call.", "tone": "bold", "secret": "h_lamp", "add": {"craft": 11, "nerve": 3}, "sets": ["tray", "homework"], "then": "forty"},
+   {"text": "Send him the instructions again, with pictures.", "tone": "safe", "add": {"craft": -3, "fit": -1}, "then": "recipe"},
+   {"text": "He has overcooked it. Chefs never admit that.", "tone": "bluff", "add": {"craft": -6, "fit": -2}, "then": "overcook"}] },
+  "serve": {"who": "b", "say": "He cooks at twelve. The first one eats at half past twelve, the night porter at 13:40. We had only ever asked the first one.", "do": "nod", "shot": "close"},
+  "forty": {"who": "a", "say": "Forty minutes! We rebuilt the recipe for the lamp and not for the pan. It is less beautiful at noon now. And at twenty to two it is a miracle.", "do": "laugh", "shot": "close"},
+  "recipe": {"who": "b", "say": "He has been cooking for six hundred people since before we existed. He would have made me a paper hat out of it.", "do": "think", "shot": "close"},
+  "overcook": {"who": "a", "say": "I grew up among people with a grill and an opinion. You can say everything to them. Not that.", "do": "frown", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "a", "say": "A question that I get at every trade fair, and it is a good one: \"If it is a plant, why does it have to dress up as an animal?\" They have a little napkin in their hand and look at me. Go on, you are at the stand.", "do": "lean", "shot": "close", "options": [
+   {"text": "Because of the dish. People do not want to give up the stew, only one ingredient in it.", "tone": "honest", "add": {"fit": 6, "craft": 4}, "then": "dish"},
+   {"text": "It does not have to. If one day it is good enough to have a name of its own, take off the costume.", "tone": "bold", "add": {"nerve": 9}, "then": "needs"},
+   {"text": "Because the market for it is growing.", "tone": "safe", "add": {"fit": -4, "nerve": -3}, "then": "trend"},
+   {"text": "Ask the crab stick, it has got away with it for forty years.", "tone": "funny", "add": {"fit": 5, "nerve": 1}, "sets": "laughed", "then": "crab"}] },
+  "dish": {"who": "b", "say": "The stew. Yes. Nobody has ever cried for a muscle. People cry for a Sunday.", "do": "nod", "shot": "close"},
+  "needs": {"who": "a", "say": "A name of its own. ... We tried that. In the first round somebody proposed \"Fibra Libre\". It sounded like a bus company.", "do": "think", "shot": "close"},
+  "trend": {"who": "b", "say": "That is what the stand next to us says. They have a bigger napkin.", "do": "coffee", "shot": "close"},
+  "crab": {"who": "a", "say": "The crab stick! Our patron saint! Gemma, we are going to put up a candle for it.", "do": "laugh", "shot": "close"} } },
+ "yours": { "nodes": {
+  "q": {"who": "b", "say": "Now ask us something. I shall pull at the question a bit first, please do not be offended. It is a habit.", "do": "sit", "shot": "two", "options": [
+   {"text": "Do the uncles know by now who the butcher was?", "tone": "funny", "secret": "h_asado", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "uncles"},
+   {"text": "What does one have to do to get eleven centimetres?", "tone": "honest", "secret": "h_fork", "add": {"craft": 7, "fit": 2}, "sets": ["asked", "homework"], "then": "eleven"},
+   {"text": "What did it turn into when it went thoroughly wrong?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "fail"},
+   {"text": "Whose plate do you look at after a meal, and what do you see there?", "tone": "honest", "add": {"fit": 5, "craft": 3}, "sets": "asked", "then": "plate"},
+   {"text": "Is there a staff discount?", "tone": "safe", "add": {"nerve": -4, "fit": -3}, "then": "price"}] },
+  "uncles": {"who": "a", "say": "I told them at the coffee. Silence. Then the eldest said: \"The butcher is good. Do not tell your aunt.\" My aunt was standing behind him.", "do": "laugh", "shot": "close"},
+  "eleven": {"who": "b", "say": "Patience, and the right cold at the right moment. I may not say more. And you must not laugh, laughter tears it.", "do": "nod", "shot": "close"},
+  "fail": {"who": "b", "say": "Into a sponge. A really good one. We washed up with it for two weeks. I say that with pride and shame, half and half.", "do": "think", "shot": "close"},
+  "plate": {"who": "a", "say": "The ones that come back. Never ask people, they are friendly. Look at what they have pushed under the salad leaf.", "do": "nod", "shot": "close"},
+  "price": {"who": "a", "say": "You may eat everything that has failed. For free. In some weeks that is a very generous offer.", "do": "coffee", "shot": "close"} } },
+ "hired": [{"who": "a", "say": "Come here! Yes! First you eat something, then you sign. In my house nothing is signed on an empty stomach."}, {"who": "b", "say": "I pulled at you for a good while, and nothing tore. Long fibres. That is the highest praise I have."}],
+ "failed": {
+  "craft": {"who": "b", "say": "It did not hold. You think as far as the pan, and we have to think as far as the last plate. Cook something at noon, and taste it at twenty to two. Write down what you taste. Then come back.", "why": "They liked your ideas, but you did not think as far as the last plate."},
+  "fit": {"who": "a", "say": "You said clever things, corazón, and it sounded as if you were reading them to me. Here everybody has their fingers in the tray. I need people who say \"give me another piece\". This time no.", "why": "They believe that you know the subject. They missed your appetite."},
+  "nerve": {"who": "b", "say": "You were very polite with us. In this kitchen \"very good\" is a wasted morning. I need somebody who says shoe when it is a shoe. Not yet. Fermí would be glad to train you.", "why": "They liked your manners, but you were too polite to them."} },
+ "open": ["science", "hands", "sales"],
+ "jobs": []
+}

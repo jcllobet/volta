@@ -1,0 +1,60 @@
+{
+ "id": "kintai", "name": "Kintai", "seen": "2026-12-25", "site": "https://kintai.com/", "room": "loft", "gift": "mug",
+ "facts": ["Advances money to small firms and the self-employed on their invoices (kintai.com)","An answer within 24 to 48 hours, without personal guarantees (kintai.com)","More than 500 firms since 2021 (kintai.com)","\"We decide by your activity, not by your history\" (kintai.com)"],
+ "slots": {"product":"the page where an invoice turns into money","customer":"a carpenter in Terrassa","customers":"small firms","mishap":"an invoice for chairs is filed under the letter q"},
+ "people": {
+  "a": {"cast":"pre-ola","name":"Meritxell Pons","title":"Runs the advances","voice":{"gender":"f","age":35,"accent":"Terrassa","mood":"energetic, nosy about trades, keeps her word"}},
+  "b": {"cast":"hoodie_man","name":"Hamza Osei","title":"Rings the ones who pay","voice":{"gender":"m","age":32,"accent":"Accra and Mataró","mood":"cheerful, stubborn on the telephone"}} },
+ "receptionist": {"cast":"recep_woman","name":"Glòria"},
+ "posters": ["Net 30, ha ha","Is the work done?","Friday is payday"], "board": "Who owes whom?",
+ "goals": [],
+ "hints": [
+  {"id":"h_photo","where":"demo","text":"An invoice, and next to it a photograph of a staircase. Red pen: \"The staircase is beautiful. It has eleven steps. The invoice says fourteen. RING THEM.\""},
+  {"id":"h_net","where":"poster","text":"\"Net 30, ha ha.\" Below it is the collection of excuses: \"The boss is on holiday\" (in February), \"The printer is ill\", \"We pay on the 30th\" (which?)."},
+  {"id":"h_chair","where":"desk","text":"Glòria points at the chair on which you may not sit: \"From our first customer. She made it herself. One leg is shorter. Meritxell says that it is the most honest thing in the house.\""},
+  {"id":"h_voice","where":"bar","text":"At the next table somebody is practising: \"Good MORNING! This is about invoice 118!\" - \"Happier, Hamza.\" - \"If I sound any happier they will think they have won something.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"a","say":"You are just in time for the morning game! Hamza holds up an invoice. A carpenter, a staircase, 4,800 euros, \"payable in 30 days\". When does she really get her money? Slide.","do":"point","shot":"two","task":{"kind":"slider","ask":"Days until the money is there","min":0,"max":150,"step":5,"start":30,"unit":" days","best":[75,95],"fair":[60,115],"faces":[{"to":30,"do":"laugh","say":"Hamza has to hold on to the table."},{"to":70,"do":"think","say":"\"You believe in people. That is nice.\""},{"to":95,"do":"nod","say":"Meritxell has stopped smiling."},{"to":150,"do":"frown","say":"\"By then the staircase needs repairing.\""}],"good":{"add":{"craft":7,"nerve":2},"then":"good"},"ok":{"add":{"craft":2,"fit":2},"then":"ok"},"bad":{"add":{"craft":-4},"then":"bad"}}},
+  "good": {"who":"b","say":"Eighty-four. I rang six times. The sixth time they said: \"Oh, THAT invoice.\" As if it had been hiding.","do":"laugh","shot":"close"},
+  "ok": {"who":"b","say":"Eighty-four. You were close. In between there are two holidays and a man called Enric who has to sign.","do":"nod","shot":"close"},
+  "bad": {"who":"b","say":"Eighty-four. It is always eighty-four, or it feels like it. The wood she had paid for on day one.","do":"think","shot":"close"} } },
+ "case": { "goal": {"text":"Find out who really has to pay","flag":"payer"}, "nodes": {
+  "q": {"who":"a","say":"The carpenter wants an advance: four invoices, all to the same building company. She pays everything on time, and she is lovely. What do you look at before I say yes?","do":"lean","shot":"over","seconds":22, "options": [
+   {"text":"Not at her. At the building company: does it pay, when, and does it know about the four?","tone":"honest","add":{"craft":9,"nerve":2},"sets":"payer","then":"company"},
+   {"text":"Whether the staircases are standing. All the steps. Then I ring the building company.","tone":"bold","secret":"h_photo","add":{"craft":11,"fit":2},"sets":["payer","homework"],"then":"steps"},
+   {"text":"Her bank statements of the last five years, all of them.","tone":"safe","add":{"craft":-4,"fit":-1},"then":"bank"},
+   {"text":"Nothing. If she is lovely, we pay it out today.","tone":"bluff","add":{"craft":-6},"then":"today"}] },
+  "company": {"who":"b","say":"It paid, always, after a reminder. And of the four it knew three. The fourth had got stuck in a jacket. In a JACKET.","do":"laugh","shot":"close"},
+  "steps": {"who":"a","say":"Eleven instead of fourteen! You were at our screen! It was a typing mistake, by the way. She was so embarrassed that she sent us a stool.","do":"laugh","shot":"close"},
+  "bank": {"who":"a","say":"Then she has gone to somebody else, quite rightly. We decide by what she is doing, not by what was in 2021.","do":"think","shot":"close"},
+  "today": {"who":"b","say":"And I ring the building company, and they say: \"Which staircase?\" You do not want to hear that silence.","do":"frown","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"b","say":"What goes through my head at the traffic lights: if everybody paid on time, nobody would need us. We live off people like the man who carried our invoice about in his jacket for two months. Can one be proud of that?","do":"think","shot":"close", "options": [
+   {"text":"The umbrella maker does not make the rain. But you should be the first to be glad when the sun is out.","tone":"honest","add":{"fit":6,"craft":4},"then":"rain"},
+   {"text":"If you mean it, tell your customers which of their clients pays badly. Even if you then earn less.","tone":"bold","add":{"nerve":8},"then":"tell"},
+   {"text":"That is simply how the market works.","tone":"safe","add":{"nerve":-3,"fit":-5},"then":"market"},
+   {"text":"Send the man with the jacket a Christmas hamper.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"hamper"}] },
+  "rain": {"who":"a","say":"She has had three invoices paid on time since then. She rang us to say so! We danced. We earned nothing, and we danced.","do":"laugh","shot":"close"},
+  "tell": {"who":"a","say":"Hamza does that. Secretly. He thinks that I do not know. ... I know it, Hamza. Go on doing it.","do":"nod","shot":"close"},
+  "market": {"who":"b","say":"That is what the man with the jacket says as well.","do":"coffee","shot":"close"},
+  "hamper": {"who":"b","say":"We did! He has not yet confirmed receipt.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"a","say":"What do you want to know from us? An answer within 24 to 48 hours. No, now, go on, I love questions.","do":"sit","shot":"two", "options": [
+   {"text":"What does it cost her? In euros, for that one staircase.","tone":"bold","add":{"craft":5,"nerve":4},"sets":"asked","then":"cost"},
+   {"text":"What is the best excuse on the list?","tone":"funny","secret":"h_net","add":{"fit":8},"sets":["asked","homework","laughed"],"then":"excuse"},
+   {"text":"What does the chair with the short leg remind you of?","tone":"honest","secret":"h_chair","add":{"fit":8,"craft":1},"sets":["asked","homework"],"then":"chair"},
+   {"text":"Hamza, how happy may one sound when one wants money?","tone":"funny","secret":"h_voice","add":{"fit":6,"nerve":2},"sets":["asked","homework","laughed"],"then":"happy"},
+   {"text":"I think I would first like to have everything in writing.","tone":"safe","add":{"nerve":-5,"fit":-2},"then":"writing"}] },
+  "cost": {"who":"a","say":"I will work it out for you, here, on this piece of paper. And if somebody at our place cannot do that in his head, he may not ring anybody.","do":"write","shot":"close"},
+  "excuse": {"who":"b","say":"\"The person who could open the envelope is in Andorra.\" I asked if I could speak to the envelope.","do":"laugh","shot":"close"},
+  "chair": {"who":"a","say":"That you have to sit down on things before you judge them. I sat down. I fell. I paid.","do":"laugh","shot":"close"},
+  "happy": {"who":"b","say":"As if you were ringing about a surprise party. And they are the only ones who have forgotten it.","do":"laugh","shot":"close"},
+  "writing": {"who":"b","say":"Payable in thirty days?","do":"laugh","shot":"close"} } },
+ "hired": [{"who":"a","say":"Yes. And I say it on day zero, not on day eighty-four. Shake my hand, that counts here."},{"who":"b","say":"Good MORNING! This is about your new job! ... Too happy? I will practise it."}],
+ "failed": {
+  "craft": {"who":"a","say":"It is a no this time. You looked at her, and you should have looked behind her: who owes it, and is the work done? Follow one invoice from the workshop to the bank. Then ring me, I pick up.","why":"They liked you, but you checked the wrong side of the invoice."},
+  "fit": {"who":"b","say":"You had good answers. But she rings us at seven in the morning, with sawdust in her voice, and she would like somebody who asks how the staircase is. I did not hear that. No, then. Sorry.","why":"They believe that you can do the work. Nobody asked how the staircase was."},
+  "nerve": {"who":"b","say":"On the fourth call they say: \"We really cannot now.\" You would have apologised and hung up. I would, too, once. It takes practice. Ring us again. And again.","why":"You were right, but you hung up too early."} },
+ "open": ["finance","sales","data"],
+ "jobs": []
+}

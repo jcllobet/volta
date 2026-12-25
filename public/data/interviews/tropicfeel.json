@@ -1,0 +1,66 @@
+{
+ "id": "tropicfeel", "name": "Tropicfeel", "seen": "2026-12-25", "site": "https://shop.tropicfeel.com/", "room": "loft", "gift": "bag",
+ "facts": ["Shoes, clothes and expandable rucksacks for travelling with little (tropicfeel.com)", "One shoe is described as four in one, and there is a wardrobe that goes into the rucksack (tropicfeel.com)", "The office is in Poblenou, dogs are welcome, and part of the year you may work from elsewhere (careers page)", "The wholesale job includes shops, forecasts and the clearance of old stock (advert)"],
+ "slots": { "product": "the rucksack that grows", "customer": "a mountain shop in Hamburg", "customers": "travellers", "mishap": "a pair of left shoes arrives, both of them left" },
+ "people": {
+  "a": { "cast": "office_man", "name": "Martí Noguera", "title": "Runs the wholesale table", "voice": { "gender": "m", "age": 42, "accent": "Barcelona", "mood": "easygoing, exact about weight, bad at sitting" } },
+  "b": { "cast": "pre-ola", "name": "Zofia Nowak", "title": "Tests everything wet", "voice": { "gender": "f", "age": 30, "accent": "Polish", "mood": "deadpan, tough, travels with one bag" } } },
+ "receptionist": { "cast": "student_m", "name": "Guim" },
+ "posters": ["Take it out again", "40 litres of nerves", "Dry by breakfast"], "board": "What came back unused?",
+ "goals": [],
+ "hints": [
+  { "id": "h_sock", "where": "poster", "text": "\"Dry by breakfast.\" Beside it hang six socks with times on them. The last one: \"Hostel, Gdańsk, February: never.\" Signed Z." },
+  { "id": "h_scale", "where": "demo", "text": "The screen shows a rucksack in slices. The heaviest slice is called \"just in case\". A note: \"Martí's own bag. We asked permission.\"" },
+  { "id": "h_sizes", "where": "desk", "text": "Guim at the desk: \"If a shop rings about sizes, give it to Martí. He says everybody wants 42, and somebody has to be nice to 47.\"" },
+  { "id": "h_stone", "where": "bar", "text": "At the bar: \"Zofia carried a stone through nine countries to test a strap. She gave it a name. It has more stamps than I have.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "b", "say": "Hello. This bag is for three days in Lisbon. It belongs to Martí. It is too heavy, and he does not see it. You may take out one thing. What?", "do": "stand point", "shot": "wide", "options": [
+   { "text": "The second pair of shoes. Whoever packs two does not trust the first one.", "tone": "bold", "add": { "nerve": 6, "craft": 2 }, "then": "shoes" },
+   { "text": "First I would ask him what he is afraid of. It is usually rain, or dinner.", "tone": "honest", "add": { "craft": 5, "fit": 3 }, "then": "afraid" },
+   { "text": "I think he will have had his reasons.", "tone": "safe", "add": { "fit": -3, "nerve": -3 }, "then": "reasons" },
+   { "text": "Martí. The bag goes to Lisbon, and he stays here.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "marti" }] },
+  "shoes": { "who": "a", "say": "They are for the evening! ... Yes, all right. We sell a shoe for four occasions, and I travel with two pairs. Please do not write that down.", "do": "laugh", "shot": "close" },
+  "afraid": { "who": "a", "say": "Dinner. There was a dinner in 2016. I was wearing sandals, and it was not that kind of dinner.", "do": "nod", "shot": "close" },
+  "reasons": { "who": "b", "say": "There is an iron in it.", "do": "coffee", "shot": "close" },
+  "marti": { "who": "b", "say": "Then it weighs eleven kilos less. I like the way you calculate.", "do": "laugh", "shot": "two" } } },
+ "case": { "goal": { "text": "Save the order from Hamburg", "flag": "sizes" }, "nodes": {
+  "q": { "who": "a", "say": "A shop in Hamburg took sixty pairs in spring. Left over: four in 38 and nine in 47. Now they want forty more in 42 and 43, and we are nearly out of those ourselves. They ring at four. What do you say?", "do": "point", "shot": "board", "seconds": 22, "options": [
+   { "text": "That we are checking it internally and will get back to them.", "tone": "safe", "add": { "craft": -3, "nerve": -3 }, "then": "internal" },
+   { "text": "How many they can really have, and when the rest comes. And I take the 47s back, another shop is looking for those.", "tone": "honest", "add": { "craft": 9, "fit": 2 }, "sets": "sizes", "then": "swap" },
+   { "text": "Forty, of course. We will see how we manage it.", "tone": "bluff", "add": { "craft": -6 }, "then": "forty" },
+   { "text": "That the nine in 47 are not a leftover. I ask who in Hamburg has big feet and is never told about anything.", "tone": "bold", "secret": "h_sizes", "add": { "craft": 9, "fit": 4 }, "sets": ["sizes", "homework", "laughed"], "then": "big" }] },
+  "internal": { "who": "a", "say": "They have been in retail for thirty years. \"Internally\" means no, and that you do not dare to say it.", "do": "think", "shot": "close" },
+  "swap": { "who": "a", "say": "The 47s go to Rotterdam. There is a man there who writes me thank-you cards. You sell the middle by yourself. The edges, that is the job.", "do": "nod", "shot": "close" },
+  "forty": { "who": "b", "say": "Then sixteen arrive, and he has told his customers forty. I was in a shop once when that happened. I bought nothing and learnt a lot of German.", "do": "frown", "shot": "close" },
+  "big": { "who": "a", "say": "A rowing club! They put up a poster in a rowing club. Nine pairs in one evening. ... Guim told you about 47, admit it.", "do": "laugh", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "b", "say": "We tell people: travel with less. And then we sell them a new rucksack. I sew, I test, I believe in it. But explain that to me.", "do": "sit", "shot": "close", "options": [
+   { "text": "You can only say it if the old one is really worn out. So ask them, before they buy.", "tone": "bold", "add": { "nerve": 8, "craft": 1 }, "then": "worn" },
+   { "text": "One thing that does four jobs is less than four things. But only if the other three then stay in the shop.", "tone": "honest", "add": { "craft": 4, "fit": 6 }, "then": "four" },
+   { "text": "Less is more. That is the great thing about the concept.", "tone": "safe", "add": { "fit": -5, "nerve": -2 }, "then": "concept" },
+   { "text": "It is like a gym. You pay, so that you finally do without something.", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "gym" }] },
+  "worn": { "who": "a", "say": "She said that in a meeting with the whole sales team. There was a pause. Then somebody held up his old bag, and it had been repaired twice.", "do": "nod", "shot": "close" },
+  "four": { "who": "b", "say": "I have one bag, one shoe, one jacket. My flat has an echo. I like the echo.", "do": "nod", "shot": "close" },
+  "concept": { "who": "b", "say": "The concept has nineteen zips. I counted.", "do": "coffee", "shot": "close" },
+  "gym": { "who": "a", "say": "And the most expensive part is the bag you carry there. Fine. I am laughing, but it hurts.", "do": "laugh", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "a", "say": "Ask us something. Zofia answers short, I answer long, on average it is a normal conversation.", "do": "lean", "shot": "two", "options": [
+   { "text": "What is the stone called, and where is it now?", "tone": "funny", "secret": "h_stone", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "stone" },
+   { "text": "What comes back most often, and what does the customer write with it?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "back" },
+   { "text": "What do you do with a fabric that is not dry by breakfast?", "tone": "honest", "secret": "h_sock", "add": { "craft": 7, "fit": 2 }, "sets": ["asked", "homework"], "then": "dry" },
+   { "text": "Martí, what exactly is in the slice called \"just in case\"?", "tone": "bold", "secret": "h_scale", "add": { "fit": 6, "nerve": 3 }, "sets": ["asked", "laughed", "homework"], "then": "slice" },
+   { "text": "Nothing right now, thank you. It was all very inspiring.", "tone": "safe", "add": { "nerve": -5, "fit": -2 }, "then": "nothing" }] },
+  "stone": { "who": "b", "say": "Bogdan. He is on my desk. The strap broke in Laos, Bogdan did not.", "do": "laugh", "shot": "close" },
+  "back": { "who": "b", "say": "Size. \"Too small, but I love you.\" Half of my work is moving that sentence by half a centimetre.", "do": "nod", "shot": "close" },
+  "dry": { "who": "b", "say": "I sleep in it. If I am cold, it goes back to the supplier with a letter. The letter is short.", "do": "nod", "shot": "close" },
+  "slice": { "who": "a", "say": "Batteries, a rope, tea, an adapter for a country that no longer has that plug. ... It is a comfort. Do not take the rope away from me.", "do": "laugh", "shot": "two" },
+  "nothing": { "who": "b", "say": "I packed that sentence once. It weighed nothing, and I never needed it.", "do": "think", "shot": "close" } } },
+ "hired": [ { "who": "b", "say": "Yes." }, { "who": "a", "say": "That was a long speech, for her. She has already cleared half a shelf for you. The rule is: what does not fit on it, you do not need." } ],
+ "failed": {
+  "craft": { "who": "a", "say": "We are taking you out of the bag again, sorry. You sold me the middle, and the middle sells itself. Go into a shop and ask what has been lying there since spring. Whoever has an idea for that can start here.", "why": "You had answers for the easy part. The work begins with what nobody takes." },
+  "fit": { "who": "b", "say": "No. You were correct. We share one table, one dog and one rope, and I do not know yet whether you share.", "why": "They found you correct and far away. It is a very small table." },
+  "nerve": { "who": "a", "say": "Not yet. You wanted Hamburg to like you. They like the ones who say no at four and ring again at five with something better.", "why": "You tried to please the customer instead of helping them." } },
+ "jobs": [
+  { "title": "Wholesale Key Account Manager", "url": "https://careers.tropicfeel.com/jobs/8886795-wholesale-key-account-manager", "seen": "2026-12-25", "team": "Wholesale, hybrid in Poblenou", "family": "sales", "must": ["selling to shops for a fashion or outdoor brand", "liking to negotiate, and to finish", "a feeling for margins"], "duties": ["Find new shops and sell them the season", "Turn old stock into a good deal"] },
+  { "title": "Open Application", "url": "https://careers.tropicfeel.com/jobs/8672050-open-application", "seen": "2026-12-25", "team": "Any team, hybrid in Poblenou", "family": "operations", "must": ["knowing what you do best", "curiosity", "an idea of where you would help"], "duties": ["Tell us which team you would strengthen", "Take one job off somebody's table"] } ]
+}

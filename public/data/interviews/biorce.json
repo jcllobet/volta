@@ -1,0 +1,62 @@
+{
+ "id": "biorce", "name": "Biorce", "seen": "2026-12-25", "site": "https://www.biorce.com/", "room": "lab", "gift": "mug",
+ "facts": ["Plans clinical trials with AI, the platform is called Aika (biorce.com)","Protocol, simulation and feasibility are live modules (home page)","Promises fewer amendments to the protocol (home page)","A human looks over the result (home page: human oversight)"],
+ "slots": {"product":"the study planner","customer":"a research team in Leiden","customers":"clinical teams","mishap":"page forty says eleven visits and page ninety says twelve"},
+ "people": {
+  "a": {"cast":"office_man","name":"Martí Casals","title":"Runs the clinical product","voice":{"gender":"m","age":46,"accent":"Barcelona","mood":"dry, careful, allergic to big words"}},
+  "b": {"cast":"tit-marta","name":"Júlia Deulofeu","title":"Writes the study plans","voice":{"gender":"f","age":38,"accent":"Figueres","mood":"cheerful, reads the footnotes first"}} },
+ "receptionist": {"cast":"student_m","name":"Unai"},
+ "posters": ["Read the footnote","Version 14, final","People, not subjects"], "board": "Who has time on Mondays?",
+ "goals": [],
+ "hints": [
+  {"id":"h_bus","where":"poster","text":"\"People, not subjects.\" Somebody has added a timetable to it: a bus from Berga, twice a day. \"She takes part. She needs four hours for ten minutes. Think of the bus.\""},
+  {"id":"h_foot","where":"desk","text":"Unai at the desk: \"Júlia has hidden a sentence in every plan she writes. In a footnote. If you find it, she pays for lunch.\""},
+  {"id":"h_version","where":"demo","text":"A file list on the screen: \"Plan_final\", \"Plan_final_2\", \"Plan_really_final\", \"Plan_Martí_do_not_touch\". Next to it a much shorter list. It has one line."},
+  {"id":"h_word","where":"bar","text":"At the bar two people are putting coins into a jar labelled \"revolution\": \"Fifty cents for each time somebody says it. Martí invented that. It paid for the Christmas dinner.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"b","say":"I have found it! Page 12: eleven visits. Page 88: twelve visits. A hundred and sixty-four pages, nine people had signed it. Do you know what that means?","do":"stand laugh","shot":"wide","options": [
+   {"text":"That nine people read page 12.","tone":"bold","add":{"craft":5,"fit":3,"nerve":5},"then":"nine"},
+   {"text":"That one visit exists only on paper, and somebody would have come for it.","tone":"honest","add":{"craft":6,"fit":4},"then":"visit"},
+   {"text":"That you ought to go out more.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"out"},
+   {"text":"That attention to detail is important.","tone":"safe","add":{"craft":-4,"fit":-7,"nerve":-2},"then":"detail"} ]},
+  "nine": {"who":"a","say":"Ten. I signed it, too. I did read page 12, it is a very good page.","do":"coffee","shot":"close"},
+  "visit": {"who":"b","say":"On a Wednesday, with a day off work. Nobody would have been there. That is what I think of when I read page 88.","do":"nod","shot":"close"},
+  "out": {"who":"b","say":"My sister says that. In the same voice, too.","do":"laugh","shot":"close"},
+  "detail": {"who":"a","say":"That is on page three. All of them have read page three.","do":"think","shot":"close"} } },
+ "case": { "goal": {"text":"Make a plan that people can live with","flag":"plan"}, "nodes": {
+  "q": {"who":"a","say":"A plan for a study. Nobody signs up. It asks too much of the people who should take part. Two of these can go, without us learning any less. Which two?","do":"point","shot":"board","task":{"kind":"pick","ask":"Which two do you cross out?","count":2,"items":["Blood pressure at each visit: that is the main question","A third questionnaire that asks the same as the first two","A look at how people are after the first dose","An extra visit on Mondays at eight, to hand in a form","A sheet that explains everything in plain words"],"right":[1,3],"good":{"add":{"craft":9,"fit":4},"sets":"plan","then":"good"},"ok":{"add":{"craft":2},"then":"ok"},"bad":{"add":{"craft":-7,"fit":-2},"then":"bad"}}},
+  "good": {"who":"b","say":"Yes! The form can come by post, and asking three times does not make it truer. Now somebody can say yes who also has a job.","do":"nod","shot":"close"},
+  "ok": {"who":"a","say":"One of them. For the other one, imagine that you live in Berga and the bus goes twice a day.","do":"nod","shot":"close"},
+  "bad": {"who":"a","say":"You have cut away what we wanted to know, and kept the paper. That does happen. Usually it takes a committee for it.","do":"think","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"A plan used to take months. Now a machine writes a first one before lunch. My old professor asks me: and you trust that? What should I answer her?","do":"lean","shot":"close","options": [
+   {"text":"No, you check it. The time that you save on the writing goes into the reading. Otherwise you have saved nothing.","tone":"honest","add":{"craft":8,"fit":3,"nerve":1},"then":"read"},
+   {"text":"Show her where the machine was wrong last week. If you have no example, she is right.","tone":"bold","add":{"craft":4,"nerve":8},"then":"wrong"},
+   {"text":"That artificial intelligence is the future of medicine.","tone":"safe","add":{"craft":-5,"fit":-7,"nerve":-1},"then":"future"},
+   {"text":"That lunch is quite late in Spain.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"lunch"},
+   {"text":"As much as you trust a file called \"Plan_final_2\". One reads it, and one looks for the third.","tone":"bold","secret":"h_version","add":{"craft":5,"fit":4,"nerve":2},"sets":"homework","then":"files"} ]},
+  "read": {"who":"b","say":"She made us read out loud. All of it, taking turns. I still do it. My cat knows a lot about dosage.","do":"laugh","shot":"close"},
+  "wrong": {"who":"a","say":"I have four. In a folder, with the date. I will take them to her. I think that she will even cook.","do":"nod","shot":"close"},
+  "future": {"who":"b","say":"Clink. That is fifty cents. It is nearly the same word.","do":"laugh","shot":"close"},
+  "files": {"who":"a","say":"Who has shown you ... Júlia. Since we have one list with one line I sleep better. I still have the old ones. In a folder called \"Nothing\".","do":"laugh","shot":"close"},
+  "lunch": {"who":"a","say":"That is the first defence I have heard today that holds up.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"b","say":"Ask. Also things that are on page 88. Above all those.","do":"sit","shot":"two","options": [
+   {"text":"What is in the footnote? The one you hide.","tone":"funny","secret":"h_foot","add":{"craft":4,"fit":9},"sets":["asked","laughed","homework"],"then":"foot"},
+   {"text":"How do you ask the lady with the bus, before you write the plan and not after?","tone":"honest","secret":"h_bus","add":{"craft":7,"fit":6},"sets":["asked","homework"],"then":"bus"},
+   {"text":"What did the jar buy last, and who paid most?","tone":"funny","secret":"h_word","add":{"craft":1,"fit":8,"nerve":1},"sets":["asked","laughed","homework"],"then":"jar"},
+   {"text":"Which button will you never let the machine press?","tone":"bold","add":{"craft":4,"nerve":7},"sets":"asked","then":"button"},
+   {"text":"How many people work here?","tone":"safe","add":{"craft":-2,"fit":-4,"nerve":-1},"then":"many"} ]},
+  "foot": {"who":"b","say":"\"If you are reading this, thank you. Júlia.\" In four years three people have written to me. One is now a very good friend.","do":"nod","shot":"close"},
+  "bus": {"who":"a","say":"We rang her. She had three sentences for us, and two of them are in the plan now. The third one was about the bus company.","do":"nod","shot":"close"},
+  "jar": {"who":"a","say":"Prawns. And I did. I had given a talk in front of investors. It lasted half an hour, and cost me eleven euros.","do":"laugh","shot":"close"},
+  "button": {"who":"a","say":"\"Sign.\" There is a name there, and a hand belongs to the name. The rest we can discuss.","do":"nod","shot":"close"},
+  "many": {"who":"b","say":"That is on the internet. In a footnote, probably.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"a","say":"I do not like big words, so here is a small one: yes. From both of us. Unanimous, and without an appendix."},{"who":"b","say":"Your contract has nine pages. Read all of the footnotes, please. I had a little time this morning."}],
+ "failed": {
+  "craft": {"who":"a","say":"Not today. You wanted to shorten it, which is right, but you did not ask first what we want to find out. Take any plan, cross out half, and tell me what is missing. Then come.","why":"They liked talking to you, but you cut before you had asked what for."},
+  "fit": {"who":"b","say":"It is a no, sadly. Everything you said about the plan was right. I waited for somebody to get on the bus in one of your sentences. Nobody did.","why":"They believe in your head. They did not hear the people who take part."},
+  "nerve": {"who":"a","say":"No, not yet. Nine people had signed. Here somebody has to be the tenth and say no. I do not think you would have liked to do that today.","why":"They found you thorough, but you did not want to contradict anybody."} },
+ "jobs": [],
+ "open": ["science","data","software"]
+}

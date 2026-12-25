@@ -1,0 +1,67 @@
+{
+ "id": "waiis", "name": "WAIIS", "seen": "2026-12-25", "site": "https://waiis.com/", "room": "garden", "gift": "cap",
+ "facts": ["An app for sharing a car with somebody who is going there anyway (waiis.com)","For the daily way to work and for single trips; it also shows public transport (waiis.com)","Drivers earn up to 0.07 euros per kilometre (waiis.com)","The app looks for a match by itself, without long chats (waiis.com)","Office at Rambla de Catalunya 49 (sheet)"],
+ "slots": {"product":"the app for shared drives","customer":"a nurse who starts at seven in Bellvitge","customers":"commuters","mishap":"the driver loves silence and the passenger loves opera"},
+ "people": {
+  "a": {"cast":"shopper_woman","name":"Noemí Tarrés","title":"Runs the routes","voice":{"gender":"f","age":40,"accent":"Martorell","mood":"early riser, practical, hums"}},
+  "b": {"cast":"suit_man","name":"Albert Soldevila","title":"Matches drivers and passengers","voice":{"gender":"m","age":46,"accent":"Cerdanyola","mood":"a matchmaker, tactful, curious"}} },
+ "receptionist": {"cast":"student_f","name":"Candela"},
+ "posters": ["Three seats are empty","Radio: ask first","Two minutes is late"], "board": "06:20, all alone",
+ "goals": [],
+ "hints": [
+  {"id":"h_radio","where":"poster","text":"\"Radio: ask first.\" Under it is a list of what people have agreed on: \"News until Martorell, then silence.\" \"Only flamenco.\" \"He sings, I drive.\""},
+  {"id":"h_map","where":"demo","text":"On the screen the motorways at twenty past six, thousands of little points. Almost all of them have a 1 on them. A few have a 2. Next to a single 4 somebody has drawn a heart."},
+  {"id":"h_couple","where":"desk","text":"Candela at the desk: \"Albert matched two people for the industrial estate in Rubí. They married in May. He says that this was not in the specification.\""},
+  {"id":"h_back","where":"bar","text":"At the bar: \"Everybody thinks about the way there. Noemí always asks about the way back. She once stood in Abrera for two hours, in the rain, with a cake.\""} ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "Good morning. How did you get here? I ask everybody that, and I am afraid I am listening closely.", "do": "stand shake", "shot": "wide", "options": [
+   {"text":"By bicycle, downhill. The way back is a problem for later.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"bike"},
+   {"text":"By metro. I stood, and beside me ran a road full of cars with one person in each.","tone":"honest","add":{"craft":4,"fit":3},"then":"metro"},
+   {"text":"By car, alone. I looked at your page on the way up, and I felt found out.","tone":"bold","add":{"nerve":5,"fit":3},"then":"car"},
+   {"text":"In the most sustainable way possible, of course.","tone":"safe","add":{"fit":-5,"nerve":-2},"then":"way"}] },
+  "bike": {"who":"b","say":"The way back is always the real question. Noemí will like you.","do":"laugh","shot":"close"},
+  "metro": {"who":"a","say":"Those are mine! I look at them every morning and think: three empty seats, three empty seats, three empty seats. It is like counting sheep, only one wakes up from it.","do":"laugh","shot":"close"},
+  "car": {"who":"b","say":"Thank you. Nine out of ten say \"by train\" and are looking for their car key while they say it.","do":"laugh","shot":"close"},
+  "way": {"who":"a","say":"That is not a means of transport. Did it have wheels?","do":"think","shot":"close"} } },
+ "case": { "goal": {"text":"Bring the nurse home","flag":"home"}, "nodes": {
+  "q": { "who": "b", "say": "A nurse and a technician share a car, the same hospital, the same shift. For three weeks it goes well. Today her shift runs over, half an hour. He is standing downstairs and wants to go home to his children. What should the app do?", "do": "lean", "shot": "over", "seconds": 20, "options": [
+   {"text":"Nothing. They are adults, they can sort it out.","tone":"safe","add":{"craft":-5,"fit":-3},"then":"adults"},
+   {"text":"Ask her early: \"Will it be late?\" One tap, he leaves with a clear conscience, and she gets the next way home at once.","tone":"honest","add":{"craft":9,"fit":3},"sets":"home","then":"tap"},
+   {"text":"Think of the way back first. Before she gets in in the morning she has to know how she gets home if it goes wrong.","tone":"bold","secret":"h_back","add":{"craft":8,"nerve":3},"sets":["homework","home"],"then":"back"},
+   {"text":"Make him wait. He agreed to it.","tone":"bluff","add":{"craft":-4,"fit":-6},"then":"wait"},
+   {"text":"I would ask both of them what they did today. They have certainly invented something already.","tone":"bold","add":{"craft":4,"fit":4},"then":"invented"}] },
+  "adults": {"who":"a","say":"They are. They were very polite, and since then she has been driving alone. Two cars again, and nobody has complained. That is the worst kind.","do":"think","shot":"close"},
+  "tap": {"who":"b","say":"\"With a clear conscience.\" Without that he does not drive with anybody next week. We lose more people through a bad conscience than through traffic jams.","do":"nod","shot":"close"},
+  "back": {"who":"a","say":"Abrera. Rain. A lemon cake. I have sworn to myself: nobody gets in here in the morning without knowing how they will get out in the evening.","do":"nod","shot":"close"},
+  "wait": {"who":"b","say":"He would wait. Once. With both hands on the wheel. She would feel that for the whole motorway.","do":"frown","shot":"close"},
+  "invented": {"who":"b","say":"They had! A sock on the rear mirror: \"It is getting late today.\" You cannot build that. You can only copy it.","do":"laugh","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "I want to be honest with you. If we fill a seat, perhaps somebody is sitting there who took the train yesterday. Then we have not removed a car, we have emptied a train. How would you deal with that?", "do": "think", "shot": "close", "options": [
+   {"text":"Every shared journey is a success.","tone":"safe","add":{"fit":-4,"nerve":-4},"then":"success"},
+   {"text":"Ask how they travelled before. And where there is a good train, show the train first.","tone":"honest","add":{"craft":6,"fit":3},"then":"train"},
+   {"text":"Count only cars that stayed at home. The figure will be smaller, and you will be able to look at it.","tone":"bold","add":{"nerve":7,"craft":2},"then":"count"},
+   {"text":"Then put the empty seats on rails.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"rails"}] },
+  "success": {"who":"b","say":"My cousin and I share a car to go to the baker's. It is eighty metres. Please put that on the list of successes.","do":"laugh","shot":"close"},
+  "train": {"who":"a","say":"It costs us a ride, and it brings them back. Somebody who was told \"take the train today\" believes us on the next day, too.","do":"nod","shot":"close"},
+  "count": {"who":"a","say":"... It will be considerably smaller. I shall need a coffee before I write it down. But then I would not have to hum in that meeting any more.","do":"think","shot":"close"},
+  "rails": {"who":"b","say":"Noemí, somebody has invented the train. We must react.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": { "who": "b", "say": "Your turn. As on a drive: one may ask anything, only not in the roundabout.", "do": "sit", "shot": "two", "options": [
+   {"text":"Did they invite you, the two from Rubí?","tone":"funny","secret":"h_couple","add":{"fit":8},"sets":["asked","laughed","homework"],"then":"wedding"},
+   {"text":"\"He sings, I drive.\" How long did that go well?","tone":"funny","secret":"h_radio","add":{"fit":6,"craft":2},"sets":["asked","laughed","homework"],"then":"sings"},
+   {"text":"What does it take to turn a 1 on the map into a 2? Not in theory: the first time.","tone":"honest","secret":"h_map","add":{"craft":7,"nerve":1},"sets":["asked","homework"],"then":"one"},
+   {"text":"When did you last match two people wrongly?","tone":"bold","add":{"nerve":5,"craft":3},"sets":"asked","then":"wrong"},
+   {"text":"No, we can go.","tone":"safe","add":{"nerve":-5,"fit":-3},"then":"none"}] },
+  "wedding": {"who":"b","say":"At the table with the driving instructors! They drove away in the car in question. Three empty seats, and I cried nevertheless.","do":"laugh","shot":"close"},
+  "sings": {"who":"a","say":"Two years. Then he got a better job, somewhere else. She rang us. She did not want a new passenger, she wanted to know what the song was called.","do":"nod","shot":"close"},
+  "one": {"who":"a","say":"A colleague whose name one knows. It is never about the money, seven cents! It is about who sits there. The second time is easy.","do":"nod","shot":"close"},
+  "wrong": {"who":"b","say":"A hunter and a vegan, on the way to Vic. Perfect route, perfect times. They argued every day, and they never missed one. I am no longer sure whether it was wrong.","do":"laugh","shot":"close"},
+  "none": {"who":"a","say":"Seat belt? ... Exactly. One always forgets something.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"a","say":"There is a seat free with us. It was waiting for you, I think. Do you get in?"},{"who":"b","say":"And we have thought of the way back. You get out whenever you like. But I would bet that you stay on."}],
+ "failed": {
+  "craft": {"who":"a","say":"Not today. You planned the way there for everybody and nobody got home. Go to work with a stranger for a week, the way back as well. Then come and tell me at which point it hurt.","why":"They liked you, but nobody would have got home in the evening."},
+  "fit": {"who":"b","say":"Punctual, safe, a good route. I tried to imagine you beside a stranger at twenty past six in the morning, and it became very quiet in the car. I match people for a living. No.","why":"They trust your route. They could not imagine the conversation in the car."},
+  "nerve": {"who":"a","say":"Whenever somebody indicated, you gave way. All afternoon. That is polite, and one never gets onto the motorway. Come again and put your foot down.","why":"You knew the way, and let everybody else go first."} },
+ "open": ["operations","marketing","customers"],
+ "jobs": []
+}

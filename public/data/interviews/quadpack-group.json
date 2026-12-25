@@ -1,0 +1,67 @@
+{
+ "id": "quadpack-group", "name": "Quadpack Group", "seen": "2026-12-25", "site": "https://www.quadpack.com/", "room": "factory", "gift": "bag",
+ "facts": [ "Designs and makes packaging for beauty brands: jars, droppers, lipsticks, airless pumps (quadpack.com)", "Wood for cosmetics for 25 years", "Refill jars made of glass (news 2026)", "New EU rules on packaging waste are in force and occupy the customers (news 2026)", "Now part of the PSB Industries group, together with Texen" ],
+ "slots": { "product": "the refill jar", "customer": "a small skincare brand in Girona", "customers": "beauty brands", "mishap": "the pump gives up one gram before the end" },
+ "people": {
+  "a": { "cast": "office_man", "name": "Albert Lledó", "title": "Runs product development", "voice": { "gender": "m", "age": 44, "accent": "Torelló", "mood": "tactile, thorough, opens and closes everything" } },
+  "b": { "cast": "recep_woman", "name": "Judit Hernández", "title": "Tests pumps and lids", "voice": { "gender": "f", "age": 32, "accent": "Terrassa", "mood": "fast hands, dry humour, cream on her sleeve" } } },
+ "receptionist": { "cast": "student_m", "name": "Isma" },
+ "posters": [ "Click, not clack", "The last gram", "Oak is not beech" ], "board": "Pump 41 and then nothing",
+ "goals": [],
+ "hints": [
+  { "id": "h_click", "where": "poster", "text": "\"Click, not clack.\" Beside it a row of lipstick caps to try out. Under the third: \"This sound took us seven weeks. Please do not play with it. J.\" It is very worn." },
+  { "id": "h_cream", "where": "demo", "text": "A machine presses a pump, again and again. A label: \"With water: 300 strokes, perfect. With the customer's cream: 41. Water never bought a moisturiser.\"" },
+  { "id": "h_wood", "where": "desk", "text": "Isma at the desk: \"Give Albert something made of wood and he smells it. He guessed the forest once. The customer was moved. It was a guess, but do not tell her.\"" },
+  { "id": "h_aunt", "where": "bar", "text": "At the bar: \"Judit's aunt cuts every tube open with scissors to get at the rest. Judit has a photo of those scissors above her desk. She calls it her quality department.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "b", "say": "Eyes shut, please. Hand out. There are two lipsticks, you open and close both. One costs four euros, the other one forty. ... Well? Which is which, and how do you know?", "do": "point", "shot": "close", "options": [
+   { "text": "The second one is the expensive one. It closes by itself for the last millimetre.", "tone": "honest", "add": { "craft": 7, "fit": 2 }, "then": "milli" },
+   { "text": "I cannot tell. And if I cannot, then somebody is paying thirty-six euros for a box.", "tone": "bold", "add": { "nerve": 8 }, "then": "box" },
+   { "text": "The left one said clack.", "tone": "funny", "secret": "h_click", "add": { "fit": 8, "craft": 1 }, "sets": [ "laughed", "homework" ], "then": "clack" },
+   { "text": "Both feel very high quality.", "tone": "safe", "add": { "fit": -4, "craft": -3 }, "then": "both" }] },
+  "milli": { "who": "a", "say": "The last millimetre! There is a small ring inside, one does not see it. I have explained that ring at two weddings.", "do": "laugh", "shot": "close" },
+  "box": { "who": "a", "say": "... It happens. We have had that customer. We made his box quieter, and he made his price smaller. Both were better for it.", "do": "nod", "shot": "close" },
+  "clack": { "who": "b", "say": "You have been playing with number three. Everybody plays with number three. We are going to need a fourth number three.", "do": "laugh", "shot": "close" },
+  "both": { "who": "b", "say": "One of them is from the petrol station.", "do": "coffee", "shot": "close" } } },
+ "case": { "goal": { "text": "Ask what was inside at the test", "flag": "cream" }, "nodes": {
+  "q": { "who": "b", "say": "A small brand, first big order. Airless pump, tested, three hundred strokes, no fault. Then they fill in their cream, and at stroke forty-one nothing comes out. The launch is in five weeks. What do you ask first?", "do": "point", "shot": "over", "seconds": 24, "options": [
+   { "text": "What was in it when it was tested. If it was water, then nobody has tested it yet.", "tone": "honest", "add": { "craft": 10 }, "sets": "cream", "then": "water" },
+   { "text": "For two kilos of their cream, today, by courier. Everything else is talk.", "tone": "bold", "add": { "craft": 7, "nerve": 4 }, "sets": "cream", "then": "kilo" },
+   { "text": "Whether the cream has been changed since the sample. Thicker, colder, with little grains in it?", "tone": "honest", "add": { "craft": 9, "fit": 1 }, "sets": "cream", "then": "grain" },
+   { "text": "Whether they are using the pump correctly.", "tone": "safe", "add": { "fit": -5, "craft": -2 }, "then": "using" },
+   { "text": "I promise them a new pump in two weeks.", "tone": "bluff", "add": { "craft": -7 }, "then": "weeks" }] },
+  "water": { "who": "b", "say": "Water! Of course it was water. Water goes through anything. I have been saying it for years: water is not a customer.", "do": "nod", "shot": "close" },
+  "kilo": { "who": "a", "say": "It arrived in a lunch box. With a heart on the lid. Judit pumped until midnight, and she had wonderful hands afterwards.", "do": "laugh", "shot": "close" },
+  "grain": { "who": "b", "say": "Apricot kernels. \"Only a very little.\" In a valve as thin as a hair. She had not mentioned it because it was meant to be a surprise.", "do": "laugh", "shot": "close" },
+  "using": { "who": "a", "say": "One presses on top. I believe that they have found out.", "do": "frown", "shot": "close" },
+  "weeks": { "who": "a", "say": "A mould takes months. You have just sold somebody a miracle, and now I have to go and fetch it.", "do": "frown", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "I spend a year on a jar. The weight, the lid, the sound. At a trade fair a man turned it in his hands for a long time and said, quite kindly: \"Beautiful rubbish.\" I had no answer. What should I have said?", "do": "lean", "shot": "close", "options": [
+   { "text": "That he is right about the first jar. And then put the second one in his hand, the one that you only refill.", "tone": "honest", "add": { "fit": 5, "craft": 5 }, "then": "refill" },
+   { "text": "Ask him what a jar would have to be like for him to keep it. And then you build that one.", "tone": "bold", "add": { "nerve": 5, "fit": 5 }, "then": "ask" },
+   { "text": "Begin with the scissors. As long as people have to cut a tube open, there is still something to do for you.", "tone": "honest", "secret": "h_aunt", "add": { "craft": 7, "fit": 3 }, "sets": "homework", "then": "scissors" },
+   { "text": "That our materials are recyclable.", "tone": "safe", "add": { "fit": -4, "nerve": -3 }, "then": "recycle" }] },
+  "refill": { "who": "a", "say": "The thick glass one, that one is mine. It has to be so beautiful that one is ashamed to throw it away. That is the only trick.", "do": "nod", "shot": "close" },
+  "ask": { "who": "a", "say": "I ran after him and did just that. \"With a dragon on it.\" I laughed. He did not. I still have the drawing of the dragon.", "do": "think", "shot": "close" },
+  "scissors": { "who": "b", "say": "The last gram! My aunt rings me after every tube. With the weight. She has kitchen scales. She is merciless.", "do": "laugh", "shot": "close" },
+  "recycle": { "who": "b", "say": "He would have asked: \"And do people do it?\" We have a whole department for that question.", "do": "coffee", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "b", "say": "Now you. You may open and close things while you think, everybody here does it. It sounds like a wood full of crickets.", "do": "sit", "shot": "two", "options": [
+   { "text": "What did you develop that was beautiful and that nobody could open?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "open" },
+   { "text": "How long would three hundred strokes with real cream take, and why does one not always do it that way?", "tone": "honest", "secret": "h_cream", "add": { "craft": 8 }, "sets": [ "asked", "homework" ], "then": "real" },
+   { "text": "Albert, here is a pencil. Which forest?", "tone": "funny", "secret": "h_wood", "add": { "fit": 9 }, "sets": [ "laughed", "asked", "homework" ], "then": "forest" },
+   { "text": "Wood moves. How do you get a lid of it to close in Oslo as well as in Dubai?", "tone": "honest", "add": { "craft": 8 }, "sets": "asked", "then": "wood" },
+   { "text": "Who are your most important customers?", "tone": "safe", "add": { "nerve": -3, "fit": -3 }, "then": "who" }] },
+  "open": { "who": "a", "say": "A bottle without a visible lid. It won a prize. At the ceremony the minister could not open it. She held on to it all evening, very bravely.", "do": "laugh", "shot": "close" },
+  "real": { "who": "b", "say": "Two days, because one has to wait like a person does in the morning. People do not press three hundred times in a row. Except for my nephew.", "do": "nod", "shot": "close" },
+  "forest": { "who": "a", "say": "... Hm. Cedar. North slope. A little rain. ... Isma has told you, hasn't he? It is a guess! But the north slope is always moving.", "do": "laugh", "shot": "two" },
+  "wood": { "who": "a", "say": "One leaves it half a hair of room, and one asks the tree. No, really. One lets it dry until it does not want to move any more. That is patience, not technology.", "do": "nod", "shot": "close" },
+  "who": { "who": "b", "say": "The ones whose cream arrives in a lunch box. The others have a department for it.", "do": "laugh", "shot": "close" } } },
+ "hired": [ { "who": "b", "say": "Click. ... Did you hear? Not clack." }, { "who": "a", "say": "We start on Monday. You get a drawer, and in one year it will be full of lids. Nobody knows why. It is the same with all of us." } ],
+ "failed": {
+  "craft": { "who": "b", "say": "Not today. You believed in three hundred strokes and did not ask with what. Take apart a pump from your bathroom, and put it together again. One spring will be left over. Then ring me.", "why": "They liked you, but you did not ask what the pump had been tested with." },
+  "fit": { "who": "a", "say": "I put nine lids on the table for you. You did not touch one of them. I know, one is well brought up. But here everybody has to touch. I am sorry.", "why": "They believe that you are able. They saw that you did not touch a single lid." },
+  "nerve": { "who": "a", "say": "Five weeks to go, the customer is crying, and one says \"of course, no problem\". I heard you take a breath for it. We need somebody who then says: \"Not in five weeks.\"", "why": "They needed somebody who does not promise a mould in two weeks." } },
+ "open": [ "hardware", "operations", "sales" ],
+ "jobs": []
+}

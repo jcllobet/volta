@@ -1,0 +1,70 @@
+{
+ "id": "typeform", "name": "Typeform", "seen": "2026-12-25", "site": "https://www.typeform.com/", "room": "garden", "gift": "mug",
+ "facts": [ "Online forms that show one question at a time (typeform.com)", "More than 150,000 businesses, 500 million answers a year (adverts)", "Fully remote by design (adverts)", "AI can write a form, sort the answers and lead an interview (site)", "Connected with tools like Slack and Hubspot" ],
+ "slots": { "product": "the form builder", "customer": "a wedding planner in Sitges", "customers": "survey makers", "mishap": "the form says goodbye before the last question" },
+ "people": {
+  "a": { "cast": "qid-rosa", "name": "Dolors Jofre", "title": "Runs research and product", "voice": { "gender": "f", "age": 61, "accent": "Barcelona", "mood": "soft voice, very sharp, enjoys a pause" } },
+  "b": { "cast": "dad", "name": "Stefan Klein", "title": "Looks after the questions", "voice": { "gender": "m", "age": 37, "accent": "Cologne", "mood": "friendly, orderly, counts everything" } } },
+ "receptionist": { "cast": "student_m", "name": "Kiko" },
+ "posters": [ "One at a time", "Why do you ask?", "* is not an answer" ], "board": "They left at question 5",
+ "goals": [],
+ "hints": [
+  { "id": "h_star", "where": "poster", "text": "\"* is not an answer.\" Underneath, small: \"Every little star says: we do not trust you to tell us. Take one away and see what happens.\"" },
+  { "id": "h_five", "where": "demo", "text": "The screen shows a form as a staircase. Many people on steps one to four, few after that. On step five it says: \"Your telephone number\"." },
+  { "id": "h_train", "where": "desk", "text": "Kiko at the desk: \"Nobody works here, really. They all sit at home. Today both of them have come by train, for you. Stefan has ironed something.\"" },
+  { "id": "h_other", "where": "bar", "text": "At the bar, over an horchata: \"Dolors only ever reads the box 'Other'. She says that everything we did not know is in it. She has a favourite: 'Other: yes, but sadly.'\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "Sit down, please. We have a rule in this room: one question at a time. For both sides. Stefan counts. Here is mine. What was the last form that made you furious?", "do": "sit", "shot": "two", "options": [
+   { "text": "One that wanted my address, and then again, \"to confirm\". After that it had forgotten both.", "tone": "honest", "add": { "craft": 4, "fit": 4 }, "then": "both" },
+   { "text": "Yours, to get in here. It asked why I want to come. That is question nine, not question one.", "tone": "bold", "add": { "nerve": 6, "craft": 2 }, "then": "nine" },
+   { "text": "Is that one question or two?", "tone": "funny", "add": { "fit": 5, "nerve": 1 }, "sets": "laughed", "then": "one" },
+   { "text": "I find forms fine, really.", "tone": "safe", "add": { "fit": -5, "craft": -3 }, "then": "fine" }] },
+  "both": { "who": "b", "say": "I know that form. I know the man who made it. He is a very nice person, and he has never moved house.", "do": "think", "shot": "close" },
+  "nine": { "who": "a", "say": "... Write that down, Stefan. First one offers a chair, and only then does one ask about the reasons.", "do": "nod", "shot": "close" },
+  "one": { "who": "b", "say": "One! It had a comma, but it was one. You have one as well now. Use it wisely.", "do": "laugh", "shot": "close" },
+  "fine": { "who": "b", "say": "Nobody has ever said that. I have five hundred million answers a year to look through, and that is not one of them.", "do": "coffee", "shot": "close" } } },
+ "case": { "goal": { "text": "Say what a question costs", "flag": "cost" }, "nodes": {
+  "q": { "who": "b", "say": "A real form. Fourteen questions, a request for a quote. A thousand people begin, and at question five more than half of them leave. Question five is: \"Your telephone number\". Sales says it stays. What do you do?", "do": "point", "shot": "screen", "seconds": 24, "options": [
+   { "text": "Put it at the very end and say what it is for. \"So that Marta can ring you on Thursday.\" You give Marta a number, not a form.", "tone": "honest", "add": { "craft": 9, "fit": 3 }, "sets": "cost", "then": "marta" },
+   { "text": "Ask sales how many of those numbers they rang last month. Then we see if we need the question at all.", "tone": "bold", "add": { "craft": 7, "nerve": 6 }, "sets": "cost", "then": "rang" },
+   { "text": "Take the little star off. Whoever wants a call will write it down anyway.", "tone": "honest", "secret": "h_star", "add": { "craft": 8, "fit": 2 }, "sets": "homework", "then": "star" },
+   { "text": "Make the field red, so that people notice it.", "tone": "safe", "add": { "craft": -9 }, "then": "red" },
+   { "text": "Whoever leaves was not a real customer.", "tone": "bluff", "add": { "fit": -4, "craft": -4 }, "then": "real" }] },
+  "marta": { "who": "a", "say": "There. A name and a day. People do not mind being asked. They mind not knowing what comes after.", "do": "nod", "shot": "close" },
+  "rang": { "who": "b", "say": "Eleven. Of four hundred and six. I did not say anything, I only sent the chart. With a smiley, so that it would hurt less.", "do": "laugh", "shot": "close" },
+  "star": { "who": "a", "say": "We tried it. More numbers came than before. I found that so beautiful that I was no use for the rest of the day.", "do": "laugh", "shot": "close" },
+  "red": { "who": "b", "say": "They noticed it. That was exactly the problem.", "do": "frown", "shot": "close" },
+  "real": { "who": "a", "say": "One of them wrote to us. She was on a bus, she did not want to say her number aloud. She bought elsewhere, and a lot.", "do": "think", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "A machine can write the questions today. Soon a machine will answer them, too. Then two machines are being very polite to each other. What are we for, then?", "do": "lean", "shot": "close", "options": [
+   { "text": "For the box \"Other\". No machine writes \"yes, but sadly\".", "tone": "honest", "secret": "h_other", "add": { "fit": 7, "craft": 4 }, "sets": "homework", "then": "sadly" },
+   { "text": "For deciding what is worth asking. A machine can write forty questions. Somebody has to strike out thirty-seven.", "tone": "honest", "add": { "craft": 6, "fit": 2 }, "then": "strike" },
+   { "text": "If nobody wants to know the answer, there should be no form. You could say that to customers. It will cost you some.", "tone": "bold", "add": { "nerve": 9 }, "then": "nobody" },
+   { "text": "AI is only a tool.", "tone": "safe", "add": { "nerve": -5, "fit": -3 }, "then": "tool" },
+   { "text": "Somebody has to tell the machine to skip question five.", "tone": "funny", "add": { "fit": 4 }, "sets": "laughed", "then": "skip" }] },
+  "sadly": { "who": "a", "say": "You have been talking to people. Good. That one hangs over my desk. The question was if they would recommend their own wedding.", "do": "laugh", "shot": "close" },
+  "strike": { "who": "b", "say": "Thirty-seven. I have a drawer for those that were struck out. Some of them are really well made. I visit them.", "do": "laugh", "shot": "close" },
+  "nobody": { "who": "a", "say": "I have lost a customer that way. He asked nine thousand employees if they were happy, and he did not want to see it. I would do it again.", "do": "nod", "shot": "close" },
+  "tool": { "who": "b", "say": "So is a trumpet. It depends a lot on the hour and on the neighbours.", "do": "coffee", "shot": "close" },
+  "skip": { "who": "b", "say": "I will put that on a shirt.", "do": "laugh", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "a", "say": "Now we change sides. One question. If it is good, you may have another.", "do": "sit", "shot": "over", "options": [
+   { "text": "You both work from home and came by train for this. What can you see here that a screen does not show you?", "tone": "honest", "secret": "h_train", "add": { "fit": 6, "craft": 3 }, "sets": [ "asked", "homework" ], "then": "train" },
+   { "text": "Which question did you ask people for years, and should never have asked?", "tone": "bold", "add": { "nerve": 5, "craft": 4 }, "sets": "asked", "then": "never" },
+   { "text": "What did people do on step five before there was a step five?", "tone": "honest", "secret": "h_five", "add": { "craft": 6, "fit": 2 }, "sets": [ "asked", "homework" ], "then": "five" },
+   { "text": "Can I have the second one first?", "tone": "funny", "add": { "fit": 6, "nerve": 1 }, "sets": [ "laughed", "asked" ], "then": "second" },
+   { "text": "No question, thank you, it was all very interesting.", "tone": "safe", "add": { "nerve": -5, "fit": -3 }, "then": "none" }] },
+  "train": { "who": "a", "say": "If somebody looks at the other one while I am speaking. You did, when he laughed. On a screen, everybody looks at everybody. So, at nobody.", "do": "nod", "shot": "close" },
+  "never": { "who": "b", "say": "\"How did you hear about us?\" For years everybody wrote \"a friend\". There is somewhere a person who has a hundred thousand friends.", "do": "laugh", "shot": "close" },
+  "five": { "who": "b", "say": "They went on to six! We only noticed when the question was added. A question never shows you whom it sends away.", "do": "think", "shot": "close" },
+  "second": { "who": "a", "say": "... Stefan, can one do that? ... He is looking it up. Wonderful. Nobody move.", "do": "laugh", "shot": "two" },
+  "none": { "who": "b", "say": "Then I write: \"skipped\". It is allowed. It is only a pity.", "do": "write", "shot": "close" } } },
+ "hired": [ { "who": "a", "say": "The last question, and it is not compulsory. Would you like to?" }, { "who": "b", "say": "She has never asked that one without already knowing the answer. Welcome!" } ],
+ "failed": {
+  "craft": { "who": "b", "say": "Not this time. You wanted to improve the form, and nobody asked you to look at who was leaving. Watch one person fill something in, and say nothing. Then come again.", "why": "They liked you, but you looked at the form and not at the people who left it." },
+  "fit": { "who": "a", "say": "You answered everything, and nothing was missing. I waited for the box \"Other\". You left it empty. So it is a no, and I say it with regret.", "why": "They believe your answers. They would have liked to read something that was not asked." },
+  "nerve": { "who": "a", "say": "I have a soft voice, and people agree with me because of it. I need somebody who does not. Practise on somebody loud, it is easier. Then come back to me.", "why": "They wanted somebody who disagrees with a friendly person." } },
+ "jobs": [
+  { "title": "AI Product Operations Lead", "url": "https://job-boards.greenhouse.io/typeform/jobs/8184931", "seen": "2026-12-25", "team": "Product operations, remote in Europe", "family": "operations", "must": [ "turning a vague chance into something that runs", "building with AI tools yourself", "staying responsible after the launch" ], "duties": [ "Find the chores that AI should take off the teams", "Keep an eye on what you built, and repair it" ] },
+  { "title": "Senior Paid Marketing Strategist", "url": "https://job-boards.greenhouse.io/typeform/jobs/8134637", "seen": "2026-12-25", "team": "Acquisition, remote in Europe", "family": "marketing", "must": [ "handling large monthly media budgets", "knowing TikTok, YouTube and Performance Max", "measuring what an ad really changed" ], "duties": [ "Find growth beyond paid search", "Plan campaigns together with the creative team" ] } ]
+}

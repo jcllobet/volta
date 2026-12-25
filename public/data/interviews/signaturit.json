@@ -1,0 +1,65 @@
+{
+ "id": "signaturit", "name": "Signaturit", "seen": "2026-12-25", "site": "https://www.signaturit.com/", "room": "glass", "gift": "mug",
+ "facts": ["Electronic signatures and digital identity; part of the Namirial group since 2025 (Account Executive advert)", "A qualified trust service provider under the European eIDAS rules (advert)", "More than 250,000 customers in over 90 countries, as a group (advert)", "The open job sells to professional associations and starts without a portfolio (advert)"],
+ "slots": {"product": "the signature by telephone", "customer": "a property administrator in Mataró", "customers": "professional firms", "mishap": "the contract waits three days in the spam folder"},
+ "people": {
+  "a": {"cast": "eng-pol", "name": "Albert Batlle", "title": "Runs the Spanish market", "voice": {"gender": "m", "age": 45, "accent": "Barcelona", "mood": "measured, polite, loves a good clause"}},
+  "b": {"cast": "tit-marta", "name": "Mireia Arnau", "title": "Explains evidence to lawyers", "voice": {"gender": "f", "age": 35, "accent": "Lleida", "mood": "lively, precise, collects signatures"}} },
+ "receptionist": {"cast": "waiter", "name": "Tomàs"},
+ "posters": ["Read page four, too", "Who held the phone?", "Ink also smudges"], "board": "Who, when, and with what?",
+ "goals": [],
+ "hints": [
+  {"id": "h_phone", "where": "poster", "text": "\"Who held the phone?\" Below it a comic strip in three pictures: a boss, a secretary, and a mobile that travels from one hand to the other."},
+  {"id": "h_trail", "where": "demo", "text": "On the screen a document, and beside it a long column: opened 9:02, page four read for six seconds, code sent, code entered, signed 9:07. In the margin: \"This column is the product.\""},
+  {"id": "h_fish", "where": "desk", "text": "Tomàs at the desk: \"Albert's signature is a fish. It really is, look at the visitors' book. The bank once rang because the fish was looking the other way.\""},
+  {"id": "h_notary", "where": "bar", "text": "Two juniors are retelling Mireia's best story: \"A lawyer told her that he only trusts ink. She asked for his fountain pen and signed as him. It was quite a good likeness. Now he is a customer.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "b", "say": "Before we begin, would you sign here, please? On paper, for the visitors' book. ... Thank you. And now once more, underneath. ... Hm. They are not the same. Which of them is you?", "do": "sit", "shot": "wide", "options": [
+   {"text": "Both. What counts is that you saw me do it. The drawing alone proves very little.", "tone": "honest", "add": {"craft": 6, "fit": 4}, "then": "both"},
+   {"text": "The first one is me. The second one was already afraid of you.", "tone": "bold", "add": {"nerve": 6, "craft": 2}, "then": "second"},
+   {"text": "Neither. The real one only comes when the parcel service is waiting.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "third"},
+   {"text": "Oh, I am sorry. I can do it again, more neatly.", "tone": "safe", "add": {"nerve": -4, "fit": -1}, "then": "again"}] },
+  "both": {"who": "a", "say": "\"You saw me do it.\" Mireia, that is your whole lecture in one sentence. You may have the afternoon off.", "do": "nod", "shot": "close"},
+  "second": {"who": "b", "say": "I am going to keep that one. I have four hundred of them, and none that is afraid.", "do": "laugh", "shot": "close"},
+  "third": {"who": "b", "say": "With one finger, on that little screen! It looks like an earthquake. It is valid, too, by the way.", "do": "laugh", "shot": "close"},
+  "again": {"who": "b", "say": "People always want to be neat. The forged ones are the neat ones.", "do": "think", "shot": "close"} } },
+ "case": { "goal": {"text": "Explain what the evidence really shows", "flag": "shows"}, "nodes": {
+  "q": {"who": "a", "say": "A property administrator rings. The contract is signed, everything is in order. Now the owner says: \"It was not me, my secretary did it, on my phone.\" What do you tell the administrator?", "do": "lean", "shot": "over", "seconds": 20, "options": [
+   {"text": "What we can show: this document, this phone, this code, at 9:07. And what we cannot show: whose finger it was.", "tone": "honest", "add": {"craft": 10, "fit": 2}, "sets": "shows", "then": "column"},
+   {"text": "Ask the owner who gave the phone away, and why the code with it. That is a key, not a telephone.", "tone": "bold", "secret": "h_phone", "add": {"craft": 10, "nerve": 4}, "sets": ["shows", "homework"], "then": "hand"},
+   {"text": "That it is legally valid, and that there is nothing to worry about.", "tone": "safe", "add": {"craft": -4, "nerve": -1}, "then": "valid"},
+   {"text": "That this can never happen with us.", "tone": "bluff", "add": {"craft": -7}, "then": "fault"}] },
+  "column": {"who": "b", "say": "Yes! He wanted to hear \"one hundred per cent\" from us. I gave him the column instead. He read it three times, and then he said that this was better.", "do": "nod", "shot": "close"},
+  "hand": {"who": "a", "say": "The owner said: \"But she always does everything for me!\" There was a long pause on the line. Then he signed again, himself, and bought her flowers.", "do": "laugh", "shot": "close"},
+  "valid": {"who": "a", "say": "He asked \"Who was it?\" and you answered \"Do not worry.\" A lawyer would now begin to worry.", "do": "think", "shot": "close"},
+  "fault": {"who": "b", "say": "It happened at 9:07.", "do": "frown", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "a", "say": "My father sold his orchard with a handshake and a glass of wine. He looked at my telephone and asked: \"And where is the glass of wine?\" I still owe him the answer. Do you have one?", "do": "coffee", "shot": "close", "options": [
+   {"text": "The wine was for remembering, and so is the signature. Only the handshake cannot be sent to ninety countries.", "tone": "honest", "add": {"fit": 7, "craft": 3}, "then": "remember"},
+   {"text": "He is right. For an orchard one should meet. For the changed parking space one should not.", "tone": "bold", "add": {"nerve": 8, "fit": 1}, "then": "drink"},
+   {"text": "That times have simply changed.", "tone": "safe", "add": {"fit": -4, "nerve": -3}, "then": "modern"},
+   {"text": "Send him a bottle with the code on the cork.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "bottle"}] },
+  "remember": {"who": "a", "say": "For remembering. ... He still knows what the wine was called. Of the contract he only knows that it was long.", "do": "nod", "shot": "close"},
+  "drink": {"who": "b", "say": "I say the same to customers. \"Not this one. Get into the car for this one.\" They are astonished, and then they send me the other two thousand.", "do": "nod", "shot": "close"},
+  "modern": {"who": "a", "say": "He noticed that himself. He was asking about something else.", "do": "frown", "shot": "close"},
+  "bottle": {"who": "b", "say": "He would enter the code after the bottle. Then we would have quite another problem with evidence.", "do": "laugh", "shot": "close"} } },
+ "yours": { "nodes": {
+  "q": {"who": "b", "say": "Now you ask, and we testify. Everything that you hear is recorded with date and time, in my head at least.", "do": "sit", "shot": "two", "options": [
+   {"text": "Albert, why a fish?", "tone": "funny", "secret": "h_fish", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "fish"},
+   {"text": "Six seconds on page four. What does one do with a number like that?", "tone": "honest", "secret": "h_trail", "add": {"craft": 7, "fit": 2}, "sets": ["asked", "homework"], "then": "six"},
+   {"text": "When do people still print it out, sign it, and send you a photo?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "lose"},
+   {"text": "Did you give the lawyer his fountain pen back?", "tone": "honest", "secret": "h_notary", "add": {"fit": 6, "nerve": 1}, "sets": ["asked", "homework"], "then": "pen"},
+   {"text": "No, that was all very convincing.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
+  "fish": {"who": "a", "say": "I was eleven and wanted to be a sailor. Then I signed something with it at the bank, and since then the sailor cannot be cancelled.", "do": "laugh", "shot": "close"},
+  "six": {"who": "b", "say": "Nothing against anybody, please. But I ring the customer and say: \"Page four is too long. Nobody reads it, and it contains the important thing.\"", "do": "think", "shot": "close"},
+  "lose": {"who": "a", "say": "Every day. A photo of a print of a file. With a thumb on it. The thumb would nearly be evidence.", "do": "nod", "shot": "close"},
+  "pen": {"who": "b", "say": "He gave it to me when he signed his contract. On the phone. He said he did not need it any more. He cried a little.", "do": "laugh", "shot": "close"},
+  "none": {"who": "a", "say": "Convincing is a dangerous word in this house. We prefer \"verifiable\".", "do": "coffee", "shot": "close"} } },
+ "hired": [{"who": "a", "say": "Then we need a signature. No, not a neat one. The one you use when the parcel service is waiting. ... Thank you. Now it is you."}, {"who": "b", "say": "11:42, both present, of their own free will. I will put it in the column. Welcome."}],
+ "failed": {
+  "craft": {"who": "a", "say": "We have to say no today. You sounded more certain than the evidence was, and here that is the one mistake that counts. Learn to love the sentence \"this we do not know\". Then come again.", "why": "They liked your confidence, but it went further than the evidence."},
+  "fit": {"who": "b", "say": "You know your subject, one could hear that. But people ring us when they are afraid of a clause, and I heard more about the clause than about the fear. It is a no from me, and it was a close one.", "why": "They believe that you can do it. They heard more about the paragraph than about the person."},
+  "nerve": {"who": "a", "say": "A lawyer will ask you: \"Are you certain?\" And then you must be able to look at him and say yes, or no. Today there was too much \"perhaps\" in it for me. Not yet.", "why": "They liked you, but they missed a clear yes or no."} },
+ "jobs": [
+  {"title": "Account Executive SMB", "url": "https://signaturitsolutionsslu.teamtailor.com/jobs/7259878-account-executive-smb", "seen": "2026-12-25", "team": "Revenue, hybrid in Madrid", "family": "sales", "must": ["three years of selling software to small firms", "a pipeline built from nothing", "an eye for rules that cause paperwork"], "duties": ["Find associations whose members drown in paper", "Win new accounts from the first call to the contract"]} ]
+}

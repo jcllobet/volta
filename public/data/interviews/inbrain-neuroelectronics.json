@@ -1,0 +1,72 @@
+{
+ "id": "inbrain-neuroelectronics", "name": "Inbrain Neuroelectronics", "seen": "2026-12-25", "site": "https://www.inbrain.tech/", "room": "lab", "gift": "mug",
+ "facts": ["They build interfaces to the brain out of graphene, the thinnest material in the world (adverts)","September 2024: the first procedure in a person with a graphene-based brain-computer interface (inbrain.tech)","The FDA gave the Parkinson's therapy a Breakthrough Device Designation in 2023 (inbrain.tech)","Technicians work in a cleanroom: thin films, laser cutting, prober, electrochemical tests (technician advert)"],
+ "slots": {"product":"the implant with the graphene contacts","customer":"a research hospital in Barcelona","customers":"research hospitals","mishap":"the label printer puts the lot number on upside down"},
+ "people": {
+  "a": {"cast":"eng-pol","name":"Quim Raventós","title":"Runs the pilot line","voice":{"gender":"m","age":38,"accent":"Barcelona","mood":"calm, curious, speaks softly out of habit"}},
+  "b": {"cast":"puffer_woman","name":"Noor Qureshi","title":"Tests every contact","voice":{"gender":"f","age":33,"accent":"British, ten years in Barcelona","mood":"dry, patient, does not round numbers"}} },
+ "receptionist": {"cast":"linen_woman","name":"Remei"},
+ "posters": ["Thin is not fragile","Write down the boring","Dust is an opinion"], "board": "What changed since noon?",
+ "goals": [],
+ "hints": [
+  {"id":"h_manolo","where":"demo","text":"A small square of film in a box of its own. The label says: \"Manolo. Reference sample. Never leaves the building. Measure Manolo first.\""},
+  {"id":"h_boring","where":"poster","text":"\"Write down the boring.\" Somebody has added the date, the time, the temperature of the corridor and the word \"nothing\"."},
+  {"id":"h_warm","where":"desk","text":"Remei hands you a visitor's badge: \"They will offer you their hand late. First they finish the sentence, then the glove. It is not coldness, it is order.\""},
+  {"id":"h_socks","where":"bar","text":"At the bar somebody orders without looking up: \"Everybody has their ritual before the cleanroom. Noor hums. If she stops humming, we all stop.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"a","say":"Good morning. Quietly, please, Noor is counting. In this box there is a layer of graphene, one atom thick. Have a look and tell me what you see.","do":"point","shot":"over", "options": [
+   {"text":"Nothing. Is that the right answer?","tone":"honest","add":{"craft":5,"nerve":3},"then":"nothing"},
+   {"text":"The emperor would like it back when he has finished his walk.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"emperor"},
+   {"text":"A box. How do you know that it is in there?","tone":"bold","add":{"craft":6,"nerve":3},"then":"know"},
+   {"text":"Fascinating. You can see the structure quite clearly.","tone":"bluff","add":{"craft":-6,"fit":-1},"then":"struct"}] },
+  "nothing": {"who":"b","say":"Four hundred and twelve. ... Yes. People are so afraid of that answer. It is the first one we need here.","do":"nod","shot":"close"},
+  "emperor": {"who":"b","say":"He would need to sign for it. In two places.","do":"laugh","shot":"close"},
+  "know": {"who":"b","say":"We do not look, we measure. If a current answers the way it should, it is there. Until then it is a box, you are quite right.","do":"nod","shot":"close"},
+  "struct": {"who":"a","say":"Then you have better eyes than the microscope. That one cost more than my flat.","do":"think","shot":"close"} } },
+ "case": { "goal": {"text":"Find out what really changed","flag":"changed"}, "nodes": {
+  "q": {"who":"b","say":"Last week. The contacts from the morning measure perfectly. From two o'clock on, every one is a little worse. Same recipe, same people. Ten sheets. What do you do first?","do":"write","shot":"board","seconds":22, "options": [
+   {"text":"Measure one from the morning again, now. If it is worse, too, it is not the parts.","tone":"honest","add":{"craft":9,"nerve":2},"sets":"changed","then":"again"},
+   {"text":"Measure Manolo. If Manolo has changed, it is the machine, and the ten sheets can breathe.","tone":"bold","secret":"h_manolo","add":{"craft":11,"fit":3},"sets":["changed","homework"],"then":"manolo"},
+   {"text":"Throw away the afternoon and make ten new ones, to be on the safe side.","tone":"safe","add":{"craft":-4,"nerve":-2},"then":"throw"},
+   {"text":"A little worse is still good. Put them with the others.","tone":"bluff","add":{"craft":-7},"then":"mix"}] },
+  "again": {"who":"b","say":"It was worse, too. So: the test bench. A cable that got warm. The parts had been fine all along.","do":"nod","shot":"close"},
+  "manolo": {"who":"b","say":"You have met Manolo! He was off by the same amount. It was a warm cable. He has saved more work than any of us.","do":"laugh","shot":"close"},
+  "throw": {"who":"a","say":"Ten good sheets. That is two weeks of six people. And the next ten would have looked just the same.","do":"think","shot":"close"},
+  "mix": {"who":"b","say":"No. In this house that sentence ends the conversation. We will be generous and say that you were testing me.","do":"frown","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"At the barber's I say what I do, and the scissors stop. \"So you will know what I am thinking?\" I give a long answer, and he cuts too short. What would you say to him?","do":"lean","shot":"close", "options": [
+   {"text":"That you listen to signals, to treat an illness. And that he is right to ask who gets to hear them.","tone":"honest","add":{"fit":7,"craft":3},"then":"ask"},
+   {"text":"That the day somebody can, he should have a law ready. Better to talk about it now than then.","tone":"bold","add":{"nerve":8,"craft":1},"then":"law"},
+   {"text":"That technology is neutral and he need not worry.","tone":"safe","add":{"fit":-5,"nerve":-3},"then":"neutral"},
+   {"text":"That if you could, you would know what he is about to do to your fringe.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"fringe"}] },
+  "ask": {"who":"b","say":"That is the sentence. Two breaths long. Quim's version has a drawing.","do":"nod","shot":"close"},
+  "law": {"who":"a","say":"I agree with you, and I would still like to have some hair left. But I agree with you.","do":"think","shot":"close"},
+  "neutral": {"who":"b","say":"He is holding scissors. He knows how neutral things are.","do":"coffee","shot":"close"},
+  "fringe": {"who":"a","say":"I would pay for that implant myself.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"b","say":"Your questions. Take your time, really. A pause does not bother anybody here, half of our work is waiting for something to dry.","do":"sit","shot":"two", "options": [
+   {"text":"How long does it take from a good idea to something a surgeon may hold? The true number.","tone":"bold","add":{"nerve":5,"craft":5},"sets":"asked","then":"long"},
+   {"text":"What do you hum before you go in, and what happens when you stop?","tone":"funny","secret":"h_socks","add":{"fit":9},"sets":["asked","homework","laughed"],"then":"hum"},
+   {"text":"Has the word \"nothing\" in your log ever turned out to be important?","tone":"honest","secret":"h_boring","add":{"craft":8,"fit":1},"sets":["asked","homework"],"then":"log"},
+   {"text":"I was told that you finish the sentence before you shake hands. What was the sentence today?","tone":"honest","secret":"h_warm","add":{"fit":7,"nerve":2},"sets":["asked","homework"],"then":"sentence"},
+   {"text":"When will I hear from you?","tone":"safe","add":{"nerve":-5,"fit":-3},"then":"when"}] },
+  "long": {"who":"a","say":"Years. You will explain at every Christmas dinner that yes, you are still working on the same thing. And that it is going well.","do":"nod","shot":"close"},
+  "hum": {"who":"b","say":"The song from the supermarket. I hate it. If I stop, I have seen something, and then please do not move.","do":"laugh","shot":"close"},
+  "log": {"who":"b","say":"Eleven times \"nothing\", and once no entry at all. That was the day. An empty line is much louder than \"nothing\".","do":"write","shot":"close"},
+  "sentence": {"who":"a","say":"\"If it peels at the edge, it was never clean.\" It was about a film. I noticed only afterwards that it sounds like a proverb.","do":"laugh","shot":"close"},
+  "when": {"who":"b","say":"In thirty-five minutes, at the end of this conversation. But thank you, that was the shortest one this year.","do":"think","shot":"close"} } },
+ "hired": [{"who":"a","say":"We would like you to come. I say it quietly, but I mean it loudly. On the first day you learn how to put on a glove. It takes a day."},{"who":"b","say":"And you may name the next reference sample. Think about it well. It stays longer than most of us."}],
+ "failed": {
+  "craft": {"who":"b","say":"I say no, and I tell you why. You explained the difference before you had measured it twice. Learn one instrument so well that you know when it lies. Then write to me.","why":"They liked you, but you trusted the first measurement."},
+  "fit": {"who":"a","say":"Your answers were right. But in there four people work in one small room, in hoods, and only the eyes speak. I could not read yours. It is a no, with respect.","why":"They believe that you can do the work. They did not find out how you are with others."},
+  "nerve": {"who":"b","say":"When I frowned, you changed the number. I frown all day, it is my face. Here somebody has to be able to say \"stop\" to me. Not yet.","why":"You knew the answer, and you gave it up because of a frown."} },
+ "jobs": [
+  {"title":"Advanced Coatings Engineer","url":"https://inbrain-neuroelectronics.jobs.personio.com/job/2937138","seen":"2026-12-25","team":"Microfabrication, Barcelona","family":"hardware","must":["four years of hands-on work with silicone or coatings","control over adhesives and how they cure","processes validated under strict quality rules"],"duties":["Turn a coating idea into a process that repeats","Keep a delicate device safe under its protective layer"]},
+  {"title":"Advanced Packaging Engineer","url":"https://inbrain-neuroelectronics.jobs.personio.com/job/2936434","seen":"2026-12-25","team":"Microfabrication, Barcelona","family":"hardware","must":["three to five years in advanced packaging","hands-on flip-chip and wafer bonding","having handed a process over to production"],"duties":["Attach a chip without cooking what lies beneath","Take a seal from first trial to pilot production"]},
+  {"title":"Manufacturing and Testing Technician","url":"https://inbrain-neuroelectronics.jobs.personio.com/job/2698553","seen":"2026-12-25","team":"Microfabrication, Barcelona","family":"hands","must":["two years in manufacturing","a technical diploma or a degree","fluent English"],"duties":["Run the machines that cut and join the devices","Test contacts electrochemically and log the results"]},
+  {"title":"Principal MLOps Architect","url":"https://inbrain-neuroelectronics.jobs.personio.com/job/2749890","seen":"2026-12-25","team":"Translational Science and Data Intelligence","family":"data","must":["seven years of hands-on MLOps","machine learning shipped in a regulated field","model registries and versioning in production"],"duties":["Decide what a model must prove before its release","Plan how a learning model may be updated safely"]},
+  {"title":"Product Designer (UI)","url":"https://inbrain-neuroelectronics.jobs.personio.com/job/2941727","seen":"2026-12-25","team":"Product, Strategy and Commercialization","family":"design","must":["three to five years as a UI designer","a portfolio across different platforms","advanced skills in Figma"],"duties":["Draw the empty, the loading and the error state","Test a screen with the people who will need it"]},
+  {"title":"Senior Machine Learning Scientist","url":"https://inbrain-neuroelectronics.jobs.personio.com/job/2941861","seen":"2026-12-25","team":"Translational Science and Data Intelligence","family":"data","must":["machine learning on neural time series","a master's degree in a science or in engineering","tidy experiments, versioned and tracked"],"duties":["Build models that read signals in real time","Check a therapy idea against real recordings"]},
+  {"title":"Head of Integration and Advanced Packaging","url":"https://inbrain-neuroelectronics.jobs.personio.com/job/2739129","seen":"2026-12-25","team":"Microfabrication, Barcelona","family":"hardware","must":["ten years in integration and advanced packaging","having led the development of thin films","ownership of a process from concept to volume"],"duties":["Own the one plan the rest of the firm plans against","Set yield targets for every critical layer"]},
+  {"title":"NPI Engineer","url":"https://inbrain-neuroelectronics.jobs.personio.com/job/2513745","seen":"2026-12-25","team":"Microfabrication, Barcelona","family":"hardware","must":["experience in bringing products into production","process validation with all its papers","clear technical writing"],"duties":["Set up a pilot line and learn its limits","Sit designers and suppliers at the same table"]} ]
+}

@@ -1,0 +1,72 @@
+{
+ "id": "theker", "name": "theker", "seen": "2026-12-25", "site": "https://www.theker.ai/", "room": "factory", "gift": "cap",
+ "facts": ["Robots that learn to sort and pack in factories (sheet)","The home page says only: \"Reveal information. Are you ready? Details remain secured.\" (theker.ai)","The adverts look for the top 0.01 % of talent (theker.factorial.com)","A service technician repairs robots in customers' plants, remotely if possible, with weekend duty that is paid extra (Técnico SAT advert)"],
+ "slots": {"product":"the packing cell","customer":"a plant manager in Martorell","customers":"plant managers","mishap":"the gripper waves a bag about and does not let go"},
+ "people": {
+  "a": {"cast":"hs-lena","name":"Mireia Queralt","title":"Runs everything between two yellow lines","voice":{"gender":"f","age":37,"accent":"Lleida","mood":"direct, loud from habit, laughs late"}},
+  "b": {"cast":"qid-rosa","name":"Yolanda Rebull","title":"Teaches the grippers","voice":{"gender":"f","age":45,"accent":"Terrassa","mood":"unhurried, tender towards machines"}} },
+ "receptionist": {"cast":"recep_woman","name":"Assumpta"},
+ "posters": ["Behind the line!","It has seen worse","Grip, do not squeeze"], "board": "Things it dropped",
+ "goals": [],
+ "hints": [
+  {"id":"h_foil","where":"demo","text":"Behind the glass an arm lifts one bag after another. Next to it a tray of empty wrappers, sorted: matt, shiny, very shiny. On the very shiny ones a note: \"the enemy\"."},
+  {"id":"h_list","where":"poster","text":"\"It has seen worse.\" Below it a handwritten list: an open umbrella, half a baguette, Yolanda's lunch, a balloon. The balloon is underlined twice."},
+  {"id":"h_secret","where":"desk","text":"Assumpta: \"What we do? It says on the website that you will find out when the time is right. My sister rings me every month to ask if the time is right.\""},
+  {"id":"h_night","where":"bar","text":"A technician puts his helmet on the bar: \"In Zaragoza it was the cleaning cart. Every robot story is about a cleaning cart, if you wait long enough.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"a","say":"STOP! Behind the yellow line! ... Good. Hello! It has been trying to pick up that net of oranges for twenty minutes, and Yolanda will not let anybody help it. What do you say?","do":"point","shot":"wide", "options": [
+   {"text":"Can I watch? It gets a little closer each time.","tone":"honest","add":{"craft":5,"fit":2},"then":"watch"},
+   {"text":"I know that look. I have it with coat hangers.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"hanger"},
+   {"text":"Take the oranges by the label. The net is the wrong end.","tone":"bold","add":{"craft":4,"nerve":5},"then":"label"},
+   {"text":"Robots are the future.","tone":"safe","add":{"fit":-7},"then":"future"}] },
+  "watch": {"who":"b","say":"You see it! Everybody says \"it fails\". It has failed forty times, and not once in the same way.","do":"nod","shot":"close"},
+  "hanger": {"who":"b","say":"We tried coat hangers. We do not talk about the coat hangers.","do":"laugh","shot":"close"},
+  "label": {"who":"a","say":"The label! Yolanda! ... She knows. She knew an hour ago. She wants it to find out by itself.","do":"laugh","shot":"close"},
+  "future": {"who":"a","say":"At the moment it is an arm with a net on its finger. But I will tell it.","do":"coffee","shot":"close"} } },
+ "case": { "goal": {"text":"Find out why it drops the bags","flag":"bags"}, "nodes": {
+  "q": {"who":"b","say":"A customer's plant. Until noon the robot packs ninety-eight bags out of a hundred. After lunch, seventy-one. Nobody has touched the software. What do you ask them first?","do":"lean","shot":"screen","seconds":20, "options": [
+   {"text":"What came down the belt after lunch that did not come before it?","tone":"honest","add":{"craft":8,"fit":1},"sets":"bags","then":"belt"},
+   {"text":"Whether the bags are shiny since lunch. And if so, whether marketing knows that you exist.","tone":"bold","secret":"h_foil","add":{"craft":11,"nerve":2},"sets":["bags","homework"],"then":"shiny"},
+   {"text":"Whether they have switched it off and on again.","tone":"safe","add":{"craft":-8},"then":"off"},
+   {"text":"Nothing. If the software is the same, it is the customer's fault.","tone":"bluff","add":{"craft":-6,"fit":-2},"then":"fault"}] },
+  "belt": {"who":"b","say":"A new wrapper. Same crisps, same weight, more gold. The camera saw a mirror with a mirror behind it.","do":"nod","shot":"close"},
+  "shiny": {"who":"b","say":"Gold foil! For the anniversary! They were so proud of it! And our poor thing was grabbing at reflections.","do":"laugh","shot":"close"},
+  "off": {"who":"a","say":"Three times. Then they switched the lights off and on. Then somebody switched off the lights of the whole hall.","do":"coffee","shot":"close"},
+  "fault": {"who":"a","say":"Then you ring them and say so. I will hold the phone a little away from my ear.","do":"frown","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"Our adverts say that we look for the best 0.01 per cent. I worked it out: in Barcelona that is about a hundred and sixty people. I have met you for ten minutes. Are you one of them?","do":"think","shot":"close", "options": [
+   {"text":"No idea. But the other hundred and fifty-nine are not standing here.","tone":"bold","add":{"nerve":7,"craft":1},"then":"here"},
+   {"text":"No. I am good at two things, and I stay until it works. How did you get past that line?","tone":"honest","add":{"fit":5,"nerve":3},"then":"two"},
+   {"text":"Yes. Probably even 0.001.","tone":"bluff","add":{"fit":-7},"then":"point"},
+   {"text":"At peeling oranges, yes. Shall I show the arm?","tone":"funny","add":{"fit":5},"sets":"laughed","then":"peel"}] },
+  "here": {"who":"b","say":"That is what I said about the arm. It was also the only one that came.","do":"nod","shot":"close"},
+  "two": {"who":"a","say":"... I do not know. I came to repair a door, and then I told somebody that the gripper was too fast. That was that.","do":"laugh","shot":"close"},
+  "point": {"who":"b","say":"Then there are sixteen of you in the whole city. Do you meet up? Is there a table big enough?","do":"think","shot":"close"},
+  "peel": {"who":"b","say":"Please do not. It would want to try, and then it will be here until midnight.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"b","say":"Now ask us something. Not about the big project, we are not allowed. About everything else, please, Mireia loves to talk.","do":"sit","shot":"two", "options": [
+   {"text":"What can it do today, on a bad day, with nobody watching?","tone":"bold","add":{"nerve":6,"craft":4},"sets":"asked","then":"bad"},
+   {"text":"What happened with the balloon?","tone":"funny","secret":"h_list","add":{"fit":9},"sets":["asked","homework","laughed"],"then":"balloon"},
+   {"text":"Was it the cleaning cart again? What did it do?","tone":"honest","secret":"h_night","add":{"craft":7,"fit":2},"sets":["asked","homework"],"then":"cart"},
+   {"text":"Is the time right yet? Assumpta's sister would like to know.","tone":"bold","secret":"h_secret","add":{"fit":5,"nerve":5},"sets":["asked","homework"],"then":"time"},
+   {"text":"Is it safe to ask questions here?","tone":"safe","add":{"nerve":-6,"fit":-2},"then":"safe"}] },
+  "bad": {"who":"b","say":"Boxes, always. Bags, nearly always. Nets, you saw. It is honest about it: it stops and puts its hand up.","do":"nod","shot":"close"},
+  "balloon": {"who":"b","say":"It held it so carefully. For a minute and a half. We all stood there. Then somebody opened the door to the car park.","do":"think","shot":"close"},
+  "cart": {"who":"a","say":"It parks on the sensor, every night at ten. We moved the sensor. Then they moved the cart. It is a kind of dance.","do":"laugh","shot":"close"},
+  "time": {"who":"a","say":"No. And I may not tell you when it will be. But tell her that it smells of oranges.","do":"laugh","shot":"close"},
+  "safe": {"who":"a","say":"Behind the yellow line, yes. You are standing on it, by the way.","do":"point","shot":"close"} } },
+ "hired": [{"who":"a","say":"YES! Sorry. The hall. Yes. You get safety shoes, size please, and a locker that does not close, and we start with the net."},{"who":"b","say":"Say goodbye to it on your way out. It has just turned round to look at you. I did not program that. I think."}],
+ "failed": {
+  "craft": {"who":"b","say":"No, dear. You looked at the robot, and it was the bag. Stand beside any belt for one morning and watch what changes. Then come and tell me about it.","why":"They liked you, but you looked for the fault in the wrong place."},
+  "fit": {"who":"a","say":"I would trust you with the arm. But when it stops at a customer's, there are twenty people in overalls around you, and you have to be liked in one minute. It is a no.","why":"They trust you with the machine. They were not sure about the people around it."},
+  "nerve": {"who":"a","say":"I am loud. I know. The halls are louder. Each time I raised my voice, your idea went out of the door. Bring it back next time, and hold on to it!","why":"Your ideas were good, but they did not survive the noise."} },
+ "jobs": [
+  {"title":"Accountant","url":"https://theker.factorial.com/job_posting/accountant-340386","seen":"2026-12-25","team":"Finance, full-time in Barcelona","family":"finance","must":["ten years of accounting","the Spanish chart of accounts, by heart","monthly and yearly closes"],"duties":["Keep the numbers ready for any review","Decide which controls the firm needs"]},
+  {"title":"GTM & Strategy, Dutch speaking","url":"https://theker.factorial.com/job_posting/gtm-strategy-dutch-speaking-340385","seen":"2026-12-25","team":"GTM, full-time in Barcelona","family":"sales","must":["fluent Dutch","three years of selling complex things to firms","patience with long, very large deals"],"duties":["Find Dutch-speaking plants that have a problem","Help a customer to work out if a robot pays off"]},
+  {"title":"Técnico/a SAT (Robótica)","url":"https://theker.factorial.com/job_posting/tecnico-a-sat-robotica-337217","seen":"2026-12-25","team":"Deployments, base in Barcelona, with travel","family":"hands","must":["two years of industrial maintenance","reading electrical and pneumatic diagrams","a driving licence and nights away from home"],"duties":["Find out why a robot stopped in mid-production","Repair it from afar, or drive there"]},
+  {"title":"People Operations","url":"https://theker.factorial.com/job_posting/people-operations-333994","seen":"2026-12-25","team":"People and Talent, full-time in Barcelona","family":"people","must":["a grasp of Spanish contracts and labour rules","real attention to detail","some time in HR or at a labour advisory"],"duties":["Have a contract and a desk ready on day one","Keep every change on file before anybody asks"]},
+  {"title":"Corporate Development & Investor Relations","url":"https://theker.factorial.com/job_posting/corporate-development-investor-relations-333531","seen":"2026-12-25","team":"Finance, full-time in Barcelona","family":"finance","must":["two years as an investor in a venture fund","telling a technical story so that it stays","holding your ground with investors"],"duties":["Prepare the next round with the founders","Look for partners among the big manufacturers"]},
+  {"title":"Head of Content","url":"https://theker.factorial.com/job_posting/head-of-content-332322","seen":"2026-12-25","team":"Operations, full-time in Barcelona","family":"marketing","must":["leading a creative team with clear direction","a strong eye for brand, video and motion","good copy in Spanish and in English"],"duties":["Turn a vague wish into a clear brief","Keep the sales team's material up to date"]},
+  {"title":"Applied R&D Engineer","url":"https://theker.factorial.com/job_posting/applied-r-d-engineer-324567","seen":"2026-12-25","team":"Internal Engineering, full-time in Barcelona","family":"software","must":["strong Python that others can rely on","hands-on work with sensors, cameras or boards","a fast, honest test for a new technology"],"duties":["Try a new gripper on a real cell","Build the tools the engineers use every day"]},
+  {"title":"Deployment Project Engineer","url":"https://theker.factorial.com/job_posting/deployment-project-engineer-307369","seen":"2026-12-25","team":"Deployments, full-time in Barcelona","family":"deploy","must":["experience with industrial projects","planning that does not drop anything","a high tolerance for frustration"],"duties":["Take a robot cell from one plant to the next","Lead the paperwork for the European certificate"]} ]
+}

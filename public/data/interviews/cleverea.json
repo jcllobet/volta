@@ -1,0 +1,63 @@
+{
+ "id": "cleverea", "name": "Cleverea", "seen": "2026-12-25", "site": "https://www.cleverea.com/", "room": "glass", "gift": "mug",
+ "facts": ["Insurance for cars, motorbikes, scooters, bicycles and homes, online and in an app (cleverea.com)","Car insurance by the day, from 2 euros (cleverea.com)","Claims are reported online, with help on the road (cleverea.com)","Third-party cover for dogs from 3 euros a month (cleverea.com)","Office on Passeig de Gràcia (address)"],
+ "slots": { "product":"the form for a claim","customer":"a scooter rider in Sants","customers":"drivers","mishap":"the photo of the damage shows mostly a thumb" },
+ "people": {
+  "a": { "cast":"eng-pol","name":"Pol Ferrando","title":"Runs the app and the claims","voice":{"gender":"m","age":37,"accent":"Barcelona, Sants","mood":"alert, fair, bad at parking"} },
+  "b": { "cast":"sat-aina","name":"Queralt Estrada","title":"Settles claims","voice":{"gender":"f","age":44,"accent":"Manresa","mood":"calm, amused, has read everything"} } },
+ "receptionist": { "cast":"recep_woman","name":"Lídia" },
+ "posters": ["The tree was parked","Less thumb, please","Insured until Sunday"], "board": "What happened first?",
+ "goals": [],
+ "hints": [
+  { "id":"h_drawing","where":"bar","text":"A colleague with felt pens: \"Queralt asks everybody for a drawing. Two boxes, one arrow. She says that people lie with words, but nobody has yet managed to lie with an arrow.\"" },
+  { "id":"h_pol","where":"desk","text":"Lídia at the desk: \"The pillar in the garage, level two, the one with the yellow paint? That is our Pol. Three times. The third time he filled in our own form, and that evening he shortened it.\"" },
+  { "id":"h_goat","where":"demo","text":"The search in the claims, sorted by cause. Pillar, 1,204. Rain, 611. Other car, 588. Right at the bottom: goat, 3. All three on the same road." },
+  { "id":"h_thumb","where":"poster","text":"\"Less thumb, please.\" A gallery of twelve photos. Twelve thumbs. Under number seven: \"Here one can also see a car.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who":"b","say":"One moment, I am just reading something beautiful. \"I was driving along quite normally when the tree came from the right.\" ... What would you ask this person first?","do":"write","shot":"over", "options": [
+   { "text":"Whether everybody is all right. And only then about the tree.","tone":"honest","add":{"craft":3,"fit":8},"then":"right" },
+   { "text":"For a drawing. Two boxes and an arrow, and the tree gets no arrow.","tone":"bold","secret":"h_drawing","add":{"craft":8,"fit":3,"nerve":3},"sets":"homework","then":"drawing" },
+   { "text":"Whether the tree had its indicator on.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"indicator" },
+   { "text":"For the policy number.","tone":"safe","add":{"craft":-2,"fit":-5},"then":"number" }] },
+  "right": { "who":"b","say":"That is exactly the first question. In our form it was the ninth. Pol moved it, and I bought him a cake for that.","do":"nod","shot":"close" },
+  "drawing": { "who":"b","say":"He did send one. There the tree stands quite still. And beside the car he wrote: \"me, tired\". Nobody writes that in a text field.","do":"laugh","shot":"close" },
+  "indicator": { "who":"a","say":"I would like to put that into the form. Just once. Just for one day.","do":"laugh","shot":"close" },
+  "number": { "who":"b","say":"He has just hit a tree. He does not even know his own telephone number.","do":"frown","shot":"close" } } },
+ "case": { "goal": { "text":"Find out what the photo tells you","flag":"why" }, "nodes": {
+  "q": { "who":"b","say":"A claim from this morning. \"Scratch on the door, happened yesterday, in the supermarket car park.\" Nice photo, sharp, no thumb. Only: there is rust in the scratch. Two hundred and forty euros. What do we do?","do":"point","shot":"screen","seconds":22, "options": [
+   { "text":"Ask him, without accusing him. Perhaps there are two scratches, and he has photographed the wrong one.","tone":"honest","add":{"craft":9,"fit":5},"sets":"why","then":"two" },
+   { "text":"Tell him what I see: rust takes longer than a night. And then be quiet and let him explain.","tone":"bold","add":{"craft":8,"fit":1,"nerve":5},"sets":"why","then":"rust" },
+   { "text":"Pay. For two hundred and forty euros it is not worth the trouble.","tone":"safe","add":{"craft":-5,"nerve":-4},"then":"pay" },
+   { "text":"Refuse, and close the case. That is fraud.","tone":"bluff","add":{"craft":-5,"fit":-5,"nerve":1},"then":"fraud" }] },
+  "two": { "who":"b","say":"There were two! The new one was ten centimetres lower down. He was so ashamed of the old one that he photographed it by mistake. He got his money, and not a cent for the rust.","do":"nod","shot":"close" },
+  "rust": { "who":"a","say":"That is brave. It works if it sounds as though you are really curious. If it sounds like a policeman, he will be with somebody else by the evening.","do":"nod","shot":"close" },
+  "pay": { "who":"a","say":"Until it gets about. Then all of Sants has a scratch on the left-hand door, and in January everybody pays more for it.","do":"think","shot":"close" },
+  "fraud": { "who":"b","say":"Then you have insulted an honest man because he takes bad photographs. I have that in writing, I once did it myself.","do":"think","shot":"close" } } },
+ "doubt": { "nodes": {
+  "q": { "who":"a","say":"Honestly now. People like us on the day they sign. Two minutes, good price, done. Whether we are any good they only find out when it cracks. My uncle says: \"Cheap insurance is an umbrella with holes.\" What do I tell him?","do":"lean","shot":"close", "options": [
+   { "text":"Show him on the first page what is not covered. In big letters. The holes are only bad when nobody knows about them.","tone":"honest","add":{"craft":7,"fit":3,"nerve":3},"then":"holes" },
+   { "text":"That he should judge you by the worst day of a customer, and not by the price. And then show him one.","tone":"bold","add":{"craft":3,"fit":1,"nerve":8},"then":"worst" },
+   { "text":"Tell him about the pillar on level two. Whoever has filled in his own form knows where it hurts.","tone":"honest","secret":"h_pol","add":{"craft":1,"fit":9},"sets":"homework","then":"pillar" },
+   { "text":"That we offer the best value for money.","tone":"safe","add":{"fit":-5,"nerve":-3},"then":"value" }] },
+  "holes": { "who":"b","say":"We tried that out. \"This you will not get from us.\" Fewer people signed. And the ones who did were never angry. I thought that was an excellent trade.","do":"nod","shot":"close" },
+  "worst": { "who":"a","say":"I have one. It was bad, it was raining, it was the airport. In the end it was good, but in the middle we were slow. I would show him the middle, too.","do":"think","shot":"close" },
+  "pillar": { "who":"a","say":"Is there anybody who does not know that? ... Three times. Yellow paint. The form had thirty-one fields. Try to type the chassis number with a trembling hand.","do":"laugh","shot":"close" },
+  "value": { "who":"b","say":"The uncle would now open his umbrella.","do":"coffee","shot":"close" } } },
+ "yours": { "nodes": {
+  "q": { "who":"b","say":"Ask. What is said here stays here, except when there is a goat in it.","do":"sit","shot":"two", "options": [
+   { "text":"I have three questions, and they are all about the goat.","tone":"funny","secret":"h_goat","add":{"craft":1,"fit":10,"nerve":1},"sets":["asked","laughed","homework"],"then":"goat" },
+   { "text":"How do you see that a thumb is telling the truth?","tone":"honest","secret":"h_thumb","add":{"craft":4,"fit":7},"sets":["asked","homework"],"then":"thumb" },
+   { "text":"When did you last say no to somebody and lie awake afterwards?","tone":"bold","add":{"craft":2,"fit":2,"nerve":8},"sets":"asked","then":"awake" },
+   { "text":"I have no questions for the moment.","tone":"safe","add":{"fit":-4,"nerve":-5},"then":"none" }] },
+  "goat": { "who":"b","say":"Same goat. Same bend, above Berga. It jumps onto bonnets because they are warm. We have written to the farmer. He says that it is insured. With somebody else!","do":"laugh","shot":"close" },
+  "thumb": { "who":"b","say":"A real thumb is in a hurry. It is half in the picture because the hand is trembling. When it is all neat and tidy, I look twice.","do":"nod","shot":"close" },
+  "awake": { "who":"b","say":"In spring. By the rules it was right. I read the rule again, at night, and it was a stupid one. In the morning I went to Pol. It has gone now.","do":"think","shot":"close" },
+  "none": { "who":"a","say":"That is what everybody says when they sign.","do":"coffee","shot":"close" } } },
+ "hired": [ { "who":"b","say":"I have examined the case. No rust, no thumb, the drawing is clear. Accepted, in full." }, { "who":"a","say":"You are covered from today. Park wherever you like. Only not on level two, please, next to the pillar." } ],
+ "failed": {
+  "craft": { "who":"b","say":"I have to refuse, and I will tell you why, one is entitled to that. You decided before you had asked. A claim is a story with a page missing. Look for the page. Then submit it again.","why":"They liked you, but you judged before you asked." },
+  "fit": { "who":"b","say":"Everything you said was right. But people ring here with trembling hands, and you would have asked them for the policy number. It is a no, and it is not a small one for me.","why":"Correct in everything. They missed the first question: is everybody all right?" },
+  "nerve": { "who":"a","say":"You had seen the rust, I am sure of it. But you only said it when Queralt pointed at it. Somebody has to say it first, and in a friendly way. Not today.","why":"You noticed it and kept it to yourself." } },
+ "jobs": [],
+ "open": ["customers","software","marketing"]
+}

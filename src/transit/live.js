@@ -107,7 +107,7 @@ export class Live {
     const c = this.c = document.createElement('canvas'); c.className = 'live-ink'; map.c.after(c); this.g = c.getContext('2d'); this.top = document.createElement('div'); this.top.className = 'live-clock off'; this.top.innerHTML = '<i></i><b></b><span></span>'; map.el.append(this.top); style();
     this.ready = net().then(() => { drawn(); map.dirty = true; map.legend(); }).catch(e => { this.on = false; console.error('live map', e); }); on('clock', () => { this.seen.clear(); map.dirty = true; });
   }
-  get going() { return this.on && T.ready; }
+  get going() { return this.on && T.ready && !this.map.work.on; } /* not while the map shows the companies alone */
 
   // the part that lies still, drawn into the map between the city and the names
   under(g, w, h, d, night) {

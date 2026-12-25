@@ -1,0 +1,62 @@
+{
+ "id": "platanomel-n", "name": "Platanomelón", "seen": "2026-12-25", "site": "https://www.platanomelon.com/", "room": "loft", "gift": "bag",
+ "facts": ["An online shop for sexual wellbeing that designs its own products (platanomelon.com)", "It also teaches: there is a library of articles called La Eroteca (platanomelon.com)", "Parcels are plain, and the sender only appears as LDFS (platanomelon.com)", "Whoever does not know where to begin can do a quiz of five clicks (platanomelon.com)"],
+ "slots": { "product": "the shop with the plain parcels", "customer": "a shy customer in Teruel", "customers": "customers with one more question", "mishap": "the neighbour accepts the parcel and wants to know what is in it" },
+ "people": {
+  "a": { "cast": "eng-pol", "name": "Jan Marfany", "title": "Runs the plain parcels", "voice": { "gender": "m", "age": 35, "accent": "Barcelona", "mood": "matter-of-fact, kind, impossible to embarrass" } },
+  "b": { "cast": "shopper_woman", "name": "Lola Medina", "title": "Answers the shy questions", "voice": { "gender": "f", "age": 42, "accent": "Málaga", "mood": "warm, quick, laughs with people and never at them" } } },
+ "receptionist": { "cast": "student_m", "name": "Martín" },
+ "posters": ["There, it is said", "LDFS sends regards", "Ask it anyway"], "board": "Words we do not use",
+ "goals": [],
+ "hints": [
+  { "id": "h_friend", "where": "poster", "text": "\"Ask it anyway.\" Beginnings of real messages: \"It is for a friend\", \"It is for a friend of my friend\", \"My friend has now also read the instructions, and she is asking ...\"" },
+  { "id": "h_ldfs", "where": "demo", "text": "On the screen a plain brown parcel. \"Sender: LDFS.\" Next to it is a list of what neighbours have guessed so far. In first place: \"something for the car\"." },
+  { "id": "h_words", "where": "desk", "text": "Martín at the desk: \"There is a list with forbidden words in there. 'Naughty' is number one. Lola says that a person with a question is not naughty, but brave.\"" },
+  { "id": "h_mother", "where": "bar", "text": "At the bar: \"Jan's mother tells everybody he is in logistics. It is even true. She was in here once, for two hours, and since then she has been recommending us at the hairdresser's.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "b", "say": "Hello! You are just in time. One button on the page, and we have been arguing since breakfast. It is for people who do not know where to begin. He wants to write \"Beginners\". I do not. What would you write?", "do": "stand point", "shot": "wide", "options": [
+   { "text": "\"Help me choose\". Nobody wants to be a beginner, but everybody likes to be asked properly.", "tone": "honest", "add": { "craft": 6, "fit": 3 }, "then": "choose" },
+   { "text": "\"No idea\". That is what they are thinking. You would be the first shop to say it first.", "tone": "bold", "add": { "nerve": 6, "craft": 2 }, "then": "idea" },
+   { "text": "\"Discover your passion\".", "tone": "safe", "add": { "craft": -3, "fit": -2 }, "then": "passion" },
+   { "text": "\"For a friend\".", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "friend" }] },
+  "choose": { "who": "a", "say": "It has the advantage that I can say it on the telephone while my neighbour is in the lift.", "do": "nod", "shot": "close" },
+  "idea": { "who": "b", "say": "Oh, I like that. I like that so much that Jan has already stopped smiling.", "do": "laugh", "shot": "two" },
+  "passion": { "who": "b", "say": "That is on a perfume, on a yoghurt, and on a gym in Cornellà. I have checked.", "do": "coffee", "shot": "close" },
+  "friend": { "who": "b", "say": "Half of the people would press it, and the other half would feel caught. Wonderful. It goes on the wall, but not on the page.", "do": "laugh", "shot": "close" } } },
+ "case": { "goal": { "text": "Save the secret from the neighbour", "flag": "neighbour" }, "nodes": {
+  "q": { "who": "a", "say": "A customer writes at night. The parcel went to the neighbour, senyora Remei. She has read \"LDFS\" and now asks every day on the stairs what that is. The customer wants to move house. What do you write?", "do": "point", "shot": "screen", "seconds": 22, "options": [
+   { "text": "That the parcel is neutral, and that everything went according to the rules.", "tone": "safe", "add": { "craft": -4, "fit": -2 }, "then": "rules" },
+   { "text": "A true sentence for the stairs: \"Something for the house.\" And next time a pick-up point, so that Remei is out of it.", "tone": "honest", "add": { "craft": 8, "fit": 4 }, "sets": "neighbour", "then": "house" },
+   { "text": "Ring Remei and explain it to her.", "tone": "bluff", "add": { "craft": -6, "fit": -1 }, "then": "remei" },
+   { "text": "Tell them that most neighbours guess it is something for the car. They can simply agree.", "tone": "bold", "secret": "h_ldfs", "add": { "craft": 7, "fit": 5 }, "sets": ["neighbour", "homework", "laughed"], "then": "car" }] },
+  "rules": { "who": "b", "say": "True. And the customer is still standing on the stairs, with a red head and a correct parcel.", "do": "think", "shot": "close" },
+  "house": { "who": "b", "say": "I say the same, word for word. It is not a lie, and it is so boring that even Remei gives up.", "do": "nod", "shot": "close" },
+  "remei": { "who": "a", "say": "We ring nobody. Never. That is the first page of the handbook, and also the last.", "do": "frown", "shot": "close" },
+  "car": { "who": "a", "say": "And then came the reply: \"I do not have a car.\" We had to think again. In the end it was a filter for the extractor hood.", "do": "laugh", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "b", "say": "Practical question. Friday, dinner, eight people, you know two. \"And where do you work?\" You will be asked that for years. Some people here say it straight out, some say \"logistics\". And you?", "do": "lean", "shot": "close", "options": [
+   { "text": "Straight out. And then I wait, because the second question is always a good one.", "tone": "bold", "add": { "nerve": 8 }, "then": "second" },
+   { "text": "It depends on the table. I am not ashamed, but I do not have to make the evening about me either.", "tone": "honest", "add": { "fit": 6, "craft": 3 }, "then": "table" },
+   { "text": "I would avoid the subject if possible.", "tone": "safe", "add": { "fit": -2, "nerve": -5 }, "then": "avoid" },
+   { "text": "Logistics. And if your mother is there, the hairdresser knows more.", "tone": "funny", "secret": "h_mother", "add": { "fit": 7, "craft": 1 }, "sets": ["laughed", "homework"], "then": "mother" }] },
+  "second": { "who": "b", "say": "Always! First they laugh, then they get themselves a drink, and then somebody comes to you in the kitchen and asks something that they have never asked anybody.", "do": "nod", "shot": "close" },
+  "table": { "who": "a", "say": "I like that. We sell discretion, and we should be able to do it ourselves as well.", "do": "nod", "shot": "close" },
+  "avoid": { "who": "b", "say": "Then the customers will notice it on the telephone. They hear a blush from three hundred kilometres away.", "do": "think", "shot": "close" },
+  "mother": { "who": "a", "say": "She has a loyalty card, and I have never asked. We are a very modern family, up to a certain point.", "do": "laugh", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "a", "say": "Now we are the ones who blush. Ask. You will find that it is very difficult to embarrass us.", "do": "sit", "shot": "two", "options": [
+   { "text": "Which words are on the list, and which one do you miss?", "tone": "honest", "secret": "h_words", "add": { "craft": 8, "fit": 2 }, "sets": ["asked", "homework"], "then": "words" },
+   { "text": "What did you once describe so nicely that nobody understood what it was?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "nicely" },
+   { "text": "How is the friend of the friend?", "tone": "funny", "secret": "h_friend", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "friend" },
+   { "text": "I do not know whether one is allowed to ask that here.", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "allowed" }] },
+  "words": { "who": "b", "say": "\"Naughty\", \"secret\", \"spicy\". Everything with a wink. A wink says: this is actually not all right. I miss \"spicy\" a bit, because of my cooking.", "do": "nod", "shot": "close" },
+  "nicely": { "who": "a", "say": "\"A companion for quiet moments.\" Eleven people thought it was a candle. One wrote a review: \"Does not burn.\"", "do": "laugh", "shot": "close" },
+  "friend": { "who": "b", "say": "Very well! She has written again. Without the friend. \"It was always me.\" I had suspected it, and I wrote back that I was glad to meet her.", "do": "nod", "shot": "close" },
+  "allowed": { "who": "b", "say": "That sentence is where we begin every day at nine. Ask it anyway.", "do": "point", "shot": "close" } } },
+ "hired": [ { "who": "b", "say": "Yes! And you did not lower your voice once. Do you know how rare that is? Even the postman whispers in here." }, { "who": "a", "say": "Welcome to logistics." } ],
+ "failed": {
+  "craft": { "who": "a", "say": "No, sorry. It was all charming, and twice I did not know what you meant. Shy people do not ask again. Explain something awkward to a friend in one clear sentence, without giggling. That is the profession.", "why": "You were charming, but not clear. Shy customers do not ask a second time." },
+  "fit": { "who": "b", "say": "I will say it out loud, as we do here: no. You made a joke, and it was a good one, but it was about the person who had written. They would have noticed. Here we laugh with the door open.", "why": "One joke was at the expense of a customer. That is the line here." },
+  "nerve": { "who": "b", "say": "Not yet. You began four sentences and did not finish them. I know what you wanted to say. But somebody in Teruel needs you to say it, calmly, to the end.", "why": "You left the awkward sentences unfinished. Here somebody has to finish them." } },
+ "jobs": [], "open": ["customers", "marketing", "operations"]
+}

@@ -1,0 +1,65 @@
+{
+ "id": "dogfy-diet", "name": "dogfy diet", "seen": "2026-12-25", "site": "https://dogfydiet.com/", "room": "garden", "gift": "bag",
+ "facts": ["Cooked natural food for dogs, delivered at home, made with canine nutritionists (dogfydiet.com)", "The portion is worked out for each dog: breed, weight, activity (dogfydiet.com)", "Sells in Spanish, French, Italian and German as well (dogfydiet.com)"],
+ "slots": {"product": "the weekly dog menu", "customer": "a retired teacher with a stubborn beagle", "customers": "dog owners", "mishap": "the box arrives and the dog signs for it"},
+ "people": {
+  "a": {"cast": "linen_woman", "name": "Cinta Almirall", "title": "Runs the kitchen and the menus", "voice": {"gender": "f", "age": 42, "accent": "Terres de l'Ebre", "mood": "lively, tastes everything, very direct"}},
+  "b": {"cast": "hoodie_man", "name": "Iker Zabala", "title": "Talks to the owners", "voice": {"gender": "m", "age": 30, "accent": "Bilbao, long in Barcelona", "mood": "warm, deep voice, falls for every dog"}} },
+ "receptionist": {"cast": "office_man", "name": "Pol"},
+ "posters": ["The dog is right", "Peas left in the bowl", "Who fed him cheese?"], "board": "What was in the bowl?",
+ "goals": [],
+ "hints": [
+  {"id": "h_peas", "where": "poster", "text": "\"Peas left in the bowl.\" A photo: an empty bowl, licked clean, with seven peas lined up beside it. The caption: \"Greyhound, Girona. We have changed the recipe. He has not.\""},
+  {"id": "h_spoon", "where": "demo", "text": "Two pots, and a spoon in each. A sign: \"Yes, we taste it. Turkey: good. Beef: needs salt, for us, not for them. Please put the spoon back.\""},
+  {"id": "h_dog", "where": "desk", "text": "Pol at the desk: \"The dog under the table is called Croqueta. She decides with the nose. Do not bend down to her, let her come. The last one bent down.\""},
+  {"id": "h_uncle", "where": "bar", "text": "A colleague with dog hair on her jumper: \"Iker rings a customer because the dog is getting round. It always comes out in the end. This week it was the grandfather, with Manchego.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "a", "say": "Sit down. Slowly. Under the table is the head of quality. She will come out to you in a moment, or she will not. We have no influence on that. Meanwhile: do you have a dog?", "do": "sit", "shot": "wide", "options": [
+   {"text": "No. I know all the dogs in my street by name, and only two of the owners.", "tone": "honest", "add": {"fit": 6, "craft": 1}, "then": "none"},
+   {"text": "I am sitting quite still, I am looking at the window, and my hand is hanging down here by pure chance.", "tone": "bold", "secret": "h_dog", "add": {"nerve": 4, "fit": 5}, "sets": "homework", "then": "wait"},
+   {"text": "I have a cat. She has asked me not to mention it here.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "had"},
+   {"text": "I love all animals, dogs most of all!", "tone": "safe", "add": {"fit": -3, "nerve": -2}, "then": "love"}] },
+  "none": {"who": "b", "say": "Bruna, Thor, and the one with the red collar? That is how it begins. I moved house because of a spaniel.", "do": "laugh", "shot": "close"},
+  "wait": {"who": "b", "say": "Look at that. Nose. Second time. And now she is lying down on your foot. That is it, Cinta, we could stop here.", "do": "laugh", "shot": "two"},
+  "had": {"who": "a", "say": "She has already smelt it. Look at her face. She is being professional about it.", "do": "laugh", "shot": "close"},
+  "love": {"who": "a", "say": "She has just gone to the other side. She does not like it when it gets loud.", "do": "think", "shot": "close"} } },
+ "case": { "goal": {"text": "Find out why the beagle is getting round", "flag": "round"}, "nodes": {
+  "q": {"who": "b", "say": "A lady writes. \"The food is wonderful, he loves it. But he weighs two kilos more than in spring. I give exactly the portion that you say.\" It is a beagle. What do you write back?", "do": "point", "shot": "screen", "seconds": 20, "options": [
+   {"text": "A friendly question: what does he get besides that, and from whom? He may have more sponsors than she knows.", "tone": "honest", "add": {"craft": 10, "fit": 2}, "sets": "round", "then": "else"},
+   {"text": "I ring, and I ask who else lives in the house. Then I wait until somebody coughs in the background.", "tone": "bold", "secret": "h_uncle", "add": {"craft": 10, "nerve": 4}, "sets": ["round", "homework"], "then": "ring"},
+   {"text": "Reduce the portion by ten per cent.", "tone": "safe", "add": {"craft": -3}, "then": "less"},
+   {"text": "That she must have weighed him wrongly.", "tone": "bluff", "add": {"craft": -6, "fit": -2}, "then": "wrong"}] },
+  "else": {"who": "b", "say": "He had three. The lady, the neighbour, and the baker. With the baker he even had fixed hours.", "do": "nod", "shot": "close"},
+  "ring": {"who": "a", "say": "With Iker it really does cough in the background! The grandfather came to the phone himself. He said that it was only the rind.", "do": "laugh", "shot": "close"},
+  "less": {"who": "a", "say": "Then he gets less of the good food and just as much Manchego. The baker would be pleased.", "do": "think", "shot": "close"},
+  "wrong": {"who": "b", "say": "She was a mathematics teacher for thirty-eight years. I would not write that to her.", "do": "frown", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "a", "say": "My father had a farm with four dogs. They ate what was left over. He looks at my price list and says: \"It is a dog, Cinta.\" I love my father. What do I say to him?", "do": "lean", "shot": "close", "options": [
+   {"text": "That his dogs got meat and bones and ran all day. Yours is what was left over, only for a dog on the fourth floor.", "tone": "honest", "add": {"fit": 5, "craft": 5}, "then": "farm"},
+   {"text": "That it is a dog, and that nobody has to buy it. Whoever cooks well for theirs does not need you.", "tone": "bold", "add": {"nerve": 9}, "then": "true"},
+   {"text": "That dogs are members of the family nowadays.", "tone": "safe", "add": {"fit": -5, "nerve": -2}, "then": "family"},
+   {"text": "Let him taste the turkey. And say afterwards who it was for.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "pot"}] },
+  "farm": {"who": "a", "say": "... He threw them the good pieces when he thought that nobody was looking. I saw it. Perhaps I should tell him.", "do": "think", "shot": "close"},
+  "true": {"who": "b", "say": "We write that to people, with a recipe. A few cook for two weeks. Then they ring, very tired.", "do": "nod", "shot": "close"},
+  "family": {"who": "b", "say": "He would answer: \"Then they can lay the table.\"", "do": "coffee", "shot": "close"},
+  "pot": {"who": "a", "say": "He would ask for the recipe! And then the dogs would never forgive me.", "do": "laugh", "shot": "close"} } },
+ "yours": { "nodes": {
+  "q": {"who": "b", "say": "Your turn. Croqueta is listening, so please no questions about the vet.", "do": "sit", "shot": "two", "options": [
+   {"text": "Which one do you like better yourselves, turkey or beef?", "tone": "funny", "secret": "h_spoon", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "salt"},
+   {"text": "How does a greyhound sort out seven peas?", "tone": "honest", "secret": "h_peas", "add": {"craft": 7, "fit": 3}, "sets": ["asked", "homework"], "then": "peas"},
+   {"text": "When a dog does not like it at all, what do you do with the owner?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "change"},
+   {"text": "How do you change a dog's food without a bad night?", "tone": "honest", "add": {"craft": 6, "fit": 2}, "sets": "asked", "then": "slow"},
+   {"text": "No, I am simply an animal lover.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
+  "salt": {"who": "a", "say": "Turkey. On the day before pay day I have already thought about it seriously. With a little rice and a glass of white.", "do": "laugh", "shot": "close"},
+  "peas": {"who": "b", "say": "With the lips. We have a film of it. Four people who studied nutrition stood round the screen and were beaten by a greyhound.", "do": "nod", "shot": "close"},
+  "change": {"who": "b", "say": "First comfort them. They cooked, they hoped, and he walked past it. That hurts. The dog has forgotten it long ago.", "do": "think", "shot": "close"},
+  "slow": {"who": "a", "say": "Slowly, over a week, every day a little more of the new and less of the old. Whoever does it in one day learns to know his carpet.", "do": "nod", "shot": "close"},
+  "none": {"who": "a", "say": "Then we have forty of those. I am looking for one who counts peas.", "do": "coffee", "shot": "close"} } },
+ "hired": [{"who": "a", "say": "Look down. She has come out, and she is lying on your foot. Then it has been decided, I only do the paperwork here. Welcome!"}, {"who": "b", "say": "Get up slowly. ... No? She will not let you go? Then you will have to begin today."}],
+ "failed": {
+  "craft": {"who": "a", "say": "Not this time. You look for the answer in the bowl, and in our work it is nearly never in there. Look after a beagle for a weekend, and watch the family. Then we will talk.", "why": "They liked you, but you looked for the answer in the bowl."},
+  "fit": {"who": "b", "say": "You know a lot, that was good to hear. But people write to us because they are worried about somebody they love, and I heard the answer and not the comfort. It is a no from me, and it makes me sad.", "why": "They believe that you know the subject. They missed a word of comfort for the owner."},
+  "nerve": {"who": "a", "say": "People look at you, and the dog looks at you, and both of them want more. Then you have to be able to say no and still be liked. With you I was not certain. Not yet.", "why": "They liked you, but they feared that every beagle would get round you."} },
+ "open": ["customers", "marketing", "operations"],
+ "jobs": []
+}

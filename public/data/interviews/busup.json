@@ -1,0 +1,68 @@
+{
+ "id": "busup", "name": "BusUp", "seen": "2026-12-25", "site": "https://www.busup.com/", "room": "glass", "gift": "cap",
+ "facts": [ "Organises shared buses that bring employees to work, for large companies (job adverts)", "Works without buses of its own: local operators drive (asset-light, Finance advert)", "Plans its routes with data and AI", "Active in Spain, Portugal, Brazil, Mexico and the United States (internship advert)", "Offices on Gran Via, hybrid work" ],
+ "slots": { "product": "the seat booking", "customer": "a night nurse with an early bus", "customers": "commuters", "mishap": "the bus stops on the wrong side of the roundabout" },
+ "people": {
+  "a": { "cast": "student_f", "name": "Mireia Huguet", "title": "Runs routes and people", "voice": { "gender": "f", "age": 29, "accent": "Granollers", "mood": "lively, precise, up since five" } },
+  "b": { "cast": "perk-tom", "name": "Paco Hidalgo", "title": "Talks to the bus operators", "voice": { "gender": "m", "age": 47, "accent": "Cornellà", "mood": "broad, patient, knows every driver" } } },
+ "receptionist": { "cast": "office_woman", "name": "Neus" },
+ "posters": [ "5:52, not 5:55", "Row 3 is asleep", "Behind you: a bus" ], "board": "Two people, nine minutes",
+ "goals": [],
+ "hints": [
+  { "id": "h_minute", "where": "poster", "text": "\"5:52, not 5:55.\" Somebody has written next to it: \"Three minutes are nothing. Except at eight minutes to six, in January, in Parets. Then they are a novel.\"" },
+  { "id": "h_walk", "where": "demo", "text": "On the map is a route like a bent fork. One prong goes out to two dots and back. A note: \"Before you cut it: how far do the two have to walk? Is there a pavement?\"" },
+  { "id": "h_whistle", "where": "desk", "text": "Neus at the desk: \"If Paco whistles, a driver has sent a photo of the sunrise. They do that. He prints out the best one every month.\"" },
+  { "id": "h_first", "where": "bar", "text": "At the bar opposite: \"Mireia rides every new line herself on the first morning. In the last row. She says that in the last row you learn what is really wrong.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "b", "say": "Good day! How did you get here? And I am not being polite, I have a stopwatch in my hand.", "do": "stand", "shot": "close", "options": [
+   { "text": "On the metro, then on foot. Eleven minutes, two of them because I took the wrong exit.", "tone": "honest", "add": { "craft": 4, "fit": 4 }, "then": "exit" },
+   { "text": "By bus. Of all people, I shall not be the one to say late.", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "bus" },
+   { "text": "First tell me what you do with the answer. Then you will get the exact one.", "tone": "bold", "add": { "nerve": 6, "craft": 2 }, "then": "what" },
+   { "text": "Very well, thank you.", "tone": "safe", "add": { "craft": -4, "fit": -3 }, "then": "well" }] },
+  "exit": { "who": "a", "say": "The one by the pharmacy. Everybody does. Two minutes per person, every day. Do the sum for a year and you get a very sad number.", "do": "write", "shot": "close" },
+  "bus": { "who": "b", "say": "And? Was it late? ... Two minutes. Which line? ... I know him. He waits for a lady with a stick. I shall say nothing.", "do": "laugh", "shot": "close" },
+  "what": { "who": "b", "say": "Ha! I collect them. A route is not drawn from a map. It is drawn from people who say \"eleven minutes, and then the wrong exit\".", "do": "nod", "shot": "close" },
+  "well": { "who": "a", "say": "\"Very well\" is not a time. We have a column for it, and it is empty.", "do": "coffee", "shot": "close" } } },
+ "case": { "goal": { "text": "Ask before you cut the stop", "flag": "ask" }, "nodes": {
+  "q": { "who": "a", "say": "Early shift, a warehouse. Forty-three people on the bus. One stop is a detour of nine minutes, and two people get on there. The customer says: \"Cut it.\" The numbers say so as well. And you?", "do": "point", "shot": "board", "seconds": 22, "options": [
+   { "text": "I ask the two of them. Perhaps they can walk to the next stop. Perhaps it is a road without a pavement.", "tone": "honest", "add": { "craft": 7, "fit": 4 }, "sets": "ask", "then": "two" },
+   { "text": "Turn it round: put that stop first. Then two people have a longer ride, and forty-one sleep nine minutes more.", "tone": "bold", "add": { "craft": 9, "nerve": 2 }, "then": "round" },
+   { "text": "Before that I walk it myself, at a quarter to six, in the dark. The map does not know about pavements.", "tone": "honest", "secret": "h_walk", "add": { "craft": 9, "fit": 4 }, "sets": [ "ask", "homework" ], "then": "walk" },
+   { "text": "Forty-one against two. That is democracy.", "tone": "safe", "add": { "fit": -6, "craft": -2 }, "then": "vote" },
+   { "text": "The algorithm has surely thought of that.", "tone": "bluff", "add": { "craft": -8 }, "then": "algo" }] },
+  "two": { "who": "b", "say": "One is called Josefa. She has a neighbour who drives past the next stop every morning. They had never spoken. Now they bring each other tomatoes.", "do": "laugh", "shot": "close" },
+  "round": { "who": "a", "say": "... First instead of last. I looked at that map for two days. Say that again slowly, I want to enjoy my anger.", "do": "think", "shot": "close" },
+  "walk": { "who": "b", "say": "Take a torch and a yellow vest. I have a spare one in the car. Size: everybody.", "do": "nod", "shot": "close" },
+  "vote": { "who": "b", "say": "And on Monday two people are missing in the warehouse, and it is the two who have the keys.", "do": "frown", "shot": "close" },
+  "algo": { "who": "a", "say": "It suggested a stop in the river once. A very well-placed one.", "do": "laugh", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "b", "say": "Something else. The company pays us, but the people who sit in the bus are not the ones who pay. When the two want different things: whose bus is it?", "do": "lean", "shot": "close", "options": [
+   { "text": "At eight minutes to six it belongs to whoever is standing at the stop. The company can have it back at six.", "tone": "bold", "add": { "nerve": 6, "fit": 4 }, "then": "six" },
+   { "text": "The company's. But an empty bus is of no use to it either. So I would bring them what row eight says, every month, on one page.", "tone": "honest", "add": { "craft": 6, "fit": 3 }, "then": "row" },
+   { "text": "I would do what Mireia does: sit in the last row, and then tell the customer what I heard there.", "tone": "honest", "secret": "h_first", "add": { "fit": 6, "nerve": 4 }, "sets": "homework", "then": "last" },
+   { "text": "We have to find a balance between all sides.", "tone": "safe", "add": { "nerve": -7, "fit": -1 }, "then": "balance" }] },
+  "six": { "who": "b", "say": "I shall have that painted on the back. \"Until six it is yours.\" The drivers will want it, too.", "do": "laugh", "shot": "close" },
+  "row": { "who": "a", "say": "One page. The big customers do read one page. The report of forty pages they used to put under the projector.", "do": "nod", "shot": "close" },
+  "last": { "who": "a", "say": "Last month I learnt there that our heating has two settings: Sweden and Seville. Nobody had written it. They had only told each other.", "do": "laugh", "shot": "close" },
+  "balance": { "who": "b", "say": "A bus with balance is good. A person with balance does not get on, and does not get off.", "do": "coffee", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "a", "say": "Ask away. I have been up since five, so I am honest and a bit slow.", "do": "coffee sit", "shot": "two", "options": [
+   { "text": "Which line do you love most, and why is it not the most profitable one?", "tone": "honest", "add": { "fit": 4, "craft": 4 }, "sets": "asked", "then": "line" },
+   { "text": "What do the drivers say about you when you are not there?", "tone": "bold", "add": { "nerve": 7, "fit": 1 }, "sets": "asked", "then": "drivers" },
+   { "text": "Who won the sunrise in November?", "tone": "funny", "secret": "h_whistle", "add": { "fit": 8 }, "sets": [ "laughed", "asked", "homework" ], "then": "sun" },
+   { "text": "Those three minutes in Parets. What happened there?", "tone": "honest", "secret": "h_minute", "add": { "craft": 6, "fit": 3 }, "sets": [ "asked", "homework" ], "then": "novel" },
+   { "text": "Is there parking for employees?", "tone": "safe", "add": { "fit": -6, "craft": -2 }, "then": "park" }] },
+  "line": { "who": "a", "say": "The one with a singer. Row five, every morning, quietly. It loses a little money. Nobody has ever cancelled their seat on it.", "do": "nod", "shot": "close" },
+  "drivers": { "who": "b", "say": "That we draw lines with a ruler. And that Mireia at least gets on. I pass it on to you unwashed.", "do": "laugh", "shot": "close" },
+  "sun": { "who": "b", "say": "Ramón, on the C-17. With fog and a crane. He has asked for a frame. ... He is getting the frame.", "do": "laugh", "shot": "close" },
+  "novel": { "who": "a", "say": "The bus was early. Three minutes too early, very proud, and empty. Nineteen people saw the back of it. Since then: 5:52 means 5:52.", "do": "think", "shot": "close" },
+  "park": { "who": "b", "say": "... Neus! Come in, please. Somebody has asked it again.", "do": "laugh", "shot": "two" } } },
+ "hired": [ { "who": "b", "say": "Get on. There is a seat free, and it is not the one over the wheel." }, { "who": "a", "say": "First day: 5:52, last row, with me. After that you may sleep as long as you like. Until seven." } ],
+ "failed": {
+  "craft": { "who": "a", "say": "No, not yet. You took the stop off the map before you knew who was standing there. Ride any early bus to the end of the line and back, and count. Then ring again.", "why": "They liked you, but you cut before you had asked." },
+  "fit": { "who": "b", "say": "The drivers would be polite to you. That is the worst thing that I can say about anybody. Sorry. I mean it kindly.", "why": "They believe in your head. They were not sure that a driver would send you his sunrise." },
+  "nerve": { "who": "a", "say": "A big customer says \"cut it\", and you had the scissors in your hand already. I need somebody who first asks \"why\". Out loud. Not today.", "why": "They wanted to hear you contradict a customer once." } },
+ "jobs": [
+  { "title": "Head of Accounting & Tax", "url": "https://jobs.deel.com/busup/job-details/16eabbab-458d-4198-910f-4aba91127d1b/overview", "seen": "2026-12-25", "team": "Finance, hybrid in Barcelona", "family": "finance", "must": [ "closing the books in several countries on time", "tax and compliance across borders", "leading an international team" ], "duties": [ "Lead accounting for Iberia, Brazil, Mexico and the US", "Follow up invoices before they become old" ] },
+  { "title": "People Intern, Relaciones Laborales", "url": "https://jobs.deel.com/busup/job-details/1546213d-06b3-4065-b024-29e138643fc3/overview", "seen": "2026-12-25", "team": "People & Culture, hybrid in Barcelona", "family": "people", "must": [ "studying labour relations, law or HR", "an interest in contracts and agreements", "keeping files and lists up to date" ], "duties": [ "Help with contracts from the first day to the last", "Answer colleagues who ask about their conditions" ] } ]
+}

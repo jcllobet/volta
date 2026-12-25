@@ -1,0 +1,65 @@
+{
+ "id": "livo", "name": "livo", "seen": "2026-12-25", "site": "https://getlivo.com/", "room": "garden", "gift": "bag",
+ "facts": ["A marketplace that connects health professionals with hospitals that have an open shift (Product Manager advert)","50.000 registered professionals and 200 hospitals in Spain, Italy and Poland (advert)","Hospitals get a score, in which their reply time and their cancellations weigh most (demo on getlivo.com)"],
+ "slots": {"product":"the page with the open shifts","customer":"a head nurse in Sabadell","customers":"hospitals","mishap":"the night shift is shown as a very short day"},
+ "people": {
+  "a": {"cast":"chore_man","name":"Tomeu Ramis","title":"Runs both sides of the marketplace","voice":{"gender":"m","age":40,"accent":"Menorca","mood":"even-tempered, talks with his hands, early riser"}},
+  "b": {"cast":"trench_woman","name":"Beatriz Otero","title":"Was a nurse for nine years","voice":{"gender":"f","age":39,"accent":"Vigo","mood":"frank, fast, sits down whenever she can"}} },
+ "receptionist": {"cast":"student_m","name":"Biel"},
+ "posters": ["Who has the night?","Say which floor","Sleep is also a plan"], "board": "Saturday, 21:30",
+ "goals": [],
+ "hints": [
+  {"id":"h_reply","where":"demo","text":"A hospital's score on the screen: 93, excellent. One line is red: \"Time to reply: 14.5 hours\". Somebody has written: \"By then she has promised her Saturday to somebody else.\""},
+  {"id":"h_floor","where":"poster","text":"\"Say which floor.\" Underneath in ballpoint pen: \"And where the key to the medicine cupboard is. And who has it. And that person's name.\""},
+  {"id":"h_shoes","where":"desk","text":"Biel: \"Look at her shoes. White ones, still. She says that whoever has run through a corridor in good shoes once does not do it twice.\""},
+  {"id":"h_lunch","where":"bar","text":"Beatriz's lunch is standing on the counter, finished. The barman: \"Four minutes. She says that this is slow, for her.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"a","say":"You arrive at the right moment. We are eight, somebody has to stay by the phone at lunch, and nobody can. It says on our door that we fill shifts for whole hospitals. What would you do?","do":"point","shot":"board", "options": [
+   {"text":"I would take it today. And tomorrow I would like to know why nobody can.","tone":"honest","add":{"fit":6,"craft":2},"then":"today"},
+   {"text":"Ask who would like to eat at three. There is always somebody.","tone":"bold","add":{"craft":5,"nerve":3},"then":"three"},
+   {"text":"Post it on your own app. Quiet floor, one plant, no patients.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"app"},
+   {"text":"Draw up a rota with clear responsibilities.","tone":"safe","add":{"nerve":-4,"fit":-1},"then":"rota"}] },
+  "today": {"who":"b","say":"\"Today me, tomorrow the reason.\" That is what the good ones on the ward were like. The others brought cake.","do":"nod","shot":"close"},
+  "three": {"who":"b","say":"Me! I have been eating at three for nine years! Nobody has ever asked!","do":"laugh","shot":"close"},
+  "app": {"who":"a","say":"We did, for fun. Four nurses applied within ten minutes. One asked if the plant was heavy.","do":"laugh","shot":"close"},
+  "rota": {"who":"a","say":"There is one. It hangs behind the plant. That is where it is happiest.","do":"coffee","shot":"close"} } },
+ "case": { "goal": {"text":"Find out why nobody takes the shift","flag":"reason"}, "nodes": {
+  "q": {"who":"b","say":"A real kind of shift: Saturday, half past nine in the evening to quarter past eight. Six days on the page, two hundred look at it, nobody takes it. The hospital wants to pay more. Yes?","do":"write","shot":"screen","seconds":20, "options": [
+   {"text":"First ring three who looked and went away. Perhaps it only says \"various floors\", and nobody knows where to go.","tone":"honest","add":{"craft":9,"fit":3},"sets":"reason","then":"various"},
+   {"text":"How fast do they reply? If it takes them half a day, she has made other plans for Saturday.","tone":"bold","secret":"h_reply","add":{"craft":11,"nerve":2},"sets":["reason","homework"],"then":"reply"},
+   {"text":"Yes. More money always helps.","tone":"safe","add":{"craft":-3,"nerve":-2},"then":"money"},
+   {"text":"Send all fifty thousand a message, with a red bell.","tone":"bluff","add":{"craft":-6,"fit":-2},"then":"bell"}] },
+  "various": {"who":"b","say":"\"Various floors\" means: you run all night, and nobody knows your name. I would have clicked away, too.","do":"nod","shot":"close"},
+  "reply": {"who":"a","say":"Fourteen and a half hours. And then they write \"urgent\" above it. You have found our red line.","do":"nod","shot":"close"},
+  "money": {"who":"b","say":"They paid more. One came. She did not know where the lift was, and nobody told her. She has not been back.","do":"think","shot":"close"},
+  "bell": {"who":"b","say":"At half past three in the morning, somebody who has just fallen asleep after a shift. She deletes us. I would throw the phone, too.","do":"frown","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"b","say":"An old colleague asked me: \"You help them to fill the gap. So why should they ever hire anybody?\" I had to put down my coffee. What would you have said?","do":"think","shot":"close", "options": [
+   {"text":"That a gap filled every week is not a gap, it is a job. And that you can see that, so you should tell them.","tone":"honest","add":{"fit":6,"craft":4},"then":"job"},
+   {"text":"That she is right to ask. And that I would want to see how many got a contract out of it.","tone":"bold","add":{"nerve":8,"fit":1},"then":"contract"},
+   {"text":"That flexibility is what everybody wants today.","tone":"safe","add":{"nerve":-4,"fit":-4},"then":"flex"},
+   {"text":"That she should put her coffee down as well, and sit for a moment.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"sit"}] },
+  "job": {"who":"a","say":"The same shift, open forty weeks a year. We can see that before they do. That belongs on the first page.","do":"write","shot":"close"},
+  "contract": {"who":"b","say":"I would like to see that number on the wall. In the kitchen, not in the presentation.","do":"nod","shot":"close"},
+  "flex": {"who":"b","say":"I wanted my Sundays. That is not the same thing at all.","do":"coffee","shot":"close"},
+  "sit": {"who":"b","say":"She has not sat since 2011. But she would have laughed. That is worth a lot on nights.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"a","say":"Your questions. Beatriz will answer the honest ones, I will answer the ones with numbers. Do not mix them up, it leads to arguments.","do":"sit","shot":"two", "options": [
+   {"text":"Two sides: the hospital and the nurse. When they want opposite things, who wins?","tone":"bold","add":{"craft":5,"nerve":4},"sets":"asked","then":"sides"},
+   {"text":"Does it say now who has the key to the medicine cupboard?","tone":"honest","secret":"h_floor","add":{"craft":6,"fit":4},"sets":["asked","homework"],"then":"key"},
+   {"text":"Are those the shoes for running or for sitting?","tone":"funny","secret":"h_shoes","add":{"fit":8},"sets":["asked","homework","laughed"],"then":"shoes"},
+   {"text":"Can you still eat slowly? I heard about the four minutes.","tone":"funny","secret":"h_lunch","add":{"fit":7,"nerve":1},"sets":["asked","homework"],"then":"eat"},
+   {"text":"I would only like to know what the next steps are.","tone":"safe","add":{"nerve":-5,"fit":-2},"then":"steps"}] },
+  "sides": {"who":"a","say":"If she cancels, the bed is still there. If they cancel, her rent is still there. So a hospital that cancels loses points. It was not a popular afternoon.","do":"nod","shot":"close"},
+  "key": {"who":"b","say":"It has a box of its own! \"Name of the person who will show you round.\" I fought for that box for five months.","do":"laugh","shot":"close"},
+  "shoes": {"who":"b","say":"For running. In case somebody in here falls over. It would be Tomeu, he cycles in clogs.","do":"laugh","shot":"close"},
+  "eat": {"who":"b","say":"At Christmas I managed eleven minutes. My family applauded.","do":"laugh","shot":"close"},
+  "steps": {"who":"a","say":"Down the stairs, thirty-two of them. Is there nothing about the work?","do":"think","shot":"close"} } },
+ "hired": [{"who":"a","say":"We would like to have you. Days, not nights. I say that first, because Beatriz sees in everybody's face what they are afraid of."},{"who":"b","say":"Somebody will be waiting for you at the door, and that somebody has a name: me. I know how it is when nobody does."}],
+ "failed": {
+  "craft": {"who":"a","say":"It does not work out this time. You raised the price before you knew why nobody came. Talk to three people who do shift work, and let them finish. After that we should talk again.","why":"They liked you, but you solved it before you had asked anybody."},
+  "fit": {"who":"b","say":"You are clever, and I would not have wanted you on my ward at four in the morning. Not because of the work. You never once asked who was on with you. That is a no, sorry.","why":"They believe that you can do the work. They missed a look to the side."},
+  "nerve": {"who":"b","say":"A hospital director is somebody who is used to people nodding. I nodded for nine years, I know what it looks like. You need one sentence that you do not give away. Not yet.","why":"You were right about the shift, but you nodded when it counted."} },
+ "jobs": [
+  {"title":"Product Manager, Livo Pool","url":"https://livo.teamtailor.com/jobs/7980730-product-manager-livo-pool","seen":"2026-12-25","team":"Product, Barcelona","family":"product","must":["four years as product manager of a marketplace","strong instincts for where AI belongs","letting evidence decide, not opinions"],"duties":["Find out why a nurse does not take a shift","Lead the marketplace in Spain, Italy and Poland"]} ]
+}

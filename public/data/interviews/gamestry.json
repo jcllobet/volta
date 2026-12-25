@@ -1,0 +1,60 @@
+{
+ "id": "gamestry", "name": "gamestry", "seen": "2026-12-25", "site": "https://gamestry.com/", "room": "glass", "gift": "cap",
+ "facts": ["Videos that teach you to play better (gamestry.com)","Media and entertainment for people who play video games"],
+ "slots": {"product":"the lesson on aiming","customer":"a beginner in Murcia","customers":"beginners","mishap":"the video ends one second before the trick"},
+ "people": {
+  "a": {"cast":"chore_man","name":"Biel Curto","title":"Runs the channel","voice":{"gender":"m","age":34,"accent":"Barcelona","mood":"headphones round his neck, generous, loses often"}},
+  "b": {"cast":"shopper_woman","name":"Wendy Chen","title":"Cuts the videos","voice":{"gender":"f","age":29,"accent":"Barcelona","mood":"precise to the frame, sarcastic"}} },
+ "receptionist": {"cast":"office_woman","name":"Maite"},
+ "posters": ["Look at the corner","You died. Good. Why?","Skip intro"], "board": "Where do they stop watching?",
+ "goals": [],
+ "hints": [
+  {"id":"h_forty","where":"demo","text":"A curve on the screen. It runs straight ahead, and at second forty it falls off a cliff. Next to it a note: \"Here he says hello to his sponsors, his cat and his past. W.\""},
+  {"id":"h_losses","where":"poster","text":"\"You died. Good. Why?\" Beneath it a tally of defeats this month: Wendy 12, Biel 204. By Biel's number somebody has drawn a laurel wreath."},
+  {"id":"h_hands","where":"desk","text":"Maite at the desk: \"Wendy looks at your hands when you play. Not at the screen. She says that the hands know it a second earlier.\""},
+  {"id":"h_letter","where":"bar","text":"At the bar somebody is reading a comment aloud: \"Thanks to minute three I beat my big sister. She has asked for the link.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"b","say":"Sit here. Four seconds, I have watched them forty times. He comes round the crate, and he is dead. What did he do wrong? Again? ... Again.","do":"point","shot":"screen","options": [
+   {"text":"He looked at the enemy he knew about. The other one was in the corner, all four seconds.","tone":"bold","add":{"craft":8,"fit":1,"nerve":3},"then":"corner"},
+   {"text":"Play it once more, without the sound. ... There. He stops for a moment. Why does he stop?","tone":"honest","add":{"craft":7,"fit":4},"then":"stops"},
+   {"text":"He came round the crate.","tone":"funny","add":{"craft":2,"fit":5},"sets":"laughed","then":"crate"},
+   {"text":"He was simply unlucky.","tone":"safe","add":{"craft":-6,"fit":-1,"nerve":-1},"then":"unlucky"} ]},
+  "corner": {"who":"b","say":"Corner, yes. Forty times, and I was watching the gun. Biel, I am going home, somebody else sees things here.","do":"laugh","shot":"close"},
+  "stops": {"who":"a","say":"He was reloading! With twenty-eight of thirty in it! Everybody does. It is like looking into the fridge.","do":"laugh","shot":"close"},
+  "crate": {"who":"b","say":"That is what I will call the lesson. \"Do not come round the crate.\" Eleven seconds long. Finished.","do":"laugh","shot":"close"},
+  "unlucky": {"who":"a","say":"That is what I say, too, two hundred times a month. And then I watch it, and it was never luck.","do":"think","shot":"close"} } },
+ "case": { "goal": {"text":"Find the second where they leave","flag":"second"}, "nodes": {
+  "q": {"who":"b","say":"A lesson, twelve minutes. It is good, really. But half of them are gone before the first minute is over. Here is the beginning. Which line do we cut?","do":"point","shot":"screen","task":{"kind":"spot","ask":"In which line do they leave?","lines":["0:00  \"You lose this fight nine times out of ten.\"","0:08  \"Here you see me losing it. Twice.\"","0:20  \"Look at my eyes: I am staring at the middle.\"","0:33  \"The answer is at the edge. In a moment.\"","0:40  \"But first: who am I, and how did I begin?\"","1:35  \"So. Look at the edge. Now.\""],"right":4,"near":[3],"good":{"add":{"craft":9,"nerve":3},"sets":"second","then":"good"},"ok":{"add":{"craft":2},"then":"ok"},"bad":{"add":{"craft":-6,"fit":-1},"then":"bad"}}},
+  "good": {"who":"b","say":"Fifty-five seconds about his first computer. It was a nice computer. I have cut it out, and I shall tell him tonight.","do":"nod","shot":"close"},
+  "ok": {"who":"a","say":"Close. \"In a moment\" is a promise. They would still have waited for it. And then comes the first computer.","do":"nod","shot":"close"},
+  "bad": {"who":"b","say":"That was the good part. Now he only talks about his childhood. Eleven minutes. With photographs.","do":"think","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"Somebody watches our lessons for three hours. How to play better. And in those three hours that person has not played at all. Did we help, or did we steal an evening?","do":"lean","shot":"close","options": [
+   {"text":"A lesson should end by throwing you out: now go and try it, and come back when it went wrong.","tone":"bold","add":{"craft":5,"fit":3,"nerve":6},"then":"out"},
+   {"text":"Both. I have watched forty films about bread. I have baked twice. The second one was good.","tone":"funny","add":{"craft":2,"fit":7},"sets":"laughed","then":"bread"},
+   {"text":"I would ask them after a week what they do differently. If nothing, the lesson was too beautiful.","tone":"honest","add":{"craft":7,"fit":4},"then":"week"},
+   {"text":"Watch time is watch time.","tone":"safe","add":{"craft":-3,"fit":-6,"nerve":-2},"then":"time"} ]},
+  "out": {"who":"b","say":"\"Close this video.\" As the last sentence. The advertising people will faint. I like it very much.","do":"nod","shot":"close"},
+  "bread": {"who":"a","say":"Then we need shorter films and more bread. Do you still have the second one?","do":"laugh","shot":"close"},
+  "week": {"who":"a","say":"We tried that. One wrote: \"I still lose, but now I know why.\" I think that is the nicest thing we have ever achieved.","do":"nod","shot":"close"},
+  "time": {"who":"b","say":"A lift that is stuck also has excellent watch time.","do":"coffee","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"a","say":"Your round. Ask. If it is a good one, I shall lose something against you afterwards.","do":"sit","shot":"two","options": [
+   {"text":"Two hundred and four defeats. What did you learn from number two hundred and four?","tone":"funny","secret":"h_losses","add":{"craft":4,"fit":8},"sets":["asked","laughed","homework"],"then":"losses"},
+   {"text":"Wendy, what did my hands do just now?","tone":"bold","secret":"h_hands","add":{"craft":3,"fit":5,"nerve":5},"sets":["asked","homework"],"then":"hands"},
+   {"text":"What is in minute three? The one with the big sister.","tone":"honest","secret":"h_letter","add":{"craft":6,"fit":6},"sets":["asked","homework"],"then":"sister"},
+   {"text":"And the cat? If his past goes out at second forty, the cat goes out as well.","tone":"funny","secret":"h_forty","add":{"craft":4,"fit":7,"nerve":1},"sets":["asked","laughed","homework"],"then":"cat"},
+   {"text":"Do I get to play during working hours?","tone":"safe","add":{"craft":-4,"fit":-2,"nerve":-2},"then":"hours"} ]},
+  "losses": {"who":"a","say":"That one should go to bed at two hundred and three.","do":"laugh","shot":"close"},
+  "hands": {"who":"b","say":"They were still when you did not know something. Most people start to knead then. That is why I have been so friendly.","do":"nod","shot":"close"},
+  "sister": {"who":"a","say":"How to wait. Four seconds behind a door. The most boring lesson that we have. It has saved whole families.","do":"nod","shot":"close"},
+  "cat": {"who":"b","say":"The cat gets a film of its own. I made a trial version. It already has more viewers than he does, and that is the part I am not telling him tonight.","do":"laugh","shot":"close"},
+  "hours": {"who":"b","say":"You will have to watch other people play. For hours. Badly. We shall see whether you still ask that in May.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"b","say":"I would not cut anything out of that. Not one second. For me that is a yes, and for me that is a speech."},{"who":"a","say":"Yes! Then come on, take a controller, I owe you a defeat. Two hundred and five. A nice round number, somehow."}],
+ "failed": {
+  "craft": {"who":"b","say":"No. You watched what was loud. The mistake was sitting quietly in the corner. Take a match that you have lost, look at it three times without sound. After that we would like to see you again.","why":"They had fun with you, but you looked where the noise was."},
+  "fit": {"who":"a","say":"I am sorry, no. You are right about nearly everything. But somebody who is just starting would feel small beside you, and we make this for exactly that person.","why":"They see what you can do. They were afraid for the beginners."},
+  "nerve": {"who":"a","say":"Not today. Somebody here has to tell a star that his childhood goes out. That is awkward, for about a minute. You wanted to keep the childhood, out of politeness.","why":"You were pleasant company, but you did not want to cut anything."} },
+ "jobs": [],
+ "open": ["marketing","product","software"]
+}

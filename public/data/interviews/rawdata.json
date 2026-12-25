@@ -1,0 +1,62 @@
+{
+ "id": "rawdata", "name": "RawData", "seen": "2026-12-25", "site": "https://agrawdata.com/", "room": "garden", "gift": "cap",
+ "facts": ["Software for farms: plots, staff, costs and the digital field notebook (agrawdata.com)", "Workers clock in with a fingerprint, and the tractor fills in the notebook by itself (agrawdata.com)", "More than 200 companies use it (agrawdata.com)", "The site prepares farmers for the digital field notebook of 2027 (agrawdata.com)"],
+ "slots": { "product": "the field notebook on the telephone", "customer": "a cherry grower near the Ebre", "customers": "farms", "mishap": "forty pickers clock in at the same second, from the same tree" },
+ "people": {
+  "a": { "cast": "eng_man", "name": "Isidre Mallol", "title": "Runs the fields side", "voice": { "gender": "m", "age": 50, "accent": "Lleida", "mood": "weathered, laconic, up before everybody" } },
+  "b": { "cast": "pre-ola", "name": "Daniela Núñez", "title": "Brings it to the pickers", "voice": { "gender": "f", "age": 31, "accent": "Peruvian", "mood": "practical, cheerful, allergic to long forms" } } },
+ "receptionist": { "cast": "student_f", "name": "Emma" },
+ "posters": ["No bars after the barn", "Which parcel? THAT one", "It rains on paper, too"], "board": "What does he do with gloves?",
+ "goals": [],
+ "hints": [
+  { "id": "h_names", "where": "poster", "text": "\"Which parcel? THAT one.\" A map on which the plots have two names. Official: 43/112/7. Below, in pencil: \"Where the donkey lay down.\" Everybody uses the pencil." },
+  { "id": "h_signal", "where": "demo", "text": "A map on the screen, a farm by the river. Green up to the barn, then grey. Forty dots are waiting at the edge. Under it: \"They are not late. They have no signal.\"" },
+  { "id": "h_pocket", "where": "desk", "text": "Emma at the desk: \"Isidre has a paper notebook in his shirt pocket. In THIS firm. If you ask about it, he says it is the backup.\"" },
+  { "id": "h_gloves", "where": "bar", "text": "At the bar: \"Daniela tests every button with wet gloves and a cherry in her hand. If she misses it, it gets bigger. By now some of them are as big as a slice of toast.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "You have brought mud in. Good. Nobody here minds. That is from the bed by the entrance, you took the short cut. What did you see in it?", "do": "point", "shot": "wide", "options": [
+   { "text": "That it is dry on top and wet underneath. Somebody waters at the wrong time of day.", "tone": "honest", "add": { "craft": 6, "fit": 2 }, "then": "dry" },
+   { "text": "That everybody takes the short cut. You should pave it and stop being cross.", "tone": "bold", "add": { "nerve": 6, "fit": 1 }, "then": "path" },
+   { "text": "Tomatoes. I recognise that straight away.", "tone": "bluff", "add": { "craft": -5 }, "then": "tomato" },
+   { "text": "My left shoe, for a moment.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "shoe" }] },
+  "dry": { "who": "a", "say": "At noon. The caretaker waters at noon. I have told him. He says that is when he has time. That is the whole of agriculture.", "do": "nod", "shot": "close" },
+  "path": { "who": "b", "say": "He is not cross. He counts them. You are the fourteenth today.", "do": "laugh", "shot": "two" },
+  "tomato": { "who": "a", "say": "It is parsley.", "do": "coffee", "shot": "close" },
+  "shoe": { "who": "a", "say": "We found a telephone in there in spring. It had clocked in eleven times.", "do": "laugh", "shot": "close" } } },
+ "case": { "goal": { "text": "Give the pickers back their morning", "flag": "signal" }, "nodes": {
+  "q": { "who": "b", "say": "Cherry harvest. Forty people start at six, in the lower field, without a signal. At two they come up to the barn, and the system books all forty at 14:00. The foreman says: \"You have taken eight hours from them.\" Now?", "do": "point", "shot": "screen", "seconds": 22, "options": [
+   { "text": "They ought to clock in at the barn before they go down.", "tone": "bluff", "add": { "craft": -6, "fit": -2 }, "then": "barn" },
+   { "text": "The reader must note when the finger was on it, not when it got through. And today I go through the list with the foreman.", "tone": "honest", "add": { "craft": 9, "fit": 3 }, "sets": "signal", "then": "finger" },
+   { "text": "Report it as a fault and wait for the next version.", "tone": "safe", "add": { "craft": -3, "fit": -2 }, "then": "version" },
+   { "text": "They were not late, they had no signal. Two times in the notebook: happened at six, arrived at two.", "tone": "bold", "secret": "h_signal", "add": { "craft": 10, "fit": 1 }, "sets": ["signal", "homework"], "then": "two" }] },
+  "barn": { "who": "a", "say": "Two kilometres, twice, before six, for a fingerprint. You tell them that. I shall watch from the tractor.", "do": "frown", "shot": "close" },
+  "finger": { "who": "b", "say": "With the foreman. Yes! He knew them all, name by name, even who had come on the moped. It took an hour, and since then he answers the phone when we ring.", "do": "nod", "shot": "close" },
+  "version": { "who": "a", "say": "Cherries do not have a next version.", "do": "think", "shot": "close" },
+  "two": { "who": "a", "say": "Happened, and arrived. It is the same with rain. ... I have been in this for twenty years, and you put it on one line.", "do": "write", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "My neighbour has seventy hectares and a little book in his shirt. Everything is in it, since 1988. He asks me why he should type now. The law, yes. But apart from the law. What do I say to him?", "do": "lean", "shot": "close", "options": [
+   { "text": "That his daughter cannot read his handwriting. One day she will want to know what he did in that dry year.", "tone": "honest", "add": { "craft": 4, "fit": 6 }, "then": "daughter" },
+   { "text": "He should keep the book. It has worked since 1988. We have to earn our place beside it.", "tone": "bold", "add": { "nerve": 8 }, "then": "keep" },
+   { "text": "That digitalisation cannot be stopped.", "tone": "safe", "add": { "fit": -4, "nerve": -3 }, "then": "stop" },
+   { "text": "Show him yours. The one in your shirt pocket.", "tone": "funny", "secret": "h_pocket", "add": { "fit": 8, "nerve": 1 }, "sets": ["laughed", "homework"], "then": "pocket" }] },
+  "daughter": { "who": "a", "say": "She asked him that. He read it out to her, for a whole evening, and she typed. That is how it got into the system. He thinks that he has not changed anything.", "do": "nod", "shot": "close" },
+  "keep": { "who": "b", "say": "We photograph his pages now. He writes, it goes in by itself. He says: \"You see, it works with paper.\"", "do": "laugh", "shot": "close" },
+  "stop": { "who": "a", "say": "Hail cannot be stopped. The rest can be discussed.", "do": "coffee", "shot": "close" },
+  "pocket": { "who": "a", "say": "It is the backup. ... Emma! ... It has never crashed. It has only been through the wash once.", "do": "laugh", "shot": "two" } } },
+ "yours": { "nodes": {
+  "q": { "who": "b", "say": "Now ask us something. If he only says one word, it was a good question. For bad ones he takes two.", "do": "sit", "shot": "two", "options": [
+   { "text": "When exactly did the donkey lie down?", "tone": "funny", "secret": "h_names", "add": { "fit": 8, "craft": 1 }, "sets": ["asked", "laughed", "homework"], "then": "donkey" },
+   { "text": "How big does a button have to be for wet gloves?", "tone": "honest", "secret": "h_gloves", "add": { "craft": 8, "fit": 1 }, "sets": ["asked", "homework"], "then": "button" },
+   { "text": "What did a farmer once ask for, and you built it, and nobody ever used it?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "built" },
+   { "text": "Would I have to go to the country?", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "country" }] },
+  "donkey": { "who": "a", "say": "1961.", "do": "nod", "shot": "close" },
+  "button": { "who": "b", "say": "Like a slice of bread. At first the designer cried. Then I took her along for a day, at six, in the rain. Now she makes them even bigger than I do.", "do": "laugh", "shot": "close" },
+  "built": { "who": "b", "say": "A map with twelve colours. One for each disease of the leaf. He said: \"Very pretty.\" He then used the red one to mark where he had seen a wild boar.", "do": "laugh", "shot": "close" },
+  "country": { "who": "a", "say": "Yes, gladly.", "do": "think", "shot": "close" } } },
+ "hired": [ { "who": "a", "say": "Good." }, { "who": "b", "say": "That was one word! You have no idea. Come at six on Monday. Bring boots, he will not mention it." } ],
+ "failed": {
+  "craft": { "who": "b", "say": "No, I am sorry. Your ideas were clever and needed a signal, clean hands and time. We have none of these. Go to a market at five in the morning and look at how the people there write things down.", "why": "Your ideas only worked at a desk. The people here work in the rain." },
+  "fit": { "who": "a", "say": "No. You talked about farmers. You did not ask how the cherries were. They were good.", "why": "You never asked about the harvest. For them that is like not saying good morning." },
+  "nerve": { "who": "a", "say": "Not this harvest. The foreman was angry, and you wanted to calm him down. He was right. When somebody is right you do not calm him down.", "why": "You tried to soothe somebody instead of saying: you are right." } },
+ "jobs": [], "open": ["customers", "deploy", "software"]
+}

@@ -1,0 +1,67 @@
+{
+ "id": "antidote", "name": "Antidote", "seen": "2026-12-25", "site": "https://antidote.gg/", "room": "lab", "gift": "cap",
+ "facts": ["Finds players and runs playtests for game studios, remotely (antidote.gg)","There is also a lab for playtests in person (antidote.gg)","It tests first impressions, server load and how people play over a longer time (antidote.gg)","A programme for small, independent studios (antidote.gg)"],
+ "slots": {"product":"the playtest","customer":"a studio of four people with one game","customers":"game studios","mishap":"the player never leaves the first room and thinks that was the game"},
+ "people": {
+  "a": {"cast":"eng_man","name":"Dídac Salvat","title":"Runs the playtests","voice":{"gender":"m","age":38,"accent":"Terrassa","mood":"whispering, delighted by failure"}},
+  "b": {"cast":"gilet_man","name":"Ferran Tort","title":"Finds the players","voice":{"gender":"m","age":41,"accent":"Manresa","mood":"a detective, never in a hurry"}} },
+ "receptionist": {"cast":"student_f","name":"Txell"},
+ "posters": ["Nice is not a finding","Do not help","They all miss the door"], "board": "Where did they stop?",
+ "goals": [],
+ "hints": [
+  {"id":"h_nice","where":"poster","text":"\"Nice is not a finding.\" Someone has gone on writing below: \"Neither is super. Neither is interesting. Neither is my cousin.\""},
+  {"id":"h_duck","where":"demo","text":"On the screen a map of a game, coloured by where players look. The castle is blue and cold. In a corner a glowing red spot: a duck. Beside it a question mark, underlined three times."},
+  {"id":"h_dent","where":"desk","text":"Txell at the desk: \"Somebody once wanted twelve left-handed dentists who like farming games. Ferran needed four days. He still gets Christmas cards.\""},
+  {"id":"h_lose","where":"bar","text":"At the bar: \"Dídac loses every game. Every one! That is why he is the boss. If he finds the door, everybody finds it.\""} ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "Come in, quietly. Behind the glass somebody is playing a game for the very first time. For two minutes she has been running against a wall. It is only a wall. What do you do?", "do": "stand point", "shot": "wide", "options": [
+   {"text":"Nothing. I write down when it began, and what on that wall looks like a door.","tone":"honest","add":{"craft":8},"then":"nothing"},
+   {"text":"I knock on the glass and show her the way.","tone":"safe","add":{"craft":-6,"fit":1},"then":"knock"},
+   {"text":"I do not look at her, I look at the designer. His face is the second test.","tone":"bold","add":{"nerve":4,"craft":3},"then":"designer"},
+   {"text":"I once lived in a flat like that.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"flat"}] },
+  "nothing": {"who":"b","say":"A shadow. It is the shadow of a lamp. Three people have already run against that shadow. The lamp has to go.","do":"nod","shot":"close"},
+  "knock": {"who":"a","say":"Now she knows the way, and we know nothing. And in the shop you will not be standing behind anybody's glass.","do":"think","shot":"close"},
+  "designer": {"who":"a","say":"He is sitting there, second chair, with his jumper over his head. He has understood the wall.","do":"laugh","shot":"close"},
+  "flat": {"who":"b","say":"Did you find the door? ... He is hesitating. Write that down, Dídac.","do":"laugh","shot":"close"} } },
+ "case": { "goal": {"text":"Say what the test really found","flag":"level"}, "nodes": {
+  "q": { "who": "b", "say": "Ten players tested a game. Eight say: \"Super, I would buy it.\" But six of the ten stopped at level two and never went on. The studio rings in ten minutes. What do you tell them first?", "do": "lean", "shot": "screen", "seconds": 20, "options": [
+   {"text":"\"Eighty per cent like your game!\"","tone":"safe","add":{"craft":-7,"fit":-1},"then":"eighty"},
+   {"text":"\"Six stopped at level two.\" What people do comes first, what they say comes after.","tone":"honest","add":{"craft":9},"sets":"level","then":"six"},
+   {"text":"\"Super\" eight times is a polite word eight times. The finding is lying in level two.","tone":"bold","secret":"h_nice","add":{"craft":8,"nerve":3},"sets":["homework","level"],"then":"nice"},
+   {"text":"I ring one of the six quickly and ask what they did when they stopped. Even \"the washing-up\" is an answer.","tone":"bold","add":{"craft":6,"nerve":3},"sets":"level","then":"ring"},
+   {"text":"I leave out the six. Ten is too few anyway.","tone":"bluff","add":{"craft":-8},"then":"leave"}] },
+  "eighty": {"who":"a","say":"They will open a bottle now, and in March nobody will get past level two. And then they will remember who rang.","do":"frown","shot":"close"},
+  "six": {"who":"a","say":"There is always a silence after that sentence. And then somebody asks: \"Where exactly?\" That is a good studio.","do":"nod","shot":"close"},
+  "nice": {"who":"b","say":"You read our wall! I once tested a game that was \"super\" eleven times. Nobody could tell me what it was called.","do":"laugh","shot":"close"},
+  "ring": {"who":"b","say":"One said: \"There was a frog, and I thought I had won.\" It is in the report, word for word. The frog has gone.","do":"laugh","shot":"close"},
+  "leave": {"who":"b","say":"Then four are left, and two of those work for the studio. I found them, I should know.","do":"frown","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": { "who": "b", "say": "Somebody plays for an evening and tells us everything that is wrong. For that there is a little money, and the game may later earn a great deal. Is that work or is it play?", "do": "think", "shot": "close", "options": [
+   {"text":"Players are happy to be part of it.","tone":"safe","add":{"fit":-5,"nerve":-3},"then":"happy"},
+   {"text":"Work. If I may not stop when I am bored, it is work, and then it has to be paid like work.","tone":"bold","add":{"nerve":7,"craft":2},"then":"work"},
+   {"text":"Both. So tell them beforehand how long it takes, what they get, and afterwards what has changed because of them.","tone":"honest","add":{"fit":5,"craft":3},"then":"both"},
+   {"text":"My parents would say: neither.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"neither"}] },
+  "happy": {"who":"a","say":"Some are. I have also seen one asleep. He was still holding \"forward\".","do":"laugh","shot":"close"},
+  "work": {"who":"b","say":"Being bored is the most useful thing they do for us! You are right. For that one ought to pay extra.","do":"think","shot":"close"},
+  "both": {"who":"b","say":"The last bit. A man from Lugo found out that his complaint had moved a bridge. He has printed the bridge.","do":"nod","shot":"close"},
+  "neither": {"who":"a","say":"Mine still ask me when the job begins.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": { "who": "a", "say": "Your move. We shall just sit here and not help you.", "do": "sit", "shot": "two", "options": [
+   {"text":"What did the studio do with the duck?","tone":"funny","secret":"h_duck","add":{"fit":7,"craft":1},"sets":["asked","laughed","homework"],"then":"duck"},
+   {"text":"How does one find twelve left-handed dentists?","tone":"honest","secret":"h_dent","add":{"craft":6,"fit":3},"sets":["asked","homework"],"then":"dentists"},
+   {"text":"Dídac, when did you last win?","tone":"funny","secret":"h_lose","add":{"fit":6,"nerve":2},"sets":["asked","laughed","homework"],"then":"win"},
+   {"text":"Which game should never have come out, and did you tell them?","tone":"bold","add":{"nerve":7,"craft":1},"sets":"asked","then":"never"},
+   {"text":"Everything is clear, thanks.","tone":"safe","add":{"nerve":-5,"fit":-3},"then":"none"}] },
+  "duck": {"who":"b","say":"They wanted to take it out. We said: \"They look at it more than at your castle.\" Now it has a hat and a chapter of its own.","do":"laugh","shot":"close"},
+  "dentists": {"who":"b","say":"One finds one. That took three days. The other eleven were in her telephone. People who are rare know each other.","do":"nod","shot":"close"},
+  "win": {"who":"a","say":"2011. Against a child, at cards. She let me. I found out later.","do":"laugh","shot":"close"},
+  "never": {"who":"a","say":"Yes, and yes. They brought it out all the same. The next one they tested with us from the first week. That is the longer sort of winning.","do":"nod","shot":"close"},
+  "none": {"who":"b","say":"Six out of ten say that, and then they stop at level two.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"a","say":"You have found the door. Without help! Ferran, write down the time. We would like to have you here."},{"who":"b","say":"Thirty-seven minutes. That is quick. I needed two visits, and I had a map."}],
+ "failed": {
+  "craft": {"who":"b","say":"Not this round. You listened to what people say, and here we look at what they do. Give a friend your favourite game and keep quiet for one hour. After that, ring again.","why":"They liked you, but you believed the word \"super\"."},
+  "fit": {"who":"a","say":"You are good at this. But a player sits behind that glass, and feels stupid, and somebody has to go in and be nice. I did not see you go in. So, no.","why":"Your analysis was right. They could not see you with the player who has just lost."},
+  "nerve": {"who":"a","say":"When the studio frowned, you found the game wonderful. We are the ones who are paid not to. Try again, there are no limits on tries here.","why":"You saw the wall and then would not say so."} },
+ "open": ["operations","customers","product"],
+ "jobs": []
+}

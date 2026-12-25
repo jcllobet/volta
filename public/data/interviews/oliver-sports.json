@@ -1,0 +1,65 @@
+{
+ "id": "oliver-sports", "name": "oliver sports", "seen": "2026-12-25", "site": "https://oliversports.ai/", "room": "lab", "gift": "cap",
+ "facts": ["GPS trackers and a platform for teams, academies and clubs (oliversports.ai)","700+ teams in 50+ countries, indoors too, without antennas (home page)","A single value for each player, updated after every session (home page)","Strategy & Ops: keep production, logistics and sales in step (advert)"],
+ "slots": {"product":"the match report","customer":"an academy coach in Cornellà","customers":"football clubs","mishap":"the tracker counts the bus ride home as a sprint"},
+ "people": {
+  "a": {"cast":"eng_man","name":"Nil Donat","title":"Runs the operations","voice":{"gender":"m","age":36,"accent":"Sant Andreu","mood":"speaks in half-times, optimistic"}},
+  "b": {"cast":"puffer_woman","name":"Gemma Cruells","title":"Looks after the coaches","voice":{"gender":"f","age":34,"accent":"Terrassa","mood":"former right back, impatient, fair"}} },
+ "receptionist": {"cast":"student_m","name":"Marc"},
+ "posters": ["Legs do not lie","The bench runs too","Charge me tonight"], "board": "Fast or just busy?",
+ "goals": [],
+ "hints": [
+  {"id":"h_km","where":"demo","text":"Two players on the screen. One ran 11.2 kilometres, one 8.4. Below, somebody has added the sprints by hand: three and nineteen."},
+  {"id":"h_bag","where":"desk","text":"Marc at the desk is counting little cases: \"Twenty-two went out, twenty-one came back. The last one is always in somebody's washing machine. They survive it, mostly.\""},
+  {"id":"h_bench","where":"poster","text":"\"The bench runs too.\" Below it: \"Warm-up, minute 60 to 88, substitute, 3.1 km. Never came on. Gemma rang him.\""},
+  {"id":"h_mum","where":"bar","text":"At the bar somebody is laughing at their phone: \"A mother from Cádiz. She wants a tracker for her husband. Indoor version, sofa to fridge.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"b","say":"Look. Training last night, twenty-two dots. Everybody runs. Only this one has been standing by the touchline for twelve minutes. What is wrong with him?","do":"point","shot":"screen","options": [
+   {"text":"Nothing. That is not a player, that is a bag. He forgot to put it on.","tone":"bold","secret":"h_bag","add":{"craft":7,"fit":2,"nerve":3},"sets":"homework","then":"bag"},
+   {"text":"I would ring the coach before I believed anything. Perhaps he was tying somebody's boots.","tone":"honest","add":{"craft":6,"fit":4},"then":"boots"},
+   {"text":"That is the referee, thinking about his life.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"referee"},
+   {"text":"Poor attitude. He should be taken out.","tone":"bluff","add":{"craft":-6,"fit":-4,"nerve":-2},"then":"attitude"} ]},
+  "bag": {"who":"b","say":"A sports bag. Blue. For eleven minutes I wrote worried messages to a sports bag.","do":"laugh","shot":"close"},
+  "boots": {"who":"a","say":"It was the goalkeeper's little brother, who was allowed to hold it. Now he has a value, too. It is not bad.","do":"laugh","shot":"close"},
+  "referee": {"who":"b","say":"No, he would be moving backwards.","do":"laugh","shot":"close"},
+  "attitude": {"who":"b","say":"Attitude is what they used to say about me when I had a stone in my boot. Look first.","do":"frown","shot":"close"} } },
+ "case": { "goal": {"text":"Tell the coach what the number means","flag":"number"}, "nodes": {
+  "q": {"who":"b","say":"A coach rings me. He has two strikers for Sunday. One ran eleven kilometres, the other eight. He says: clear, the eleven plays. Is it clear?","do":"phone","shot":"close","seconds":20,"options": [
+   {"text":"No. Kilometres are easy. How many of them were sprints, and were they towards the goal?","tone":"bold","secret":"h_km","add":{"craft":10,"fit":1,"nerve":2},"sets":["number","homework"],"then":"sprints"},
+   {"text":"I would ask him what he needs on Sunday. For running after the ball: eleven. For being there first: perhaps the eight.","tone":"honest","add":{"craft":9,"fit":3},"sets":"number","then":"needs"},
+   {"text":"Yes. That is what the data are for.","tone":"safe","add":{"craft":-7,"fit":-1,"nerve":-2},"then":"clear"},
+   {"text":"The eleven should become a postman.","tone":"funny","add":{"craft":-1,"fit":6},"sets":"laughed","then":"post"} ]},
+  "sprints": {"who":"b","say":"Three against nineteen. The one was running because he was always in the wrong place. I was that player. For two seasons.","do":"laugh","shot":"close"},
+  "needs": {"who":"a","say":"And there he was quiet. Then he said: I need somebody who is there before the ball. You see, he knew it himself.","do":"nod","shot":"close"},
+  "clear": {"who":"b","say":"On Sunday they lose, on Monday he throws our case into a cupboard. And he would even be right.","do":"think","shot":"close"},
+  "post": {"who":"a","say":"He would be a legend. No dog could catch him, and he would deliver to the wrong house.","do":"laugh","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"Here is one that I take home with me. After each training every player gets one number. Some of them are fourteen, and they look at it on the bus. Is that good?","do":"lean","shot":"over","options": [
+   {"text":"Only if somebody sits next to it. First the coach talks, then they see the number, and never next to the others.","tone":"honest","add":{"craft":5,"fit":7},"then":"coach"},
+   {"text":"Not at fourteen. I would show them what got better since autumn, and hide the rest. Would you sell it like that?","tone":"bold","add":{"craft":2,"fit":2,"nerve":8},"then":"hide"},
+   {"text":"Competition makes them stronger.","tone":"safe","add":{"craft":-2,"fit":-7,"nerve":-2},"then":"strong"},
+   {"text":"I would want one for the bus driver as well. Out of fairness.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"driver"} ]},
+  "coach": {"who":"b","say":"When I was fifteen, a coach said one sentence to me in the car park. I still have it. No number has ever done that.","do":"think","shot":"close"},
+  "hide": {"who":"a","say":"I would lose two clubs. And I would keep the ones that I want. ... Say that again tomorrow, when I have slept.","do":"nod","shot":"close"},
+  "strong": {"who":"b","say":"Some of them. The others stop coming, and we do not have a dot for that.","do":"frown","shot":"close"},
+  "driver": {"who":"b","say":"He would lead the table. That man brakes with feeling.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"a","say":"Second half, your ball. Ask. Gemma may interrupt, she cannot help it.","do":"sit","shot":"two","options": [
+   {"text":"What did you say to the substitute, when you rang him?","tone":"honest","secret":"h_bench","add":{"craft":2,"fit":9},"sets":["asked","homework"],"then":"bench"},
+   {"text":"How many metres is it, from the sofa to the fridge?","tone":"funny","secret":"h_mum","add":{"craft":2,"fit":8},"sets":["asked","laughed","homework"],"then":"sofa"},
+   {"text":"Sales has promised two hundred sets, and the workshop has a hundred and twenty. Who rings whom?","tone":"bold","add":{"craft":7,"nerve":4},"sets":"asked","then":"sets"},
+   {"text":"What does a coach have to be able to do without you, after one month?","tone":"honest","add":{"craft":7,"fit":3},"sets":"asked","then":"month"},
+   {"text":"Which team do you support?","tone":"safe","add":{"craft":-4,"fit":1,"nerve":-2},"then":"team"} ]},
+  "bench": {"who":"b","say":"That I had seen it. All twenty-eight minutes. He said nothing for a while, and then: thank you. He scored in April.","do":"nod","shot":"close"},
+  "sofa": {"who":"a","say":"Seven. With an extra loop when there is croquetas. We made her a report. She has framed it.","do":"laugh","shot":"close"},
+  "sets": {"who":"a","say":"I ring everybody, at the same time, and nobody may hang up until there is one number. It is not a nice call. It lasts nine minutes.","do":"nod","shot":"close"},
+  "month": {"who":"b","say":"Leave the laptop in the car. Look at it for two minutes, and then go out and talk to a person.","do":"nod","shot":"close"},
+  "team": {"who":"b","say":"Do not start with that. We have two camps and one microwave.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"b","say":"You are in the squad. Yes. Not on the bench, either. Nil wanted to wait until the final whistle, I cannot do that."},{"who":"a","say":"Take a cap, take a charger, and please, in the evening put your dot on to charge. That is the only rule we have."}],
+ "failed": {
+  "craft": {"who":"b","say":"Not this season. You saw eleven kilometres and stopped looking. Go to any pitch on Saturday, watch one player for ninety minutes, only one. Then ring me.","why":"They liked your energy, but you stopped at the first number."},
+  "fit": {"who":"b","say":"No. You read the data well, better than some of us. But you spoke about them like horses. They are kids with a bus to catch.","why":"They trust your analysis. They did not hear the players in it."},
+  "nerve": {"who":"a","say":"It is a no for now. In this seat you get pulled from three sides: production, sales, clubs. When I pulled a little, you came along.","why":"They liked you, but you gave way each time somebody pulled."} },
+ "jobs": [
+  {"title":"Strategy & Ops Lead","url":"https://oliversports.ai/careers","seen":"2026-12-25","team":"Operations, Barcelona","family":"operations","must":["outstanding financial modelling","judgement that ends in action","pushing back when priorities collide"],"duties":["Keep production, logistics and sales in step","Own the financial model and the talks with investors"]} ]
+}

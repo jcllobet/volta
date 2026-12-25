@@ -3,8 +3,8 @@
 //   the kit     src/play/interview/kit/<family>.js: questions, tasks and pressure for one kind of work
 //   the common  src/play/interview/kit/common.js: the advert, an application without one, pay
 // The same firm, job and number of tries always give the same interview; another try gives other questions. Runs without a picture; tools/interviews.mjs checks every one. Format: docs/INTERVIEW-KIT.md
-import { COMMON } from './kit/common.js';
-export const FAMILIES = { software: 'Engineering', data: 'Data and AI', product: 'Product', design: 'Design', sales: 'Sales', customers: 'Customers', deploy: 'Solutions', marketing: 'Marketing', operations: 'Operations', finance: 'Finance and legal', people: 'People', hardware: 'Hardware', science: 'Science', care: 'Care', hands: 'Workshop and street' };
+import { COMMON } from './kit/common.js'; import { FAMILIES } from './families.js';
+export { FAMILIES };
 export const kitOf = async family => (await import(`./kit/${family}.js`)).default;
 const hash = s => [...String(s)].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261), up = s => s && s[0].toUpperCase() + s.slice(1), IDS = new Set(['who', 'then', 'late', 'do', 'shot', 'tone', 'sets', 'needs', 'secret', 'kind', 'flag', 'id', 'at', 'cast', 'low']);
 
@@ -33,7 +33,7 @@ export function make(firm, job, kit, tries = 0) {
   if (real) for (const n of Object.values(nodes)) if (n.task?.right === 'advert') n.task = { ...n.task, right: [0, 1].map(i => five.indexOf(D[i])), count: 2 };
   const F = firm.failed; Object.assign(nodes, { hired: { do: 'laugh stand shake', shot: 'two', ...firm.hired[0], then: 'hired2' }, hired2: { do: 'shake', shot: 'close', ...firm.hired[1] } }); for (const k of ['craft', 'fit', 'nerve']) nodes['no_' + k] = { who: F[k].who, say: F[k].say, do: 'stand shake', shot: 'close' };
   const used = new Set(JSON.stringify(nodes).match(/"secret":"\w+"/g) || []), people = Object.fromEntries(['a', 'b'].map(k => [k, { ...firm.people[k], title: k === 'a' ? firm.people.a.title : firm.people.b.title, invented: true }]));
-  return fill({ company: firm.id, name: firm.name, color: firm.color, gift: firm.gift, role: { title: job.title, team: job.team || FAMILIES[job.family], url: job.url || firm.site || 'https://', seen: job.seen || firm.seen }, room: firm.room, people, ...(firm.receptionist ? { receptionist: firm.receptionist } : {}), posters: firm.posters, boardTitle: firm.board,
+  return fill({ made: true, company: firm.id, name: firm.name, color: firm.color, gift: firm.gift, role: { title: job.title, team: job.team || FAMILIES[job.family], url: job.url || firm.site || 'https://', seen: job.seen || firm.seen }, room: firm.room, people, ...(firm.receptionist ? { receptionist: firm.receptionist } : {}), posters: firm.posters, boardTitle: firm.board,
     goals: goals.slice(0, 3), hints: firm.hints.filter(h => used.has(`"secret":"${h.id}"`)), start, pass: { total: 62, floor: 36 }, nodes,
     ends: { hired: [{ then: 'hired' }], failed: ['craft', 'fit', 'nerve'].map(k => ({ low: k, then: 'no_' + k, why: F[k].why })) } }, slots);
 }
@@ -41,4 +41,4 @@ const files = new Map(), pronouns = P => Object.fromEntries(['a', 'b'].flatMap(k
 /** What a firm needs for its interviews, or null when there is no file for it. */
 export const firmOf = id => { if (!files.has(id)) files.set(id, fetch(`./data/interviews/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => { files.delete(id); return null; })); return files.get(id); };
 /** Fetches all and makes the script. */
-export async function script(id, job, tries) { const f = await firmOf(id); if (!f) throw new Error('no interview file for ' + id); return make(f, job, await kitOf(job.family), tries); }
+export async function script(id, job, tries) { const f = await firmOf(id); if (!f) throw new Error('no interview file for ' + id); const J = f.jobs.find(j => j.title === job.title) || job; return make(f, J, await kitOf(J.family), tries); }

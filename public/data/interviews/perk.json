@@ -1,0 +1,72 @@
+{
+ "id": "perk", "name": "Perk", "seen": "2026-12-25", "site": "https://www.perk.com/", "room": "glass", "gift": "cap",
+ "facts": ["Business travel, expenses and events on one platform, formerly TravelPerk (perk.com, adverts)","Support for travellers day and night (home page)","\"Shadow work\": the hours lost on bookings and receipts (perk.com report)","In the office together three days a week, English is the office language (adverts)"],
+ "slots": {"product":"the trip planner","customer":"a finance director in Eindhoven","customers":"travel managers","mishap":"the hotel knows the booking but not the name"},
+ "people": {
+  "a": {"cast":"hijab_woman","name":"Nadia Dalmau","title":"Runs the Barcelona teams","voice":{"gender":"f","age":41,"accent":"Barcelona","mood":"bright, direct, never quite unpacked"}},
+  "b": {"cast":"puffer_woman","name":"Queralt Crespo","title":"Gets stranded people home","voice":{"gender":"f","age":33,"accent":"Girona","mood":"whispering, unshakeable, funny at night"}} },
+ "receptionist": {"cast":"suit_man","name":"Anselm"},
+ "posters": ["Gate changed. Again.","Keep the receipt","Window or aisle?"], "board": "Who sleeps where tonight?",
+ "goals": [],
+ "hints": [
+  {"id":"h_taxi","where":"poster","text":"\"Keep the receipt.\" Somebody has pinned one beside it: taxi, 38 euros. And a note: \"Cheap hotel, expensive taxi. Do the sum for the whole trip.\""},
+  {"id":"h_window","where":"desk","text":"Anselm at the desk: \"Queralt asks everybody: window or aisle. She says that it tells her more than a CV.\""},
+  {"id":"h_sock","where":"demo","text":"The screen counts hours that nobody had to spend on receipts this month. Beneath it a photo of a shoe box, labelled: \"Expenses, the old system. Rest in peace.\""},
+  {"id":"h_night","where":"bar","text":"At the bar somebody with a headset round the neck: \"At three in the morning nobody asks for a refund. They ask: where am I sleeping?\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"b","say":"Sorry, one second ... Yes, I am still here. Do not leave the platform. ... A gentleman in Hanover. His train has turned into a bus. Quick, what would you tell him first?","do":"phone","shot":"close","options": [
+   {"text":"Where he sleeps tonight. Everything else can wait until he sits down.","tone":"honest","secret":"h_night","add":{"craft":6,"fit":4},"sets":"homework","then":"sleeps"},
+   {"text":"That the bus is real, where it stops, and that you stay on the line.","tone":"honest","add":{"craft":5,"fit":3},"then":"bus"},
+   {"text":"Hanover is lovely at this time of year.","tone":"funny","add":{"craft":-1,"fit":5},"sets":"laughed","then":"lovely"},
+   {"text":"That we apologise for any inconvenience caused.","tone":"safe","add":{"craft":-2,"fit":-6,"nerve":-1},"then":"sorry"} ]},
+  "sleeps": {"who":"b","say":"... He has gone quiet. Now he is laughing. He says that you are the first person today who asked that. Room 204, sir, with breakfast.","do":"phone laugh","shot":"close"},
+  "bus": {"who":"b","say":"He sees it. He has a seat. He is telling me what the bus smells of. We are winning.","do":"nod","shot":"close"},
+  "lovely": {"who":"b","say":"He says it is raining sideways. But he laughed. A bit. Like a door.","do":"laugh","shot":"close"},
+  "sorry": {"who":"a","say":"The loudspeaker on the platform said the same thing. He hung up on the loudspeaker, too.","do":"think","shot":"close"} } },
+ "case": { "goal": {"text":"Get the traveller past the rule","flag":"sum"}, "nodes": {
+  "q": {"who":"a","say":"A real one. The company allows 120 euros a night. The hotel next to the customer costs 131. The one for 95 is out by the airport. Our traveller books the 131, and the system says no. She writes to you. And?","do":"point","shot":"screen","options": [
+   {"text":"Do the sum with the taxi in it. Two rides at 38, and the cheap hotel is the expensive one.","tone":"bold","secret":"h_taxi","add":{"craft":10,"nerve":3},"sets":["sum","homework"],"then":"taxi"},
+   {"text":"Let her book it, write one line why, and tell the company that the rule should look at the trip and not at the night.","tone":"honest","add":{"craft":9,"fit":2,"nerve":2},"sets":"sum","then":"trip"},
+   {"text":"A rule is a rule. If one gets 131, everybody wants 131.","tone":"safe","add":{"craft":-5,"fit":-2,"nerve":-2},"then":"rule"},
+   {"text":"Book two half nights at 65.50.","tone":"funny","add":{"craft":-1,"fit":5},"sets":"laughed","then":"half"} ]},
+  "taxi": {"who":"b","say":"A hundred and seventy-one. And one hour in traffic with a man who talks about his boat. I have had that taxi.","do":"laugh","shot":"close"},
+  "trip": {"who":"a","say":"That is it. The rule was made by somebody who wanted to save money. You are the first one today who is on their side, too.","do":"nod","shot":"close"},
+  "rule": {"who":"a","say":"Then she sleeps at the airport, arrives late, and the rule has saved eleven euros. The rule gets a medal.","do":"think","shot":"close"},
+  "half": {"who":"b","say":"From midnight to noon and from noon to midnight. Do not write that down, somebody will build it.","do":"laugh","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"Something I ask myself at every airport. Half of these trips could have been a call. And we are a company that plans trips. What do you say to a customer who asks: should I fly at all?","do":"lean","shot":"over","options": [
+   {"text":"Ask what has to happen in that room. If nobody can answer, stay at home. They will trust you with the next one.","tone":"honest","add":{"craft":4,"fit":7},"then":"room"},
+   {"text":"Tell them no when it is no. Whoever only ever says \"yes, fly\" is a brochure.","tone":"bold","add":{"fit":1,"nerve":9},"then":"brochure"},
+   {"text":"Travel always brings people together.","tone":"safe","add":{"craft":-2,"fit":-6,"nerve":-3},"then":"together"},
+   {"text":"Only if there is something decent to eat there.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"eat"} ]},
+  "room": {"who":"a","say":"I flew to Oslo for forty minutes once. In the thirty-ninth she told me why she was really leaving. In a call I would never have heard it.","do":"nod","shot":"close"},
+  "brochure": {"who":"b","say":"She did that last month. Told a customer to take the train and three people fewer. He sent flowers. By train.","do":"laugh","shot":"two"},
+  "together": {"who":"b","say":"It brings them together at the gate, for two hours, round one socket.","do":"coffee","shot":"close"},
+  "eat": {"who":"a","say":"You joke. There is a man in Lyon whom I visit twice a year, and it is not about the contract.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"b","say":"Your questions. My telephone is face down. That is the nicest thing I can do for anybody.","do":"sit","shot":"two","options": [
+   {"text":"Window or aisle? You ask everybody. I would like to know yours.","tone":"funny","secret":"h_window","add":{"craft":1,"fit":9,"nerve":1},"sets":["asked","laughed","homework"],"then":"window"},
+   {"text":"What was in the last shoe box that a customer sent you?","tone":"honest","secret":"h_sock","add":{"craft":4,"fit":6},"sets":["asked","homework"],"then":"shoebox"},
+   {"text":"What do you still do by hand that you would be embarrassed to show me?","tone":"bold","add":{"craft":4,"nerve":6},"sets":"asked","then":"hand"},
+   {"text":"Who looks after you two when it is three in the morning?","tone":"honest","add":{"craft":1,"fit":7,"nerve":1},"sets":"asked","then":"three"},
+   {"text":"No, thank you, you have explained everything.","tone":"safe","add":{"craft":-2,"fit":-4,"nerve":-6},"then":"none"} ]},
+  "window": {"who":"b","say":"Aisle. Last row. I want to see everybody get off, and then I want to go home. Nobody has asked me back in four years.","do":"laugh","shot":"close"},
+  "shoebox": {"who":"a","say":"Two hundred receipts, a dried flower and a cinema ticket. We sent back the flower and the ticket. The rest is a spreadsheet now.","do":"laugh","shot":"close"},
+  "hand": {"who":"a","say":"A list. On paper. Of the hotels where the front desk really picks up at night. I would save it from a fire before my laptop.","do":"think","shot":"close"},
+  "three": {"who":"b","say":"A colleague somewhere else, where it is lunchtime. She sends me a photo of her soup. That is the whole system.","do":"nod","shot":"close"},
+  "none": {"who":"b","say":"The gentleman from Hanover also said that everything was clear. He was standing on the wrong platform.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"a","say":"Boarding completed. Yes, from me, and she has been nodding since Hanover. You start with a desk, a badge and a window. The aisle is hers."},{"who":"b","say":"Oh, he has written. The man on the bus. He is in bed. He says good night to the new one, too."}],
+ "failed": {
+  "craft": {"who":"a","say":"Not today. You were kind to everybody, but nobody would have got to their hotel. Plan one trip for somebody difficult, all of it, and then come and tell me about it.","why":"They would travel with you, but your answers did not bring anybody to the hotel."},
+  "fit": {"who":"b","say":"No, and I am sorry. You solved the trip. I missed the person on it. At night that is the only thing I have.","why":"They saw that you can do it. They did not hear you think of the traveller."},
+  "nerve": {"who":"a","say":"It is a no for now. Somebody will always say that the rule is the rule, and they will be senior to you. I wanted to see you stay standing.","why":"They liked you, but you stepped aside as soon as a rule stood in the way."} },
+ "jobs": [
+  {"title":"Sales Development Representative, Dutch Speaking","url":"https://jobs.ashbyhq.com/Perk/d467fe4c-aa91-491d-8538-c7e0d3db795a","seen":"2026-12-25","team":"Sales, three days a week in the office","family":"sales","must":["near-native Dutch","a good voice on the telephone","order in a CRM"],"duties":["Find companies in Benelux and the Nordics that travel a lot","Work out on the first call who really needs us"]},
+  {"title":"Senior Data Analyst","url":"https://jobs.ashbyhq.com/Perk/6c1acfe8-a6c4-4a5d-bfd6-e219fdcb59d7","seen":"2026-12-25","team":"Data, three days a week in the office","family":"data","must":["masterly SQL","statistics in Python or R","telling a story with numbers"],"duties":["Design metrics, dashboards and experiments","Turn a business question into an analysis people use"]},
+  {"title":"Engineering Manager","url":"https://jobs.ashbyhq.com/Perk/1e8e02c6-bfd7-4b3e-8b63-f29d11ff8b5b","seen":"2026-12-25","team":"Engineering, three days a week in the office","family":"software","must":["having led eight to ten engineers","a technical background of your own","an obsession with simplicity"],"duties":["Look after the growth of each engineer in the team","Own the roadmap and the delivery of one team"]},
+  {"title":"Customer Success Manager, Perk Events (German Speaking)","url":"https://jobs.ashbyhq.com/Perk/22a1a730-275c-40c5-a77d-1915a5b24667","seen":"2026-12-25","team":"Events, three days a week in the office","family":"customers","must":["experience with corporate events","commercial experience with accounts","fluent German"],"duties":["Look after twenty to thirty accounts and their events","Find out about a customer's next event before they ask"]},
+  {"title":"SDR Team Lead, Benelux & Nordics","url":"https://jobs.ashbyhq.com/Perk/a5cfc1e0-40ce-4fd8-a842-adfa25d979a9","seen":"2026-12-25","team":"Sales, three days a week in the office","family":"sales","must":["experience in outbound sales","wanting to coach people","care with data and process"],"duties":["Coach a team of callers, one conversation a week each","Train the team with role plays and practice pitches"]},
+  {"title":"Accounts Receivable and Collections Analyst","url":"https://jobs.ashbyhq.com/Perk/1bf50a14-f327-4e01-91d7-79b41fffd85a","seen":"2026-12-25","team":"Finance, three days a week in the office","family":"finance","must":["deep experience with receivables","advanced Excel","a friendly way of asking for money"],"duties":["Look after the invoices of more than a thousand customers","Find out why a payment failed, and settle it"]},
+  {"title":"SDR Growth Markets, Italian Speakers","url":"https://jobs.ashbyhq.com/Perk/d4b1ee0c-c0af-4949-a159-5b97ceaa20ce","seen":"2026-12-25","team":"Sales, three days a week in the office","family":"sales","must":["near-native Italian","a good voice on the telephone","some knowledge of software sales"],"duties":["Reach new companies by phone, mail and LinkedIn","Lead first conversations with finance and travel managers"]},
+  {"title":"Senior Software Engineer","url":"https://jobs.ashbyhq.com/Perk/0886cec5-7c09-40b3-8e61-455a9a7ea789","seen":"2026-12-25","team":"Engineering, three days a week in the office","family":"software","must":["designing systems that can grow","high standards for tests and releases","calm leadership when something breaks"],"duties":["Own a feature from the customer's pain to its effect","Lead design reviews and help others to grow"]} ]
+}

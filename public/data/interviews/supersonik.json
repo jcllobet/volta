@@ -1,69 +1,513 @@
 {
- "id": "supersonik", "name": "Supersonik", "seen": "2026-12-25", "site": "https://supersonik.ai/", "room": "loft", "gift": "cap",
- "facts": ["Agents that show, explain and operate real software in a live conversation (supersonik.ai)", "In person, Barcelona and New York (careers page)", "Before launch they rehearse the agent against difficult visitors (platform page)", "The Forward Deployed Engineer advert: you need not be a software engineer; English yes, Spanish no (jobs.a16z.com)"],
- "slots": { "product": "the agent that gives the demo", "customer": "a sales manager in Sabadell", "customers": "sales teams", "mishap": "the agent praises a button that is no longer there" },
+ "id": "supersonik",
+ "name": "Supersonik",
+ "seen": "2026-12-25",
+ "site": "https://supersonik.ai/",
+ "room": "loft",
+ "gift": "cap",
+ "facts": [
+  "Agents that show, explain and operate real software in a live conversation (supersonik.ai)",
+  "In person, Barcelona and New York (careers page)",
+  "Before launch they rehearse the agent against difficult visitors (platform page)",
+  "The Forward Deployed Engineer advert: you need not be a software engineer; English yes, Spanish no (jobs.a16z.com)"
+ ],
+ "slots": {
+  "product": "the agent that gives the demo",
+  "customer": "a sales manager in Sabadell",
+  "customers": "sales teams",
+  "mishap": "the agent praises a button that is no longer there"
+ },
  "people": {
-  "a": { "cast": "tit-marta", "name": "Clàudia Riba", "title": "Runs the Barcelona floor", "voice": { "gender": "f", "age": 36, "accent": "Barcelona", "mood": "quick, warm, impatient with slides" } },
-  "b": { "cast": "perk-tom", "name": "Ignasi Font", "title": "Teaches the agents", "voice": { "gender": "m", "age": 34, "accent": "Barcelona", "mood": "dry, precise, proud of one thing" } } },
- "receptionist": { "cast": "student_f", "name": "Berta" },
- "posters": ["Show, do not tell", "It clicks by itself", "Nobody reads slide nine"], "board": "What did they really ask?",
+  "a": {
+   "cast": "tit-marta",
+   "name": "Clàudia Riba",
+   "title": "Runs the Barcelona floor",
+   "voice": {
+    "gender": "f",
+    "age": 36,
+    "accent": "Barcelona",
+    "mood": "quick, warm, impatient with slides"
+   }
+  },
+  "b": {
+   "cast": "perk-tom",
+   "name": "Ignasi Font",
+   "title": "Teaches the agents",
+   "voice": {
+    "gender": "m",
+    "age": 34,
+    "accent": "Barcelona",
+    "mood": "dry, precise, proud of one thing"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Berta"
+ },
+ "posters": [
+  "Show, do not tell",
+  "It clicks by itself",
+  "Nobody reads slide nine"
+ ],
+ "board": "What did they really ask?",
  "goals": [],
  "hints": [
-  { "id": "h_rehearse", "where": "demo", "text": "On the screen the agent is practising. A made-up visitor keeps interrupting it: \"Yes, but what does it cost?\" Under it: attempt 214, a little better than 213." },
-  { "id": "h_nine", "where": "poster", "text": "\"Nobody reads slide nine.\" Somebody has added by hand: \"I hid a biscuit recipe on slide nine. In March. Nobody has said anything.\"" },
-  { "id": "h_quiet", "where": "desk", "text": "Berta at the desk: \"Ask Ignasi about the pause. He taught it to be quiet for two seconds. He is prouder of that than of his children.\"" },
-  { "id": "h_door", "where": "bar", "text": "At the bar a colleague is eating a bikini: \"We all sit in one room, on purpose. Clàudia says a problem has to be able to walk across to you.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "Come in, sit! Before you say anything: you have just walked past our screen. It said hello to you. What did you answer?", "do": "stand shake", "shot": "wide", "options": [
-   { "text": "Hello. And then I asked it something it could not know, to see what it does.", "tone": "bold", "add": { "craft": 6, "nerve": 3 }, "then": "test" },
-   { "text": "I apologised. I thought I was standing in its way.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "sorry" },
-   { "text": "Nothing. I do not talk to screens before eleven.", "tone": "honest", "add": { "fit": 3, "nerve": 3 }, "then": "eleven" },
-   { "text": "I said that it is a truly revolutionary product.", "tone": "safe", "add": { "fit": -5 }, "then": "revo" }] },
-  "test": { "who": "b", "say": "\"Which floor has the better coffee?\" I have seen it, it is in the log. It said: \"I do not know, but I can ask.\" I am quite proud of that.", "do": "nod", "shot": "close" },
-  "sorry": { "who": "b", "say": "Everybody does. Last week a gentleman held the door open for it.", "do": "laugh", "shot": "close" },
-  "eleven": { "who": "b", "say": "Nor do I. I made it, and I send it e-mails.", "do": "coffee", "shot": "close" },
-  "revo": { "who": "b", "say": "It heard that. It says that sentence itself when it does not know what to do.", "do": "think", "shot": "close" } } },
- "case": { "goal": { "text": "Find out what the visitor really wants", "flag": "why" }, "nodes": {
-  "q": { "who": "b", "say": "Real session, yesterday. Our agent is showing somebody the reports page. Beautiful, no mistakes. After forty seconds the visitor says: \"Fine. But can my boss see what I do in there?\" What should it do?", "do": "point", "shot": "screen", "seconds": 20, "options": [
-   { "text": "Leave the reports alone. That is not a question about reports, somebody is worried. Ask who the boss is.", "tone": "honest", "add": { "craft": 10, "fit": 3 }, "sets": "why", "then": "worried" },
-   { "text": "Say nothing for two seconds. Then they tell you the rest by themselves.", "tone": "bold", "secret": "h_quiet", "add": { "craft": 11, "nerve": 4 }, "sets": ["why", "homework"], "then": "pause" },
-   { "text": "Open the page with the permissions and click through it, one by one.", "tone": "safe", "add": { "craft": -3 }, "then": "click" },
-   { "text": "\"Great question! Let me first finish the tour.\"", "tone": "bluff", "add": { "craft": -7 }, "then": "tour" }] },
-  "worried": { "who": "a", "say": "Exactly. She left her last job because of a report. She told us that afterwards, to a machine, at half past ten at night. People are remarkable.", "do": "lean", "shot": "close" },
-  "pause": { "who": "b", "say": "... Who told you about the pause? Two seconds. It took me four months. Everybody wanted to make it faster, and I wanted it to be able to be quiet.", "do": "laugh", "shot": "close" },
-  "click": { "who": "b", "say": "Correct, every click. It answered a different question, and it did it perfectly. That is our most frequent mistake, too.", "do": "think", "shot": "close" },
-  "tour": { "who": "a", "say": "A person did that to me once. I nodded for thirty minutes and bought the other one.", "do": "frown", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "My mother asks me every Sunday: \"And what do the people do who gave the demos before?\" I have an answer. I would like to hear yours first.", "do": "lean", "shot": "close", "options": [
-   { "text": "The same demo eight times a day: nobody misses that. The ninth, the difficult one, is still theirs.", "tone": "honest", "add": { "fit": 6, "craft": 4 }, "then": "ninth" },
-   { "text": "Some of them will have less work, and you should say so on Sunday.", "tone": "bold", "add": { "nerve": 9 }, "then": "sunday" },
-   { "text": "Technology always creates new jobs.", "tone": "safe", "add": { "fit": -5, "nerve": -3 }, "then": "always" },
-   { "text": "They could go and eat at your mother's on Sundays.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "mother" }] },
-  "ninth": { "who": "a", "say": "I used to give demos. Eleven on one Tuesday. In the last one I called the customer by the name of the product.", "do": "laugh", "shot": "close" },
-  "sunday": { "who": "a", "say": "... I did say it. There was a silence, and then there were cannelloni. I still think it was right.", "do": "nod", "shot": "close" },
-  "always": { "who": "b", "say": "That is what the slide says. Slide nine, I believe.", "do": "coffee", "shot": "close" },
-  "mother": { "who": "a", "say": "She would love that. She would give them a demo of the kitchen.", "do": "laugh", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "a", "say": "Your turn. Ask. We have five minutes, and Ignasi is not allowed to answer with a number.", "do": "sit", "shot": "two", "options": [
-   { "text": "When did it last embarrass you, in front of whom?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "embarrass" },
-   { "text": "Has anybody ever found the biscuit recipe?", "tone": "funny", "secret": "h_nine", "add": { "fit": 9, "nerve": 3 }, "sets": ["asked", "laughed", "homework"], "then": "biscuit" },
-   { "text": "How bad is it at attempt one? You are at two hundred and fourteen.", "tone": "honest", "secret": "h_rehearse", "add": { "craft": 9 }, "sets": ["asked", "homework"], "then": "one" },
-   { "text": "Why does everybody have to be in the room? What walks across here that would not fit into a message?", "tone": "honest", "secret": "h_door", "add": { "fit": 7, "nerve": 2 }, "sets": ["asked", "homework"], "then": "room" },
-   { "text": "No questions, everything is clear.", "tone": "safe", "add": { "nerve": -5, "fit": -4 }, "then": "none" }] },
-  "embarrass": { "who": "b", "say": "On a stage. It was asked for the price and said: \"For you?\" The whole room laughed, except for three people, and all three were ours.", "do": "laugh", "shot": "close" },
-  "biscuit": { "who": "a", "say": "You are the first! Nine months! Ignasi, we have to do something nice for this person.", "do": "laugh", "shot": "two" },
-  "one": { "who": "b", "say": "At attempt one it opened the settings, and logged itself out. In the middle of the sentence. I have kept the recording for bad days.", "do": "nod", "shot": "close" },
-  "room": { "who": "a", "say": "A face. Somebody comes back from a customer, and you can see from the door that it went wrong. Nobody has ever written me a message that looked like that.", "do": "nod", "shot": "close" },
-  "none": { "who": "b", "say": "I build a thing that can tell when somebody says \"everything is clear\". It says the light just went red.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "I do not need the two seconds. Yes. From both of us. Your desk is by the window, one can see half the city from there, and at five nobody can see the screen." }, { "who": "b", "say": "Say hello to the screen on your way out. It likes to be the first to know." } ],
+  {
+   "id": "h_rehearse",
+   "where": "demo",
+   "text": "On the screen the agent is practising. A made-up visitor keeps interrupting it: \"Yes, but what does it cost?\" Under it: attempt 214, a little better than 213."
+  },
+  {
+   "id": "h_nine",
+   "where": "poster",
+   "text": "\"Nobody reads slide nine.\" Somebody has added by hand: \"I hid a biscuit recipe on slide nine. In March. Nobody has said anything.\""
+  },
+  {
+   "id": "h_quiet",
+   "where": "desk",
+   "text": "Berta at the desk: \"Ask Ignasi about the pause. He taught it to be quiet for two seconds. He is prouder of that than of his children.\""
+  },
+  {
+   "id": "h_door",
+   "where": "bar",
+   "text": "At the bar a colleague is eating a bikini: \"We all sit in one room, on purpose. Clàudia says a problem has to be able to walk across to you.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Come in, sit! Before you say anything: you have just walked past our screen. It said hello to you. What did you answer?",
+    "do": "stand shake",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Hello. And then I asked it something it could not know, to see what it does.",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 3
+      },
+      "then": "test"
+     },
+     {
+      "text": "I apologised. I thought I was standing in its way.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "sorry"
+     },
+     {
+      "text": "Nothing. I do not talk to screens before eleven.",
+      "tone": "honest",
+      "add": {
+       "fit": 3,
+       "nerve": 3
+      },
+      "then": "eleven"
+     },
+     {
+      "text": "I said that it is a truly revolutionary product.",
+      "tone": "safe",
+      "add": {
+       "fit": -5
+      },
+      "then": "revo"
+     }
+    ]
+   },
+   "test": {
+    "who": "b",
+    "say": "\"Which floor has the better coffee?\" I have seen it, it is in the log. It said: \"I do not know, but I can ask.\" I am quite proud of that.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sorry": {
+    "who": "b",
+    "say": "Everybody does. Last week a gentleman held the door open for it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "eleven": {
+    "who": "b",
+    "say": "Nor do I. I made it, and I send it e-mails.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "revo": {
+    "who": "b",
+    "say": "It heard that. It says that sentence itself when it does not know what to do.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out what the visitor really wants",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Real session, yesterday. Our agent is showing somebody the reports page. Beautiful, no mistakes. After forty seconds the visitor says: \"Fine. But can my boss see what I do in there?\" What should it do?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Leave the reports alone. That is not a question about reports, somebody is worried. Ask who the boss is.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 3
+      },
+      "sets": "why",
+      "then": "worried"
+     },
+     {
+      "text": "Say nothing for two seconds. Then they tell you the rest by themselves.",
+      "tone": "bold",
+      "secret": "h_quiet",
+      "add": {
+       "craft": 11,
+       "nerve": 4
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "pause"
+     },
+     {
+      "text": "Open the page with the permissions and click through it, one by one.",
+      "tone": "safe",
+      "add": {
+       "craft": -3
+      },
+      "then": "click"
+     },
+     {
+      "text": "\"Great question! Let me first finish the tour.\"",
+      "tone": "bluff",
+      "add": {
+       "craft": -7
+      },
+      "then": "tour"
+     }
+    ]
+   },
+   "worried": {
+    "who": "a",
+    "say": "Exactly. She left her last job because of a report. She told us that afterwards, to a machine, at half past ten at night. People are remarkable.",
+    "do": "lean",
+    "shot": "close"
+   },
+   "pause": {
+    "who": "b",
+    "say": "... Who told you about the pause? Two seconds. It took me four months. Everybody wanted to make it faster, and I wanted it to be able to be quiet.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "click": {
+    "who": "b",
+    "say": "Correct, every click. It answered a different question, and it did it perfectly. That is our most frequent mistake, too.",
+    "do": "think",
+    "shot": "close"
+   },
+   "tour": {
+    "who": "a",
+    "say": "A person did that to me once. I nodded for thirty minutes and bought the other one.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "My mother asks me every Sunday: \"And what do the people do who gave the demos before?\" I have an answer. I would like to hear yours first.",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "The same demo eight times a day: nobody misses that. The ninth, the difficult one, is still theirs.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "ninth"
+     },
+     {
+      "text": "Some of them will have less work, and you should say so on Sunday.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "sunday"
+     },
+     {
+      "text": "Technology always creates new jobs.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "always"
+     },
+     {
+      "text": "They could go and eat at your mother's on Sundays.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "mother"
+     }
+    ]
+   },
+   "ninth": {
+    "who": "a",
+    "say": "I used to give demos. Eleven on one Tuesday. In the last one I called the customer by the name of the product.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sunday": {
+    "who": "a",
+    "say": "... I did say it. There was a silence, and then there were cannelloni. I still think it was right.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "always": {
+    "who": "b",
+    "say": "That is what the slide says. Slide nine, I believe.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "mother": {
+    "who": "a",
+    "say": "She would love that. She would give them a demo of the kitchen.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your turn. Ask. We have five minutes, and Ignasi is not allowed to answer with a number.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "When did it last embarrass you, in front of whom?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "embarrass"
+     },
+     {
+      "text": "Has anybody ever found the biscuit recipe?",
+      "tone": "funny",
+      "secret": "h_nine",
+      "add": {
+       "fit": 9,
+       "nerve": 3
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "biscuit"
+     },
+     {
+      "text": "How bad is it at attempt one? You are at two hundred and fourteen.",
+      "tone": "honest",
+      "secret": "h_rehearse",
+      "add": {
+       "craft": 9
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "one"
+     },
+     {
+      "text": "Why does everybody have to be in the room? What walks across here that would not fit into a message?",
+      "tone": "honest",
+      "secret": "h_door",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "room"
+     },
+     {
+      "text": "No questions, everything is clear.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -4
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "embarrass": {
+    "who": "b",
+    "say": "On a stage. It was asked for the price and said: \"For you?\" The whole room laughed, except for three people, and all three were ours.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "biscuit": {
+    "who": "a",
+    "say": "You are the first! Nine months! Ignasi, we have to do something nice for this person.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "one": {
+    "who": "b",
+    "say": "At attempt one it opened the settings, and logged itself out. In the middle of the sentence. I have kept the recording for bad days.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "room": {
+    "who": "a",
+    "say": "A face. Somebody comes back from a customer, and you can see from the door that it went wrong. Nobody has ever written me a message that looked like that.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "I build a thing that can tell when somebody says \"everything is clear\". It says the light just went red.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "I do not need the two seconds. Yes. From both of us. Your desk is by the window, one can see half the city from there, and at five nobody can see the screen."
+  },
+  {
+   "who": "b",
+   "say": "Say hello to the screen on your way out. It likes to be the first to know."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "Not today. You answered quickly, and mostly the question before the last one. Watch five people using something you know well, and do not help them. Then come back.", "why": "They liked you, but you answered the question that was asked, not the one behind it." },
-  "fit": { "who": "a", "say": "You would do the work, I am sure. But we are nine metres from each other here all day long, and I never found out what makes you laugh. It is a no.", "why": "They believe that you can do the work. They could not picture you in the room." },
-  "nerve": { "who": "a", "say": "Every time I pushed, you moved. Here customers push, and they are bigger than I am. Not yet. But ring again, I mean that.", "why": "They liked your ideas, but you let go of them as soon as somebody pulled." } },
+  "craft": {
+   "who": "b",
+   "say": "Not today. You answered quickly, and mostly the question before the last one. Watch five people using something you know well, and do not help them. Then come back.",
+   "why": "They liked you, but you answered the question that was asked, not the one behind it."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You would do the work, I am sure. But we are nine metres from each other here all day long, and I never found out what makes you laugh. It is a no.",
+   "why": "They believe that you can do the work. They could not picture you in the room."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Every time I pushed, you moved. Here customers push, and they are bigger than I am. Not yet. But ring again, I mean that.",
+   "why": "They liked your ideas, but you let go of them as soon as somebody pulled."
+  }
+ },
  "jobs": [
-  { "title": "Software Engineer", "url": "https://supersonik.ai/careers/am9icG9zdDrN3IlDTV4S3CP-RqFG7w1H", "seen": "2026-12-25", "team": "Engineering, in person in Barcelona", "family": "software", "must": ["building agents that run in production", "owning a feature from idea to customer", "a taste for research that ships"], "duties": ["Build agents that can operate real software", "Turn a finding of the research team into a product"] },
-  { "title": "Forward Deployed Engineer", "url": "https://supersonik.ai/careers/am9icG9zdDqzUJpQ6B08lZTgR90VL2d8", "seen": "2026-12-25", "team": "Deployment, in person in Barcelona", "family": "deploy", "must": ["one to three years on the job", "feeling at home around code, APIs and data", "calm when nothing is decided yet"], "duties": ["Shape an agent for one customer's sales", "Own a customer's launch from start to finish"] },
-  { "title": "Forward Deployed Engineer, internship", "url": "https://supersonik.ai/careers", "seen": "2026-12-25", "team": "Deployment, in person in Barcelona", "family": "deploy", "must": ["curiosity about AI", "structure", "wanting to build instead of only analysing"], "duties": ["Help to build a customer's first agent", "Prepare what the agent has to know"] },
-  { "title": "Enterprise Deployment Strategist", "url": "https://supersonik.ai/careers", "seen": "2026-12-25", "team": "Go-to-market, in person in Barcelona", "family": "deploy", "must": ["being at ease with large companies", "a head for process", "explaining agents to people who distrust them"], "duties": ["Find out where a big customer loses its buyers", "Lead a rollout across several teams"] },
-  { "title": "Finance Operations Associate", "url": "https://supersonik.ai/careers", "seen": "2026-12-25", "team": "Operations, in person in Barcelona", "family": "finance", "must": ["tidy books", "patience with invoices", "asking twice"], "duties": ["Keep invoices, payments and contracts in order", "Prepare the numbers for each month"] } ]
+  {
+   "title": "Software Engineer",
+   "url": "https://supersonik.ai/careers/am9icG9zdDrN3IlDTV4S3CP-RqFG7w1H",
+   "seen": "2026-12-25",
+   "team": "Engineering, in person in Barcelona",
+   "family": "software",
+   "must": [
+    "building agents that run in production",
+    "owning a feature from idea to customer",
+    "a taste for research that ships"
+   ],
+   "duties": [
+    "Build agents that can operate real software",
+    "Turn a finding of the research team into a product"
+   ]
+  },
+  {
+   "title": "Forward Deployed Engineer",
+   "url": "https://supersonik.ai/careers/am9icG9zdDqzUJpQ6B08lZTgR90VL2d8",
+   "seen": "2026-12-25",
+   "team": "Deployment, in person in Barcelona",
+   "family": "deploy",
+   "must": [
+    "one to three years on the job",
+    "feeling at home around code, APIs and data",
+    "calm when nothing is decided yet"
+   ],
+   "duties": [
+    "Shape an agent for one customer's sales",
+    "Own a customer's launch from start to finish"
+   ]
+  },
+  {
+   "title": "Forward Deployed Engineer, internship",
+   "url": "https://supersonik.ai/careers",
+   "seen": "2026-12-25",
+   "team": "Deployment, in person in Barcelona",
+   "family": "deploy",
+   "must": [
+    "curiosity about AI",
+    "structure",
+    "wanting to build instead of only analysing"
+   ],
+   "duties": [
+    "Help to build a customer's first agent",
+    "Prepare what the agent has to know"
+   ]
+  },
+  {
+   "title": "Enterprise Deployment Strategist",
+   "url": "https://supersonik.ai/careers",
+   "seen": "2026-12-25",
+   "team": "Go-to-market, in person in Barcelona",
+   "family": "deploy",
+   "must": [
+    "being at ease with large companies",
+    "a head for process",
+    "explaining agents to people who distrust them"
+   ],
+   "duties": [
+    "Find out where a big customer loses its buyers",
+    "Lead a rollout across several teams"
+   ]
+  },
+  {
+   "title": "Finance Operations Associate",
+   "url": "https://supersonik.ai/careers",
+   "seen": "2026-12-25",
+   "team": "Operations, in person in Barcelona",
+   "family": "finance",
+   "must": [
+    "tidy books",
+    "patience with invoices",
+    "asking twice"
+   ],
+   "duties": [
+    "Keep invoices, payments and contracts in order",
+    "Prepare the numbers for each month"
+   ]
+  }
+ ],
+ "color": "#748958"
 }

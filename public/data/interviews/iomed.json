@@ -1,0 +1,69 @@
+{
+ "id": "iomed", "name": "IOMED", "seen": "2026-12-25", "site": "https://www.iomed.health/", "room": "lab", "gift": "mug",
+ "facts": [ "Makes data from hospital records usable for research (iomed.health)", "Language technology reads the free text of the records and turns it into structured data", "Everything ends up in one common format, OMOP", "The software runs inside the hospitals, and they decide on every study", "A network of hospitals in several European countries" ],
+ "slots": { "product": "the patient count", "customer": "a research nurse in Lleida", "customers": "hospitals", "mishap": "the word \"no\" gets lost at the end of a line" },
+ "people": {
+  "a": { "cast": "student_m", "name": "Daniel Ikeda", "title": "Runs the reading machine", "voice": { "gender": "m", "age": 28, "accent": "Barcelona", "mood": "quiet, exact, laughs at abbreviations" } },
+  "b": { "cast": "hs-lena", "name": "Astrid Larsen", "title": "Checks what it has read", "voice": { "gender": "f", "age": 36, "accent": "Aarhus, twelve years in Barcelona", "mood": "severe with data, mild with people" } } },
+ "receptionist": { "cast": "office_woman", "name": "Roser" },
+ "posters": [ "Whose diabetes?", "\"No\" is a small word", "Ask the hospital first" ], "board": "Father, brother or patient?",
+ "goals": [],
+ "hints": [
+  { "id": "h_no", "where": "poster", "text": "\"'No' is a small word.\" Below it, a printed line from a made-up note: \"No fever, cough or pain.\" And the question in red: \"How many things does this patient not have?\"" },
+  { "id": "h_abbr", "where": "demo", "text": "The screen shows one abbreviation with nine meanings. It depends on the ward. Beside it: \"In cardiology it is a valve. In the canteen it is a menu. Ask where it was written.\"" },
+  { "id": "h_pencil", "where": "desk", "text": "Roser at the desk: \"Astrid reads two hundred lines by hand every week, against the machine. With a pencil. When she wins, she says nothing. When it wins, she brings it a flower.\"" },
+  { "id": "h_doctor", "where": "bar", "text": "At the bar: \"Daniel's aunt is a doctor. She writes 'pt ok, tmrw more'. He built half the system so that he could understand her messages about lunch.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "b", "say": "Good morning. Before you sit: the machine and I disagree. In a made-up note it says: \"No fever, cough or pain.\" It says that this patient has a cough. I say no. Who is right, and why?", "do": "point", "shot": "screen", "options": [
+   { "text": "You. The \"no\" is meant for all three. But I can see why it stopped after the comma.", "tone": "honest", "add": { "craft": 5, "fit": 3 }, "then": "comma" },
+   { "text": "You are right, but you should ask whoever wrote it. A sentence like that ought to be written differently.", "tone": "bold", "add": { "nerve": 6 }, "then": "wrote" },
+   { "text": "The cough. It is always the cough that makes trouble.", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "cough" },
+   { "text": "You. I count three things that he does not have. The \"no\" is in charge of the whole line.", "tone": "honest", "secret": "h_no", "add": { "craft": 8 }, "sets": "homework", "then": "charge" },
+   { "text": "The machine. It has read more than all of us.", "tone": "bluff", "add": { "craft": -7 }, "then": "machine" }] },
+  "comma": { "who": "a", "say": "It gets tired at commas. I know how that sounds. I have been sitting beside it for a year and I say \"tired\".", "do": "laugh", "shot": "close" },
+  "charge": { "who": "b", "say": "Three. You did your homework at my poster. Most people stand in front of it and say: \"Nice red.\"", "do": "nod", "shot": "close" },
+  "wrote": { "who": "b", "say": "At four in the morning, standing, with one hand? No. They have written enough. We have to learn to read.", "do": "think", "shot": "close" },
+  "cough": { "who": "a", "say": "That will be the title of my memoirs.", "do": "laugh", "shot": "close" },
+  "machine": { "who": "b", "say": "It has read a great deal. So has my uncle.", "do": "coffee", "shot": "close" } } },
+ "case": { "goal": { "text": "Find the line that is about somebody else", "flag": "whose" }, "nodes": {
+  "q": { "who": "a", "say": "An invented record, but real mistakes. The machine has marked this patient as a diabetic, and he is not one. One line fooled it. Which one?", "do": "point", "shot": "screen", "task": { "kind": "spot", "ask": "Which line fooled the machine?", "lines": [ "Male, 54, comes for a check of his knee.", "No known allergies.", "Father: diabetes type 2, since he was 60.", "Sugar measured today: normal.", "Takes nothing except ibuprofen, \"when it rains\".", "Next visit in six weeks." ], "right": 2, "near": [ 3 ], "seconds": 40, "good": { "add": { "craft": 9, "nerve": 2 }, "sets": "whose", "then": "father" }, "ok": { "add": { "craft": 3 }, "then": "sugar" }, "bad": { "add": { "craft": -6 }, "then": "other" } } },
+  "father": { "who": "b", "say": "The father. A record is full of relatives. We have to know who is ill in a sentence, and who is only being mentioned.", "do": "nod", "shot": "close", "then": "next" },
+  "sugar": { "who": "b", "say": "Close. That line would have saved it. The line that fooled it is the one before: the father has it, not he.", "do": "think", "shot": "close", "then": "next" },
+  "other": { "who": "b", "say": "No, that one is innocent. It was the father. He is not even in the room, and he has ruined a study.", "do": "frown", "shot": "close", "then": "next" },
+  "next": { "who": "a", "say": "So. We repair it for fathers. What do you do on the following morning?", "do": "lean", "shot": "over", "options": [
+   { "text": "Look for the others: mothers, brothers, \"a neighbour has the same\". And count how often it had been wrong before.", "tone": "honest", "add": { "craft": 8 }, "then": "neighbour" },
+   { "text": "Tell every hospital that has already used that number. Before they find it.", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "then": "tell" },
+   { "text": "Move on to the next ticket. It has been repaired.", "tone": "safe", "add": { "craft": -8 }, "then": "ticket" }] },
+  "neighbour": { "who": "b", "say": "\"The neighbour has the same.\" It is really in there! People tell doctors everything. I am very fond of that neighbour.", "do": "laugh", "shot": "close" },
+  "tell": { "who": "a", "say": "I wrote such a letter once. I was scared to. The answer was: \"Thank you. We had been wondering.\" They trust us more since then.", "do": "nod", "shot": "close" },
+  "ticket": { "who": "b", "say": "And then the grandmother comes along.", "do": "coffee", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "b", "say": "Somebody told that to a doctor. In a small room, with the door closed. It was not meant for research and not for us. The law is respected, the names are gone. And still: what do we owe that person?", "do": "lean", "shot": "close", "options": [
+   { "text": "To be exact. If we use what they told, at least it must be right. And they should be able to find out what it was good for.", "tone": "honest", "add": { "craft": 4, "fit": 5 }, "then": "exact" },
+   { "text": "Being able to say no. And a sentence about it that a tired person in a waiting room understands.", "tone": "bold", "add": { "nerve": 7, "craft": 2 }, "then": "say" },
+   { "text": "What you do with your pencil on two hundred lines. Somebody who reads slowly.", "tone": "honest", "secret": "h_pencil", "add": { "fit": 6, "craft": 3 }, "sets": "homework", "then": "pencil" },
+   { "text": "Everything is anonymous, so there is no problem.", "tone": "safe", "add": { "fit": -6, "craft": -3 }, "then": "anon" }] },
+  "exact": { "who": "a", "say": "That is on my list, the second part. \"What it was good for.\" It is at the bottom. ... I will move it up.", "do": "write", "shot": "close" },
+  "say": { "who": "b", "say": "I have read the forms. I have a doctorate, and I needed coffee. You are right, one can write that in four lines.", "do": "think", "shot": "close" },
+  "pencil": { "who": "b", "say": "... It is an ordinary pencil. But thank you. One sometimes forgets why one is slow.", "do": "nod", "shot": "close" },
+  "anon": { "who": "b", "say": "The law is content with that. I asked what we owe.", "do": "think", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "a", "say": "Please ask. If you use an abbreviation, you have to explain it. House rule.", "do": "sit", "shot": "two", "options": [
+   { "text": "How often do the machine and Astrid disagree, and who learns from it?", "tone": "honest", "add": { "craft": 7 }, "sets": "asked", "then": "learn" },
+   { "text": "Pt ok, tmrw more?", "tone": "funny", "secret": "h_doctor", "add": { "fit": 8 }, "sets": [ "laughed", "asked", "homework" ], "then": "aunt" },
+   { "text": "When has a hospital said no to you, and did you deserve it?", "tone": "bold", "add": { "nerve": 7 }, "sets": "asked", "then": "hospital" },
+   { "text": "That abbreviation with nine meanings: how did you find the ninth?", "tone": "honest", "secret": "h_abbr", "add": { "craft": 6, "fit": 1 }, "sets": [ "asked", "homework" ], "then": "ninth" },
+   { "text": "What technologies do you use?", "tone": "safe", "add": { "nerve": -4, "fit": -2 }, "then": "tech" }] },
+  "learn": { "who": "b", "say": "Eleven times in two hundred. Seven times I am right. The other four I would rather not discuss, there are flowers on its monitor.", "do": "laugh", "shot": "close" },
+  "aunt": { "who": "a", "say": "Who ... Oh no. She means lunch. It always means lunch. \"Pt\" is my uncle.", "do": "laugh", "shot": "two" },
+  "hospital": { "who": "a", "say": "Yes. We came with slides, and they had a question about one night shift. We had no answer. We came back without slides. Then they said yes.", "do": "nod", "shot": "close" },
+  "ninth": { "who": "b", "say": "I rang the ward. A nurse laughed for a full minute. It was the name of the man who repairs the beds.", "do": "laugh", "shot": "close" },
+  "tech": { "who": "a", "say": "A great deal of it. And a telephone, for the wards. The telephone finds more.", "do": "coffee", "shot": "close" } } },
+ "hired": [ { "who": "b", "say": "Two of two readers agree. That happens rarely here. Yes." }, { "who": "a", "say": "Pt ok. Mon 9. Bring lunch. ... That is: please come on Monday at nine." } ],
+ "failed": {
+  "craft": { "who": "b", "say": "Not this time. You read the word, and not whose word it was. Take any letter from a public office and mark in every sentence who is doing what. It is hard. I do it for fun.", "why": "They liked you, but you read past the question of whose illness it was." },
+  "fit": { "who": "a", "say": "We sit here very quietly and are pleased about a comma. I believe you would have been polite about it. That is not enough for a whole winter. Sorry.", "why": "They believe your head. They did not see you enjoy the comma." },
+  "nerve": { "who": "b", "say": "One day a study is urgent, the number is nearly right, and everybody looks at you. You have to say \"no, not yet\". Today you said \"nearly\" yourself.", "why": "They needed somebody who holds back a number that is only nearly right." } },
+ "open": [ "data", "science", "software" ],
+ "jobs": []
+}

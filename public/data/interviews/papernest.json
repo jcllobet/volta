@@ -1,0 +1,72 @@
+{
+ "id": "papernest", "name": "Papernest", "seen": "2026-12-25", "site": "https://www.papernest.com/", "room": "loft", "gift": "mug",
+ "facts": ["Moves electricity, internet and insurance contracts for people who change flats (papernest.com)","Free for the customer (papernest.com)","Sells electricity of its own in Spain, papernest energía (advert Senior Engineering Manager)","More than 46 nationalities; sentences begin in French and end in English or Spanish (adverts)","Breakfast every Friday (adverts)"],
+ "slots": { "product":"the page for people who are moving","customer":"a couple moving to Poblenou","customers":"people who are moving","mishap":"the internet arrives three weeks after the sofa" },
+ "people": {
+  "a": { "cast":"gilet_man","name":"Quim Forcada","title":"Runs the Spanish side","voice":{"gender":"m","age":44,"accent":"Girona","mood":"jovial, impatient on the telephone, kind"} },
+  "b": { "cast":"qid-rosa","name":"Montse Galceran","title":"Finds lost meters","voice":{"gender":"f","age":57,"accent":"Barcelona, Sant Martí","mood":"unshakable, has heard everything"} } },
+ "receptionist": { "cast":"linen_woman","name":"Aude" },
+ "posters": ["Boxes first, bills never","Which floor is it really?","Bonjour, hola, hello"], "board": "Where is the meter?",
+ "goals": [],
+ "hints": [
+  { "id":"h_photo","where":"desk","text":"Aude at the desk: \"Never tell Montse a meter number, she does not believe in numbers. She believes in photographs. She has eleven thousand photographs of cupboards.\"" },
+  { "id":"h_croissant","where":"bar","text":"A tray, empty, with a note: \"Friday breakfast. Whoever starts a sentence in French has to finish it. Last week nobody got to the jam.\"" },
+  { "id":"h_music","where":"demo","text":"A list on the screen: \"Waiting music, by supplier.\" Somebody has given stars. The best has four. Beside the worst it says: \"Vivaldi, but angry.\"" },
+  { "id":"h_double","where":"poster","text":"\"Which floor is it really?\" Below hangs a plan of a staircase in the Eixample: entresol, principal, first. An arrow: \"This is the third floor. Honestly.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who":"b","say":"Come in, but softly. We are on hold with an electricity company. Minute nineteen. If a human being picks up, nobody breathes. What was your longest?","do":"phone","shot":"two", "options": [
+   { "text":"Forty minutes. I washed up, folded the laundry and learnt the melody.","tone":"honest","add":{"fit":7,"nerve":1},"then":"melody" },
+   { "text":"Put it down. Ring at eight tomorrow, when they open, and you are the first.","tone":"bold","add":{"craft":5,"nerve":5},"then":"eight" },
+   { "text":"Is that Vivaldi, but angry? Then I know which company it is.","tone":"funny","secret":"h_music","add":{"craft":4,"fit":8},"sets":["laughed","homework"],"then":"vivaldi" },
+   { "text":"I have always found customer service very professional.","tone":"safe","add":{"fit":-6},"then":"prof" }] },
+  "melody": { "who":"a","say":"Everybody here can sing it. We did, at the Christmas dinner. In four voices, and then we were cut off.","do":"laugh","shot":"close" },
+  "eight": { "who":"b","say":"Eight o'clock is what everybody says. Five past two. They come back from lunch, and they are happy. But I like how you think.","do":"nod","shot":"close" },
+  "vivaldi": { "who":"b","say":"Two stars. I gave them. Winter, and in the middle a voice says that my call is important. ... You may sit next to me.","do":"laugh","shot":"close" },
+  "prof": { "who":"a","say":"Minute twenty. Say it again, please, into the telephone. Perhaps they would be pleased.","do":"coffee","shot":"close" } } },
+ "case": { "goal": { "text":"Find the right meter","flag":"why" }, "nodes": {
+  "q": { "who":"b","say":"Thursday. A couple moves into the third floor, second door, on Saturday. They read us the number on their meter. In the register that number belongs to the first door. Whose light do we switch on?","do":"think","shot":"screen","seconds":22, "options": [
+   { "text":"Nobody's yet. Get an old bill for that flat. The supply code is printed on it, and it does not lie.","tone":"honest","add":{"craft":10,"fit":2},"sets":"why","then":"bill" },
+   { "text":"Ask for a photo of the whole cupboard, with all the labels. In old houses somebody swapped them years ago.","tone":"bold","secret":"h_photo","add":{"craft":11,"fit":3,"nerve":1},"sets":["why","homework"],"then":"cupboard" },
+   { "text":"The register is official, so the register is right. Second door.","tone":"safe","add":{"craft":-6,"nerve":-1},"then":"register" },
+   { "text":"Let the two flats swap. It is less paperwork.","tone":"funny","add":{"craft":-1,"fit":6},"sets":"laughed","then":"swap" }] },
+  "bill": { "who":"a","say":"The old bill! It is in a drawer, under the takeaway menus. The tenant before always says he has none. He always has one.","do":"nod","shot":"close" },
+  "cupboard": { "who":"b","say":"... With the cupboard door open, and a hand next to it for the size. Who told you? In nineteen of my photographs there is also a cat.","do":"laugh","shot":"close" },
+  "register": { "who":"b","say":"Then on Saturday the neighbours get a warm welcome letter from us, and our two unpack by candlelight. They will call it romantic for one hour.","do":"think","shot":"close" },
+  "swap": { "who":"a","say":"I once had two neighbours who really did it. It was faster than the form. Do not write that down.","do":"laugh","shot":"close" } } },
+ "doubt": { "nodes": {
+  "q": { "who":"a","say":"We cost the customer nothing. And here in Spain we also sell electricity ourselves. So my father-in-law asks over the rice: \"How do I know that you recommend the best one, and not your own?\" What would you tell him?","do":"lean","shot":"close", "options": [
+   { "text":"Show him both prices next to each other, and say which one is ours. Then he can see it himself.","tone":"honest","add":{"craft":5,"fit":6},"then":"both" },
+   { "text":"That he is right to ask. If ours is not better for him, we have to say so and lose the contract.","tone":"bold","add":{"craft":2,"nerve":8},"then":"lose" },
+   { "text":"That the customer is always at the centre of everything.","tone":"safe","add":{"fit":-5,"nerve":-2},"then":"centre" },
+   { "text":"That he should first ask who paid for the rice.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"rice" }] },
+  "both": { "who":"b","say":"He would put on his glasses for that. I know him. He reads the small print to feel young.","do":"laugh","shot":"close" },
+  "lose": { "who":"a","say":"I said that to him. He was quiet, and then he took a second helping. With him, that is a signature.","do":"nod","shot":"close" },
+  "centre": { "who":"b","say":"In the centre of what? I have been standing in the centre of a queue all morning.","do":"coffee","shot":"close" },
+  "rice": { "who":"a","say":"He did. He always does. That is why the question hurts.","do":"laugh","shot":"close" } } },
+ "yours": { "nodes": {
+  "q": { "who":"b","say":"Now you. Ask in any language you like. You will get the answer in another one.","do":"sit","shot":"two", "options": [
+   { "text":"Et le petit déjeuner, who gets to the jam first?","tone":"funny","secret":"h_croissant","add":{"fit":10,"nerve":2},"sets":["asked","laughed","homework"],"then":"jam" },
+   { "text":"What does somebody forget most often when they move?","tone":"honest","add":{"craft":7,"fit":3},"sets":"asked","then":"forget" },
+   { "text":"Has anybody here ever understood the floors in the Eixample?","tone":"honest","secret":"h_double","add":{"craft":6,"fit":4},"sets":["asked","homework"],"then":"floors" },
+   { "text":"When did you two last disagree about a customer?","tone":"bold","add":{"craft":1,"nerve":8},"sets":"asked","then":"disagree" },
+   { "text":"What are the next steps in the process?","tone":"safe","add":{"fit":-3,"nerve":-4},"then":"steps" }] },
+  "jam": { "who":"a","say":"You began in French and ended in English! With us that counts as a clean sentence. The jam goes to whoever has moved most often. Eleven times. It is always Aude.","do":"laugh","shot":"close" },
+  "forget": { "who":"b","say":"To cancel the old one. For months they pay for light in a flat where somebody else is reading in bed.","do":"nod","shot":"close" },
+  "floors": { "who":"b","say":"I have. The principal is the first, the first is the third, and the lift stops in between. I drew that plan. It took me two winters.","do":"think","shot":"close" },
+  "disagree": { "who":"a","say":"On Monday. I wanted to be quick, she wanted to be right. The customer got it one day later, and it worked. I said sorry. In writing, she insisted.","do":"laugh","shot":"close" },
+  "steps": { "who":"b","say":"The next step is that you ask me something you really want to know.","do":"coffee","shot":"close" } } },
+ "hired": [ { "who":"b","say":"A human being! ... No, not on the telephone. Here, on the chair. Quim, take this one, before somebody else picks up." }, { "who":"a","say":"Yes. Welcome, benvingut, bienvenue. Choose one of the three, the contract has all of them." } ],
+ "failed": {
+  "craft": { "who":"b","say":"Not yet. You believed the paper, and the paper was wrong. That happens here every day before ten. Look into one old meter cupboard, slowly, and then ring again.","why":"They liked you, but you trusted the register more than your eyes." },
+  "fit": { "who":"a","say":"You are good, and you are quick. But the people who ring us sit on a box and are tired. I did not hear that you see them. I am sorry, no.","why":"They believe you can do it. They were not sure that you would be patient with tired people." },
+  "nerve": { "who":"b","say":"You were right twice, and both times you took it back when I raised an eyebrow. I have strong eyebrows. The suppliers have stronger ones. Not today.","why":"You were right, but you did not stay with it." } },
+ "jobs": [
+  { "title":"Senior Engineering Manager, Lead Acquisition & Energy Spain","url":"https://papernest.wd502.myworkdayjobs.com/External_Careers_Global/job/Barcelona/Senior-Engineering-Manager--Lead-Acquisition---Energy-Spain_JR100241","seen":"2026-12-25","team":"Engineering, Barcelona, two teams","family":"software","must":["five years of leading engineers","still reading the code","hard decisions and the reasons for them"],"duties":["Lead two teams in Barcelona, Paris and Warsaw","Connect what is built with what it brings in"] },
+  { "title":"Head of Strategic Partnerships Spain, Bank & Fintech","url":"https://papernest.wd502.myworkdayjobs.com/External_Careers_Global/job/Barcelona/Strategic-Partnerships-Manager---Bank-Spain_JR100270","seen":"2026-12-25","team":"Partnerships, Barcelona","family":"sales","must":["closing partnerships at board level","Spanish like a native, and good English","wanting to build a team from nothing"],"duties":["Win banks as partners and make old deals grow","Design new ways for customers to reach us"] },
+  { "title":"Growth Marketing Analyst SEA","url":"https://papernest.wd502.myworkdayjobs.com/External_Careers_Global/job/Barcelona/Growth-Marketing-Analyst-SEA_JR100091-8","seen":"2026-12-25","team":"Paid acquisition, six months, Barcelona","family":"marketing","must":["excellent Excel","French and English, both fluent","getting up again after a failed test"],"duties":["Find new paid channels and work out which come first","Launch tests with the paid search team"] },
+  { "title":"Téléconseiller vente, marché français","url":"https://papernest.wd502.myworkdayjobs.com/External_Careers_Global/job/Barcelona/Tlconseiller-e--vente---march-franais_JR100034","seen":"2026-12-25","team":"Sales, Barcelona, French market","family":"sales","must":["fluent French","listening before persuading","staying calm when somebody says no"],"duties":["Ring people who asked for advice, all day long","Find the contract that fits, and close it"] },
+  { "title":"Data Analyst Intern, English Speaking","url":"https://papernest.wd502.myworkdayjobs.com/External_Careers_Global/job/Barcelona/Data-Analyst_JR100024-3","seen":"2026-12-25","team":"Data, six months, Barcelona","family":"data","must":["SQL","dashboards that people understand","learning new things very quickly"],"duties":["Keep the dashboards of the acquisition team honest","Build alerts that ring before a problem does"] },
+  { "title":"Inside Sales Lead, French Market","url":"https://papernest.wd502.myworkdayjobs.com/External_Careers_Global/job/Barcelona/Inside-Sales-Lead_JR100271","seen":"2026-12-25","team":"Sales, Barcelona, French market","family":"sales","must":["two years of leading a sales team","reading a dashboard and drawing priorities from it","keeping up routines for months"],"duties":["Coach the team on its calls, every week","Wake up partner agencies that have gone quiet"] },
+  { "title":"Growth Marketing Analyst, SEO, Internship","url":"https://papernest.wd502.myworkdayjobs.com/External_Careers_Global/job/Barcelona/Growth-Marketing-Analyst---SEO---Internship---Barcelona_JR100022-3","seen":"2026-12-25","team":"Marketing, six months, Barcelona","family":"marketing","must":["a strong interest in digital marketing and PR","Excel or Google Sheets","English, and Spanish or French"],"duties":["Turn data into studies that journalists want","Write to journalists and bloggers, one by one"] },
+  { "title":"Business Developer Intern","url":"https://papernest.wd502.myworkdayjobs.com/External_Careers_Global/job/Barcelona/Business-Developer-Intern_JR100129-6","seen":"2026-12-25","team":"Partnerships in France, Barcelona","family":"sales","must":["perfect French","no fear of cold calls","a talent for negotiation"],"duties":["Ring estate agencies and offer them a partnership","Help new partner agencies through their first days"] } ]
+}

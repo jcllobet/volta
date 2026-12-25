@@ -1,0 +1,67 @@
+{
+ "id": "pack", "name": "Pack", "seen": "2026-12-25", "site": "https://www.the-pack.ai/", "room": "glass", "gift": "bag",
+ "facts": ["Shows a company which skills it needs and which it has (the-pack.ai)","More than 400 certified coaches and mentors (the-pack.ai)","One can practise real conversations with an AI trainer (the-pack.ai)","Also for hard moments: restructuring, mergers, succession (the-pack.ai)"],
+ "slots": {"product":"the skill map","customer":"a cable factory in Manlleu","customers":"HR directors","mishap":"the only person who understands the machine is on holiday"},
+ "people": {
+  "a": {"cast":"recep_woman","name":"Beatriz Ugarte","title":"Runs the workforce plans","voice":{"gender":"f","age":46,"accent":"Bilbao","mood":"straightforward, energetic, writes on everything"}},
+  "b": {"cast":"suit_man","name":"Xavier Sitjà","title":"Draws the skill maps","voice":{"gender":"m","age":48,"accent":"Vic","mood":"elegant, collects odd talents"}} },
+ "receptionist": {"cast":"student_f","name":"Yolanda"},
+ "posters": ["A title is not a skill","Ask Concha","Who else can do it?"], "board": "If she leaves for Menorca",
+ "goals": [],
+ "hints": [
+  {"id":"h_concha","where":"poster","text":"\"Ask Concha.\" No surname, no department. Below, in eleven different hands: \"Yes.\" \"She knows.\" \"Only her!!\" \"Has anybody written this down?\""},
+  {"id":"h_train","where":"demo","text":"On the screen somebody is practising a difficult conversation with the machine. Its remark: \"You said \"to be honest\" six times. What were you the rest of the time?\""},
+  {"id":"h_knots","where":"desk","text":"Yolanda at the desk: \"Everybody here has a card with a skill that is not in their job. Mine is whistling. Xavier's is sailor's knots. He used them for the projector.\""},
+  {"id":"h_paper","where":"bar","text":"At the bar the company's organisation chart serves as a tablecloth. On the box \"Management\" stands a bowl of olives."} ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "Watch your step! That is a cable factory on the floor, a hundred and eighty people, each one a card. You are standing on the head of purchasing. What do you do now?", "do": "stand point", "shot": "wide", "options": [
+   {"text":"I stay where I am and ask who is lying next to him that could take over.","tone":"bold","add":{"craft":5,"nerve":3},"then":"next"},
+   {"text":"I step aside and read what it says on the card. \"Head of purchasing\" tells me nothing about what he can do.","tone":"honest","add":{"craft":7,"fit":2},"then":"card"},
+   {"text":"I am so sorry, I did not see him!","tone":"safe","add":{"nerve":-4,"fit":1},"then":"sorry"},
+   {"text":"I apologise to him. It will not have been the first time that somebody stepped on him from above.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"above"}] },
+  "next": {"who":"a","say":"Nobody. That is why it is bare floor over there. You have found the hole by standing in front of it.","do":"nod","shot":"close"},
+  "card": {"who":"b","say":"\"Speaks Turkish. Repairs lifts. Can keep a secret.\" None of that was in his personnel file. We had to ask him.","do":"nod","shot":"close"},
+  "sorry": {"who":"b","say":"Nobody has ever seen him. That is a finding in itself. Sit down, please.","do":"coffee","shot":"close"},
+  "above": {"who":"b","say":"From this angle it is always the left shoe.","do":"laugh","shot":"close"} } },
+ "case": { "goal": {"text":"Do not let one person be the whole plan","flag":"concha"}, "nodes": {
+  "q": { "who": "b", "say": "The factory: one single woman can set up the big machine. Concha. On Friday she says that she is moving to Menorca, in three months. The director wants to advertise \"a second Concha\". What do you advise him?", "do": "think", "shot": "board", "seconds": 20, "options": [
+   {"text":"\"Good idea. We will put it online today.\"","tone":"safe","add":{"craft":-6,"nerve":-2},"then":"online"},
+   {"text":"\"Three months, two people beside her, and she decides which two. She knows who watches her hands.\"","tone":"honest","add":{"craft":9,"fit":3},"sets":"concha","then":"hands"},
+   {"text":"\"Ask what she does that is written nowhere. Eleven people here have a question for her. Begin with those.\"","tone":"bold","secret":"h_concha","add":{"craft":8,"fit":3,"nerve":1},"sets":["homework","concha"],"then":"eleven"},
+   {"text":"\"Why is this machine a secret? The problem is not Concha, it is that nobody was worried before.\"","tone":"bold","add":{"nerve":7,"craft":3},"sets":"concha","then":"secret"},
+   {"text":"\"Offer her more money until she stays.\"","tone":"bluff","add":{"craft":-4,"fit":-2},"then":"money"}] },
+  "online": {"who":"b","say":"\"Wanted: Concha.\" Eighty applications. None of them could hear when the machine is thirsty.","do":"laugh","shot":"close"},
+  "hands": {"who":"a","say":"She chose a boy from the warehouse and the lady from accounts. The director fell off his chair. Both can do it now.","do":"nod","shot":"close"},
+  "eleven": {"who":"b","say":"One of the questions was where the key is. In all those years! She had it round her neck.","do":"laugh","shot":"close"},
+  "secret": {"who":"a","say":"That is what I would have said, and I would have said it more loudly. He did not speak to me for a day. Then he asked who else we have like that.","do":"nod","shot":"close"},
+  "money": {"who":"a","say":"She would like the sea. One cannot put that on a payslip.","do":"think","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "A map of who can do what is also a map of whom one could do without. Customers use us in hard months, too. A works council asked me to my face: \"Whom does your map help?\" What would you say?", "do": "lean", "shot": "close", "options": [
+   {"text":"Whoever may see it. So show people their own card first, before the management sees any of them.","tone":"honest","add":{"craft":4,"fit":5},"then":"own"},
+   {"text":"Everybody. Transparency always helps everybody.","tone":"safe","add":{"fit":-6,"nerve":-2},"then":"everybody"},
+   {"text":"Both sides, and it is not neutral. Is there a customer to whom you would not sell it?","tone":"bold","add":{"nerve":8},"then":"sell"},
+   {"text":"At the moment, the bowl of olives.","tone":"funny","secret":"h_paper","add":{"fit":5},"sets":["laughed","homework"],"then":"olives"}] },
+  "own": {"who":"b","say":"We tried it. The first reaction was always the same: \"You have forgotten that I can weld.\" The map got better by a third.","do":"nod","shot":"close"},
+  "everybody": {"who":"a","say":"He looked at me just as I am looking at you now.","do":"think","shot":"close"},
+  "sell": {"who":"a","say":"There is. He wanted the list and not the map. I drove home, and I said nothing until Vitoria. It was right.","do":"nod","shot":"close"},
+  "olives": {"who":"b","say":"Ha! They have been on \"Management\" for a month. Nobody up there has complained.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": { "who": "b", "say": "And now you. Every question says something about what you can do, but do not let that put you off.", "do": "sit", "shot": "two", "options": [
+   {"text":"Is the projector still hanging from a sailor's knot?","tone":"funny","secret":"h_knots","add":{"fit":7,"craft":1},"sets":["asked","laughed","homework"],"then":"knot"},
+   {"text":"To be honest: what did the machine say about you when you practised with it?","tone":"bold","secret":"h_train","add":{"nerve":4,"fit":4},"sets":["asked","homework"],"then":"machine"},
+   {"text":"Which skill did you overlook in a customer, and when did you notice?","tone":"honest","add":{"craft":7,"fit":1},"sets":"asked","then":"overlook"},
+   {"text":"Who here is your Concha?","tone":"bold","add":{"nerve":5,"craft":3},"sets":"asked","then":"yourconcha"},
+   {"text":"No, I am simply looking forward to the team.","tone":"safe","add":{"nerve":-5,"fit":-2},"then":"none"}] },
+  "knot": {"who":"b","say":"A bowline. For four years. The technician wanted to screw it on, and then he looked at it for a long time and went away.","do":"laugh","shot":"close"},
+  "machine": {"who":"a","say":"\"You interrupt after seven seconds on average.\" I told it that this was not tr... Yes. Well.","do":"laugh","shot":"close"},
+  "overlook": {"who":"b","say":"A night porter who had taught himself Polish, from the radio. Half of the late shift is Polish. It was written nowhere. He leads that shift now.","do":"nod","shot":"close"},
+  "yourconcha": {"who":"a","say":"... Yolanda. If Yolanda goes to Menorca, nobody finds even the front door. Xavier, write that down, today!","do":"write","shot":"close"},
+  "none": {"who":"b","say":"That sentence comes in third place in our list. After \"team player\" and before \"flexible\".","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"a","say":"I have interrupted you eleven times, and you went on each time. I want you here. Yes."},{"who":"b","say":"We need a card from you. With something that is not in your CV. Take your time, and please, not \"whistling\"."}],
+ "failed": {
+  "craft": {"who":"b","say":"Not this time. You read the titles on the cards and not what was written under them. Ask five friends what they can do that nobody at work knows. You will be astonished. Then come back.","why":"They liked you, but you read titles instead of people."},
+  "fit": {"who":"a","say":"You think in boxes, and you do it well. But on every card is somebody who has breakfast in the morning, and I never heard that from you. For our work I need it. No.","why":"They trust your method. They missed the people on the cards."},
+  "nerve": {"who":"a","say":"I interrupt. I know. You stopped each time, and what came next would have been good, I think. Practise going on talking. Then I would like to hear the end.","why":"Your thoughts were good. You let them be cut off."} },
+ "open": ["people","customers","sales"],
+ "jobs": []
+}

@@ -1,0 +1,66 @@
+{
+ "id": "syra-coffee", "name": "Syra Coffee", "seen": "2026-12-25", "site": "https://syra.coffee/", "room": "loft", "gift": "bag",
+ "facts": ["Speciality coffee from small farms, roasted every week in Barcelona (syra.coffee)","More than 45 shops in Spain, take-away (Barista advert)","The barista job is 30 hours a week, no experience necessarily needed (Barista advert)","The operations specialist follows up problems in the shops and helps to open new ones (advert)"],
+ "slots": {"product":"the cup to take away","customer":"a regular from the Carrer Verdi","customers":"regulars","mishap":"the name on the cup belongs to somebody else"},
+ "people": {
+  "a": {"cast":"student_f","name":"Aina Roig","title":"Runs the shops","voice":{"gender":"f","age":27,"accent":"Gràcia","mood":"quick, tidy, sings while she cleans"}},
+  "b": {"cast":"dad","name":"Fermí Porta","title":"Roasts on Wednesdays","voice":{"gender":"m","age":51,"accent":"Priorat","mood":"slow talker, tastes everything, never says strong"}} },
+ "receptionist": {"cast":"recep_woman","name":"Dolors"},
+ "posters": ["Slurp. It is allowed.","Water, then opinions","Roasted this week"], "board": "Not \"strong\". Say more.",
+ "goals": [],
+ "hints": [
+  {"id":"h_grind","where":"demo","text":"Three little glasses of espresso with times beside them: 14 seconds, 21, 28. Next to 14 it says: \"Before the rain.\" Next to 28: \"After Aina had turned the grinder by one line.\""},
+  {"id":"h_strong","where":"poster","text":"A jar with coins: \"One euro for every time somebody says strong.\" There is also a note in it: \"I.O.U. 6. Fermí.\""},
+  {"id":"h_names","where":"bar","text":"A barista writes on a cup without asking. \"How did you know?\" - \"Oat milk, blue helmet, always late: Jordi.\" The one with the blue helmet says: \"I am Pau. But it is all right.\""},
+  {"id":"h_step","where":"desk","text":"Dolors: \"Aina counts steps. From the grinder to the till there were seven. Now there are four. She was happier than at her graduation.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"b","say":"Good morning. No talking yet. Two spoons, two cups. You have to slurp, loudly, otherwise it does not work. ... And? What is in the left one?","do":"coffee","shot":"over", "options": [
+   {"text":"Something sour, like an orange that is not ripe yet. Is one allowed to say that?","tone":"honest","add":{"craft":5,"fit":3},"then":"orange"},
+   {"text":"My shirt, mostly. I slurped with conviction.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"shirt"},
+   {"text":"I like the right one better. I cannot say why yet, give me a second spoon.","tone":"bold","add":{"nerve":5,"craft":2},"then":"second"},
+   {"text":"Coffee. A good, strong one.","tone":"bluff","add":{"craft":-6},"then":"strong"}] },
+  "orange": {"who":"b","say":"One must say that. It is from the top of the hill, it was cold there. People say \"sour\" as if it were rude.","do":"nod","shot":"close"},
+  "shirt": {"who":"a","say":"Everybody has one of those. Mine says Ethiopia down the front. I wear it at Christmas.","do":"laugh","shot":"close"},
+  "second": {"who":"b","say":"Take three. The first is for the tongue, the second for the head. The third is because it is good.","do":"nod","shot":"close"},
+  "strong": {"who":"a","say":"One euro in the jar, please. He invented that rule, and he is its best customer.","do":"point","shot":"close"} } },
+ "case": { "goal": {"text":"Save the queue and the coffee","flag":"both"}, "nodes": {
+  "q": {"who":"a","say":"Twenty to nine. Queue out to the street. It has begun to rain, and suddenly the espresso runs through in fourteen seconds: thin, sour. Eleven people are looking at you. What do you do?","do":"stand","shot":"wide","seconds":16, "options": [
+   {"text":"Say aloud: \"One minute, it is not good yet.\" Set the grinder finer, throw one away, go on.","tone":"honest","add":{"craft":8,"fit":4},"sets":"both","then":"minute"},
+   {"text":"One line finer, straight away. It is the rain. I taste the next one and nobody has waited for long.","tone":"bold","secret":"h_grind","add":{"craft":11,"nerve":2},"sets":["both","homework"],"then":"rain"},
+   {"text":"Keep going. With milk nobody will notice.","tone":"safe","add":{"craft":-5},"then":"milk"},
+   {"text":"Hand it out and say that this is how speciality coffee tastes.","tone":"bluff","add":{"craft":-3,"fit":-4},"then":"special"}] },
+  "minute": {"who":"a","say":"And do you know what the queue does? It nods. Somebody always says \"finally one who cares\", and tips.","do":"nod","shot":"close"},
+  "rain": {"who":"b","say":"The rain! The beans drink the air. I explained that to an engineer for a whole evening, and you say it like the time of day.","do":"laugh","shot":"close"},
+  "milk": {"who":"a","say":"The fourth one drinks it without. It is a lady with a small dog, and she is never coming back. You see her walk past every day.","do":"think","shot":"close"},
+  "special": {"who":"b","say":"Half the city believes that already. We have worked for years to get them to forget it.","do":"frown","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"My uncle has a bar. There the coffee costs less, you may sit all morning, and he knows whose knee hurts. Here it is dearer, and you stand outside. What should I say to him?","do":"lean","shot":"close", "options": [
+   {"text":"That he sells a chair and you sell a cup. A city needs both, and I go to both.","tone":"honest","add":{"fit":7,"craft":3},"then":"chair"},
+   {"text":"That the difference went to somebody on a hill. And if it did not, he is right.","tone":"bold","add":{"nerve":7,"craft":2},"then":"hill"},
+   {"text":"That quality has its price.","tone":"safe","add":{"fit":-4,"nerve":-2},"then":"price"},
+   {"text":"Nothing. Take him a bag and look at his face.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"bag"}] },
+  "chair": {"who":"a","say":"He would like you. He would give you a brandy with it, at ten in the morning, that is the danger.","do":"laugh","shot":"close"},
+  "hill": {"who":"b","say":"That is the sentence that keeps me awake, and it should. I know the names. I can show you who.","do":"nod","shot":"close"},
+  "price": {"who":"a","say":"It says that on the wall in the bank as well.","do":"coffee","shot":"close"},
+  "bag": {"who":"b","say":"She did. He mixed it with his own. He said it was \"almost there\". I did not sleep until Thursday.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"b","say":"Ask us something. I am going to let this one get cold in the meantime. Cold it cannot lie.","do":"sit","shot":"two", "options": [
+   {"text":"Which shop of yours would you not send me to in the first week, and why?","tone":"bold","add":{"craft":5,"nerve":4},"sets":"asked","then":"shop"},
+   {"text":"How did you get from seven steps to four?","tone":"honest","secret":"h_step","add":{"fit":8,"craft":1},"sets":["asked","homework"],"then":"steps"},
+   {"text":"Does Pau know that he is called Jordi in your shop?","tone":"funny","secret":"h_names","add":{"fit":8},"sets":["asked","homework","laughed"],"then":"jordi"},
+   {"text":"Fermí, when are you going to pay your six euros?","tone":"funny","secret":"h_strong","add":{"fit":6,"nerve":3},"sets":["asked","homework","laughed"],"then":"jar"},
+   {"text":"Do I get free coffee?","tone":"safe","add":{"nerve":-5,"fit":-2},"then":"free"}] },
+  "shop": {"who":"a","say":"The one by the metro. Three hundred people before ten, and none of them has slept. In week three it will be your favourite.","do":"nod","shot":"close"},
+  "steps": {"who":"a","say":"I moved the bin! Three years, and it was the bin! I told everybody I met that day. Also a policeman.","do":"laugh","shot":"close"},
+  "jordi": {"who":"a","say":"He answers to it now. His girlfriend was with him once. It was a long morning.","do":"laugh","shot":"close"},
+  "jar": {"who":"b","say":"It is seven now. I said it in my sleep, and I have a witness.","do":"laugh","shot":"close"},
+  "free": {"who":"b","say":"You have drunk four. Nobody has said a word about money.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"a","say":"Yes! You are coming to us! Tomorrow at half past six, wear shoes you do not love, and tie your hair back or whatever you have got."},{"who":"b","say":"Now taste the cold one. ... Do you see? It is better. So was this conversation."}],
+ "failed": {
+  "craft": {"who":"b","say":"Not yet. You wanted to hide it under milk. Buy one bag, make the same cup for ten days, and change only one thing each day. On the eleventh day come and tell me about it.","why":"They liked you, but the cup came second."},
+  "fit": {"who":"a","say":"You know how it is done. But each person gets forty seconds from us, and those have to be for them. You were looking at the machine. It is a no, and the coffee is on the house.","why":"They believe that you can make the coffee. They missed the forty seconds for the person."},
+  "nerve": {"who":"a","say":"Eleven people were looking at you, and you did what they looked like. Somebody at the front has to say: one minute. Come back in spring, there are always more shops.","why":"You knew that the coffee was not good, and you did not say it aloud."} },
+ "jobs": [
+  {"title":"Especialista de Operaciones y Proyectos Retail","url":"https://syracoffee.factorial.es/job_posting/especialista-de-operaciones-y-proyectos-retail-334624","seen":"2026-12-25","team":"Retail, hybrid in Barcelona","family":"operations","must":["three to five years in retail or restaurant operations","coordinating suppliers and departments","advanced Excel"],"duties":["Follow a broken thing in a shop until it is mended","Prepare the opening of a new shop"]},
+  {"title":"Barista a tiempo parcial","url":"https://syracoffee.factorial.es/job_posting/barista-a-tiempo-parcial-35111","seen":"2026-12-25","team":"Shops in Barcelona, 30 hours a week","family":"hands","must":["care for the customer and for quality","order and attention to detail","an interest in learning about coffee"],"duties":["Make coffee the way the house makes it","Open the shop, keep it clean, close it"]} ]
+}

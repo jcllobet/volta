@@ -1,0 +1,69 @@
+{
+ "id": "pangea-aerospace", "name": "Pangea Aerospace", "seen": "2026-12-25", "site": "https://www.pangeapropulsion.com/", "room": "factory", "gift": "mug",
+ "facts": ["Propulsion systems for space, with efficiency, sustainability and reuse as principles (adverts)", "Tested the first 3D-printed methalox aerospike engine in the world (adverts)", "Develops 3D-printed ceramic catalysts for propulsion with hydrogen peroxide (Industrial PhD advert)", "Teams in Barcelona and Toulouse; one of the values is daring (adverts)"],
+ "slots": {"product": "the engine without a bell", "customer": "a satellite builder in Toulouse", "customers": "satellite builders", "mishap": "a sensor swears that it is colder than Pluto"},
+ "people": {
+  "a": {"cast": "pre-ola", "name": "Agnieszka Zielinska", "title": "Runs the test campaigns", "voice": {"gender": "f", "age": 42, "accent": "Polish, long in Barcelona", "mood": "quiet, exact, a very dry smile"}},
+  "b": {"cast": "perk-tom", "name": "Oriol Bonet", "title": "Puts the engines together", "voice": {"gender": "m", "age": 37, "accent": "Terrassa", "mood": "hearty, talks to his bolts"}} },
+ "receptionist": {"cast": "student_f", "name": "Queralt"},
+ "posters": ["Torque it, then sign", "One reading: a rumour", "No bell. On purpose."], "board": "What did we change last?",
+ "goals": [],
+ "hints": [
+  {"id": "h_rumour", "where": "poster", "text": "\"One reading: a rumour.\" Below it two thermometers from a bazaar, screwed to the wall side by side. They disagree by four degrees."},
+  {"id": "h_print", "where": "demo", "text": "In a glass case lies a printed part with a crack as fine as a hair. The label: \"Number 1. It taught us more than number 2. Please do not dust.\""},
+  {"id": "h_bolt", "where": "desk", "text": "Queralt at the desk: \"Oriol marks every bolt with a line of paint when it is tight. He did the same to my desk chair. I must say that it no longer wobbles.\""},
+  {"id": "h_words", "where": "bar", "text": "At the bar a man in a fleece: \"On test day Agnieszka uses only three words: hold, go and lunch. In that order of frequency.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "b", "say": "Catch! ... Good hands. That thing you are holding was printed out of metal powder, layer by layer. It took two days. What do you think it is?", "do": "stand", "shot": "wide", "options": [
+   {"text": "I do not know. But it is hollow, with channels in the wall. Something has to flow through there and keep it cool.", "tone": "honest", "add": {"craft": 6, "fit": 3}, "then": "channels"},
+   {"text": "First tell me what it costs, so that I know how to hold it.", "tone": "bold", "add": {"nerve": 5, "craft": 3}, "then": "dropped"},
+   {"text": "A vase for people who hate flowers.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "vase"},
+   {"text": "The bell of the engine, obviously.", "tone": "bluff", "add": {"craft": -6, "fit": -2}, "then": "bell"}] },
+  "channels": {"who": "a", "say": "Fuel. It cools the wall first, and then it burns. Every drop has to work twice here. So do we.", "do": "nod", "shot": "close"},
+  "dropped": {"who": "b", "say": "Now? Nothing. It is a reject. But you should have seen your fingers when you thought it was not.", "do": "laugh", "shot": "close"},
+  "vase": {"who": "b", "say": "My wife has one! With thistles. She says that at last I have brought something home.", "do": "laugh", "shot": "close"},
+  "bell": {"who": "a", "say": "We are the ones without a bell. It is the only thing about us that people remember, so I let everybody make that mistake once.", "do": "coffee", "shot": "close"} } },
+ "case": { "goal": {"text": "Find out which sensor is lying", "flag": "sensor"}, "nodes": {
+  "q": {"who": "a", "say": "Test day. Ten minutes to go. Two pressure sensors sit on the same pipe. One says 40.0 bar, the other one says 40.4. Everybody is looking at me. What would you have me say?", "do": "point", "shot": "screen", "seconds": 25, "options": [
+   {"text": "Hold. Then swap the two cables. If the error moves along, it is the cable, and if it stays, it is the sensor.", "tone": "honest", "add": {"craft": 9, "nerve": 4}, "sets": "sensor", "then": "hold"},
+   {"text": "Two readings, so at least one is a rumour. Which of them was changed last?", "tone": "bold", "secret": "h_rumour", "add": {"craft": 11, "nerve": 2}, "sets": ["sensor", "homework"], "then": "rumour"},
+   {"text": "Take the average, 40.2, and carry on.", "tone": "safe", "add": {"craft": -4, "nerve": -3}, "then": "average"},
+   {"text": "Go. Everybody has come here for this.", "tone": "bluff", "add": {"craft": -8}, "then": "go"}] },
+  "hold": {"who": "b", "say": "Seven minutes, a cable, and lunch was late. That is the whole heroism of our trade, and I love it.", "do": "nod", "shot": "close"},
+  "rumour": {"who": "a", "say": "The left one. That morning, because it was \"nearly new\". There is always a \"nearly new\". You read walls, I see.", "do": "nod", "shot": "close"},
+  "average": {"who": "a", "say": "Then I know a number that neither of them has measured. That is worse than not knowing.", "do": "frown", "shot": "close"},
+  "go": {"who": "b", "say": "People have come from Toulouse for this, yes. They would also like to go back with a result.", "do": "think", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "b", "say": "My neighbour in Terrassa says: \"You work for years, it burns for a minute, and meanwhile the bus does not come.\" I fix his gate for him, and I have no answer. Do you?", "do": "lean", "shot": "close", "options": [
+   {"text": "Ask him how he looks up when the bus is coming. The answer goes past a satellite.", "tone": "honest", "add": {"fit": 6, "craft": 4}, "then": "gate"},
+   {"text": "He is right about the bus. One can want both, and you do not have to win against the bus.", "tone": "bold", "add": {"nerve": 9}, "then": "right"},
+   {"text": "Space is the future of mankind.", "tone": "safe", "add": {"fit": -4, "nerve": -3}, "then": "future"},
+   {"text": "Tell him that you are working on something that does not stop at every corner.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "faster"}] },
+  "gate": {"who": "b", "say": "On his telephone! He curses it every morning. I will tell him tonight, over the gate.", "do": "laugh", "shot": "close"},
+  "right": {"who": "a", "say": "I grew up with one bus a day. I looked at the sky a lot, because of that. Perhaps the two do belong together.", "do": "think", "shot": "close"},
+  "future": {"who": "b", "say": "He would close the gate.", "do": "coffee", "shot": "close"},
+  "faster": {"who": "b", "say": "And no bell to ring for the next stop, either.", "do": "laugh", "shot": "two"} } },
+ "yours": { "nodes": {
+  "q": {"who": "a", "say": "Now you ask. Precisely, please. Then you get a precise answer, or a \"we do not know yet\". Both are worth something.", "do": "sit", "shot": "two", "options": [
+   {"text": "What did number one teach you that number two did not?", "tone": "honest", "secret": "h_print", "add": {"craft": 7, "fit": 3}, "sets": ["asked", "homework"], "then": "crack"},
+   {"text": "When did you last say \"hold\" and it was wrong?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "hold"},
+   {"text": "Oriol, what else have you marked with paint?", "tone": "funny", "secret": "h_bolt", "add": {"fit": 7}, "sets": ["asked", "laughed", "homework"], "then": "chair"},
+   {"text": "You need three words on a test day. Who is allowed to say \"hold\"?", "tone": "honest", "secret": "h_words", "add": {"fit": 5, "nerve": 3}, "sets": ["asked", "homework"], "then": "words"},
+   {"text": "None. It is an honour to be here.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
+  "crack": {"who": "a", "say": "That powder keeps a grudge. If it was damp in storage, you see it weeks later as a crack. Now we keep it drier than the bread in our canteen.", "do": "nod", "shot": "close"},
+  "hold": {"who": "a", "say": "In March. It was the sun on a cable. We lost an hour, and nobody complained. If they complain about a false hold, next time nobody says it.", "do": "think", "shot": "close"},
+  "chair": {"who": "b", "say": "The gate, the pram, the coffee grinder. If the line is broken, somebody has touched it. My daughter has learnt to paint new lines.", "do": "laugh", "shot": "close"},
+  "words": {"who": "a", "say": "Everybody. The student on her second day, too. \"Go\" is only mine. That is the whole difference between the two words.", "do": "nod", "shot": "close"},
+  "none": {"who": "b", "say": "Honour is heavy. We have a trolley for that.", "do": "coffee", "shot": "close"} } },
+ "hired": [{"who": "a", "say": "Go. ... You heard correctly. I do not say it often, and never to be polite."}, {"who": "b", "say": "Come here, give me your hand. No, not to shake it. There: one line of paint. Now you are tight, and everybody can see it."}],
+ "failed": {
+  "craft": {"who": "a", "say": "Hold. For today that is a no. You looked for the answer and not for the fault. Take something apart that works, put it together again, and count the screws that are left. Then write to me.", "why": "They liked your courage, but you looked for the answer before the fault."},
+  "fit": {"who": "b", "say": "You are good, I would let you near the engine. But a thing like that is ten people who tell each other what they did wrong, and I would have liked to hear more of that from you. So no, this time.", "why": "They believe that you know your trade. They would have liked to hear more about your mistakes."},
+  "nerve": {"who": "a", "say": "On a test day everybody wants to hear \"go\". I need people who say \"hold\" when it is awkward. With you I was not certain, and then I have to say it myself. Not yet.", "why": "They liked you, but they were not certain that you would stop a test."} },
+ "jobs": [
+  {"title": "Actuator Driver Development Intern", "url": "https://pangeapropulsion.factorial.com/job_posting/actuator-driver-development-intern-333148", "seen": "2026-12-25", "team": "Systems, Barcelona, four to six months", "family": "hardware", "must": ["three years of electrical engineering", "first experience with circuit boards", "the basics of control theory"], "duties": ["Design the board that drives an actuator", "Check the design in simulation and plan the test"]},
+  {"title": "Catalyst Development Engineer (Industrial PhD)", "url": "https://pangeapropulsion.factorial.com/job_posting/catalyst-development-engineer-industrial-phd-331934", "seen": "2026-12-25", "team": "Fluidics, Barcelona, with a period in Milan", "family": "science", "must": ["a master's in materials or chemistry", "hands that have built and tested samples", "experiment data read with care"], "duties": ["Turn printed ceramic samples into a real catalyst", "Test, measure and write down why it failed"]},
+  {"title": "Spontaneous Applications", "url": "https://pangeapropulsion.factorial.com/job_posting/spontaneous-applications-265080", "seen": "2026-12-25", "team": "Any team, Barcelona", "family": "hardware", "must": ["teamwork", "respect and tolerance", "daring"], "duties": ["Tell them what you would like to build", "Send a CV and a short word about yourself"]},
+  {"title": "Cybersecurity Specialist", "url": "https://pangeapropulsion.factorial.com/job_posting/cybersecurity-specialist-325323", "seen": "2026-12-25", "team": "IT, Barcelona", "family": "software", "must": ["three years of hands-on security", "knowing the Microsoft security tools", "explaining a risk clearly"], "duties": ["Watch the alerts and look into incidents", "Harden accounts, laptops and the network"]},
+  {"title": "AIT Engineer", "url": "https://pangeapropulsion.factorial.com/job_posting/ait-engineer-315457", "seen": "2026-12-25", "team": "Systems, Barcelona", "family": "hardware", "must": ["two years of assembly and testing", "fluency in CAD", "good foresight and planning"], "duties": ["Plan the order in which an engine is put together", "Make sure that a hand still fits in behind the valve"]} ]
+}

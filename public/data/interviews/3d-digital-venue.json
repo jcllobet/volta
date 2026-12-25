@@ -1,0 +1,65 @@
+{
+ "id": "3d-digital-venue", "name": "3D Digital Venue", "seen": "2026-12-25", "site": "https://3ddigitalvenue.com/", "room": "glass", "gift": "cap",
+ "facts": ["3D seat maps and the real view from every seat (3ddigitalvenue.com)","More than 650 venues in 20 countries (home page)","Stadiums, arenas, theatres, racetracks, also ones not yet built (home page)","Portals for premium, group and season tickets (home page)"],
+ "slots": {"product":"the seat map","customer":"a basketball club in Badalona","customers":"stadiums","mishap":"the seat map shows row 13, and the arena does not have one"},
+ "people": {
+  "a": {"cast":"hs-lena","name":"Elsa Climent","title":"Runs the venue projects","voice":{"gender":"f","age":39,"accent":"València","mood":"lively, measures everything with her eyes"}},
+  "b": {"cast":"polo_man","name":"Ferran Dorca","title":"Rebuilds stadiums on the screen","voice":{"gender":"m","age":42,"accent":"Olot","mood":"patient, literal, counts steps"}} },
+ "receptionist": {"cast":"student_f","name":"Txell"},
+ "posters": ["Row 23, seat 14","The pillar stays","Sit down first"], "board": "What does seat 14 see?",
+ "goals": [],
+ "hints": [
+  {"id":"h_pillar","where":"demo","text":"A stadium on the screen, turning slowly. Somebody clicks on a seat, and there it is: a pillar, right in the middle. Beneath it: \"Sold in four minutes. Reason: we showed it.\""},
+  {"id":"h_steps","where":"desk","text":"Txell at the desk: \"Ferran counts stairs. All stairs. If you ask him how many we have, he will be happy for the whole day.\""},
+  {"id":"h_row","where":"poster","text":"\"Row 23, seat 14.\" Somebody has written under it: \"My first match, with my grandfather. I built it first of all. E.\""},
+  {"id":"h_flag","where":"bar","text":"At the bar somebody is eating a sandwich in front of a tiny flag: \"In one arena they hung up a banner. Two metres. Eighty seats saw only the banner. Nobody had told us.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"a","say":"No, not that chair. This one. Sit. Now do not move your head. What do you see?","do":"point","shot":"wide","options": [
+   {"text":"Half a window, a plant, and Ferran's elbow. I would give eleven euros for it.","tone":"funny","add":{"craft":3,"fit":6},"sets":"laughed","then":"eleven"},
+   {"text":"A column. And if I had paid for this seat, I would have liked to know that before.","tone":"honest","add":{"craft":7,"fit":4},"then":"column"},
+   {"text":"That the next chair is better. Why is nobody sitting there?","tone":"bold","add":{"craft":4,"nerve":5},"then":"next"},
+   {"text":"A very pleasant office.","tone":"safe","add":{"craft":-4,"fit":-3,"nerve":-2},"then":"pleasant"} ]},
+  "eleven": {"who":"b","say":"Eleven is fair. With the elbow. Without the elbow I would say fourteen.","do":"nod","shot":"close"},
+  "column": {"who":"a","say":"There you have it. That sentence is the company. The rest is geometry.","do":"nod","shot":"close"},
+  "next": {"who":"b","say":"Because the sun comes round at eleven, and then you see nothing at all. We have measured it. With a colleague.","do":"laugh","shot":"close"},
+  "pleasant": {"who":"a","say":"You are looking at a column from forty centimetres away. You are very well brought up.","do":"laugh","shot":"close"} } },
+ "case": { "goal": {"text":"Tell 312 seats the truth","flag":"truth"}, "nodes": {
+  "q": {"who":"a","say":"A concert. Tonight the band moves its stage four metres forward. Three hundred and twelve seats now see the side of a loudspeaker. The sale opens tomorrow at ten. What do you do?","do":"point","shot":"screen","seconds":20,"options": [
+   {"text":"Leave them in, show the loudspeaker, and halve the price. Some people come for the music and love a bargain.","tone":"bold","secret":"h_pillar","add":{"craft":11,"fit":1,"nerve":2},"sets":["truth","homework"],"then":"show"},
+   {"text":"Block them tonight, make the new view, and open them at noon with a word of warning.","tone":"honest","add":{"craft":9,"fit":2,"nerve":1},"sets":"truth","then":"block"},
+   {"text":"Leave it. It is only four metres.","tone":"bluff","add":{"craft":-8,"fit":-2,"nerve":-2},"then":"four"},
+   {"text":"Write \"view subject to change\" at the bottom.","tone":"safe","add":{"craft":-5,"fit":-2,"nerve":-1},"then":"subject"} ]},
+  "show": {"who":"b","say":"Gone by eleven o'clock. One of them wrote to us: \"Best loudspeaker of my life.\"","do":"laugh","shot":"close"},
+  "block": {"who":"a","say":"Two hours for three hundred and twelve honest pictures. Ferran does that in one and a half, and then he does not speak until evening.","do":"nod","shot":"close"},
+  "four": {"who":"b","say":"Four metres are one tuba, lying down. I know that sounds strange. We had to measure it once.","do":"think","shot":"close"},
+  "subject": {"who":"a","say":"Nobody reads the bottom. They read the loudspeaker, on the evening itself, together with their mother-in-law.","do":"think","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"b","say":"If you show the true view, the good seats sell themselves. The bad ones stay empty, and everybody can see that they are bad. A club president asks: could the camera not stand a little higher? Could it?","do":"lean","shot":"close","options": [
+   {"text":"No. The camera sits where people sit. The day it stands up, nobody believes the other six hundred stadiums.","tone":"bold","add":{"craft":4,"nerve":8},"then":"sits"},
+   {"text":"I would offer him something else: a better price, or legroom. A bad view is still an evening out.","tone":"honest","add":{"craft":6,"fit":6},"then":"price"},
+   {"text":"One could surely find a compromise.","tone":"safe","add":{"craft":-2,"fit":-2,"nerve":-7},"then":"compromise"},
+   {"text":"Only if he sells a box to stand on with every ticket.","tone":"funny","add":{"craft":2,"fit":5},"sets":"laughed","then":"box"} ]},
+  "sits": {"who":"b","say":"One metre twenty above the step. I have it on a string, in my pocket. Here. It has been to thirty countries on holiday.","do":"nod","shot":"close"},
+  "price": {"who":"a","say":"In Terrassa there is a corner without any view. The loudest people sit there, for years. They would not swap for anything.","do":"laugh","shot":"close"},
+  "compromise": {"who":"b","say":"Ten centimetres? Then twenty? I once began like that with a hedge.","do":"think","shot":"close"},
+  "box": {"who":"a","say":"Then everybody behind him buys a box. You have just invented the grandstand.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"a","say":"Now you. You may choose another chair for this, if you like.","do":"sit","shot":"two","options": [
+   {"text":"How many stairs are there, up to your door?","tone":"funny","secret":"h_steps","add":{"craft":2,"fit":9},"sets":["asked","laughed","homework"],"then":"stairs"},
+   {"text":"Is the view from row 23 right? Is it the way you remember it?","tone":"honest","secret":"h_row","add":{"craft":3,"fit":9},"sets":["asked","homework"],"then":"row"},
+   {"text":"Who has to ring you, before somebody hangs up a banner?","tone":"honest","secret":"h_flag","add":{"craft":8,"fit":3},"sets":["asked","homework"],"then":"banner"},
+   {"text":"How do you photograph a seat that has not been built yet?","tone":"bold","add":{"craft":6,"nerve":4},"sets":"asked","then":"unbuilt"},
+   {"text":"Do we get free tickets?","tone":"safe","add":{"craft":-4,"fit":-2,"nerve":-2},"then":"free"} ]},
+  "stairs": {"who":"b","say":"Forty-eight. The last one is a centimetre lower, everybody stumbles. ... You did too. I heard it. I am so glad you ask.","do":"laugh","shot":"close"},
+  "row": {"who":"a","say":"No. It is lower. I was seven, everything was higher. I corrected it, and then I put it back for one evening, only for me.","do":"think","shot":"close"},
+  "banner": {"who":"b","say":"Since then: everybody. I have a list. Even the man who does the flowers has my number. He uses it.","do":"nod","shot":"close"},
+  "unbuilt": {"who":"a","say":"With the plans, and much courage. Then it gets built, and you sit down there for the first time, and you have already been there.","do":"nod","shot":"close"},
+  "free": {"who":"a","say":"Yes. Behind the pillar.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"a","say":"Stand up. Now sit down there, the one with the sun. Yes. That one is yours. We talked about it with our eyebrows."},{"who":"b","say":"Forty-nine. If one counts the threshold. I wanted to keep that for somebody who is staying."}],
+ "failed": {
+  "craft": {"who":"b","say":"Not today. You talked about the stadium, and never sat down in it. Take one hall that you know, and draw what seat fourteen sees. With the heads in front. Then come.","why":"They liked you, but you looked at the plan and not from the seat."},
+  "fit": {"who":"a","say":"It is a no. You see things well. But when Ferran was talking about his string you looked at the clock, and that string is half of our friendship.","why":"They think you have a good eye. They did not see you enjoy the odd little things."},
+  "nerve": {"who":"a","say":"No, not yet. Presidents have deep voices and want the camera higher. I need somebody who answers with one metre twenty. You answered with a smile.","why":"They found you likeable, but the camera would have wandered upwards with you."} },
+ "jobs": [],
+ "open": ["design","software","sales"]
+}

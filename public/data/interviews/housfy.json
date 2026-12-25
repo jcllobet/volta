@@ -1,0 +1,62 @@
+{
+ "id": "housfy", "name": "Housfy", "seen": "2026-12-25", "site": "https://housfy.com/", "room": "glass", "gift": "bag",
+ "facts": [ "Sells and lets homes, finds mortgages and manages buildings (housfy.com)", "More than 8,000 sales, 15,000 lettings and 10,000 communities of owners (site)", "Local teams in Catalonia and Madrid", "Has a tool that answers: \"What is my home worth?\"", "Also helps with inherited flats and flats with tenants" ],
+ "slots": { "product": "the valuation page", "customer": "a widower with a flat in Horta", "customers": "owners", "mishap": "the floor plan shows a bathroom too many" },
+ "people": {
+  "a": { "cast": "linen_woman", "name": "Noa Llobet", "title": "Runs sales in the city", "voice": { "gender": "f", "age": 33, "accent": "Barcelona, Horta", "mood": "sunny, honest to the point of pain" } },
+  "b": { "cast": "perk-tom", "name": "Ramon Huerta", "title": "Looks after staircases", "voice": { "gender": "m", "age": 48, "accent": "Badalona", "mood": "enormous, soft, knows every boiler" } } },
+ "receptionist": { "cast": "student_f", "name": "Queralt" },
+ "posters": [ "Cosy means small", "Who has the key?", "The lift is \"planned\"" ], "board": "Price or story?",
+ "goals": [],
+ "hints": [
+  { "id": "h_cosy", "where": "poster", "text": "\"Cosy means small.\" Below it hangs an advert in Noa's handwriting: \"28 square metres. In the morning the sun stands on the bed for one hour. That is all.\" Sold in four days." },
+  { "id": "h_curve", "where": "demo", "text": "The screen shows asking prices as balloons. The highest ones have hung there the longest. A line: \"Three weeks without a visit is an answer, too.\"" },
+  { "id": "h_door", "where": "desk", "text": "Queralt at the desk: \"Before Noa sells a flat, she asks for the pencil marks on the door frame. If children have been measured there, she photographs it for the family.\"" },
+  { "id": "h_meeting", "where": "bar", "text": "At the bar: \"Ramon runs owners' meetings. Two hours about a light bulb. He brings a cake. He says that nobody votes against a light bulb with their mouth full.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "Come in, you may translate! These are words out of real adverts. On the right is what I found when I opened the door. Which one belongs to which?", "do": "point stand", "shot": "board", "task": { "kind": "match", "ask": "What does the advert really mean?", "left": [ "\"Full of character\"", "\"Well connected\"", "\"Lots of potential\"", "\"Quiet\"" ], "right": [ "The metro runs under the bed", "It faces the light well", "Nobody has touched it since 1974", "There is no kitchen" ], "pairs": [ 2, 0, 3, 1 ], "good": { "add": { "craft": 7, "fit": 3 }, "then": "all" }, "ok": { "add": { "craft": 2, "fit": 2 }, "then": "some" }, "bad": { "add": { "craft": -4 }, "then": "none" } } },
+  "all": { "who": "b", "say": "All four! You have looked for a flat in this city. My condolences.", "do": "laugh", "shot": "close" },
+  "some": { "who": "a", "say": "Nearly. \"Lots of potential\" always gets people. They think of a balcony, and it is a hole in the wall with a tap.", "do": "laugh", "shot": "close" },
+  "none": { "who": "a", "say": "You believe in the good in adverts. Stay like that as a person. Not as a buyer.", "do": "laugh", "shot": "close" } } },
+ "case": { "goal": { "text": "Ask how he got to his price", "flag": "why" }, "nodes": {
+  "q": { "who": "a", "say": "An owner wants 420,000, because his neighbour \"got that, too\". Our tool says 365,000. It has been online for six weeks. Visits: none. He says: \"You are not advertising enough.\" You have coffee with him now.", "do": "coffee", "shot": "over", "seconds": 24, "options": [
+   { "text": "First I ask what he needs the money for, and by when. Then I know if we are talking about a price or about something else.", "tone": "honest", "add": { "craft": 8, "fit": 4 }, "sets": "why", "then": "need" },
+   { "text": "I lay the neighbour's real price on the table, with the new lift and the two extra rooms. And then I drink my coffee.", "tone": "bold", "add": { "craft": 6, "nerve": 6 }, "sets": "why", "then": "lift" },
+   { "text": "I show him the balloons. Three weeks without a visit are an answer, and he has already had two of them.", "tone": "honest", "secret": "h_curve", "add": { "craft": 10, "nerve": 1 }, "sets": "homework", "then": "balloon" },
+   { "text": "I promise him better photos.", "tone": "safe", "add": { "craft": -6, "nerve": -2 }, "then": "photos" },
+   { "text": "We wait. The market always goes up.", "tone": "bluff", "add": { "craft": -7 }, "then": "wait" }] },
+  "need": { "who": "b", "say": "For his daughter's flat. By March. And suddenly he did the sums himself, on the back of the bill, and pushed it across to Noa.", "do": "nod", "shot": "close" },
+  "lift": { "who": "a", "say": "He looked at that sheet for a long time. \"He never told me about the lift.\" Then he paid for the coffee. They always pay for the coffee when it hurts.", "do": "nod", "shot": "close" },
+  "balloon": { "who": "a", "say": "Two answers and no question. He laughed. And then he said a number that was better than mine.", "do": "laugh", "shot": "close" },
+  "photos": { "who": "a", "say": "Very good photos of a price that nobody believes. I have a drawer full of them.", "do": "frown", "shot": "close" },
+  "wait": { "who": "b", "say": "Somebody told me that in 2007. I bought a garage. I do not own a car.", "do": "coffee", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "b", "say": "My brother-in-law says: \"You open a door, you take a few photos, and for that you get thousands.\" At Christmas, over the soup. I have not found the right answer in nine years. Do you have one?", "do": "lean", "shot": "close", "options": [
+   { "text": "\"If it is only door and photos, then you are right.\" And then you tell him about one sale that nearly went wrong.", "tone": "honest", "add": { "fit": 6, "craft": 4 }, "then": "wrong" },
+   { "text": "Ask him how much he would lose if he sells his own flat once in his life, and the buyer does it for a living.", "tone": "bold", "add": { "nerve": 6, "craft": 4 }, "then": "once" },
+   { "text": "Tell him about the pencil marks on the door frame. After that nobody asks what it costs.", "tone": "honest", "secret": "h_door", "add": { "fit": 9 }, "sets": "homework", "then": "frame" },
+   { "text": "That quality has its price.", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "quality" },
+   { "text": "Bring a cake. With his mouth full he cannot say it.", "tone": "funny", "secret": "h_meeting", "add": { "fit": 8, "nerve": 1 }, "sets": [ "laughed", "homework" ], "then": "cake" }] },
+  "wrong": { "who": "b", "say": "There was one with a signature missing. From an aunt, in Argentina, on a boat. I was on the phone to a harbour. ... Yes. That one I will tell.", "do": "nod", "shot": "close" },
+  "once": { "who": "a", "say": "Ouch. He is selling next year. He does not know yet that I know. Oh, this will be a lovely Christmas.", "do": "laugh", "shot": "close" },
+  "frame": { "who": "a", "say": "... One buyer left them on. He painted all round them. He has a little girl himself, and now she is on there, too. Queralt told you, did she?", "do": "nod", "shot": "close" },
+  "quality": { "who": "b", "say": "And he says: \"Pass me the bread.\" Nine years.", "do": "coffee", "shot": "close" },
+  "cake": { "who": "b", "say": "That I have been doing this for a living and it never occurred to me at home!", "do": "laugh", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "a", "say": "Now you may view us. Tap on the walls, open the cupboards. What would you like to know?", "do": "stand", "shot": "two", "options": [
+   { "text": "What is the damp patch in this company, the one you would paint over before a viewing?", "tone": "bold", "add": { "nerve": 8, "fit": 2 }, "sets": "asked", "then": "patch" },
+   { "text": "How do you write an advert for a flat that you would not want to live in?", "tone": "honest", "secret": "h_cosy", "add": { "craft": 8 }, "sets": [ "asked", "homework" ], "then": "advert" },
+   { "text": "When did you advise somebody not to sell?", "tone": "honest", "add": { "fit": 5, "craft": 4 }, "sets": "asked", "then": "not" },
+   { "text": "What are the opportunities for promotion?", "tone": "safe", "add": { "nerve": -2, "fit": -4 }, "then": "promo" }] },
+  "patch": { "who": "b", "say": "We are too many cooks when a building has a problem on a Friday. Four people ring the same plumber. He turns his phone off. It is being worked on.", "do": "laugh", "shot": "close" },
+  "advert": { "who": "a", "say": "I go there three times: morning, noon, evening. At one of those hours every flat is beautiful. That hour goes in the advert. And the size goes in the title.", "do": "nod", "shot": "close" },
+  "not": { "who": "a", "say": "A lady, eighty steps up. She wanted to sell because of the stairs. We talked. What she wanted was a lift. Now Ramon has nine owners and a drawing.", "do": "nod", "shot": "close" },
+  "promo": { "who": "b", "say": "There are stairs. The lift is \"planned\".", "do": "laugh", "shot": "close" } } },
+ "hired": [ { "who": "a", "say": "Sold! At the asking price, after one viewing. That never happens to me." }, { "who": "b", "say": "Here is the key. If it sticks, lift the door a bit. Everything in this city wants to be lifted a bit." } ],
+ "failed": {
+  "craft": { "who": "a", "say": "Not at this price, no. You wanted to sell him better photos, and he needed a true sentence. Go to ten viewings, just as a visitor, and listen to what people say on the stairs.", "why": "They liked you, but you improved the advert and not the price." },
+  "fit": { "who": "b", "say": "People hand us their mother's key, and their hand shakes a bit. One has to see that. You saw the lock. It is a no, and I am sorry.", "why": "They believe that you can sell. They missed the look at the hand with the key." },
+  "nerve": { "who": "a", "say": "\"You are not advertising enough\", he says, and you said sorry. For what? With 55,000 too much! I need somebody who stays sitting there. Not yet.", "why": "They wanted somebody who tells an owner that the price is wrong." } },
+ "open": [ "sales", "customers", "operations" ],
+ "jobs": []
+}

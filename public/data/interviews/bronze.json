@@ -1,0 +1,65 @@
+{
+ "id": "bronze", "name": "bronze", "seen": "2026-12-25", "site": "https://bronze.vision/", "room": "loft", "gift": "cap",
+ "facts": ["Photographs each delivery order and compares it with what was ordered before the bag is closed (bronze.vision)","The photograph takes two seconds (bronze.vision)","More than 900 restaurants, more than a million orders checked a month (bronze.vision)","The team is trained in a short session during the shift, without stopping the kitchen (bronze.vision)"],
+ "slots": {"product":"the camera above the packing table","customer":"a burger place in Sants","customers":"restaurants","mishap":"a napkin is counted as a side dish"},
+ "people": {
+  "a": {"cast":"seq-ines","name":"Candela Quiroga","title":"Runs the pass","voice":{"gender":"f","age":33,"accent":"Buenos Aires, long in Sants","mood":"lively, bossy, soft-hearted about cooks"}},
+  "b": {"cast":"polo_man","name":"Martí Oller","title":"Shows the camera the world","voice":{"gender":"m","age":29,"accent":"Granollers","mood":"sleepy look, wide awake"}} },
+ "receptionist": {"cast":"student_f","name":"Queralt"},
+ "posters": ["Sauce on top!","Look before you fold","The bag is a promise"], "board": "Forgotten this week",
+ "goals": [],
+ "hints": [
+  {"id":"h_top","where":"poster","text":"\"Sauce on top!\" Somebody has drawn a bag in cross-section, like a mountain with its layers: buns, chips, and at the very bottom, tiny, a sauce with a sad face."},
+  {"id":"h_chips","where":"demo","text":"A loop: a photograph, a red frame, \"1 missing\". Then the cook lifts the chips, and the frame turns green. Under it: \"He was right. So was the camera.\""},
+  {"id":"h_spoon","where":"desk","text":"Queralt opens a drawer full of little wooden spoons: \"From orders that arrived without one. People send them back to us as proof. Nobody knows why to us.\""},
+  {"id":"h_shift","where":"bar","text":"\"Martí did a whole Friday night in the kitchen, for science,\" says somebody at the bar. \"He came home with a burn and a girlfriend.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"a","say":"Hands off, that is our lunch! Bag closed, five things ordered, and Martí says that something is missing. By weight! Before I open it: what do people always forget?","do":"point","shot":"over", "options": [
+   {"text":"The small thing that is ordered last. A sauce, I would say.","tone":"honest","add":{"craft":6,"fit":1},"then":"sauce"},
+   {"text":"The drink. It stands in the fridge and not on the table, so nobody sees it.","tone":"bold","add":{"craft":4,"nerve":4},"then":"drink"},
+   {"text":"The napkins. You find out with both hands full.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"napkin"},
+   {"text":"In a well-run kitchen nothing is forgotten.","tone":"safe","add":{"craft":-3,"fit":-2},"then":"well"}] },
+  "sauce": {"who":"b","say":"The sauce. It is always the sauce. It weighs thirty grams, and it is the only thing people write about.","do":"nod","shot":"close"},
+  "drink": {"who":"a","say":"He opens it ... sauce, spoons ... The drink! It is the DRINK! Who hired this person? Nobody? Why not?","do":"laugh","shot":"close"},
+  "napkin": {"who":"a","say":"And then you use the bag. We have seen the photographs. I love these people.","do":"laugh","shot":"close"},
+  "well": {"who":"b","say":"Have you ever been in one on a Friday? At half past nine it looks like the deck of a ship.","do":"think","shot":"close"} } },
+ "case": { "goal": {"text":"Settle it without losing the cook","flag":"cook"}, "nodes": {
+  "q": {"who":"b","say":"Friday, 21:40. Our screen says: \"1 missing, chipotle mayo.\" The cook says: \"It is in there. Under the chips.\" Six riders at the door. Who is right, and what do you do so that it does not happen again?","do":"lean","shot":"two","seconds":16, "options": [
+   {"text":"Have a look, once. And from tomorrow the photo is taken before the chips go in.","tone":"honest","add":{"craft":8,"fit":4},"sets":"cook","then":"before"},
+   {"text":"Both. It cannot see through chips. So: sauce on top, last, every time, and they stop quarrelling.","tone":"bold","secret":"h_top","add":{"craft":11,"fit":2},"sets":["cook","homework"],"then":"both"},
+   {"text":"The camera. That is what they pay us for.","tone":"safe","add":{"craft":-4,"fit":-3},"then":"camera"},
+   {"text":"The cook. Switch off the warning until the rush is over.","tone":"bluff","add":{"craft":-3,"nerve":-3},"then":"off"}] },
+  "before": {"who":"a","say":"Two seconds earlier, that is all! And nobody has to unpack anything with six helmets looking on.","do":"nod","shot":"close"},
+  "both": {"who":"b","say":"\"Both\" took me one Friday and a burnt finger. You needed ten seconds. I am not jealous. A bit.","do":"laugh","shot":"close"},
+  "camera": {"who":"a","say":"Then he empties the bag on the table, looks at you, and there it is. He will never look at our screen again.","do":"frown","shot":"close"},
+  "off": {"who":"a","say":"The rush is when they forget! It is like taking off your helmet because the traffic is so heavy.","do":"think","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"In one kitchen they had stuck a pair of googly eyes on our camera. Under it: \"the boss\". We laughed. On the way home I did not laugh any more. Are we the boss's eye?","do":"think","shot":"close", "options": [
+   {"text":"It should look at the bag, never at the hands. And the cooks should be able to see everything that it sees.","tone":"honest","add":{"fit":7,"craft":3},"then":"bag"},
+   {"text":"It depends on who gets the photograph. If only the boss does, then yes.","tone":"bold","add":{"nerve":8,"fit":1},"then":"who"},
+   {"text":"People who do nothing wrong have nothing to fear.","tone":"safe","add":{"fit":-5},"then":"fear"},
+   {"text":"Did you leave the eyes on? I would leave the eyes on.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"eyes"}] },
+  "bag": {"who":"b","say":"At the bag. And the best use is when a guest claims that something was missing, and the cook can say: look. There it is.","do":"nod","shot":"close"},
+  "who": {"who":"a","say":"The screen hangs where the cooks are. Not in the office. I had that argument four times and I won it five times.","do":"nod","shot":"close"},
+  "fear": {"who":"b","say":"I burnt a tray of buns once, with nobody watching. I would like to keep that between me and the buns.","do":"think","shot":"close"},
+  "eyes": {"who":"b","say":"Of course we did. Its hit rate did not suffer at all. I checked.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"b","say":"Ask us something. And eat while you do it, there are five things here, no, four and a half.","do":"sit","shot":"two", "options": [
+   {"text":"What does it still not recognise, after a million bags a month?","tone":"bold","add":{"craft":5,"nerve":4},"sets":"asked","then":"blind"},
+   {"text":"What do you do with the spoons that people send you?","tone":"funny","secret":"h_spoon","add":{"fit":8},"sets":["asked","homework","laughed"],"then":"spoons"},
+   {"text":"What did you learn on your Friday that was in none of the photographs?","tone":"honest","secret":"h_shift","add":{"fit":8,"craft":1},"sets":["asked","homework"],"then":"friday"},
+   {"text":"\"He was right. So was the camera.\" Who wrote that?","tone":"honest","secret":"h_chips","add":{"craft":5,"fit":4},"sets":["asked","homework"],"then":"wrote"},
+   {"text":"I have eaten already, thank you, and I have no questions.","tone":"safe","add":{"nerve":-5,"fit":-2},"then":"eaten"}] },
+  "blind": {"who":"b","say":"Extra onions. Extra onions look exactly like onions. I dream about it.","do":"nod","shot":"close"},
+  "spoons": {"who":"a","say":"We stir with them. When one breaks, there is a minute of silence.","do":"laugh","shot":"close"},
+  "friday": {"who":"b","say":"That nobody reads at that hour. They only see colours. So I threw out half the words on the screen.","do":"nod","shot":"close"},
+  "wrote": {"who":"b","say":"The cook. On a napkin. I copied it out, he had used mayonnaise.","do":"laugh","shot":"close"},
+  "eaten": {"who":"a","say":"Both answers wrong. Nobody says no to chips.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"a","say":"You are in! Five things in the bag: a yes, a cap, a key, a Friday night in Sants. What is missing? Exactly. The sauce. You get that afterwards."},{"who":"b","say":"I photographed your face just now. Nothing missing."}],
+ "failed": {
+  "craft": {"who":"b","say":"No, this time not. You asked who was right, and it was about the order in which things go into a bag. Pack twenty bags somewhere, against the clock. Your hands will explain it to you.","why":"They liked you, but you looked for the guilty one and not for the step."},
+  "fit": {"who":"a","say":"Look, a cook has eleven seconds for you and wet hands. If he does not like you by then, he hangs a towel over our camera. I would have bet on the towel. I am sorry, it is a no.","why":"They believe that you can do the work. They were afraid of the towel."},
+  "nerve": {"who":"b","say":"When she gets loud, you get quiet. She is always loud, she orders bread like that. In a kitchen everybody is Candela. Come again and shout something back, something nice.","why":"Your idea was good, but it went under in the noise."} },
+ "open": ["deploy","customers","software"],
+ "jobs": []
+}

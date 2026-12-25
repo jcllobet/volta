@@ -1,0 +1,72 @@
+{
+ "id": "factorial", "name": "Factorial", "seen": "2026-12-25", "site": "https://factorialhr.com/", "room": "glass", "gift": "mug",
+ "facts": ["Software for small and medium companies: time off, time clock, shifts, payroll, expenses (factorialhr.com)", "Over 1,200 employees in 7 markets, more than 700,000 users, headquarters in Barcelona (careers page)", "ONE is the name of the AI agent in the product (advert for the Account Executive, Finance)", "Dogs are welcome in the office and there is no dress code (careers page)"],
+ "slots": { "product": "the app for holidays and hours", "customer": "a baker in Vic with eight employees", "customers": "small companies", "mishap": "the clock gives somebody a shift of thirty-one hours" },
+ "people": {
+  "a": { "cast": "recep_woman", "name": "Montse Nadal", "title": "Runs the Llacuna office", "voice": { "gender": "f", "age": 44, "accent": "Barcelona", "mood": "brisk, amused, never late" } },
+  "b": { "cast": "hoodie_man", "name": "Biel Mestre", "title": "Builds the holiday calendar", "voice": { "gender": "m", "age": 29, "accent": "Mallorca", "mood": "slow, thorough, slightly tired of August" } } },
+ "receptionist": { "cast": "student_m", "name": "Pol" },
+ "posters": ["Who approves the boss?", "August is not a plan", "Lost: one receipt"], "board": "Who is off, and who knows?",
+ "goals": [],
+ "hints": [
+  { "id": "h_paper", "where": "poster", "text": "\"Lost: one receipt.\" Under it somebody has pinned forty found ones. The oldest is for a calçotada, for eleven people. On the back: \"Client meeting?\"" },
+  { "id": "h_clock", "where": "demo", "text": "The screen shows a week of shifts. One bar is longer than the day. A note says: \"Not a hero. Forgot to clock out.\"" },
+  { "id": "h_dog", "where": "desk", "text": "Pol at the desk: \"The dog under Montse's table has a holiday allowance. Biel gave it one to test something. It has more days left than he has.\"" },
+  { "id": "h_bridge", "where": "bar", "text": "At the bar somebody sighs: \"The December bridge again. Biel always asks the same thing: not who was first, but who was here last year.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "Bon dia. The tablet at the door has just clocked you in. So for the last three minutes, officially, you have been working here. What have you done with the time?", "do": "stand point", "shot": "wide", "options": [
+   { "text": "I have already asked for a day off.", "tone": "funny", "add": { "fit": 6, "nerve": 1 }, "sets": "laughed", "then": "dayoff" },
+   { "text": "I looked for the button to clock out again. It took me two of the three minutes.", "tone": "honest", "add": { "craft": 5, "fit": 3 }, "then": "button" },
+   { "text": "I have identified with the values of the company.", "tone": "safe", "add": { "fit": -4, "nerve": -1 }, "then": "values" },
+   { "text": "I worked out what you owe me. It is not much, but it is overdue.", "tone": "bold", "add": { "nerve": 7, "craft": 1 }, "then": "owe" }] },
+  "dayoff": { "who": "b", "say": "Refused. You need one approval, and your manager is ... nobody. That is a real bug, actually. Wait, I am writing it down.", "do": "write", "shot": "close" },
+  "button": { "who": "b", "say": "It is grey on grey. I know. Eight hundred people a day find it by touching everything. Thank you, I needed a witness.", "do": "nod", "shot": "close" },
+  "values": { "who": "a", "say": "In three minutes? It took me a year, and I had a slide.", "do": "coffee", "shot": "close" },
+  "owe": { "who": "a", "say": "Eighty-five cents, before tax. Biel, how does somebody leave who has never started?", "do": "laugh", "shot": "close" } } },
+ "case": { "goal": { "text": "Get the baker through Christmas", "flag": "fair" }, "nodes": {
+  "q": { "who": "b", "say": "A baker in Vic. Eight people, and on the 24th of December she needs seven. Two want that day off. One asked in the app, one minute after midnight. The other one asked in October, on a paper bag. What should the app do?", "do": "point", "shot": "screen", "seconds": 22, "options": [
+   { "text": "Not decide. Show her both wishes, the paper bag too, and that she is one person short. Then she talks to the two of them.", "tone": "honest", "add": { "craft": 9, "fit": 3 }, "sets": "fair", "then": "talk" },
+   { "text": "First come, first served. The app has a time stamp and the bag has none.", "tone": "bluff", "add": { "craft": -6 }, "then": "stamp" },
+   { "text": "Show her who worked the 24th last year. I think that is the fight they are really having.", "tone": "bold", "secret": "h_bridge", "add": { "craft": 10, "nerve": 3 }, "sets": ["fair", "homework"], "then": "last" },
+   { "text": "Approve both and send her a warning that she is understaffed.", "tone": "safe", "add": { "craft": -3, "nerve": -2 }, "then": "warn" }] },
+  "talk": { "who": "b", "say": "She did talk. They swapped the 24th for Reis, in four minutes, over a tray of torrons. The app had one job: to be quiet and to put both names on one page.", "do": "nod", "shot": "close" },
+  "stamp": { "who": "a", "say": "Then next year eight people sit in bed at midnight with a telephone. We tried it. We made a race out of Christmas.", "do": "frown", "shot": "close" },
+  "last": { "who": "b", "say": "You have been at the bar. Yes. Nobody is angry about a day. They are angry because it is always the same person. We keep last year on the screen now.", "do": "laugh", "shot": "close" },
+  "warn": { "who": "a", "say": "She knows that she is understaffed. She is holding the tray.", "do": "think", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "Something I get asked at dinners. \"You make the machine that tells my boss I came at six minutes past nine.\" It is the law here to write the hours down. But is that all it is?", "do": "lean", "shot": "close", "options": [
+   { "text": "No. The same table can count minutes against people or for them. You decide which one is on the first page.", "tone": "bold", "add": { "nerve": 7, "craft": 2 }, "then": "page" },
+   { "text": "If somebody has nothing to hide, it is no problem.", "tone": "safe", "add": { "fit": -4, "nerve": -3 }, "then": "hide" },
+   { "text": "I once worked a summer of free overtime because nobody wrote it down. I would have liked the machine.", "tone": "honest", "add": { "fit": 6, "craft": 4 }, "then": "summer" },
+   { "text": "At six minutes past nine you can still blame Rodalies. The app should have a button for that.", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "rodalies" }] },
+  "page": { "who": "b", "say": "On ours the overtime comes first, in bold. That was a long meeting. I still have the scar and the screenshot.", "do": "nod", "shot": "close" },
+  "hide": { "who": "a", "say": "Everybody has something to hide. Mine is a siesta in the car park. Go on.", "do": "frown", "shot": "close" },
+  "summer": { "who": "a", "say": "A bar in Sitges, for me. Eleven hours a day, and \"we will sort it out in September\". It is still being sorted out.", "do": "nod", "shot": "close" },
+  "rodalies": { "who": "b", "say": "We have a field for the reason. The most common word in it is \"train\". The second is \"train!!\".", "do": "laugh", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "b", "say": "Now you. Ask what you like. But if it is about holidays, I have been doing holidays for six years, so bring a chair.", "do": "sit", "shot": "two", "options": [
+   { "text": "What does it look like when somebody forgets to clock out? I saw a very long bar on that screen.", "tone": "honest", "secret": "h_clock", "add": { "craft": 8, "fit": 1 }, "sets": ["asked", "homework"], "then": "long" },
+   { "text": "Which rule about holidays do you two still disagree about?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "rule" },
+   { "text": "How many days does the dog have left?", "tone": "funny", "secret": "h_dog", "add": { "fit": 8, "nerve": 2 }, "sets": ["asked", "laughed", "homework"], "then": "dog" },
+   { "text": "Were the eleven people at the calçotada a client meeting?", "tone": "funny", "secret": "h_paper", "add": { "fit": 8, "craft": 2 }, "sets": ["asked", "laughed", "homework"], "then": "calcot" },
+   { "text": "How many holidays would I get?", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "days" }] },
+  "long": { "who": "b", "say": "Like a hero. Thirty-one hours in a shoe shop. We do not correct it alone, we ask: \"Did you go home?\" Most people answer \"Yes, sorry\", as if we were their aunt.", "do": "laugh", "shot": "close" },
+  "rule": { "who": "a", "say": "Half days. He says a morning and an afternoon are the same length. He has never had lunch with a client.", "do": "point laugh", "shot": "two" },
+  "dog": { "who": "b", "say": "Twenty-three. It has never taken one. We should all be worried about that dog.", "do": "laugh", "shot": "close" },
+  "calcot": { "who": "a", "say": "One of the eleven was a client. He paid for the wine, so that made it complicated. Nobody has ever dared to approve it, or to throw it away.", "do": "laugh", "shot": "two" },
+  "days": { "who": "b", "say": "It is in the contract. I was hoping that you would ask something the contract does not know.", "do": "coffee", "shot": "close" } } },
+ "hired": [ { "who": "a", "say": "Then it is a yes. And you are still clocked in, so this conversation has been paid. Do not tell the others, they all came for free." }, { "who": "b", "say": "I am putting you in the calendar. Look, a new row. I always like that bit." } ],
+ "failed": {
+  "craft": { "who": "b", "say": "We are not going to do it. You went for the rule each time, and most of our work is the person standing beside the rule. Organise a holiday for six friends, and then come and tell me about it.", "why": "They liked you, but you answered with rules where they wanted to hear about people." },
+  "fit": { "who": "a", "say": "It is a no, and I will tell you why. You talked to the desk. We are many here, you get nothing done alone, and Biel waited twenty minutes for you to ask him something.", "why": "They trust your work. They missed some curiosity about the two of them." },
+  "nerve": { "who": "a", "say": "Not yet. You agreed with me three times, and twice I was only testing you. A customer in a hurry does that all day. Come back with a no in your pocket.", "why": "You gave way whenever they pushed. They wanted you to disagree once." } },
+ "jobs": [
+  { "title": "Director of Global SEO", "url": "https://careers.factorial.com/job_posting/director-head-of-global-seo-331359", "seen": "2026-12-25", "team": "Marketing, Barcelona", "family": "marketing", "must": ["experience as a head of SEO", "solid technical SEO", "curiosity about how AI answers find a brand"], "duties": ["Lead four SEO specialists for five European markets", "Decide how Factorial gets found in AI answers"] },
+  { "title": "Founding Account Executive Finance, Italian Market", "url": "https://careers.factorial.com/job_posting/founding-sales-account-executive-finance-full-cycle-italian-market-325681", "seen": "2026-12-25", "team": "Sales, Barcelona, Italian market", "family": "sales", "must": ["a year or two of closing deals", "finding your own customers", "speaking the language of a finance director"], "duties": ["Open doors at Italian companies without a list of leads", "Take a deal from the first call to the signature"] },
+  { "title": "Head of Marketing & Growth UK", "url": "https://careers.factorial.com/job_posting/head-of-marketing-growth-uk-317364", "seen": "2026-12-25", "team": "Global expansion, UK market, from Barcelona", "family": "marketing", "must": ["five years of marketing for the UK", "campaigns across many channels", "a steady hand with a budget"], "duties": ["Own the marketing plan for the United Kingdom", "Run events and webinars together with sales"] },
+  { "title": "Finance Accounting Specialist", "url": "https://careers.factorial.com/job_posting/finance-accounting-specialist-21784", "seen": "2026-12-25", "team": "Finance, German entities, Barcelona", "family": "finance", "must": ["three to five years of accounting", "knowing VAT in practice", "the habit of automating dull work"], "duties": ["Close the month for the German companies", "Take supplier invoices from arrival to payment"] },
+  { "title": "Head of Account Management XL, Spanish Market", "url": "https://careers.factorial.com/job_posting/head-of-account-management-xl-spanish-market-334398", "seen": "2026-12-25", "team": "Account management, largest clients in Spain", "family": "customers", "must": ["having led people who lead teams", "being very good with Excel", "calm in difficult negotiations"], "duties": ["Step in when a big client is thinking of leaving", "Coach the team leads of account management"] },
+  { "title": "Customer Experience for German speakers", "url": "https://careers.factorial.com/job_posting/customer-experience-job-opportunities-for-german-speaking-talent-238517", "seen": "2026-12-25", "team": "Customer experience, Barcelona, any level", "family": "customers", "must": ["expert German", "wanting to work in customer experience", "a clear idea of the role you want"], "duties": ["Help German-speaking companies to use the product", "Find the right role together with the talent team"] },
+  { "title": "CRM & Growth Specialist, Global Expansion", "url": "https://careers.factorial.com/job_posting/crm-growth-specialist-global-expansion-256952", "seen": "2026-12-25", "team": "Global expansion, Barcelona", "family": "marketing", "must": ["two to four years of CRM or lifecycle marketing", "fluent English", "an allergy to doing things by hand"], "duties": ["Build the journeys that turn a lead into a meeting", "Automate what the new markets still do by hand"] },
+  { "title": "Strategic Partner Business Developer, DACH Market", "url": "https://careers.factorial.com/job_posting/strategic-partner-business-developer-dach-market-278631", "seen": "2026-12-25", "team": "Partnerships, German-speaking markets", "family": "sales", "must": ["near-native German", "no fear of the telephone", "liking to travel to partners"], "duties": ["Train the sales teams of partners in person", "Turn a lead from a partner into a demo"] } ]
+}

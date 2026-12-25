@@ -1,0 +1,67 @@
+{
+ "id": "koa-health", "name": "Koa Health", "seen": "2026-12-25", "site": "https://koahealth.com/", "room": "garden", "gift": "mug",
+ "facts": ["Mental health care for the staff of companies, from self-help to treatment (koahealth.com)","Made with clinicians and backed by clinical trials (koahealth.com)","Its customers are employers, health plans and partners (koahealth.com)","Office at Carrer de la Ciutat de Granada 121 (sheet)"],
+ "slots": {"product":"the wellbeing app","customer":"a company with two thousand employees","customers":"employers","mishap":"the reminder to relax arrives in the middle of a meeting"},
+ "people": {
+  "a": {"cast":"office_man","name":"Julián Sastre","title":"Runs the care programme","voice":{"gender":"m","age":47,"accent":"Valladolid","mood":"unhurried, exact with words"}},
+  "b": {"cast":"qid-rosa","name":"Carme Vallverdú","title":"Writes the exercises","voice":{"gender":"f","age":50,"accent":"Tàrrega","mood":"warm, crosses out more than she writes"}} },
+ "receptionist": {"cast":"student_m","name":"Eloi"},
+ "posters": ["Shorter, and kinder","Nobody has to","Seven is a crowd"], "board": "Sentences we took out",
+ "goals": [],
+ "hints": [
+  {"id":"h_nobody","where":"poster","text":"\"Nobody has to.\" Smaller, in pencil: \"Said by Carme, when we wanted to build streaks and medals into it.\""},
+  {"id":"h_voice","where":"demo","text":"On the screen a sound wave: \"Exercise 4, version 31.\" Beside it a comment: \"Too soft. Sounds as if somebody wants to sell me a mattress.\""},
+  {"id":"h_basil","where":"desk","text":"Eloi at the desk: \"Julián talks to the basil when he has to say no to somebody. He practises. The basil is in excellent shape.\""},
+  {"id":"h_out","where":"bar","text":"In a glass jar by the bar are strips of paper: sentences that Carme has cut out. The top one says: \"Smile, it is good for you!\""} ],
+ "hello": { "nodes": {
+  "q": { "who": "b", "say": "You are coming just in time. The exercise begins with two words: \"Relax now.\" Something about them bothers me. What is it?", "do": "write", "shot": "wide", "options": [
+   {"text":"It is an order. I do not think anybody has ever relaxed on command.","tone":"honest","add":{"craft":6,"fit":3},"then":"order"},
+   {"text":"Nothing, I find it very calming.","tone":"safe","add":{"craft":-5,"nerve":-2},"then":"calming"},
+   {"text":"Cross it out. And whatever comes after it, probably as well. Begin with something one can do.","tone":"bold","add":{"nerve":5,"craft":3},"then":"cross"},
+   {"text":"Is that the voice from version 31? The one with the mattress?","tone":"funny","secret":"h_voice","add":{"fit":5,"craft":3},"sets":["laughed","homework"],"then":"voice"},
+   {"text":"My dentist says that, too, just before it hurts.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"dentist"}] },
+  "order": {"who":"a","say":"My first boss used to say it, loudly. We all sat there very upright and relaxed.","do":"laugh","shot":"close"},
+  "calming": {"who":"b","say":"Really? You have just pulled up your shoulders.","do":"think","shot":"close"},
+  "cross": {"who":"b","say":"Gone. And the next one as well. ... Look, now the exercise begins with \"Put your feet on the floor\". Everybody can do that.","do":"write","shot":"close"},
+  "voice": {"who":"b","say":"Thirty-two, since this morning! We looked for somebody who sounds as if they had time. It is the man who repairs the lift.","do":"laugh","shot":"close"},
+  "dentist": {"who":"a","say":"And you obey, with your mouth open. That is not relaxed, that is defenceless.","do":"laugh","shot":"close"} } },
+ "case": { "goal": {"text":"Protect a team of four","flag":"four"}, "nodes": {
+  "q": { "who": "a", "say": "The head of HR at a customer writes: \"Which team is doing worst?\" We have the averages. One team has four people. She means well, she wants to help. What does she get from us?", "do": "lean", "shot": "over", "seconds": 20, "options": [
+   {"text":"The report. She is the customer, after all.","tone":"safe","add":{"craft":-8,"fit":-2},"then":"report"},
+   {"text":"Not that number. With four people an average is a face. She gets the large groups, and the reason why.","tone":"honest","add":{"craft":9,"fit":3},"sets":"four","then":"face"},
+   {"text":"I ask her what she would do if she knew. If she has an answer, she can do it for everybody, without the number.","tone":"bold","add":{"craft":6,"nerve":3},"sets":"four","then":"what"},
+   {"text":"It is anonymous, so there is no problem.","tone":"bluff","add":{"craft":-6},"then":"anon"}] },
+  "report": {"who":"a","say":"And on Monday the four of them are invited to a \"friendly talk\". Nobody in that company ever opens our app again.","do":"frown","shot":"close"},
+  "face": {"who":"a","say":"I practised that sentence with somebody very green. She took it well. She said: \"I had not thought of that, I had only thought of helping.\"","do":"nod","shot":"close"},
+  "what": {"who":"b","say":"\"Fewer late meetings,\" she wrote. For that one does not need to know who is tired. They did it for all two thousand.","do":"nod","shot":"close"},
+  "anon": {"who":"b","say":"Four people. One of them is on holiday and one is always cheerful. How anonymous are the other two?","do":"think","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": { "who": "b", "say": "Sometimes somebody writes to us: \"My company gives me an app to breathe with. I would have preferred two fewer meetings.\" I do not know what to reply. What would you write?", "do": "think", "shot": "close", "options": [
+   {"text":"\"You are right. The app does not replace that. And here is how we tell your company, without your name.\"","tone":"honest","add":{"fit":5,"craft":3},"then":"right"},
+   {"text":"\"Try our new exercise for stressful working days!\"","tone":"safe","add":{"fit":-7,"nerve":-1},"then":"new"},
+   {"text":"Nothing to them. I would write to the company: your people do not lack breath, they lack Wednesday afternoon.","tone":"bold","add":{"nerve":7,"craft":2},"then":"company"},
+   {"text":"\"Dear colleague, may I join you in fewer meetings?\"","tone":"funny","add":{"fit":5},"sets":"laughed","then":"join"}] },
+  "right": {"who":"a","say":"\"You are right\" is a sentence that companies hardly ever send. I would like to see it in our templates.","do":"nod","shot":"close"},
+  "new": {"who":"b","say":"That is exactly what goes into the jar over there. On the very top.","do":"frown","shot":"close"},
+  "company": {"who":"a","say":"... I would have to talk to the basil first. But yes. That letter should be written.","do":"think","shot":"close"},
+  "join": {"who":"b","say":"We tried that here. We cancelled one, and then had to meet to decide which.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": { "who": "a", "say": "Now you. There is no hurry. And nobody has to.", "do": "sit", "shot": "two", "options": [
+   {"text":"What does the basil say when you practise a no?","tone":"funny","secret":"h_basil","add":{"fit":7,"craft":1},"sets":["asked","laughed","homework"],"then":"basil"},
+   {"text":"Streaks and medals would have brought more users. Who won that argument, and how?","tone":"bold","secret":"h_nobody","add":{"nerve":4,"craft":4},"sets":["asked","homework"],"then":"medals"},
+   {"text":"Which sentence in the jar were you sorry to lose?","tone":"honest","secret":"h_out","add":{"fit":5,"craft":3},"sets":["asked","homework"],"then":"jar"},
+   {"text":"How do you notice that an exercise does not help? Do you take it out then?","tone":"bold","add":{"craft":6,"nerve":3},"sets":"asked","then":"help"},
+   {"text":"No, thank you, I am totally relaxed.","tone":"safe","add":{"nerve":-4,"fit":-4},"then":"none"}] },
+  "basil": {"who":"a","say":"It lets me finish. After that I notice for myself that I had wrapped the no in four sentences. Then I water it, and say only one.","do":"laugh","shot":"close"},
+  "medals": {"who":"b","say":"I asked: \"And what does somebody get who had a bad week, a grey medal?\" There was a silence. Then it was off the board.","do":"nod","shot":"close"},
+  "jar": {"who":"b","say":"\"Take your time.\" Lovely, isn't it? But under it there was a clock running. Either the clock goes or the sentence. The clock was stronger.","do":"think","shot":"close"},
+  "help": {"who":"a","say":"We measure it, with clinicians, and it hurts. The most beautiful one we ever had did nothing at all. It had whales. It is gone.","do":"nod","shot":"close"},
+  "none": {"who":"b","say":"\"Totally.\" Into the jar with it.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"a","say":"I had prepared four sentences. I only need one: we would like you to come."},{"who":"b","say":"And put your feet on the floor. There. That was exercise one, you have already passed it."}],
+ "failed": {
+  "craft": {"who":"b","say":"Not this time. You said beautiful things, and I would have had to cross out half of them. Try explaining something difficult in ten words, to somebody who is tired. Then send it to me.","why":"They liked your tone. They needed fewer words, and truer ones."},
+  "fit": {"who":"a","say":"You thought clearly today, but always about the matter, never about the person who is reading it at night. For us that comes first. So it is a no, and I mean it kindly.","why":"They value how you think. They missed the person reading it at night."},
+  "nerve": {"who":"a","say":"The customer wanted a number, and I saw how you would have looked for a way of giving it to her. Saying no can be learnt. I can lend you a plant. Come back.","why":"You knew it was wrong, and began to give way."} },
+ "open": ["science","customers","software"],
+ "jobs": []
+}

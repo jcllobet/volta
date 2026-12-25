@@ -1,0 +1,72 @@
+{
+ "id": "kabilio", "name": "Kabilio", "seen": "2026-12-25", "site": "https://www.kabilio.es/", "room": "loft", "gift": "mug",
+ "facts": ["Kabilio reads invoices, matches bank movements and proposes the entry for accounting firms (kabilio.es)", "The page promises complete entries with 95 % reliability; the accountant validates them (kabilio.es)", "Kabi is the accounting agent: it asks clients for statements and invoices, the accountant has the last word (kabilio.es)", "About 70 people, founded in 2024 (careers page)"],
+ "slots": { "product": "the tool that books the invoices", "customer": "an accountant in Manresa", "customers": "accounting firms", "mishap": "the same invoice comes in twice, once as a photo" },
+ "people": {
+  "a": { "cast": "chore_man", "name": "Quim Molas", "title": "Runs the accounting side", "voice": { "gender": "m", "age": 51, "accent": "Manresa", "mood": "patient, round, loves a closed quarter" } },
+  "b": { "cast": "tit-marta", "name": "Neus Marsal", "title": "Teaches Kabi what a receipt is", "voice": { "gender": "f", "age": 33, "accent": "Barcelona", "mood": "fast, ironic, reads small print for fun" } } },
+ "receptionist": { "cast": "student_f", "name": "Aroa" },
+ "posters": ["Not on the invoice", "Day 20 always comes", "Is that a 1 or a 7?"], "board": "Things clients call invoices",
+ "goals": [],
+ "hints": [
+  { "id": "h_shoebox", "where": "poster", "text": "\"Is that a 1 or a 7?\" Below the print hang real till receipts, faded to white. On one you can still read: \"2 cafès\" and half a heart." },
+  { "id": "h_five", "where": "demo", "text": "On the screen a green list, entry after entry. Five lines are yellow. Somebody has stuck a paper arrow on them: \"Start here. The green ones are asleep.\"" },
+  { "id": "h_quim", "where": "desk", "text": "Aroa at the desk: \"Quim did the books for a village once. Butcher, vet, priest. Ask him who sent the worst papers. It was not the butcher.\"" },
+  { "id": "h_proforma", "where": "bar", "text": "Two people at the bar: \"Neus had it printed on a cushion: A PROFORMA IS NOT AN INVOICE. She squeezes it at the end of every quarter.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "b", "say": "Perfect timing, we need a pair of eyes that has not looked at this yet. A client sent it as an expense. The ink is gone. Hold it against the light. What do you see?", "do": "stand point", "shot": "wide", "options": [
+   { "text": "A tax number, and a total that ends in fifty. The rest I would ask him about, not guess.", "tone": "honest", "add": { "craft": 6, "fit": 2 }, "then": "ask" },
+   { "text": "A small ghost. Is it deductible?", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "ghost" },
+   { "text": "A restaurant, clearly. Forty-eight euros fifty.", "tone": "bluff", "add": { "craft": -5, "fit": -1 }, "then": "clearly" },
+   { "text": "Two coffees and half a heart? No, that is the one on the wall.", "tone": "funny", "secret": "h_shoebox", "add": { "fit": 8, "craft": 1 }, "sets": ["laughed", "homework"], "then": "heart" },
+   { "text": "A client who will send you the next one just the same, unless somebody tells him about heat and paper.", "tone": "bold", "add": { "nerve": 6, "craft": 2 }, "then": "heat" }] },
+  "ask": { "who": "a", "say": "There, Neus. \"Not guess.\" I have waited since nine o'clock for somebody to say that to the machine.", "do": "nod", "shot": "close" },
+  "ghost": { "who": "a", "say": "Only if it came to dinner with a customer.", "do": "laugh", "shot": "close" },
+  "heart": { "who": "a", "say": "You read that one? It took us a lamp and a whole lunch. We never booked it. Some things are private expenses.", "do": "laugh", "shot": "close" },
+  "clearly": { "who": "b", "say": "It is from a car wash. You did that with great confidence. We have a word for it: \"hallucination\". For people we say \"brother-in-law\".", "do": "think", "shot": "close" },
+  "heat": { "who": "b", "say": "He keeps them on the dashboard. In July. I have told him with drawings.", "do": "laugh", "shot": "close" } } },
+ "case": { "goal": { "text": "Stop the double entry", "flag": "double" }, "nodes": {
+  "q": { "who": "a", "say": "End of the quarter. A carpenter paid for wood. In the pile there are two papers from the same sawmill, same date, same planks. One says 1,000 euros. The other says 1,210. Kabi asks you: book both?", "do": "point", "shot": "screen", "seconds": 25, "options": [
+   { "text": "Book both and make a note. Better one too many than one too few.", "tone": "safe", "add": { "craft": -4 }, "then": "both" },
+   { "text": "One. The difference is exactly the VAT. I look which paper has an invoice number and check it against the bank.", "tone": "honest", "add": { "craft": 9, "fit": 2 }, "sets": "double", "then": "vat" },
+   { "text": "Take the average, and it is right on both sides.", "tone": "bluff", "add": { "craft": -6, "nerve": 1 }, "then": "average" },
+   { "text": "The first one is a proforma. And a proforma, I am told, is not an invoice. It is a cushion.", "tone": "bold", "secret": "h_proforma", "add": { "craft": 10, "fit": 3 }, "sets": ["double", "homework", "laughed"], "then": "cushion" }] },
+  "both": { "who": "b", "say": "Then the carpenter has bought two forests, and in January somebody from the tax office wants to see the second one.", "do": "frown", "shot": "close" },
+  "vat": { "who": "a", "say": "Twenty-one per cent. When I see that number I hear music. And the bank had one payment, 1,210. The bank is a boring witness, but it does not lie.", "do": "nod", "shot": "close" },
+  "average": { "who": "a", "say": "... I am going to need a moment.", "do": "coffee", "shot": "close" },
+  "cushion": { "who": "b", "say": "Who showed you my cushion? Quim, I want this person near me on the 20th.", "do": "laugh", "shot": "two" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "b", "say": "Our own page says 95 per cent reliable. You know what an accountant hears? Five. Five in a hundred wrong, and nobody tells her which. What do I say to her on the phone?", "do": "lean", "shot": "close", "options": [
+   { "text": "Show her which five we doubt ourselves. A mistake with a flag on it is work. One without a flag is fear.", "tone": "honest", "add": { "craft": 6, "fit": 4 }, "then": "flag" },
+   { "text": "That 95 is a very good figure in our industry.", "tone": "safe", "add": { "fit": -3, "nerve": -4 }, "then": "figure" },
+   { "text": "That she signs, not the machine. If she does not want to look at anything any more, we should not sell it to her.", "tone": "bold", "add": { "nerve": 8 }, "then": "signs" },
+   { "text": "Ask her how many she got right herself on the 20th of July at eleven at night.", "tone": "funny", "add": { "fit": 5, "craft": 1 }, "sets": "laughed", "then": "july" }] },
+  "flag": { "who": "b", "say": "Yellow. We call them the yellow ones. I am in love with the yellow ones. The green ones bore me.", "do": "nod", "shot": "close" },
+  "figure": { "who": "a", "say": "In my industry it was a letter from Hacienda.", "do": "coffee", "shot": "close" },
+  "signs": { "who": "a", "say": "I said that to a customer once. He bought it because of that sentence. He said nobody had ever told him to keep working.", "do": "nod", "shot": "close" },
+  "july": { "who": "a", "say": "Careful. I was that accountant. ... Ninety-one. My wife counted.", "do": "laugh", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "a", "say": "Your questions. I must warn you, I answer in detail. Neus has a gesture for when it gets too long.", "do": "sit", "shot": "two", "options": [
+   { "text": "When you open the list in the morning, do you really begin with the yellow lines?", "tone": "honest", "secret": "h_five", "add": { "craft": 8, "fit": 2 }, "sets": ["asked", "homework"], "then": "yellow" },
+   { "text": "Which part of the work should Kabi never be given, even if it could?", "tone": "bold", "add": { "nerve": 6, "craft": 2 }, "sets": "asked", "then": "never" },
+   { "text": "Who in the village sent the worst papers? I hear it was not the butcher.", "tone": "funny", "secret": "h_quim", "add": { "fit": 9, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "village" },
+   { "text": "No, I think you have explained it all very well.", "tone": "safe", "add": { "nerve": -5, "fit": -2 }, "then": "none" }] },
+  "yellow": { "who": "b", "say": "Always. Last week one of them was a love letter. A client had photographed the wrong side. Kabi filed it under \"other services\".", "do": "laugh", "shot": "close" },
+  "never": { "who": "a", "say": "The call. \"Senyora Puig, this year you will pay more.\" You can calculate it by machine. Somebody has to say it, and then stay on the line for a bit.", "do": "nod", "shot": "close" },
+  "village": { "who": "a", "say": "The priest. Candles, wine and a drum kit on one napkin. For three years. The drum kit was for the choir, he said. It was a good choir.", "do": "laugh", "shot": "close" },
+  "none": { "who": "b", "say": "Nobody has ever understood Quim completely. That was the gesture, by the way. You missed it.", "do": "think", "shot": "close" } } },
+ "hired": [ { "who": "a", "say": "I have added it up twice, and it balances. We want you. Bring your papers in a folder, please. In a folder. Not in a box." }, { "who": "b", "say": "Welcome. There is a second cushion. It says \"RECEIVED IS NOT PAID\"." } ],
+ "failed": {
+  "craft": { "who": "a", "say": "It does not balance yet. You were quick to close things that were still open. Keep the books of anything for a month, a club, a kitchen, and look for the ten cents. Then ring again.", "why": "You settled things too early. They wanted to see you look for what does not match." },
+  "fit": { "who": "b", "say": "No, sorry. I believe you can do it. But this job is explaining the same thing kindly for the fourth time, and I felt how you wanted to get past the second.", "why": "They do not doubt your head. They missed the patience for the people behind the papers." },
+  "nerve": { "who": "a", "say": "Not today. An accountant who says \"perhaps\" gets walked over by clients, by banks and by me. You had the right figure in your hand and you put it back.", "why": "You were right more than once and did not stay with it." } },
+ "jobs": [
+  { "title": "Contable Junior (Onboarding de clientes)", "url": "https://jobs.kabilio.es/jobs/8507075-contable-junior-onboarding-de-clientes", "seen": "2026-12-25", "team": "Customer Success, Barcelona", "family": "deploy", "must": ["a year or more of accounting in Spain", "patience when you explain things", "keeping several clients in order at once"], "duties": ["Train accounting firms by video call", "Notice which new client has stopped using it"] },
+  { "title": "Content & Inbound Specialist", "url": "https://jobs.kabilio.es/jobs/8405462-content-inbound-specialist", "seen": "2026-12-25", "team": "Marketing, Barcelona", "family": "marketing", "must": ["two years of making content", "understanding a subject that is not yours", "writing well for each channel"], "duties": ["Turn the notes of a tax adviser into an article", "Write the monthly newsletter about the product"] },
+  { "title": "Product Expert Contable-Fiscal", "url": "https://jobs.kabilio.es/jobs/8750606-product-expert-contable-fiscal", "seen": "2026-12-25", "team": "Product, Barcelona", "family": "finance", "must": ["four years of accounting and tax in Spain", "an eye for the figure that is off", "explaining complicated things clearly"], "duties": ["Test new functions until the numbers add up", "Say which tasks of an office the AI may take over"] },
+  { "title": "Senior Fullstack Engineer", "url": "https://jobs.kabilio.es/jobs/7230324-senior-fullstack-engineer", "seen": "2026-12-25", "team": "Tech, hybrid in Barcelona", "family": "software", "must": ["working in both React and Node.js", "owning a feature from design to production", "using AI tools when you build"], "duties": ["Build features that accountants use every day", "Take part in the design before the first line"] },
+  { "title": "AI Engineer", "url": "https://jobs.kabilio.es/jobs/7355876-ai-engineer", "seen": "2026-12-25", "team": "Tech, hybrid in Barcelona", "family": "data", "must": ["experience with generative AI in production", "ownership of architecture decisions", "working closely with product people"], "duties": ["Help design the new platform for agents", "Improve pipelines that read thousands of documents"] },
+  { "title": "Senior Product Manager", "url": "https://jobs.kabilio.es/jobs/7230485-senior-product-manager", "seen": "2026-12-25", "team": "Product, hybrid in Barcelona", "family": "product", "must": ["turning ideas into clear specifications", "talking to customers all the time", "measuring what a release has changed"], "duties": ["Decide the roadmap of the accounting product", "Coordinate the services we connect to"] },
+  { "title": "Diseñador/a Creativo/a de Performance", "url": "https://jobs.kabilio.es/jobs/8579163-disenador-a-creativo-a-de-performance", "seen": "2026-12-25", "team": "Marketing, Barcelona", "family": "design", "must": ["a portfolio of video and design for ads", "editing short videos", "designing landing pages in Figma"], "duties": ["Make product videos of under a minute", "Take down the ads that do not work and replace them"] },
+  { "title": "Customer Support", "url": "https://jobs.kabilio.es/jobs/8331157-customer-support", "seen": "2026-12-25", "team": "Support, Barcelona", "family": "customers", "must": ["six months of helping customers", "excellent written Spanish", "keeping many questions in order"], "duties": ["Answer accounting firms by phone, chat and mail", "Keep the collection of good answers up to date"] } ]
+}

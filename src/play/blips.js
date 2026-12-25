@@ -5,6 +5,7 @@
 export const ICONS = {
   goal: { c: '#ffd000', ink: '#141414', top: 90, name: 'Goal', d: 'M-5 9V-9M-5-8H7L3.5-3.5 7 1H-5' },
   company: { c: '#6a3df0', top: 50, name: 'Companies', d: 'M-7 8V-7H2V8M2-2H7V8M-9 8H9M-4-3.5H-1M-4 .5H-1M-4 4.5H-1' },
+  hiring: { c: '#0f8a50', top: 55, name: 'Companies hiring', d: 'M-7 8V-7H2V8M2-2H7V8M-9 8H9M-4-3.5H-1M-4 .5H-1M-4 4.5H-1' },
   dock: { c: '#d4001a', top: 20, name: 'Bicing stations', d: 'M-5 3.5m-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M5 3.5m-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M-5 3.5-2-3.5H3.5L5 3.5M-2-3.5 0 3.5 3.5-3.5M2.5-6.5H5' },
   police: { c: '#1b3f94', top: 60, name: 'Police', d: 'M0-9 7.5-6V0C7.5 5 4 7.5 0 9.5-4 7.5-7.5 5-7.5 0V-6ZM-3.5 0-1 3 4-3' },
   thief: { c: '#ff1f2e', top: 95, name: 'Thief', d: 'M-8-3H8L6 2H1.5L0 0-1.5 2H-6ZM-5-6C-3-9 3-9 5-6M-4 6C-2 8 2 8 4 6', pulse: true },
@@ -53,7 +54,7 @@ export class Blips {
     const I = ICONS[b.icon], q = rim ? Math.round(r * .82) : r; if (I.pulse) { const k = t * 1.6 % 1; g.globalAlpha = .55 * (1 - k); g.strokeStyle = I.c; g.lineWidth = r * .3; g.beginPath(); g.arc(x, y, r * (1 + k * 1.2), 0, 7); g.stroke(); g.globalAlpha = 1; }
     if (rim) { g.save(); g.translate(x, y); g.rotate(turn); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -q * 1.5); g.lineTo(q * .5, -q * .8); g.lineTo(-q * .5, -q * .8); g.closePath(); g.fill(); g.restore(); }
     const s = this.sprite(b, q, night); g.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2));
-    if (b.count !== undefined && !rim) { const n = String(typeof b.count === 'function' ? b.count() : b.count), w = q * (.7 + n.length * .52); g.fillStyle = '#141414'; g.beginPath(); g.roundRect(x + q * .25, y + q * .2, w, q * 1.05, q * .4); g.fill(); g.fillStyle = '#fff'; g.font = `700 ${Math.round(q * .92)}px Cabin, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, x + q * .25 + w / 2, y + q * .77); }
+    if (b.count !== undefined && !rim) { const n = String(typeof b.count === 'function' ? b.count() : b.count), w = q * (.7 + n.length * .52); g.fillStyle = b.icon === 'hiring' ? I.c : '#141414'; g.beginPath(); g.roundRect(x + q * .25, y + q * .2, w, q * 1.05, q * .4); g.fill(); g.fillStyle = '#fff'; g.font = `700 ${Math.round(q * .92)}px Cabin, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, x + q * .25 + w / 2, y + q * .77); }
   }
 }
 

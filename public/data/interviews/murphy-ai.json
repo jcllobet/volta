@@ -1,0 +1,66 @@
+{
+ "id": "murphy-ai", "name": "Murphy AI", "seen": "2026-12-25", "site": "https://www.getmurphy.ai/", "room": "glass", "gift": "mug",
+ "facts": ["Voice agents talk to people about late payments and agree a plan (getmurphy.ai)","In the recorded example the agent checks who is on the line before it names the debt","In the same call the customer has lost her job; the agent stops asking for money and sends an affordability check","The Partnerships Manager negotiates with voice, cloud and telephone companies (advert)"],
+ "slots": {"product":"the agent that rings about a late payment","customer":"a bank in Bilbao","customers":"banks","mishap":"the agent says good evening at nine in the morning"},
+ "people": {
+  "a": {"cast":"linen_woman","name":"Elisenda Prats","title":"Runs the conversations","voice":{"gender":"f","age":42,"accent":"Vic","mood":"warm, exact, allergic to threats"}},
+  "b": {"cast":"suit_man","name":"Yusuf Ouali","title":"Writes the limits","voice":{"gender":"m","age":36,"accent":"Badalona","mood":"soft voice, very correct, rule 4.2 by heart"}} },
+ "receptionist": {"cast":"student_f","name":"Laia"},
+ "posters": ["First: who is there?","No is an answer","Rule 4.2"], "board": "What we never say",
+ "goals": [],
+ "hints": [
+  {"id":"h_first","where":"poster","text":"\"First: who is there?\" Beside it a sketch of a kitchen, a telephone on loudspeaker, and four people eating soup. \"This is why,\" somebody has written."},
+  {"id":"h_plan","where":"demo","text":"A sentence on the screen, tried in nine versions. The ninth is ticked: \"What could you manage without missing something else?\""},
+  {"id":"h_ring","where":"desk","text":"Laia: \"If the telephone on the table rings, that is ours. It practises on visitors. Yusuf has already promised it fifty euros, twice.\""},
+  {"id":"h_rule","where":"bar","text":"Two people in the queue: \"What is Yusuf's rule 4.2 again?\" - \"Three instalments, no discount.\" - \"He said that at his own wedding, about the cake.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"a","say":"Sit down, and ... ah. It is ringing. Unknown number. Nobody in this country picks up an unknown number. You have three seconds: do you?","do":"phone","shot":"two", "options": [
+   {"text":"Yes. \"Good morning, who is speaking, and how long will it take?\"","tone":"bold","add":{"nerve":6,"craft":2},"then":"yes"},
+   {"text":"No. And if it is important, let them write first who they are.","tone":"honest","add":{"fit":5,"craft":3},"then":"write"},
+   {"text":"I let it ring and hum along. It is not a bad tune.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"tune"},
+   {"text":"Whatever is the usual policy here.","tone":"safe","add":{"fit":-4,"nerve":-2},"then":"policy"}] },
+  "yes": {"who":"b","say":"\"How long will it take\" is what they ask most. More often than \"how much\". We answer it now, in the second sentence.","do":"nod","shot":"close"},
+  "write": {"who":"a","say":"We do that. A message before the call: who, and why at that hour. It took us far too long to be that polite.","do":"nod","shot":"close"},
+  "tune": {"who":"b","say":"I chose it. Eleven tunes, and this was the only one after which people did not say something rude first.","do":"laugh","shot":"close"},
+  "policy": {"who":"a","say":"The policy is that it has stopped ringing.","do":"coffee","shot":"close"} } },
+ "case": { "goal": {"text":"Protect the person on the line","flag":"private"}, "nodes": {
+  "q": {"who":"b","say":"Our agent rings on behalf of a bank. Somebody picks up, there are plates and voices. \"Uh, hold on. What is this actually about?\" It does not know yet who that is. What may it say?","do":"lean","shot":"close","seconds":18, "options": [
+   {"text":"\"Something personal, so I must first know if I am speaking to the right person.\" Not a word about money.","tone":"honest","add":{"craft":9,"fit":3},"sets":"private","then":"person"},
+   {"text":"The same, and it offers to ring back when nobody is listening. There are four people at that table.","tone":"bold","secret":"h_first","add":{"craft":11,"nerve":2},"sets":["private","homework"],"then":"table"},
+   {"text":"\"About your unpaid loan.\" Clear and transparent.","tone":"bluff","add":{"craft":-8},"then":"loan"},
+   {"text":"\"I am not authorised to give you that information.\"","tone":"safe","add":{"craft":-3,"fit":-2},"then":"robot"}] },
+  "person": {"who":"b","say":"Not a word about money. If it is the neighbour who picked up, he now knows that somebody rang. Nothing else.","do":"nod","shot":"close"},
+  "table": {"who":"a","say":"You saw the soup! She rang back at ten, from the balcony. She had waited for somebody to ask, she said.","do":"nod","shot":"close"},
+  "loan": {"who":"a","say":"And if it is her son who picked up, and he is eleven? Then you have put something on that table that was not there before. No. Never.","do":"frown","shot":"close"},
+  "robot": {"who":"b","say":"Every word correct. Now say it aloud, slowly, to somebody you like.","do":"think","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"In my family they ask what I do, and it gets quiet. Nobody has ever been glad that we rang. Why would you want to work on something that nobody wants to hear?","do":"think","shot":"close", "options": [
+   {"text":"Because the letter in the drawer is worse. Somebody who asks what is possible is a relief, afterwards.","tone":"honest","add":{"fit":6,"craft":4},"then":"drawer"},
+   {"text":"Because somebody will ring anyway. I would rather decide what is never said.","tone":"bold","add":{"nerve":9},"then":"never"},
+   {"text":"It is a very big market.","tone":"safe","add":{"fit":-6},"then":"market"},
+   {"text":"My family has asked worse things about better jobs.","tone":"funny","add":{"fit":5,"nerve":1},"sets":"laughed","then":"family"}] },
+  "drawer": {"who":"a","say":"The drawer. Everybody has the same one, in the hall, under the batteries.","do":"nod","shot":"close"},
+  "never": {"who":"b","say":"The list is on the board. I began it with \"you people\". It has forty lines now. You may add one.","do":"point","shot":"close"},
+  "market": {"who":"b","say":"So is the one for umbrellas. One can still be nice about it when it rains.","do":"think","shot":"close"},
+  "family": {"who":"a","say":"Ha! You must meet my aunt. She asked if I break kneecaps. I had brought a cake.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"b","say":"Now you ask and I answer. Within the limits that Elisenda has approved. That was a joke. She approved it.","do":"sit","shot":"two", "options": [
+   {"text":"When does a person have to take over? Who decides that, you or the agent?","tone":"bold","add":{"nerve":5,"craft":4},"sets":"asked","then":"over"},
+   {"text":"How long did you look for the sentence \"What could you manage without missing something else?\"","tone":"honest","secret":"h_plan","add":{"fit":7,"craft":3},"sets":["asked","homework"],"then":"nine"},
+   {"text":"Was there rule 4.2 at your wedding?","tone":"funny","secret":"h_rule","add":{"fit":7,"nerve":2},"sets":["asked","homework","laughed"],"then":"cake"},
+   {"text":"Have you paid the fifty euros to your own machine yet?","tone":"funny","secret":"h_ring","add":{"fit":8},"sets":["asked","homework","laughed"],"then":"fifty"},
+   {"text":"Are the calls recorded for quality purposes?","tone":"safe","add":{"nerve":-5,"craft":-2},"then":"quality"}] },
+  "over": {"who":"b","say":"The customer. One sentence is enough, and it need not be a polite one. We tested it with very impolite ones. That was a good afternoon.","do":"nod","shot":"close"},
+  "nine": {"who":"a","say":"Since February. Version four was \"What can you pay?\". Look how small the difference is, and how big.","do":"nod","shot":"close"},
+  "cake": {"who":"b","say":"Three pieces, no discount. My wife had it printed on the napkins.","do":"laugh","shot":"close"},
+  "fifty": {"who":"b","say":"In two instalments. It was very understanding. I was angry with it for a week because it was so nice.","do":"laugh","shot":"close"},
+  "quality": {"who":"a","say":"Everything is written down, yes. Even that you asked that. It looks lonely there on its line.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"b","say":"I am allowed to tell you that it is a yes. I am also allowed to be pleased about it. I checked."},{"who":"a","say":"He smiled. You did not see it, it is quick. Welcome. And if the telephone rings on your way out: you owe nobody anything."}],
+ "failed": {
+  "craft": {"who":"b","say":"I have to say no. You told the caller too much too early. Listen to a few difficult calls, and stop each time before the answer. The pause will tell you what is missing.","why":"They liked you, but you said too much before you knew who was listening."},
+  "fit": {"who":"a","say":"It is a no, and I would like to say it properly. You solved the cases. The person in them did not get a chair. In this work that is where it begins.","why":"They believe that you can do the work. They missed the person on the other end."},
+  "nerve": {"who":"a","say":"A big bank will want one more sentence in there, a sharper one. Somebody here has to say no, in a good mood. Today you would have written it for them. Try us again.","why":"Your instinct was right, but you would have given in to the client."} },
+ "jobs": [
+  {"title":"Partnerships Manager","url":"https://careers.getmurphy.ai/jobs/8845242-partnerships-manager-barcelona","seen":"2026-12-25","team":"Business Operations, hybrid in Barcelona","family":"operations","must":["having led complex negotiations to the end","business cases built from scratch","fluent English and Spanish"],"duties":["Get better terms for voice, cloud and telephone","Choose with Product which partner is the right one"]},
+  {"title":"Head of Sales","url":"https://careers.getmurphy.ai/jobs/8878800-head-of-sales","seen":"2026-12-25","team":"GTM, hybrid in Barcelona","family":"sales","must":["at least eight years in B2B sales","having led a sales team of ten or more","playbooks that other sellers really use"],"duties":["Be in every big deal, from first talk to signature","Turn what works today into a way to repeat it"]} ]
+}

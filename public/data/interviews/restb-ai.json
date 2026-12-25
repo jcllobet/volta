@@ -1,0 +1,65 @@
+{
+ "id": "restb-ai", "name": "Restb.ai", "seen": "2026-12-25", "site": "https://restb.ai/", "room": "glass", "gift": "cap",
+ "facts": ["Computer vision for property photos: which room, what condition, what is similar (restb.ai)", "Checks listings for watermarks, duplicates and photos that break the rules (restb.ai)", "More than a million property photos are uploaded each day in the US alone (restb.ai)", "Works for listing services, valuers, portals and insurers (restb.ai)"],
+ "slots": {"product": "the eye for property photos", "customer": "a listings manager in Florida", "customers": "listing services", "mishap": "the system takes a mirror for a second bathroom"},
+ "people": {
+  "a": {"cast": "student_m", "name": "Biel Ayala", "title": "Runs the image team", "voice": {"gender": "m", "age": 29, "accent": "Barcelona", "mood": "playful, exact, looks at ceilings"}},
+  "b": {"cast": "hijab_woman", "name": "Samira Azzouzi", "title": "Decides what counts as a kitchen", "voice": {"gender": "f", "age": 35, "accent": "Tangier, long in Barcelona", "mood": "sharp, humorous, a judge at heart"}} },
+ "receptionist": {"cast": "beach_man", "name": "Oleguer"},
+ "posters": ["Is this a kitchen?", "Mirrors lie politely", "What is missing?"], "board": "Bathroom or very wet room?",
+ "goals": [],
+ "hints": [
+  {"id": "h_missing", "where": "poster", "text": "\"What is missing?\" Twenty-four small photos of a house, all wonderful. In the twenty-fifth frame there is nothing. It says: \"Ask about this one.\""},
+  {"id": "h_mirror", "where": "demo", "text": "On the screen a bathroom, and in the mirror a photographer in socks. The system has drawn a box round him: \"Person, 97 %. Not included in the price.\""},
+  {"id": "h_stove", "where": "desk", "text": "Oleguer at the desk: \"They argued for two days about a room with a bed and a stove. In the end Samira made a new category. It is called \"student\".\""},
+  {"id": "h_flamingo", "where": "bar", "text": "A man at the bar has a flamingo on his mug: \"The system said \"swimming pool\" to a blue tarpaulin. Since then Biel has collected everything that is blue and not a pool. There are four hundred of them.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "b", "say": "Quick, look at the screen, do not think: a room, a bed on the left, a stove on the right, and a shower behind the wardrobe. What is it?", "do": "point", "shot": "wide", "options": [
+   {"text": "That depends on who is asking. For a buyer it is a studio, for an insurer it is three things too close together.", "tone": "honest", "add": {"craft": 7, "fit": 2}, "then": "for"},
+   {"text": "\"Student.\" You have a category of your own for that, as far as I know.", "tone": "bold", "secret": "h_stove", "add": {"nerve": 6, "craft": 2}, "sets": "homework", "then": "student"},
+   {"text": "My first flat! Who gave you the photo?", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "mine"},
+   {"text": "Hard to say. It could be anything.", "tone": "safe", "add": {"craft": -3, "nerve": -3}, "then": "unclear"}] },
+  "for": {"who": "a", "say": "\"Who is asking.\" Samira has been trying to teach that to the engineers for four years. I am an engineer. I have got it now.", "do": "nod", "shot": "close"},
+  "student": {"who": "b", "say": "It went live on a Friday. By Monday there were eleven thousand of them. I felt a great tenderness for that country.", "do": "laugh", "shot": "close"},
+  "mine": {"who": "b", "say": "They all say that! Everybody in this office has lived there. We should have a reunion, only we would not all fit in.", "do": "laugh", "shot": "close"},
+  "unclear": {"who": "b", "say": "It could. But at the end there has to be a word. A million photos a day, and none of them accepts a shrug.", "do": "think", "shot": "close"} } },
+ "case": { "goal": {"text": "Notice which photo is not there", "flag": "missing"}, "nodes": {
+  "q": {"who": "a", "say": "A house, twenty-four photos. Large windows, clean kitchen, garden, a very good garden. The system says: condition excellent. The customer wants to know whether that can be relied on. What do you look at?", "do": "point", "shot": "screen", "seconds": 25, "options": [
+   {"text": "At the list of rooms. There are photos of the kitchen, the living room, three bedrooms. How many bathrooms does the text promise?", "tone": "honest", "add": {"craft": 10, "fit": 1}, "sets": "missing", "then": "count"},
+   {"text": "At the twenty-fifth one. What did they not photograph? Nobody forgets a bathroom by accident.", "tone": "bold", "secret": "h_missing", "add": {"craft": 11, "nerve": 3}, "sets": ["missing", "homework"], "then": "frame"},
+   {"text": "At the score. If it is above ninety per cent, it is all right.", "tone": "safe", "add": {"craft": -3}, "then": "score"},
+   {"text": "At the garden. If somebody looks after a garden, then the house is in order as well.", "tone": "bluff", "add": {"craft": -6}, "then": "nicer"}] },
+  "count": {"who": "b", "say": "Two, says the text. Not one in the pictures. We now report that as well: \"excellent, as far as one can see\". It is the most honest line in the product.", "do": "nod", "shot": "close"},
+  "frame": {"who": "a", "say": "It was turquoise. All of it. The ceiling, too. The agent wrote to us: \"I was hoping that nobody would ask.\"", "do": "laugh", "shot": "close"},
+  "score": {"who": "b", "say": "It was sure at ninety-six per cent. Of everything that it had been shown. I know people like that.", "do": "frown", "shot": "close"},
+  "nicer": {"who": "b", "say": "It was the neighbour's garden. A very good garden.", "do": "think", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "b", "say": "Somewhere a woman is selling her house. A machine looks at her photos and says \"condition: average\". Perhaps it changes the price. She does not know us, she never will. Whom does she ring?", "do": "lean", "shot": "close", "options": [
+   {"text": "Somebody has to be able to tell her why. So the system must show which photo it was, and somebody must be able to correct it.", "tone": "honest", "add": {"fit": 5, "craft": 5}, "then": "reason"},
+   {"text": "You. If you build the judge, you need an office hour as well.", "tone": "bold", "add": {"nerve": 9}, "then": "you"},
+   {"text": "That is a matter for the customer, you only supply the technology.", "tone": "safe", "add": {"fit": -4, "nerve": -3}, "then": "customer"},
+   {"text": "Her nephew. He should have switched the lamp on for the photo.", "tone": "funny", "add": {"fit": 5, "nerve": 1}, "sets": "laughed", "then": "lamp"}] },
+  "reason": {"who": "a", "say": "The photo and the reason. We show it to the customer. Whether he passes it on to her ... no, you are right. That sentence does not end there.", "do": "nod", "shot": "close"},
+  "you": {"who": "b", "say": "An office hour. For a woman in Tampa. ... I would do it. On Thursdays. I am quite serious.", "do": "think", "shot": "close"},
+  "customer": {"who": "b", "say": "I have said that sentence before, in a meeting. I did not like my voice while I was saying it.", "do": "frown", "shot": "close"},
+  "lamp": {"who": "a", "say": "That does make a difference of half a grade! We measured it. A lamp for nine euros.", "do": "laugh", "shot": "close"} } },
+ "yours": { "nodes": {
+  "q": {"who": "a", "say": "Your questions, please. We will say how sure we are after each answer. In per cent, it is an occupational disease.", "do": "sit", "shot": "two", "options": [
+   {"text": "What is the most beautiful blue thing that is not a pool?", "tone": "funny", "secret": "h_flamingo", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "blue"},
+   {"text": "What do you do with the photographer in the mirror?", "tone": "honest", "secret": "h_mirror", "add": {"craft": 7, "fit": 2}, "sets": ["asked", "homework"], "then": "socks"},
+   {"text": "When two people in your team see two different rooms, who is right?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "disagree"},
+   {"text": "A kitchen in Texas and one in Tokyo. Does the system know that they are both kitchens?", "tone": "honest", "add": {"craft": 6, "fit": 3}, "sets": "asked", "then": "place"},
+   {"text": "Which laptops do you work with?", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "tools"}] },
+  "blue": {"who": "a", "say": "A paddling pool full of flamingos made of plastic. It is a border case. Samira and I do not talk about it at lunch. Fifty per cent.", "do": "laugh", "shot": "close"},
+  "socks": {"who": "b", "say": "We report him, kindly. The agent takes a new photo. In the new one he was gone, and a cat was sitting there. The cat passed. Ninety-nine per cent.", "do": "nod", "shot": "close"},
+  "disagree": {"who": "b", "say": "At first both. Then I ask what each of them saw. If they stay with it after that, it is the category that is wrong and not the person. Eighty per cent.", "do": "think", "shot": "close"},
+  "place": {"who": "a", "say": "Not at first. It had learnt that kitchens have an island. We had to show it small ones, thousands. Mine is in there as well. Under \"compact\". One hundred per cent.", "do": "nod", "shot": "close"},
+  "tools": {"who": "b", "say": "With the ones that see best. But most of the mistakes I find with my eyes closed, afterwards, on the tram.", "do": "coffee", "shot": "close"} } },
+ "hired": [{"who": "b", "say": "Category: colleague. Confidence: very high. And I looked at what was missing. Nothing important."}, {"who": "a", "say": "Come, I will take a photo of you for the wall. Put the lamp on! ... Half a grade better at once. Welcome."}],
+ "failed": {
+  "craft": {"who": "a", "say": "It is a no for today. You look at what is there. We also have to see what is not there. Look at an advert for a flat this evening, and write down which room is missing. You will never stop doing it.", "why": "They liked your eye, but you did not ask often enough what was missing."},
+  "fit": {"who": "b", "say": "You know what you think. But here we are wrong for a living, eight hours a day, and one has to be able to do that together, and gently. I could not picture it yet. No, this time.", "why": "They believe that you see well. They wanted somebody one likes to be wrong with."},
+  "nerve": {"who": "b", "say": "You like to leave things open. But in the end somebody has to say: it is a kitchen, and I answer for it. I waited for that. Not yet, come back with an opinion.", "why": "They liked you, but you did not commit yourself."} },
+ "open": ["data", "software", "customers"],
+ "jobs": []
+}

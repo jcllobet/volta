@@ -1,0 +1,65 @@
+{
+ "id": "eroots-analytic", "name": "eroots analytic", "seen": "2026-12-25", "site": "https://eroots.tech/", "room": "glass", "gift": "mug",
+ "facts": ["Software and engineering services for power grids (eroots.tech)", "The Map shows published capacity and past curtailment in the Iberian grid (eroots.tech)", "VeraGrid and GSLV work through thousands of scenarios in seconds (eroots.tech)", "Works for developers of solar parks, batteries and data centres, and for investors (eroots.tech)"],
+ "slots": {"product": "the grid model", "customer": "a solar developer near Lleida", "customers": "project developers", "mishap": "the model says yes and the substation says no"},
+ "people": {
+  "a": {"cast": "sat-aina", "name": "Queralt Balaguer", "title": "Runs the grid studies", "voice": {"gender": "f", "age": 35, "accent": "Barcelona", "mood": "bright, fast, draws while she speaks"}},
+  "b": {"cast": "perk-tom", "name": "Martí Abril", "title": "Builds the calculating engine", "voice": {"gender": "m", "age": 38, "accent": "Vilafranca", "mood": "slow to speak, funny late, distrusts round numbers"}} },
+ "receptionist": {"cast": "beach_man", "name": "Unai"},
+ "posters": ["It is always a Sunday", "50.00 or a phone call", "Draw the line first"], "board": "Where does it go at noon?",
+ "goals": [],
+ "hints": [
+  {"id": "h_sunday", "where": "poster", "text": "\"It is always a Sunday.\" Below it the curve of a day in May: at noon there is a mountain of sun and hardly anybody who needs it. Somebody has drawn a paella into the hollow."},
+  {"id": "h_race", "where": "demo", "text": "On the screen a counter: 8,000 scenarios in the time it takes to say \"transformer\". Below it by hand: \"Said by Martí. When Queralt says it: 4,000.\""},
+  {"id": "h_kettle", "where": "desk", "text": "Unai at the desk: \"We are not allowed to have the kettle and the toaster on together. Yes, here. Yes, everybody has made that joke already.\""},
+  {"id": "h_swing", "where": "bar", "text": "A student at the bar explains it with a spoon: \"Queralt taught her nephew inertia with a swing. Now he says: too much sun, not enough grandmother on the swing.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "a", "say": "Quick, before it goes out! ... Too late. The fuse. Kettle and toaster. In a firm for power grids. Please tell nobody. What would you do now, in the dark?", "do": "stand", "shot": "wide", "options": [
+   {"text": "Switch off the toaster first, and then the fuse on again. Otherwise we will meet here again in ten seconds.", "tone": "honest", "add": {"craft": 6, "fit": 3}, "then": "first"},
+   {"text": "Ask who made toast. Not to punish them, but there must be a plan for breakfast.", "tone": "bold", "add": {"nerve": 5, "craft": 3}, "then": "who"},
+   {"text": "Say to the customers that we are running a live simulation.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "call"},
+   {"text": "Wait until somebody from maintenance comes.", "tone": "safe", "add": {"craft": -3, "nerve": -3}, "then": "wait"}] },
+  "first": {"who": "b", "say": "... First take away the load, then switch on. You would be astonished how many people do it the other way round. With towns.", "do": "nod", "shot": "close"},
+  "who": {"who": "a", "say": "It was me! It is always me! Eight to nine is toast, from nine it is tea. The plan hangs in the kitchen, and I wrote it.", "do": "laugh", "shot": "close"},
+  "call": {"who": "b", "say": "... \"Islanded operation.\" We have already used that one. For a birthday cake.", "do": "laugh", "shot": "close"},
+  "wait": {"who": "b", "say": "... Maintenance is me. I am sitting here. I am also waiting.", "do": "think", "shot": "close"} } },
+ "case": { "goal": {"text": "Find the hour that decides", "flag": "hour"}, "nodes": {
+  "q": {"who": "a", "say": "Real life. A developer wants to connect forty megawatts of sun near Lleida. The published map says: fifty are free. He has ordered the cava. What do you look at before you let him open it?", "do": "point", "shot": "screen", "seconds": 20, "options": [
+   {"text": "Who else has asked for the same fifty. The map shows what is free, not who is standing in the queue.", "tone": "honest", "add": {"craft": 10, "fit": 1}, "sets": "hour", "then": "queue"},
+   {"text": "A Sunday in May, at noon. Everybody has sun and nobody has the washing on. That is the hour that decides.", "tone": "bold", "secret": "h_sunday", "add": {"craft": 11, "nerve": 2}, "sets": ["hour", "homework"], "then": "may"},
+   {"text": "The average over a year.", "tone": "safe", "add": {"craft": -3}, "then": "year"},
+   {"text": "Nothing. Forty is less than fifty.", "tone": "bluff", "add": {"craft": -7}, "then": "yes"}] },
+  "queue": {"who": "b", "say": "Two others. One of them was his brother-in-law. I would have liked to show you the telephone call as a curve.", "do": "nod", "shot": "close"},
+  "may": {"who": "a", "say": "There, with the paella! In that hour he would have had to switch off half of it. So now there is a battery, and the cava comes in the evening.", "do": "laugh", "shot": "close"},
+  "year": {"who": "b", "say": "... On average the river is one metre deep. My father used to say that, and he could not swim.", "do": "think", "shot": "close"},
+  "yes": {"who": "b", "say": "... True. And February is shorter than August. It does not tell you where the current goes at noon.", "do": "frown", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "b", "say": "... Our best report last year had one page. It said: do not build here. The customer paid, was silent, and has not rung again. Is that a good business?", "do": "lean", "shot": "close", "options": [
+   {"text": "He did not ring because he was busy building somewhere else. One page was cheaper than one mast.", "tone": "honest", "add": {"fit": 4, "craft": 6}, "then": "saved"},
+   {"text": "Ring him. Ask him. And if he is angry, the page was still right.", "tone": "bold", "add": {"nerve": 9}, "then": "ring"},
+   {"text": "Perhaps the page could have been put a little more positively.", "tone": "safe", "add": {"fit": -4, "nerve": -3}, "then": "soft"},
+   {"text": "You should have written ninety pages. Then he would not have noticed until summer.", "tone": "funny", "add": {"fit": 5, "nerve": 1}, "sets": "laughed", "then": "long"}] },
+  "saved": {"who": "b", "say": "... That is a comfort. And a calculation. I like it when it is both.", "do": "nod", "shot": "close"},
+  "ring": {"who": "a", "say": "Martí, we could do that. Today. You talk. No, I talk. No, really, you, that would frighten him less.", "do": "think", "shot": "close"},
+  "soft": {"who": "b", "say": "... \"Build here with less joy\"? The transformer does not read adjectives.", "do": "frown", "shot": "close"},
+  "long": {"who": "a", "say": "The others do that! With a summary at the end, in which it says \"in principle\"!", "do": "laugh", "shot": "close"} } },
+ "yours": { "nodes": {
+  "q": {"who": "a", "say": "And now you. Martí answers slowly, please do not fall into his pauses. He is not finished then.", "do": "sit", "shot": "two", "options": [
+   {"text": "Martí, would you please say \"transformer\"?", "tone": "funny", "secret": "h_race", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "word"},
+   {"text": "Explain it to me with the swing, too. What is the grandmother?", "tone": "honest", "secret": "h_swing", "add": {"craft": 7, "fit": 3}, "sets": ["asked", "homework"], "then": "swing"},
+   {"text": "When did reality last do something that was not in your eight thousand scenarios?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "off"},
+   {"text": "Why does nobody simply lay a second cable to the kitchen?", "tone": "honest", "secret": "h_kettle", "add": {"fit": 5, "nerve": 1}, "sets": ["asked", "homework"], "then": "kettle"},
+   {"text": "No, I find the energy transition very important.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
+  "word": {"who": "b", "say": "... Trans ... for ... mer. ... Six thousand. I was nervous.", "do": "laugh", "shot": "close"},
+  "swing": {"who": "a", "say": "The heavy old turbines. They keep swinging when somebody lets go. Sun and wind stop at once, so somebody has to play the grandmother. We work out who.", "do": "nod", "shot": "close"},
+  "off": {"who": "b", "say": "... A stork. On the insulator. We now have a scenario with a stork. It is number 8,001.", "do": "think", "shot": "close"},
+  "kettle": {"who": "b", "say": "... I have calculated it. It is cheaper to drink tea at nine. She did not speak to me until eleven.", "do": "laugh", "shot": "close"},
+  "none": {"who": "b", "say": "... Yes. So do we. That is why we look at the fuse.", "do": "think", "shot": "close"} } },
+ "hired": [{"who": "a", "say": "Connected! Martí, look at the frequency: exactly fifty. That has never happened with a new person before."}, {"who": "b", "say": "... 49.98. But that is within the limits. ... I am glad. One cannot see it now. It will come this afternoon."}],
+ "failed": {
+  "craft": {"who": "a", "say": "Not this time. You like to believe a number as soon as it is printed. Take any number out of the newspaper and find out at what hour it is true. If that is fun, please come back.", "why": "They liked your pace, but you did not ask the numbers enough questions."},
+  "fit": {"who": "b", "say": "... You are fast. I am not. ... Here somebody has to be able to wait until the other one has thought it through, and I was not sure that you would enjoy that. I am sorry.", "why": "They believe that you can do it. They were not sure that you would wait for a slow thought."},
+  "nerve": {"who": "a", "say": "There is always a developer with the cava in his hand, and he is always charming. We are paid for \"one moment, please\". I did not hear it clearly enough from you. Not yet.", "why": "They liked you, but the \"one moment, please\" was too quiet."} },
+ "open": ["software", "data", "sales"],
+ "jobs": []
+}

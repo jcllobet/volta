@@ -1,0 +1,65 @@
+{
+ "id": "vixiees", "name": "vixiees", "seen": "2026-12-25", "site": "https://www.vixiees.com/", "room": "loft", "gift": "cap",
+ "facts": ["Decides who a salesperson should contact next and puts that one person in front of them (vixiees.com)","Its example: a lead comes in on Friday at 20:14, when nobody is there; an agent replies on WhatsApp (vixiees.com)","\"Vixiees obliges every seller to follow your process\" (vixiees.com, translated)","More than 600 salespeople work with it every day (vixiees.com)"],
+ "slots": {"product":"the page with the next call","customer":"a kitchen studio in Terrassa","customers":"sales teams","mishap":"the reminder reminds you of the reminder"},
+ "people": {
+  "a": {"cast":"student_m","name":"Eric Pla","title":"Runs the follow-ups","voice":{"gender":"m","age":27,"accent":"Sant Boi","mood":"restless, friendly, never forgets"}},
+  "b": {"cast":"student_f","name":"Naiara Quer","title":"Reads the call lists","voice":{"gender":"f","age":26,"accent":"Eixample","mood":"quick, cheeky, incorruptible"}} },
+ "receptionist": {"cast":"office_woman","name":"Lídia"},
+ "posters": ["Friday, 20:14","One thing at a time","And then? And then?"], "board": "Nobody rang him back",
+ "goals": [],
+ "hints": [
+  {"id":"h_knot","where":"desk","text":"Lídia has knots in her handkerchief, three of them: \"From before we had the program. I still know what two of them are for. The third one worries me.\""},
+  {"id":"h_friday","where":"poster","text":"\"Friday, 20:14.\" A photograph of a dark office. Only one telephone is lit up. Somebody has drawn a speech bubble on it: \"Hello? I would like to buy a kitchen?\""},
+  {"id":"h_eleven","where":"demo","text":"A list on the screen: 40 calls, all ticked, from 17:31 to 17:42. Naiara's handwriting: \"Forty people in eleven minutes. Either he is a genius, or he can tick.\""},
+  {"id":"h_gym","where":"bar","text":"\"Eric wanted to cancel his gym,\" says somebody at the bar. \"They rang him up six times, so kindly and at exactly the right moment, that he is now an instructor there.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"b","say":"There you are! 10:02: you ring the bell. 10:03: Eric offers you water, no answer. 10:05: he offers you water again. It is 10:06. He cannot help it. Would you like some water?","do":"laugh","shot":"two", "options": [
+   {"text":"Ask me again on Thursday, at ten past eleven. That is a good time for me.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"thursday"},
+   {"text":"Yes. I had not heard it the first time. That is probably the reason why one asks twice.","tone":"honest","add":{"fit":5,"craft":2},"then":"twice"},
+   {"text":"Why at 10:05? What had changed since 10:03?","tone":"bold","add":{"nerve":6,"craft":2},"then":"changed"},
+   {"text":"No, thank you, please do not go to any trouble.","tone":"safe","add":{"nerve":-3,"fit":-2},"then":"trouble"}] },
+  "thursday": {"who":"a","say":"Thursday, 11:10. I have written it down. ... You think that is a joke. You will see.","do":"write","shot":"close"},
+  "twice": {"who":"b","say":"\"Had not heard it.\" That is eight out of ten! They are not against it, they were just on the stairs!","do":"nod","shot":"close"},
+  "changed": {"who":"a","say":"You had sat down. Then people suddenly notice that they are thirsty. ... You asked that as if you worked here.","do":"laugh","shot":"close"},
+  "trouble": {"who":"a","say":"I will try again at 10:15.","do":"think","shot":"close"} } },
+ "case": { "goal": {"text":"Find out what the ticks mean","flag":"ticks"}, "nodes": {
+  "q": {"who":"a","say":"A kitchen studio. The boss is delighted: his salesman ticks off every call on the list, a hundred per cent! But he does not sell anything. The boss asks us for longer lists. What do we do?","do":"point","shot":"screen","seconds":20, "options": [
+   {"text":"Sit beside the salesman for an hour. Before that I would not say one word to the boss.","tone":"honest","add":{"craft":9,"fit":3},"sets":"ticks","then":"beside"},
+   {"text":"Look at the clock. Forty calls in eleven minutes, those are not calls. And then ask him why.","tone":"bold","secret":"h_eleven","add":{"craft":11,"nerve":1},"sets":["ticks","homework"],"then":"clock"},
+   {"text":"Make the list longer, that is what the customer wants.","tone":"safe","add":{"craft":-5,"nerve":-1},"then":"longer"},
+   {"text":"Tell the boss that his salesman is cheating.","tone":"bluff","add":{"fit":-6,"craft":-1},"then":"cheating"}] },
+  "beside": {"who":"b","say":"He was afraid of the telephone. Since a gentleman shouted at him in May. So he ticked. We deleted thirty-nine, and he rang ONE. She bought a kitchen.","do":"nod","shot":"close"},
+  "clock": {"who":"b","say":"My handwriting! Yes! And he said: \"I thought nobody looked at that.\" He was relieved. Forty is not a list, it is a wall.","do":"nod","shot":"close"},
+  "longer": {"who":"a","say":"Then he ticks for twenty-two minutes. He is really very quick by now.","do":"coffee","shot":"close"},
+  "cheating": {"who":"b","say":"Then the boss has one salesman less and still the same list. The next one will be able to tick, too.","do":"frown","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"b","say":"It says on our page that we \"oblige\" every salesperson to follow the process. I would not have written that word. I have an aunt who sells kitchens, and she obliges nobody and forgets nobody. Are we a help or a whip?","do":"think","shot":"close", "options": [
+   {"text":"Ask the one who has it open all day. If he would switch it on without his boss, it is a help.","tone":"honest","add":{"fit":6,"craft":4},"then":"switch"},
+   {"text":"Take the word out. Your aunt would buy \"never forgets anybody\". She would not buy \"obliges\".","tone":"bold","add":{"nerve":8,"craft":1},"then":"word"},
+   {"text":"Processes are there to be followed.","tone":"safe","add":{"nerve":-3,"fit":-4},"then":"process"},
+   {"text":"Does your aunt have a list?","tone":"funny","add":{"fit":6},"sets":"laughed","then":"aunt"}] },
+  "switch": {"who":"a","say":"I would. I have it at home, for my grandmother. \"Ring her, she has just had lunch.\" It is never wrong.","do":"nod","shot":"close"},
+  "word": {"who":"b","say":"\"Never forgets anybody.\" Eric. Write that down. And remind me of it. And remind yourself that you have to remind me.","do":"laugh","shot":"close"},
+  "process": {"who":"b","say":"You ought to meet our third knot at reception.","do":"coffee","shot":"close"},
+  "aunt": {"who":"b","say":"Birthdays. And who has a dripping tap. That is the best list I have ever seen, it is stuck to her refrigerator.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"a","say":"Your turn. Take your time. If nothing comes, I will ask again in two minutes, I have set it already.","do":"sit","shot":"two", "options": [
+   {"text":"When should one stop? After how many tries does friendly become a nuisance?","tone":"bold","add":{"craft":5,"nerve":5},"sets":"asked","then":"stop"},
+   {"text":"What do you teach at the gym?","tone":"funny","secret":"h_gym","add":{"fit":8},"sets":["asked","homework","laughed"],"then":"gym"},
+   {"text":"Did the one with the kitchen get an answer, on that Friday?","tone":"honest","secret":"h_friday","add":{"fit":7,"craft":2},"sets":["asked","homework"],"then":"kitchen"},
+   {"text":"Could somebody please find out what the third knot is for?","tone":"funny","secret":"h_knot","add":{"fit":7,"nerve":1},"sets":["asked","homework","laughed"],"then":"knot"},
+   {"text":"No questions at the moment, I will get in touch.","tone":"safe","add":{"nerve":-6,"fit":-1},"then":"touch"}] },
+  "stop": {"who":"b","say":"When somebody says no. Then it is over, for good, and we are strict about it. \"No answer\" is not a no. A no is a no.","do":"nod","shot":"close"},
+  "gym": {"who":"a","say":"Back. ... I only wanted to hand in a form. It is an outstanding team, I have learnt so much from them.","do":"laugh","shot":"close"},
+  "kitchen": {"who":"b","say":"At 20:14 and nine seconds. He was sitting on a cardboard box, in his new flat. He wrote: \"Oh! Somebody is there!\"","do":"nod","shot":"close"},
+  "knot": {"who":"a","say":"I remind her of it every Monday. That she has forgotten it. It does not help, but we both know where we stand.","do":"laugh","shot":"close"},
+  "touch": {"who":"b","say":"\"I will get in touch.\" Six hundred salespeople have a tick box for that sentence. It is called \"never\".","do":"think","shot":"close"} } },
+ "hired": [{"who":"b","say":"So, next step, only one, right in front of you: say yes. ... Do not look at Eric. He is already holding his breath."},{"who":"a","say":"10:41: YES. I am so happy. I will ask you tomorrow morning if you are happy as well. And on Thursday at 11:10 about the water."}],
+ "failed": {
+  "craft": {"who":"a","say":"No, today it is a no. You counted the ticks, and nobody had been on the telephone. Look for a number in your life that looks great and means nothing. My steps, for example. Then get in touch, or I will.","why":"They liked you, but you believed the ticks."},
+  "fit": {"who":"b","say":"It is a no. Clever, all of it. But that salesman ticks because he is afraid of the telephone, and you had already filed him away. We are there for him. That is what I would have wanted to hear.","why":"They believe that you can do the work. They missed a thought for the one with the list."},
+  "nerve": {"who":"a","say":"The boss wanted a longer list, and you were on your way to the printer. He is nice, he is only wrong. You have to be able to say that. I will ask you again in half a year. I have set it.","why":"You suspected that the list was the problem, and you made it longer."} },
+ "open": ["sales","customers","software"],
+ "jobs": []
+}

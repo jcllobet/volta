@@ -1,0 +1,63 @@
+{
+ "id": "kokuai", "name": "kokuai", "seen": "2026-12-25", "site": "https://kokuai.com/", "room": "loft", "gift": "mug",
+ "facts": ["Keeps clinics in touch with patients over WhatsApp: appointments, reminders, consents, payments, reviews (kokuai.com)", "Clinics wake up patients who have not come for a long time with recalls that can be measured (kokuai.com)", "Works together with the clinic's own diary and management program (kokuai.com)"],
+ "slots": {"product": "the reminder by WhatsApp", "customer": "a dentist's receptionist in Terrassa", "customers": "clinics", "mishap": "the reminder arrives during the appointment"},
+ "people": {
+  "a": {"cast": "seq-ines", "name": "Inés Baena", "title": "Runs product and clinics", "voice": {"gender": "f", "age": 34, "accent": "Barcelona", "mood": "attentive, amused by people, writes very short messages"}},
+  "b": {"cast": "dad", "name": "Josep Arquer", "title": "Teaches the assistant to read", "voice": {"gender": "m", "age": 51, "accent": "Manresa", "mood": "gentle, thorough, collects odd replies"}} },
+ "receptionist": {"cast": "tourist_woman", "name": "Aina"},
+ "posters": ["\"Ok\" is not a yes", "Shorter. Even shorter.", "Never at 7 a.m."], "board": "What did they mean?",
+ "goals": [],
+ "hints": [
+  {"id": "h_ok", "where": "poster", "text": "\"\"Ok\" is not a yes.\" Below it a list: \"Ok = read. Ok! = coming. Ok. = angry. Okeeey = on the way, late. Thumb = ask Josep.\""},
+  {"id": "h_wall", "where": "demo", "text": "A wall of printed replies to the same reminder. \"Yes.\" \"Who is this?\" \"I am already sitting here.\" \"My husband says yes, but he does not know it yet.\""},
+  {"id": "h_seven", "where": "desk", "text": "Aina at the desk: \"Once a reminder went out at seven in the morning, on a Sunday. To Josep. He is his own test patient. Since then nothing leaves the house before nine.\""},
+  {"id": "h_loli", "where": "bar", "text": "A developer, with his mouth full: \"In Terrassa there is a receptionist called Loli. Inés sends her every new sentence first. If Loli says 'Nobody talks like that', it goes in the bin.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "b", "say": "Listen, just come in: we send \"Your appointment is tomorrow at ten. Are you coming?\" And a gentleman answers: \"Uf.\" Only that. Inés says that it means yes. I say no. You are the third.", "do": "sit", "shot": "wide", "options": [
+   {"text": "Neither. It means: \"I am afraid.\" I would write back and ask whether another day would be easier.", "tone": "honest", "add": {"craft": 7, "fit": 3}, "then": "ask"},
+   {"text": "It means no, and he is too polite. The slot is still worth something today, tomorrow it is not.", "tone": "bold", "add": {"nerve": 5, "fit": 4}, "then": "no"},
+   {"text": "That is exactly what I say, and then I go, and complain about it for a week.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "me"},
+   {"text": "The answer is invalid. He should press 1 or 2.", "tone": "safe", "add": {"fit": -3, "nerve": -3}, "then": "unclear"}] },
+  "ask": {"who": "a", "say": "We asked. He wrote: \"Will it hurt?\" It was a cleaning. He came with a scarf and a friend.", "do": "nod", "shot": "close"},
+  "no": {"who": "b", "say": "You think like Loli! She rang somebody from the waiting list before I had finished reading the \"Uf\".", "do": "laugh", "shot": "close"},
+  "me": {"who": "a", "say": "Then you are nine per cent of our patients. The loyal nine per cent. They always come, and they always sigh.", "do": "laugh", "shot": "close"},
+  "unclear": {"who": "b", "say": "He would press 3. There is always somebody who presses 3. I love them.", "do": "think", "shot": "close"} } },
+ "case": { "goal": {"text": "Save the morning at the clinic", "flag": "morning"}, "nodes": {
+  "q": {"who": "a", "say": "A dental clinic, four chairs. Tomorrow morning there are three gaps, because people cancelled at nine in the evening. And two hundred patients have not been for a year. The receptionist starts at eight. What now?", "do": "point", "shot": "screen", "seconds": 20, "options": [
+   {"text": "Write to a few, not to all: the ones who like mornings and are due in any case. First come, first served, and say so.", "tone": "honest", "add": {"craft": 10, "fit": 2}, "sets": "morning", "then": "few"},
+   {"text": "Ask Loli which three she would ring. And then teach the system to choose like Loli.", "tone": "bold", "secret": "h_loli", "add": {"craft": 10, "nerve": 4}, "sets": ["morning", "homework"], "then": "loli"},
+   {"text": "Write to all two hundred at once. Somebody will come.", "tone": "safe", "add": {"craft": -4}, "then": "all"},
+   {"text": "Charge the three who cancelled, then they will learn.", "tone": "bluff", "add": {"craft": -5, "fit": -3}, "then": "fee"}] },
+  "few": {"who": "b", "say": "Twelve messages, three yeses, in nineteen minutes. And one gentleman wrote that he did not have time but that it was nice to hear from us.", "do": "nod", "shot": "close"},
+  "loli": {"who": "a", "say": "We did exactly that! She said: \"Not him, he talks. Not her, she is in Menorca. That one, she works next door.\" It took us five months to build that.", "do": "laugh", "shot": "close"},
+  "all": {"who": "b", "say": "Fifty said yes. For three gaps. At eight o'clock the receptionist had forty-seven people who were offended, and one cup of coffee.", "do": "frown", "shot": "close"},
+  "fee": {"who": "a", "say": "One of them had cancelled because his daughter was being born. We sent flowers and not an invoice.", "do": "think", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "a", "say": "There are receptionists who know at the first \"hello\" who is ringing, and how the knee is. Then we come along, and the \"hello\" is written by a program. Be honest: are we taking something away?", "do": "lean", "shot": "close", "options": [
+   {"text": "From the ninety calls that only say \"yes, tomorrow at ten\": gladly. The one about the knee has to land with her.", "tone": "honest", "add": {"fit": 6, "craft": 4}, "then": "yes10"},
+   {"text": "You can. Go and look at what she does with the time she has gained. If nobody can tell you, then you have.", "tone": "bold", "add": {"nerve": 9}, "then": "look"},
+   {"text": "No, you are relieving the staff of a burden.", "tone": "safe", "add": {"fit": -5, "nerve": -2}, "then": "relief"},
+   {"text": "How is the knee?", "tone": "funny", "add": {"fit": 5, "nerve": 1}, "sets": "laughed", "then": "knee"}] },
+  "yes10": {"who": "b", "say": "We have a rule for that: as soon as somebody writes about pain, about fear or about a dog, a human being takes over. The dog was my idea.", "do": "nod", "shot": "close"},
+  "look": {"who": "a", "say": "We looked. In Terrassa she now goes round to the waiting room and sits down with people. In another clinic they gave her the filing. We are talking to them.", "do": "think", "shot": "close"},
+  "relief": {"who": "b", "say": "The word was in our brochure. Loli read it, looked at me and asked: \"Which burden, dear?\"", "do": "coffee", "shot": "close"},
+  "knee": {"who": "a", "say": "Better, thank you! You see? A program would have asked me for my date of birth.", "do": "laugh", "shot": "close"} } },
+ "yours": { "nodes": {
+  "q": {"who": "b", "say": "Your turn now. You can press 1, 2 or 3. Or simply talk, that is allowed here.", "do": "sit", "shot": "two", "options": [
+   {"text": "Did the husband come who did not know it yet?", "tone": "funny", "secret": "h_wall", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "husband"},
+   {"text": "What does a thumb mean?", "tone": "honest", "secret": "h_ok", "add": {"craft": 7, "fit": 2}, "sets": ["asked", "homework"], "then": "thumb"},
+   {"text": "Josep, what did you answer yourself, on that Sunday at seven?", "tone": "bold", "secret": "h_seven", "add": {"nerve": 7, "craft": 2}, "sets": ["asked", "homework"], "then": "sunday"},
+   {"text": "What will the assistant never be allowed to answer by itself?", "tone": "honest", "add": {"craft": 6, "fit": 3}, "sets": "asked", "then": "never"}] },
+  "husband": {"who": "a", "say": "He did! Very well shaved, and very surprised. He now has an appointment every six months. He finds out about it on the evening before.", "do": "laugh", "shot": "close"},
+  "thumb": {"who": "b", "say": "From patients: \"seen\". From dentists: \"yes\". From my brother: nothing at all. That is why the assistant asks again after a thumb.", "do": "nod", "shot": "close"},
+  "sunday": {"who": "b", "say": "\"Uf.\"", "do": "laugh", "shot": "close"},
+  "never": {"who": "a", "say": "Whether it is something bad. Then it writes one sentence only: \"Somebody is going to ring you today.\" And somebody does ring. We check that.", "do": "nod", "shot": "close"} } },
+ "hired": [{"who": "a", "say": "\"Your job starts on Monday at nine. Are you coming?\" ... Say something. But please not \"Uf\"."}, {"who": "b", "say": "And not a thumb either! ... \"Yes.\" With a full stop. You do not know how rare that is. I am going to print it out."}],
+ "failed": {
+  "craft": {"who": "a", "say": "This time it is a no. You like big solutions, and most mornings need a small one. Sit down beside a receptionist for one morning, if she lets you. She has solved it before you have found the button.", "why": "They liked your ideas, but you reached for the big solution first."},
+  "fit": {"who": "b", "say": "You know how to build things, and I say that with respect. But \"Uf\" is a whole person. I was missing the moment when you wondered who he was. So no, for now.", "why": "They believe that you can build it. They missed curiosity about who was writing."},
+  "nerve": {"who": "a", "say": "In a clinic there are the dentist, the receptionist and the patient, and somebody has to decide what the message says. With you I had the feeling that you were waiting to see which of us was winning. Not yet.", "why": "They liked you, but you waited to see which side was winning."} },
+ "open": ["product", "customers", "software"],
+ "jobs": []
+}

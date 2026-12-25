@@ -1,0 +1,72 @@
+{
+ "id": "amenitiz", "name": "Amenitiz", "seen": "2026-12-25", "site": "https://amenitiz.com/en", "room": "loft", "gift": "mug",
+ "facts": ["Runs bookings, payments and websites for more than 15,000 independent hotels in Europe (adverts, 2026)", "The channel manager keeps the listings on more than 150 booking portals in step (amenitiz.com)", "Ami prepares answers to guests in the guest's own language (amenitiz.com)", "Live in 30 days, no tech skills required, human support (amenitiz.com)"],
+ "slots": {"product": "the hotel system", "customer": "a hotel owner in Cadaqués", "customers": "hotel owners", "mishap": "room seven is sold twice"},
+ "people": {
+  "a": {"cast": "qid-rosa", "name": "Montse Alsina", "title": "Runs the Barcelona office", "voice": {"gender": "f", "age": 41, "accent": "Barcelona", "mood": "brisk, hospitable, counts everything in rooms"}},
+  "b": {"cast": "hoodie_man", "name": "Dani Zurita", "title": "Brings new hotels on board", "voice": {"gender": "m", "age": 29, "accent": "Andalusian, long in Barcelona", "mood": "cheerful, patient on the phone"}} },
+ "receptionist": {"cast": "office_woman", "name": "Mercè"},
+ "posters": ["Room 7 is taken", "Breakfast until ten", "Nobody reads the PDF"], "board": "Who sold room seven?",
+ "goals": [],
+ "hints": [
+  {"id": "h_book", "where": "poster", "text": "\"Room 7 is taken.\" Under it hangs a photo of a paper notebook with a coffee ring: \"The real reservation system of 1987 to last April. Ask the notebook first.\""},
+  {"id": "h_ami", "where": "demo", "text": "On the screen Ami is preparing an answer to a guest from Lyon: \"Yes, there is parking. No, we have not had a horse before. How tall is it?\""},
+  {"id": "h_bell", "where": "desk", "text": "Mercè at the desk: \"There is a brass bell upstairs. It rings once for every hotel that goes live. Once. Somebody rang it twice and Montse went looking for the second hotel.\""},
+  {"id": "h_night", "where": "bar", "text": "Behind the bar, with a yawn: \"Dani slept in a customer's hotel to see the check-in with his own eyes. He ended up carrying the suitcases.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "b", "say": "Perfect timing. A house in Besalú went live a minute ago, nine rooms. Whoever comes through the door next rings the bell, that is the rule. There it is. Please.", "do": "stand shake", "shot": "wide", "options": [
+   {"text": "First tell me what the house is called. I do not ring for a number.", "tone": "honest", "add": {"craft": 4, "fit": 5}, "then": "house"},
+   {"text": "I ring it once. Exactly once. I have been warned about the second hotel.", "tone": "bold", "secret": "h_bell", "add": {"fit": 3, "nerve": 4}, "sets": "homework", "then": "once"},
+   {"text": "I ring it and ask for a room with a view and an extra pillow.", "tone": "funny", "add": {"fit": 5}, "sets": "laughed", "then": "key"},
+   {"text": "Is that allowed? I do not work here yet.", "tone": "safe", "add": {"nerve": -4, "fit": -2}, "then": "rules"}] },
+  "house": {"who": "a", "say": "Can Quim. Nine rooms and a dog who believes that he is the tenth. Good. Now you may ring.", "do": "nod", "shot": "close"},
+  "once": {"who": "a", "say": "Mercè talks too much. I did look for that hotel for half an hour, by the way.", "do": "laugh", "shot": "close"},
+  "key": {"who": "b", "say": "Full. We have a very nice one without a view, beside the lift. That is where I work.", "do": "laugh", "shot": "two"},
+  "rules": {"who": "a", "say": "Nor does the owner of that house, he told me. He says it works for him now. Ring.", "do": "coffee", "shot": "close"} } },
+ "case": { "goal": {"text": "Find out where the second booking came from", "flag": "source"}, "nodes": {
+  "q": {"who": "b", "say": "Saturday, twenty to seven in the evening. A hotel owner rings. Two couples are standing at her desk, both with a reservation for room seven. She is whispering. What do you do first?", "do": "point", "shot": "screen", "seconds": 20, "options": [
+   {"text": "First a bed for the second couple: which room is free, or which neighbour has one. Then we look for the mistake.", "tone": "honest", "add": {"craft": 8, "fit": 3}, "sets": "source", "then": "bed"},
+   {"text": "Ask her whether there is still a notebook. One of the two rang up, and somebody wrote it down on paper.", "tone": "bold", "secret": "h_book", "add": {"craft": 11, "nerve": 3}, "sets": ["source", "homework"], "then": "notebook"},
+   {"text": "Open a ticket with high priority, and tell her that we are looking into it.", "tone": "safe", "add": {"craft": -3, "fit": -1}, "then": "ticket"},
+   {"text": "Tell her it must be the portal. It is always the portal.", "tone": "bluff", "add": {"craft": -6, "fit": -2}, "then": "portal"}] },
+  "bed": {"who": "b", "say": "Yes. The neighbour had one, with a balcony. The second couple now thinks that the first one was unlucky.", "do": "nod", "shot": "close"},
+  "notebook": {"who": "a", "say": "It was under the telephone. In pencil: \"Room 7, the nice ones from Reus.\" Every house has that notebook, and nobody tells us about it.", "do": "laugh", "shot": "close"},
+  "ticket": {"who": "b", "say": "She is whispering, and you are giving her a number. She does not need a number, she has a seven already.", "do": "think", "shot": "close"},
+  "portal": {"who": "a", "say": "I believed that for a year. Then I stood at a reception desk for a weekend. It was mostly the telephone.", "do": "frown", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "a", "say": "My uncle has eleven rooms in the Ripollès and a head like an archive. He says: \"Why should I pay every month for something I can remember?\" He has a point. What do you tell him?", "do": "lean", "shot": "close", "options": [
+   {"text": "That he can remember it, and nobody else can. When did he last go away for a week?", "tone": "honest", "add": {"craft": 4, "fit": 7}, "then": "holiday"},
+   {"text": "Perhaps nothing. If he is full and happy, he does not need us, and I would tell him so.", "tone": "bold", "add": {"nerve": 8, "fit": -1}, "then": "notneed"},
+   {"text": "That every business has to become digital nowadays.", "tone": "safe", "add": {"fit": -5, "craft": -3}, "then": "digital"},
+   {"text": "I would ask him who has the backup of his head.", "tone": "funny", "add": {"fit": 4}, "sets": "laughed", "then": "archive"}] },
+  "holiday": {"who": "a", "say": "In 1998. To the Ripollès. He went to look at another hotel.", "do": "think", "shot": "close"},
+  "notneed": {"who": "b", "say": "Montse did tell him so. He was so offended that he asked for a demonstration.", "do": "coffee", "shot": "close"},
+  "digital": {"who": "a", "say": "He has a fax. He would answer you by fax.", "do": "frown", "shot": "close"},
+  "archive": {"who": "a", "say": "My aunt! And she charges for it.", "do": "laugh", "shot": "close"} } },
+ "yours": { "nodes": {
+  "q": {"who": "a", "say": "Now you ask, and we are the reception. Go on, we are open all night.", "do": "sit", "shot": "two", "options": [
+   {"text": "Why did the last hotel leave you, and what did you change afterwards?", "tone": "bold", "add": {"nerve": 6, "craft": 3}, "sets": "asked", "then": "leave"},
+   {"text": "How tall was the horse?", "tone": "funny", "secret": "h_ami", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "horse"},
+   {"text": "Dani, what did you learn when you were carrying suitcases in that hotel?", "tone": "honest", "secret": "h_night", "add": {"fit": 7, "craft": 3}, "sets": ["asked", "homework"], "then": "suitcase"},
+   {"text": "A hotel is live in thirty days. What happens on day thirty-one?", "tone": "honest", "add": {"craft": 7, "fit": 2}, "sets": "asked", "then": "thirty"},
+   {"text": "No, thank you. I have everything I need.", "tone": "safe", "add": {"nerve": -5, "fit": -4}, "then": "none"}] },
+  "leave": {"who": "a", "say": "It was sold, and the new owner had a nephew. We have changed how we say goodbye: they get everything out in one file. Two of them have come back.", "do": "think", "shot": "close"},
+  "horse": {"who": "b", "say": "One metre fifty-two. It got the garden. The guest gave four stars, and we still do not know what the horse was missing.", "do": "laugh", "shot": "close"},
+  "suitcase": {"who": "b", "say": "That you check in with one hand. In the other you have a suitcase, always. Since then I look at every screen and ask: does it work with one hand?", "do": "nod", "shot": "close"},
+  "thirty": {"who": "b", "say": "On day thirty-one they ring and ask what they were too proud to ask on day three. That is my favourite call.", "do": "nod", "shot": "close"},
+  "none": {"who": "a", "say": "That is what guests say. Then they come down at midnight for a towel.", "do": "coffee", "shot": "close"} } },
+ "hired": [{"who": "a", "say": "We have a room for you. Not number seven. Come on Monday, and bring somebody who has ever run a breakfast, we always need those."}, {"who": "b", "say": "Go on, ring the bell. Once! ... There. Now they all know."}],
+ "failed": {
+  "craft": {"who": "b", "say": "It is a no for today. You are kind and you are quick, but you went for the remedy and left the cause lying there. Work one weekend behind a desk with a telephone, and then ring again.", "why": "They liked you, but you went for the remedy before the cause."},
+  "fit": {"who": "a", "say": "You know a lot. But our owners are alone at the desk at night, and today I heard more about systems than about people. It is a no, and I say it with respect.", "why": "They believe that you can do the work. They missed the host in you."},
+  "nerve": {"who": "a", "say": "My uncle, Dani and I want three different things, and you would have liked to please all three. A hotel owner needs somebody who says no in time. Not yet.", "why": "They liked you, but you were a little of everybody's opinion."} },
+ "jobs": [
+  {"title": "Head of Data (Pricing & Revenue Intelligence)", "url": "https://jobs.ashbyhq.com/amenitiz/89ca3c77-37d9-4b2b-b483-e1cb97f99db5", "seen": "2026-12-25", "team": "Data, on site in Barcelona", "family": "data", "must": ["data products that moved a business", "hands-on SQL and Python", "leading a small data team"], "duties": ["Turn booking data into prices a small hotel trusts", "Measure honestly what a feature earns each hotel"]},
+  {"title": "Senior Product Marketing Manager", "url": "https://jobs.ashbyhq.com/amenitiz/45c2b923-0395-4681-a8f1-fa8c71da5978", "seen": "2026-12-25", "team": "Marketing, on site in Barcelona", "family": "marketing", "must": ["five years in product marketing", "making complex products easy to grasp", "launches with a measured result"], "duties": ["Explain each release so that hotel owners use it", "Write the material that Sales takes to the hotels"]},
+  {"title": "Director of Engineering", "url": "https://jobs.ashbyhq.com/amenitiz/aab337f0-0820-4e27-9c20-34ca8f8998e8", "seen": "2026-12-25", "team": "Engineering, on site in Barcelona", "family": "software", "must": ["leading engineers through their team leads", "still reviewing code every week", "modernising step by step, not rewriting"], "duties": ["Keep bookings, channel sync and payments reliable", "Run delivery on one roadmap with Product"]},
+  {"title": "Chief of Staff", "url": "https://jobs.ashbyhq.com/amenitiz/0bdd165d-0e0f-44d8-b094-e455b7a75e56", "seen": "2026-12-25", "team": "Administrative, on site in Barcelona", "family": "operations", "must": ["three years beside a CEO or founder", "influence without authority", "complete discretion"], "duties": ["Run the weekly and quarterly rhythm of the company", "Turn the strategy into goals that somebody owns"]},
+  {"title": "Business Development Representative, mercado español", "url": "https://jobs.ashbyhq.com/amenitiz/093d315b-9864-4060-b8b2-4ed0c62207ec", "seen": "2026-12-25", "team": "Sales, on site in Barcelona", "family": "sales", "must": ["two to four years of full-cycle B2B sales", "native Spanish and good English", "a tidy pipeline"], "duties": ["Ring hotels, show the product and close the deal", "Keep the forecast honest and every follow-up done"]},
+  {"title": "Customer Care Specialist, marché français", "url": "https://jobs.ashbyhq.com/amenitiz/277ce1b6-1b40-4e74-a343-e840f412ee49", "seen": "2026-12-25", "team": "Customer Care, on site in Barcelona", "family": "customers", "must": ["native French and fluent English", "a year in customer support", "calm under pressure"], "duties": ["Solve problems by chat, phone and e-mail", "Teach hoteliers to manage without us"]},
+  {"title": "Customer Onboarding Specialist, Italian and Spanish Market", "url": "https://jobs.ashbyhq.com/amenitiz/f9705f39-65b4-474c-96bf-4dcadbcc174a", "seen": "2026-12-25", "team": "Customer Onboarding, on site in Barcelona", "family": "deploy", "must": ["native Italian and fluent Spanish", "a year of work with customers", "explaining complex things clearly"], "duties": ["Guide a new hotel until it is live", "Train hoteliers until they can do it alone"]},
+  {"title": "Director of Sales", "url": "https://jobs.ashbyhq.com/amenitiz/727e89c9-e086-4f0d-afdc-1e4b280c8f88", "seen": "2026-12-25", "team": "Sales, on site in Barcelona", "family": "sales", "must": ["six years in senior sales leadership", "leading through sales managers", "ease with revenue models"], "duties": ["Own the sales plan for four countries", "Set targets and forecast the month, quarter and year"]} ]
+}

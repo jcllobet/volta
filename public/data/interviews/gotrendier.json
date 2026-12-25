@@ -1,0 +1,62 @@
+{
+ "id": "gotrendier", "name": "GoTrendier", "seen": "2026-12-25", "site": "https://www.gotrendier.com/", "room": "loft", "gift": "bag",
+ "facts": [ "An app for buying and selling second-hand fashion (gotrendier.com)", "The site sends you on to Mexico or to Colombia", "\"Earn money with what you no longer wear\" (site)" ],
+ "slots": { "product": "the listing page", "customer": "a teacher in Guadalajara with a full wardrobe", "customers": "sellers", "mishap": "the jacket is sold twice" },
+ "people": {
+  "a": { "cast": "puffer_woman", "name": "Valeria Juárez", "title": "Runs the marketplace", "voice": { "gender": "f", "age": 35, "accent": "Mexico City", "mood": "radiant, bargains for everything" } },
+  "b": { "cast": "hoodie_man", "name": "Nil Jordà", "title": "Settles the quarrels", "voice": { "gender": "m", "age": 30, "accent": "Barcelona, Sant Andreu", "mood": "dry, fair, wears one jumper all winter" } } },
+ "receptionist": { "cast": "linen_woman", "name": "Ximena" },
+ "posters": [ "Worn once. Honestly.", "Show the stain", "Whose turn is it now?" ], "board": "What does \"like new\" mean?",
+ "goals": [],
+ "hints": [
+  { "id": "h_stain", "where": "poster", "text": "\"Show the stain.\" Below it two adverts for the same blouse. One hides the spot: returned twice. The other has it as the first photo, with an arrow: sold in an hour." },
+  { "id": "h_words", "where": "demo", "text": "The screen shows a small dictionary. \"Worn once: worn four times. Like new: washed. Vintage: my aunt's. Fits everybody: fits nobody.\" At the bottom: \"Source: Nil, 2,000 quarrels.\"" },
+  { "id": "h_green", "where": "desk", "text": "Ximena at the desk: \"The green coat on the rail has belonged to five of us. Everybody sells it on for one euro more. It is the best investment in the house.\"" },
+  { "id": "h_jumper", "where": "bar", "text": "At the bar: \"Nil works in fashion and owns one jumper. Valeria put it up for sale as a joke. There were nine offers. He was offended, and then a little proud.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "Do not sit down! Feel this first. Denim jacket, the lining has been mended by hand, one button is a different one. What should I ask for it? Slide it, and look at Nil while you do.", "do": "point stand", "shot": "two", "task": { "kind": "slider", "ask": "Price of the jacket in euros", "min": 5, "max": 95, "step": 5, "start": 5, "unit": " €", "best": [ 30, 45 ], "fair": [ 20, 60 ], "faces": [ { "to": 15, "do": "frown", "say": "Valeria takes the jacket out of your hands." }, { "to": 25, "do": "think", "say": "Nil would buy it at once." }, { "to": 45, "do": "nod", "say": "Both of them look at the button." }, { "to": 95, "do": "laugh", "say": "\"Was somebody famous in it?\"" } ], "good": { "add": { "craft": 6, "fit": 3 }, "then": "fair" }, "ok": { "add": { "craft": 2 }, "then": "near" }, "bad": { "add": { "craft": -4, "fit": -2 }, "then": "far" } } },
+  "fair": { "who": "a", "say": "And I would write about the button first. \"One is different.\" People buy jackets like that because of the one button.", "do": "nod", "shot": "close" },
+  "near": { "who": "b", "say": "One can talk about it. With her one has to. She once haggled over a parking ticket, and she won.", "do": "laugh", "shot": "close" },
+  "far": { "who": "b", "say": "At that price it stays with us, and we already have a rail that is bending.", "do": "coffee", "shot": "close" } } },
+ "case": { "goal": { "text": "Ask for the first photo", "flag": "photo" }, "nodes": {
+  "q": { "who": "b", "say": "Quarrel number two thousand and one. She has sold a dress: \"worn once, like new\". The buyer finds lipstick on the collar. One says it was in the photo. The other says it was not. Both write in capitals. Your turn.", "do": "point", "shot": "screen", "seconds": 24, "options": [
+   { "text": "I open the advert. If one can see it there, it stays sold. If not, she takes it back. And I write the same thing to both.", "tone": "honest", "add": { "craft": 9, "fit": 2 }, "sets": "photo", "then": "same" },
+   { "text": "Money back at once. And from tomorrow on we ask at every upload: \"Is there a stain? Show it.\"", "tone": "bold", "add": { "craft": 7, "nerve": 5 }, "sets": "photo", "then": "ask" },
+   { "text": "I ask the seller what \"worn once\" means. By your dictionary, four times, and one of those with lipstick.", "tone": "honest", "secret": "h_words", "add": { "craft": 8, "fit": 4 }, "sets": [ "photo", "homework" ], "then": "words" },
+   { "text": "I ask both of them to find an agreement between themselves.", "tone": "safe", "add": { "nerve": -5, "craft": -3 }, "then": "agree" },
+   { "text": "Lipstick comes out. I send a link about stains.", "tone": "bluff", "add": { "fit": -3, "craft": -3 }, "then": "link" }] },
+  "same": { "who": "b", "say": "The same to both. That is the whole trick. If one of them reads that you were nicer to the other, you have three quarrels.", "do": "nod", "shot": "close" },
+  "ask": { "who": "a", "say": "Everybody was afraid that nobody would tick it. They write novels in there! \"Red wine, my sister's wedding, it was worth it.\"", "do": "laugh", "shot": "close" },
+  "words": { "who": "b", "say": "You have been reading my dictionary. She then wrote: \"All right. Three times.\" We call that a confession.", "do": "laugh", "shot": "close" },
+  "agree": { "who": "b", "say": "They had been at it for four days. That is why they are here. They need a grown-up.", "do": "frown", "shot": "close" },
+  "link": { "who": "a", "say": "We did that. We got a photo back. The collar was now pink all over.", "do": "laugh", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "People sell something here and buy something here with the money. My wardrobe goes round faster, but it is not getting any smaller. Are we good for the world, or are we only good for the postman?", "do": "lean", "shot": "close", "options": [
+   { "text": "It depends on what is not bought because of it. I would ask people: \"Would you have bought this one new?\"", "tone": "honest", "add": { "craft": 7, "fit": 2 }, "then": "new" },
+   { "text": "Count how many owners a piece has. If a coat gets to five, you are good for the world.", "tone": "bold", "add": { "craft": 5, "nerve": 5 }, "then": "five" },
+   { "text": "The green coat out there has had five owners in one house. I would tell that story, and not one about saving the planet.", "tone": "honest", "secret": "h_green", "add": { "fit": 8, "craft": 3 }, "sets": "homework", "then": "coat" },
+   { "text": "Second-hand is always sustainable.", "tone": "safe", "add": { "craft": -4, "fit": -3 }, "then": "always" }] },
+  "new": { "who": "b", "say": "Half said yes. The other half said \"I would not have bought anything\". I showed that at the meeting. It was a very short meeting.", "do": "think", "shot": "close" },
+  "five": { "who": "a", "say": "We only count sales. Nobody counts lives. ... Lives. That is a better number. Nil, write it down, before I sell it.", "do": "laugh", "shot": "two" },
+  "coat": { "who": "a", "say": "I was number three! I should never have given it away. I see it on other people and I am jealous, every winter.", "do": "laugh", "shot": "close" },
+  "always": { "who": "b", "say": "I have seen a T-shirt that flew further than I have.", "do": "coffee", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "b", "say": "Ask. Everything is negotiable except for my jumper.", "do": "sit", "shot": "two", "options": [
+   { "text": "Ten offers. I would like to be the tenth.", "tone": "funny", "secret": "h_jumper", "add": { "fit": 9 }, "sets": [ "laughed", "asked", "homework" ], "then": "tenth" },
+   { "text": "Why does the stain sell better than the hidden stain?", "tone": "honest", "secret": "h_stain", "add": { "craft": 8 }, "sets": [ "asked", "homework" ], "then": "stain" },
+   { "text": "Who loses here when somebody bargains really well?", "tone": "bold", "add": { "nerve": 8 }, "sets": "asked", "then": "loses" },
+   { "text": "What do people write when they sell something that they loved?", "tone": "honest", "add": { "fit": 7 }, "sets": "asked", "then": "loved" },
+   { "text": "Do employees get a discount?", "tone": "safe", "add": { "fit": -5, "nerve": -1 }, "then": "discount" }] },
+  "tenth": { "who": "b", "say": "It is not for ... How much? ... No. No! Valeria, stop writing that down.", "do": "laugh", "shot": "two" },
+  "stain": { "who": "b", "say": "Because then one believes the rest of it as well. One honest photo, and all the others become true.", "do": "nod", "shot": "close" },
+  "loses": { "who": "a", "say": "Whoever is in a hurry. Rent on Friday, coat gone on Thursday, too cheap. I think about her when I set the rules. Not about me.", "do": "think", "shot": "close" },
+  "loved": { "who": "a", "say": "Too much. \"I was happy in this one.\" No size, no brand, only that. Somebody always buys it. And then writes back: \"Me, too.\"", "do": "nod", "shot": "close" },
+  "discount": { "who": "b", "say": "Everything here is already reduced. That is the idea.", "do": "coffee", "shot": "close" } } },
+ "hired": [ { "who": "a", "say": "I would have offered less, and you would have been right to laugh. Yes! You are not going back on the rail." }, { "who": "b", "say": "Condition: like new. I have looked for the stain. We will find it by summer." } ],
+ "failed": {
+  "craft": { "who": "b", "say": "No. Two people were shouting, and you did not look at the photo. Sell five things of your own first, with every scratch. After that you will know my job.", "why": "They liked you, but you gave a verdict without looking at the advert." },
+  "fit": { "who": "a", "say": "I offered you a bargain three times today, and you never even haggled for fun. Here one plays all day long. You would think that we were mad. It is a no, cariño.", "why": "They believe that you are able. They missed somebody to play with." },
+  "nerve": { "who": "b", "say": "Somebody with ten thousand sales will write to you: \"Do you know who I am?\" And you have to say: \"Yes. And the dress goes back.\" I did not hear that voice yet.", "why": "They wanted somebody who also says no to their biggest seller." } },
+ "open": [ "marketing", "customers", "product" ],
+ "jobs": []
+}

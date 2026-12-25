@@ -47,7 +47,7 @@ export class Gps {
     this.tiles = new Tiles(this.streets, this.sp); this.mini = new MiniMap(this); this.big = new BigMap(this); const old = this.ui?.where?.querySelector('.mini'), home = this.ui?.where || this.root;
     this.box = el('div', 'gps-box'); this.next = el('div', 'gps-next off', '<svg viewBox="-13 -13 26 26" aria-hidden="true"><path/></svg><div><p><b></b><small></small></p><span></span><i></i></div>', this.box); const plate = home.querySelector?.('.plate'); if (plate) this.box.append(plate); this.box.append(this.mini.el); if (old) { old.replaceWith(this.box); if (this.ui.dial) this.ui.dial = () => {}; } else home.prepend(this.box);
     this.mini.el.onclick = () => this.A?.map ? this.A.map() : this.big.show(); if (this.A?.map) this.takeMap(this.A); if (this.scene) { const { RoadLine } = await import('./road-line.js'); this.line = new RoadLine(this.scene, this.streets); } if (this.goal) this.route();
-    await this.tiles.ready; await this.firms(); if (this.goal) this.route();
+    await this.tiles.ready; await this.firms(); this.big.work?.ready(); if (this.goal) this.route();
   }
   /** M and the buttons open this map now. The game rests as it does behind its menu. */
   takeMap(A) { const back = A.resume, pause = A.pause, ui = this.ui; A.map = () => { if (this.big.on) return A.resume(); pause(); if (ui.panel.classList.contains('off')) return; ui.close(); this.big.show(); }; A.resume = () => { this.big.hide(); back(); }; }
@@ -58,7 +58,7 @@ export class Gps {
   /** The companies of public/data/companies.json; without the file the map has none. */
   async firms() {
     let L; try { const r = await fetch('./data/companies.json'); L = await r.json(); } catch { return; } L = Array.isArray(L) ? L : L.companies || Object.values(L); this.companies = new Map(); const B = this.game?.bounds;
-    for (const c of L) { if (!Number.isFinite(c.x) || !Number.isFinite(c.z) || B && (c.x < B[0] || c.x > B[2] || c.z < B[1] || c.z > B[3])) continue; /* where nobody can ride there is no door to ring at */ this.companies.set(c.id, c); this.blips.add({ id: 'company ' + c.id, x: c.x, z: c.z, icon: 'company', label: c.name, vague: c.precise === false, logo: c.logo ? `./data/logos/${c.logo}` : undefined, data: c }); }
+    for (const c of L) { if (!Number.isFinite(c.x) || !Number.isFinite(c.z) || B && (c.x < B[0] || c.x > B[2] || c.z < B[1] || c.z > B[3])) continue; /* where nobody can ride there is no door to ring at */ this.companies.set(c.id, c); this.blips.add({ id: 'company ' + c.id, x: c.x, z: c.z, icon: c.roles?.length ? 'hiring' : 'company', kind: 'company', count: c.roles?.length || undefined, label: c.name, vague: c.precise === false, logo: c.logo ? `./data/logos/${c.logo}` : undefined, data: c }); }
   }
   /** Stations stay the same, but their bikes come and go with the streets around the rider: looked up anew each time. */
   docks() { for (const d of this.props?.docks || []) { const id = 'dock ' + d.name, b = this.blips.get(id); if (b) { b.dock = d; continue; } this.blips.add({ id, x: d.x, z: d.z, icon: 'dock', label: d.name, dock: d }).count = undefined; } }

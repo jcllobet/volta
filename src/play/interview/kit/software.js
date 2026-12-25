@@ -32,6 +32,16 @@ export default {
       no: { who: 'a', say: 'Nor has anybody in this room. I am writing that sentence on the board as soon as {b} lets go of the pen.', do: 'laugh', shot: 'close' },
       hand: { who: 'b', say: 'Like bread. Nice. How many loaves a day?', do: 'coffee', shot: 'close' },
       thanks: { who: 'b', say: 'I do that, too. Do not tell anybody.', do: 'laugh', shot: 'close' } } },
+    { nodes: {
+      q: { who: 'b', say: 'There is one file here that nobody touches. Nobody understands it, and it works. On the first line somebody has written "sorry". What do you do with it?', do: 'point', shot: 'screen', options: [
+        { text: 'Leave it, until I have to go in. And then first a test all round it, so that I hear it when it squeaks.', tone: 'honest', add: { craft: 8, fit: 1 }, then: 'round' },
+        { text: 'Open it. Better on a quiet morning of my own choice than on a bad night of its choice.', tone: 'bold', add: { nerve: 6, craft: 4 }, sets: 'stood', then: 'open' },
+        { text: 'Write it again from scratch. Give me two days.', tone: 'bluff', add: { craft: -7 }, then: 'scratch' },
+        { text: 'Write "never mind" on the second line.', tone: 'funny', add: { fit: 6 }, sets: 'laughed', then: 'never' }] },
+      round: { who: 'b', say: 'One walks round it on tiptoe, as if a baby had just fallen asleep. I have seen grown people whisper in front of that file.', do: 'nod', shot: 'close' },
+      open: { who: 'a', say: 'The last one who opened it came out after four hours and asked for a glass of milk. Good. When have you got a quiet morning?', do: 'laugh', shot: 'close' },
+      scratch: { who: 'b', say: 'That is on line three. "Will write this again, two days." On line four there is another name, and again "two days".', do: 'coffee', shot: 'close' },
+      never: { who: 'b', say: 'It has been waiting for an answer for so long. I think I need a moment.', do: 'laugh', shot: 'close' } } },
   ],
   task: [
     { nodes: {
@@ -49,6 +59,11 @@ export default {
       yes: { who: 'b', say: 'All three. It took us a winter, and one of us now has a beard.', do: 'laugh', shot: 'close' },
       ok: { who: 'b', say: 'One is right. The other two you would find out on a Saturday, like everybody.', do: 'coffee', shot: 'close' },
       no: { who: 'a', say: 'Interesting. That would be fifteen boxes.', do: 'think', shot: 'close' } } },
+    { nodes: {
+      q: { who: 'a', say: 'At four o\'clock the new version goes out. Five things are still open, and there is time for two. The other three will have to be a little ashamed. Which two?', do: 'write', shot: 'board', task: { kind: 'pick', ask: 'Which two before four?', items: ['On old phones the button is 3 pixels too low', 'With a changed link one sees other people\'s invoices', 'The new logo is missing on "About us"', 'There is no way back if the update goes wrong', 'A spelling mistake in the settings'], right: [1, 3], count: 2, good: { add: { craft: 9, nerve: 2 }, then: 'yes' }, ok: { add: { craft: 2 }, then: 'half' }, bad: { add: { craft: -7 }, then: 'no' } } },
+      yes: { who: 'b', say: 'What belongs to others stays shut, and there is a way back. With those two I can even enjoy the spelling mistake.', do: 'nod', shot: 'close' },
+      half: { who: 'a', say: 'One of the two. With the other one we would have become famous by six, and not in the way that I tell my parents about.', do: 'think', shot: 'close' },
+      no: { who: 'b', say: 'All of that one can see, so all of it hurts. The two that really hurt are the ones nobody has seen yet: the invoices, and the way back.', do: 'coffee', shot: 'close' } } },
   ],
   push: [
     { nodes: {
@@ -71,5 +86,15 @@ export default {
       year: { who: 'b', say: 'And the somebody is always oneself. "Who wrote this?", and then you look at the name.', do: 'nod', shot: 'close' },
       eleven: { who: 'a', say: 'We had one like that. The discussion is still open. He is in Lisbon now.', do: 'coffee', shot: 'close' },
       thanks: { who: 'b', say: 'Then I would have to come over. ... Was that the plan?', do: 'laugh', shot: 'close' } } },
+    { nodes: {
+      q: { who: 'a', say: 'How long will it take? Just a number. Off the top of your head. I promise that I will not hold you to it.', do: 'write', shot: 'close', seconds: 12, options: [
+        { text: 'Two to five days. Tomorrow at noon I know more, and then you get one number.', tone: 'honest', add: { craft: 7, nerve: 3 }, then: 'ends' },
+        { text: 'You will hold me to it. So: five. And if it gets worse, you hear it on day two, not on day five.', tone: 'bold', add: { nerve: 9, craft: 2 }, sets: 'stood', then: 'hold' },
+        { text: 'A day, I think.', tone: 'safe', add: { nerve: -6, craft: -2 }, then: 'day' },
+        { text: 'Seven.', tone: 'funny', add: { fit: 5, nerve: 2 }, sets: 'laughed', then: 'seven' }] },
+      ends: { who: 'b', say: 'A number with two ends. That is how one carries a wardrobe, too.', do: 'nod', shot: 'close' },
+      hold: { who: 'a', say: '... I had already begun to type it to somebody. Five. I am writing "five". And on day two I shall be standing beside you.', do: 'phone', shot: 'close' },
+      day: { who: 'b', say: 'It is in three calendars now. One of them belongs to somebody who has booked a train because of it.', do: 'frown', shot: 'close' },
+      seven: { who: 'a', say: 'Good, seven. ... Seven what? {B}, stop laughing. It is already in the table.', do: 'laugh', shot: 'two' } } },
   ],
 };

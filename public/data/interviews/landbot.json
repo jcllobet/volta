@@ -1,0 +1,60 @@
+{
+ "id": "landbot", "name": "Landbot", "seen": "2026-12-25", "site": "https://jobs.landbot.io/", "room": "loft", "gift": "cap",
+ "facts": ["Chatbots and AI agents for WhatsApp and websites, built without code (landbot.io)","Since 2015, more than 12,000 teams use it (home page)","A bot can hand the chat over to a person: Team Inbox (home page)","Office in Barcelona or from home, as one likes (jobs page)"],
+ "slots": {"product":"the chat window","customer":"a driving school in Badalona","customers":"marketing teams","mishap":"the bot says goodbye before it says hello"},
+ "people": {
+  "a": {"cast":"eng_man","name":"Sergi Cardona","title":"Runs the bot builder","voice":{"gender":"m","age":37,"accent":"Barcelona","mood":"playful, draws arrows in the air"}},
+  "b": {"cast":"gilet_man","name":"Davide Cerruti","title":"Writes the conversations","voice":{"gender":"m","age":33,"accent":"Bologna","mood":"deadpan, speaks in short lines"}} },
+ "receptionist": {"cast":"student_f","name":"Queta"},
+ "posters": ["Press 4 for a hug","Typing ...","Human, please!"], "board": "Yes / No / It depends",
+ "goals": [],
+ "hints": [
+  {"id":"h_four","where":"poster","text":"\"Press 4 for a hug.\" Somebody has added statistics: \"Used by 31 per cent. All of them grown-ups. D.\""},
+  {"id":"h_phone","where":"demo","text":"A row of questions from a bot, and beside each one how many people are left. After \"What is your phone number?\" the row is suddenly very short. In pen: \"One does not ask that at the door.\""},
+  {"id":"h_out","where":"desk","text":"Queta at the desk: \"Each bot here has a way out to a person. Sergi tests it on Fridays. He types 'human' and counts the seconds. He is strict.\""},
+  {"id":"h_nonna","where":"bar","text":"At the bar somebody is laughing: \"Davide's grandmother talks to his first bot every day. It can only do opening hours. She says that it listens better than he does.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"b","say":"Hello. I am Davide. Please choose. One: coffee. Two: water. Three: straight to the point.","do":"stand","shot":"close","options": [
+   {"text":"Four. Is there something that is not on your list?","tone":"bold","add":{"craft":4,"fit":3,"nerve":5},"then":"other"},
+   {"text":"\"Two. And you? How is your day?\" Then I wait to see whether you can do that.","tone":"honest","add":{"craft":5,"fit":6},"then":"day"},
+   {"text":"\"Main menu.\"","tone":"funny","add":{"craft":2,"fit":7},"sets":"laughed","then":"menu"},
+   {"text":"One. No, two. Whatever is easiest for you.","tone":"safe","add":{"craft":-1,"fit":-3,"nerve":-5},"then":"easy"} ]},
+  "other": {"who":"a","say":"There it is. That is the button that everybody forgets. We have a whole company because of number four.","do":"laugh","shot":"close"},
+  "day": {"who":"b","say":"I did not understand that. Would you like: one, coffee ... No, joking. It is good. Nobody asks a list that.","do":"laugh","shot":"close"},
+  "menu": {"who":"b","say":"You are in the main menu. This is all there is. ... I like you.","do":"laugh","shot":"close"},
+  "easy": {"who":"b","say":"Invalid input. Sorry. That simply came out.","do":"coffee","shot":"close"} } },
+ "case": { "goal": {"text":"Ask in the right order","flag":"order"}, "nodes": {
+  "q": {"who":"a","say":"A driving school in Badalona. Their bot asks four things, and people run away. Same four questions, only the order is wrong. Put them right.","do":"write","shot":"board","task":{"kind":"order","ask":"In which order does the bot ask?","items":["\"What is your phone number, so that we can confirm it?\"","\"Hello! Car, motorbike, or just a question?\"","\"And what is your name?\"","\"Would mornings or evenings suit you better?\""],"right":[1,3,2,0],"good":{"add":{"craft":9,"fit":3},"sets":"order","then":"good"},"ok":{"add":{"craft":3},"then":"ok"},"bad":{"add":{"craft":-6,"fit":-2},"then":"bad"}}},
+  "good": {"who":"b","say":"First what they want, then when, then who. The number comes last, when they already see themselves in the car. Same words. Twice as many learner drivers.","do":"nod","shot":"close"},
+  "ok": {"who":"a","say":"Nearly. Imagine it at a party. When do you ask for the number?","do":"laugh","shot":"close"},
+  "bad": {"who":"b","say":"You have asked a stranger for the phone number before saying hello. In Bologna that gets you a drink over your shirt.","do":"think","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"Be honest. When did you last sit in front of one of these chat windows and type \"HUMAN\" in capital letters? And then you come to a place that makes them?","do":"lean","shot":"close","options": [
+   {"text":"Last week. That is why I am here. It never said \"I cannot do that\". It only asked again.","tone":"honest","add":{"craft":6,"fit":6,"nerve":1},"then":"week"},
+   {"text":"Then build one that gives up early. A bot that says after two tries \"I will get somebody\" would be the best on the market.","tone":"bold","secret":"h_out","add":{"craft":6,"nerve":7},"sets":"homework","then":"early"},
+   {"text":"Yours are surely different.","tone":"safe","add":{"craft":-2,"fit":-5,"nerve":-3},"then":"surely"},
+   {"text":"I typed it in small letters. I was brought up well.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"small"} ]},
+  "week": {"who":"b","say":"\"Sorry, I did not get that.\" The three saddest seconds of the internet. I collect them. Send me yours.","do":"nod","shot":"close"},
+  "early": {"who":"a","say":"Eleven seconds, at the moment. On Friday it was fourteen, and I ruined the weekend for three people. You would fit in here terribly well.","do":"laugh","shot":"close"},
+  "surely": {"who":"b","say":"Yours too, they say, in every shop with a chat window. I have a folder.","do":"coffee","shot":"close"},
+  "small": {"who":"b","say":"It cannot tell the difference. But I can. Thank you.","do":"nod","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"b","say":"You may now enter your own text. There is no limit on the characters. There is one on the time.","do":"sit","shot":"two","options": [
+   {"text":"What does the hug do? Number four.","tone":"funny","secret":"h_four","add":{"craft":2,"fit":9},"sets":["asked","laughed","homework"],"then":"hug"},
+   {"text":"What do your grandmother and your bot talk about?","tone":"honest","secret":"h_nonna","add":{"craft":1,"fit":10},"sets":["asked","homework"],"then":"nonna"},
+   {"text":"People left at the phone number. How did you notice that it was the order, and not the question?","tone":"honest","secret":"h_phone","add":{"craft":9,"fit":1},"sets":["asked","homework"],"then":"number"},
+   {"text":"What will you never let a bot do, even if a customer pays for it?","tone":"bold","add":{"craft":3,"fit":1,"nerve":7},"sets":"asked","then":"never"},
+   {"text":"Could you repeat the options?","tone":"safe","add":{"craft":-4,"fit":-1,"nerve":-3},"then":"repeat"} ]},
+  "hug": {"who":"b","say":"It writes: \"Come here. Have you eaten?\" A gentleman in Murcia presses it every day at five. We never found out why. We are not going to ask.","do":"nod","shot":"close"},
+  "nonna": {"who":"b","say":"She tells it what she is cooking. It says: \"We are open until eight.\" She says: \"That is good, my dear.\" I do not touch that one any more.","do":"think","shot":"close"},
+  "number": {"who":"a","say":"We put it at the end by mistake. Somebody had dragged an arrow wrongly. It was the most profitable accident of the year.","do":"laugh","shot":"close"},
+  "never": {"who":"a","say":"Pretend to be somebody called Laura. It may be friendly, it may be funny. It may not be Laura.","do":"nod","shot":"close"},
+  "repeat": {"who":"b","say":"One: coffee. Two: water.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"b","say":"You have selected: yes. We have also selected: yes. To confirm, please shake the hand in front of you."},{"who":"a","say":"He is smiling. You do not know him yet, but that there, that is a smile. Welcome!"}],
+ "failed": {
+  "craft": {"who":"a","say":"The arrow goes to \"no\", this time. You asked for things that you needed. The trick is to ask for what the other person wants to tell you. Build a small one, let your family test it, and bring it.","why":"They liked you, but your questions came in the wrong order."},
+  "fit": {"who":"b","say":"I am sorry, I did not get that. That is, I got it, all of it. I just did not get you. It is a no, and I am not being a bot now.","why":"They understood your answers. They did not get to know the person behind them."},
+  "nerve": {"who":"a","say":"Not this time. Customers want nine questions in the bot. Somebody has to say: four. I would have liked to hear you say four.","why":"They found you friendly, but you would have built all nine questions."} },
+ "jobs": [],
+ "open": ["software","customers","marketing"]
+}

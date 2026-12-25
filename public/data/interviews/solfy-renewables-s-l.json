@@ -1,0 +1,65 @@
+{
+ "id": "solfy-renewables-s-l", "name": "SOLFY", "seen": "2026-12-25", "site": "https://solfy.net/", "room": "factory", "gift": "cap",
+ "facts": ["Installs solar panels and heat pumps on homes, blocks of flats and businesses (solfy.net)", "Its site says savings of up to 90 % for blocks and up to 70 % for businesses (solfy.net)", "Batteries, chargers and an energy manager that shifts consumption (solfy.net)", "Takes care of the paperwork for subsidies (solfy.net)"],
+ "slots": {"product": "the roof that pays its own bill", "customer": "a father of three in Cerdanyola", "customers": "households", "mishap": "the app shows zero because somebody unplugged the router"},
+ "people": {
+  "a": {"cast": "seq-ines", "name": "Olga Blanch", "title": "Runs the installation teams", "voice": {"gender": "f", "age": 43, "accent": "Rubí", "mood": "fast, fair, always between two roofs"}},
+  "b": {"cast": "perk-tom", "name": "Guillem Arumí", "title": "Chief installer", "voice": {"gender": "m", "age": 39, "accent": "Sant Celoni", "mood": "broad, quiet, afraid of nothing except paperwork"}} },
+ "receptionist": {"cast": "polo_man", "name": "Fidel"},
+ "posters": ["Look up the chimney", "Wash at noon", "Up to is not a number"], "board": "Who is home at noon?",
+ "goals": [],
+ "hints": [
+  {"id": "h_noon", "where": "poster", "text": "\"Wash at noon.\" Below it a washing machine with sunglasses. Somebody has added: \"And the dishwasher. And the car. NOT the baby.\""},
+  {"id": "h_gull", "where": "demo", "text": "A roof seen from above, twelve panels. One of them is always weaker. A photo is pinned to it: a very content seagull. \"Panel 7. His name is Paquito.\""},
+  {"id": "h_tile", "where": "desk", "text": "Fidel at the desk: \"There is a broken roof tile lying up there. It is not decoration. Guillem broke it on his first day, and he has taken it to every job since.\""},
+  {"id": "h_signs", "where": "bar", "text": "At the bar two people in work trousers: \"Guillem went up a bell tower without blinking. Then they gave him the subsidy form, eleven pages. He had to sit down.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "b", "say": "Do not be startled, I have just come down from a roof. Would you hold this? ... Thanks. That is a roof tile. What do I say to the people of the house when a tile like that breaks?", "do": "stand", "shot": "wide", "options": [
+   {"text": "\"One is broken, I have got a new one with me, come and see.\" Before they see it from the garden.", "tone": "honest", "add": {"fit": 6, "craft": 4}, "then": "show"},
+   {"text": "The truth. And that you have been carrying the first one around with you for years, so that it does not happen again.", "tone": "bold", "secret": "h_tile", "add": {"nerve": 5, "fit": 3}, "sets": "homework", "then": "first"},
+   {"text": "That from now on the attic has air conditioning.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "air"},
+   {"text": "Perhaps nothing at first. It is only one tile.", "tone": "safe", "add": {"fit": -4, "nerve": -3}, "then": "nothing"}] },
+  "show": {"who": "a", "say": "There are always five spare ones in the van. Not because he breaks them. Because the ones on the roof have been waiting for forty years for somebody to step on them.", "do": "nod", "shot": "close"},
+  "first": {"who": "b", "say": "... Fidel talks. Yes. Senyora Remei, Rubí. She gave me a coffee and the broken half. The other half is with her, on the sideboard.", "do": "nod", "shot": "close"},
+  "air": {"who": "b", "say": "I have to remember that one. For next time. No. There will be no next time.", "do": "laugh", "shot": "close"},
+  "nothing": {"who": "a", "say": "And then it rains. It always rains then. It is a law, like gravity, only faster.", "do": "frown", "shot": "close"} } },
+ "case": { "goal": {"text": "Find out why the bill has not gone down", "flag": "noon"}, "nodes": {
+  "q": {"who": "a", "say": "Cerdanyola. Twelve panels, perfect work, up since April. And now the gentleman rings, loud: \"My bill is nearly as high as before! You have cheated me!\" On the screen everything is green. What do you ask?", "do": "point", "shot": "screen", "seconds": 20, "options": [
+   {"text": "\"When do you run the washing machine?\" The sun is there at noon. Perhaps nobody is at home then.", "tone": "honest", "add": {"craft": 10, "fit": 3}, "sets": "noon", "then": "when"},
+   {"text": "\"Who is at home at noon?\" If it is nobody, the machine has to learn to wash without you. Set the timer, today.", "tone": "bold", "secret": "h_noon", "add": {"craft": 11, "nerve": 3}, "sets": ["noon", "homework"], "then": "wash"},
+   {"text": "Tell him that the system is working without any errors.", "tone": "safe", "add": {"craft": -3, "fit": -3}, "then": "green"},
+   {"text": "Sell him a battery.", "tone": "bluff", "add": {"craft": -5, "nerve": -2}, "then": "battery"}] },
+  "when": {"who": "b", "say": "At eleven at night. All of it. Washing, dishes, the car. Because it was cheaper in the past. Nobody had told him that the past was over.", "do": "nod", "shot": "close"},
+  "wash": {"who": "a", "say": "He rang again a month later, just as loud: \"Thirty-eight euros less!\" He is one of those people who are also loud when they are happy.", "do": "laugh", "shot": "close"},
+  "green": {"who": "b", "say": "It did work. Beautifully. For the neighbours, he was giving it all to the grid. That was not what he had asked.", "do": "think", "shot": "close"},
+  "battery": {"who": "a", "say": "Perhaps he needs one. But first the timer, that costs nothing. If you begin with the battery, he was right with what he shouted.", "do": "frown", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "a", "say": "On our site there are the words \"up to\". Up to seventy per cent, up to ninety. That is true. There are such roofs. And then I am standing in front of a house in the shade of a pine tree. What do I say there?", "do": "lean", "shot": "close", "options": [
+   {"text": "The number for that house. Written down, with the pine tree in it. And if it is a small number, then a small number.", "tone": "honest", "add": {"craft": 5, "fit": 5}, "then": "own"},
+   {"text": "\"Not with this tree.\" And then you leave, and leave your card with them, for the neighbour in the sun.", "tone": "bold", "add": {"nerve": 9}, "then": "tree"},
+   {"text": "That every roof has potential.", "tone": "safe", "add": {"fit": -4, "nerve": -3}, "then": "potential"},
+   {"text": "\"Up to\" is also what I say about when I will arrive.", "tone": "funny", "add": {"fit": 5, "nerve": 1}, "sets": "laughed", "then": "pine"}] },
+  "own": {"who": "b", "say": "I would sign that. I am the one who meets them in the supermarket afterwards. With a small number that was true, one can stand at the cheese counter in peace.", "do": "nod", "shot": "close"},
+  "tree": {"who": "a", "say": "I did that in Sant Cugat. The neighbour rang, and so did his brother-in-law. I ought to send flowers to that pine tree.", "do": "nod", "shot": "close"},
+  "potential": {"who": "b", "say": "The pine tree had potential. It was twenty metres tall.", "do": "think", "shot": "close"},
+  "pine": {"who": "a", "say": "Up to ten o'clock! Every installer in this country says that. Guillem is the only one who comes at ten to eight.", "do": "laugh", "shot": "close"} } },
+ "yours": { "nodes": {
+  "q": {"who": "a", "say": "Your questions, but quickly, the van is parked on a corner. Guillem, sit down for once, you make people nervous when you stand.", "do": "coffee", "shot": "two", "options": [
+   {"text": "What does Paquito cost the family per month?", "tone": "funny", "secret": "h_gull", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "gull"},
+   {"text": "What makes a day on the roof a bad one before it has even begun?", "tone": "honest", "add": {"craft": 7, "fit": 3}, "sets": "asked", "then": "day"},
+   {"text": "Guillem, how many pages did you get through?", "tone": "bold", "secret": "h_signs", "add": {"nerve": 6, "craft": 3}, "sets": ["asked", "homework"], "then": "form"},
+   {"text": "When does a customer ring simply to say thank you?", "tone": "honest", "add": {"fit": 5, "craft": 2}, "sets": "asked", "then": "thanks"},
+   {"text": "None. I believe in renewable energy.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
+  "gull": {"who": "b", "say": "One euro forty. We offered them a spike against birds. The children voted, and now he is entered in the maintenance plan.", "do": "laugh", "shot": "close"},
+  "day": {"who": "b", "say": "When somebody has measured from the kitchen table. \"It ought to fit.\" I have a face for that sentence. Olga says it can be seen from the street.", "do": "think", "shot": "close"},
+  "form": {"who": "b", "say": "Three. On page four they wanted to know the cadastral reference in block letters. I would rather have carried up another panel. Olga does them now. I carry hers.", "do": "think", "shot": "close"},
+  "thanks": {"who": "a", "say": "In the first power cut. If they have a battery. They ring from a house with light, whispering, as if somebody could take it away from them.", "do": "nod", "shot": "close"},
+  "none": {"who": "b", "say": "I believe in screws. But we get on well with each other.", "do": "coffee", "shot": "close"} } },
+ "hired": [{"who": "b", "say": "... Yes. I am not one for speeches. I have an extra harness in the van. It is your size."}, {"who": "a", "say": "For Guillem that WAS a speech! Welcome. Tomorrow at eight. He will be there at ten to."}],
+ "failed": {
+  "craft": {"who": "a", "say": "It is a no. You look for the answer on the screen, and it is usually in the house. Look at your own bill this evening: what is running at your place, and at what hour? After that we can talk about roofs.", "why": "They liked you, but you looked for the answer on the screen and not in the house."},
+  "fit": {"who": "b", "say": "... You know a lot. But when a customer is loud, he is worried. I go into people's houses, with boots. There one has to be quiet, and stay. I was not sure about that. Not this time. I am sorry.", "why": "They believe that you know the technology. They would not send you into a worried house yet."},
+  "nerve": {"who": "a", "say": "There is always a pine tree somewhere, and nobody likes to mention it. With you I was not certain that I would hear about it in time. The customer finds out in the winter, and then he rings me. Not yet.", "why": "They liked you, but they were not certain that you would mention the tree."} },
+ "open": ["hands", "sales", "operations"],
+ "jobs": []
+}

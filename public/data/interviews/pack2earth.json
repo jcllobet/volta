@@ -1,0 +1,65 @@
+{
+ "id": "pack2earth", "name": "pack2earth", "seen": "2026-12-25", "site": "https://pack2earth.com/", "room": "lab", "gift": "mug",
+ "facts": ["Packaging materials from plants that compost at room temperature (pack2earth.com)", "They specialise in the hard cases: products that must be kept from moisture and oxygen for long (pack2earth.com)", "Laminated on cardboard, the film goes into the paper bin (pack2earth.com)", "B Corp since September 2026; working on single-dose sachets without plastic (pack2earth.com)"],
+ "slots": {"product": "the wrapper that turns into soil", "customer": "a muesli maker in Girona", "customers": "food makers", "mishap": "the sample starts to compost in the drawer"},
+ "people": {
+  "a": {"cast": "chore_man", "name": "Ferran Buxó", "title": "Runs the material trials", "voice": {"gender": "m", "age": 47, "accent": "Empordà", "mood": "earthy, stubborn, smells at everything"}},
+  "b": {"cast": "fac-nuria", "name": "Judit Argemí", "title": "Brings it to the customers' machines", "voice": {"gender": "f", "age": 34, "accent": "Sabadell", "mood": "practical, fast, oil on her sleeve"}} },
+ "receptionist": {"cast": "runner_woman", "name": "Gina"},
+ "posters": ["Keep dry. Then don't.", "Worms are colleagues", "Not in the sea either"], "board": "Twelve months, then gone",
+ "goals": [],
+ "hints": [
+  {"id": "h_worms", "where": "poster", "text": "\"Worms are colleagues.\" Below it a staff photo: Ferran, Judit, and a wooden box with holes. \"In the box: Production, about 400.\""},
+  {"id": "h_machine", "where": "demo", "text": "A strip of film hangs in a packing machine, torn at one place. The note: \"Tears at 80 a minute, holds at 60. Ask the machine operator, not the brochure.\""},
+  {"id": "h_drawer", "where": "desk", "text": "Gina at the desk: \"Never leave a sample in the drawer with your apple. I had a muesli bar in there. In spring I had a sort of garden.\""},
+  {"id": "h_window", "where": "bar", "text": "Over his coffee a man holds a bag against the light: \"They all want a little window. You can have a window, or you can have a year. Ferran says that is the whole of chemistry.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "a", "say": "May I introduce: pot number seven. Four weeks ago that was a coffee bag. Put your finger in, do not be afraid. Well? What do you feel?", "do": "stand", "shot": "wide", "options": [
+   {"text": "Soil. And here is something firmer, an edge. That must have been the seam, there it was double.", "tone": "honest", "add": {"craft": 7, "fit": 3}, "then": "edge"},
+   {"text": "First tell me what is still in there that I should not feel.", "tone": "bold", "add": {"nerve": 6, "craft": 2}, "then": "left"},
+   {"text": "That I do not want a coffee just now.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "coffee"},
+   {"text": "Wow. Really sustainable.", "tone": "safe", "add": {"fit": -3, "nerve": -2}, "then": "wow"}] },
+  "edge": {"who": "b", "say": "The seam! It is always the last one to go. Ferran, that finger is worth more than our microscope.", "do": "nod", "shot": "close"},
+  "left": {"who": "a", "say": "Good. Nothing. But we had to prove that, and the proof is as thick as this pot. You may read it. Nobody has got to the end yet except the worms.", "do": "nod", "shot": "close"},
+  "coffee": {"who": "a", "say": "Pot four was one for soup. You came on a good day.", "do": "laugh", "shot": "close"},
+  "wow": {"who": "b", "say": "It is a pot of earth. ... Never mind. We say \"wow\" as well, but only when nobody is here.", "do": "think", "shot": "close"} } },
+ "case": { "goal": {"text": "Find out what the customer can do without", "flag": "giveup"}, "nodes": {
+  "q": {"who": "b", "say": "A muesli maker from Girona. He wants a compostable wrapper, twelve months of shelf life, a window so that one can see the almonds, and the same price as plastic. All four, he says. What do you say?", "do": "point", "shot": "screen", "seconds": 20, "options": [
+   {"text": "Ask what each of them is for. Does it need twelve months, or does it only stand on the shelf for three?", "tone": "honest", "add": {"craft": 9, "fit": 4}, "sets": "giveup", "then": "why"},
+   {"text": "A window or a year. He should choose. Then print him an almond so beautiful that nobody misses the window.", "tone": "bold", "secret": "h_window", "add": {"craft": 11, "nerve": 3}, "sets": ["giveup", "homework"], "then": "window"},
+   {"text": "We will do our best to achieve all four.", "tone": "safe", "add": {"craft": -4, "nerve": -1}, "then": "try"},
+   {"text": "That does not exist. He should stay with plastic.", "tone": "bluff", "add": {"craft": -6, "fit": -2}, "then": "no"}] },
+  "why": {"who": "b", "say": "Ten weeks! His bars are sold after ten weeks. The twelve months were from a form that somebody had filled in years ago, for a tin of tea.", "do": "nod", "shot": "close"},
+  "window": {"who": "a", "say": "He printed the almond. Now people write to him that the almond on the packet is nicer than the one inside. So he now buys better almonds.", "do": "laugh", "shot": "close"},
+  "try": {"who": "a", "say": "Then I shall be standing in the lab at Christmas with a transparent miracle. I have been there. It was sticky.", "do": "frown", "shot": "close"},
+  "no": {"who": "b", "say": "He had driven an hour and a half. With samples, and with his daughter. One begins with a no, but one does not end there.", "do": "think", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "a", "say": "I will tell you what gives me a stomach ache. Somebody reads \"compostable\" on it, thinks \"ah, good\", and throws it out of the car window. With my name on it. What do we do about that?", "do": "lean", "shot": "close", "options": [
+   {"text": "Write on it where it belongs. Three words, big, on the front. \"Compostable\" is a property and not an instruction.", "tone": "honest", "add": {"fit": 5, "craft": 5}, "then": "word"},
+   {"text": "Say to customers: the best wrapper is the one you leave out. Even if you sell less then.", "tone": "bold", "add": {"nerve": 9}, "then": "less"},
+   {"text": "That is the consumer's responsibility.", "tone": "safe", "add": {"fit": -5, "nerve": -2}, "then": "consumer"},
+   {"text": "Make it so that it comes back in through the window.", "tone": "funny", "add": {"fit": 5, "nerve": 1}, "sets": "laughed", "then": "car"}] },
+  "word": {"who": "b", "say": "We tested it on forty people. \"Paper bin.\" Two words. Before that there were eleven symbols on it, and one of them was a turtle.", "do": "nod", "shot": "close"},
+  "less": {"who": "a", "say": "I told one of them that his soap does not need a wrapper. He kissed me. The colleague from Sales did not.", "do": "think", "shot": "close"},
+  "consumer": {"who": "b", "say": "He is sitting in the car and is driving at a hundred and twenty. We have more time to think about it than he has.", "do": "frown", "shot": "close"},
+  "car": {"who": "a", "say": "A boomerang film! Judit, write that down. Under \"not this year\".", "do": "laugh", "shot": "close"} } },
+ "yours": { "nodes": {
+  "q": {"who": "b", "say": "Now you. And do ask about what does not work. Ferran only tells you what works, you have to pull the rest out of his nose.", "do": "sit", "shot": "two", "options": [
+   {"text": "What does Production get for Christmas?", "tone": "funny", "secret": "h_worms", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "staff"},
+   {"text": "What did the machine operator tell you that was not in the brochure?", "tone": "honest", "secret": "h_machine", "add": {"craft": 7, "fit": 3}, "sets": ["asked", "homework"], "then": "operator"},
+   {"text": "Which product should not come to you, because you cannot do it yet?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "fail"},
+   {"text": "What grew in the drawer?", "tone": "honest", "secret": "h_drawer", "add": {"fit": 6}, "sets": ["asked", "homework"], "then": "garden"},
+   {"text": "No questions, I separate my rubbish, too.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
+  "staff": {"who": "a", "say": "Coffee grounds and the peel of the clementines. They never complain, and they are always there. In August, too. Take a leaf out of their book, Judit.", "do": "laugh", "shot": "close"},
+  "operator": {"who": "b", "say": "\"It does not like the cold in the morning.\" He was warming up the roll with a hairdryer. Now it says in the instructions: twenty-two degrees. He got a cake with his name on it.", "do": "nod", "shot": "close"},
+  "fail": {"who": "b", "say": "Soup, hot, for a year. Give us time. I say that aloud to customers, and then they trust me with the muesli.", "do": "think", "shot": "close"},
+  "garden": {"who": "a", "say": "An oat. A real one. Gina planted it out. It is standing on the balcony on the third floor and thinks that it is a field.", "do": "laugh", "shot": "close"},
+  "none": {"who": "a", "say": "That is nice. Into which bin does the lid of the yoghurt go? ... You see. Not even we agree on that.", "do": "coffee", "shot": "close"} } },
+ "hired": [{"who": "a", "say": "Give me your hand, there is still earth on it, that is right so. Yes. You may stay. In contrast to our products."}, {"who": "b", "say": "You last longer than twelve months, I hope? Good. And you do not need a window. Welcome!"}],
+ "failed": {
+  "craft": {"who": "b", "say": "Not this time. You would like everything to be possible, and I am the one who has to stand at the machine. Take a packet from your kitchen and find out what every layer is for. It is better than a crime novel.", "why": "They liked your goodwill, but they missed a sense of what the material can do."},
+  "fit": {"who": "a", "say": "You know the subject, and you are strict. I am strict, too, on Fridays. But we have to win people over, also the ones who throw things into the wrong bin. I heard too little affection. So, no.", "why": "They believe that you know a lot. They missed some patience with ordinary people."},
+  "nerve": {"who": "a", "say": "Customers want everything, and you would like to give it to them. Material does not do that. It says \"no\", quite calmly, and tears. You can learn that from it. Then come back.", "why": "They liked you, but they were not sure that you would make a customer choose."} },
+ "open": ["science", "hardware", "sales"],
+ "jobs": []
+}

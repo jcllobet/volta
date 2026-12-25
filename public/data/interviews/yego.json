@@ -1,0 +1,67 @@
+{
+ "id": "yego", "name": "YEGO", "seen": "2026-12-25", "site": "https://www.rideyego.com/", "room": "factory", "gift": "cap",
+ "facts": ["Shared electric scooters since 2016, in five Spanish and four French cities (adverts)", "Riders pay by the minute; mechanics work in the workshop and out in the street (Mecánico advert)", "The data team forecasts demand and helps to place the fleet (Data Science Intern advert)", "The legal team talks to the town halls about how the sector is regulated (Legal Counsel advert)"],
+ "slots": {"product": "the scooter by the minute", "customer": "a cook who finishes at two in the morning", "customers": "riders", "mishap": "the scooter is on the map but not in the street"},
+ "people": {
+  "a": {"cast": "eng-pol", "name": "Quim Barceló", "title": "Runs the city of Barcelona", "voice": {"gender": "m", "age": 39, "accent": "Gràcia", "mood": "loud, warm, always on his way out"}},
+  "b": {"cast": "office_man", "name": "Youssef Amrani", "title": "Runs the workshop", "voice": {"gender": "m", "age": 35, "accent": "Nador and Badalona", "mood": "thoughtful, exact, hears a loose screw"}} },
+ "receptionist": {"cast": "boss_woman", "name": "Lourdes"},
+ "posters": ["Mirrors first", "Not on the pavement", "The hill always wins"], "board": "Where did they all go?",
+ "goals": [],
+ "hints": [
+  {"id": "h_hill", "where": "poster", "text": "\"The hill always wins.\" A map of the city with little pins. Up in Horta there are three, down at the beach there are fifty-one. Date: a Sunday in June."},
+  {"id": "h_sound", "where": "demo", "text": "Youssef has taken a scooter apart and laid it out on a cloth, in the order of assembly. At the end of the row lies a hair slide. The label: \"The rattle, six weeks.\""},
+  {"id": "h_box", "where": "desk", "text": "Lourdes at the desk: \"Lost property from the top boxes: eleven gloves, all left hands, a baguette, and a wedding speech. Very moving. We rang him in time.\""},
+  {"id": "h_cat", "where": "bar", "text": "At the bar a mechanic tells a story: \"One scooter in Poblenou moved two metres every night. There was a cat, and the kickstand, and a slope. We changed the kickstand. The cat complained.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "a", "say": "You are here! How? On foot? Look out of the window: the one with the red helmet is parking right now. Say what you see. As if you worked here already.", "do": "stand shake", "shot": "wide", "options": [
+   {"text": "He is putting it half across the kerb ramp. Somebody with a pushchair will be stuck there in five minutes.", "tone": "honest", "add": {"craft": 5, "fit": 2}, "then": "ramp"},
+   {"text": "One moment. ... I go down and tell him. Then I come back up and say good morning.", "tone": "bold", "add": {"nerve": 5, "craft": 1}, "then": "out"},
+   {"text": "I see a person who will take off the helmet and pretend that his hair was meant to look like this.", "tone": "funny", "add": {"fit": 5}, "sets": "laughed", "then": "hair"},
+   {"text": "I see a satisfied rider and sustainable mobility.", "tone": "safe", "add": {"fit": -3, "nerve": -3}, "then": "happy"}] },
+  "ramp": {"who": "b", "say": "Quim, this person looks at the ground first. Most of them look at the scooter.", "do": "nod", "shot": "close"},
+  "out": {"who": "a", "say": "Stop, stop, Youssef is down there already! He always is. We have never finished an interview with him in the room.", "do": "laugh", "shot": "close"},
+  "hair": {"who": "b", "say": "There is an inner cap. Nobody admits that it exists.", "do": "laugh", "shot": "close"},
+  "happy": {"who": "b", "say": "I see a rear tyre that will need me on Thursday.", "do": "think", "shot": "close"} } },
+ "case": { "goal": {"text": "Get scooters up the hill without driving everything twice", "flag": "hill"}, "nodes": {
+  "q": {"who": "a", "say": "Monday, seven in the morning. Forty scooters have been standing at the beach since last night. Up in Gràcia people want one to get to work. I have two vans and until half past eight. What do you look at first?", "do": "point", "shot": "screen", "seconds": 20, "options": [
+   {"text": "The batteries. Whatever is empty has to be touched today in any case.", "tone": "honest", "add": {"craft": 5, "fit": 1}, "then": "order"},
+   {"text": "Your map with the pins. Fifty-one down, three up: that is every Sunday, not only this one.", "tone": "bold", "secret": "h_hill", "add": {"craft": 6, "nerve": 2}, "sets": "homework", "then": "order"},
+   {"text": "The sea. For one second. Then the vans.", "tone": "funny", "add": {"fit": 3}, "sets": "laughed", "then": "order"},
+   {"text": "Nothing. We drive off at once, there is no time to lose.", "tone": "safe", "add": {"craft": -3, "nerve": -2}, "then": "order"}] },
+  "order": {"who": "b", "say": "Good. Then put it on the board for the two vans. In the order in which you would really do it.", "do": "point", "shot": "board", "task": {"kind": "order", "ask": "What comes first? Put it in order.", "items": ["Look at the map: which ones at the beach have an empty battery anyway", "Load those first, change the batteries on the way up", "Put them down where people leave home, not where it is easy to park", "Next Sunday: make the ride up the hill cheaper"], "right": [0, 1, 2, 3], "good": {"add": {"craft": 10, "fit": 2}, "sets": "hill", "then": "twice"}, "ok": {"add": {"craft": 3}, "then": "half"}, "bad": {"add": {"craft": -6}, "then": "empty"}}},
+  "twice": {"who": "b", "say": "Battery and hill in one trip. You have to touch them anyway, so touch them once. I say that in my sleep, my wife has told me.", "do": "nod", "shot": "close"},
+  "half": {"who": "a", "say": "It works. But one of the vans drives up twice, and on Via Augusta at eight. Do you know Via Augusta at eight?", "do": "think", "shot": "close"},
+  "empty": {"who": "b", "say": "Then you carry forty scooters up, and nine of them have no battery. In Gràcia they press the button and say words that I know, too.", "do": "frown", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "b", "say": "My sister pushes a pram through Sants. She rings me when a scooter is in the way, and always calls it \"yours\", even when it is not. What shall I tell her?", "do": "lean", "shot": "close", "options": [
+   {"text": "Ask her for a photo. If it is ours, somebody goes there today. If it is not, somebody goes there as well.", "tone": "honest", "add": {"fit": 5, "craft": 3}, "then": "photo"},
+   {"text": "That she is right. The pavement belongs to her, and we are guests on it.", "tone": "bold", "add": {"nerve": 8}, "then": "right"},
+   {"text": "That the other companies are much worse.", "tone": "safe", "add": {"fit": -5, "nerve": -3}, "then": "others"},
+   {"text": "Offer her a job. She already does the inspection.", "tone": "funny", "add": {"fit": 5, "nerve": 1}, "sets": "laughed", "then": "pram"}] },
+  "photo": {"who": "a", "say": "He has done it! For two years he has been moving other people's scooters. In our jacket. Best advertising we ever had.", "do": "nod", "shot": "close"},
+  "right": {"who": "b", "say": "Guests. Yes. I will write that in the workshop. Guests wipe their feet and do not stand in the doorway.", "do": "nod", "shot": "close"},
+  "others": {"who": "b", "say": "She does not have a pram for the others and one for us.", "do": "frown", "shot": "close"},
+  "pram": {"who": "b", "say": "She would take Quim's job in a month. Quim, do not laugh, you know it.", "do": "laugh", "shot": "close"} } },
+ "yours": { "nodes": {
+  "q": {"who": "a", "say": "Quickly, before the telephone rings. What do you want to know? It will ring. It is a law of nature.", "do": "coffee", "shot": "two", "options": [
+   {"text": "How did the wedding go?", "tone": "funny", "secret": "h_box", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "speech"},
+   {"text": "How do you find a hair slide that has been rattling for six weeks?", "tone": "honest", "secret": "h_sound", "add": {"craft": 7, "fit": 2}, "sets": ["asked", "homework"], "then": "rattle"},
+   {"text": "What would the town hall have to say for you to take scooters off the street?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "stop"},
+   {"text": "What became of the cat?", "tone": "honest", "secret": "h_cat", "add": {"fit": 5, "craft": 3}, "sets": ["asked", "homework"], "then": "cat"},
+   {"text": "Nothing. I am a big fan of electric mobility.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
+  "speech": {"who": "a", "say": "We read it to him on the telephone, he wrote along. He left out one page. Lourdes says that it was the best one.", "do": "laugh", "shot": "close"},
+  "rattle": {"who": "b", "say": "You take a screwdriver, hold it to the frame, and put your ear to the handle. Like a doctor. And you do not talk to Quim meanwhile.", "do": "nod", "shot": "close"},
+  "stop": {"who": "a", "say": "\"There are too many in this street.\" We would count first, and then we would take them away. They live with us for longer than one summer.", "do": "think", "shot": "close"},
+  "cat": {"who": "b", "say": "She moved to the next one. It is not ours. We send a photo every month.", "do": "laugh", "shot": "close"},
+  "none": {"who": "b", "say": "And when did you last ride one? ... The seat is still warm down there.", "do": "coffee", "shot": "close"} } },
+ "hired": [{"who": "a", "say": "Yes! I knew it on the stairs. Here is your cap, it goes under the helmet, and yes, everybody looks silly in it."}, {"who": "b", "say": "Mirrors first. Then the seat, then the brakes. Then you may drive me home, and I will listen."}],
+ "failed": {
+  "craft": {"who": "b", "say": "Not today. You like to drive off before you have looked at everything. Come to the workshop some morning at six, watch for an hour and hand me the tools. After that you will know why.", "why": "They liked your speed, but you set off before you had looked."},
+  "fit": {"who": "a", "say": "You can do a lot, that was clear. But here everybody carries things, me too, and I kept wondering who would take the other end. It is a no, without bad blood. Take a scooter home, I will pay.", "why": "They believe that you can do it. They were not sure that you would lend a hand."},
+  "nerve": {"who": "a", "say": "The telephone will ring, and it will be a town hall, or a neighbour, or my mother, and they are all right. You have to be able to stay friendly and stay put. I felt you move. Not yet.", "why": "They liked you, but they felt you move aside when somebody pushed."} },
+ "jobs": [
+  {"title": "Legal & Institutional Relations Counsel", "url": "https://yego.teamtailor.com/jobs/6483767-legal-institutional-relations-counsel", "seen": "2026-12-25", "team": "Legal and public affairs, hybrid in Barcelona", "family": "finance", "must": ["a law degree with administrative law", "experience in a public law practice", "perfect written Catalan and Spanish"], "duties": ["Write to the town halls and be understood", "Check that every city's rules are kept"]},
+  {"title": "Data Science Intern", "url": "https://yego.teamtailor.com/jobs/8358553-data-science-intern", "seen": "2026-12-25", "team": "Data, Barcelona, six months", "family": "data", "must": ["good Python and SQL", "a sound base in statistics", "Spanish, French and English"], "duties": ["Forecast where scooters will be wanted", "Turn a prototype into something that runs daily"]},
+  {"title": "Mecánico/a de Motos", "url": "https://yego.teamtailor.com/jobs/8321809-mecanico-a-de-motos-yego-barcelona", "seen": "2026-12-25", "team": "Workshop, Barcelona, mornings from six to two", "family": "hands", "must": ["experience with motorbikes", "an eye for detail and safety", "a car licence held for two years"], "duties": ["Find the fault, mechanical or electric, and fix it", "Bring scooters home and put them where people need them"]} ]
+}

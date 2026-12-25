@@ -1,6 +1,8 @@
 // THE ONE SWITCH for real people. true: founders and companies under their own names, in friendly homage. false: made-up names, faces of the ordinary cast, made-up companies.
 export const REAL = true;
 export const NOTICE = 'Characters are fictional. Founders are portrayed in friendly homage; they have not taken part or approved.';
+/** Before an interview that src/play/interview/make.js put together: nobody in it exists. */
+export const MADE = 'The people and everything they say are invented. The company and the job are real; the company has not taken part or approved.';
 import { CAST } from '../../people/cast.js';
 const WOMEN = ['Aina Bosc', 'Carla Mirall', 'Elna Prats', 'Greta Olm', 'Joana Serrat', 'Mar Estany', 'Ona Fuster', 'Queralt Moll'], MEN = ['Biel Ferran', 'Dídac Roure', 'Ferran Salvat', 'Iu Caldes', 'Lluc Marí', 'Nil Vidrier', 'Pau Tresserra', 'Roger Clos'], FIRMS = ['Garbí', 'Panot', 'Xamfrà', 'Tramuntana', 'Migdia', 'Rajola', 'Llevant', 'Terral', 'Càntir', 'Ventall', 'Farigola', 'Botavara'];
 const F = ['boss_woman', 'office_woman', 'linen_woman', 'student_f', 'biker_woman'], M = ['polo_man', 'office_man', 'chore_man', 'student_m', 'suit_man'], num = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

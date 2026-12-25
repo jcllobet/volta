@@ -1,0 +1,67 @@
+{
+ "id": "entropic", "name": "entropic", "seen": "2026-12-25", "site": "https://entropic.es/", "room": "loft", "gift": "bag",
+ "facts": [ "A studio for architecture, landscape and city planning with offices in Barcelona and Dubai (entropic.es)", "Projects among others in Kraków, Oman, Riyadh and Abu Dhabi", "Looks for an intern who works in Rhino and whose portfolio shows how they think (careers page)", "Buildings, landscapes and cities are drawn in one process" ],
+ "slots": { "product": "the model of the square", "customer": "a mayor with a hot square", "customers": "clients", "mishap": "the model arrives without its roof" },
+ "people": {
+  "a": { "cast": "chore_man", "name": "Arnau Lluch", "title": "Runs the design table", "voice": { "gender": "m", "age": 34, "accent": "Barcelona", "mood": "quiet, stubborn, cardboard on his sleeves" } },
+  "b": { "cast": "eng-pol", "name": "Matteo Lombardi", "title": "Builds the models", "voice": { "gender": "m", "age": 29, "accent": "Turin", "mood": "fast, sarcastic, in love with glue" } } },
+ "receptionist": { "cast": "linen_woman", "name": "Carlota" },
+ "posters": [ "Where is the shade?", "Scale 1:200", "North is up. Usually." ], "board": "Noon, in August",
+ "goals": [],
+ "hints": [
+  { "id": "h_shade", "where": "poster", "text": "\"Where is the shade?\" Below it are two photos of the same square: at nine in the evening it is full, at noon there is one pigeon. Someone has written: \"The pigeon is lost.\"" },
+  { "id": "h_man", "where": "demo", "text": "In the big model a tiny cardboard man lies on his back in the park. All the others walk. A label: \"Do not stand him up. He is the only one who likes it here.\"" },
+  { "id": "h_tree", "where": "desk", "text": "Carlota at the desk: \"If Arnau asks you about trees, be careful. He counts them. A tree in a drawing that hides a bad corner costs one round of coffee.\"" },
+  { "id": "h_foam", "where": "bar", "text": "At the bar one of them picks foam from her jumper: \"Matteo keeps every model that lost. In the cellar. He calls it the city. It has a harbour by now.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "b", "say": "Careful, glue! Hold this, please. No, the other thing. That is a concert hall. ... Good. Your hands are steady. Now tell me, without thinking: where is the entrance?", "do": "stand point", "shot": "wide", "options": [
+   { "text": "I would walk in here. But I think that you meant it to be there.", "tone": "honest", "add": { "craft": 6, "fit": 2 }, "then": "there" },
+   { "text": "If you have to ask me, it is in the wrong place.", "tone": "bold", "add": { "nerve": 7 }, "then": "wrong" },
+   { "text": "Under my thumb. I am so sorry.", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "thumb" },
+   { "text": "It is a very expressive volume.", "tone": "safe", "add": { "fit": -5, "craft": -3 }, "then": "volume" }] },
+  "there": { "who": "a", "say": "That is the third person today who walks into the kitchen. Matteo, the kitchen is becoming the entrance.", "do": "nod", "shot": "close" },
+  "wrong": { "who": "b", "say": "Ouch. ... Yes. I have been saying that for a week. In Italian, so nobody has reacted.", "do": "laugh", "shot": "close" },
+  "thumb": { "who": "b", "say": "So that is where it went! Now we have a round one. Leave it. Leave it, I like it.", "do": "laugh", "shot": "close" },
+  "volume": { "who": "a", "say": "That is what one says at openings, with a glass in one's hand. Here you have a concert hall in your hand.", "do": "think", "shot": "close" } } },
+ "case": { "goal": { "text": "Stand in the square yourself", "flag": "noon" }, "nodes": {
+  "q": { "who": "a", "say": "A square, somewhere warm. The client loves the picture: big, empty, white, wonderful. He says: \"No trees, they disturb the view.\" The opening is in summer. What do you do with him?", "do": "point", "shot": "board", "seconds": 22, "options": [
+   { "text": "I go there with him at noon. Ten minutes, no hat. After that we talk about trees.", "tone": "honest", "add": { "craft": 7, "nerve": 4 }, "sets": "noon", "then": "hat" },
+   { "text": "I draw the same picture twice: at nine in the evening, and at noon. And I count the people in it.", "tone": "honest", "secret": "h_shade", "add": { "craft": 10, "fit": 2 }, "sets": [ "noon", "homework" ], "then": "pigeon" },
+   { "text": "If he does not want trees, he gets a roof, or water, or narrow streets. But shade he will get.", "tone": "bold", "add": { "craft": 8, "nerve": 2 }, "sets": "noon", "then": "roof" },
+   { "text": "He is the client. A white square is also a statement.", "tone": "safe", "add": { "nerve": -6, "craft": -3 }, "then": "white" },
+   { "text": "I sell him sunshades.", "tone": "funny", "add": { "fit": 3, "craft": -1 }, "sets": "laughed", "then": "sun" }] },
+  "hat": { "who": "b", "say": "Arnau has done that. After four minutes the man was standing in the shade of Arnau.", "do": "laugh", "shot": "close" },
+  "pigeon": { "who": "a", "say": "And one pigeon in it. You have seen the photos. A drawing always shows the hour that flatters it. Always ask what time it is.", "do": "nod", "shot": "close" },
+  "roof": { "who": "a", "say": "Good. \"Shade\" is the task. \"Tree\" was only the first answer. Many people fall in love with the first answer.", "do": "nod", "shot": "close" },
+  "white": { "who": "b", "say": "It is a frying pan. A very expensive one, with benches.", "do": "frown", "shot": "close" },
+  "sun": { "who": "b", "say": "With the logo of an ice cream on them. That is how most squares end, my friend.", "do": "coffee", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "Most of what one draws in this trade is never built. Competitions, nights, models, and then somebody else wins. You will ask yourself in March if that was work at all. What will you tell yourself?", "do": "lean", "shot": "close", "options": [
+   { "text": "That I learnt something about a place that I would never have looked at. And that I will be angry for two days first.", "tone": "honest", "add": { "fit": 4, "craft": 4 }, "then": "two" },
+   { "text": "That I would like to know in advance how you choose the competitions. Losing is fine. Losing without a reason is not.", "tone": "bold", "add": { "nerve": 8, "craft": 1 }, "then": "choose" },
+   { "text": "I will go down to the cellar and look at the city. With a harbour, it cannot all have been for nothing.", "tone": "honest", "secret": "h_foam", "add": { "fit": 8, "craft": 1 }, "sets": "homework", "then": "cellar" },
+   { "text": "The journey is the reward.", "tone": "safe", "add": { "fit": -5, "nerve": -3 }, "then": "journey" }] },
+  "two": { "who": "b", "say": "Two days is about right. On the third day I cut the thing in half and look what was good about it. There is always a staircase.", "do": "nod", "shot": "close" },
+  "choose": { "who": "a", "say": "Fair. By whether we would still want to visit the place if we lose. That is the rule. We have broken it twice, and both times I knew.", "do": "think", "shot": "close" },
+  "cellar": { "who": "b", "say": "Carlota? No. Well. It has a tram now, too. One day we shall win something, and then I will not have room for it.", "do": "laugh", "shot": "close" },
+  "journey": { "who": "a", "say": "That is on a mug somewhere. The mug has been built, at least.", "do": "coffee", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "b", "say": "So, what do you want to ask? Hold the hall while you do it, the glue needs another minute.", "do": "point", "shot": "two", "options": [
+   { "text": "Who is the man lying in the grass?", "tone": "honest", "secret": "h_man", "add": { "fit": 6, "craft": 3 }, "sets": [ "asked", "homework" ], "then": "man" },
+   { "text": "What do your interns do on a bad day? Not on the good one that is in the advert.", "tone": "bold", "add": { "nerve": 7, "craft": 1 }, "sets": "asked", "then": "bad" },
+   { "text": "Which drawing of yours was wrong, and who saw it?", "tone": "honest", "add": { "craft": 6, "nerve": 1 }, "sets": "asked", "then": "who" },
+   { "text": "How many rounds of coffee do you owe for trees, Arnau?", "tone": "funny", "secret": "h_tree", "add": { "fit": 7, "nerve": 2 }, "sets": [ "laughed", "asked", "homework" ], "then": "trees" },
+   { "text": "Which famous architects inspire you?", "tone": "safe", "add": { "fit": -4, "nerve": -3 }, "then": "famous" }] },
+  "man": { "who": "a", "say": "He fell over in the transport. Then somebody wanted to stand him up, and I saw that it was the first person in all our parks who was enjoying himself.", "do": "nod", "shot": "close" },
+  "bad": { "who": "b", "say": "Cut contour lines. Forty layers. With music. At layer thirty you begin to talk to the hill. I will not lie to you.", "do": "laugh", "shot": "close" },
+  "who": { "who": "a", "say": "A stair with no headroom. The cleaner saw it, on the model, with her hand. \"Here I bump my head.\" She was right to the centimetre.", "do": "laugh", "shot": "close" },
+  "trees": { "who": "a", "say": "Three. ... Four. The last one was a palm, that counts half. Who let you in here so well informed?", "do": "laugh", "shot": "close" },
+  "famous": { "who": "b", "say": "The one who invented the bench with a back.", "do": "coffee", "shot": "close" } } },
+ "hired": [ { "who": "b", "say": "You can let go of the hall now. It holds. ... That was the whole test, he only never says so." }, { "who": "a", "say": "Start on Monday. Bring clothes that may die. And yes, the entrance is where you walked in." } ],
+ "failed": {
+  "craft": { "who": "a", "say": "Not yet. You talked about the picture, and nobody was standing in it. Take one square in this city and draw it at five different hours. Then show me that.", "why": "They liked you, but they never saw you stand inside your own drawing." },
+  "fit": { "who": "b", "say": "We are eight people around one table with one good knife. One has to be able to ask for the knife. And to give it back. I did not see that today.", "why": "They believe that you can draw. They were not sure about you and the one good knife." },
+  "nerve": { "who": "a", "say": "You agreed with the man who wanted a frying pan. Kindly, but you agreed. Somebody will have to stand in it for forty years. No.", "why": "They wanted somebody who tells a client that his square is too hot." } },
+ "jobs": [
+  { "title": "Architectural Intern Designer", "url": "https://entropic.es/careers/", "seen": "2026-12-25", "team": "Internship, Barcelona office", "family": "design", "must": [ "a portfolio that shows how you think", "confidence in Rhino", "a university programme you are enrolled in" ], "duties": [ "Turn an idea into models and drawings", "Test several versions and say what speaks for each" ] } ]
+}

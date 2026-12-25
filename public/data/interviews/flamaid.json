@@ -1,0 +1,63 @@
+{
+ "id": "flamaid", "name": "flamaid", "seen": "2026-12-25", "site": "https://www.flamaid.com/", "room": "loft", "gift": "bag",
+ "facts": ["A small personal alarm: pull the ring, and it sounds at 110 decibels (flamaid.com)","The app sends your position to the contacts you have chosen (flamaid.com)","Bars and other places can train their team and get a seal (flamaid.com)","It is not an emergency service: in danger, ring 112 (flamaid.com)","Office on Carrer Bruc (address)"],
+ "slots": { "product":"the alarm with the ring","customer":"a nurse who finishes at midnight","customers":"people who walk home at night","mishap":"the alarm goes off in a handbag at the cinema" },
+ "people": {
+  "a": { "cast":"pre-ola","name":"Ona Figueras","title":"Runs the workshop and the app","voice":{"gender":"f","age":33,"accent":"Barcelona, Sant Antoni","mood":"direct, warm, does not like pity"} },
+  "b": { "cast":"dad","name":"Ferran Elias","title":"Makes it loud","voice":{"gender":"m","age":57,"accent":"Igualada","mood":"quiet man with a loud job"} } },
+ "receptionist": { "cast":"student_f","name":"Bruna" },
+ "posters": ["110. Not 109.","Text me when home","Pull. That is all."], "board": "Three seconds, one hand",
+ "goals": [],
+ "hints": [
+  { "id":"h_noon","where":"desk","text":"Bruna at the desk, with ear plugs: \"They test at twelve sharp. Every day. The dog on the second floor knows it by now. He goes to the balcony at one minute to twelve.\"" },
+  { "id":"h_glove","where":"bar","text":"A colleague with a ski glove on one hand: \"Test number 60. With gloves, with shopping bags, with an umbrella, with a sleeping child on the arm. If it does not work with the child, it does not work.\"" },
+  { "id":"h_word","where":"demo","text":"The app on a big screen. \"False alarm?\" Below there is one field: \"Your word.\" Somebody has typed \"croqueta\" as an example." },
+  { "id":"h_text","where":"poster","text":"\"Text me when home.\" Under it hang printed messages, all short. \"Home.\" \"Home, shoes off.\" \"Home, the cat is offended.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who":"b","say":"Good morning. I speak softly, I have to make up for something. In a minute it is going to be loud. Would you like ear plugs, or would you like to know what we do?","do":"stand","shot":"close", "options": [
+   { "text":"I would like to pull the ring myself.","tone":"bold","add":{"craft":3,"fit":2,"nerve":7},"then":"pull" },
+   { "text":"The plugs, please. And afterwards tell me what you wanted to achieve with it.","tone":"honest","add":{"craft":4,"fit":6},"then":"plugs" },
+   { "text":"It is one minute to twelve. I saw the dog on the balcony.","tone":"funny","secret":"h_noon","add":{"craft":2,"fit":9,"nerve":1},"sets":["laughed","homework"],"then":"dog" },
+   { "text":"Security is a very important topic today.","tone":"safe","add":{"fit":-5,"nerve":-1},"then":"topic" }] },
+  "pull": { "who":"a","say":"Good. One hand, without looking. ... You hear that nobody in this street says \"what was that?\" They all look out of the window. That is the whole product.","do":"nod","shot":"close" },
+  "plugs": { "who":"b","say":"That somebody turns round. Nothing more. A hundred and ten decibels are only a very urgent \"excuse me\".","do":"nod","shot":"close" },
+  "dog": { "who":"b","say":"He is called Bach. He was offended for the first month. Now he checks whether we are on time.","do":"laugh","shot":"close" },
+  "topic": { "who":"a","say":"It is a very important walk home. The topic I leave to other people.","do":"frown","shot":"close" } } },
+ "case": { "goal": { "text":"Tell the contacts the right thing","flag":"why" }, "nodes": {
+  "q": { "who":"a","say":"Ten past two at night. The ring has been pulled. The mother gets the message with the position. Four seconds later somebody presses \"false alarm\". It fell out of a handbag. What does the mother see now?","do":"lean","shot":"screen","seconds":20, "options": [
+   { "text":"A second message, at once: who cancelled it, when, and a button to ring her. Silence would be the worst.","tone":"honest","add":{"craft":10,"fit":4},"sets":"why","then":"second" },
+   { "text":"First the app asks for the word they agreed on. Only then does it say: all right.","tone":"bold","secret":"h_word","add":{"craft":12,"fit":2,"nerve":2},"sets":["why","homework"],"then":"word" },
+   { "text":"Nothing. It was a false alarm, one should not disturb her.","tone":"safe","add":{"craft":-7,"fit":-2},"then":"nothing" },
+   { "text":"She can look it up in the settings.","tone":"bluff","add":{"craft":-6,"fit":-3},"then":"settings" }] },
+  "second": { "who":"a","say":"Yes. The second message matters more than the first. After the first one she is standing in the hall with her keys in her hand.","do":"nod","shot":"close" },
+  "word": { "who":"b","say":"Croqueta. My daughter chose \"cauliflower\". She says that nobody would ever make her say that voluntarily.","do":"laugh","shot":"close" },
+  "nothing": { "who":"a","say":"Then she sits on the edge of her bed until four. She has not been disturbed, you are right. She is awake.","do":"think","shot":"close" },
+  "settings": { "who":"b","say":"At ten past two. Without her glasses.","do":"frown","shot":"close" } } },
+ "doubt": { "nodes": {
+  "q": { "who":"a","say":"I will tell you what I ask myself. In a good world nobody would need this. And we sell it to those who are afraid, and not to those who should change something. Is that right?","do":"think","shot":"close", "options": [
+   { "text":"Both are needed. But then go into the bars as well, and train the people who are standing next to it.","tone":"honest","add":{"craft":5,"fit":6,"nerve":1},"then":"bars" },
+   { "text":"It is right as long as you want to become unnecessary. Write that down where customers can read it.","tone":"bold","add":{"craft":2,"fit":2,"nerve":8},"then":"unnecessary" },
+   { "text":"Read the messages on your wall. That is a walk home that somebody enjoyed. That is what you sell.","tone":"honest","secret":"h_text","add":{"craft":1,"fit":9,"nerve":1},"sets":"homework","then":"home" },
+   { "text":"There is clearly a market for it.","tone":"safe","add":{"fit":-7},"then":"market" }] },
+  "bars": { "who":"a","say":"That is why there is the seal. The whole team learns what to do: at the bar, at the door. A waiter who looks up is worth more than any battery.","do":"nod","shot":"close" },
+  "unnecessary": { "who":"b","say":"I have been making noise for thirty years, and I would love to close down because it has become quiet. I would build music boxes.","do":"nod","shot":"close" },
+  "home": { "who":"a","say":"\"The cat is offended\" is from my sister. ... Yes. It is not about the fear. It is about the shoes coming off.","do":"think","shot":"close" },
+  "market": { "who":"a","say":"There is. I would rather not have it.","do":"frown","shot":"close" } } },
+ "yours": { "nodes": {
+  "q": { "who":"b","say":"You may ask now. If I do not answer, please wave. It is twelve o'clock again tomorrow.","do":"sit","shot":"two", "options": [
+   { "text":"How did the test with the sleeping child end?","tone":"honest","secret":"h_glove","add":{"craft":5,"fit":8},"sets":["asked","homework"],"then":"child" },
+   { "text":"Why a ring, and not simply a button?","tone":"honest","add":{"craft":8,"fit":2},"sets":"asked","then":"ring" },
+   { "text":"What does your alarm not do, and do you tell people?","tone":"bold","add":{"craft":4,"nerve":8},"sets":"asked","then":"notdo" },
+   { "text":"Which colours are there?","tone":"safe","add":{"fit":-1,"nerve":-5},"then":"colour" }] },
+  "child": { "who":"b","say":"The child slept on. Everybody else had to sit down. So we knew: it works with one hand, and children are made of something else.","do":"laugh","shot":"close" },
+  "ring": { "who":"b","say":"A button one has to find. A ring finds the finger. And a button gets pressed by a bunch of keys. We tried eleven bunches of keys.","do":"nod","shot":"close" },
+  "notdo": { "who":"a","say":"It does not come and fetch you. It is not the police, and in danger it is 112. That is written at the top, and I would like it even bigger.","do":"nod","shot":"close" },
+  "colour": { "who":"b","say":"Several. I hear them all the same.","do":"coffee","shot":"close" } } },
+ "hired": [ { "who":"a","say":"Yes. Nobody had to raise their voice, that is a good sign with us. We want you." }, { "who":"b","say":"Text us when you are home. It is a custom here. One word is enough." } ],
+ "failed": {
+  "craft": { "who":"b","say":"Not yet. You thought about the person who pulls the ring. There is a second one, who gets the message at night. Think of both, always. Then ring again. Not at twelve.","why":"They liked you, but you forgot who is waiting at the other end." },
+  "fit": { "who":"a","say":"You were good, and you were cool. That is fine in many trades. Here I need somebody who also asks how the walk home was. It is a no, and I do not say it lightly.","why":"They trust your work. They missed some warmth." },
+  "nerve": { "who":"a","say":"I looked at you sternly, and you became quiet. I do that, I am sorry. But we build something for the moment in which one must not become quiet. Come back, louder.","why":"You fell silent when it got uncomfortable." } },
+ "jobs": [],
+ "open": ["customers","hardware","marketing"]
+}

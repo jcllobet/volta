@@ -1,0 +1,64 @@
+{
+ "id": "novicap", "name": "Novicap", "seen": "2026-12-25", "site": "https://novicap.com/", "room": "glass", "gift": "bag",
+ "facts": ["Advances money to companies against their unpaid invoices, and lends (novicap.com)","Novicap Go: an offer online in minutes, 5,000 to 50,000 euros (novicap.com)","Before money moves, somebody confirms the invoice with the debtor by phone or e-mail (Operations Specialist advert)","Offices in Barcelona and Madrid (adverts)","Saying \"not yet\" to Sales with good arguments is part of the job (Operations Specialist advert)"],
+ "slots": {"product":"the advance on unpaid invoices","customer":"a carpenter in Terrassa","customers":"finance directors","mishap":"the invoice is booked into the wrong year"},
+ "people": {
+  "a": {"cast":"office_man","name":"Álvaro Soteras","title":"Runs the credit floor","voice":{"gender":"m","age":46,"accent":"Madrid","mood":"correct, dry, generous with coffee"}},
+  "b": {"cast":"office_woman","name":"Blanca Umbert","title":"Rings the debtors","voice":{"gender":"f","age":42,"accent":"Terrassa","mood":"charming, stubborn, unbeatable on hold"}} },
+ "receptionist": {"cast":"student_f","name":"Iris"},
+ "posters": ["\"Not yet\" is an answer","Sixty days are long","Ring the warehouse"], "board": "Who still owes a yes?",
+ "goals": [],
+ "hints": [
+  {"id":"h_notyet","where":"poster","text":"\"Not yet\" is an answer. Below it, a tally in ballpoint: \"Said to Sales by B. this year: 61. Regretted: 1.\""},
+  {"id":"h_five","where":"demo","text":"On the screen: \"Your offer in under five minutes.\" Next to it a sheet of paper: \"Where shall we have lunch? Open since 12:10.\""},
+  {"id":"h_nougat","where":"desk","text":"Iris at the desk: \"Blanca knows the accounts departments of half of Spain. She writes down who likes nougat, and who has a new dog.\""},
+  {"id":"h_coffee","where":"bar","text":"At the bar: \"Never buy Álvaro a coffee. He pays it back the same day, to the cent. Once he came to my house.\""} ],
+ "hello": { "nodes": {
+  "q": { "who": "b", "say": "Shh. I am number one in the queue. I have been number one for eleven minutes. A big shop chain has to tell me one word: does it know this invoice, yes or no? How would you get it?", "do": "phone", "shot": "wide", "options": [
+   {"text":"I would send them a polite e-mail.","tone":"safe","add":{"craft":-3,"nerve":-4},"then":"mail"},
+   {"text":"Ring the warehouse. Accounts knows papers, the warehouse knows whether forty tables arrived.","tone":"honest","add":{"craft":8},"then":"warehouse"},
+   {"text":"Who in there likes nougat? I would ask for that person.","tone":"funny","secret":"h_nougat","add":{"fit":5,"craft":3},"sets":["laughed","homework"],"then":"nougat"},
+   {"text":"Ring the managing director. A yes falls down the stairs faster than it climbs up.","tone":"bold","add":{"nerve":6},"then":"director"},
+   {"text":"Sing along with the music. After that somebody always picks up.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"sing"}] },
+  "mail": {"who":"b","say":"I have sent four. They are lying there very politely, one on top of the other.","do":"coffee","shot":"close"},
+  "warehouse": {"who":"b","say":"Paco, extension 117. He did not say yes, he said: \"The brown ones? They are in my way.\" That is a yes.","do":"laugh","shot":"close"},
+  "nougat": {"who":"b","say":"Conchita. Soft, not hard. ... Who told you about my list? That list is worth more than the server.","do":"laugh","shot":"close"},
+  "director": {"who":"a","say":"She did that once. He knew nothing, but he was frightened, and that was quick as well.","do":"nod","shot":"close"},
+  "sing": {"who":"b","say":"It is a waltz. I know the second voice by now.","do":"laugh","shot":"close"} } },
+ "case": { "goal": {"text":"Find the line that does not fit","flag":"line"}, "nodes": {
+  "q": { "who": "a", "say": "A carpenter wants money today for this invoice. A good man, a good customer, and Sales is standing behind the glass, waving. Read it before I sign.", "do": "point", "shot": "board", "task": {"kind":"spot","ask":"Which line do you ring about first?","lines":["Invoice 118, 14 November","To: a hotel group in Madrid","40 beech tables, delivered on 16 November","Total: 48,400 euros, VAT included","Payment in 60 days","NEW: please pay to another account, see e-mail"],"right":5,"near":[2],"good":{"add":{"craft":9,"nerve":3},"sets":"line","then":"good"},"ok":{"add":{"craft":3},"sets":"line","then":"ok"},"bad":{"add":{"craft":-7},"then":"bad"}} },
+  "good": {"who":"b","say":"A new account by e-mail. I rang him, on the old number. He said: \"What e-mail?\" And then one could hear him sit down.","do":"nod","shot":"close"},
+  "ok": {"who":"b","say":"The invoice is two days older than the tables. That happens, carpenters are optimists. But look one line further down.","do":"think","shot":"close"},
+  "bad": {"who":"a","say":"Everything in that line is all right. It is always the friendly line with the capital letters.","do":"frown","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "I say it as it is: if everybody paid on time, half of what we do would not be needed. We live on other people being late. Does that bother you?", "do": "lean", "shot": "close", "options": [
+   {"text":"You provide a very valuable service.","tone":"safe","add":{"fit":-5,"nerve":-3},"then":"service"},
+   {"text":"A little. And I would be worried if it did not bother you.","tone":"bold","add":{"nerve":7,"fit":2},"then":"little"},
+   {"text":"The sixty days were there before you. I only want the price in one sentence, so the carpenter can repeat it at home.","tone":"honest","add":{"fit":4,"craft":4},"then":"sentence"},
+   {"text":"Then I must confess that I came here punctually. I am bad for business.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"punctual"}] },
+  "service": {"who":"b","say":"That is in the brochure. The carpenter does not read brochures, he planes.","do":"coffee","shot":"close"},
+  "little": {"who":"a","say":"It does bother me. On the days when we have paid somebody's wages in time, a little less.","do":"nod","shot":"close"},
+  "sentence": {"who":"b","say":"He can. \"I get most of it now, they get a slice, and I sleep.\" His wife corrected the word \"slice\". She is the one who does the books.","do":"laugh","shot":"close"},
+  "punctual": {"who":"a","say":"Two minutes early, I noted it. For that I shall have to charge you a discount.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": { "who": "b", "say": "Now you may ring us, so to speak. Ask. You will not be put on hold.", "do": "sit", "shot": "two", "options": [
+   {"text":"Is it true that you cannot sleep if you owe somebody a coffee?","tone":"funny","secret":"h_coffee","add":{"fit":7,"nerve":1},"sets":["asked","laughed","homework"],"then":"coffee"},
+   {"text":"How do you decide on money in five minutes, when lunch has been open since ten past twelve?","tone":"bold","secret":"h_five","add":{"nerve":3,"craft":3,"fit":1},"sets":["asked","homework"],"then":"five"},
+   {"text":"Sixty-one times \"not yet\", and one regret. Which one?","tone":"honest","secret":"h_notyet","add":{"craft":5,"nerve":3},"sets":["asked","homework"],"then":"regret"},
+   {"text":"When did you last lend to somebody although the figures were not beautiful?","tone":"bold","add":{"nerve":5,"craft":3},"sets":"asked","then":"figures"},
+   {"text":"No questions. I am sure it is all in the contract.","tone":"safe","add":{"nerve":-6,"fit":-2},"then":"none"}] },
+  "coffee": {"who":"a","say":"One euro thirty, in Getafe, in 2016. The bar has closed. I still have the coin, in an envelope, with his name on it.","do":"think","shot":"close"},
+  "five": {"who":"a","say":"For the small loan the figures are clear and the rules are written down. For lunch we have eleven opinions and no rules at all.","do":"laugh","shot":"close"},
+  "regret": {"who":"b","say":"A bakery. I wanted one more paper, and they had to wait over a long weekend. Since then I ask for all papers at once.","do":"think","shot":"close"},
+  "figures": {"who":"a","say":"In spring. An ugly balance sheet and very clean customers. I went there, there was sawdust on everything except the order book.","do":"nod","shot":"close"},
+  "none": {"who":"b","say":"It is. On page nine. Nobody ever rings me about page nine. I would be so pleased.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"b","say":"They have picked up! And they say yes. ... No, not the shop. We two. We say yes."},{"who":"a","say":"Welcome. I shall buy you a coffee. Please do not pay it back, I would like to know what that is like."}],
+ "failed": {
+  "craft": {"who":"a","say":"Not yet. You see, that is an answer. You read the big figure and skipped the small line. Read contracts for half a year, your own, your aunt's. Then I would like to see you again.","why":"They liked you, but you read past the small line."},
+  "fit": {"who":"b","say":"You would find every mistake, I believe that. But the people I ring are not mistakes, they are called Conchita and Paco. No, I am sorry.","why":"They trust your eye. They missed the person on the other end of the line."},
+  "nerve": {"who":"a","say":"Sales waved, and you waved back. Here somebody has to stand still when they wave. Practise the words \"not yet\" and come again.","why":"You saw what was wrong and gave way as soon as it became uncomfortable."} },
+ "jobs": [
+  {"title":"Data & Machine Learning Engineer","url":"https://novicap.jobs.personio.com/job/2650321","seen":"2026-12-25","team":"Data, Barcelona","family":"data","must":["models you have taken into production","clean, tested Python","strong SQL and data modelling"],"duties":["Turn a credit model into a service that decides live","Watch the models for drift after the launch"]},
+  {"title":"Operations Specialist","url":"https://novicap.jobs.personio.com/job/2704102","seen":"2026-12-25","team":"Operations, Madrid","family":"operations","must":["two years in operations, KYC or credit","a sharp eye for papers that do not fit","picking up the phone first"],"duties":["Get a new client running, contract to first payment","Confirm invoices with the companies that owe them"]},
+  {"title":"Senior Risk Analyst","url":"https://novicap.jobs.personio.com/job/2471651","seen":"2026-12-25","team":"Underwriting, Madrid or Barcelona","family":"finance","must":["five years or more in credit underwriting","reading a balance sheet critically","explaining a no to Sales"],"duties":["Analyse the risk of new and existing clients","Follow up the daily alerts on accounts"]} ]
+}

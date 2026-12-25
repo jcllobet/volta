@@ -1,0 +1,62 @@
+{
+ "id": "brickken", "name": "Brickken", "seen": "2026-12-25", "site": "https://www.brickken.com/", "room": "glass", "gift": "cap",
+ "facts": ["Brickken turns shares, loans, funds or property into digital tokens and manages them (brickken.com)", "More than 150 clients in over 40 countries, according to the site", "The rules are built in: who is allowed to hold something gets checked before the transfer (brickken.com)", "Selected for the European Blockchain Sandbox in 2024 (brickken.com)"],
+ "slots": { "product": "the register that keeps itself", "customer": "a hotel in the Pyrenees with eighty owners", "customers": "companies with many small owners", "mishap": "a shareholder forgets the password to a quarter of a hotel" },
+ "people": {
+  "a": { "cast": "eng-pol", "name": "Roger Martorell", "title": "Runs the issuing desk", "voice": { "gender": "m", "age": 37, "accent": "Barcelona", "mood": "confident, tidy, fond of analogies that collapse" } },
+  "b": { "cast": "office_man", "name": "Andrea Marchetti", "title": "Knows what is allowed", "voice": { "gender": "m", "age": 44, "accent": "Italian", "mood": "lawyerly, gentle, says \"it depends\" with love" } } },
+ "receptionist": { "cast": "linen_woman", "name": "Olga" },
+ "posters": ["It depends", "A chair, 100 owners", "Do not lose this"], "board": "Who owns the left leg?",
+ "goals": [],
+ "hints": [
+  { "id": "h_leg", "where": "poster", "text": "\"A chair, 100 owners.\" It is the chair in the meeting room. There is a list. Olga owns eleven parts. Somebody has sold the left armrest twice, and there is a small red stamp: REFUSED." },
+  { "id": "h_brother", "where": "demo", "text": "A transfer on the screen, blinking yellow. \"Sender: checked. Receiver: unknown.\" In the comment field somebody has typed: \"it is my BROTHER\"." },
+  { "id": "h_depends", "where": "desk", "text": "Olga at the desk: \"Andrea has a jar. One euro for every IT DEPENDS. Last year it paid for the Christmas dinner, with prawns.\"" },
+  { "id": "h_book", "where": "bar", "text": "At the bar: \"Andrea keeps an old share book from 1911, from a cork factory. Three owners, beautiful handwriting. It has lived longer than every computer in here.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "Please, sit down! One moment. That chair belongs to a hundred people. It is our example. Everybody in the building has a part of it. By sitting on it you are using their property. What do you say to them?", "do": "stand point", "shot": "wide", "options": [
+   { "text": "That I pay rent. A cent an hour, to be divided by a hundred. And I want to see the division.", "tone": "bold", "add": { "nerve": 6, "craft": 2 }, "then": "rent" },
+   { "text": "I ask what they decided. A hundred owners surely have a rule about who may sit.", "tone": "honest", "add": { "craft": 5, "fit": 3 }, "then": "rule" },
+   { "text": "Oh, sorry. I can stand, no problem.", "tone": "safe", "add": { "fit": -3, "nerve": -4 }, "then": "stand" },
+   { "text": "I sit on the front part. The people at the back can relax.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "front" }] },
+  "rent": { "who": "b", "say": "The whole business in one sentence. It is the division that people need us for. Nobody likes to divide a cent by hand.", "do": "nod", "shot": "close" },
+  "rule": { "who": "b", "say": "They had a vote. Guests may sit, dogs may not. Eleven abstentions. I have the minutes.", "do": "nod", "shot": "close" },
+  "stand": { "who": "a", "say": "Then the chair has no value at all. A hundred people have just become poorer.", "do": "think", "shot": "close" },
+  "front": { "who": "a", "say": "The front edge belongs to accounting. They would like you to sit still.", "do": "laugh", "shot": "two" } } },
+ "case": { "goal": { "text": "Solve the matter of the brother", "flag": "brother" }, "nodes": {
+  "q": { "who": "b", "say": "A lady owns a small part of a hotel in the mountains. She wants to give half of it to her brother, for his birthday, tomorrow. The system refuses: the brother is not known. She writes in capital letters. What do we do?", "do": "point", "shot": "screen", "seconds": 24, "options": [
+   { "text": "Let it through by hand. It is her brother, what can happen.", "tone": "bluff", "add": { "craft": -7 }, "then": "hand" },
+   { "text": "He has to be checked, there is no way round it. But he can do that tonight, and she gets a card to print for tomorrow.", "tone": "honest", "add": { "craft": 9, "fit": 2 }, "sets": "brother", "then": "card" },
+   { "text": "Send her the paragraph in which it says so.", "tone": "safe", "add": { "craft": -3, "fit": -3 }, "then": "paragraph" },
+   { "text": "Change the message. \"Receiver unknown\" about her own brother: I would write in capitals, too.", "tone": "bold", "secret": "h_brother", "add": { "craft": 9, "fit": 4 }, "sets": ["brother", "homework"], "then": "unknown" }] },
+  "hand": { "who": "b", "say": "He may be a wonderful brother. The next one is called \"brother\" as well. The rule only works if it also applies to birthdays.", "do": "frown", "shot": "close" },
+  "card": { "who": "a", "say": "A card! We hand out part of a building, and what people want is something you can put into an envelope. I have learnt that late.", "do": "laugh", "shot": "close" },
+  "paragraph": { "who": "b", "say": "I love that paragraph. I wrote to her with that paragraph. She replied with one word, and it was in Aragonese.", "do": "think", "shot": "close" },
+  "unknown": { "who": "b", "say": "It now says: \"We do not know him yet. Would you introduce us?\" It was my idea. The lawyer's! Nobody believes that.", "do": "nod", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "b", "say": "I have a question that my own aunt asks, and she was a notary. \"There was a book. In it were the owners. It was in a cupboard. What was wrong with the cupboard?\" What would you tell her?", "do": "lean", "shot": "close", "options": [
+   { "text": "With three owners, nothing. With three hundred in nine countries, somebody has to run to the cupboard all day.", "tone": "honest", "add": { "craft": 6, "fit": 4 }, "then": "three" },
+   { "text": "Maybe nothing. You should also be able to say to a customer: keep the cupboard, you do not need us.", "tone": "bold", "add": { "nerve": 8, "craft": 1 }, "then": "keep" },
+   { "text": "That blockchain is the future of finance.", "tone": "safe", "add": { "fit": -4, "nerve": -3 }, "then": "future" },
+   { "text": "That a cork factory wrote it more beautifully in 1911. But try to send a cupboard by e-mail.", "tone": "funny", "secret": "h_book", "add": { "fit": 8, "craft": 1 }, "sets": ["laughed", "homework"], "then": "cork" }] },
+  "three": { "who": "b", "say": "I will tell her that. She will say: \"And who has the key to it now?\" She is always one question ahead.", "do": "laugh", "shot": "close" },
+  "keep": { "who": "a", "say": "I did that in Olot. A company with four owners, all in one kitchen. I drank a coffee with them and drove home. They have sent me two customers since.", "do": "nod", "shot": "close" },
+  "future": { "who": "b", "say": "She was a notary for forty years. She has seen several futures. They had to be signed on every page.", "do": "coffee", "shot": "close" },
+  "cork": { "who": "b", "say": "You know the book! The ink has not faded. Under \"remarks\" it says in 1934: \"Shares lost in the river. Believed him.\"", "do": "laugh", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "a", "say": "Ask away! I can explain everything with a comparison. Andrea will then tell you why the comparison is wrong.", "do": "sit", "shot": "two", "options": [
+   { "text": "Who tried to sell the left armrest twice?", "tone": "funny", "secret": "h_leg", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "armrest" },
+   { "text": "Which client did you send away, and what did you say to them?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "away" },
+   { "text": "Does \"it depends\" cost a euro if it really does depend?", "tone": "funny", "secret": "h_depends", "add": { "fit": 8, "craft": 1 }, "sets": ["asked", "laughed", "homework"], "then": "jar" },
+   { "text": "Is this all about cryptocurrency, then?", "tone": "safe", "add": { "nerve": -5, "fit": -2 }, "then": "crypto" }] },
+  "armrest": { "who": "a", "say": "Me. In a demonstration, in front of forty people. It was meant to go through. It was the best thing that could have happened, and I sweated through my shirt.", "do": "laugh", "shot": "close" },
+  "away": { "who": "b", "say": "Somebody who wanted to divide a racehorse. \"And who decides when it retires?\" He had not thought of the horse. We thought of the horse.", "do": "nod", "shot": "close" },
+  "jar": { "who": "b", "say": "It dep... Do you see what you are doing? That is a trap. Here is the euro.", "do": "laugh", "shot": "two" },
+  "crypto": { "who": "a", "say": "It is about who owns what, and who can prove it. That is as old as fences. ... Andrea, was that one all right? Fences?", "do": "think", "shot": "close" } } },
+ "hired": [ { "who": "b", "say": "We have voted. Two votes, no abstentions. You are in. There is a page for you to sign, only one, I was strict." }, { "who": "a", "say": "And you get a part of the chair. Third slat from the left. It is a good one." } ],
+ "failed": {
+  "craft": { "who": "b", "say": "No, with regret. You looked for the way round the rule, and very cleverly. I need people who look for the way through it. It is longer, and there are no surprises at the end.", "why": "You were inventive about avoiding rules. They live from following them kindly." },
+  "fit": { "who": "a", "say": "We have voted, and it was two against. You spoke about systems, and I heard no lady, no brother and no birthday. In the end somebody opens an envelope. I would like that to be on your mind.", "why": "They missed the people behind the entries in the register." },
+  "nerve": { "who": "b", "say": "Not today. Our clients are in a hurry, and they have titles. I tried a title on you, and you became smaller. One must be able to tell a president: not before he has shown his passport.", "why": "You became careful as soon as it sounded important." } },
+ "jobs": [], "open": ["finance", "software", "sales"]
+}

@@ -1,0 +1,67 @@
+{
+ "id": "kantox", "name": "Kantox", "seen": "2026-12-25", "site": "https://www.kantox.com/", "room": "glass", "gift": "mug",
+ "facts": ["Software that protects companies against changes in exchange rates (kantox.com)","More than 200 employees, 48 nationalities and 20 languages (careers page)","Layered hedging: protecting oneself in portions, not all at once (kantox.com)","Office at Carrer de la Marina 16 (sheet)"],
+ "slots": {"product":"the currency hedging program","customer":"a chocolate maker who buys in pounds","customers":"treasurers","mishap":"the budget is in euros and the bill is in dollars"},
+ "people": {
+  "a": {"cast":"recep_woman","name":"Elena Vasilescu","title":"Runs the currency desk","voice":{"gender":"f","age":44,"accent":"Romanian","mood":"precise, amused, never guesses"}},
+  "b": {"cast":"perk-tom","name":"Martí Tubau","title":"Automates the hedges","voice":{"gender":"m","age":35,"accent":"Granollers","mood":"enthusiastic about boredom"}} },
+ "receptionist": {"cast":"office_woman","name":"Ingrid"},
+ "posters": ["We do not know either","Boring is beautiful","Never all at once"], "board": "What did we promise in yen?",
+ "goals": [],
+ "hints": [
+  {"id":"h_know","where":"poster","text":"\"We do not know either.\" In small print: \"Signed by everybody here who has ever been asked where the dollar is going.\""},
+  {"id":"h_rate","where":"demo","text":"On the screen the rates tremble, green, red, green. On the frame a strip of tape with a number written by hand: \"1.0473. NEVER FORGET.\""},
+  {"id":"h_swear","where":"desk","text":"Ingrid at the desk: \"Forty-eight nationalities. At lunch you hear twenty languages. But everybody swears in the same one.\""},
+  {"id":"h_four","where":"bar","text":"At the bar: \"Elena changes her holiday money in four portions, on four different days. Her husband waits outside the bank and reads the paper.\""} ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "Welcome. Please empty your pockets into this bowl, coins only. Everybody here brings some back from home. We guess what they are worth. What have you got?", "do": "stand point", "shot": "wide", "options": [
+   {"text":"Only euros. I like to be on the safe side.","tone":"safe","add":{"nerve":-3,"craft":-2},"then":"euros"},
+   {"text":"Two euros, and a Swiss franc that I have been carrying around for four years. I believe I have made a profit.","tone":"honest","add":{"craft":4,"fit":3},"then":"franc"},
+   {"text":"A trouser button. What is the rate?","tone":"funny","add":{"fit":6},"sets":"laughed","then":"button"},
+   {"text":"Nothing. I pay by card, and I have no idea at what rate. That is probably worse.","tone":"bold","add":{"nerve":3,"craft":4},"then":"card"}] },
+  "euros": {"who":"b","say":"That is what our customers say as well. And then we ask where their cocoa comes from.","do":"coffee","shot":"close"},
+  "franc": {"who":"a","say":"Eleven cents. And you carried it for four years. We call that a long position with very low ambitions.","do":"laugh","shot":"close"},
+  "button": {"who":"b","say":"Stable. No central bank behind it, and still the only thing in the bowl that holds something together.","do":"laugh","shot":"close"},
+  "card": {"who":"a","say":"Honest. Ninety-nine of a hundred do not know, and the hundredth works here and has got a headache from it.","do":"nod","shot":"close"} } },
+ "case": { "goal": {"text":"Take the bet out of a holiday","flag":"yen"}, "nodes": {
+  "q": { "who": "a", "say": "A travel agency sells trips to Japan today, fixed price, in euros. In spring it pays the hotels, in yen. The owner says: \"I shall wait. The yen will get cheaper, I can feel it.\" What do you tell her?", "do": "lean", "shot": "over", "seconds": 20, "options": [
+   {"text":"That markets are difficult to predict.","tone":"safe","add":{"craft":-3,"nerve":-3},"then":"predict"},
+   {"text":"\"You sell holidays, not yen. Today you promised a price, so fix the yen today.\"","tone":"honest","add":{"craft":9,"fit":2},"sets":"yen","then":"fix"},
+   {"text":"\"We do not know where it is going either. That is exactly why you should not be betting on it.\"","tone":"bold","secret":"h_know","add":{"craft":7,"nerve":3},"sets":["homework","yen"],"then":"know"},
+   {"text":"\"And if your feeling is wrong, who pays, you or the guide in Kyoto?\"","tone":"bold","add":{"nerve":5,"craft":3},"then":"who"},
+   {"text":"\"Then wait. I have a good feeling as well.\"","tone":"bluff","add":{"craft":-8},"then":"wait"}] },
+  "predict": {"who":"b","say":"She knows that. She has been told so by a bank, in a brochure with a lighthouse on it.","do":"think","shot":"close"},
+  "fix": {"who":"a","say":"It took her a while. Then she said: \"So I may stop looking at it?\" That is the moment I do this for.","do":"nod","shot":"close"},
+  "know": {"who":"a","say":"You have read our poster! New people always want to take it down in their first week. After a year they defend it.","do":"laugh","shot":"close"},
+  "who": {"who":"b","say":"She went quiet and looked at the photograph of the guide. He has been with her for nineteen years. After that it took five minutes.","do":"nod","shot":"close"},
+  "wait": {"who":"a","say":"Now there are two feelings and one bill. That is not a hedge, that is a duet.","do":"frown","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": { "who": "b", "say": "If we do everything right, nothing happens. No loss, no surprise, no story. And after a year the finance director asks: \"What am I paying you for?\" What do we show him?", "do": "think", "shot": "close", "options": [
+   {"text":"The year with you and the year without you, side by side. Including the months in which you cost him a gain.","tone":"honest","add":{"craft":6,"nerve":3},"then":"two"},
+   {"text":"Our many satisfied customers.","tone":"safe","add":{"fit":-4,"nerve":-3},"then":"many"},
+   {"text":"Ask him to do it by hand for one quarter. On paper, with his own feeling. Then compare.","tone":"bold","add":{"nerve":6,"craft":3},"then":"hand"},
+   {"text":"A photograph of him, asleep.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"asleep"}] },
+  "two": {"who":"a","say":"Including the bad months. Most people leave those out, and then he finds them. He always finds them. It is his profession.","do":"nod","shot":"close"},
+  "many": {"who":"b","say":"He is one of them. That is the difficulty.","do":"coffee","shot":"close"},
+  "hand": {"who":"a","say":"One did. He rang after three weeks, on a Friday, and asked whether he could stop.","do":"laugh","shot":"close"},
+  "asleep": {"who":"b","say":"Boring is beautiful! I have been fighting for that as a slogan since I came here. You are the first ally.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": { "who": "a", "say": "And your questions? We answer all of them, except where the dollar is going.", "do": "sit", "shot": "two", "options": [
+   {"text":"What happened at 1.0473?","tone":"honest","secret":"h_rate","add":{"craft":6,"nerve":2},"sets":["asked","homework"],"then":"rate"},
+   {"text":"In which language does everybody swear?","tone":"funny","secret":"h_swear","add":{"fit":7},"sets":["asked","laughed","homework"],"then":"swear"},
+   {"text":"Holiday money in four portions. What does your husband say?","tone":"funny","secret":"h_four","add":{"fit":5,"craft":3},"sets":["asked","laughed","homework"],"then":"four"},
+   {"text":"When did you last tell a customer that they do not need you?","tone":"bold","add":{"nerve":7},"sets":"asked","then":"need"},
+   {"text":"No questions. I trust you completely.","tone":"safe","add":{"nerve":-5,"craft":-2},"then":"none"}] },
+  "rate": {"who":"b","say":"I had written the order the wrong way round. In the test, only in the test! I bought what I wanted to sell. Since then the program asks me twice. I built that myself.","do":"laugh","shot":"close"},
+  "swear": {"who":"a","say":"In Catalan. \"Ostres.\" It works in every accent, and one can say it in front of the board.","do":"laugh","shot":"close"},
+  "four": {"who":"a","say":"He says I am in love with averages. He is right. Never the best rate, never the worst, and dinner on time.","do":"nod","shot":"close"},
+  "need": {"who":"a","say":"In June. He bought in euros and sold in euros. He simply liked our meetings. We still have coffee together.","do":"laugh","shot":"close"},
+  "none": {"who":"a","say":"Please do not. Trust is a position without cover.","do":"think","shot":"close"} } },
+ "hired": [{"who":"a","say":"I never guess. So I have checked it with Martí, twice, and the result is the same: we would like you here."},{"who":"b","say":"And I hope you will be terribly bored with us. I mean that as the highest praise."}],
+ "failed": {
+  "craft": {"who":"b","say":"Not today. You had a feeling where one needs a rule. That is human, and it is what people pay us to take away. Write down fifty of your feelings and check them in half a year. Then come back.","why":"They liked you, but you were betting where they calculate."},
+  "fit": {"who":"a","say":"Forty-eight nationalities sit here, and what holds them together is that they ask each other things. You did not ask either of us anything. No. I regret it.","why":"Your work would be right. They missed your curiosity about them."},
+  "nerve": {"who":"a","say":"Your opinion moved with my face, up and down, all afternoon. I have screens for that. Come again when you are quoted at a fixed price.","why":"Your view was good, but it followed every movement of theirs."} },
+ "open": ["finance","sales","software"],
+ "jobs": []
+}

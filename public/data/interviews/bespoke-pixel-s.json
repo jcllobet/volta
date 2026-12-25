@@ -1,0 +1,66 @@
+{
+ "id": "bespoke-pixel-s", "name": "Bespoke Pixel", "seen": "2026-12-25", "site": "https://bespokepixel.studio/", "room": "loft", "gift": "cap",
+ "facts": ["An independent games studio in the centre of Barcelona, founded in 2024 (bespokepixel.studio)","The project is still under wraps (home page)","17 people, on site together five days a week (home page)","A large open world for many players, made in Unreal Engine 5 (adverts)","\"Production habits that win marathons\" instead of crunch (home page)"],
+ "slots": {"product":"the test level","customer":"a player in Gothenburg","customers":"players","mishap":"the hero walks on and the legs stay behind"},
+ "people": {
+  "a": {"cast":"sat-aina","name":"Laia Castellví","title":"Runs the production","voice":{"gender":"f","age":37,"accent":"Barcelona","mood":"bright, protective of everybody's evenings"}},
+  "b": {"cast":"hoodie_man","name":"Teo Yin","title":"Makes the hero move","voice":{"gender":"m","age":34,"accent":"Barcelona","mood":"mumbles, then is suddenly brilliant"}} },
+ "receptionist": {"cast":"recep_woman","name":"Assumpta"},
+ "posters": ["You saw nothing","It is grey on purpose","Go home at six"], "board": "Not the secret. Go away.",
+ "goals": [],
+ "hints": [
+  {"id":"h_light","where":"demo","text":"Eight small films side by side. Eight testers in the same grey corridor. Every one of them turns towards the only lamp. The door is on the other side."},
+  {"id":"h_sheet","where":"poster","text":"\"You saw nothing.\" Beneath it a tally: \"People who have asked what is under the sheet: 61. People who were told: 0. Assumpta: knows, will not say.\""},
+  {"id":"h_legs","where":"desk","text":"Assumpta at the desk: \"On Thursday Teo walked up and down here for an hour, with a wooden sword. For the knees, he said. The postman now comes in the mornings.\""},
+  {"id":"h_six","where":"bar","text":"At the bar somebody is putting on a jacket: \"Six o'clock. Laia switches off the big light herself. Whoever is still sitting there then has to explain it to her.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"a","say":"Stop! Do not turn round. Teo, the sheet! ... So. Now you may turn round. What did you see?","do":"stand","shot":"wide","options": [
+   {"text":"A bed sheet, with something under it that has horns. Or it is a lamp.","tone":"funny","add":{"craft":1,"fit":6},"sets":"laughed","then":"horns"},
+   {"text":"Nothing. And if somebody asks me tonight, still nothing.","tone":"honest","add":{"craft":2,"fit":6,"nerve":2},"then":"nothing"},
+   {"text":"Enough to know that you need a bigger sheet.","tone":"bold","add":{"craft":2,"fit":3,"nerve":5},"then":"bigger"},
+   {"text":"I have already told a friend that I am here. He is very excited.","tone":"bluff","add":{"craft":-2,"fit":-7,"nerve":-2},"then":"friend"} ]},
+  "horns": {"who":"b","say":"It is a lamp. ... Or that is what I would say if it were not a lamp.","do":"think","shot":"close"},
+  "nothing": {"who":"a","say":"My own father thinks that I sell office furniture. It gets harder every Christmas.","do":"laugh","shot":"close"},
+  "bigger": {"who":"b","say":"I said that. I said: a double one. It is from my own bed, I sleep on the mattress now.","do":"laugh","shot":"close"},
+  "friend": {"who":"a","say":"Then ring him, and tell him about the furniture. We make very good desks here.","do":"think","shot":"close"} } },
+ "case": { "goal": {"text":"Get eight players through the door","flag":"door"}, "nodes": {
+  "q": {"who":"a","say":"Playtest, grey boxes, no colours yet. Eight people, one corridor, one door. All eight turn the wrong way and walk against a wall. The door has a sign on it. What do you do to the level?","do":"point","shot":"screen","options": [
+   {"text":"Take the lamp away from the wall and hang it over the door. People do not read, they walk towards light.","tone":"bold","secret":"h_light","add":{"craft":11,"nerve":2},"sets":["door","homework"],"then":"lamp"},
+   {"text":"Sit beside the ninth one and watch their eyes. Where they look first, that is where the door has to be.","tone":"honest","add":{"craft":9,"fit":3},"sets":"door","then":"eyes"},
+   {"text":"A bigger sign. With an arrow.","tone":"safe","add":{"craft":-6,"fit":-2,"nerve":-1},"then":"sign"},
+   {"text":"Make the wall a door. Eight people cannot be wrong.","tone":"funny","add":{"craft":4,"fit":5,"nerve":2},"sets":"laughed","then":"wall"} ]},
+  "lamp": {"who":"b","say":"One lamp. We talked for two days about arrows, and it was one lamp. I would like to go home now, please.","do":"laugh","shot":"close"},
+  "eyes": {"who":"a","say":"The ninth one looked at the ceiling. For four minutes. She loved the ceiling. But then we knew.","do":"nod","shot":"close"},
+  "sign": {"who":"b","say":"We had that. Then two arrows. Then the arrow blinked. In the end somebody asked whether the arrow was the enemy.","do":"laugh","shot":"close"},
+  "wall": {"who":"a","say":"... That is how the best room in my last game was made. Out of defeat. Teo, write that down.","do":"laugh","shot":"two"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"We are seventeen people, and we want to make something very big. Friends of mine smile politely when they hear that. You do not have to be polite: is it courage, or is it bad arithmetic?","do":"lean","shot":"over","options": [
+   {"text":"Both, until you say what you will not build. May I see the list of things that you have left out?","tone":"honest","add":{"craft":8,"fit":2,"nerve":2},"then":"list"},
+   {"text":"Arithmetic says no. So the game has to be big in one thing only. Which one?","tone":"bold","add":{"craft":4,"nerve":8},"then":"one"},
+   {"text":"With enough passion, everything is possible.","tone":"safe","add":{"craft":-4,"fit":-3,"nerve":-3},"then":"passion"},
+   {"text":"Seventeen is a lot. My band was four, and three of them wanted to sing.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"band"} ]},
+  "list": {"who":"b","say":"It is longer than the game. Horses are on it. I had already made a horse. A good one.","do":"think","shot":"close"},
+  "one": {"who":"a","say":"Under the sheet. I would so like to tell you. That was the right question, and I have to look at the ceiling now.","do":"laugh","shot":"close"},
+  "passion": {"who":"a","say":"I have seen that sentence at three in the morning, on people who no longer knew what day it was. Not here.","do":"frown","shot":"close"},
+  "band": {"who":"b","say":"Did you ever play in front of people? ... Twice. Then you know more about shipping than many others.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"b","say":"Ask us anything. Except that. Or that. Laia will cough if it gets dangerous.","do":"sit","shot":"two","options": [
+   {"text":"Who won, you or the wooden sword?","tone":"funny","secret":"h_legs","add":{"craft":2,"fit":9},"sets":["asked","laughed","homework"],"then":"sword"},
+   {"text":"What happens at five past six, if something is burning?","tone":"honest","secret":"h_six","add":{"craft":4,"fit":5,"nerve":3},"sets":["asked","homework"],"then":"six"},
+   {"text":"I would be number sixty-two. What is under the sheet?","tone":"bold","secret":"h_sheet","add":{"fit":4,"nerve":6},"sets":["asked","homework"],"then":"sheet"},
+   {"text":"What did you love, and still cut out last month?","tone":"honest","add":{"craft":6,"fit":4},"sets":"asked","then":"cut"},
+   {"text":"Is it like that other famous game?","tone":"safe","add":{"craft":-3,"fit":-5,"nerve":-2},"then":"like"} ]},
+  "sword": {"who":"b","say":"The knees won. When you turn with something heavy the hip goes first. I did not know that. I have had a hip for thirty years.","do":"nod","shot":"close"},
+  "six": {"who":"a","say":"Then I ask: does it burn tomorrow, too? Usually yes. Then we go home. It has burned very politely overnight, up to now.","do":"nod","shot":"close"},
+  "sheet": {"who":"a","say":"Ahem. Ahem! ... Sixty-two. But I will tell you one thing: there was a sixty-third, and she guessed it. She works here now.","do":"laugh","shot":"close"},
+  "cut": {"who":"b","say":"A bridge. It swung in the wind, I had done every rope. Nobody ever stopped on it. I visit it sometimes, in an old version.","do":"think","shot":"close"},
+  "like": {"who":"a","say":"I would now have to cough, or cry. I will take the cough.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"a","say":"Eighteen. We are eighteen now. Yes! Teo, the sheet. No, lift it, this one may look."},{"who":"b","say":"... I know. That is exactly the face that I made. And not a word on the stairs."}],
+ "failed": {
+  "craft": {"who":"b","say":"Not this time. You wanted to explain the corridor to the player. It has to explain itself. Build one small grey room, let five friends lose their way in it, and bring it with you.","why":"They liked you, but you put up signs where a light would have done."},
+  "fit": {"who":"a","say":"It is a no. We sit next to each other here five days a week, with everything we do half finished. I had the feeling that you only show things when they are done.","why":"They think that you are good. They did not see you showing half-finished things to others."},
+  "nerve": {"who":"a","say":"No, not yet. We are seventeen, nobody hides behind anybody. I asked you for a hard sentence, and I got a soft one.","why":"They found you kind, but in a small team somebody has to say the hard sentence."} },
+ "jobs": [
+  {"title":"Technical Animator","url":"https://bespokepixel.teamtailor.com/jobs/8504394-technical-animator","seen":"2026-12-25","team":"On site in Barcelona, small team","family":"design","must":["animation systems in Unreal Engine","keeping character rigs healthy","some scripting in Python, Blueprint or C++"],"duties":["Build the state machines that make a hero move","Write small tools that save the animators an hour a day"]},
+  {"title":"Level Designer","url":"https://bespokepixel.teamtailor.com/jobs/8503368-level-designer","seen":"2026-12-25","team":"On site in Barcelona, small team","family":"design","must":["practice in Unreal Engine 5 and greyboxing","a shipped game on PC or console","a feeling for how players move through space"],"duties":["Take a level from the first grey boxes to the last polish","Watch a playtest, and rebuild what did not work"]} ]
+}

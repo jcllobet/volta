@@ -1,0 +1,69 @@
+{
+ "id": "yaba", "name": "YABA", "seen": "2026-12-25", "site": "https://yaba.life/", "room": "garden", "gift": "mug",
+ "facts": ["Creates, buys and grows brands of healthy food and supplements (yaba.life)","Sells online in Europe and the USA, NaturaleBio is one of its brands (adverts)","Quality tests for every batch, by outside laboratories (advert)","A People department of two (advert)"],
+ "slots": {"product":"the cacao powder","customer":"a café owner in Gràcia","customers":"online shoppers","mishap":"the green tea arrives in the cacao bag"},
+ "people": {
+  "a": {"cast":"recep_woman","name":"Carlota Duran","title":"Runs the brands","voice":{"gender":"f","age":40,"accent":"Barcelona","mood":"sunny, curious, reads every label aloud"}},
+  "b": {"cast":"bomber_man","name":"Omar Cisneros","title":"Buys and tests the raw powders","voice":{"gender":"m","age":36,"accent":"Mexico City","mood":"slow, sensual, merciless with bad cocoa"}} },
+ "receptionist": {"cast":"student_m","name":"Roc"},
+ "posters": ["Taste it first","Best before: soon","Nobody chews fast here"], "board": "What may the label say?",
+ "goals": [],
+ "hints": [
+  {"id":"h_comma","where":"demo","text":"A label on the screen, very large. Somebody has circled a tiny thing in red, between a one and three zeros. Next to it: \"Dot or comma? Ask Omar. Ask again.\""},
+  {"id":"h_spoon","where":"desk","text":"Roc at the desk: \"If Omar gives you a spoon, do not say 'delicious'. He writes down who says 'delicious'.\""},
+  {"id":"h_lunch","where":"poster","text":"\"Nobody chews fast here.\" Below it a list of who cooks when. Carlota is on it for the whole of next week, with three exclamation marks by somebody else."},
+  {"id":"h_shelf","where":"bar","text":"At the bar a colleague is hiding a jar: \"The first cacao we ever sold. It was terrible. Carlota keeps one, so that we stay modest.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"b","say":"Close your eyes. No, first take the spoon. Two green teas, same farm. One is from this spring, one is from last. Which is which, and how do you know?","do":"stand coffee","shot":"wide","options": [
+   {"text":"The second is flat. It tastes like the memory of a garden.","tone":"bold","add":{"craft":7,"fit":2,"nerve":2},"then":"flat"},
+   {"text":"No idea. The first one made my shoulders go down. Is that a method?","tone":"honest","add":{"craft":3,"fit":7},"then":"shoulders"},
+   {"text":"Both delicious!","tone":"safe","add":{"craft":-3,"fit":-5,"nerve":-2},"then":"delicious"},
+   {"text":"I taste grass, more grass, and a slight fear of being wrong.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"grass"} ]},
+  "flat": {"who":"b","say":"Last spring. The light got in. Matcha is like a secret, one cannot leave it lying around.","do":"nod","shot":"close"},
+  "shoulders": {"who":"a","say":"That is a method. In the laboratory they call it \"sensory parameters\", and they do it with a face like a tax office.","do":"laugh","shot":"close"},
+  "delicious": {"who":"b","say":"... Delicious. One moment, I have to write something down.","do":"write","shot":"close"},
+  "grass": {"who":"b","say":"Honest grass. It was the first one. Sit, eat an almond, it resets you.","do":"laugh","shot":"close"} } },
+ "case": { "goal": {"text":"Save the label","flag":"label"}, "nodes": {
+  "q": {"who":"a","say":"Real label, five thousand printed. \"Take 1.000 mg a day.\" In Spain that dot means a thousand. In the United States it means one. The boxes for America leave tomorrow. What do we do?","do":"point","shot":"board","seconds":20,"options": [
+   {"text":"Write \"1 g\". No dot, no comma, nothing to misread. And stop only the American boxes.","tone":"bold","secret":"h_comma","add":{"craft":11,"nerve":2},"sets":["label","homework"],"then":"gram"},
+   {"text":"Hold the American ones, put a correct sticker on by hand, and send them two days late.","tone":"honest","add":{"craft":9,"fit":2,"nerve":1},"sets":"label","then":"sticker"},
+   {"text":"Leave it. Nobody reads labels.","tone":"bluff","add":{"craft":-8,"fit":-2,"nerve":-2},"then":"nobody"},
+   {"text":"Ask the lawyers, and wait for the answer.","tone":"safe","add":{"craft":-2,"fit":-2,"nerve":-5},"then":"lawyers"} ]},
+  "gram": {"who":"b","say":"One gram. Three years we have been arguing about dots, and it fits into one letter. I need to sit down.","do":"laugh","shot":"close"},
+  "sticker": {"who":"a","say":"Five thousand stickers. We did exactly that, with music, all of us, even accounts. Two of the stickers are on my car.","do":"nod","shot":"close"},
+  "nobody": {"who":"a","say":"I do. Shampoo, crisps, the fire extinguisher at my sister's. There is always somebody who reads, and that one writes to you.","do":"frown","shot":"close"},
+  "lawyers": {"who":"b","say":"They answer on Monday. The ship does not know what a Monday is.","do":"coffee","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"Our word is longevity. People hear it and hope that a powder makes them live longer. What do you tell somebody who asks you that in the shop?","do":"lean","shot":"over","options": [
+   {"text":"That it is good food, and that sleep, walking and friends do most of the rest. For free.","tone":"honest","add":{"craft":4,"fit":7},"then":"free"},
+   {"text":"No. And I would write the no on the page, before anybody has to ask.","tone":"bold","add":{"craft":2,"nerve":9},"then":"no"},
+   {"text":"That our products unlock their full potential.","tone":"safe","add":{"craft":-3,"fit":-7,"nerve":-2},"then":"potential"},
+   {"text":"That it depends on what they put it on.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"on"} ]},
+  "free": {"who":"a","say":"My neighbour is ninety-one. Sardines, stairs, and an argument every afternoon. I cannot put her in a bag, I have asked.","do":"laugh","shot":"close"},
+  "no": {"who":"b","say":"I have been asking for that sentence for a year. It would be the most honest cacao in Europe.","do":"nod","shot":"close"},
+  "potential": {"who":"b","say":"I buy powder from people who stand in a field. I would not dare to read them that sentence.","do":"think","shot":"close"},
+  "on": {"who":"b","say":"On papaya. With lime. Then for ten minutes you do live longer.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"a","say":"Your turn. Ask, and take the almonds, otherwise I will eat them all out of politeness.","do":"sit","shot":"two","options": [
+   {"text":"What was wrong with the very first cacao?","tone":"funny","secret":"h_shelf","add":{"craft":4,"fit":8},"sets":["asked","laughed","homework"],"then":"first"},
+   {"text":"What is wrong with the word \"delicious\"?","tone":"honest","secret":"h_spoon","add":{"craft":7,"fit":3},"sets":["asked","homework"],"then":"word"},
+   {"text":"Is it true that you cook next week? Should we be worried?","tone":"funny","secret":"h_lunch","add":{"fit":9,"nerve":2},"sets":["asked","laughed","homework"],"then":"cook"},
+   {"text":"Which of your brands would you not buy again today, and why?","tone":"bold","add":{"craft":4,"nerve":7},"sets":"asked","then":"again"},
+   {"text":"Do I get the products free?","tone":"safe","add":{"craft":-4,"fit":-3,"nerve":-2},"then":"gratis"} ]},
+  "first": {"who":"a","say":"It tasted like a cellar with ambitions. We sold all of it, to friends. They are still friends. That is how I learned what a friend is.","do":"laugh","shot":"close"},
+  "word": {"who":"b","say":"It ends the conversation. \"Bitter, then smoke, then nothing\": with that I can go back to the farmer. With \"delicious\" I can only go home.","do":"nod","shot":"close"},
+  "cook": {"who":"a","say":"Who told you ... I make a very decent rice. Omar, tell them about the rice.","do":"laugh","shot":"two"},
+  "again": {"who":"b","say":"One. It was pretty, and it had no taste. We fell in love with the packaging. Now I taste with my eyes shut.","do":"think","shot":"close"},
+  "gratis": {"who":"a","say":"Yes. But you would be the first person who wants to know that before knowing what is in them.","do":"think","shot":"close"} } },
+ "hired": [{"who":"a","say":"I have read you from top to bottom, small print included. Yes. You start with a mug and a place at the long table."},{"who":"b","say":"And here is your spoon. It is a real one, do not lose it. Tomorrow, eleven o'clock, seven oils."}],
+ "failed": {
+  "craft": {"who":"b","say":"Not yet. You taste quickly and decide quickly. A batch of four tonnes needs somebody who tastes it a second time. Come back when you have been wrong about something and enjoyed it.","why":"They liked your company, but you signed for the batch too early."},
+  "fit": {"who":"a","say":"It is a no. Everything you said was correct, and I could have printed it on a box. Here we talk with our mouths full, and I could not imagine you there.","why":"They trust your work. They did not see you at the long table."},
+  "nerve": {"who":"a","say":"No, not today. One day somebody will want one lovely word on a label that is not true. I need a person who puts their thumb on it. You moved your thumb.","why":"They found you pleasant, but you let a pretty word pass."} },
+ "jobs": [
+  {"title":"E-commerce Manager","url":"https://yaba.jobs.personio.com/job/2891093","seen":"2026-12-25","team":"Commercial, Barcelona or Madrid","family":"marketing","must":["two years or more with several online shops","hands-on experience with Shopify","being at home in digital analytics"],"duties":["Run several Shopify stores for Europe and the USA","Test pages and prices until more visitors stay"]},
+  {"title":"Quality Assurance & Food Safety Specialist","url":"https://yaba.jobs.personio.com/job/2935410","seen":"2026-12-25","team":"Quality Control, Barcelona","family":"science","must":["an eye for detail in every batch","a head for risk","building processes from the ground up"],"duties":["Read the laboratory results before a batch may leave","Check suppliers and visit the places where they produce"]},
+  {"title":"People & Culture Specialist","url":"https://yaba.jobs.personio.com/job/2917344","seen":"2026-12-25","team":"People & Culture, a team of two","family":"people","must":["three years or more in people operations","fluent Spanish and English","discretion with sensitive matters"],"duties":["Look after contracts, first days and last days","Turn tasks that come back every week into simple flows"]},
+  {"title":"Social & Creator Marketing Strategist","url":"https://yaba.jobs.personio.com/job/2868131","seen":"2026-12-25","team":"Brand Marketing, Barcelona","family":"marketing","must":["four or five years with social media and creators","filming and editing with your own hands","excellent English"],"duties":["Plan, film and edit what NaturaleBio shows","Find small creators, brief them, and keep in touch"]},
+  {"title":"Senior Paid Media Specialist (PPC)","url":"https://yaba.jobs.personio.com/job/2889914","seen":"2026-12-25","team":"Commercial, Barcelona or Madrid","family":"marketing","must":["five years or more in paid media","Google, Meta and TikTok Ads in depth","analytics beyond the platform reports"],"duties":["Plan and grow the campaigns in several countries","Find out which advertising really earned money"]} ]
+}

@@ -1,0 +1,67 @@
+{
+ "id": "repscan", "name": "RepScan", "seen": "2026-12-25", "site": "https://www.repscan.com/es/", "room": "glass", "gift": "bag",
+ "facts": ["Finds harmful content about people and companies online and has it removed (repscan.com)","It works with the law: honour, copyright, the right to be forgotten (repscan.com)","An emergency telephone, day and night (repscan.com)","Also helps to answer reviews, in nine tones (repscan.com)"],
+ "slots": {"product":"the search for harmful content","customer":"a dentist in Girona with a stranger's face","customers":"people and companies","mishap":"an old photograph comes up before the name"},
+ "people": {
+  "a": {"cast":"linen_woman","name":"Cristina Serrahima","title":"Runs the removals","voice":{"gender":"f","age":45,"accent":"Barcelona","mood":"discreet, quick, never says a name"}},
+  "b": {"cast":"polo_man","name":"Toni Urgell","title":"Writes to the platforms","voice":{"gender":"m","age":39,"accent":"Tarragona","mood":"stubborn, literary about forms"}} },
+ "receptionist": {"cast":"student_m","name":"Gael"},
+ "posters": ["True is allowed","No names in the lift","Which law, please?"], "board": "Is it false or only rude?",
+ "goals": [],
+ "hints": [
+  {"id":"h_soup","where":"poster","text":"\"True is allowed.\" Somebody has stuck a printed review on it: \"The soup was cold.\" And beside it, by hand: \"It was. We asked the cook.\""},
+  {"id":"h_tones","where":"demo","text":"On the screen one answer to one angry review, in nine tones: formal, warm, funny... Under \"humorous\" somebody has written: \"Please NOT for undertakers. Again: NOT.\""},
+  {"id":"h_names","where":"desk","text":"Gael at the desk: \"Cristina never says a name. Never. For two years I thought that her husband was called \"the affected party\".\""},
+  {"id":"h_toni","where":"bar","text":"At the bar: \"Toni's record is a form with fifty-eight fields. He got an answer after six minutes. It said: \"Wow.\" We have framed it.\""} ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "Come in. I have not said your name, have you noticed? Before you came you probably looked yourself up. Everybody does. What was in first place?", "do": "stand shake", "shot": "wide", "options": [
+   {"text":"A photograph of a school play. I am a tree. It is not even a good tree.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"tree"},
+   {"text":"Something old that is true, and that I would explain differently today. I have left it there.","tone":"honest","add":{"fit":4,"nerve":3},"then":"old"},
+   {"text":"I never look myself up.","tone":"bluff","add":{"fit":-5,"nerve":-1},"then":"never"},
+   {"text":"Did you look me up? I would like to know that first.","tone":"bold","add":{"nerve":6,"craft":2},"then":"you"}] },
+  "tree": {"who":"b","say":"No legal basis for removal. I am sorry. The tree is in the public interest.","do":"laugh","shot":"close"},
+  "old": {"who":"a","say":"Left it there. Do you know how rarely that sentence is said in this room? Sit down, please.","do":"nod","shot":"close"},
+  "never": {"who":"b","say":"Eleven times this year, I would guess. We are not judging. It is our living.","do":"coffee","shot":"close"},
+  "you": {"who":"a","say":"No. Only what you sent us. In this house one searches when somebody has asked for it, and then one writes down why.","do":"nod","shot":"close"} } },
+ "case": { "goal": {"text":"Tell the restaurant the truth about its review","flag":"soup"}, "nodes": {
+  "q": { "who": "b", "say": "A restaurant rings. One star: \"The soup was cold and the waiter was sad.\" The owner wants it gone, today, he will pay whatever it costs. What do you ask him?", "do": "phone", "shot": "over", "seconds": 20, "options": [
+   {"text":"Nothing. He is a customer, I send the form off.","tone":"safe","add":{"craft":-7,"nerve":-1},"then":"form"},
+   {"text":"\"Was it cold?\" If so, it stays. What is true is allowed, and we write a good answer to it instead.","tone":"bold","secret":"h_soup","add":{"craft":9,"nerve":3},"sets":["homework","soup"],"then":"cold"},
+   {"text":"\"Was this person ever there?\" If not, we have a case. If so, you have a review.","tone":"honest","add":{"craft":8,"fit":2},"sets":"soup","then":"there"},
+   {"text":"\"Order twenty nice ones, then nobody sees it any more.\"","tone":"bluff","add":{"craft":-8,"fit":-2},"then":"twenty"},
+   {"text":"\"How is the waiter?\"","tone":"funny","add":{"fit":7,"craft":2},"sets":["laughed","soup"],"then":"waiter"}] },
+  "form": {"who":"b","say":"Rejected, after a day. And now he has paid for the information that his soup was cold.","do":"think","shot":"close"},
+  "cold": {"who":"b","say":"Silence. Then, very quietly: \"Lukewarm.\" So we wrote: \"You are right, come back, the next one burns your tongue.\" She came back.","do":"laugh","shot":"close"},
+  "there": {"who":"a","say":"She was. She even had the bill in the picture. That is the end of a case and the beginning of a conversation.","do":"nod","shot":"close"},
+  "twenty": {"who":"a","say":"That is the thing which we get removed. We are not going to order it.","do":"frown","shot":"close"},
+  "waiter": {"who":"b","say":"He was astonished! Nobody had asked. The waiter had had a bad week. It is better now. And the soup is hot.","do":"nod","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "Some people ring because somebody is lying about them. And some ring because somebody is telling the truth. On the telephone both sound the same. Where would you draw the line?", "do": "lean", "shot": "close", "options": [
+   {"text":"With the law: false, private, stolen, or long out of date. If it is only unpleasant, it stays.","tone":"honest","add":{"craft":7,"fit":1},"then":"law"},
+   {"text":"Every person has a right to a good reputation.","tone":"safe","add":{"fit":-3,"nerve":-4},"then":"right"},
+   {"text":"Where others need to know it. And I would like to see a list of the jobs that you have turned down.","tone":"bold","add":{"nerve":7,"craft":2},"then":"list"},
+   {"text":"With the soup.","tone":"funny","add":{"fit":6,"craft":1},"sets":"laughed","then":"soupline"}] },
+  "law": {"who":"b","say":"And even then we argue for an hour about \"long\". Long for whom? For the one who did it, or for the one who remembers?","do":"think","shot":"close"},
+  "right": {"who":"a","say":"To a fair one. Not to a good one. The difference is what we live on.","do":"think","shot":"close"},
+  "list": {"who":"a","say":"There is one. It has no names, only reasons. You will see it on your first day. It ought to be longer than it is, and we are working on that.","do":"nod","shot":"close"},
+  "soupline": {"who":"b","say":"Cold soup stays, a stolen face goes. I could print that on the business cards.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": { "who": "b", "say": "Ask us. We shall say what we may, and nod at the rest.", "do": "sit", "shot": "two", "options": [
+   {"text":"What do you write in a form with fifty-eight fields so that somebody replies \"Wow\"?","tone":"honest","secret":"h_toni","add":{"craft":5,"fit":3},"sets":["asked","homework"],"then":"wow"},
+   {"text":"What is your husband's name?","tone":"funny","secret":"h_names","add":{"fit":7,"nerve":2},"sets":["asked","laughed","homework"],"then":"husband"},
+   {"text":"Humorous, for an undertaker. What did the answer say?","tone":"funny","secret":"h_tones","add":{"fit":6,"craft":2},"sets":["asked","laughed","homework"],"then":"tone"},
+   {"text":"The telephone rings at four in the morning. What does one say first?","tone":"bold","add":{"craft":4,"nerve":4},"sets":"asked","then":"four"},
+   {"text":"Nothing. Discretion comes first, of course.","tone":"safe","add":{"nerve":-4,"fit":-3},"then":"none"}] },
+  "wow": {"who":"b","say":"In field fifty-eight it said \"Other\". I wrote down what the picture is doing to that person, in three plain sentences. No paragraph numbers. Somebody read it.","do":"nod","shot":"close"},
+  "husband": {"who":"a","say":"... That is personal data. What is the purpose of your question?","do":"laugh","shot":"close"},
+  "tone": {"who":"b","say":"\"We hope to see you again soon.\" It was online for four minutes. For four minutes I have never written so fast.","do":"laugh","shot":"close"},
+  "four": {"who":"a","say":"\"I am here, and it can be dealt with.\" Then a glass of water, for both. Only after that does one ask what has happened.","do":"nod","shot":"close"},
+  "none": {"who":"b","say":"I shall write under \"Questions\": not found.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"a","say":"The affected party is to be hired. ... That is you. I am very pleased, and I am not telling anybody your name."},{"who":"b","say":"She is excited, one can tell by the passive. Welcome!"}],
+ "failed": {
+  "craft": {"who":"b","say":"Rejected, with reasons: you wanted to delete before you had asked whether it is true. Take ten nasty reviews and sort them: false, private, merely rude. Then submit yourself again.","why":"They liked you, but you wanted to delete before asking."},
+  "fit": {"who":"a","say":"Correct in every point. But people who ring here have not slept, and you would have asked them for their file number. I cannot do that to them. No.","why":"They trust your work. They missed the voice for four in the morning."},
+  "nerve": {"who":"a","say":"The gentleman with the soup was loud, and you would have taken his money. We have to be able to say no to somebody who is waving a banknote. Come back with a no.","why":"You knew that the review was true, and did not want to tell him."} },
+ "open": ["finance","customers","operations"],
+ "jobs": []
+}

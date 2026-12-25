@@ -1,0 +1,58 @@
+{
+ "id": "glovo", "name": "Glovo", "seen": "2026-12-25", "site": "https://glovoapp.com/en", "room": "loft", "gift": "bag",
+ "facts": ["Food, groceries, pharmacy, flowers, nearly anything in the city, by courier (glovoapp.com)","Connects customers, shops and couriers in 21 countries (about.glovoapp.com)","About 150,000 local shops a month (about.glovoapp.com)","A Spanish company (about.glovoapp.com)"],
+ "slots": { "product":"the map with the yellow bags","customer":"a bakery in Sant Andreu","customers":"restaurants and shops","mishap":"the ice cream takes the scenic route" },
+ "people": {
+  "a": { "cast":"office_woman","name":"Sílvia Guillamon","title":"Runs the city","voice":{"gender":"f","age":40,"accent":"Barcelona, Nou Barris","mood":"fast, clear, always hungry"} },
+  "b": { "cast":"perk-tom","name":"Toni Escribano","title":"Times kitchens","voice":{"gender":"m","age":36,"accent":"L'Hospitalet","mood":"calm, exact, carries a stopwatch"} } },
+ "receptionist": { "cast":"student_f","name":"Paula" },
+ "posters": ["Soup hates bends","Bell broken. Shout.","Third floor = fifth"], "board": "Is the food ready? Really?",
+ "goals": [],
+ "hints": [
+  { "id":"h_oven","where":"demo","text":"A row of clocks on the screen: \"Ready in 5 minutes\", says the kitchen. Next to it, in red, what it really was: 11. 14. 5. 19. Beside the five there is a small heart." },
+  { "id":"h_ride","where":"desk","text":"Paula at the desk: \"On the first Friday of the month Sílvia puts on a helmet and delivers for an evening herself. She comes back and changes three things. Always three.\"" },
+  { "id":"h_soup","where":"poster","text":"\"Soup hates bends.\" Below, a route on a map in two colours. The green one is longer. \"Arrives with noodles inside the bowl.\"" },
+  { "id":"h_rose","where":"bar","text":"A colleague: \"Sant Jordi. A gentleman orders one rose, to his own address. Note for the courier: Please ring and say it is from me, I am behind the door and I do not dare.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who":"a","say":"Sit down, I have ordered lunch. For the three of us, from a place by the Sagrada Família. Friday, five past two, it is raining a little. We always bet. How many minutes until the bell rings?","do":"phone","shot":"two","task":{"kind":"slider","ask":"Minutes until the bell rings","min":5,"max":75,"step":5,"start":5,"unit":" min","best":[30,40],"fair":[25,50],"faces":[{"to":15,"do":"laugh","say":"\"With a helicopter, maybe.\""},{"to":25,"do":"think","say":"Toni looks at the rain."},{"to":40,"do":"nod","say":"Toni takes his thumb off the stopwatch."},{"to":75,"do":"frown","say":"Sílvia's stomach rumbles."}],"good":{"add":{"craft":6,"fit":3},"then":"good"},"ok":{"add":{"craft":1,"fit":2},"then":"ok"},"bad":{"add":{"craft":-4,"fit":-1},"then":"bad"}} },
+  "good": { "who":"b","say":"Thirty-four, I say. Twelve of them for the rice, eight for the street, and four until somebody finds our door. You have waited for food before.","do":"nod","shot":"close" },
+  "ok": { "who":"b","say":"Not bad. You forgot the rain, or you forgot the door. Everybody forgets the door.","do":"think","shot":"close" },
+  "bad": { "who":"a","say":"Oh no. Then either it has not been cooked yet, or it has been cold for a long time. I hope that you are wrong. I had no breakfast.","do":"laugh","shot":"close" } } },
+ "case": { "goal": { "text":"Stop the waiting at the counter","flag":"why" }, "nodes": {
+  "q": { "who":"b","say":"Friday evening, a small kitchen in Sants. It says: ready in five minutes. The courier is there after five minutes. It takes fourteen. She stands at the counter, the customer looks at a dot that does not move, and the cook gets shouted at. Where do we begin?","do":"point","shot":"screen","seconds":18, "options": [
+   { "text":"With the time. Send her off only when the food is nearly done. And for that we must know how long it really takes.","tone":"honest","add":{"craft":10,"fit":4},"sets":"why","then":"time" },
+   { "text":"Do not ask the kitchen, look at the last hundred Fridays. It says five and it means fourteen.","tone":"bold","secret":"h_oven","add":{"craft":12,"fit":2,"nerve":2},"sets":["why","homework"],"then":"hundred" },
+   { "text":"Send a reminder to the cook.","tone":"safe","add":{"craft":-6,"fit":-4},"then":"remind" },
+   { "text":"Give the courier an apron.","tone":"funny","add":{"craft":-1,"fit":6},"sets":"laughed","then":"apron" }] },
+  "time": { "who":"a","say":"The most expensive thing in this city is somebody who is waiting. All three of them are waiting. And all three believe that it is the fault of the other two.","do":"nod","shot":"close" },
+  "hundred": { "who":"b","say":"They do not lie. \"Five minutes\" is a feeling. Only one place really means it. A lady with croquettes. I drew the heart.","do":"laugh","shot":"close" },
+  "remind": { "who":"b","say":"He has four pans, a burnt thumb, and now something on the wall goes \"ping\".","do":"frown","shot":"close" },
+  "apron": { "who":"a","say":"That happened. She plated up two tables. They offered her a job, and she did not even take off her helmet.","do":"laugh","shot":"close" } } },
+ "doubt": { "nodes": {
+  "q": { "who":"a","say":"When it rains, the orders go up. That is the whole business in one sentence: I stay dry, and somebody else gets wet. I live from that sentence. What do you do with it?","do":"think","shot":"close", "options": [
+   { "text":"Look at it from the saddle. What is the rain worth, and what is dangerous? That has to be decided there, not here.","tone":"honest","add":{"craft":4,"fit":7,"nerve":2},"then":"saddle" },
+   { "text":"Do not make it prettier. Say what somebody earns on a wet evening, and whether you would do it for that.","tone":"bold","add":{"craft":1,"fit":1,"nerve":9},"then":"earn" },
+   { "text":"Put on the helmet and change three things. And tell the people whose idea they were.","tone":"honest","secret":"h_ride","add":{"craft":2,"fit":8,"nerve":2},"sets":"homework","then":"helmet" },
+   { "text":"Everybody profits from flexibility.","tone":"safe","add":{"fit":-6,"nerve":-3},"then":"flex" }] },
+  "saddle": { "who":"b","say":"I know somebody who rides with sandwich bags over his socks. No table of mine would ever have told me that. He did, at a red light.","do":"nod","shot":"close" },
+  "earn": { "who":"a","say":"... That is the question. I do not have a nice answer, and I am suspicious of people here who do. Stay with it, please. Even after you have got a chair.","do":"think","shot":"close" },
+  "helmet": { "who":"a","say":"The last three: a roof at a pick-up point, a bigger house number on the map, and nobody has to go up to the fifth floor for a bottle of water. All three from a man called Wilson.","do":"nod","shot":"close" },
+  "flex": { "who":"a","say":"I have that sentence on a slide. On a Friday in the rain I do not show the slide.","do":"frown","shot":"close" } } },
+ "yours": { "nodes": {
+  "q": { "who":"b","say":"Quick, before the bell rings. Afterwards nobody listens to you any more, there is rice.","do":"sit","shot":"two", "options": [
+   { "text":"Did she open the door for the man with the rose?","tone":"funny","secret":"h_rose","add":{"fit":10,"nerve":1},"sets":["asked","laughed","homework"],"then":"rose" },
+   { "text":"Who worked out that soup hates bends?","tone":"honest","secret":"h_soup","add":{"craft":8,"fit":4},"sets":["asked","homework"],"then":"soup" },
+   { "text":"What should nobody be able to order from you?","tone":"bold","add":{"craft":2,"fit":1,"nerve":8},"sets":"asked","then":"order" },
+   { "text":"How many employees do you have?","tone":"safe","add":{"fit":-3,"nerve":-3},"then":"many" }] },
+  "rose": { "who":"a","say":"She did. And she said to the courier: \"Tell him that I have known for an hour that he is standing there.\" It was a glass door.","do":"laugh","shot":"close" },
+  "soup": { "who":"b","say":"I did. With a litre of ramen between my knees, on the number 7 bus. Four routes. I still cannot wear those trousers.","do":"laugh","shot":"close" },
+  "order": { "who":"b","say":"Something that one could fetch oneself in less time than one needs to type it. A gentleman orders one lemon. He lives above the greengrocer's.","do":"think","shot":"close" },
+  "many": { "who":"a","say":"Many. But for that question you would have needed only a telephone.","do":"coffee","shot":"close" } } },
+ "hired": [ { "who":"a","say":"The bell! ... Thirty-four minutes. And you have got the job. Both have arrived still warm." }, { "who":"b","say":"Take the bag. It is yours now. You will not believe what fits in there. A cello did not." } ],
+ "failed": {
+  "craft": { "who":"b","say":"Not today. You wanted to make the courier faster, and it was the kitchen. Stand at a counter for an hour on a Friday and just watch. Then you will see it. Then come back.","why":"They liked you, but you looked for the mistake with the wrong person." },
+  "fit": { "who":"a","say":"You were fast, I like fast. But there are always three of them: one cooks, one rides, one is hungry. You only talked about one. It is a no.","why":"They like your speed. They missed the look at all three sides." },
+  "nerve": { "who":"a","say":"I said something convenient about the rain, on purpose, and you were relieved. I would have liked you to stop me. Next time, stop me.","why":"You let the difficult question go too easily." } },
+ "jobs": [],
+ "open": ["operations","software","customers"]
+}

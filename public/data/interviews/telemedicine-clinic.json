@@ -1,0 +1,67 @@
+{
+ "id": "telemedicine-clinic", "name": "Telemedicine Clinic", "seen": "2026-12-25", "site": "https://www.telemedicineclinic.com/", "room": "lab", "gift": "mug",
+ "facts": ["Subspecialist radiologists who read scans at a distance for more than 150 clients in the UK, Sweden and Denmark (telemedicineclinic.com)", "Night emergencies in Europe are read in daytime in Australia and Japan: \"follow the sun\" (careers pages)", "The radiologists work in Optemis, a platform of their own, with AI tools that help to set priorities (careers pages)", "More than 350 radiologists; part of the Unilabs Group since 2017 (telemedicineclinic.com)"],
+ "slots": {"product": "the reading room at a distance", "customer": "a head radiographer in Jutland", "customers": "hospitals", "mishap": "the scan arrives before the question"},
+ "people": {
+  "a": {"cast": "eng-pol", "name": "Bernat Aymerich", "title": "Runs the reading service", "voice": {"gender": "m", "age": 43, "accent": "Barcelona", "mood": "calm, courteous, thinks in time zones"}},
+  "b": {"cast": "trench_woman", "name": "Ingrid Berglund", "title": "Radiologist, reads the difficult ones", "voice": {"gender": "f", "age": 40, "accent": "Swedish, clear and slow", "mood": "concentrated, kind, very dry"}} },
+ "receptionist": {"cast": "linen_woman", "name": "Fina"},
+ "posters": ["Somewhere it is noon", "Left is on the right", "Write what you see"], "board": "What was the question?",
+ "goals": [],
+ "hints": [
+  {"id": "h_left", "where": "poster", "text": "\"Left is on the right.\" Under it in small letters: \"Whoever has understood this may explain it to the new ones. Whoever has not, please ask. Nobody has ever regretted asking.\""},
+  {"id": "h_queue", "where": "demo", "text": "A worklist on the screen. Each line has a time, a part of the body and a question. In one line the question is only: \"?\" Somebody has marked it: \"Ring them. Ask for Mette.\""},
+  {"id": "h_clock", "where": "desk", "text": "Fina at the desk: \"Three clocks up there: Barcelona, Sydney, Tokyo. The one for Sydney is slow. Nobody dares to touch it, because Bernat has got used to adding seven minutes.\""},
+  {"id": "h_dark", "where": "bar", "text": "At the bar somebody is wearing sunglasses: \"Ingrid works in the dark. If you visit her, stand still until you can see the plant. Then you may talk.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "a", "say": "Good morning! Or good evening, depending on who you ask here. Look at the three clocks behind me, please. One of them is lying. Which one?", "do": "stand shake", "shot": "wide", "options": [
+   {"text": "Give me a second. Barcelona fits my telephone. So I count forward from there to the other two.", "tone": "honest", "add": {"craft": 7, "fit": 3}, "then": "count"},
+   {"text": "Sydney. By seven minutes. And you have been adding them in your head for years.", "tone": "bold", "secret": "h_clock", "add": {"fit": 4, "nerve": 5}, "sets": "homework", "then": "seven"},
+   {"text": "My stomach says that it is Tokyo. It is quite clearly time for supper.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "lunch"},
+   {"text": "They all look very nice to me.", "tone": "safe", "add": {"fit": -2, "nerve": -4}, "then": "fine"}] },
+  "count": {"who": "b", "say": "One fixed point, and then you count from there. That is how I read a chest, too. You may sit down.", "do": "nod", "shot": "close"},
+  "seven": {"who": "a", "say": "Fina! ... It is true. If somebody repairs it, I shall ring Sydney too late.", "do": "laugh", "shot": "close"},
+  "lunch": {"who": "b", "say": "In a team like ours somebody is always having supper. One gets used to the sound of soup.", "do": "laugh", "shot": "close"},
+  "fine": {"who": "b", "say": "They do look nice. One of them is wrong all the same. That is roughly my profession.", "do": "think", "shot": "close"} } },
+ "case": { "goal": {"text": "Find out what the hospital really wants to know", "flag": "question"}, "nodes": {
+  "q": {"who": "b", "say": "A scan comes in from a hospital in Jutland. Abdomen, good pictures, four hundred of them. And in the field for the question it says: \"Abdomen?\" What do you do?", "do": "point", "shot": "screen", "seconds": 20, "options": [
+   {"text": "Ring them and ask what worries them. Without a question you can look at four hundred pictures and answer the wrong one.", "tone": "honest", "add": {"craft": 10, "fit": 2}, "sets": "question", "then": "ring"},
+   {"text": "Ask for Mette. Somebody there knows why the patient came in, and it is never in that field.", "tone": "bold", "secret": "h_queue", "add": {"craft": 10, "nerve": 4}, "sets": ["question", "homework"], "then": "mette"},
+   {"text": "Describe everything you can see, from top to bottom. Then nothing is missing.", "tone": "safe", "add": {"craft": -3}, "then": "all"},
+   {"text": "Send it back: form incomplete.", "tone": "bluff", "add": {"craft": -6, "fit": -2}, "then": "back"}] },
+  "ring": {"who": "b", "say": "They said: \"Since the wedding.\" It was four words, and I knew where to look. The rest was cake.", "do": "nod", "shot": "close"},
+  "mette": {"who": "b", "say": "You know Mette! Nobody here has ever seen her. She has a voice like a lighthouse, and she knows everything.", "do": "laugh", "shot": "close"},
+  "all": {"who": "a", "say": "That makes three pages. At the other end somebody is standing in a corridor with one free hand.", "do": "think", "shot": "close"},
+  "back": {"who": "a", "say": "Correct, and the patient is still waiting. The form has all the time in the world.", "do": "frown", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "b", "say": "I have read many thousands of pictures, and I have never shaken one of those hands. Sometimes I ask myself at home: is that still medicine? What would you say?", "do": "lean", "shot": "close", "options": [
+   {"text": "Somebody lies awake waiting for an answer. If yours is careful and comes in time, you were in that room.", "tone": "honest", "add": {"fit": 7, "craft": 4}, "then": "answer"},
+   {"text": "It is half of it. The other half stands at the bed. It is only bad if one half forgets the other one.", "tone": "bold", "add": {"nerve": 8, "fit": 1}, "then": "half"},
+   {"text": "Distance does not matter any more nowadays.", "tone": "safe", "add": {"fit": -4, "nerve": -3}, "then": "future"},
+   {"text": "Ask the patients. Many of them say that doctors have cold hands.", "tone": "funny", "add": {"fit": 5, "nerve": 1}, "sets": "laughed", "then": "hands"}] },
+  "answer": {"who": "b", "say": "In time. Yes. ... I once got a drawing from a girl in Malmö, of a lady with a very big lamp. It is hanging in the dark, but I know where.", "do": "nod", "shot": "close"},
+  "half": {"who": "a", "say": "That is why she rings, and that is why I pay the telephone bill without sighing.", "do": "nod", "shot": "close"},
+  "future": {"who": "b", "say": "It matters to me. That is why I asked.", "do": "think", "shot": "close"},
+  "hands": {"who": "b", "say": "Mine are ice. I work in a dark room with the ventilation on. Perhaps it is better for everybody like this.", "do": "laugh", "shot": "close"} } },
+ "yours": { "nodes": {
+  "q": {"who": "a", "say": "We have shown you our picture, now you may ask your question. More than one word, please.", "do": "sit", "shot": "two", "options": [
+   {"text": "When do you ask a second pair of eyes, and who decides that?", "tone": "honest", "add": {"craft": 6, "fit": 3}, "sets": "asked", "then": "second"},
+   {"text": "Who was the last person to mix up left and right?", "tone": "funny", "secret": "h_left", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "left"},
+   {"text": "What is the plant in the dark living on?", "tone": "honest", "secret": "h_dark", "add": {"fit": 6, "craft": 2}, "sets": ["asked", "homework"], "then": "plant"},
+   {"text": "The software sorts the urgent ones to the top. When was it wrong, and who noticed?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "machine"},
+   {"text": "Everything is perfectly clear, thank you.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
+  "second": {"who": "b", "say": "I decide, and I never need a reason. The day somebody asks me for the reason, I will take my lamp and go.", "do": "nod", "shot": "close"},
+  "left": {"who": "a", "say": "I was. In the car park. I directed a lorry. Ingrid watched from the window and wrote a report.", "do": "laugh", "shot": "close"},
+  "plant": {"who": "b", "say": "It is made of plastic. I watered it for two years. It was dark, I have told you.", "do": "laugh", "shot": "close"},
+  "machine": {"who": "a", "say": "It put a zip fastener at the top. Very urgent, very metal. A colleague noticed, because she had the same jacket.", "do": "think", "shot": "close"},
+  "none": {"who": "b", "say": "In a report we would write: \"No findings.\" And then we would look once more.", "do": "think", "shot": "close"} } },
+ "hired": [{"who": "b", "say": "Findings: careful, awake, asks before answering. Recommendation: keep. Signed, Berglund."}, {"who": "a", "say": "Second opinion: the same. Welcome. Do choose which clock you want to live by, and then stay with it."}],
+ "failed": {
+  "craft": {"who": "b", "say": "Today it is a no. Now and then you had an answer before I had heard the question. Try it for a week: before every answer, say the question aloud. It is annoying, and it works.", "why": "They liked you, but some answers came before the question."},
+  "fit": {"who": "a", "say": "You would do it neatly, I am sure. But people here sit thousands of kilometres apart, and they live on small kindnesses on the telephone. I would have liked to hear more of those. So no, for now.", "why": "They believe that you know your work. They missed a friendly voice at a distance."},
+  "nerve": {"who": "b", "say": "When I am in doubt, I need somebody who says: look again, there, on the left. Which is on the right. I was not certain that you would say it to me. It is a no, not a never.", "why": "They liked your calm, but they were not certain that you would contradict them."} },
+ "jobs": [
+  {"title": "Emergency radiologist in Japan", "url": "http://careers.telemedicineclinic.com/discover-japan-while-advancing-your-radiology-career/", "seen": "2026-12-25", "team": "Emergency teleradiology, Tokyo", "family": "care", "must": ["solid experience as a radiologist", "urgent reports without a fuss", "a wish to live in Japan"], "duties": ["Read Europe's night emergencies in daylight", "Talk to a hospital nine thousand kilometres away"]},
+  {"title": "Emergency radiologist in Sydney", "url": "http://careers.telemedicineclinic.com/sydney/", "seen": "2026-12-25", "team": "Emergency teleradiology, Sydney", "family": "care", "must": ["solid experience as a European radiologist", "ease with a high number of cases", "nine months or more in Sydney"], "duties": ["Report on urgent scans while Europe sleeps", "Check a colleague's report and have yours checked"]},
+  {"title": "Emergency radiologist in Noosa", "url": "http://careers.telemedicineclinic.com/choose-your-mood-then-choose-your-village/", "seen": "2026-12-25", "team": "Emergency teleradiology, Noosa, Australia", "family": "care", "must": ["solid experience as a radiologist", "structured, clear reports", "nine months or more in Queensland"], "duties": ["Report on urgent scans while Europe sleeps", "Use the sorting tools and keep an eye on them"]} ]
+}

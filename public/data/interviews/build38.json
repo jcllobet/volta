@@ -1,0 +1,65 @@
+{
+ "id": "build38", "name": "Build38", "seen": "2026-12-25", "site": "https://www.onespan.com/build38-by-onespan/next-gen-app-shielding", "room": "lab", "gift": "cap",
+ "facts": ["Build38 protects banking apps from inside the app, and now belongs to OneSpan (onespan.com)", "Protection adapts to the device and the threat, and can be updated from afar (onespan.com)", "The platform checks every protected device in real time; over 15 billion calls in 2026 (DevOps advert)", "The DevOps team is small and is looking for a fourth member (advert)"],
+ "slots": { "product": "the shield inside the banking app", "customer": "a savings bank with a careful director", "customers": "banks", "mishap": "the app takes a customer's old telephone for a burglar" },
+ "people": {
+  "a": { "cast": "hijab_woman", "name": "Samira Naciri", "title": "Runs the shielding team", "voice": { "gender": "f", "age": 37, "accent": "Barcelona", "mood": "precise, playful, competitive" } },
+  "b": { "cast": "suit_man", "name": "Lluís Montaner", "title": "Speaks with the banks", "voice": { "gender": "m", "age": 49, "accent": "Girona", "mood": "courteous, dry, expects the worst cheerfully" } } },
+ "receptionist": { "cast": "student_f", "name": "Judith" },
+ "posters": ["Trust nobody. Smile.", "Day 412: nothing", "Who are you, phone?"], "board": "How would you get in?",
+ "goals": [],
+ "hints": [
+  { "id": "h_nothing", "where": "poster", "text": "\"Day 412: nothing.\" The number is on little cards and gets changed by hand every morning. Beside it hangs a bottle of cava with dust on it." },
+  { "id": "h_drawer", "where": "demo", "text": "On the screen forty telephones, each with a face: green, yellow, red. A yellow one is called \"Lluís, private\". Note: \"He will not let go of it.\"" },
+  { "id": "h_samira", "where": "desk", "text": "Judith at the desk: \"Every Friday Samira tries to break what they built on Thursday. If she manages it, she brings the team cake. She has never been so well liked.\"" },
+  { "id": "h_words", "where": "bar", "text": "At the bar: \"Lluís collects error messages. His favourite is from another century: ERROR. CALL ANTONIO. He says that is the best one ever written.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "Come in. This telephone is locked, and there is a banking app on it, ours. You have thirty seconds, and you may use anything in this room. How do you get in?", "do": "stand point", "shot": "wide", "options": [
+   { "text": "I ask you for the code. You are the only thing in this room that knows it.", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "then": "code" },
+   { "text": "I hold it up to your colleague and say: \"Your mother is calling.\"", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "mother" },
+   { "text": "Not at all in thirty seconds. But I would look at what the telephone still tells me while it is locked.", "tone": "honest", "add": { "craft": 4, "fit": 3 }, "then": "locked" },
+   { "text": "No problem. I have friends who do that sort of thing.", "tone": "bluff", "add": { "craft": -5, "nerve": -1 }, "then": "friends" }] },
+  "code": { "who": "a", "say": "You are the first one today who has understood what a lock is. People are always the door. I am not giving you the code, but I am giving you a chair.", "do": "laugh", "shot": "close" },
+  "mother": { "who": "b", "say": "I would have picked up. I am ashamed, but I would have picked up.", "do": "laugh", "shot": "close" },
+  "locked": { "who": "b", "say": "Three messages, a dentist's appointment and somebody called Pitu. We could write his biography.", "do": "nod", "shot": "close" },
+  "friends": { "who": "b", "say": "We know. We write down what they do and send it to the bank.", "do": "coffee", "shot": "close" } } },
+ "case": { "goal": { "text": "Let the right person in", "flag": "right" }, "nodes": {
+  "q": { "who": "b", "say": "A customer of a bank, an engineer, has rebuilt the system on his telephone, for fun. Our shield sees a device that somebody has tampered with. He is at the till of a bakery and wants to pay. What should he see?", "do": "point", "shot": "screen", "seconds": 22, "options": [
+   { "text": "Nothing. The app closes, and that is that. Safety first.", "tone": "bluff", "add": { "craft": -6 }, "then": "closes" },
+   { "text": "Let him look, but not pay large sums. And one sentence that says why, and what he can do now.", "tone": "honest", "add": { "craft": 9, "fit": 2 }, "sets": "right", "then": "steps" },
+   { "text": "\"An error has occurred. Please try again later.\"", "tone": "safe", "add": { "craft": -3, "nerve": -2 }, "then": "later" },
+   { "text": "A name and a number. \"Call Antonio\" helps more than any code we have.", "tone": "bold", "secret": "h_words", "add": { "craft": 8, "fit": 4 }, "sets": ["right", "homework", "laughed"], "then": "antonio" }] },
+  "closes": { "who": "a", "say": "Safe, yes. A closed bank with no door is also very safe. He has bread in his hand and nine people behind him.", "do": "frown", "shot": "close" },
+  "steps": { "who": "a", "say": "Between green and red there is a lot of yellow. My whole work is yellow. Beginners want to build a wall, and what you need is a doorman.", "do": "nod", "shot": "close" },
+  "later": { "who": "b", "say": "Later, he will still have the same telephone. He will try again forty times. I have seen the log. He is an engineer.", "do": "think", "shot": "close" },
+  "antonio": { "who": "b", "say": "Judith, who has been talking! ... It is true. I tell every bank: put a person behind the sentence. Two of them have done it.", "do": "laugh", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "b", "say": "Here is my trouble. If we do it well, nothing happens. Every year I go to a director and show him a year of nothing, and an invoice. What would you say to him?", "do": "lean", "shot": "close", "options": [
+   { "text": "Show him what knocked. \"Nothing happened\" and \"nobody tried\" are two very different sentences.", "tone": "honest", "add": { "craft": 6, "fit": 3 }, "then": "knocked" },
+   { "text": "Ask him which month he would like to do without it. And then be quiet.", "tone": "bold", "add": { "nerve": 8 }, "then": "month" },
+   { "text": "I would remind him how dangerous the world has become.", "tone": "safe", "add": { "fit": -3, "nerve": -4 }, "then": "danger" },
+   { "text": "Bring him the bottle of cava with the dust on it. That is your annual report.", "tone": "funny", "secret": "h_nothing", "add": { "fit": 6 }, "sets": ["laughed", "homework"], "then": "cava" }] },
+  "knocked": { "who": "a", "say": "We have that list. It is long, and most of it is one person who tried the same thing eleven thousand times. I would hire him for his patience.", "do": "nod", "shot": "close" },
+  "month": { "who": "b", "say": "I did that in Girona. He said \"August\". Then his head of security came in, went pale, and we signed.", "do": "laugh", "shot": "close" },
+  "danger": { "who": "a", "say": "Everybody who sells locks says that. After the third time you leave the door open out of spite.", "do": "coffee", "shot": "close" },
+  "cava": { "who": "b", "say": "We will open it on the day I retire, or on the worst day of my life. We have not decided which.", "do": "laugh", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "a", "say": "Your questions. Lluís will say that he cannot tell you. Then he tells you. It is a ritual.", "do": "sit", "shot": "two", "options": [
+   { "text": "What was in the last cake? I mean: how did you get in?", "tone": "honest", "secret": "h_samira", "add": { "craft": 8, "fit": 1 }, "sets": ["asked", "homework"], "then": "cake" },
+   { "text": "Where does the shield annoy honest people the most?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "honest" },
+   { "text": "Why is his private telephone yellow?", "tone": "funny", "secret": "h_drawer", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "yellow" },
+   { "text": "I suppose I am not allowed to ask anything here.", "tone": "safe", "add": { "nerve": -5, "fit": -2 }, "then": "allowed" }] },
+  "cake": { "who": "a", "say": "Lemon. I did not break the lock, I set the clock of the telephone back by a year, and it trusted me again. On Monday that was closed. The recipe is public, the cake I mean.", "do": "laugh", "shot": "close" },
+  "honest": { "who": "b", "say": "People who love their old telephones. They have done nothing wrong, except not to throw something away. I fight for them in every meeting.", "do": "nod", "shot": "close" },
+  "yellow": { "who": "b", "say": "It is nine years old and it has buttons on the side that I like. Samira sends me a warning every morning. By now it is a kind of greeting.", "do": "laugh", "shot": "two" },
+  "allowed": { "who": "a", "say": "You are allowed to ask everything. We only say no when it is a good question.", "do": "think", "shot": "close" } } },
+ "hired": [ { "who": "b", "say": "I must not tell you yet that it is a yes. ... It is a yes." }, { "who": "a", "say": "Bring your telephone on the first day. I will be in it by lunch. That is how we say welcome." } ],
+ "failed": {
+  "craft": { "who": "a", "say": "No, not yet. You built walls. Each time I asked for a door, I got another wall. Try for a week to explain to somebody why their key does not work, without saying \"for security reasons\". Then ring.", "why": "You thought of keeping people out, and forgot the ones who belong inside." },
+  "fit": { "who": "b", "say": "I am sorry, no. We are few, and when something knocks at night we have to like the voice on the telephone. I could not hear yours. You gave us statements.", "why": "They could not imagine being woken up by you, and that happens here." },
+  "nerve": { "who": "a", "say": "Access refused, and this time I may even tell you the reason. I told you something wrong on purpose once, and you wrote it down. Here you have to say: \"Samira, that is nonsense.\" Kindly, but on the same day.", "why": "She tested you with a mistake, and you were too polite to mention it." } },
+ "jobs": [
+  { "title": "AI Automation Engineer", "url": "https://www.onespan.com/about/careers/job/ai-automation-engineer-8278879", "seen": "2026-12-25", "team": "R&D, Barcelona", "family": "software", "must": ["years of making software teams faster", "automation other people rely on", "working with agents every day"], "duties": ["Watch the teams and find the work nobody needs", "Build the automation, with or without an agent"] },
+  { "title": "Senior DevOps Engineer", "url": "https://www.onespan.com/about/careers/job/senior-devops-engineer-8446943", "seen": "2026-12-25", "team": "DevOps, a team of four, Barcelona", "family": "software", "must": ["five years of DevOps or SRE", "solid AWS, Terraform and Kubernetes", "ownership when production breaks"], "duties": ["Design and review the cloud architecture", "Share on-call duty and lead incidents"] },
+  { "title": "Senior Backend Engineer", "url": "https://www.onespan.com/about/careers/job/senior-backend-engineer-8243423", "seen": "2026-12-25", "team": "Backend, Barcelona", "family": "software", "must": ["ten years of backend work", "Java, Spring Boot and SQL", "seeing a feature with the customer's eyes"], "duties": ["Take a feature from the first talk to production", "Coach younger engineers by building with them"] } ]
+}

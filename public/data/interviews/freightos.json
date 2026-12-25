@@ -1,0 +1,60 @@
+{
+ "id": "freightos", "name": "Freightos", "seen": "2026-12-25", "site": "https://www.freightos.com/", "room": "glass", "gift": "cap",
+ "facts": ["An online marketplace where importers compare and book freight, by sea and by air (freightos.com)", "Publishes price indexes for containers and air freight (freightos.com)", "Tools for transit times, import duties and container costs (freightos.com)", "The company warns its customers that the real deadline before Chinese New Year is in mid-January (freightos.com)"],
+ "slots": {"product": "the freight comparison", "customer": "an umbrella importer in Badalona", "customers": "importers", "mishap": "the container is in Valencia and the papers are in Shanghai"},
+ "people": {
+  "a": {"cast": "student_f", "name": "Laia Adell", "title": "Runs the Barcelona team", "voice": {"gender": "f", "age": 33, "accent": "Barcelona", "mood": "wide awake, talks in deadlines"}},
+  "b": {"cast": "suit_man", "name": "Vicenç Zaragoza", "title": "Knows every port", "voice": {"gender": "m", "age": 49, "accent": "Barceloneta", "mood": "elegant, unhurried, was on ships"}} },
+ "receptionist": {"cast": "dress_woman", "name": "Meritxell"},
+ "posters": ["Cheap until the port", "Who has the papers?", "Rain is not a deadline"], "board": "Where is it right now?",
+ "goals": [],
+ "hints": [
+  {"id": "h_port", "where": "poster", "text": "\"Cheap until the port.\" Under it hangs an invoice with nine lines. The first one is the freight. The other eight begin with the word \"handling\"."},
+  {"id": "h_circle", "where": "demo", "text": "A map of the sea on the screen. One little ship has been drawing circles off the coast since yesterday. On a note: \"Waiting for a berth, or in love. V.\""},
+  {"id": "h_lunch", "where": "desk", "text": "Meritxell at the desk: \"Vicenç can tell you from the smell which quay the wind is coming from. Laia tests him before lunch. He has been wrong once. It was the kitchen.\""},
+  {"id": "h_year", "where": "bar", "text": "At the bar a colleague is looking at the calendar: \"Every January somebody rings: \\\"It is only New Year, how long can that take?\\\" We have a special voice for that.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "b", "say": "Come to the window. Do you see the ship out there, the long one? Laia and I have a bet about what is in it. You are the third voice. Look closely, then talk.", "do": "stand", "shot": "wide", "options": [
+   {"text": "It is lying low in the water, so something heavy. Not umbrellas. Tiles, perhaps, or drinks.", "tone": "honest", "add": {"craft": 6, "fit": 3}, "then": "low"},
+   {"text": "First tell me where it is coming from. Then I will say what, and I join in with five euros.", "tone": "bold", "add": {"nerve": 5, "craft": 3}, "then": "ask"},
+   {"text": "My chair. I ordered it in the spring.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "chair"},
+   {"text": "Containers, I would say.", "tone": "safe", "add": {"nerve": -3, "craft": -2}, "then": "contain"}] },
+  "low": {"who": "b", "say": "You looked at the waterline. Laia looks at the colour. She has lost eleven lunches like that.", "do": "nod", "shot": "close"},
+  "ask": {"who": "a", "say": "Careful, Vicenç! That is how my mother plays cards. ... From Izmir. No, wait, now I have told you!", "do": "laugh", "shot": "close"},
+  "chair": {"who": "a", "say": "Then you know our customers from the inside! You are angry, you are sitting on a box, and you want a date.", "do": "laugh", "shot": "close"},
+  "contain": {"who": "b", "say": "That is true. It is the only answer that nobody can win a lunch with.", "do": "think", "shot": "close"} } },
+ "case": { "goal": {"text": "Pick the questions that decide the shipment", "flag": "sell"}, "nodes": {
+  "q": {"who": "a", "say": "Six hundred umbrellas from Ningbo to Badalona. Offer A: four weeks. Offer B: a third cheaper, seven weeks, \"port charges not included\". He wants to click on B. Which two questions do you ask him first?", "do": "point", "shot": "screen", "seconds": 25, "task": {"kind": "pick", "ask": "Two questions, no more. He is in a hurry.", "count": 2, "items": ["When does it begin to rain in your shops, I mean: when do you have to sell them?", "What will the port charge that is not in this price?", "What colour are they?", "Do you know our loyalty programme?", "Would you like to take out a subscription?"], "right": [0, 1], "good": {"add": {"craft": 10, "nerve": 2}, "sets": "sell", "then": "rain"}, "ok": {"add": {"craft": 3}, "then": "half"}, "bad": {"add": {"craft": -6, "fit": -2}, "then": "colour"}}},
+  "rain": {"who": "a", "say": "End of September. With B they would arrive in the sun of October, and with the port on top they would cost more than A. He took A, and it rained on the twenty-second. We danced.", "do": "nod", "shot": "close"},
+  "half": {"who": "b", "say": "One of the two. That saves him the money or the autumn. He would have liked to keep both.", "do": "think", "shot": "close"},
+  "colour": {"who": "b", "say": "Black. All six hundred. They would have been very beautiful in the warehouse, all winter long.", "do": "coffee", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "b", "say": "I went to sea for eleven years. I have seen what we send round the world: plastic flowers, one way, and empty boxes back again. Sometimes I wonder whether half of it could not stay at home. Well?", "do": "lean", "shot": "close", "options": [
+   {"text": "Some of it could. Show people what the journey costs and emits before they click. Some will order once instead of three times.", "tone": "honest", "add": {"fit": 6, "craft": 4}, "then": "show"},
+   {"text": "It should. And you should be able to say that to a customer without looking over your shoulder.", "tone": "bold", "add": {"nerve": 9}, "then": "half"},
+   {"text": "World trade creates prosperity for everybody.", "tone": "safe", "add": {"fit": -4, "nerve": -3}, "then": "trade"},
+   {"text": "The plastic flowers at any rate. They have the time to swim.", "tone": "funny", "add": {"fit": 5, "nerve": 1}, "sets": "laughed", "then": "flowers"}] },
+  "show": {"who": "a", "say": "One full container instead of three half ones. It is dull, and it is the best thing we do. I should say it more often, and louder.", "do": "nod", "shot": "close"},
+  "half": {"who": "b", "say": "I did look over my shoulder just now. Laia was nodding. That is new.", "do": "nod", "shot": "close"},
+  "trade": {"who": "b", "say": "I have stood in the ports. For some more than for others.", "do": "frown", "shot": "close"},
+  "flowers": {"who": "b", "say": "They do! I once saw one drift past off Malta. A tulip. Better colour than on the first day.", "do": "laugh", "shot": "close"} } },
+ "yours": { "nodes": {
+  "q": {"who": "a", "say": "Your questions. You have until this cup is empty, and I drink fast. That is a real deadline and no \"around Thursday\".", "do": "coffee", "shot": "two", "options": [
+   {"text": "Has the little ship got its berth by now, or is it love?", "tone": "funny", "secret": "h_circle", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "love"},
+   {"text": "What is the oddest line you have ever found under \"handling\"?", "tone": "honest", "secret": "h_port", "add": {"craft": 7, "fit": 3}, "sets": ["asked", "homework"], "then": "handling"},
+   {"text": "Can I hear the special voice for January?", "tone": "bold", "secret": "h_year", "add": {"nerve": 6, "craft": 3}, "sets": ["asked", "homework"], "then": "voice"},
+   {"text": "Vicenç, what is the wind bringing today?", "tone": "honest", "secret": "h_lunch", "add": {"fit": 6}, "sets": ["asked", "homework"], "then": "smell"},
+   {"text": "No questions, logistics is an exciting field.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
+  "love": {"who": "b", "say": "It got its berth at six. And then it did not want to go in. So, love.", "do": "laugh", "shot": "close"},
+  "handling": {"who": "b", "say": "\"Handling of the handling fee.\" Forty dollars. I framed it. My wife hung it up in the bathroom.", "do": "nod", "shot": "close"},
+  "voice": {"who": "a", "say": "\"Good morning. No. ... No. It is not one day. ... Mid-January. ... Of this year. ... I am very sorry about your lamps.\"", "do": "laugh", "shot": "close"},
+  "smell": {"who": "b", "say": "Quay twenty-four. Coffee, green, from Brazil or Vietnam. And underneath ... Meritxell is warming up lentils.", "do": "think", "shot": "close"},
+  "none": {"who": "a", "say": "Exciting is when it does not arrive. We are paid for making it boring.", "do": "coffee", "shot": "close"} } },
+ "hired": [{"who": "a", "say": "Booked! Arrival: Monday, nine o'clock. All charges at destination included, I am paying for lunch."}, {"who": "b", "say": "And bring your papers yourself. Never let the papers travel alone. That is all I know about life."}],
+ "failed": {
+  "craft": {"who": "b", "say": "We are letting this ship leave without you. You see the price quickly, and the rest of the journey a bit late. Order something small from far away and write down every fee. It is a cheap education.", "why": "They liked your quickness, but you did not think the whole journey through."},
+  "fit": {"who": "a", "say": "You asked good questions, and you asked them like customs. People ring us with their whole savings in one container. A \"do not worry, we will find it\" was missing. It is a no.", "why": "They believe that you can do it. They missed a calm word for somebody who is worried."},
+  "nerve": {"who": "a", "say": "Our customers are always in a hurry, and sometimes in the wrong direction. Then one has to be able to say \"wait\". I was not certain that you would. Not today, but do come again.", "why": "They liked you, but they were not certain that you would hold up a customer in a hurry."} },
+ "open": ["operations", "sales", "customers"],
+ "jobs": []
+}

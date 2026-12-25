@@ -1,0 +1,66 @@
+{
+ "id": "droyz-toys", "name": "Droyz Toys", "seen": "2026-12-25", "site": "https://droyztoys.com/", "room": "factory", "gift": "bag",
+ "facts": ["Numbered collectable figures in limited editions; all of them are really Roy, an alien who turns into what he admires (droyztoys.com)", "Each figure has a digital twin; the code on the box connects the two (droyztoys.com)", "The app shows the twin moving, and a certificate for the numbered piece (droyztoys.com)", "The office is in the Parc Logístic of the Zona Franca (address)"],
+ "slots": { "product": "the figure with the twin in the telephone", "customer": "a collector in Zaragoza with three shelves", "customers": "collectors", "mishap": "number 012 thinks that it is number 021" },
+ "people": {
+  "a": { "cast": "shopper_woman", "name": "Itziar Mendieta", "title": "Runs the shelf", "voice": { "gender": "f", "age": 40, "accent": "Bilbao", "mood": "serious about toys, quick to smile" } },
+  "b": { "cast": "bomber_man", "name": "Dani Moreno", "title": "Gives the twins a character", "voice": { "gender": "m", "age": 32, "accent": "Barcelona", "mood": "dreamy, exact about ears" } } },
+ "receptionist": { "cast": "student_m", "name": "Unai" },
+ "posters": ["Everybody is Roy", "Do not open. Open it.", "Corner intact"], "board": "What has he seen today?",
+ "goals": [],
+ "hints": [
+  { "id": "h_corner", "where": "poster", "text": "\"Corner intact.\" A box in a glass case, and there is nothing inside. Under it: \"Sold for more than the figure. We are thinking about our lives.\"" },
+  { "id": "h_twin", "where": "demo", "text": "On the screen a small figure is waiting. If nobody touches it for a minute, it begins to look around for you. The note says: \"Dani: NOT sad. Curious. Please check the eyebrows.\"" },
+  { "id": "h_two", "where": "desk", "text": "Unai at the desk: \"Real collectors buy two. One to open and one not to open. Itziar has married a man who opened the wrong one.\"" },
+  { "id": "h_ear", "where": "bar", "text": "At the bar: \"Dani moved an ear by one millimetre and did not sleep for a week. Then a boy wrote that this one listens better.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "b", "say": "Ah, very good, one more pair of eyes. This is Roy. He has just crashed on Earth, and he turns into the first thing that he admires. He came through our door ten minutes ago. What has he turned into?", "do": "stand point", "shot": "wide", "options": [
+   { "text": "The pallet truck in the hall. Strong, orange, and everybody makes way.", "tone": "funny", "add": { "fit": 6, "craft": 1 }, "sets": "laughed", "then": "truck" },
+   { "text": "Your colleague at the desk. He knew my name before I said it, I would admire that, too.", "tone": "honest", "add": { "craft": 4, "fit": 4 }, "then": "unai" },
+   { "text": "Whatever sells well at the moment.", "tone": "safe", "add": { "craft": -3, "fit": -2 }, "then": "sells" },
+   { "text": "Nothing yet. He is standing in front of the shelf and cannot decide. That is the figure.", "tone": "bold", "add": { "nerve": 5, "craft": 3 }, "then": "nothing" }] },
+  "truck": { "who": "a", "say": "It beeps when it goes backwards. A toy that beeps by itself when it goes backwards. Dani, draw.", "do": "laugh", "shot": "two" },
+  "unai": { "who": "b", "say": "Unai as a figure. With the telephone and the pen behind his ear. He would buy both, one to open.", "do": "nod", "shot": "close" },
+  "sells": { "who": "b", "say": "Roy does not know what sells. That is the nicest thing about him.", "do": "think", "shot": "close" },
+  "nothing": { "who": "a", "say": "An alien who stands in front of too much choice, like me in the supermarket. ... That is rather sad, and I would buy it.", "do": "nod", "shot": "close" } } },
+ "case": { "goal": { "text": "Save the corner", "flag": "corner" }, "nodes": {
+  "q": { "who": "a", "say": "A collector in Zaragoza. His number 044 of a limited edition has arrived. The figure is perfect. But one corner of the box has been squashed by three millimetres. He sends eleven photos. What do you answer?", "do": "point", "shot": "screen", "seconds": 22, "options": [
+   { "text": "That the box is only the packaging, and that the figure is undamaged.", "tone": "bluff", "add": { "craft": -6, "fit": -2 }, "then": "only" },
+   { "text": "That he is right. We send him a new box, the same number, 044, and he tells us how the parcel looked outside.", "tone": "honest", "add": { "craft": 9, "fit": 2 }, "sets": "corner", "then": "box" },
+   { "text": "Offer him ten per cent off his next order.", "tone": "safe", "add": { "craft": -3 }, "then": "ten" },
+   { "text": "First I would ask: is this the one that you open, or the other one?", "tone": "bold", "secret": "h_two", "add": { "craft": 9, "fit": 4 }, "sets": ["corner", "homework", "laughed"], "then": "other" }] },
+  "only": { "who": "a", "say": "Only. The. Packaging. I will not repeat that in front of the shelf. They can hear you.", "do": "frown", "shot": "close" },
+  "box": { "who": "a", "say": "With the 044 on it. That is what it is about. A box without a number would be an insult with a bow on it. And the parcel had been dropped, on that corner.", "do": "nod", "shot": "close" },
+  "ten": { "who": "b", "say": "He does not want something cheaper. He wants 044 to be happy.", "do": "think", "shot": "close" },
+  "other": { "who": "a", "say": "... It was the other one. Of course it was the other one. They always fall on the one that one does not open.", "do": "laugh", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "b", "say": "The plastic one stands on the shelf for forty years. The one in the telephone lives as long as we look after it. I make the one in the telephone. How do I promise somebody anything?", "do": "lean", "shot": "close", "options": [
+   { "text": "By saying now what happens on the last day. Can he keep the twin, even if you are no longer there?", "tone": "bold", "add": { "nerve": 7, "craft": 3 }, "then": "last" },
+   { "text": "I had a digital pet as a child. It lasted four months. I can still tell you its name.", "tone": "honest", "add": { "fit": 6, "craft": 2 }, "then": "pet" },
+   { "text": "The digital part is stored safely in the cloud.", "tone": "safe", "add": { "fit": -4, "nerve": -3 }, "then": "cloud" },
+   { "text": "Do not promise anything. He is an alien who fell asleep at the wheel. People know that about him.", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "wheel" }] },
+  "last": { "who": "a", "say": "We should be able to answer that in one sentence. Dani, we should. It goes on the board today, before lunch.", "do": "write", "shot": "close" },
+  "pet": { "who": "b", "say": "What was it called? ... No, really. I collect that kind of name.", "do": "nod", "shot": "close" },
+  "cloud": { "who": "b", "say": "A cloud. Yes. That is precisely the thing that goes away.", "do": "coffee", "shot": "close" },
+  "wheel": { "who": "b", "say": "He has the best excuse in the whole universe, and I have a contract.", "do": "laugh", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "a", "say": "Your questions, please. You may touch everything on this table. Nothing on that shelf. The shelf is watching.", "do": "sit", "shot": "two", "options": [
+   { "text": "Which one did your husband open?", "tone": "funny", "secret": "h_two", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "husband" },
+   { "text": "What do you change on an eyebrow so that somebody is curious, and not sad?", "tone": "honest", "secret": "h_twin", "add": { "craft": 8, "fit": 1 }, "sets": ["asked", "homework"], "then": "brow" },
+   { "text": "Which figure did you two believe in, and nobody else?", "tone": "bold", "add": { "nerve": 6, "craft": 2 }, "sets": "asked", "then": "nobody" },
+   { "text": "Who buys an empty box?", "tone": "funny", "secret": "h_corner", "add": { "fit": 8, "craft": 1 }, "sets": ["asked", "laughed", "homework"], "then": "empty" },
+   { "text": "What did the boy write about the ear?", "tone": "honest", "secret": "h_ear", "add": { "craft": 6, "fit": 3 }, "sets": ["asked", "homework"], "then": "ear" },
+   { "text": "Who is your target group?", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "target" }] },
+  "husband": { "who": "a", "say": "Number 001. He wanted to dust it. We are happily married, and there is a lock on the cabinet.", "do": "laugh", "shot": "close" },
+  "brow": { "who": "b", "say": "You lift the inner end: sad. You lift the outer end: he wants something. You lift only one: he knows something. It is half my working day.", "do": "nod", "shot": "close" },
+  "nobody": { "who": "b", "say": "A stone. Roy as a stone. He had seen a stone and thought it was wonderfully calm. Eleven sold. I know all eleven people.", "do": "laugh", "shot": "close" },
+  "empty": { "who": "a", "say": "Somebody whose box had a squashed corner. Now you see how it all hangs together.", "do": "nod", "shot": "close" },
+  "ear": { "who": "b", "say": "\"This one hears me better.\" In felt pen, and an arrow to the ear. It had moved by one millimetre. I have never told anybody why.", "do": "nod", "shot": "close" },
+  "target": { "who": "a", "say": "People who are looking at the shelf at the moment, and not at me. You looked twice. Good sign.", "do": "laugh", "shot": "close" } } },
+ "hired": [ { "who": "a", "say": "I give you a number. That is our way of saying yes. You are 009. We do not do a second edition." }, { "who": "b", "say": "And Roy has decided. Look at him. He has got your ears." } ],
+ "failed": {
+  "craft": { "who": "a", "say": "No. You saw a toy and I saw a corner. Three millimetres are the whole job here. Hold something you like very close to your eyes for ten minutes and write down what is not right. After that we can talk.", "why": "You missed the small things, and here the small things are the product." },
+  "fit": { "who": "b", "say": "I am sorry, Roy has walked on. You were nice to us, but you smiled about the collectors. Only a little. They notice that from Zaragoza.", "why": "You found the collectors a bit funny. They notice, and so did Dani." },
+  "nerve": { "who": "a", "say": "Not this time. You said that all fifteen are beautiful. They are not. Two of them annoy me every morning. I was hoping that you would show me the third.", "why": "You praised everything. They wanted to know what you would change." } },
+ "jobs": [], "open": ["design", "operations", "customers"]
+}

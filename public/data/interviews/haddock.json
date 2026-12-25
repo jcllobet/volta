@@ -1,0 +1,72 @@
+{
+ "id": "haddock", "name": "haddock", "seen": "2026-12-25", "site": "https://haddock.app/", "room": "loft", "gift": "cap",
+ "facts": ["Fina, the digital worker, places orders, matches delivery notes with invoices and the bank, and answers on WhatsApp (haddock.app)","Her own example: salmon has gone up 15 % in the last invoice, the recipes are already updated (haddock.app)","A real case on the site: 59,60 euros charged too much on 42 crates of soft drinks in November","More than 2.000 restaurants use it (Account Executive advert)"],
+ "slots": {"product":"the page with what each dish costs","customer":"a restaurant owner in Gràcia","customers":"restaurant owners","mishap":"the price of the salmon ends up on the parsley"},
+ "people": {
+  "a": {"cast":"office_man","name":"Blai Orriols","title":"Runs the restaurant floor of the firm","voice":{"gender":"m","age":41,"accent":"Barcelona","mood":"hungry, fast, sentimental about menus"}},
+  "b": {"cast":"ame-giulia","name":"Chiara Pellicer","title":"Reads delivery notes","voice":{"gender":"f","age":31,"accent":"Italian, long in Barcelona","mood":"exact, amused, merciless with numbers"}} },
+ "receptionist": {"cast":"student_m","name":"Nil"},
+ "posters": ["Weigh it first","Who ate the margin?","Parsley is not free"], "board": "What the tortilla costs",
+ "goals": [],
+ "hints": [
+  {"id":"h_six","where":"demo","text":"On the screen a photographed delivery note, with a fish scale stuck to it. Somebody has typed below: \"The man from the fish market writes his sixes like eights. Always has.\""},
+  {"id":"h_croq","where":"poster","text":"\"Parsley is not free.\" Underneath in pencil: \"Neither is the oil for the croquettes. Ask Chiara about the oil. Bring time.\""},
+  {"id":"h_lunch","where":"bar","text":"Two people in haddock caps are eating the menu of the day. One turns the bill round and says: \"The fish is too cheap. Blai will want to talk to the kitchen again.\""},
+  {"id":"h_box","where":"desk","text":"Nil at the desk is pushing a shoe box aside: \"A customer brought that. Four months of invoices. Chiara said thank you as if it were flowers.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"b","say":"Do not sit yet. Good eyes? This is a delivery note, it has been in a kitchen, and something has been on top of it. That number. What is it?","do":"point","shot":"over", "options": [
+   {"text":"I cannot tell. I would look at what they ordered.","tone":"honest","add":{"craft":5,"fit":2},"then":"order"},
+   {"text":"An eight. And I would ring the fishmonger before I put my name to it.","tone":"bold","add":{"nerve":5,"craft":2},"then":"eight"},
+   {"text":"Sardine. Definitely sardine.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"sardine"},
+   {"text":"A six, clearly. Anybody can see that.","tone":"bluff","add":{"craft":-6},"then":"six"}] },
+  "order": {"who":"b","say":"They ordered six. That is a reason, not a proof. But it is the right drawer to open first.","do":"nod","shot":"close"},
+  "eight": {"who":"a","say":"He does not pick up after eleven. He has been awake since three. I like that you would try.","do":"laugh","shot":"close"},
+  "sardine": {"who":"b","say":"Anchovy. We had it on a slice of bread. But you are close to the product, that is good.","do":"laugh","shot":"close"},
+  "six": {"who":"b","say":"Clearly. I have been looking at it since nine o'clock, with a lamp.","do":"think","shot":"close"} } },
+ "case": { "goal": {"text":"Find out where the two kilos went","flag":"kilos"}, "nodes": {
+  "q": {"who":"b","say":"Now the rest of it. The note could say six kilos of salmon. The invoice says eight. The owner writes to Fina: \"All good with the fish?\" What should she answer?","do":"point","shot":"screen","seconds":20, "options": [
+   {"text":"\"Not yet.\" Show both papers side by side, and ask whoever weighed it. Pay after that.","tone":"honest","add":{"craft":9,"fit":3},"sets":"kilos","then":"weigh"},
+   {"text":"That it is a six. The fishmonger writes them like that. Look at his last ten notes.","tone":"bold","secret":"h_six","add":{"craft":11,"nerve":3},"sets":["kilos","homework"],"then":"hand"},
+   {"text":"\"All good.\" It is two kilos. Nobody wants trouble with a supplier.","tone":"safe","add":{"craft":-4},"then":"good"},
+   {"text":"Claim the two kilos back at once, automatically, in a firm tone.","tone":"bluff","add":{"craft":-6,"nerve":-1},"then":"claim"}] },
+  "weigh": {"who":"a","say":"The one who weighed it is always the one washing up. Nobody ever asks them, and they always know.","do":"nod","shot":"close"},
+  "hand": {"who":"b","say":"... You have looked at his handwriting. I have a folder with his sixes in it. I thought I was alone in the world.","do":"laugh","shot":"close"},
+  "good": {"who":"b","say":"Two kilos, every week, one supplier. In November we found 59 euros and 60 cents like that, in crates of soft drinks.","do":"write","shot":"close"},
+  "claim": {"who":"a","say":"And if he really brought eight? Then you have insulted the only man in the market who keeps the good tuna for you.","do":"frown","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"Something that bothers me. We tell an owner that the most popular dish loses money. It is the fideuà of the house, thirty years on the menu. Next month it is gone. Did we help?","do":"think","shot":"close", "options": [
+   {"text":"You showed the number. But next to it I would show who comes for the fideuà and orders wine with it.","tone":"honest","add":{"fit":5,"craft":5},"then":"wine"},
+   {"text":"Yes. A restaurant that closes does not serve fideuà either.","tone":"bold","add":{"nerve":9},"then":"closes"},
+   {"text":"Depends. Did you get the recipe?","tone":"funny","add":{"fit":6},"sets":"laughed","then":"recipe"},
+   {"text":"The data is always right.","tone":"safe","add":{"nerve":-4,"fit":-4},"then":"data"}] },
+  "wine": {"who":"b","say":"A dish that loses one euro and brings the whole table. That is not on our page. ... It should be on our page.","do":"write","shot":"close"},
+  "closes": {"who":"a","say":"I know. I have worked in one that closed. The food was wonderful until the very last evening.","do":"nod","shot":"close"},
+  "recipe": {"who":"a","say":"Half of it. She says the other half is \"until it looks right\".","do":"laugh","shot":"close"},
+  "data": {"who":"b","say":"The data once told a man that his chairs were a starter.","do":"coffee","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"a","say":"Now you. Ask what you like, but quickly: at two we eat, and at two I am not a boss any more.","do":"sit","shot":"two", "options": [
+   {"text":"When was Fina last wrong, and who noticed: you or the cook?","tone":"bold","add":{"nerve":6,"craft":3},"sets":"asked","then":"wrong"},
+   {"text":"What is in the oil of the croquettes, and why do I need time for it?","tone":"funny","secret":"h_croq","add":{"fit":8,"craft":2},"sets":["asked","homework","laughed"],"then":"oil"},
+   {"text":"Who brought four months of invoices in a shoe box, and what did you do with the box?","tone":"honest","secret":"h_box","add":{"fit":8,"nerve":2},"sets":["asked","homework"],"then":"box"},
+   {"text":"Do you really go and talk to the kitchen when the menu is too cheap?","tone":"honest","secret":"h_lunch","add":{"fit":7,"nerve":2},"sets":["asked","homework"],"then":"menu"},
+   {"text":"No, I think you have explained everything.","tone":"safe","add":{"nerve":-5,"fit":-3},"then":"none"}] },
+  "wrong": {"who":"b","say":"The cook. It is always the cook. She had put a tasting on the bill of the cleaning products, and he wrote: \"Delicious.\"","do":"laugh","shot":"close"},
+  "oil": {"who":"b","say":"How many times you use it! Nobody counts it! It is the most expensive thing in the pan, and everybody weighs the ham!","do":"point","shot":"close"},
+  "box": {"who":"b","say":"A lady with nine tables. We typed the first ten together. The box I kept. It has my good pens in it.","do":"nod","shot":"close"},
+  "menu": {"who":"a","say":"I say it nicely. Mostly they sit down with me, and in the end I peel something.","do":"laugh","shot":"close"},
+  "none": {"who":"a","say":"Everything? I have not explained the escandallo to my own family after six years.","do":"think","shot":"close"} } },
+ "hired": [{"who":"a","say":"It is yes. First day: no computer. You go to a kitchen at seven in the morning, somebody gives you a crate, and you ask what it weighs."},{"who":"b","say":"And bring me a delivery note with a stain I do not know yet."}],
+ "failed": {
+  "craft": {"who":"b","say":"No, not this time. You decided what the paper said before you had read the other one. Help a friend with a bar do one month of invoices. After that you will see eights everywhere.","why":"They liked you, but you settled for the first number you saw."},
+  "fit": {"who":"a","say":"You are good. But all day we talk to people with a pan in one hand, and I did not hear how you would talk to them. It is a no, and it cost me something.","why":"They believe that you can do the work. They could not hear you on the phone with a cook."},
+  "nerve": {"who":"a","say":"A supplier who shouts will shout at you, too, and you were already giving him the two kilos. Not yet. Come back when you have won an argument about fish.","why":"Your ideas were good, but you gave way as soon as it became unpleasant."} },
+ "jobs": [
+  {"title":"Onboarding Specialist","url":"https://jobs.haddock.app/jobs/7387077-onboarding-specialist","seen":"2026-12-25","team":"Customer Experience, Barcelona","family":"deploy","must":["one to three years with customers or in support","a calm, step by step way of solving problems","good written Spanish"],"duties":["Set up a new restaurant and train its people","Turn a question that keeps coming back into a tutorial"]},
+  {"title":"AI Engineer","url":"https://jobs.haddock.app/jobs/8810264-ai-engineer","seen":"2026-12-25","team":"Engineering, a team of six AI engineers","family":"data","must":["two years of hands-on work with generative AI","an agent in production that you answered for","guardrails for an agent that uses tools"],"duties":["Decide when Fina may act and when she has to ask","Turn a failed conversation into a repeatable test"]},
+  {"title":"Account Executive, Outbound (Spanish speaker)","url":"https://jobs.haddock.app/jobs/8495217-account-executive-outbound-spanish-speaker","seen":"2026-12-25","team":"Sales, three days a week in Poblenou","family":"sales","must":["two years as an account executive","deals with several people who decide","asking before showing the product"],"duties":["Win restaurant groups with two or more places","Show partners and cooks the same demo, differently"]},
+  {"title":"Senior Head of Marketing (native Spanish speaker)","url":"https://jobs.haddock.app/jobs/7634159-senior-head-of-marketing-native-spanish-speaker","seen":"2026-12-25","team":"Marketing, Barcelona","family":"marketing","must":["seven years of leading marketing in software","large budgets and what came back from them","hiring a team while it grows fast"],"duties":["Explain to restaurant owners what Fina changes","Decide in which market the next euro goes"]},
+  {"title":"Lead Software Engineer, Product Reliability Engineering","url":"https://jobs.haddock.app/jobs/8360865-lead-software-engineer-product-reliability-engineering","seen":"2026-12-25","team":"Engineering, Barcelona","family":"software","must":["five years in software engineering","finding your way quickly in unfamiliar code","having mentored at least two engineers"],"duties":["Trace a wrong cost back to where it began","Build checks that find bad data before a customer does"]},
+  {"title":"Platform Engineer (AI, infrastructure, DevOps, security)","url":"https://jobs.haddock.app/jobs/8919381-platform-engineer-ai-infrastructure-devops-security","seen":"2026-12-25","team":"Engineering, Barcelona","family":"software","must":["cloud networks, queues, access and secrets","faster and safer releases for a growing team","AI tools every day, and checking what they say"],"duties":["Find out where an AI workflow spends its money","Give engineers alerts they can act on"]},
+  {"title":"Account Manager (native Spanish speaker)","url":"https://jobs.haddock.app/jobs/8706185-account-manager-barcelona-spanish-native-speaker","seen":"2026-12-25","team":"Customer Experience, Barcelona","family":"customers","must":["one to three years with customer accounts","clear words in a negotiation","reading usage data to see what is wrong"],"duties":["Find out why a restaurant stopped using something","Agree on a training that fits how a kitchen works"]},
+  {"title":"AI Product Maker","url":"https://jobs.haddock.app/jobs/7489019-ai-product-maker","seen":"2026-12-25","team":"Product, Barcelona","family":"product","must":["taking a problem from customer to adoption","a working thing built with AI that you can show","reading code and using a terminal"],"duties":["Put a prototype in front of an owner the same day","Say which figures Fina may use and when she must ask"]} ]
+}

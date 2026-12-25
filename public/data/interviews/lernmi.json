@@ -1,0 +1,65 @@
+{
+ "id": "lernmi", "name": "Ondaloop", "seen": "2026-12-25", "site": "https://ondaloop.com/", "room": "glass", "gift": "bag",
+ "facts": ["A simulator in which salespeople practise conversations with invented customers (ondaloop.com)","A session lasts 5 to 10 minutes, with feedback straight afterwards (ondaloop.com)","\"Your customers are not there for you to practise on\" (ondaloop.com)","Users include advisers, medical reps and shop assistants (ondaloop.com)"],
+ "slots": {"product":"the customer who does not exist","customer":"a head of sales in Granollers","customers":"sales teams","mishap":"the invented customer hangs up first"},
+ "people": {
+  "a": {"cast":"office_woman","name":"Lourdes Poveda","title":"Plays the difficult customer","voice":{"gender":"f","age":50,"accent":"Alacant","mood":"imposing, theatrical, secretly kind"}},
+  "b": {"cast":"suit_man","name":"Joan Renom","title":"Runs away from slogans","voice":{"gender":"m","age":43,"accent":"Sabadell","mood":"former salesman, modest, a good listener"}} },
+ "receptionist": {"cast":"student_f","name":"Mar"},
+ "posters": ["Ask one more","Mr Puigdollers says no","Shut up. Nicely."], "board": "What did he not say?",
+ "goals": [],
+ "hints": [
+  {"id":"h_puig","where":"demo","text":"On the screen a stern gentleman with a moustache: \"Mr Puigdollers. Has never bought anything. 3,112 attempts. Likes: being asked about his boat.\""},
+  {"id":"h_silence","where":"poster","text":"\"Shut up. Nicely.\" Below it a bar chart: how long salespeople can bear a silence. Average: 1.3 seconds. A tiny crown on one bar: \"Joan, 9\"."},
+  {"id":"h_mar","where":"desk","text":"Mar: \"If a lady shouts at you that it is far too expensive: that is Lourdes, she is warming up. Afterwards she offers you nougat.\""},
+  {"id":"h_score","where":"bar","text":"Two people over a sandwich: \"Mine got ninety-eight points.\" - \"And how much has he sold?\" - \"...\" - \"You see. He has learnt what it likes to hear.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"a","say":"FAR too expensive! And the last one of you was very unfriendly on the telephone! ... Well? You are standing in the door, you wanted to sell me something! Say something!","do":"stand frown","shot":"wide","seconds":16, "options": [
+   {"text":"What happened on the telephone?","tone":"honest","add":{"craft":5,"fit":4},"then":"phone"},
+   {"text":"Too expensive compared with what?","tone":"bold","add":{"nerve":6,"craft":2},"then":"compared"},
+   {"text":"I only wanted to ask where the toilet is.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"toilet"},
+   {"text":"But, madam, our quality speaks for itself!","tone":"bluff","add":{"craft":-4,"fit":-2},"then":"quality"}] },
+  "phone": {"who":"b","say":"There. She has forgotten the price. Nobody ever asks about the telephone, they all start calculating.","do":"nod","shot":"close"},
+  "compared": {"who":"a","say":"With ... with last year! Ha. I have to think. When I have to think, you have won. Good morning, I am Lourdes.","do":"shake","shot":"close"},
+  "toilet": {"who":"a","say":"Down the corridor on the left. And with that you have sold me more than the last three.","do":"laugh","shot":"close"},
+  "quality": {"who":"b","say":"If it speaks for itself, you can go home. Sit down. She does that to everybody. Nougat?","do":"laugh","shot":"close"} } },
+ "case": { "goal": {"text":"Find out what the points do not show","flag":"points"}, "nodes": {
+  "q": {"who":"b","say":"A customer of ours, thirty salespeople. The best one in the simulator has ninety-six points. In real life he sells the least. His boss rings: \"Is your thing broken?\" What do you say?","do":"phone","shot":"two","seconds":20, "options": [
+   {"text":"\"Perhaps.\" I would like to hear one real conversation and one with us, and put them side by side.","tone":"honest","add":{"craft":9,"fit":2},"sets":"points","then":"side"},
+   {"text":"He has learnt what the simulator likes to hear. Give him one who cannot be convinced.","tone":"bold","secret":"h_score","add":{"craft":11,"nerve":2},"sets":["points","homework"],"then":"likes"},
+   {"text":"That the correlation needs more time.","tone":"safe","add":{"craft":-4,"nerve":-2},"then":"time"},
+   {"text":"That it must be the salesman.","tone":"bluff","add":{"craft":-6,"fit":-2},"then":"man"}] },
+  "side": {"who":"b","say":"With us he asked five questions, lovely ones. With the customer, too, the same five. He had not listened to one single answer.","do":"nod","shot":"close"},
+  "likes": {"who":"a","say":"We sent him to Mr Puigdollers! He came out quite pale. In the next week he sold. He had asked about a boat.","do":"laugh","shot":"close"},
+  "time": {"who":"a","say":"That is what I say, as a customer, when I want somebody to leave.","do":"coffee","shot":"close"},
+  "man": {"who":"b","say":"I was that man once. Good marks, no sales. Nobody asked what was the matter, they gave me a book.","do":"think","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"b","say":"A shop assistant sold my father a mattress. Wonderful conversation: good questions, no pressure, a pause in the right place. My father has two mattresses now. I had goose pimples. Were they ours?","do":"lean","shot":"close", "options": [
+   {"text":"It does not matter whose. Does anybody get points at your place for saying: you do not need one?","tone":"honest","add":{"fit":6,"craft":4},"then":"need"},
+   {"text":"If you do not know, then that is what you should measure next. Not the closing. The return.","tone":"bold","add":{"nerve":8,"craft":1},"then":"returns"},
+   {"text":"He was obviously a satisfied customer.","tone":"safe","add":{"nerve":-3,"fit":-4},"then":"satisfied"},
+   {"text":"Is the second one free? I have a visitor coming.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"visitor"}] },
+  "need": {"who":"a","say":"A customer who does not need anything! And whoever tells her so, gets the full score. I will play her. I have the hat for it.","do":"laugh","shot":"close"},
+  "returns": {"who":"b","say":"He took it back, by the way. The same assistant. She was just as nice about it. That is when I calmed down.","do":"nod","shot":"close"},
+  "satisfied": {"who":"b","say":"He sleeps on the old one. The new one is leaning in the corridor, one has to go past it sideways.","do":"think","shot":"close"},
+  "visitor": {"who":"b","say":"Ninety by two hundred. My father will ask you good questions first.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"a","say":"Now you ask, and I am myself. That is my hardest part. I need a moment. ... So. Please.","do":"sit","shot":"two", "options": [
+   {"text":"When have you been outsmarted by one of your own salespeople?","tone":"bold","add":{"craft":4,"nerve":5},"sets":"asked","then":"outsmart"},
+   {"text":"What is the name of Mr Puigdollers' boat?","tone":"funny","secret":"h_puig","add":{"fit":7,"craft":2},"sets":["asked","homework","laughed"],"then":"boat"},
+   {"text":"(I say nothing and look at Joan, for nine seconds.)","tone":"bold","secret":"h_silence","add":{"fit":5,"nerve":4},"sets":["asked","homework"],"then":"nine"},
+   {"text":"I was promised nougat. Is that part of the method?","tone":"funny","secret":"h_mar","add":{"fit":8},"sets":["asked","homework","laughed"],"then":"nougat"},
+   {"text":"No questions. You have convinced me completely!","tone":"safe","add":{"nerve":-5,"fit":-2},"then":"convinced"}] },
+  "outsmart": {"who":"a","say":"A girl from a perfumery. I shouted, and she said: \"You have had a long day.\" I had! I bought it! There was nothing to buy!","do":"laugh","shot":"close"},
+  "boat": {"who":"b","say":"\"Perhaps\". He says \"perhaps\" to nothing else in his life.","do":"laugh","shot":"close"},
+  "nine": {"who":"b","say":"... ... ... Eight. ... I have a daughter who does that as well. Good. What do you want to know? I will tell you everything.","do":"laugh","shot":"close"},
+  "nougat": {"who":"a","say":"From my village. The hard sort. Whoever has some in their mouth cannot interrupt. So yes, method.","do":"laugh","shot":"close"},
+  "convinced": {"who":"a","say":"Nobody who says that has ever bought anything. I know, I say it myself.","do":"think","shot":"close"} } },
+ "hired": [{"who":"a","say":"It is still too expensive, I must speak to my husband, and besides: YES. That was the only one of the sentences that I did not rehearse."},{"who":"b","say":"She never says yes. In four years. I need a moment. ... You see: nine seconds. Welcome."}],
+ "failed": {
+  "craft": {"who":"b","say":"It is a no today. You had a very good answer ready, and so you did not hear the question. Have a conversation this evening in which you only ask. It is terrible. It helps.","why":"They liked you, but your answer was ready before their question was."},
+  "fit": {"who":"b","say":"It is a no, and I will tell you to your face, as I would have liked it then. You wanted to win against Lourdes. She does not want to be beaten. She wants somebody to notice that she is cold.","why":"They believe that you can do the work. You were playing against them, not with them."},
+  "nerve": {"who":"a","say":"I raised an eyebrow, and you gave me ten per cent. I had not asked for anything! It is my eyebrow! It does that! Practise with a mirror, and come back. I would like that.","why":"You gave something away before anybody had asked for it."} },
+ "open": ["sales","software","product"],
+ "jobs": []
+}

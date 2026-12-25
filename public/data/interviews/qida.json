@@ -1,0 +1,72 @@
+{
+ "id": "qida", "name": "Qida", "seen": "2026-12-25", "site": "https://www.qida.es/", "room": "garden", "gift": "bag",
+ "facts": ["Care at home for older people, from one hour a week (qida.es)", "Every family has a social adviser of its own: a psychologist, social worker or therapist (qida.es)", "First they assess, then you pay; the family has the last word on the carer (qida.es)", "More than 350 people in the offices and 1,800 carers in homes (adverts, 2026)"],
+ "slots": {"product": "the care plan", "customer": "a daughter in Sant Andreu", "customers": "families", "mishap": "the carer rings and nobody can find the key"},
+ "people": {
+  "a": {"cast": "hs-lena", "name": "Elisenda Boada", "title": "Runs the teams in Catalonia", "voice": {"gender": "f", "age": 44, "accent": "Barcelona", "mood": "warm, direct, hates big words"}},
+  "b": {"cast": "perk-tom", "name": "Marc Ametller", "title": "Occupational therapist", "voice": {"gender": "m", "age": 36, "accent": "Osona", "mood": "calm, handy, tests everything on himself"}} },
+ "receptionist": {"cast": "student_m", "name": "Jan"},
+ "posters": ["Ask, then help", "Her kitchen, her rules", "Slippers count as work"], "board": "What can she still do?",
+ "goals": [],
+ "hints": [
+  {"id": "h_kitchen", "where": "poster", "text": "\"Her kitchen, her rules.\" A carer has added in pen: \"The chickpeas go in the SECOND pot. I will not make that mistake again.\""},
+  {"id": "h_tools", "where": "demo", "text": "A table full of aids: a key with a thick handle, a board with a nail for the bread, a long shoehorn. A label: \"Marc used only his left hand for a week. He asked for help on day two.\""},
+  {"id": "h_carer", "where": "desk", "text": "Jan at the desk: \"They will ask you about Mrs Pepita. Everybody thinks it is about the carer. It is about who opens the door.\""},
+  {"id": "h_dance", "where": "bar", "text": "At the bar a colleague is humming a pasodoble: \"One gentleman would not do his exercises. Now they put on Paquito el Chocolatero and he does them all. He thinks he is teaching her to dance.\""} ],
+ "hello": { "nodes": {
+  "q": {"who": "b", "say": "Come in, come in. Could you open this jar for me? With one hand, please. The other one is on holiday. I am serious, there is a cloth and there is a drawer.", "do": "sit", "shot": "wide", "options": [
+   {"text": "I clamp it in the drawer, hip against it, and turn. My grandmother's trick.", "tone": "honest", "add": {"craft": 6, "fit": 4}, "then": "drawer"},
+   {"text": "Before I do it for you: do you want it open, or do you want to open it?", "tone": "bold", "add": {"fit": 5, "nerve": 4}, "then": "ask"},
+   {"text": "I look at the jar for a while and decide that I was never hungry.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "later"},
+   {"text": "Give it to me, I will do it quickly with both hands.", "tone": "safe", "add": {"craft": -3, "fit": -3}, "then": "both"}] },
+  "drawer": {"who": "b", "say": "The drawer! Three physios and an engineer did not think of the drawer. Elisenda, we have somebody here who has met a grandmother.", "do": "nod", "shot": "close"},
+  "ask": {"who": "a", "say": "Oh. ... Marc, put the jar away. We can stop pretending that this was about olives.", "do": "lean", "shot": "close"},
+  "later": {"who": "b", "say": "That is exactly what people do, and then they stop eating olives, and nobody notices for a year.", "do": "laugh", "shot": "close"},
+  "both": {"who": "b", "say": "Quick, friendly, and now I will never open it again. That is the most frequent mistake in our trade, and it is always meant well.", "do": "think", "shot": "close"} } },
+ "case": { "goal": {"text": "Find out what Mrs Pepita wants to keep", "flag": "keep"}, "nodes": {
+  "q": {"who": "a", "say": "Mrs Pepita is eighty-six. We sent her a wonderful carer. Every morning she opens the door, says \"I do not need anybody, maca\", and closes it. The daughter is in despair. What do you do?", "do": "lean", "shot": "over", "seconds": 20, "options": [
+   {"text": "Ask Mrs Pepita what she does not want to give up. Then the carer comes for something else.", "tone": "honest", "add": {"craft": 9, "fit": 4}, "sets": "keep", "then": "what"},
+   {"text": "Leave the door to her. The carer rings, waits, and is a guest. Being let in is the whole thing.", "tone": "bold", "secret": "h_carer", "add": {"craft": 10, "nerve": 4}, "sets": ["keep", "homework"], "then": "door"},
+   {"text": "Ask the daughter to explain to her mother how important it is.", "tone": "safe", "add": {"craft": -3, "fit": -2}, "then": "daughter"},
+   {"text": "Send another carer. This one is obviously not the right one.", "tone": "bluff", "add": {"craft": -6, "fit": -2}, "then": "other"}] },
+  "what": {"who": "a", "say": "The cooking. So our carer came \"to learn the escudella\". She has been learning for eight months. The hoover happens by the way.", "do": "nod", "shot": "close"},
+  "door": {"who": "a", "say": "Jan has been talking again. Yes. On the fifth morning Mrs Pepita said: \"You are late.\" We nearly rang the bells of Sant Andreu.", "do": "laugh", "shot": "close"},
+  "daughter": {"who": "b", "say": "She has explained it, for two years, louder each time. There is nothing wrong with her mother's ears.", "do": "think", "shot": "close"},
+  "other": {"who": "a", "say": "We could send all eighteen hundred. She has enough \"no, maca\" for everybody.", "do": "frown", "shot": "close"} } },
+ "doubt": { "nodes": {
+  "q": {"who": "a", "say": "A friend asked me at supper: \"So you earn money because people grow old.\" I put down my fork. I did have an answer, but it took me a while. How long do you need?", "do": "coffee", "shot": "close", "options": [
+   {"text": "It costs money to do it well, and carers have to live on it. The question is what the family gets for it.", "tone": "honest", "add": {"fit": 6, "craft": 4}, "then": "pay"},
+   {"text": "Yes, you do. So let people look inside: what it costs, who gets what, and what you refuse to do.", "tone": "bold", "add": {"nerve": 9}, "then": "yes"},
+   {"text": "You could say that for you it is a mission and not a business.", "tone": "safe", "add": {"fit": -5, "nerve": -2}, "then": "mission"},
+   {"text": "I would have asked who was paying for the supper.", "tone": "funny", "add": {"fit": 5, "nerve": 2}, "sets": "laughed", "then": "fork"}] },
+  "pay": {"who": "a", "say": "That was my answer, only I needed the whole dessert for it. Yours fits before the bread.", "do": "nod", "shot": "close"},
+  "yes": {"who": "b", "say": "\"What we refuse to do.\" I like that. We once told a family that they needed a handrail and not a carer. Forty euros. They still write at Christmas.", "do": "nod", "shot": "close"},
+  "mission": {"who": "a", "say": "It is both. If I say only the one half, my friend hears the other one.", "do": "frown", "shot": "close"},
+  "fork": {"who": "a", "say": "He was! That is why he was allowed to ask.", "do": "laugh", "shot": "close"} } },
+ "yours": { "nodes": {
+  "q": {"who": "b", "say": "Now you. Ask us as if it were your own mother's door. Then people usually ask better.", "do": "sit", "shot": "two", "options": [
+   {"text": "Marc, what defeated you on day two with only your left hand?", "tone": "honest", "secret": "h_tools", "add": {"fit": 7, "craft": 3}, "sets": ["asked", "homework"], "then": "left"},
+   {"text": "When did you last send somebody who did not fit, and how did you notice?", "tone": "bold", "add": {"nerve": 6, "craft": 3}, "sets": "asked", "then": "wrong"},
+   {"text": "Does the gentleman know by now that it is physiotherapy?", "tone": "funny", "secret": "h_dance", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "paquito"},
+   {"text": "How does the next carer find out about the second pot?", "tone": "honest", "secret": "h_kitchen", "add": {"craft": 6, "fit": 3}, "sets": ["asked", "homework"], "then": "pot"},
+   {"text": "No questions. It is beautiful work that you do here.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
+  "left": {"who": "b", "say": "The duvet cover. I was inside it for ten minutes. The neighbour got me out. Since then I treat duvets with great respect.", "do": "laugh", "shot": "close"},
+  "wrong": {"who": "a", "say": "In spring. The mother was very polite on the telephone, too polite. People who are content complain about the soup. She praised everything.", "do": "think", "shot": "close"},
+  "paquito": {"who": "a", "say": "He has known for a long time. He says he keeps quiet so that she does not lose her pupil.", "do": "laugh", "shot": "close"},
+  "pot": {"who": "b", "say": "From the notebook on the fridge. It says: second pot, no radio before nine, and the blue cup is not a cup. All of that is care.", "do": "nod", "shot": "close"},
+  "none": {"who": "a", "say": "It is also a rota with eighteen hundred people in it. Ask me about the rota some day. Bring a chair.", "do": "coffee", "shot": "close"} } },
+ "hired": [{"who": "a", "say": "You waited until you were let in. That is all I wanted to see. Yes, and gladly. Marc, give this person an olive."}, {"who": "b", "say": "Take the jar with you. Closed. You know how it works."}],
+ "failed": {
+  "craft": {"who": "b", "say": "You want to help straight away, and that is a good fault, but it is one. First look what somebody can still do alone. Practise with a friend and a tin. Then come and see us.", "why": "They liked your warmth, but the looking came after the helping."},
+  "fit": {"who": "a", "say": "Everything you said was right, and I kept thinking of Mrs Pepita behind her door. I do not think she would have opened for you yet. It is a no, a friendly one.", "why": "They believe that you know the work. They were not sure that somebody would let you in."},
+  "nerve": {"who": "a", "say": "Our families are tired and they push, and sometimes one has to say: no, she wants to cook herself. I was not sure that I would hear it from you. Not yet. Come back with one no in your pocket.", "why": "They liked you, but they were not sure that you would take sides for the person in the chair."} },
+ "jobs": [
+  {"title": "Gestión de Relaciones Territoriales Sociales y Sanitarias ELA", "url": "https://qida.teamtailor.com/jobs/8900542-gestion-de-relaciones-territoriales-sociales-y-sanitarias-ela-b2b2c", "seen": "2026-12-25", "team": "B2B2C ELA, hybrid in Barcelona", "family": "sales", "must": ["Catalan as a native or C1", "four years of institutional relations", "a car and a taste for the road"], "duties": ["Look after the patient associations of each region", "Win hospitals and town halls as partners"]},
+  {"title": "Psicólogo/a, Trabajador/a Social o Terapeuta Ocupacional", "url": "https://qida.teamtailor.com/jobs/8843398-psicologo-a-trabajador-a-social-terapeuta-ocupacional", "seen": "2026-12-25", "team": "Team Catalonia, hybrid in Barcelona", "family": "care", "must": ["a degree in care, health or psychology", "five years with people over sixty", "assessments done with an open ear"], "duties": ["Assess a person and agree on a plan with them", "Stay in touch and notice what has changed"]},
+  {"title": "Head of Big Accounts", "url": "https://qida.teamtailor.com/jobs/8790303-head-of-big-accounts", "seen": "2026-12-25", "team": "Public sector, hybrid in Barcelona", "family": "sales", "must": ["excellent writing in Spanish", "humility in front of a social worker", "an eye for one wrong cell in a table"], "duties": ["Visit the town hall months before the tender", "Write the offer, the project and the price model"]},
+  {"title": "People Operations Specialist", "url": "https://qida.teamtailor.com/jobs/8776061-people-operations-specialist", "seen": "2026-12-25", "team": "Talent, Barcelona", "family": "people", "must": ["two years in personnel administration", "tact when the answer is no", "an eye for detail in a payslip"], "duties": ["Prepare the payroll changes of each month", "Answer colleagues quickly and clearly"]},
+  {"title": "Director/a de Laboral", "url": "https://qida.teamtailor.com/jobs/8072039-director-a-de-laboral", "seen": "2026-12-25", "team": "Labour law, hybrid in Barcelona", "family": "finance", "must": ["a law degree with labour law", "ten years in a company with a large staff", "a practical head for problems"], "duties": ["Set the labour policy for the whole group", "Lead disputes, inspections and the team"]},
+  {"title": "Key Account Manager, Instituciones Sociales y Sanitarias", "url": "https://qida.teamtailor.com/jobs/8800012-key-account-manager-instituciones-sociales-y-sanitarias", "seen": "2026-12-25", "team": "Barcelona and Vallès, hybrid", "family": "sales", "must": ["training in social or health care", "Catalan as a native or C1", "four years of building contacts"], "duties": ["Visit health centres and social services every week", "Follow up the cases that professionals send us"]},
+  {"title": "Senior Brand Manager", "url": "https://qida.teamtailor.com/jobs/8800420-senior-brand-manager", "seen": "2026-12-25", "team": "Marketing, Barcelona", "family": "marketing", "must": ["six years of brand management", "user research that leads to decisions", "influence without rank"], "duties": ["Listen to families and sharpen what Qida promises", "Keep the brand the same at every point of contact"]},
+  {"title": "Terapeuta Ocupacional, SAD Barcelona", "url": "https://qida.teamtailor.com/jobs/8694929-terapeuta-ocupacional-sad-barcelona", "seen": "2026-12-25", "team": "Public home care, Barcelona", "family": "care", "must": ["a degree in occupational therapy", "a driving licence", "good Catalan and Spanish"], "duties": ["Assess a home and the person who lives in it", "Teach carers to lift and move people safely"]} ]
+}

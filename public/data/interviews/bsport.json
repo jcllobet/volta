@@ -1,0 +1,71 @@
+{
+ "id": "bsport", "name": "bsport", "seen": "2026-12-25", "site": "https://pro.bsport.io/", "room": "glass", "gift": "bag",
+ "facts": ["Bookings, payments, memberships and payroll for yoga, pilates and fitness studios (pro.bsport.io)","Pottery and ceramics studios use it, too (pro.bsport.io)","The booking team looks after classes, waiting lists, substitute teachers and late cancellations (advert Senior Fullstack Engineer)","Started in the US in 2025 (advert SDR US)","Office on Passeig de Gràcia (adverts)"],
+ "slots": { "product":"the waiting list","customer":"a pilates studio in Gràcia","customers":"yoga studios","mishap":"two people turn up for the same reformer" },
+ "people": {
+  "a": { "cast":"student_m","name":"Arnau Fiol","title":"Runs the Barcelona office","voice":{"gender":"m","age":29,"accent":"Barcelona","mood":"fast, sporty, competitive about small things"} },
+  "b": { "cast":"linen_woman","name":"Inês Ferreira","title":"Builds the waiting list","voice":{"gender":"f","age":35,"accent":"Lisbon","mood":"calm, exact, on the side of whoever comes too late"} } },
+ "receptionist": { "cast":"student_f","name":"Mireia" },
+ "posters": ["Breathe. Then book.","Mat number nine is free","Somebody is number 13"], "board": "Who is the thirteenth?",
+ "goals": [],
+ "hints": [
+  { "id":"h_night","where":"demo","text":"A waiting list on the screen. Place 1: told at 23:11 that she is in. Under it, in grey: read at 06:52. The class was at 07:00." },
+  { "id":"h_bowl","where":"bar","text":"On the bar stands a crooked clay bowl. A colleague: \"From a pottery studio, they book with us, too. It leaks. Inês keeps it so that we remember that not everybody does yoga.\"" },
+  { "id":"h_seven","where":"desk","text":"Mireia at the desk: \"Arnau books the class at seven every single day. At ten to seven he cancels. The waiting list loves him.\"" },
+  { "id":"h_mat","where":"poster","text":"\"Mat number nine is free.\" Underneath, in pencil: \"It is behind the pillar. That is why.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who":"a","say":"Quiet, one second. Reformer class, twelve places, open since forty seconds. Eleven are gone. ... Do you do any sport? Quick, before the twelfth.","do":"stand point","shot":"screen", "options": [
+   { "text":"Who cares about the twelfth? What happens to number thirteen?","tone":"bold","add":{"craft":5,"nerve":5},"then":"thirteen" },
+   { "text":"I pay for a gym. I know that this is not the same thing.","tone":"honest","add":{"fit":7,"nerve":1},"then":"gym" },
+   { "text":"Your lift was full, so yes, since three minutes.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"lift" },
+   { "text":"Sport is my life and wellness is my philosophy.","tone":"safe","add":{"fit":-6},"then":"life" }] },
+  "thirteen": { "who":"b","say":"Thank you! Everybody claps for the twelfth. I have been building for the thirteenth for two years.","do":"laugh","shot":"close" },
+  "gym": { "who":"a","say":"Half of this city pays for a gym. The studios live from the other half, the ones who feel guilty towards a person with a name.","do":"laugh","shot":"close" },
+  "lift": { "who":"b","say":"Four floors. In a studio that is called functional training, and it costs eighteen euros.","do":"nod","shot":"close" },
+  "life": { "who":"b","say":"Lovely. And which class do you always cancel?","do":"coffee","shot":"close" } } },
+ "case": { "goal": { "text":"Save the place on the waiting list","flag":"why" }, "nodes": {
+  "q": { "who":"b","say":"A real one. The class at seven is full. At ten past eleven at night somebody cancels, and the system moves up the first one who is waiting. She is asleep. At seven she is not there, and she pays for a class she never saw. What do we change?","do":"lean","shot":"screen","seconds":22, "options": [
+   { "text":"At night, ask instead of moving her up. Nobody can say yes in their sleep.","tone":"honest","add":{"craft":9,"fit":3},"sets":"why","then":"ask" },
+   { "text":"The studio sets an hour. After that nobody is moved up any more, and the place goes to whoever taps first.","tone":"bold","secret":"h_night","add":{"craft":10,"nerve":4},"sets":["why","homework"],"then":"hour" },
+   { "text":"Nothing. It is in the terms, and she accepted them.","tone":"safe","add":{"craft":-5,"fit":-3},"then":"terms" },
+   { "text":"Ring her at ten past eleven. Then nobody is asleep.","tone":"funny","add":{"craft":-1,"fit":5},"sets":"laughed","then":"ring" }] },
+  "ask": { "who":"b","say":"And if she does not answer, the next one. It sounds simple. There are three time zones, a teacher with a cold and somebody with a voucher in it.","do":"nod","shot":"close" },
+  "hour": { "who":"b","say":"You have seen her on the screen, no? 06:52. She read it on the toilet, I am sure of it. Yes: the hour belongs to the studio, not to us.","do":"laugh","shot":"close" },
+  "terms": { "who":"a","say":"She wrote to the studio in capitals. The studio did not send her the terms. It sent her a free class, and us a letter.","do":"frown","shot":"close" },
+  "ring": { "who":"a","say":"We would be the first software in Europe with neighbours who complain.","do":"laugh","shot":"close" } } },
+ "doubt": { "nodes": {
+  "q": { "who":"a","say":"A woman opens a studio because she loves to teach. Two years later she looks at our dashboard more often than at her class. She told me so herself, laughing. I did not laugh. Is that our fault?","do":"think","shot":"close", "options": [
+   { "text":"Partly. A good dashboard should tell her when she may close it.","tone":"honest","add":{"craft":5,"fit":5},"then":"close" },
+   { "text":"Yes. Every number you show her is a small call for attention. Show her fewer.","tone":"bold","add":{"craft":1,"nerve":8},"then":"fewer" },
+   { "text":"Data is always positive for a business.","tone":"safe","add":{"fit":-4,"nerve":-3},"then":"data" },
+   { "text":"Teach the dashboard a class. Then she can watch both.","tone":"funny","add":{"craft":-1,"fit":6},"sets":"laughed","then":"both" }] },
+  "close": { "who":"b","say":"\"All quiet. Go and teach.\" I would put that on the first page. Marketing would cry.","do":"nod","shot":"close" },
+  "fewer": { "who":"a","say":"... We have a page with thirty-one numbers. I asked for eleven of them. Go on, look at me like that.","do":"think","shot":"close" },
+  "data": { "who":"b","say":"Tell that to somebody who gets a graph during the final relaxation.","do":"coffee","shot":"close" },
+  "both": { "who":"b","say":"Please do not say that in front of him. By Friday he has a prototype.","do":"laugh","shot":"close" } } },
+ "yours": { "nodes": {
+  "q": { "who":"a","say":"You ask, we answer. One rule: Inês has to stand on one leg while she speaks. It keeps the answers short.","do":"laugh","shot":"two", "options": [
+   { "text":"Arnau, why does your place always come free at ten to seven?","tone":"funny","secret":"h_seven","add":{"fit":9,"nerve":3},"sets":["asked","laughed","homework"],"then":"arnau" },
+   { "text":"What did you have to rebuild when the first pottery studio came?","tone":"honest","secret":"h_bowl","add":{"craft":8,"fit":3},"sets":["asked","homework"],"then":"pottery" },
+   { "text":"Mat number nine: does the software know about the pillar?","tone":"honest","secret":"h_mat","add":{"craft":8,"fit":1,"nerve":1},"sets":["asked","homework"],"then":"pillar" },
+   { "text":"Which studio left you, and what did it say on the way out?","tone":"bold","add":{"craft":2,"nerve":7},"sets":"asked","then":"left" },
+   { "text":"Would I get free classes?","tone":"safe","add":{"fit":-3,"nerve":-4},"then":"free" }] },
+  "arnau": { "who":"b","say":"I have waited for this day. He books it for the person he would like to be. The person he is cancels it.","do":"laugh","shot":"close" },
+  "pottery": { "who":"b","say":"A yoga class ends. A bowl has to dry, and be fired, and be picked up a fortnight later. Our calendar believed that everything is over after sixty minutes.","do":"think","shot":"close" },
+  "pillar": { "who":"b","say":"Now it does. The studio can say: this place, but cheaper, and you will not see the teacher. It is always booked first. By shy people.","do":"nod","shot":"close" },
+  "left": { "who":"a","say":"A small one, with one room. She said: \"You have become too big for my door.\" I still know the sentence. We made the first page simpler after that.","do":"think","shot":"close" },
+  "free": { "who":"b","say":"There is something like that. I would have preferred a question that needs both legs.","do":"coffee","shot":"close" } } },
+ "hired": [ { "who":"a","say":"Twelve places, eleven gone, and I would like you to have the last one. Yes, that is an offer. I have practised the sentence." }, { "who":"b","say":"You are in. Not on the waiting list. I have checked, and I would know." } ],
+ "failed": {
+  "craft": { "who":"b","say":"Not this time. You looked for who had made the mistake, and it was the waiting list again. Watch how a class fills up, from the first place to the last. Then come back.","why":"They liked you, but you solved the complaint and not the reason for it." },
+  "fit": { "who":"a","say":"You know what you are doing, I believe that. But we spend the whole day thinking about people who come out of breath, and you never asked about one of them. It is a no from us.","why":"They trust your work. They missed some curiosity about the people in the studios." },
+  "nerve": { "who":"a","say":"I pushed a little, and you let go of your place straight away. Here studios ring who want everything by Monday. Come again when you want to keep number twelve.","why":"Your ideas were good, but you gave them up at the first question." } },
+ "jobs": [
+  { "title":"SEO/GEO Contractor","url":"https://careers.bsport.io/jobs/8896614-seo-geo-contractor","seen":"2026-12-25","team":"Marketing, freelance, two days a week","family":"marketing","must":["search traffic that turns into booked demos","technical SEO","agents that do the dull part of the research"],"duties":["Audit the whole site and get the fix list done","Make AI assistants name us when studios ask them"] },
+  { "title":"Enterprise SDR, UKI and US Markets","url":"https://careers.bsport.io/jobs/8790302-enterprise-sdr-uki-us-markets","seen":"2026-12-25","team":"Sales, Barcelona","family":"sales","must":["opening doors at large and complicated companies","patience with deals that take three months","ten sharp messages instead of a hundred"],"duties":["Find out who really decides in a big fitness chain","Book meetings with senior buyers"] },
+  { "title":"Sales Operations AI & Automation Internship","url":"https://careers.bsport.io/jobs/8937359-sales-operations-ai-automation-internship","seen":"2026-12-25","team":"Sales operations, six months, Barcelona","family":"data","must":["having built something with AI tools","noticing when the AI is wrong","order in a spreadsheet"],"duties":["Decide every day which studios are a good match","Build scrapers that discover new studios"] },
+  { "title":"Staff Backend Engineer","url":"https://careers.bsport.io/jobs/8516936-staff-backend-engineer-remote-within-spain-france","seen":"2026-12-25","team":"Engineering, remote within Spain or France","family":"software","must":["Python in very large systems","leading several teams without being their boss","trade-offs that one can live with"],"duties":["Shape the architecture across several teams","Solve the problems that belong to no single team"] },
+  { "title":"Sales Development Representative (US)","url":"https://careers.bsport.io/jobs/8755045-sales-development-representative-us","seen":"2026-12-25","team":"US sales, Barcelona, from midday to evening","family":"sales","must":["knowing first-hand how Americans do business","English like a native speaker","writing to many people without getting careless"],"duties":["Find studios in the US and start the conversation","Record short personal videos for studio owners"] },
+  { "title":"Senior Fullstack Engineer","url":"https://careers.bsport.io/jobs/8526468-senior-fullstack-engineer-full-remote","seen":"2026-12-25","team":"Booking team, fully remote","family":"software","must":["solid Python","an eye for how a product feels","systems with millions of users"],"duties":["Build classes, waiting lists and late cancellations","Take in bookings that come from other platforms"] },
+  { "title":"Sales Trainer and Coach","url":"https://careers.bsport.io/jobs/8749820-sales-trainer-and-coach","seen":"2026-12-25","team":"Revenue enablement, Barcelona","family":"sales","must":["having trained sales teams","knowing the road from first call to contract","the courage to contradict the sales floor"],"duties":["Lead every new sales group through its first weeks","Listen to calls and coach people one to one"] } ]
+}

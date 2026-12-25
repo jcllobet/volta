@@ -1,0 +1,65 @@
+{
+ "id": "flyboard", "name": "Flyboard", "seen": "2026-12-25", "site": "https://flyboard.ai/", "room": "glass", "gift": "cap",
+ "facts": [ "Voice agents that ring people up: for cancelled subscriptions, new enquiries and abandoned carts (flyboard.ai)", "Its promise: an AI voice \"at human level\", at a fraction of the cost" ],
+ "slots": { "product": "the voice agent", "customer": "a coffee roaster in Poblenou", "customers": "subscription shops", "mishap": "the agent says goodbye and then tells a story" },
+ "people": {
+  "a": { "cast": "seq-ines", "name": "Nadia Karimi", "title": "Runs the calls", "voice": { "gender": "f", "age": 32, "accent": "Barcelona and Tangier", "mood": "small, quick, hears everything" } },
+  "b": { "cast": "office_woman", "name": "Elena Lara", "title": "Writes what the voice says", "voice": { "gender": "f", "age": 35, "accent": "Murcia", "mood": "theatrical, exact, cannot stand flattery" } } },
+ "receptionist": { "cast": "student_m", "name": "Gael" },
+ "posters": [ "No means goodbye", "Say \"um\" on purpose", "First: why?" ], "board": "They hung up at \"however\"",
+ "goals": [],
+ "hints": [
+  { "id": "h_no", "where": "poster", "text": "\"No means goodbye.\" Under it is a small stroke for every day since the rule was made. And a note: \"The second 'no' was never a yes. It was only louder.\"" },
+  { "id": "h_however", "where": "demo", "text": "The screen shows calls as lines. Many break off at the same word: \"however\". Next to it stands: \"Nobody has ever stayed for a 'however'. Elena has buried it.\"" },
+  { "id": "h_um", "where": "desk", "text": "Gael at the desk: \"Elena played the angry customer for the tests. For three weeks, in the meeting room. The notary upstairs came down to ask if she needed help.\"" },
+  { "id": "h_grandma", "where": "bar", "text": "At the bar: \"Nadia rings her own grandmother on Fridays, for an hour. She times how long nobody says anything. She says that no machine has ever been that quiet that nicely.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "b", "say": "\"No, I am NOT interested, and you should be ashamed, before breakfast!\" ... Oh, hello! That was not for you. That was for the machine. How was I? Would you have hung up?", "do": "phone stand", "shot": "wide", "options": [
+   { "text": "At \"ashamed\". Before that you still wanted to talk.", "tone": "honest", "add": { "craft": 6, "fit": 3 }, "then": "ashamed" },
+   { "text": "I nearly apologised, and I have only just come in.", "tone": "funny", "add": { "fit": 7 }, "sets": "laughed", "then": "sorry" },
+   { "text": "No. I would have asked you what you were having for breakfast.", "tone": "bold", "add": { "nerve": 6, "fit": 3 }, "then": "breakfast" },
+   { "text": "Very convincing, really great.", "tone": "safe", "add": { "fit": -6 }, "then": "great" }] },
+  "ashamed": { "who": "a", "say": "She has got a very good ear. ... No, you. You have. That is exactly where the line breaks off, one word earlier than Elena thinks.", "do": "nod", "shot": "close" },
+  "sorry": { "who": "b", "say": "The notary's clients do as well. One hears me through the ceiling. He says that since then everybody signs much faster.", "do": "laugh", "shot": "close" },
+  "breakfast": { "who": "b", "say": "... Toast. With tomato. ... Damn. Now I am not angry any more. Nadia, did you see that? In one sentence!", "do": "laugh", "shot": "two" },
+  "great": { "who": "a", "say": "She cannot stand that. She has a machine that says so all day long.", "do": "coffee", "shot": "close" } } },
+ "case": { "goal": { "text": "Hear why somebody left", "flag": "why" }, "nodes": {
+  "q": { "who": "a", "say": "A real call. Coffee by post, a subscription, cancelled. Our agent rings. The man says: \"I have eleven bags here. I cannot drink that much coffee.\" The agent offers him twenty per cent off. What went wrong?", "do": "point", "shot": "screen", "seconds": 20, "options": [
+   { "text": "He did not say that it was too expensive. He said it was too much. A bag every two months, or a pause.", "tone": "honest", "add": { "craft": 10, "fit": 1 }, "sets": "why", "then": "pause" },
+   { "text": "It should say: \"Then you were right to cancel.\" And after that ask if it may come back in spring.", "tone": "bold", "add": { "nerve": 6, "craft": 5 }, "sets": "why", "then": "right" },
+   { "text": "Twenty was not enough. I would go up to thirty.", "tone": "safe", "add": { "craft": -8 }, "then": "thirty" },
+   { "text": "Somebody should ring his neighbours.", "tone": "funny", "add": { "fit": 6, "craft": 1 }, "sets": "laughed", "then": "neighbours" }] },
+  "pause": { "who": "b", "say": "Eleven bags! A discount on the twelfth! I wrote that, I could have sunk into the ground. Now it asks: \"How many do you still have?\"", "do": "laugh", "shot": "close" },
+  "right": { "who": "a", "say": "He was so surprised that he laughed. In April he rang us. He rang the machine! To say that it was empty now.", "do": "laugh", "shot": "close" },
+  "thirty": { "who": "b", "say": "Then he has eleven bags, a headache, and a twelfth one at a very good price.", "do": "frown", "shot": "close" },
+  "neighbours": { "who": "a", "say": "That is what he did. The whole staircase got coffee. He told the agent about it for six minutes. It said \"um\" in the right places.", "do": "laugh", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "The thing I ask myself at night. Somebody has cancelled. So they have already said no once. And then we ring. At which point are we no longer polite, but only persistent?", "do": "lean", "shot": "close", "options": [
+   { "text": "At the second no. One may ask why, once. After that one says thank you, and means it.", "tone": "honest", "add": { "nerve": 5, "fit": 4 }, "then": "second" },
+   { "text": "Earlier: when it does not say in the first sentence that it is a machine. After that people may decide for themselves.", "tone": "bold", "add": { "nerve": 8, "craft": 3 }, "then": "machine" },
+   { "text": "No means goodbye. It hangs on your wall. I would let every customer sign it before you ring for them.", "tone": "honest", "secret": "h_no", "add": { "nerve": 6, "craft": 4 }, "sets": "homework", "then": "sign" },
+   { "text": "As long as the numbers are right, it works.", "tone": "safe", "add": { "fit": -6, "nerve": -2 }, "then": "numbers" }] },
+  "second": { "who": "b", "say": "And the \"thank you\" must not come too fast. If it comes too fast, it is a door. I worked on that thank-you for a week.", "do": "nod", "shot": "close" },
+  "machine": { "who": "a", "say": "Some shops do not like that. They say that people will hang up. Some do. The others then talk quite differently. Nearly kindly.", "do": "think", "shot": "close" },
+  "sign": { "who": "a", "say": "Before the contract, not in the contract. ... Elena, give our guest a pen. I want that in this handwriting.", "do": "write", "shot": "two" },
+  "numbers": { "who": "b", "say": "My ex called me nineteen times. Some statistician would have been thrilled by it.", "do": "coffee", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "b", "say": "Now you ask, and I answer without a script. That is difficult for me, please be nice.", "do": "sit", "shot": "two", "options": [
+   { "text": "What did you learn from the word \"however\"?", "tone": "honest", "secret": "h_however", "add": { "craft": 8, "fit": 1 }, "sets": [ "asked", "homework" ], "then": "however" },
+   { "text": "Which customer did you turn down, and what did he want the voice to say?", "tone": "bold", "add": { "nerve": 8, "craft": 1 }, "sets": "asked", "then": "down" },
+   { "text": "How long can your agent be silent? Longer than on a Friday with your grandmother?", "tone": "honest", "secret": "h_grandma", "add": { "fit": 8, "craft": 2 }, "sets": [ "asked", "homework" ], "then": "grandma" },
+   { "text": "Has the notary hired you yet?", "tone": "funny", "secret": "h_um", "add": { "fit": 8 }, "sets": [ "laughed", "asked", "homework" ], "then": "notary" },
+   { "text": "How do you see the future of voice AI?", "tone": "safe", "add": { "nerve": -3, "fit": -4 }, "then": "future" }] },
+  "however": { "who": "b", "say": "That everything in front of it was a lie. \"I understand you, however.\" No! Either I understand you, or I am selling you something.", "do": "nod", "shot": "close" },
+  "down": { "who": "a", "say": "One who wanted it to sound disappointed. \"A little sad, so that they feel bad.\" I closed the laptop. It was a very quiet lift afterwards.", "do": "think", "shot": "close" },
+  "grandma": { "who": "a", "say": "Four seconds. Then it gets nervous and says something. My grandmother can do eleven, and at the end you have told her everything.", "do": "laugh", "shot": "close" },
+  "notary": { "who": "b", "say": "He has asked for a recording! For families who cannot agree! ... I am still thinking about the fee.", "do": "laugh", "shot": "close" },
+  "future": { "who": "b", "say": "Loud. Next question. ... No, sorry, that was unkind, but it was without a script.", "do": "laugh", "shot": "close" } } },
+ "hired": [ { "who": "a", "say": "We are ringing you up to say yes. We are sitting opposite you, but we do like to do it properly." }, { "who": "b", "say": "And this time nobody is allowed to say \"however\"!" } ],
+ "failed": {
+  "craft": { "who": "a", "say": "No, for today. He said \"too much\", and you heard \"too expensive\". It happens to machines, and to most people. Ask three friends why they cancelled something. Only listen. Then come back.", "why": "They liked you, but you did not hear why the man had cancelled." },
+  "fit": { "who": "b", "say": "You were polite in the way that our first version was. All correct, and I wanted to hang up. I am so sorry. That is a professional opinion.", "why": "They believe that you can do it. They heard a script where they wanted to hear you." },
+  "nerve": { "who": "a", "say": "Shops will ask you for a sixth call. A friendly sixth call. Somebody here must say \"no means goodbye\" to somebody who is paying. I am not sure that you would.", "why": "They wanted to be sure that you would refuse a sixth call." } },
+ "open": [ "software", "sales", "customers" ],
+ "jobs": []
+}

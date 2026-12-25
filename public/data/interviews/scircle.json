@@ -1,0 +1,65 @@
+{
+ "id": "scircle", "name": "SCIRCLE", "seen": "2026-12-25", "site": "https://www.scircle.ai/es", "room": "lab", "gift": "bag",
+ "facts": [ "Turns stories into perfumes: one tells Aura, an AI perfumer, and gets a fragrance (scircle.ai)", "A small one, \"Sniff\", with 5 ml, the big one with 20 ml, and refills", "Mixed and sent to your door, or made on the spot in a design centre", "Families of scent have names like Pink Floral, Creamy Wood and Lively Citrus" ],
+ "slots": { "product": "the story page", "customer": "a retired sailor in Blanes", "customers": "people with a story", "mishap": "everything smells of vanilla by four" },
+ "people": {
+  "a": { "cast": "trench_woman", "name": "Élise Lambert", "title": "Runs the scent lab", "voice": { "gender": "f", "age": 46, "accent": "Grasse, long in Barcelona", "mood": "noble, quiet, terribly direct" } },
+  "b": { "cast": "hoodie_man", "name": "Pol Ivars", "title": "Teaches Aura to listen", "voice": { "gender": "m", "age": 29, "accent": "Dénia", "mood": "excited, scatterbrained, cannot smell cinnamon" } } },
+ "receptionist": { "cast": "student_f", "name": "Jana" },
+ "posters": [ "\"Nice\" is not a smell", "Rain, but which?", "Wait for minute 20" ], "board": "It is not her kitchen",
+ "goals": [],
+ "hints": [
+  { "id": "h_wait", "where": "poster", "text": "\"Wait for minute 20.\" Below it: \"The first minute is the handshake. After twenty you know who has come. Whoever buys in the first minute marries the lemon. É.\"" },
+  { "id": "h_soap", "where": "demo", "text": "The screen shows a story and what Aura made of it. \"Grandfather's workshop\": wood, wood, wood. The customer's answer: \"You have forgotten the orange. He always ate an orange there.\"" },
+  { "id": "h_cinnamon", "where": "desk", "text": "Jana at the desk: \"Pol has no nose for cinnamon. None at all. At Christmas somebody put a bowl of it under his desk. He worked there for three weeks, very happily.\"" },
+  { "id": "h_metro", "where": "bar", "text": "At the bar: \"Élise wears no perfume at work. But on her last day in the old firm she made one for herself. It smells of the L4, first carriage, in the morning. She says: freedom.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "Good morning. No perfume today? Good. Here is a paper strip. You smell it, and then you say something. Whatever you like. Only one word is forbidden in this room: \"nice\".", "do": "stand", "shot": "close", "options": [
+   { "text": "A cupboard. In a house where one is a guest and does not know where the towels are.", "tone": "honest", "add": { "fit": 6, "craft": 4 }, "then": "cupboard" },
+   { "text": "I do not like it. It wants something from me.", "tone": "bold", "add": { "nerve": 8 }, "then": "wants" },
+   { "text": "Nothing yet. Ask me again in twenty minutes.", "tone": "bold", "secret": "h_wait", "add": { "craft": 6, "nerve": 4 }, "sets": "homework", "then": "twenty" },
+   { "text": "Very ... pleasant.", "tone": "safe", "add": { "fit": -5, "nerve": -1 }, "then": "pleasant" }] },
+  "cupboard": { "who": "b", "say": "Towels! Élise, it IS the towels! We wrote \"clean linen, cedar\", and what one hears is a guest looking for the towels. That is so much better!", "do": "laugh", "shot": "two" },
+  "wants": { "who": "a", "say": "Yes. It wants to be liked. I noticed that yesterday, and I had no word for it. That is what is wrong with it.", "do": "nod", "shot": "close" },
+  "twenty": { "who": "a", "say": "... Sit down. Put the strip there. Pol, a clock, please. Nobody has ever said that before they were told.", "do": "nod", "shot": "close" },
+  "pleasant": { "who": "b", "say": "That is \"nice\" in a coat.", "do": "laugh", "shot": "close" } } },
+ "case": { "goal": { "text": "Ask for the smell that is missing", "flag": "missing" }, "nodes": {
+  "q": { "who": "b", "say": "A customer writes: \"My grandmother's kitchen in summer.\" Aura makes vanilla, butter and warm wood. The customer: \"Lovely. But it is not her kitchen.\" She wants it right, for her sister. What do you ask her?", "do": "point", "shot": "screen", "seconds": 24, "options": [
+   { "text": "What stood by the window, and what her hands smelt of. Nobody's grandmother consists of vanilla.", "tone": "honest", "add": { "craft": 9, "fit": 2 }, "sets": "missing", "then": "hands" },
+   { "text": "What did not smell nice there. That is usually what is missing.", "tone": "bold", "add": { "craft": 7, "nerve": 5 }, "sets": "missing", "then": "bad" },
+   { "text": "What she always ate or did in there. With the grandfather it was the orange, and nobody had asked.", "tone": "honest", "secret": "h_soap", "add": { "craft": 9, "fit": 3 }, "sets": [ "missing", "homework" ], "then": "orange" },
+   { "text": "If she would perhaps like to have it a little sweeter.", "tone": "safe", "add": { "craft": -7 }, "then": "sweet" },
+   { "text": "Nothing. Memories deceive people, our formula does not.", "tone": "bluff", "add": { "fit": -5, "craft": -3 }, "then": "formula" }] },
+  "hands": { "who": "a", "say": "Bleach and tomato leaves. That was the answer. One drop of the green, and a breath of the other. The sister had to sit down.", "do": "nod", "shot": "close" },
+  "bad": { "who": "a", "say": "The gas. She wrote: \"The gas, before it caught.\" One cannot put gas in a bottle. But one can make the second before it.", "do": "think", "shot": "close" },
+  "orange": { "who": "b", "say": "Since then Aura asks: \"And what did they eat there?\" It is my favourite question. The answers make one hungry and a little sad.", "do": "nod", "shot": "close" },
+  "sweet": { "who": "a", "say": "Then it is a cake. She had asked for a person.", "do": "frown", "shot": "close" },
+  "formula": { "who": "b", "say": "She was there every summer for eighteen years. Our formula was there for four seconds.", "do": "frown", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "I trained my nose for twenty years. Now something without a nose suggests a formula in a few seconds. And sometimes, I say this only here, it is good. What am I then? The one who nods?", "do": "lean", "shot": "close", "options": [
+   { "text": "The one who notices that it wants to be liked. It has never been in a kitchen and has never been glad to leave one.", "tone": "honest", "add": { "fit": 6, "craft": 4 }, "then": "never" },
+   { "text": "If you only nod, then it is over. So be against it once a day, with a reason. That is what it learns from.", "tone": "bold", "add": { "nerve": 8, "craft": 1 }, "then": "against" },
+   { "text": "Somebody has to protect Pol from the cinnamon.", "tone": "funny", "secret": "h_cinnamon", "add": { "fit": 8 }, "sets": [ "laughed", "homework" ], "then": "cinnamon" },
+   { "text": "Technology only supports people.", "tone": "safe", "add": { "fit": -3, "nerve": -4 }, "then": "support" }] },
+  "never": { "who": "a", "say": "Glad to leave one. ... Yes. That is a note of its own. One needs it in nearly every good perfume. Very little.", "do": "think", "shot": "close" },
+  "against": { "who": "b", "say": "She does it! Every morning at ten. \"No, Pol. Too much moon.\" And I have to explain to a computer what too much moon is.", "do": "laugh", "shot": "close" },
+  "cinnamon": { "who": "b", "say": "Three weeks! I wondered why everybody who came to my desk was in such a festive mood!", "do": "laugh", "shot": "two" },
+  "support": { "who": "a", "say": "That is what they said about the lift. And who takes the stairs today?", "do": "coffee", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "b", "say": "Ask us something! Meanwhile the strip is getting older, that is good, it is only beginning to tell the truth.", "do": "sit", "shot": "two", "options": [
+   { "text": "Which story could you not make a scent of?", "tone": "honest", "add": { "fit": 5, "craft": 4 }, "sets": "asked", "then": "story" },
+   { "text": "How many of the stories end up as vanilla?", "tone": "bold", "add": { "nerve": 7, "craft": 1 }, "sets": "asked", "then": "vanilla" },
+   { "text": "Élise, why the first carriage?", "tone": "honest", "secret": "h_metro", "add": { "fit": 9 }, "sets": [ "asked", "homework" ], "then": "metro" },
+   { "text": "What is your bestseller?", "tone": "safe", "add": { "nerve": -3, "fit": -3 }, "then": "best" }] },
+  "story": { "who": "b", "say": "\"The moment before the phone rang.\" Somebody wrote only that. We wrote back that we could not do it. He answered: \"Neither could I.\" We sent him an empty bottle. He kept it.", "do": "nod", "shot": "close" },
+  "vanilla": { "who": "a", "say": "Too many. If one does not ask on, everything becomes vanilla. That is true of people as well.", "do": "laugh", "shot": "close" },
+  "metro": { "who": "a", "say": "Because the doors open there first. Brake dust, somebody's shampoo, croissant. I was thirty-nine, and nobody was waiting for me. Wonderful.", "do": "nod", "shot": "close" },
+  "best": { "who": "b", "say": "Rain. But everybody means a different one. We have fourteen.", "do": "laugh", "shot": "close" } } },
+ "hired": [ { "who": "a", "say": "The twenty minutes are over. Give me the strip. ... Yes. It has stayed. You may, too." }, { "who": "b", "say": "She said yes, and she did not even say \"but\"! Jana, open the window, I have to shout!" } ],
+ "failed": {
+  "craft": { "who": "a", "say": "No. You made it sweeter, and she was looking for something true. Smell your own staircase for a week, every day, and write it down. Without one nice word. Then we shall talk.", "why": "They liked you, but you made the scent sweeter and not truer." },
+  "fit": { "who": "b", "say": "You were so careful. I get that! But here we say to one another that something stinks. With love. I had the feeling that you were holding your breath. So, no.", "why": "They believe in your ability. They felt that you were holding your breath." },
+  "nerve": { "who": "a", "say": "I said something wrong today, on purpose, about the cedar. You noticed, I saw it in your nose. And you said nothing. That is a pity.", "why": "They saw that you noticed a mistake and said nothing." } },
+ "open": [ "science", "marketing", "software" ],
+ "jobs": []
+}

@@ -1,0 +1,64 @@
+{
+ "id": "hubuc", "name": "HUBUC", "seen": "2026-12-25", "site": "https://careers.hubuc.com/", "room": "glass", "gift": "mug",
+ "facts": ["HUBUC gives other companies the machinery to issue their own cards and take payments (hubuc.com)", "It issues and processes debit, credit and prepaid cards (hubuc.com)", "Limits can be set per card, per shop and per type of shop (hubuc.com)", "The careers page has no open jobs, but asks for applications all the same (careers.hubuc.com)"],
+ "slots": { "product": "the card with somebody else's name on it", "customer": "a taxi app from Valencia", "customers": "companies that want their own card", "mishap": "the card buys the same croissant forty-seven times" },
+ "people": {
+  "a": { "cast": "gilet_man", "name": "Xavi Mateu", "title": "Runs the card floor", "voice": { "gender": "m", "age": 41, "accent": "Barcelona", "mood": "swift, wry, speaks in seconds" } },
+  "b": { "cast": "hijab_woman", "name": "Nadia Mahfouz", "title": "Follows the money home", "voice": { "gender": "f", "age": 34, "accent": "Barcelona", "mood": "methodical, bright, enjoys a riddle" } } },
+ "receptionist": { "cast": "student_m", "name": "Joel" },
+ "posters": ["You do not know us", "Pending is a feeling", "Croissant no. 47"], "board": "Where is it right now?",
+ "goals": [],
+ "hints": [
+  { "id": "h_croissant", "where": "poster", "text": "\"Croissant no. 47.\" A test card, a bakery on Carrer de la Marina and a loop in the code. The baker is in the photo, very happy. They ate until Thursday." },
+  { "id": "h_pump", "where": "demo", "text": "On the screen a petrol pump. \"Asks for 150. Fills 20. Gives back 130. When? That is the question.\" Nadia has drawn a small clock beside it, without hands." },
+  { "id": "h_wallet", "where": "desk", "text": "Joel at the desk: \"Nadia owns twenty-two cards, all with different logos. All ours. At the till she always lets the cashier choose.\"" },
+  { "id": "h_beep", "where": "bar", "text": "At the bar: \"Xavi closes his eyes in the supermarket when it goes beep. He counts. If it takes too long, he looks at the ceiling as if it were his fault. Sometimes it is.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who": "a", "say": "Hold on, do not sit down yet. You paid for a coffee downstairs. How long did it take from the card touching the thing to the beep? Not in your opinion. In your memory.", "do": "stand", "shot": "wide", "options": [
+   { "text": "I do not know. I put the card away before it was finished. So it was quick enough.", "tone": "honest", "add": { "craft": 5, "fit": 2 }, "then": "quick" },
+   { "text": "Too long. I had time to be afraid of it.", "tone": "bold", "add": { "nerve": 6, "craft": 1 }, "then": "afraid" },
+   { "text": "I paid with coins. The lady looked at me as if I had brought a goat.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "coins" },
+   { "text": "Exactly 1.4 seconds.", "tone": "bluff", "add": { "craft": -4, "nerve": -1 }, "then": "exactly" }] },
+  "quick": { "who": "a", "say": "That is the best answer there is. You have already forgotten us. That is what we get paid for.", "do": "nod", "shot": "close" },
+  "afraid": { "who": "b", "say": "Everybody is. A millionaire and a student make the same face in that second. I once stood there for an hour and watched.", "do": "nod", "shot": "close" },
+  "coins": { "who": "b", "say": "Offline, instant, no fees, no refunds. We have been trying to copy coins for years.", "do": "laugh", "shot": "close" },
+  "exactly": { "who": "a", "say": "Point four. Nobody who really counts says \"exactly\".", "do": "coffee", "shot": "close" } } },
+ "case": { "goal": { "text": "Find the driver's 130 euros", "flag": "pump" }, "nodes": {
+  "q": { "who": "b", "say": "A taxi driver fills up for twenty euros, with the card of his app. Afterwards he is 150 euros short. He rings the app, the app rings us, everybody shouts. The petrol station says: \"We took twenty.\" What has happened?", "do": "point", "shot": "screen", "seconds": 22, "options": [
+   { "text": "The petrol station is lying.", "tone": "bluff", "add": { "craft": -6 }, "then": "lying" },
+   { "text": "The pump does not know beforehand how much he will take, so it reserves more. 130 are only held. He needs to know until when.", "tone": "honest", "add": { "craft": 9, "fit": 2 }, "sets": "pump", "then": "held" },
+   { "text": "He should wait a few working days, it usually sorts itself out.", "tone": "safe", "add": { "craft": -4, "fit": -2 }, "then": "days" },
+   { "text": "Let go of it as soon as the twenty arrive. And show him \"reserved\" from the start, not \"gone\".", "tone": "bold", "secret": "h_pump", "add": { "craft": 9, "nerve": 3 }, "sets": ["pump", "homework"], "then": "gone" }] },
+  "lying": { "who": "a", "say": "He is a nice man called Fermín, and for once he is right.", "do": "frown", "shot": "close" },
+  "held": { "who": "b", "say": "Held! The most important word in our profession, and nobody has ever explained it to a taxi driver. He understood at once. He said: \"Like the deposit on a flat.\" Yes!", "do": "nod", "shot": "close" },
+  "days": { "who": "a", "say": "He drives today. With an empty account. \"Usually\" does not fill a tank.", "do": "think", "shot": "close" },
+  "gone": { "who": "a", "say": "Two words on a screen. We changed \"gone\" to \"reserved\", and a third of the calls stopped. I could have saved myself a server.", "do": "nod", "shot": "close" } } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "We do good work, and there is always somebody else's logo on it. My niece asked: \"And which part is yours?\" I said: \"The beep.\" She was not impressed. How do you live with that?", "do": "lean", "shot": "close", "options": [
+   { "text": "By asking whether they would notice it if you were gone for ten minutes. They would.", "tone": "bold", "add": { "nerve": 7, "craft": 1 }, "then": "gone10" },
+   { "text": "My uncle laid water pipes. In every restaurant he turned on the tap in the toilet and came back content.", "tone": "honest", "add": { "fit": 6, "craft": 3 }, "then": "pipes" },
+   { "text": "I do not need recognition, I am a team player.", "tone": "safe", "add": { "fit": -3, "nerve": -3 }, "then": "player" },
+   { "text": "Make the beep nicer. At some point she will recognise it.", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "beep" }] },
+  "gone10": { "who": "b", "say": "In ten minutes they would know our name, our address and our mothers' names. I prefer it like this.", "do": "laugh", "shot": "close" },
+  "pipes": { "who": "a", "say": "... I do exactly that. In supermarkets. I had never thought of it as pipes. Thank you.", "do": "nod", "shot": "close" },
+  "player": { "who": "b", "say": "Everybody needs it a bit. Xavi has just told you that a nine-year-old hurt his feelings.", "do": "think", "shot": "close" },
+  "beep": { "who": "a", "say": "We are not allowed to touch the beep. The beep belongs to the terminal. You see how deep this goes?", "do": "laugh", "shot": "close" } } },
+ "yours": { "nodes": {
+  "q": { "who": "b", "say": "Your side of the table now. We have nothing advertised, so you may ask anything. We have no script for it either.", "do": "sit", "shot": "two", "options": [
+   { "text": "When did somebody notice, at croissant forty-seven?", "tone": "funny", "secret": "h_croissant", "add": { "fit": 8, "craft": 1 }, "sets": ["asked", "laughed", "homework"], "then": "croissant" },
+   { "text": "What is the smallest mistake here that would make the most noise?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "smallest" },
+   { "text": "Which of the twenty-two cards do cashiers choose?", "tone": "funny", "secret": "h_wallet", "add": { "fit": 8 }, "sets": ["asked", "laughed", "homework"], "then": "wallet" },
+   { "text": "At how many seconds do you look at the ceiling in the supermarket?", "tone": "honest", "secret": "h_beep", "add": { "craft": 7, "fit": 2 }, "sets": ["asked", "homework"], "then": "ceiling" },
+   { "text": "If there is no job, I do not want to take up your time.", "tone": "safe", "add": { "nerve": -5, "fit": -1 }, "then": "time" }] },
+  "croissant": { "who": "a", "say": "The baker did. He rang: \"I have a very hungry robot here.\" He had already put them in bags. All of them. He is a man of principle.", "do": "laugh", "shot": "close" },
+  "smallest": { "who": "b", "say": "A country code. One letter. A card that works everywhere, except in the country where the customer lives. We have a test for it now, and I look at it before I go to bed.", "do": "nod", "shot": "close" },
+  "wallet": { "who": "b", "say": "The yellow one. Always the yellow one. I have told three clients that they should have a yellow card. All three are blue.", "do": "laugh", "shot": "close" },
+  "ceiling": { "who": "a", "say": "Two. At three I leave the shopping where it is and ring the office. The cashiers there know me by now.", "do": "laugh", "shot": "two" },
+  "time": { "who": "a", "say": "You have rung a bell without knowing whether anybody needs you. That was the best thing about you, do not take it back.", "do": "think", "shot": "close" } } },
+ "hired": [ { "who": "a", "say": "Approved. That took us forty minutes, I am ashamed. Normally we are faster." }, { "who": "b", "say": "Nothing pending, nothing held. You can start. What colour would you like your card in? Say yellow." } ],
+ "failed": {
+  "craft": { "who": "b", "say": "Declined, I am afraid. You wanted to know who was to blame, and I wanted to know where the money was at that moment. That is a different question, and nearly always the better one. Follow ten euros for a week.", "why": "You looked for somebody guilty instead of the place where the money was." },
+  "fit": { "who": "a", "say": "No authorisation, sorry. You were fast, and I like that. But on the other end is a man with an empty tank, and you talked over his head to me. He is the only one here who is in a hurry for a good reason.", "why": "You talked about the system, and forgot the driver at the pump." },
+  "nerve": { "who": "a", "say": "No, not today. We had no job, and you agreed with that a bit too quickly. Whoever rings at a door without an advert should leave with a fight.", "why": "You rang boldly, and then gave up at the first \"actually no\"." } },
+ "jobs": [], "open": ["software", "operations", "finance"]
+}

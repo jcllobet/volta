@@ -1,0 +1,63 @@
+{
+ "id": "blaine-box", "name": "blaine box", "seen": "2026-12-25", "site": "https://blainebox.com/", "room": "garden", "gift": "bag",
+ "facts": ["Artificial plants and trees, designed and assembled by hand in a workshop in Spain (blainebox.com)","Latex, silk, silicone, recyclable plastic and fabrics (blainebox.com)","Also preserved trees and bouquets: natural, treated, no water and no light (blainebox.com)","Plants are sold without a pot (blainebox.com)","Founded in Barcelona in 2019 (blainebox.com)"],
+ "slots": { "product":"the olive tree that needs no water","customer":"a dentist in Vic","customers":"hotels and dentists","mishap":"somebody waters the ficus for a year" },
+ "people": {
+  "a": { "cast":"recep_woman","name":"Roser Garriga","title":"Runs the workshop and the shop","voice":{"gender":"f","age":50,"accent":"Barcelona, Guinardó","mood":"hearty, practical, has soil under her nails all the same"} },
+  "b": { "cast":"dad","name":"Andrés Flores","title":"Bends the leaves","voice":{"gender":"m","age":56,"accent":"Murcia, thirty years in Barcelona","mood":"gentle, proud, fussy about green"} } },
+ "receptionist": { "cast":"student_f","name":"Gal·la" },
+ "posters": ["Please do not water","Pot not included","Too perfect? Bend it."], "board": "What does a real one do?",
+ "goals": [],
+ "hints": [
+  { "id":"h_real","where":"desk","text":"Gal·la at the desk: \"One of the plants in there is alive. It is the ugly one, on the left by the window. Roser talks to it. She says the others do not need it.\"" },
+  { "id":"h_brown","where":"bar","text":"On the bar lies a single leaf with a brown edge. A colleague: \"That is by Andrés. He painted it for a whole morning. He says that a tree without one bad leaf is a lie.\"" },
+  { "id":"h_fold","where":"demo","text":"A film without sound: two hands open a flat, folded tree, branch by branch, from the bottom to the top. It lasts one minute. At the end the hands wave." },
+  { "id":"h_pot","where":"poster","text":"\"Pot not included.\" Below, seven little lines and a name each time. \"People who rang because of the pot, this week. Be nice. We did write it. Nobody reads it.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who":"b","say":"Sit down among the trees, please. Eleven plants in this room, and one of them is real. Everybody who comes in looks for it. Nobody listens to us before they have found it. So, go on.","do":"point","shot":"wide", "options": [
+   { "text":"That one there. It has turned towards the window. The others have no reason to.","tone":"honest","add":{"craft":8,"fit":4},"then":"window" },
+   { "text":"The ugly one on the left. And I believe that you talk to it, Roser.","tone":"bold","secret":"h_real","add":{"craft":4,"fit":7,"nerve":2},"sets":"homework","then":"ugly" },
+   { "text":"You, Andrés. Everything else in here is too well combed.","tone":"funny","add":{"fit":8},"sets":"laughed","then":"you" },
+   { "text":"They all look absolutely real!","tone":"safe","add":{"craft":-2,"fit":-5},"then":"all" }] },
+  "window": { "who":"b","say":"... Towards the window. Roser, I need wire. From today on they all look out of the window.","do":"write","shot":"close" },
+  "ugly": { "who":"a","say":"I do. In the mornings. It has eight leaves and a difficult character. If I stopped, it would do it on purpose and die.","do":"laugh","shot":"close" },
+  "you": { "who":"b","say":"My name is Flores, I work with flowers, and not one of them is real. You can imagine what goes on at family parties.","do":"laugh","shot":"close" },
+  "all": { "who":"a","say":"Thank you. The one you are stroking is a coat stand.","do":"laugh","shot":"close" } } },
+ "case": { "goal": { "text":"Save the olive tree","flag":"why" }, "nodes": {
+  "q": { "who":"a","say":"A customer writes, with a photo. \"I ordered an olive tree. I have received an umbrella.\" It stands there straight out of the box, all its branches folded up. She wants to send it back. What do we do?","do":"point","shot":"screen","seconds":22, "options": [
+   { "text":"Do not exchange it. Show her how to open it, branch by branch. Then she has made the tree herself.","tone":"honest","add":{"craft":10,"fit":4},"sets":"why","then":"open" },
+   { "text":"Send her the film with the hands. And put it on top in every box from tomorrow, before the tree.","tone":"bold","secret":"h_fold","add":{"craft":12,"fit":3,"nerve":2},"sets":["why","homework"],"then":"film" },
+   { "text":"Take it back and send her a new one.","tone":"safe","add":{"craft":-5,"nerve":-1},"then":"new" },
+   { "text":"Write to her that it is a very modern variety.","tone":"bluff","add":{"craft":-6,"fit":-3},"then":"modern" }] },
+  "open": { "who":"b","say":"The day after, she sent a second photo. The tree beside the sofa, and she next to it, as if it had passed an exam. She has given it a name. Ramon.","do":"laugh","shot":"close" },
+  "film": { "who":"b","say":"Those are my hands! My wife filmed it. The wave at the end was not planned, I only wanted to say \"cut\".","do":"laugh","shot":"close" },
+  "new": { "who":"a","say":"Then she has a second umbrella. And we have a tree that has been to Valladolid and back twice for nothing.","do":"think","shot":"close" },
+  "modern": { "who":"b","say":"In the workshop they did ask me once whether we could sell the umbrella. We do not talk about it.","do":"frown","shot":"close" } } },
+ "doubt": { "nodes": {
+  "q": { "who":"b","say":"My daughter studies biology. She came into the workshop, looked round and said: \"Papa, you make a forest out of plastic.\" I have been making leaves for years. What should I have said?","do":"sit","shot":"close", "options": [
+   { "text":"That she is right about the material. And that it must therefore last for twenty years, or it was not worth it.","tone":"honest","add":{"craft":5,"fit":5,"nerve":2},"then":"last" },
+   { "text":"Nothing. Ask her to help you. Whoever knows how a real leaf ages can tell you what to make it of.","tone":"bold","add":{"craft":4,"fit":3,"nerve":6},"then":"help" },
+   { "text":"Show her the leaf with the brown edge. Somebody who paints that has looked at trees for a long time.","tone":"honest","secret":"h_brown","add":{"craft":1,"fit":9},"sets":"homework","then":"edge" },
+   { "text":"That there is a big demand for it.","tone":"safe","add":{"fit":-6,"nerve":-1},"then":"demand" }] },
+  "last": { "who":"b","say":"Twenty years. My first ficus stands in a hairdresser's in Horta. It has had five colours of dye on it, and it is still there. I ought to take her along.","do":"nod","shot":"close" },
+  "help": { "who":"a","say":"She has been back since then. She said that our monstera has holes in the wrong places. He was up until two in the morning.","do":"laugh","shot":"close" },
+  "edge": { "who":"b","say":"She put that leaf into her book. Between two real ones. ... I had to go and look for some glue for a moment.","do":"think","shot":"close" },
+  "demand": { "who":"b","say":"I did say something like that. She looked at me the way I look at plastic grass.","do":"frown","shot":"close" } } },
+ "yours": { "nodes": {
+  "q": { "who":"a","say":"Your questions! And please speak up, the bamboo swallows a lot.","do":"sit","shot":"two", "options": [
+   { "text":"Who rang this week because of the pot?","tone":"funny","secret":"h_pot","add":{"craft":1,"fit":9,"nerve":2},"sets":["asked","laughed","homework"],"then":"pot" },
+   { "text":"Which plant is the hardest to make?","tone":"honest","add":{"craft":7,"fit":4},"sets":"asked","then":"hard" },
+   { "text":"To whom would you not sell a plant?","tone":"bold","add":{"craft":1,"fit":1,"nerve":8},"sets":"asked","then":"not" },
+   { "text":"Is there a staff discount?","tone":"safe","add":{"nerve":-6},"then":"discount" }] },
+  "pot": { "who":"a","say":"A notary. He read out our own page to me, slowly, and when he got to \"without a pot\" he said: \"Ah.\" And then he bought two pots.","do":"laugh","shot":"close" },
+  "hard": { "who":"b","say":"A fern. Anybody can do a palm tree, a palm tree is an actor. A fern does nothing at all, and does it in four hundred places.","do":"think","shot":"close" },
+  "not": { "who":"a","say":"To somebody with a sunny terrace, two free hands and time. I told a gentleman: \"Buy a lemon tree, and water it.\" He sends me lemons.","do":"nod","shot":"close" },
+  "discount": { "who":"b","say":"Yes. And the obligation to take the coat stand home once.","do":"coffee","shot":"close" } } },
+ "hired": [ { "who":"a","say":"We should like to plant you here. In the light, by the window. And you, we shall water." }, { "who":"b","say":"I will bend you a flower. It takes until tomorrow. A good one always has a small mistake." } ],
+ "failed": {
+  "craft": { "who":"b","say":"Not yet. You wanted to send a new tree at once, but the tree was all right. It was only still folded up. Unpack something slowly and look at every step. Then come by again.","why":"They liked you, but you replaced the thing instead of explaining it." },
+  "fit": { "who":"a","say":"You are clever, and everything was very correct. A little too correct. I was looking for the leaf with the brown edge the whole time. It is a no, but a warm one.","why":"They found no small mistake, and did not quite believe it." },
+  "nerve": { "who":"a","say":"I said that the olive tree was a palm. And you nodded. Politeness is nice, but then my catalogue is wrong. Next time say: \"Roser, that is an olive tree.\"","why":"You did not dare to correct a plain mistake." } },
+ "jobs": [],
+ "open": ["marketing","hands","customers"]
+}

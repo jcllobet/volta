@@ -1,0 +1,67 @@
+{
+ "id": "shalion", "name": "Shalion", "seen": "2026-12-25", "site": "https://shalion.com/", "room": "glass", "gift": "mug",
+ "facts": ["Reads more than 2,000 online retailers for consumer brands (shalion.com)","Prices, stock, search places and paid adverts, updated every day (home page)","Maestro, an AI that explains the numbers (home page)","About 140 people, in Barcelona, Buenos Aires and New York, three office days a week (adverts)"],
+ "slots": {"product":"the shelf report","customer":"an olive oil brand in Jaén","customers":"consumer brands","mishap":"the yoghurt turns up under garden tools"},
+ "people": {
+  "a": {"cast":"sat-aina","name":"Blanca Corominas","title":"Runs the platform","voice":{"gender":"f","age":42,"accent":"Barcelona","mood":"ironic, awake, always between two screens"}},
+  "b": {"cast":"bomber_man","name":"Dídac Yebra","title":"Keeps the robots reading","voice":{"gender":"m","age":33,"accent":"Sabadell","mood":"sleepy voice, very fast hands"}} },
+ "receptionist": {"cast":"linen_woman","name":"Fina"},
+ "posters": ["Page two is a desert","Sold out? Really?","Who moved the button?"], "board": "Zero is a rumour",
+ "goals": [],
+ "hints": [
+  {"id":"h_zero","where":"demo","text":"A wall of small numbers. One column is zero from top to bottom. Next to it, on a sticky note: \"Forty zeros at once are not the shop. They are us.\""},
+  {"id":"h_two","where":"poster","text":"\"Page two is a desert.\" Somebody has drawn a small camel on it, with a jar of mayonnaise on its back."},
+  {"id":"h_aunt","where":"desk","text":"Fina at the desk: \"Dídac cannot go to a supermarket any more. He puts the jars in the right order. A guard has spoken to him.\""},
+  {"id":"h_baires","where":"bar","text":"At the bar two colleagues are looking at a screen with a sleepy face in it: \"Good morning, Buenos Aires. Your night was quiet, ours was not. We left you a note.\""} ],
+ "hello": { "nodes": {
+  "q": {"who":"a","say":"You come at the right moment. We have typed \"yoghurt\" into a big online supermarket. The first result is a spoon. Is that a mistake?","do":"point","shot":"screen","options": [
+   {"text":"No. The spoon has paid. Scroll down, the yoghurt comes in fourth.","tone":"bold","add":{"craft":7,"nerve":3},"then":"paid"},
+   {"text":"For the shopper yes, for the spoon it is the best day of its life.","tone":"funny","add":{"craft":2,"fit":6},"sets":"laughed","then":"spoon"},
+   {"text":"I would search again from another town. Perhaps it is only a spoon in this one.","tone":"honest","add":{"craft":7,"fit":2},"then":"town"},
+   {"text":"The algorithm will have its reasons.","tone":"safe","add":{"craft":-4,"fit":-3,"nerve":-2},"then":"reasons"} ]},
+  "paid": {"who":"b","say":"It has. Eleven cents a click. I have a lot of respect for that spoon.","do":"laugh","shot":"close"},
+  "spoon": {"who":"b","say":"And tomorrow it is on page six again, telling the others about it.","do":"laugh","shot":"close"},
+  "town": {"who":"a","say":"In Zaragoza it is yoghurt. In Vigo it is a spoon. You have just described our whole business, and you have not even sat down.","do":"nod","shot":"close"},
+  "reasons": {"who":"a","say":"It has none. It has a Friday evening release and an intern.","do":"coffee","shot":"close"} } },
+ "case": { "goal": {"text":"Find out whether the olives are really gone","flag":"zero"}, "nodes": {
+  "q": {"who":"b","say":"Six in the morning. The report says: a brand of olives has vanished from a supermarket in France. All forty jars, every town, zero stock. At nine the customer opens the report. What do I do first?","do":"point","shot":"screen","seconds":18,"options": [
+   {"text":"Doubt us. Forty zeros at once: the shop has changed its page, and our robot is staring at a wall.","tone":"bold","secret":"h_zero","add":{"craft":11,"nerve":2},"sets":["zero","homework"],"then":"wall"},
+   {"text":"Open the shop like a normal person and look for one jar. Then I know who is lying.","tone":"honest","add":{"craft":9,"fit":2,"nerve":1},"sets":"zero","then":"open"},
+   {"text":"Send it as it is. The data are the data.","tone":"safe","add":{"craft":-8,"fit":-1,"nerve":-1},"then":"data"},
+   {"text":"Buy forty jars somewhere and drive to France.","tone":"funny","add":{"craft":-1,"fit":5},"sets":"laughed","then":"drive"} ]},
+  "wall": {"who":"b","say":"The button is called \"Add\" now, no longer \"Add to basket\". One word. The olives were there all night, bored.","do":"nod","shot":"close"},
+  "open": {"who":"a","say":"There they were, on offer, too. Two minutes, one pair of eyes. We mark the hole, repair it, and at nine there is a true number.","do":"nod","shot":"close"},
+  "data": {"who":"a","say":"At five past nine a gentleman in Seville rings the supermarket and shouts. And the supermarket has a wall full of his olives.","do":"frown","shot":"close"},
+  "drive": {"who":"b","say":"I like you. But he sells in nineteen countries.","do":"laugh","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": {"who":"a","say":"Something that I notice in my own kitchen. People think that the first result is the best one. Often it is the one that paid, and we help brands to see that and to pay better. Does that bother you?","do":"lean","shot":"close","options": [
+   {"text":"A little. I would sleep better if our report also said: you are first, and people still do not want it.","tone":"honest","add":{"craft":6,"fit":6},"then":"want"},
+   {"text":"Yes. And I would say it in front of a customer. The good ones know it anyway.","tone":"bold","add":{"fit":2,"nerve":9},"then":"yes"},
+   {"text":"That is how the market works.","tone":"safe","add":{"craft":-2,"fit":-5,"nerve":-4},"then":"market"},
+   {"text":"It explains my cupboard. I own three spoons for yoghurt.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"cupboard"} ]},
+  "want": {"who":"b","say":"We have that column. It is right at the back. Perhaps it should not be right at the back.","do":"think","shot":"close"},
+  "yes": {"who":"a","say":"I did, in a room with fourteen people. One of them laughed, and she was the one who decided. ... It could have been a different one.","do":"nod","shot":"close"},
+  "market": {"who":"b","say":"A market is where the lady tells you not to take the tomatoes today. This here is something else.","do":"think","shot":"close"},
+  "cupboard": {"who":"a","say":"Then you are in our data. Say hello to yourself, you are in the third column.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": {"who":"b","say":"You may ask now. I hear better than I look. It is the hour, not you.","do":"coffee","shot":"two","options": [
+   {"text":"What happened in the supermarket, with the guard?","tone":"funny","secret":"h_aunt","add":{"craft":1,"fit":9},"sets":["asked","laughed","homework"],"then":"guard"},
+   {"text":"What is in the note that you leave for Buenos Aires at night?","tone":"honest","secret":"h_baires","add":{"craft":5,"fit":6},"sets":["asked","homework"],"then":"note"},
+   {"text":"Has anything ever come back from page two?","tone":"honest","secret":"h_two","add":{"craft":7,"fit":3},"sets":["asked","homework"],"then":"camel"},
+   {"text":"A shop tells you that it does not want to be read by robots. What do you do?","tone":"bold","add":{"craft":3,"fit":1,"nerve":6},"sets":"asked","then":"robots"},
+   {"text":"Is there parking?","tone":"safe","add":{"craft":-2,"fit":-4,"nerve":-2},"then":"parking"} ]},
+  "guard": {"who":"b","say":"I only turned the labels to the front. All of the mustard. He asked whether I worked there. I said: in a way. That was not the right answer.","do":"laugh","shot":"close"},
+  "note": {"who":"b","say":"What broke, what I tried, what I did not understand. And the weather. They told me that the weather is the best part.","do":"nod","shot":"close"},
+  "camel": {"who":"a","say":"One mustard. Somebody had written \"for people who hate mustard\" in the title. Page one in a week. I still think about it.","do":"nod","shot":"close"},
+  "robots": {"who":"a","say":"We talk to them, and we go slowly, like a guest. I like that you ask it here, and not in the second week.","do":"think","shot":"close"},
+  "parking": {"who":"b","say":"There is fresh fruit. I know that is not an answer. It is just what I would have asked about.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"a","say":"First place, and nobody has paid for it. Yes. Three days here with us, and the mug is not an advert, it is a mug."},{"who":"b","say":"I am putting you in the night note. \"New person. Did not believe the zero.\" They will like that over there."}],
+ "failed": {
+  "craft": {"who":"b","say":"Not today. You believed the screen, and the screen was half asleep, like me. Take any number you see this week and go and check it on foot. Then come back and tell me.","why":"They enjoyed the talk, but you trusted the number before you looked at the jar."},
+  "fit": {"who":"a","say":"It is a no. You would find the mistake, no doubt. I just think that you would find it alone, at night, and tell us in a table. We tell each other here.","why":"They believe in your work. They did not feel you wanted company in it."},
+  "nerve": {"who":"a","say":"No, not yet. At nine o'clock somebody has to ring a customer and say: that number is wrong, and it was us. I could not hear you say it.","why":"They liked you, but they did not hear you defend an unpleasant truth."} },
+ "jobs": [
+  {"title":"DevOps Engineer","url":"https://shalion.teamtailor.com/jobs/8697708-devops-engineer","seen":"2026-12-25","team":"Platforms, three days a week in the office","family":"software","must":["two to four years with live systems","Kubernetes on AWS","respect for what one command can break"],"duties":["Run the clusters every day, and what goes wrong in them","Make a pipeline fail for a reason somebody can read"]},
+  {"title":"Senior Data Scientist","url":"https://shalion.teamtailor.com/jobs/8610582-senior-data-scientist","seen":"2026-12-25","team":"Data Science, three days a week in the office","family":"data","must":["four years or more in data science","knowing cause from coincidence","strong Python and SQL"],"duties":["Measure what a campaign really did to the sales","Explain a result, and its limits, to people who sell food"]},
+  {"title":"Backend Developer","url":"https://shalion.teamtailor.com/jobs/8811911-backend-developer","seen":"2026-12-25","team":"Software Engineering, three days a week in the office","family":"software","must":["five years or more in backend work","strong Kotlin","a project led from first idea to production"],"duties":["Build the framework that reads thousands of shop pages","Plan what happens when a page does not answer"]} ]
+}

@@ -1,0 +1,68 @@
+{
+ "id": "stayforlong", "name": "Stayforlong", "seen": "2026-12-25", "site": "https://www.stayforlong.com/the-brand/home", "room": "garden", "gift": "cap",
+ "facts": ["Hotels that get cheaper the longer one stays (stayforlong.com)","Born in Barcelona in 2015, a team of 120 (adverts)","Rooms come from many suppliers and are sold in many channels, such as price comparison sites (adverts)","Up to 30 days a year of work from anywhere (Distribution Lead advert)"],
+ "slots": {"product":"the price for longer stays","customer":"a guest with eleven nights in Cádiz","customers":"travellers","mishap":"the sea view looks at the car park"},
+ "people": {
+  "a": {"cast":"gilet_man","name":"Guillem Trias","title":"Runs the long stays","voice":{"gender":"m","age":42,"accent":"Palafrugell","mood":"relaxed voice, quick sums"}},
+  "b": {"cast":"linen_woman","name":"Daniela Velasco","title":"Matches the hotel rooms","voice":{"gender":"f","age":34,"accent":"Colombian","mood":"bright, orderly, collects room names"}} },
+ "receptionist": {"cast":"student_m","name":"Hèctor"},
+ "posters": ["Unpack your suitcase","The seventh night","Garden view? Prove it"], "board": "Is it the same room?",
+ "goals": [],
+ "hints": [
+  {"id":"h_unpack","where":"poster","text":"\"Unpack your suitcase.\" Someone has written: \"Before the third night nobody does. Look at the reviews.\" It is signed by the whole data team."},
+  {"id":"h_seven","where":"demo","text":"On the screen a price that counts the nights: six nights, 84 each. Seven nights, 71 each. An arrow, by hand: \"People never look one night further!\""},
+  {"id":"h_key","where":"desk","text":"Hèctor at the desk: \"Guillem once stayed in the same hotel in Cádiz for thirty-one nights. To try it out, he says. They had his name put on the key.\""},
+  {"id":"h_cock","where":"bar","text":"At the bar: \"One may work from anywhere for thirty days. Daniela went to her aunt in Cartagena. The cockerel was in every meeting.\""} ],
+ "hello": { "nodes": {
+  "q": { "who": "b", "say": "Quick, you still have fresh eyes! \"Standard double.\" \"Classic double.\" \"Double or twin, garden side.\" Three suppliers, one and the same hotel. How many different rooms is that?", "do": "point", "shot": "wide", "options": [
+   {"text":"Three. It says so.","tone":"safe","add":{"craft":-5,"nerve":-1},"then":"three"},
+   {"text":"Perhaps one, typed in by three people. I would compare the size, the beds and the photographs.","tone":"honest","add":{"craft":8},"then":"one"},
+   {"text":"I ring the reception. There is somebody there who has the key to all of them.","tone":"bold","add":{"nerve":4,"craft":3},"then":"ring"},
+   {"text":"Two, and a cupboard that they only sell in August.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"cupboard"}] },
+  "three": {"who":"b","say":"Then we show the same bed three times, at three prices, and the guest takes the fourth. From somebody else.","do":"think","shot":"close"},
+  "one": {"who":"b","say":"One! Fourteen square metres, the same picture on the wall, a sailing boat. I would know that boat anywhere.","do":"laugh","shot":"close"},
+  "ring": {"who":"b","say":"Manolo, night porter. \"Garden side? You mean the palm tree?\" There is one palm tree. Now it is in our data.","do":"laugh","shot":"close"},
+  "cupboard": {"who":"a","say":"I have slept in that cupboard. It had a very good view of the ironing board.","do":"laugh","shot":"close"} } },
+ "case": { "goal": {"text":"Explain a price that has moved","flag":"price"}, "nodes": {
+  "q": { "who": "a", "say": "Somebody sees us on a comparison site: six nights, 71 euros each. They click. On our page it says 84. The price had been out of date for four minutes. What do they see now, and what do you do?", "do": "point", "shot": "screen", "seconds": 20, "options": [
+   {"text":"We show both and say it plainly: the price has just changed. And then I go and look for those four minutes.","tone":"honest","add":{"craft":8,"fit":3},"sets":"price","then":"both"},
+   {"text":"We show 71 and add 13 as a fee on the last page.","tone":"bluff","add":{"craft":-6,"fit":-5},"then":"fee"},
+   {"text":"\"Prices may vary.\" It is in the terms.","tone":"safe","add":{"fit":-6,"craft":-2},"then":"vary"},
+   {"text":"I take the hotel off the comparison until both agree. Better no price than a wrong one.","tone":"bold","add":{"craft":5,"nerve":4},"sets":"price","then":"off"},
+   {"text":"I offer them one more night. With seven it is 71 again, and this time it is true.","tone":"bold","secret":"h_seven","add":{"craft":9,"fit":2},"sets":["homework","price"],"then":"seven"}] },
+  "both": {"who":"b","say":"The four minutes sat in a cache. They had made themselves comfortable there. They had, so to speak, unpacked.","do":"laugh","shot":"close"},
+  "fee": {"who":"a","say":"You sell a room once like that. They remember thirteen euros longer than they remember the sea.","do":"frown","shot":"close"},
+  "vary": {"who":"b","say":"Nobody has ever read that sentence and then said: \"Ah, how lovely, let us book.\"","do":"coffee","shot":"close"},
+  "off": {"who":"a","say":"Expensive. We lost a weekend of clicks that way, once. And no angry letters. I count both now.","do":"nod","shot":"close"},
+  "seven": {"who":"a","say":"You have looked one night further! That is the whole company, in one sentence. I need three slides for it.","do":"laugh","shot":"close"} } },
+ "doubt": { "nodes": {
+  "q": { "who": "a", "say": "On the wall opposite my door somebody has written \"Tourist, go home\". I was born in this city, I sell hotel nights. The neighbour on the second floor asks me what I think of it. What do I say?", "do": "lean", "shot": "close", "options": [
+   {"text":"That tourism creates jobs.","tone":"safe","add":{"fit":-4,"nerve":-4},"then":"jobs"},
+   {"text":"Nothing, at first. Ask her what has changed on her stairs, and stay until she has finished.","tone":"bold","add":{"nerve":5,"fit":3},"then":"stairs"},
+   {"text":"That eleven quiet nights in a hotel are easier to live with than four loud weekends. And that she is right about the rents.","tone":"honest","add":{"fit":5,"craft":3},"then":"quiet"},
+   {"text":"That you agree, and know a cheap hotel for him. For a longer stay.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"cheap"}] },
+  "jobs": {"who":"a","say":"She has one. She cleans, starting at five, and she knows the tourists better than I do.","do":"think","shot":"close"},
+  "stairs": {"who":"a","say":"I did that. It took two hours and a whole tortilla. Since then I have been carrying her water up. It did not solve anything. It was still right.","do":"nod","shot":"close"},
+  "quiet": {"who":"b","say":"Somebody who stays eleven nights goes to the baker. On the fourth day the baker knows what they want.","do":"nod","shot":"close"},
+  "cheap": {"who":"b","say":"He would write that on our wall as well. With a comma.","do":"laugh","shot":"close"} } },
+ "yours": { "nodes": {
+  "q": { "who": "b", "say": "You may ask. If it is a good question, we extend your stay.", "do": "sit", "shot": "two", "options": [
+   {"text":"Does the cockerel still take part in the meetings?","tone":"funny","secret":"h_cock","add":{"fit":7},"sets":["asked","laughed","homework"],"then":"cock"},
+   {"text":"Which hotel would you throw out today if its figures were not so good?","tone":"bold","add":{"nerve":6,"craft":3},"sets":"asked","then":"throw"},
+   {"text":"After the third night they unpack. What else changes then?","tone":"honest","secret":"h_unpack","add":{"craft":7,"fit":2},"sets":["asked","homework"],"then":"third"},
+   {"text":"What does one do in Cádiz on the thirty-first night?","tone":"funny","secret":"h_key","add":{"fit":6,"nerve":2},"sets":["asked","laughed","homework"],"then":"cadiz"},
+   {"text":"Not at the moment, thank you.","tone":"safe","add":{"nerve":-5,"fit":-3},"then":"none"}] },
+  "cock": {"who":"b","say":"Only when we talk about the budget. He has a feeling for it. We have kept his chair, on the screen.","do":"laugh","shot":"close"},
+  "throw": {"who":"a","say":"... One on an island. Beautiful photographs, and every guest writes the same word: \"noise\". Come and see me about it on your second day.","do":"think","shot":"close"},
+  "third": {"who":"b","say":"Until then they write about the towels. Afterwards about the baker, the cat, the bench. After the seventh, about themselves.","do":"nod","shot":"close"},
+  "cadiz": {"who":"a","say":"One helps with the breakfast. On the twenty-ninth they had given me an apron.","do":"laugh","shot":"close"},
+  "none": {"who":"a","say":"Two nights, hand luggage. I know that kind of guest.","do":"coffee","shot":"close"} } },
+ "hired": [{"who":"b","say":"We are extending your stay. For quite a while, if you like. The longer you stay, the better it gets, that is on our wall and it happens to be true."},{"who":"a","say":"Do unpack, please. The desk in the garden is still free, and there is no cockerel until August."}],
+ "failed": {
+  "craft": {"who":"b","say":"Not yet, I am afraid. You believed what it said on the sign, and we live on checking the room behind it. Compare ten hotels until you find the two that are one. Then write to me.","why":"You were good company, but you trusted the sign on the door."},
+  "fit": {"who":"a","say":"You could do this, no doubt about it. But all afternoon you had your coat on, so to speak. We look for people who unpack. I am sorry.","why":"They believe in your work. They had the feeling you were only passing through."},
+  "nerve": {"who":"a","say":"You knew it, I saw it. Then you looked at me and rounded your opinion down. Suppliers do that to us all day. I need somebody who does not. Another time.","why":"You had the right price, and gave a discount without being asked."} },
+ "jobs": [
+  {"title":"Senior Product Manager, Growth","url":"https://careers.stayforlong.com/jobs/8838609-senior-product-manager-growth","seen":"2026-12-25","team":"Product, Barcelona","family":"product","must":["five years or more in product management","an understanding of margins","leading people who do not report to you"],"duties":["Own prices, distribution and paid channels as a product","Open new channels for hotel nights"]},
+  {"title":"Distribution Lead","url":"https://careers.stayforlong.com/jobs/8786621-distribution-lead","seen":"2026-12-25","team":"Distribution, hybrid in Barcelona","family":"operations","must":["three years or more in hotel distribution","experience of leading people or projects","fluent Spanish and professional English"],"duties":["Set the rules for which rate goes to which channel","Find out where signed hotels fail to become bookable"]} ]
+}
