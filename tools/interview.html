@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="/"><title>Interview</title><link rel="stylesheet" href="/src/style.css"></head><body style="background:#14161a"><script type="module">
+// The page where an interview can be tried alone. ?script=example &from=node (begins there) &dream &mask (made-up names) &tries=3 &still (for photographs: STAGE.still('node')) &short (straight into the room)
+const q = new URLSearchParams(location.search), id = q.get('script') || 'example'; window.STAGE = {};
+try {
+  const E = await import('/src/play/interview/engine.js'), { dress } = await import('/src/play/interview/people.js'), o = { dream: q.has('dream'), from: q.get('from'), short: q.has('short') || q.has('from'), real: q.has('mask') ? false : undefined, tries: q.has('tries') ? +q.get('tries') : undefined }; const fine = q.has('plain') ? null : await import('/src/people/face.js').catch(() => null); E.setStage({ face: fine?.face, you: q.has('you') ? { cast: q.get('you'), top: null } : {} });
+  if (q.has('still')) { const s = new E.Show(dress((await import(`/src/play/interview/scripts/${id}.js`)).default, o.real), { ...o, still: true, short: false }); await s.open(); STAGE.show = s; STAGE.still = n => s.still(n); STAGE.ready = true; }
+  else { STAGE.engine = E; STAGE.play = () => E.play(id, o); STAGE.ready = true; if (!q.has('wait')) for (;;) { STAGE.result = await E.play(id, o); if (q.has('once')) break; } }
+} catch (e) { STAGE.error = String(e.stack || e); document.body.textContent = STAGE.error; throw e; }
+</script></body></html>

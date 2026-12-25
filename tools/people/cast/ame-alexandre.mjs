@@ -1,0 +1,7 @@
+// FINE. Alexandre Guinefolleau, Amenitiz. A friendly likeness drawn from public press pictures that were only looked at (see docs/FACES.md); brown hair parted at the side and combed back, narrow face, long straight nose.
+import { shirt } from '../fine/wardrobe.mjs';
+export default { fine: true, plain: true, as: 'ped_man', seed: 307, tall: 1.85, body: { male: 1, age: 33, muscle: .5, weight: .38, face: { 'head/head-oval': .5, 'head/head-scale-horiz-decr': .25, 'head/head-scale-vert-incr': .2, 'nose/nose-scale-vert-incr': .5, 'nose/nose-scale-horiz-decr': .25, 'nose/nose-greek-incr': .3, 'chin/chin-prominent-incr': .25, 'chin/chin-height-incr': .15, 'mouth/mouth-upperlip-volume-decr': .3, 'cheek/cheek-bones-incr': .35, 'cheek/cheek-volume-decr': .45, 'eyebrows/eyebrows-trans-down': .55, 'eyes/l-eye-height2-decr': .12, 'eyes/r-eye-height2-decr': .12 } },
+  skin: { tone: 0xd8a282, red: .6, age: .3, tired: .4, shave: .35, beardC: 0x6a4a30 }, hairC: 0x5c422c, hairTip: 0x84643f, eyes: 0x54605e, brows: { h: .042, arch: .01, drop: .01, y: 7.44 }, browC: 0x4a3422,
+  hair: { n: 560, kids: 6, len: { top: .09, side: .026, back: .034 }, lift: .024, sideLift: .005, quiff: .014, comb: [.45, .1, 1], part: -.22, mess: .3, clump: .7, recede: .2, front: 8.0, burn: 7.0, w: .0012, hairs: 7, steps: 11 },
+  colours: { top: 0xf4f2ee, bottom: 0x1d2336, shoes: 0xe9e6df }, stand: { L: 'fold', R: 'fold' },
+  wear: shirt({ sleeve: 1.36, gap: .5 }) };

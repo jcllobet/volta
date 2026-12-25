@@ -1,8 +1,9 @@
 // House of the old town, 1700 to 1890: narrow and tall, stained stucco in ochre, salmon or grey, small balconies one above the other that get smaller towards the top,
 // a ground floor of bare Montjuic stone with an arch or a stone frame. Barri Gotic, Sant Pere, La Ribera. Each house for itself, no two alike.
-// balconies(), ground() and crown() also dress bcn_raval, bcn_rambla and bcn_barceloneta.
+// balconies() and crown() also dress bcn_raval, bcn_rambla and bcn_barceloneta.
+import { ground, foot, blindOf } from '../ground.js';
 export const meta = { id: 'bcn_gotic_house', name: 'Old-town house with small balconies', years: [1700, 1890], districts: ['gotic', 'born', 'raval'], chimneys: false, tiles: true, sample: { w: [5.2, 7.2, 4.4, 6.1, 7.8], h: [16.5, 18.6, 15.2, 17.8, 14.2], d: 12, mat: 'stucco', use: ['shop', 'house', 'shop', 'house', 'shop'], district: 'gotic', street: 'Carrer de la Princesa' } };
-const WALL = [0xa89067, 0xa08a66, 0xb09c78, 0xa08270, 0x967566, 0xa88f7e, 0x8f8a80, 0x868a7b, 0x988e7e, 0xb0a68d, 0xa2967f, 0x87614f, 0x978976], STONE = [0x8f7b62, 0x7d6d59, 0xa08d72, 0x86725a], BLIND = [0x3f5a47, 0x5b4030, 0x4d6152, 0x6a4a35, 0x7d785f, 0x6b7b70, 0x39483f], DOOR = [0x3a2a20, 0x2b2c2b, 0x4b3324, 0x27382f, 0x54402f], FLAG = [0x7a3c3a, 0xa38a50, 0xc6c2b6, 0x4a6075, 0x565565, 0xc6c2b6];
+const WALL = [0xa89067, 0xa08a66, 0xb09c78, 0xa08270, 0x967566, 0xa88f7e, 0x8f8a80, 0x868a7b, 0x988e7e, 0xb0a68d, 0xa2967f, 0x87614f, 0x978976], STONE = [0x8f7b62, 0x7d6d59, 0xa08d72, 0x86725a], BLIND = [0x3f5a47, 0x5b4030, 0x4d6152, 0x6a4a35, 0x7d785f, 0x6b7b70, 0x39483f], FLAG = [0x7a3c3a, 0xa38a50, 0xc6c2b6, 0x4a6075, 0x565565, 0xc6c2b6];
 
 export function fits(p) {
   if (p.mat === 'glass' || p.mat === 'concrete' || p.H < 7.5 || p.H > 25 || p.W > 17) return 0; const here = meta.districts.includes(p.district); if (!here && p.year > 1890) return 0;
@@ -10,29 +11,18 @@ export function fits(p) {
 }
 export function roof(p, h) { return p.H < 19 && h.chance(p, 'eaves', .28) ? { kind: 'pitched', rise: 1.5 } : 'parapet'; }
 
-/** The openings of an old ground floor of stone: a stair door at one side, the others for shops. */
-export function doors(f, h, g, H, o = {}) {
-  const p = f.plot, W = f.W, k = W < 3.4 ? 1 : W < 6.4 ? 2 : W < 10 ? 3 : Math.round(W / 3.1), arch = h.pick(p, 'arch', o.arch ?? [0, .3, .3, 1, 0]), bw = W / k, w = Math.min(k === 1 ? 1.3 : 2.1, bw - .75), top = Math.min(H - (arch === 1 ? .75 : .85), 3.35);
-  g.n = k; g.doors = [h.chance(p, 'side', .5) ? 0 : k - 1]; g.door = { w: Math.min(1.02, w), h: Math.min(2.75, top), fan: .45, arch: arch === 1 ? 1 : 0, sill: .13, color: h.pick(p, 'door', DOOR), kind: h.pick(p, 'dk', ['panel', 'boarded', 'panel', 'glazed']), depth: .34 }; g.win = { w, h: top, sill: .13, arch, cols: 2, rows: 1, fw: .07, depth: .4 };
-}
-/** A shop of today beside the stair door; the door itself is put up by ground(). */
-export function joinery(f, h, g, H) {
-  const p = f.plot, x0 = 1.45, m = Math.max(1, Math.round((f.W - x0) / 5.2)); g.x0 = x0; g.bw = (f.W - x0 - .3) / m; g.shops = Array.from({ length: m }, (_, i) => ({ paint: h.pick(p, 'paint' + i, [0x2a2622, 0x22332c, 0x5a2320, 0xb5aa94, 0x34404a, 0x6b5a45, 0x1d1f20]), sign: f.name(i), door: h.pick(p, 'sd' + i, ['left', 'right', 'middle']), sells: h.pick(p, 'sells' + i, ['shelves', 'cafe', 'clothes', 'shelves', 'shut']), stall: h.range(p, 'stall', .2, .5), fascia: .5, top: Math.min(H - .45, 3.35) }));
-}
-
 export function layout(f, h) {
   const p = f.plot, W = f.W, n = W < 2.3 ? 0 : Math.max(1, Math.round(W / h.range(p, 'bay', 2.25, 3.1))), par = p.roof === 'pitched' ? .25 : h.range(p, 'par', .85, 1.25);
   const hs = h.storeys(f.H - par, { ground: h.range(p, 'ground', 3.7, 4.5), first: 3.6, upper: 3, attic: h.chance(p, 'attic', .6) ? 2.45 : 0, max: 7 }), last = hs.length - 1, stone = h.pick(p, 'stone', STONE), color = p.color ?? h.tone(h.pick(p, 'wall', WALL), h.range(p, 'fade', .86, 1.12)), ww = h.range(p, 'ww', .92, 1.1), attic = last > 2 && h.chance(p, 'small', .6), frame = h.chance(p, 'frames', .6);
   const floors = hs.map((H, i) => { const low = i === last && attic; return { h: H, n, win: { w: low ? .82 : ww, h: low ? Math.min(1.25, H - 1.1) : Math.min(i === 1 ? 2.65 : 2.4 - .12 * i, H - .5), sill: low ? .85 : .07, cols: 2, rows: low ? 2 : 4, fw: .07, depth: .3 }, trimW: low ? 0 : frame ? .16 : 0, sills: low, band: i && h.chance(p, 'strings', .45) ? .14 : 0 }; });
-  const g = floors[0]; g.wall = h.chance(p, 'rough', .72) ? 'stone' : 'concrete'; g.color = g.wall === 'stone' ? stone : h.tone(color, .8); g.sills = false; g.trimW = 0; g.band = 0;
-  if (p.use !== 'house' && W > 3.4 && h.chance(p, 'joinery', .45)) joinery(f, h, g, hs[0]); else if (n && f.main) doors(f, h, g, hs[0]); else g.win = { w: .9, h: 1.2, sill: 1.5, cols: 2, rows: 2, depth: .3 };
+  floors[0] = ground(f, h, hs[0], { stone, mat: h.chance(p, 'rough', .6) ? 'stone' : undefined });
   return { wall: h.pick(p, 'coat', ['stucco', 'concrete', 'smooth', 'concrete']), color, trim: h.mix(stone, 0xb5a78c, h.range(p, 'pale', .1, .7)), frame: h.pick(p, 'frame', [0x4a3425, 0x5d4330, 0x3c4f41, 0xa9a290, 0x8f8a7c, 0x33281f]), dirt: h.range(p, 'dirt', .7, 1), floors };
 }
 
 /** Balconies from floor `from` up, with what hangs on them. o: kind, slab, through (one long balcony on the first floor), shutters, blind, alike (no odd blinds), bare (the style puts up its own on the first floor), and how often: wash, flags, plants, ac */
 export function balconies(f, h, o) {
-  const p = f.plot, F = f.L.floors, one = F[1], roll = (q, key) => h.hash(p.seed + q.i * 37 + q.floor * 101, key), W = f.W, soot = h.tone(f.L.trim, .88); if (!one) return;
-  if (o.through && one.n > 1) f.put('bcnv_balcony_small', W / 2, one.y + .06, { far: true, trimColor: soot, o: { w: W - .7, d: o.deep ?? .5, kind: o.kind, slab: 'stone', brackets: Math.max(2, one.n + 1) } });
+  const p = f.plot, F = f.L.floors, one = F[1], bal = p.read?.photo ? p.read.bal : '', roll = (q, key) => h.hash(p.seed + q.i * 37 + q.floor * 101, key), W = f.W, soot = h.tone(f.L.trim, .88); if (!one) return;
+  if (bal) o = { ...o, through: /c1?\b/.test(bal) && W < 9 }; if (o.through && one.n > 1) f.put('bcnv_balcony_small', W / 2, one.y + .06, { far: true, trimColor: soot, o: { w: W - .7, d: o.deep ?? .5, kind: o.kind, slab: 'stone', brackets: Math.max(2, one.n + 1) } });
   f.each((q, fl) => {
     if (q.y - fl.y > .4) { f.put('sill', q.x, q.y, { o: { w: q.w + .2 } }); if (roll(q, 3) < .35) f.put('bcnv_blind', q.x, q.y, { color: o.blind, o: { w: q.w, h: q.h, kind: 'roll', drop: .7 } }); return; }
     const up = fl.i - 1, own = !(o.through && up === 0), d = own ? Math.max(.26, (o.d ?? .44) - .05 * up) : .5, bw = Math.min(fl.bw - .16, q.w + Math.max(.3, (o.wide ?? .62) - .1 * up)), r = roll(q, 5), kind = o.shutters ? (r < .55 ? 'shut' : r < .85 && fl.bw > q.w * 2 + .3 ? 'open' : '') : r < .22 ? 'over' : r < .8 ? 'roll' : ''; if (fl.trimW) f.put('bcnv_arch', q.x, q.y, { o: { w: q.w, h: q.h, arch: 0, t: fl.trimW * 1.75, d: .04, blocks: 0 } });
@@ -41,11 +31,6 @@ export function balconies(f, h, o) {
     const v = roll(q, 7), y = fl.y + 1; let t = o.wash ?? .12; if (v < t) f.put('bcnv_laundry', q.x, y - .06, { z: d - .02, stay: true, o: { w: Math.min(1.5, bw), k: Math.floor(roll(q, 8) * 12) } }); else if (v < (t += o.flags ?? .05)) f.put('bcnv_laundry', q.x, y, { z: d + (o.kind === 'belly' ? .05 : -.02), color: h.pick(p, 'flag' + q.i, FLAG), o: { kind: 'banner', w: .9, h: 1, k: 1 } }); else if (v < (t += o.plants ?? .18)) f.put('potplant', q.x + (roll(q, 9) < .5 ? -1 : 1) * (bw / 2 - .22), fl.y + .07, { z: d * .55, stay: true, o: { k: Math.floor(roll(q, 10) * 9) } });
     if (roll(q, 11) < (o.ac ?? .05) && q.i < fl.n - 1 && fl.bw - bw > .85) f.put('bcnv_ac', q.x + fl.bw / 2, fl.y + .45, { z: .01 });
   }, { from: 1 });
-}
-/** The openings in the stone of the ground floor: frames, shutters let down, and the stair door beside a shop. shut: how many are closed */
-export function ground(f, h, shut) {
-  const p = f.plot, g = f.L.floors[0], stone = h.tone(g.wall === 'stone' ? g.color : f.L.trim, 1.06); if (g.shops) { f.shopfront({ kind: 'plain', blinds: f.pave < 1.6 ? 0 : .14, signs: .3 }); if (f.main && g.x0 > 1.2) f.put('bcnv_arch', .78, .12, { far: true, trimColor: stone, color: h.pick(p, 'door', DOOR), o: { w: .92, h: Math.min(2.6, g.h - .7), arch: h.chance(p, 'round', .4) ? 1 : 0, t: .32, blocks: 0, d: .09, leaf: 2 } }); return; }
-  if (f.main) for (const o of f.open(0)) { f.put('bcnv_arch', o.x, o.y, { far: true, trimColor: stone, o: { w: o.w, h: o.h, arch: o.arch, t: o.arch === 1 ? .5 : .4, blocks: o.w > 1.2 ? 1 : 0, d: .05 } }); if (!o.door && h.chance(f, 'shut' + o.i, shut)) f.put('bcnv_shutter', o.x, o.y, { far: true, o: { w: o.w, h: o.h, arch: o.arch, k: Math.floor(h.rnd(f, 'paint' + o.i) * 30) } }); }
 }
 /** Wooden eaves in pieces of one size, since a long one takes too long to build. */
 export function eaves(f, h, d) { if (!f.main && f.rank > 8) return; const n = Math.max(1, Math.ceil(f.W / 3.6)); for (let i = 0; i < n; i++) f.put('bcnv_eaves', (i + .5) * f.W / n, f.H - .02, { far: true, o: { len: f.W / n, d, wood: f.plot.seed % 3 } }); }
@@ -58,6 +43,6 @@ export function patches(f, h, n) { const p = f.plot, F = f.L.floors; for (let i 
 
 export function dress(f, h) {
   const p = f.plot, F = f.L.floors, W = f.W, one = F[1]; crown(f, h, ['small', 'cornice', 'small', 'string']); if (one && h.chance(p, 'ledge', .7)) f.band('plat', one.y - .1, { far: true, size: .7 }); for (const q of F.slice(1)) if (q.band) f.band('fillet', q.y + .04, { size: 1.6 });
-  balconies(f, h, { blind: h.pick(p, 'blind', BLIND), shutters: h.chance(p, 'louvre', .4), kind: h.pick(p, 'iron', ['plain', 'plain', 'knop', 'belly']), slab: h.chance(p, 'tiled', .3) ? 'tile' : 'stone', through: W < 9 && h.chance(p, 'through', .3) }); ground(f, h, p.use === 'house' ? .85 : .6);
+  balconies(f, h, { blind: blindOf(p, h, BLIND), shutters: h.chance(p, 'louvre', .4), kind: h.pick(p, 'iron', ['plain', 'plain', 'knop', 'belly']), slab: h.chance(p, 'tiled', .3) ? 'tile' : 'stone', through: W < 9 && h.chance(p, 'through', .3) }); foot(f, h);
   if (one && h.chance(p, 'wires', .75)) f.put('bcnv_cables', W / 2, one.y - .32, { o: { len: Math.round(W - .2), n: 2 + p.seed % 3, k: p.seed % 4, drop: h.chance(p, 'drop', .5) ? 4 : 0 } }); if (one && f.main && h.chance(p, 'lamp', .3)) f.put('bcnv_lamp', W * (p.seed & 1 ? .08 : .92), Math.max(3.5, one.y - .15), { far: true, stay: true }); if (h.chance(p, 'patch', .6)) patches(f, h, 2);
 }

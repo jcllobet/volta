@@ -1,0 +1,29 @@
+// The Guardia Urbana, one to three stars. Bad deeds add up and are forgotten in time. At two an officer on foot whistles; at three a scooter follows, until it is shaken off or the fine is on the meter.
+import * as THREE from 'three'; import { Fleet } from '../world.js'; import { angleTo, clamp, damp } from '../data.js'; import { emit } from './bus.js';
+export const FINE = 15;
+export class Heat {
+  constructor(o) { Object.assign(this, o); this.v = 0; this.stars = 0; this.t = 0; this.cop = null; this.trail = []; this.calm = 0; }
+  add(k) { if (this.off) return; this.v = clamp(this.v + k, 0, 3.4); this.calm = 0; this.count(); }
+  count() { const n = this.v >= 3 ? 3 : this.v >= 1.8 ? 2 : this.v >= .9 ? 1 : 0; if (n > this.stars) { this.stars = n; if (n === 2) this.whistle(); if (n === 3) { this.chase(); emit('chase', {}); } } else if (!this.cop && this.v < [0, .5, 1.3, 2.4][this.stars]) this.stars = Math.max(0, this.stars - 1); }
+  trill() { for (let i = 0; i < 7; i++) this.sound.ping(i & 1 ? 2350 : 2080, .07, .05, 'triangle', i * .045); this.sound.ping(2250, .35, .05, 'triangle', .34); }
+  /** An officer on the pavement ahead blows the whistle; if none is near, one was just round the corner. */
+  whistle() {
+    const P = this.bike.pos, F = this.traffic.people, [fx, fz] = this.bike.fwd(); let c = F.p.find(p => p.id === 'guardia' && Math.hypot(p.x - P.x, p.z - P.z) < 40);
+    if (!c) for (let i = 0; i < 40 && !c; i++) { const a = 9 + (i % 8) * 2, s = (i & 1 ? 1 : -1) * (3 + (i >> 3) * 1.6), x = P.x + fx * a - fz * s, z = P.z + fz * a + fx * s; if (this.streets.surface(x, z) >= 1 && !this.streets.resolve({ x, z }, .5) && !this.streets.bumpPosts({ x, z }, .4)) { const yaw = Math.atan2(P.x - x, z - P.z), q = this.streets.nearest(x, z, 30, 6); if (!q) break; c = F.make?.({ id: 'guardia', x, z, yaw, mode: 'stand', how: 'work', home: [x, z, yaw], until: (F.clock || 0) + 20, /* and then on along this street */ e: q.e, s: q.s, sd: (x - q.x) * -q.dz + (z - q.z) * q.dx > 0 ? 1 : -1, dir: 1, off: clamp(q.d - this.streets.w[q.e] / 2, .6, 4), sp: 1.2 }); } }
+    this.trill(); this.hud.pop('“Ei, tu!”', 0, { note: 'The Guardia Urbana has seen you' });
+  }
+  async chase() {
+    if (this.cop || this.coming) return; this.coming = true; this.trill(); this.fleet ??= await new Fleet(this.scene, 'moto_scooter', [], { live: true, near: 45, far: 220, maxNear: 1, maxFar: 1 }).load(); this.coming = false; if (!this.fleet || this.stars < 3) return;
+    if (!this.lamp) { this.lamp = new THREE.Mesh(new THREE.SphereGeometry(.085, 12, 8), new THREE.MeshBasicMaterial({ color: 0x2060ff, toneMapped: false })); this.lamp.name = 'play-blue-light'; this.lamp.frustumCulled = false; this.scene.add(this.lamp); }
+    const T = this.trail, P = this.bike.pos; let i = T.length - 1; while (i >= 0 && Math.hypot(T[i][0] - P.x, T[i][1] - P.z) < 30) i--; if (i < 0) { const [fx, fz] = this.bike.fwd(), q = this.streets.nearest(P.x - fx * 34, P.z - fz * 34, 60, 6) || { x: P.x - fx * 30, z: P.z - fz * 30 }; T.unshift([q.x, q.z]); i = 0; } const from = T[i]; this.cop = { x: from[0], y: 0, z: from[1], yaw: this.bike.yaw, i, v: 4, color: 0x20365c, state: { roll: 0, speed: 0, brake: 0 }, phase: 1, near: 0, far: 0 }; this.lamp.visible = true; this.hud.pop('Guardia Urbana!', 0, { note: 'Shake them off, or it goes on the meter' });
+  }
+  leave() { this.cop = null; if (this.fleet) { this.fleet.list = []; this.fleet.place(0, 0); this.fleet.draw(0); } if (this.lamp) this.lamp.visible = false; }
+  clear() { this.v = 0; this.stars = 0; this.leave(); this.trail.length = 0; }
+  update(dt, clock) {
+    this.t += dt; this.calm += dt; if (this.calm > 5 && !this.cop) { this.v = Math.max(0, this.v - dt * .035); this.count(); } const P = this.bike.pos, T = this.trail, l = T.at(-1); if (!l || Math.hypot(l[0] - P.x, l[1] - P.z) > 1) { if (l && Math.hypot(l[0] - P.x, l[1] - P.z) > 12) { T.length = 0; if (this.cop) this.cop.i = 0; } T.push([P.x, P.z]); if (T.length > 260) { T.splice(0, 60); if (this.cop) this.cop.i = Math.max(0, this.cop.i - 60); } }
+    const c = this.cop; if (!c) return; const d = Math.hypot(c.x - P.x, c.z - P.z), want = d < 5 ? Math.max(0, this.bike.v) : clamp(7.4 + d * .055, 7, 10.8); c.v = damp(c.v, want, 1.6, dt); // follows the way the rider went, so it never drives through a house
+    let m = c.v * dt; while (m > 0 && c.i < T.length) { const q = T[c.i], g = Math.hypot(q[0] - c.x, q[1] - c.z); if (g > 25) { c.x = q[0]; c.z = q[1]; break; } if (g < .05 || g <= m) { c.i++; m -= g; if (g > .05) { c.tx = q[0] - c.x; c.tz = q[1] - c.z; } c.x = q[0]; c.z = q[1]; if (d < 2.2) break; } else { c.tx = q[0] - c.x; c.tz = q[1] - c.z; c.x += c.tx / g * m; c.z += c.tz / g * m; m = 0; } } if (c.tx || c.tz) c.yaw += angleTo(c.yaw, Math.atan2(c.tx, -c.tz)) * Math.min(1, dt * 7); c.state.roll += c.v * dt / .27; c.state.speed = c.v; c.y = damp(c.y, this.streets.height(c.x, c.z), 12, dt);
+    this.fleet.list = [c]; this.fleet.place(P.x, P.z); this.fleet.draw(clock); const s = Math.sin(this.t * 14) > 0; this.lamp.position.set(c.x - Math.sin(c.yaw) * .75, c.y + 1.28, c.z + Math.cos(c.yaw) * .75); this.lamp.material.color.setRGB(s ? .2 : .02, s ? .7 : .05, s ? 6 : .4); if ((this.beep = (this.beep || 0) - dt) < 0 && d < 70) { this.beep = .62; this.sound.ping(this.hi ? 620 : 470, .5, .05 * (1 - d / 80), 'sawtooth'); this.hi = !this.hi; }
+    c.near = d < 4.2 && this.bike.v < 5.5 ? c.near + dt : 0; c.far = d > 62 ? c.far + dt : 0; if (c.near > 1.4) { this.trip().fines = (this.trip().fines || 0) + FINE; this.v = 0; this.stars = 0; this.leave(); this.hud.pop(`Multa: €${FINE}`, 0, { note: 'It is on the meter. Drive nicely' }); this.sound.ping(330, .4, .07, 'square'); emit('fined', { euros: FINE }); } else if (c.far > 4) { this.v = .4; this.stars = 0; this.leave(); this.score.city('Shaken off', 250, 'They stopped for a coffee'); emit('escaped', {}); }
+  }
+}

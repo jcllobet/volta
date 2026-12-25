@@ -1,7 +1,8 @@
 // Draws every ordinary wall. Street fronts are drawn from a record in a data texture (written by layout.js), so that the
 // picture here and the real mouldings laid over it (relief.js) agree to the centimetre. Yards, roofs and old stone need no record.
 import * as THREE from 'three';
-import { WORN, ROOMS, SHOP, rooms } from './shops.js';
+import { WORN, ROOMS, rooms } from './shops.js';
+import { OPENINGS } from './openings.js';
 import { U } from '../data.js';
 import { wallSurface } from './surface.js';
 import { owns } from '../land.js';
@@ -28,7 +29,7 @@ vec3 skin(float kind, vec3 base, vec2 p, vec4 nA, vec4 nB, float dirt, float far
     float crust = smoothstep(.55, .85, W.g * .3 + nA.r * .5 + W.r * .22 + (dirt - .5) * .2); c *= mix(vec3(1.), vec3(.52, .5, .47), crust * dirt * .6); c *= mix(1., .8 + .4 * nA.r, dirt) * (1. - .16 * dirt * W.r); rough = .88; }
   else if (kind < 5.5) { c = base * (.8 + .35 * nA.r) * (.94 + .12 * nB.r) * (.95 + .1 * W.a) * (1. - .2 * W.r * dirt); n.xy = (W.aa - .5) * .14 * (1. - far); }
   else if (kind < 7.5) { c = base * (.9 + .2 * nA.r); rough = .42; }
-  else if (kind < 8.5) { vec2 t = p / vec2(.3, .15), f = fract(vec2(t.x + mod(floor(t.y), 2.) * .5, t.y)); float j = max(step(f.x, .025), step(f.y, .05)) * (1. - far); c = base * (.88 + .22 * h1(floor(t.x + mod(floor(t.y), 2.) * .5), floor(t.y))) * (1. - .4 * j) * (1. - .3 * blot * dirt); rough = .16 + .5 * j; n.xy = (vec2(h1(floor(t.x), t.y - f.y), h1(floor(t.y), 3.)) - .5) * .05 * (1. - far); }
+  else if (kind < 8.5) { vec2 t = p / vec2(.2, .1), f = fract(vec2(t.x + mod(floor(t.y), 2.) * .5, t.y)); float j = max(step(f.x, .025), step(f.y, .05)) * (1. - far); c = base * (.88 + .22 * h1(floor(t.x + mod(floor(t.y), 2.) * .5), floor(t.y))) * (1. - .4 * j) * (1. - .3 * blot * dirt); rough = .16 + .5 * j; n.xy = (vec2(h1(floor(t.x), t.y - f.y), h1(floor(t.y), 3.)) - .5) * .05 * (1. - far); }
   else if (kind < 9.5) { c = base * (.65 + .7 * texture2D(tNoise, p * 2.3).a); rough = .12; }
   else if (kind < 10.5) { float b = fract(p.x / .14); c = base * (.75 + .5 * texture2D(tNoise, vec2(p.x * 3., p.y * .25)).r) * (1. - .5 * step(b, .05) * (1. - far)); rough = .7; }
   else { vec3 raw = bricks(vec3(.27, .17, .1), p, g, 0., .6, far, n, m); c = base * (.94 + .1 * nA.r) * mix(.8, 1., m) * (1. - dirt * (.22 * blot + .22 * W.r)); float bare = smoothstep(.7, .78, W.g * .7 + W.a * .22 + dirt * .1) * .85; c = mix(c, raw, bare); n.xy *= .75; rough = mix(.6, .9, bare); }
@@ -115,13 +116,13 @@ vec3 room() {
 }
 ${WORN}
 ${ROOMS}
-${SHOP}
+${OPENINGS}
 void front() {
   int R = int(vId.x) * 65536 + int(vId.y); vec2 p = vP; float H = vW.y, top = H - p.y, aa = max(fwidth(p.x), fwidth(p.y)) * .7 + 1e-4, far = smoothstep(.04, .22, aa); vec4 r0 = fr(R), r1 = fr(R + 1), b0 = fr(R + 2), b1 = fr(R + 3); float seed = r0.y, dirt = r1.z; vec3 base = srgb(vC.rgb), trim = hexc(r1.x), fc = hexc(r1.y);
   vec3 V = vWp - landEye, wn = normalize(vWn), tg = normalize(cross(vec3(0., 1., 0.), wn)); vec3 rd = normalize(vec3(dot(V, tg), V.y, dot(V, wn))); float iz = 1. / max(.08, -rd.z);
   vec4 nA = texture2D(tNoise, p / 17. + seed * .37), nB = texture2D(tNoise, p / 3.1 + seed * .71); int nf = int(r0.z), k = int(dot(step(b0, vec4(p.y)), vec4(1.)) + dot(step(b1, vec4(p.y)), vec4(1.))); bool over = k >= nf; if (over) k = nf - 1; float yb = k < 1 ? vW.z : k < 5 ? b0[k - 1] : b1[k - 5], fl = float(k); if (r0.w > 0. && k == nf - 1 && !over) { float s = floor((p.y - yb) / r0.w); yb += s * r0.w; fl += s; }
-  int F = R + 4 + k * 4; vec4 f0 = fr(F), f1 = fr(F + 1), f2 = fr(F + 2), f3 = fr(F + 3); float y = p.y - yb, kind = f0.w, mat = over ? r0.x : mod(f3.y, 16.), rust = over ? 0. : floor(f3.y / 16.) / 100.;
-  vec3 own = over || f3.x < 0. ? base : hexc(f3.x); if (mat < 1.5) { // brickwork mended at different times, the new bricks toothed into the old; the parapet is often a later rebuild
+  int F = R + 4 + k * 4; vec4 f0 = fr(F), f1 = fr(F + 1), f2 = fr(F + 2), f3 = fr(F + 3); float y = p.y - yb, kind = f0.w, mat = over ? r0.x : mod(f3.y, 16.), rust = over ? 0. : floor(f3.y / 16.) / 100.; bool low = !over && kind > 4.5; if (low && y < f1.x) { mat = f1.z; rust = 0.; }
+  vec3 own = over || f3.x < 0. ? base : hexc(f3.x); if (low && y < f1.x) own = hexc(f1.y); if (mat < 1.5) { // brickwork mended at different times, the new bricks toothed into the old; the parapet is often a later rebuild
     vec2 z = (floor(p / vec2(.3375, .15)) + .5) * vec2(.3375, .15), cl = z / vec2(4.9, 4.1) + seed * .37, id = floor(cl), q = abs(fract(cl) - vec2(.3) - .4 * vec2(h1(id.x, id.y + 4.), h1(id.y, id.x + 5.))); float o = h1(id.x + 7., id.y + seed), s = step(.74, o) * step(q.x, .1 + .16 * h1(id.x, seed)) * step(q.y, .05 + .16 * h1(id.y, seed + 1.)); own *= mix(vec3(1.), mix(vec3(.72, .74, .78), vec3(1.28, 1.17, 1.), h1(o, 3.)), s);
     float reb = h1(seed, 51.); if (reb < .45 && H - z.y < .75 + 1.1 * h1(seed, 52.)) own *= reb < .2 ? vec3(1.22, 1.14, 1.04) : reb < .32 ? vec3(1.12, .92, .82) : vec3(.74, .75, .78); }
   vec3 n; float rough; vec3 surf = skin(mat, own, p, nA, nB, dirt, far, n, rough); vec4 wear = sWear;
@@ -133,9 +134,9 @@ void front() {
   if (r1.w > 0. && under >= 0.) surf *= mix(.5, 1., smoothstep(0., .42, under)); if (top < .14 && mat < 4.) surf = trim * (.72 + .35 * nB.r);
   if (uWet > .01) surf = soaked(surf, mat, clamp(.5 + 1.1 * (st - .4) + .5 * run, .25, 1.) * smoothstep(.1, 1.3, under + (nB.g - .5) * .6 + step(under, 0.) * 9.));
   float band = f2.w; if (!over && band > 0. && y < band) { surf = trim * (.8 + .22 * nB.r); n = vec3(0., 0., 1.); }
-  fCol = surf; fN = normalize(n); fRough = rough; if (over || kind > 3.5) return;
+  if (low) surf *= 1. - .4 * smoothstep(.02, .0, abs(y - f1.x)); fCol = surf; fN = normalize(n); fRough = low ? max(rough, .36) : rough; /* cladding at street level is rubbed dull */ if (over || kind > 3.5 && kind < 4.5) return;
+  if (low) { int e = R + int(f3.w), n1 = int(f0.z); for (int j = 0; j < 14; j++) { if (j >= n1) break; vec4 a = fr(e + j * 4); if (abs(p.x - a.x) < a.y + .12 && y < a.z + .12) { opening(a, fr(e + j * 4 + 1), fr(e + j * 4 + 2), fr(e + j * 4 + 3), p.x - a.x, y, rd, iz, aa, nB, seed, float(j), trim); break; } } return; }
   float x = p.x - f0.x, bw = f0.y, i = floor(x / bw), lx = x - (i + .5) * bw; if (x < 0. || i >= f0.z) return;
-  if (kind > .5 && kind < 1.5) { shop(int(f3.w) + R + int(i) * 2, lx, y, bw, f1.y, i, rd, iz, aa, nB, seed, f1.x); return; }
   float glz = f2.x, sur = f2.y, cols = mod(glz, 16.), rows = mod(floor(glz / 16.), 16.), meet = mod(floor(glz / 256.), 2.), fw = mod(floor(glz / 512.), 32.) * .01, lights = max(1., floor(glz / 16384.));
   if (kind > 2.5) { // curtain wall: glass between thin posts, with a solid strip at each floor
     float mw = f1.x, sp = smoothstep(f1.z + aa, f1.z - aa, y), id = h1(i + seed, fl); float gx = (fract((lx + bw * .5) / bw * cols) - .5) * bw / cols, e = bw / cols * .5 - abs(gx); float mu = max(smoothstep(mw + aa, mw - aa, e), ln(y - f1.z, .025, aa)); if (rows > 1.) mu = max(mu, ln(y - f1.z - (f1.y) * .72, .02, aa)); behind(vec2(gx, y - f1.z - f1.y * .5), vec2(bw / cols * .5, f1.y * .5), h1(floor(x / bw * cols / 2.) + seed, fl), 1., true, (1. - mu) * (1. - sp));

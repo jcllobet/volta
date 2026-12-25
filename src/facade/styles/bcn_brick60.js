@@ -6,5 +6,5 @@ export function fits(p) {
   if (p.H < 11 || p.H > 40 || p.mat === 'glass' || p.mat === 'stone' || p.use === 'theatre') return 0; const y = p.year ? (p.year >= 1955 && p.year <= 1982 ? 1 : p.year > 1948 && p.year < 1990 ? .5 : 0) : p.era === 'postwar' ? .9 : .12;
   return y * (p.mat === 'red' ? 1 : .42) * (p.corner ? .95 : 1) * (['gotic', 'born', 'passeig'].includes(p.district) ? .6 : OUT[p.district] ?? 1);
 }
-const own = (f, h) => { const p = f.plot; return { wall: 'red', color: p.color ?? h.pick(p, 'brick', [0x9c5a3e, 0x8d5139, 0xa3664a, 0x7f4836, 0x98604a, 0x8a5a44]), slab: h.pick(p, 'slab', [0xcfc7b6, 0xbdb5a4, 0xd9d3c4, 0xa9a294, 0x8f5540]), tint: h.pick(p, 'tint', [0xcfc9ba, 0x55665f, 0x8a6a45, 0x9aa5a2, 0x3f4a47, 0xb9a27c]) }; };
+const own = (f, h) => { const p = f.plot; return { wall: p.read && p.mat !== 'red' ? (p.mat === 'concrete' ? 'concrete' : 'stucco') : 'red', color: p.color ?? h.pick(p, 'brick', [0x9c5a3e, 0x8d5139, 0xa3664a, 0x7f4836, 0x98604a, 0x8a5a44]), slab: h.pick(p, 'slab', [0xcfc7b6, 0xbdb5a4, 0xd9d3c4, 0xa9a294, 0x8f5540]), tint: h.pick(p, 'tint', [0xcfc9ba, 0x55665f, 0x8a6a45, 0x9aa5a2, 0x3f4a47, 0xb9a27c]) }; };
 export const layout = (f, h) => B.layout(f, h, own(f, h)), dress = (f, h) => B.dress(f, h, own(f, h));

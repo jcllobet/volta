@@ -1,5 +1,6 @@
 // Who may speak now, what they say, how it sounds from where you are, and the words over their head.
 // The rules of a street that is lively and not noisy: one voice at a time, five seconds from one shout to the next, no line twice within four minutes.
+import { H, under } from '../land.js';
 import { Vector3 } from 'three'; import { project, clamp } from '../data.js'; import { SHORE } from '../life.js'; import { Channel } from '../sound/mixer.js';
 import { ALL } from './lines.js'; import { english } from './english.js'; import { emit } from './bus.js';
 export const GAP = 5, AGAIN = 240; const KEEP = 24, LOUD = 1.5, HOME = './data/voices/';
@@ -60,7 +61,7 @@ export class Voices {
   /** Something waits for its turn: small talk must hold its tongue. */
   get kept() { return this.queue.length > 0; }
   /** Where on the screen a place in the street is: [x, y, 0..1 size]; whoever is behind you or beside the picture is shown at its edge. */
-  spot(x, y, z, pad = 120) { const c = this.camera, v = this.V.set(x, y, z), e = c.matrixWorld.elements, d = Math.hypot(x - e[12], z - e[14]), back = (x - e[12]) * -e[8] + (z - e[14]) * -e[10] < .2, right = (x - e[12]) * e[0] + (z - e[14]) * e[2]; v.project(c); const w = innerWidth, h = innerHeight; if (back) return [right > 0 ? w - pad : pad, h * .55, 1]; return [clamp((v.x + 1) / 2 * w, pad, w - pad), clamp((1 - v.y) / 2 * h, 96, h * .8), clamp(1.25 - d / 45, .72, 1)]; }
+  spot(x, y, z, pad = 120) { const c = this.camera, v = this.V.set(x, y + H(x, z) - under(c), z), e = c.matrixWorld.elements, d = Math.hypot(x - e[12], z - e[14]), back = (x - e[12]) * -e[8] + (z - e[14]) * -e[10] < .2, right = (x - e[12]) * e[0] + (z - e[14]) * e[2]; v.project(c); const w = innerWidth, h = innerHeight; if (back) return [right > 0 ? w - pad : pad, h * .55, 1]; return [clamp((v.x + 1) / 2 * w, pad, w - pad), clamp((1 - v.y) / 2 * h, 96, h * .8), clamp(1.25 - d / 45, .72, 1)]; }
   /** Moves the words with the head they belong to. Runs after the camera. */
   draw() { const N = this.now; if (!N) return; const [x, y, k] = this.spot(N.x, (N.p.tall || 1.95) + (N.p.y || 0), N.z, 140); this.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(2)})`; }
 }

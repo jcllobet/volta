@@ -1,13 +1,13 @@
 // A soft line on the road in the real picture, from just before the wheel to some ninety metres on. It keeps to the lane one should ride in, and leads there from where one is.
 import * as THREE from 'three';
-import { at } from './ways.js';
+import { at } from './ways.js'; import { lies } from '../land.js';
 const N = 46, NEAR = 5, STEP = 2;
 
 export class RoadLine {
   constructor(scene, streets) {
     this.s = streets; const g = this.g = new THREE.BufferGeometry(); this.xyz = new Float32Array(N * 9); this.rgba = new Float32Array(N * 12); const I = []; for (let i = 0; i < N - 1; i++) { const a = i * 3; I.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); }
     g.setAttribute('position', new THREE.BufferAttribute(this.xyz, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('color', new THREE.BufferAttribute(this.rgba, 4).setUsage(THREE.DynamicDrawUsage)); g.setIndex(I);
-    const m = this.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })); m.name = 'gps line'; m.frustumCulled = false; m.renderOrder = 6; m.visible = false; scene.add(m); this.x = new Float32Array(N); this.z = new Float32Array(N); this.t = 1; this.c = new THREE.Color(); this.o = {};
+    const m = this.mesh = new THREE.Mesh(g, lies(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }))); m.name = 'gps line'; m.frustumCulled = false; m.renderOrder = 6; m.visible = false; scene.add(m); this.x = new Float32Array(N); this.z = new Float32Array(N); this.t = 1; this.c = new THREE.Color(); this.o = {};
   }
   update(dt, way, done, night, color, p) {
     this.t += dt; const m = this.mesh; if (!way || way.len - done < 8) { m.visible = false; return; } if (m.visible && this.t < .05) return; this.t = 0; m.visible = true; const { x, z, o } = this, end = Math.min(N - 1, Math.floor((way.len - done - NEAR) / STEP)); let hint = 0;
