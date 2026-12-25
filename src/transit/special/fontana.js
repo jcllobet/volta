@@ -16,5 +16,5 @@ async function look(b) {
   const e = toward(b, 'Lesseps'); await b.ends({ f: ENAMEL, top: 4.95, mouth: 3.8 }); await b.ring(e, { r: 3.12, high: 3.75, wide: .92, f: { kind: 'slats', color: '#a79b7b', gloss: .3, size: [28, 1.2] }, name: 'scrolls', draw: scrolls(), glow: .1 }); await b.signs({ y: 2.45, x: 1.7 });
 }
 export const platform = clone(look);
-export const dress = dressing({ '*': { columns: { f: { kind: 'paint', color: '#3fae3c', gloss: .8 }, r: .24, at: [[.18, .6], [.82, .6]] } } });
+export const dress = dressing({ '*': { columns: { f: { kind: 'paint', color: '#3fae3c', gloss: .8 }, r: .24, at: [[.42, .55], [.8, .7]] } } });
 export const sheet = 2560; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece
