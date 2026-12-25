@@ -89,7 +89,7 @@ export class Foot {
   }
   tick(dt) { const A = this.act; if (!A) return; A.t += dt; A.move?.(A.t, dt); this.draw(A.pose(Math.min(A.t, A.len)), A.bike); this.set(); if (A.t >= A.len) { this.act = null; A.end(); } }
   /** Forwards by d metres, round whatever stands there. How far she really got. */
-  push(d) { if (this.away) return this.pace(Math.sin(this.yaw) * d, -Math.cos(this.yaw) * d); const p = this.pos, ox = p.x, oz = p.z; p.x += Math.sin(this.yaw) * d; p.z -= Math.cos(this.yaw) * d; this.s.resolve(p, .28); this.s.bumpPosts(p, .2); return Math.hypot(p.x - ox, p.z - oz); }
+  push(d) { if (this.away) return this.pace(Math.sin(this.yaw) * d, -Math.cos(this.yaw) * d); const p = this.pos, ox = p.x, oz = p.z; p.x += Math.sin(this.yaw) * d; p.z -= Math.cos(this.yaw) * d; this.s.resolve(p, .28); this.s.bumpPosts(p, .2); const far = Math.hypot(p.x - ox, p.z - oz); if (this.way) this.enter(this.way); return far; }
   update(dt, I) {
     const B = this.bike; this.t += dt; for (const f of this.before) f(dt); this.carry(); this.doorway(); if (this.left) this.left.t += dt; if (this.act) { this.v = 0; this.tick(dt); this.y = damp(this.y, this.ground(), 16, dt); this.keepAt(); if (this.on) { this.tell(); if (this.h) this.ui.hint(this.h = ''); } return; } const still = !!this.shot; if (I.go && this.ask.open && !still) this.ask.close();
     const run = I.sprint && I.go && !still && !this.loss.indoors, tired = this.wind < .02 ? this.puffed = true : this.wind > .35 ? this.puffed = false : this.puffed, top = tired ? PACE.jog : lerp(PACE.jog + .8, PACE.run, clamp(this.wind * 3, 0, 1)), want = still || this.loss.indoors ? 0 : I.go ? run ? top : PACE.walk : I.brake ? -.95 : 0;
