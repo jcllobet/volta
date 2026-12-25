@@ -23,3 +23,6 @@ export const bend = y => { if (y > 2.28) return .51; for (let i = 1; i < BEND.le
 /** Track centre lines beyond the platforms, [z, x] from OpenStreetMap, eased onto the true lines in the station. */
 const WAY = [[[-150, -37], [-120, -21.5], [-93, -13.45], [-84, -9.5], [-79, -7.67], [-74, -5.98], [-67, -3.63], [-60, -2.39], [-55, -2.0], [-48, -1.8], [-42, -TRACK], [120, -TRACK]], [[-150, -33], [-120, -17.6], [-95, -9.84], [-90, -7.74], [-85, -5.78], [-81, -3.91], [-76, -2.2], [-68, .25], [-61, 1.45], [-54, 1.75], [-46, TRACK], [120, TRACK]]];
 export const track = (i, z) => { const L = WAY[i]; for (let k = 1; k < L.length; k++) if (z <= L[k][0]) { const a = L[k - 1], b = L[k], p = L[Math.max(0, k - 2)], q = L[Math.min(L.length - 1, k + 1)], w = b[0] - a[0], t = (z - a[0]) / w, ma = (b[1] - p[1]) / (b[0] - p[0]) * w, mb = (q[1] - a[1]) / (q[0] - a[0]) * w, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * a[1] + (t3 - 2 * t2 + t) * ma + (3 * t2 - 2 * t3) * b[1] + (t3 - t2) * mb; } return L[L.length - 1][1]; };
+
+/** The two openings in the pavement: the edge over the foot of the steps, the way they climb, half their width, their length. */
+export const WELLS = [{ kind: 'square', x: 27.1, y: 13.62, z: -90, yaw: 0, half: 2.12, long: 8.6 }, { kind: 'corner', x: 13.955, y: 7.56, z: 79.776, yaw: 1.7678, half: 1.72, long: 7.25 }];
