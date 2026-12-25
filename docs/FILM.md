@@ -126,6 +126,15 @@ writes `work/film/score.wav`, `score.png` (spectrogram, loudness) and `score-scr
 - The carol is "Fum, fum, fum" as printed in *Segona serie de cançons populars catalanes* (1909). Its first line is heard far away in shot 14 and gets no answer. When the coat leaves his shoulders (beat 4 of shot 15, after half a beat of silence) it begins again, whole, and he winks on the third "fum" (beat 10). The second half, with the whole band, starts when the wheels leave the ground (`lift`, beat 4 of shot 16); "n'és nat en una establia" is sung twice, and the last three "fum" fall on beats 7 to 9 of shot 17, counted from 0, together with "Ho, ho, ho".
 - The lines and their times go to `work/film2/voices.json`. Put recordings at `work/film2/voices/<id>.wav` and run it again: the interview then takes the real length of each line.
 
+## Key art
+
+The pictures behind the game's first screen, one for each way to go: `key_bike`, `key_pigeon`, `key_walk` (the platform) and `key_street` (the hill at blue hour). They are pages like any other but stand in `KEYART` in `src/film/shots/index.js`, not in the cut: `still` finds them, length, score and tests do not.
+
+    node tools/film.mjs still key_bike@1.5 --final --subs 40 --fps 240     3840x2160; --fps 240 shortens the shutter, so faces stay sharp
+    node tools/keyart.mjs <folder> key_bike@1.5=bike key_pigeon@0=pigeon key_street@1.1=walk key_walk@3.25=metro
+
+`tools/keyart.mjs` lays a graduated filter over the logo's side (`SHADE`), takes specks out of the sky's photograph (`SPECKS`) and writes png, two sizes of webp and a tiny one in base64. `src/film/keyart.js` holds what the pages build: `sunglow`, `motes`, `lamp`, `birds`, `terraces`, `plumes` for the pigeon, and `strike`, which reads `lead.pose` (face, head, chest, hands of Rosie). `lead.gust` and `sway` blow her hair; `lead.walk` with `from: 99` has her on foot. A shot's `halation`, `grain` and `stars` (0 to 1) turn down the red glow of film, its grain and the drawn stars; `sun` may also carry any other field of an hour, such as `hor` or `pg`.
+
 ## Credits
 
 - Face: "Male_Adult_03", Microsoft Rocketbox avatar library, MIT licence (`docs/licences/rocketbox-MIT.txt`).
