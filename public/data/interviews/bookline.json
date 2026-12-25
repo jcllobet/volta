@@ -51,7 +51,7 @@
  "hired": [ { "who":"a","say":"Table for one, from the first of the month, by the window. Do we have a name for the booking? ... We do. Welcome." }, { "who":"b","say":"I repeat: ONE person. Not eleven. I just want to be sure." } ],
  "failed": {
   "craft": { "who":"b","say":"It is a no, for now. You heard the words, but not the scooter. Sit down in a loud bar for an evening and write down what people really order. Then ring me. Literally.","why":"They liked you, but you heard the words and not the person." },
-  "fit": { "who":"a","say":"You are quick and clever. But a guest notices after two seconds whether somebody is pleased that he rings. I was not sure. I am sorry.","why":"They believe that you can do it. They were not sure that you like guests." },
+  "fit": { "who":"a","say":"You are quick and clever. But a guest hears in the first hello whether somebody is pleased about the call. I was not sure. I am sorry.","why":"They believe that you can do it. They were not sure that you like guests." },
   "nerve": { "who":"a","say":"I told you that we were full, so to speak, and you said thank you and hung up. The good ones ask: \"And at half past ten?\" Not today.","why":"You let yourself be sent away too quickly." } },
  "jobs": [
   { "title":"Sales Development Representative (SDR), Francia","url":"https://bookline.ai/trabaja-con-nosotros?role=7dc459f7-5778-463a-952e-c55e065c9280","seen":"2026-12-25","team":"Sales for France, internship in Barcelona","family":"sales","must":["French like a native speaker","no fear of the telephone","real curiosity about AI in sales"],"duties":["Find restaurants in France that we could help","Ring their owners and arrange a first meeting"] },
