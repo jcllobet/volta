@@ -1,0 +1,580 @@
+{
+ "id": "seqera",
+ "name": "Seqera",
+ "seen": "2026-12-25",
+ "site": "https://seqera.io/",
+ "room": "lab",
+ "gift": "mug",
+ "facts": [
+  "The company behind Nextflow, open software for scientific pipelines (seqera.io, adverts)",
+  "Headquarters in Barcelona, colleagues in the US, the UK and beyond",
+  "More than 100,000 scientists use Nextflow (Technical Solutions Architect advert)",
+  "The platform keeps runs reproducible and lets the data stay where it is",
+  "Clients get help from the first deployment to science in production (Services advert)"
+ ],
+ "slots": {
+  "product": "the pipeline launcher",
+  "customer": "a genomics lab in Ghent",
+  "customers": "research labs",
+  "mishap": "the sample sheet has a blank line at the end"
+ },
+ "people": {
+  "a": {
+   "cast": "office_man",
+   "name": "Guillem Lladó",
+   "title": "Runs the Barcelona side",
+   "voice": {
+    "gender": "m",
+    "age": 40,
+    "accent": "Barcelona",
+    "mood": "calm, ironic, reads every log"
+   }
+  },
+  "b": {
+   "cast": "pre-ola",
+   "name": "Ingrid Keller",
+   "title": "Repairs pipelines",
+   "voice": {
+    "gender": "f",
+    "age": 37,
+    "accent": "Zurich",
+    "mood": "direct, warm, allergic to spaces in file names"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Nora"
+ },
+ "posters": [
+  "Same in, same out",
+  "No spaces, please",
+  "final_v2_REAL.csv"
+ ],
+ "board": "What was different?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_names",
+   "where": "poster",
+   "text": "\"final_v2_REAL.csv.\" Under it hangs a collection of true file names. The newest one: \"use_this_one_not_that_one.csv\". Somebody has written: \"Which one?!\""
+  },
+  {
+   "id": "h_version",
+   "where": "demo",
+   "text": "The screen compares two runs of one pipeline. Everything is green, only one line is yellow: \"Same code. Same data. Reference genome: another edition.\""
+  },
+  {
+   "id": "h_cake",
+   "where": "desk",
+   "text": "Nora at the desk: \"When a stranger on the forum helps another stranger before we do, Guillem buys a cake. This month it is four cakes. He is delighted, and round.\""
+  },
+  {
+   "id": "h_paper",
+   "where": "bar",
+   "text": "At the bar one of them stirs his tallat: \"Ingrid once tried to repeat the figure of an old paper. Three weeks. In the end she rang the author. He had lost it, too.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Good, a fresh pair of eyes. A lab sends me its samples in a spreadsheet, and the run refuses the third one. Forty minutes I have been staring at it. Look: \"Mouse 3\". What is wrong with that mouse?",
+    "do": "point shake",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "The space. The mouse is fine, its name has a gap.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "then": "space"
+     },
+     {
+      "text": "It wants to be paid.",
+      "tone": "funny",
+      "add": {
+       "fit": 4
+      },
+      "sets": "laughed",
+      "then": "paid"
+     },
+     {
+      "text": "Nothing. Your program should be able to live with that mouse.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 2
+      },
+      "then": "live"
+     },
+     {
+      "text": "Clearly a problem of the cloud.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8
+      },
+      "then": "cloud"
+     }
+    ]
+   },
+   "space": {
+    "who": "b",
+    "say": "Forty minutes. And I made the poster about it! Do not tell anybody at the coffee corner.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "paid": {
+    "who": "a",
+    "say": "All our mice are volunteers. This one is a text file, it has no lawyer.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "live": {
+    "who": "a",
+    "say": "Ha. You are right, and it is on the list. It has been on the list since before I had grey hair.",
+    "do": "think",
+    "shot": "close"
+   },
+   "cloud": {
+    "who": "b",
+    "say": "The cloud has done many bad things to me. But it did not baptise this mouse.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find what was different",
+   "flag": "diff"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now a real one. Two groups, one in Leuven, one in Lyon. Same pipeline, same samples. Leuven finds 212 genes, Lyon finds 209. Each of them thinks the other is careless. What do you ask?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 25,
+    "options": [
+     {
+      "text": "What was not the same. Versions, settings, reference, line by line. Somewhere there is one line nobody thought worth mentioning.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "nerve": 1
+      },
+      "sets": "diff",
+      "then": "line"
+     },
+     {
+      "text": "Which edition of the reference genome each of them used. I bet a dinner on it.",
+      "tone": "bold",
+      "secret": "h_version",
+      "add": {
+       "craft": 8,
+       "nerve": 4
+      },
+      "sets": [
+       "diff",
+       "homework"
+      ],
+      "then": "edition"
+     },
+     {
+      "text": "If they have spoken to each other. Two people who only send tables will never find three genes.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "then": "talk"
+     },
+     {
+      "text": "209 and 212 is nearly the same. I would take the average.",
+      "tone": "safe",
+      "add": {
+       "craft": -10
+      },
+      "then": "average"
+     },
+     {
+      "text": "Who counted before lunch.",
+      "tone": "funny",
+      "add": {
+       "fit": 2,
+       "craft": -1
+      },
+      "sets": "laughed",
+      "then": "lunch"
+     }
+    ]
+   },
+   "line": {
+    "who": "b",
+    "say": "\"Oh, we updated one little thing.\" Every time. It is always little. I want it on my gravestone: she found the little thing.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "edition": {
+    "who": "b",
+    "say": "Dinner is on me. Leuven had the new edition, Lyon the one from the year before. Both were careful. Nobody was wrong, that is the terrible part.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "talk": {
+    "who": "a",
+    "say": "They had not. They have been citing each other for six years, and neither had the other's phone number.",
+    "do": "think",
+    "shot": "close"
+   },
+   "average": {
+    "who": "b",
+    "say": "Two hundred and ten and a half genes. I would like to meet the half one.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "lunch": {
+    "who": "a",
+    "say": "It would explain a good part of the literature.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The heart of all this is open. Anybody can take Nextflow, for nothing, today. My father had a hardware shop. He asks me: \"And what do you sell, if you give away the hammer?\"",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "The Monday after. The hammer is free. That fifty people hit the same nail and can prove it, that costs something.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "then": "nail"
+     },
+     {
+      "text": "That some people should never pay you, and that this is the point. Without them there would be no company.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 3
+      },
+      "then": "never"
+     },
+     {
+      "text": "Cake. As I hear, the forum is ruining you.",
+      "tone": "funny",
+      "secret": "h_cake",
+      "add": {
+       "fit": 6,
+       "craft": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "cake"
+     },
+     {
+      "text": "Open source is the future of software.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "craft": -3
+      },
+      "then": "future"
+     }
+    ]
+   },
+   "nail": {
+    "who": "a",
+    "say": "I will use that at Christmas lunch. He will ask what a nail costs. But I will have won three minutes.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "never": {
+    "who": "b",
+    "say": "Thank you. I was one of them. A doctoral student with no budget and a great deal of opinion. They answered me anyway.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cake": {
+    "who": "a",
+    "say": "Four this month. A woman in Brazil and a man in Finland are to blame. They have never met. I do not know where to send the slice.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "future": {
+    "who": "a",
+    "say": "He would ask what it costs per kilo.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your turn. You may ask Ingrid something technical, but then please get comfortable.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What do scientists do with it that you never planned?",
+      "tone": "honest",
+      "add": {
+       "craft": 3,
+       "fit": 4
+      },
+      "sets": "asked",
+      "then": "planned"
+     },
+     {
+      "text": "What did you break in an update, and who wrote to you first?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "broke"
+     },
+     {
+      "text": "The figure from the old paper. What was the reason in the end?",
+      "tone": "honest",
+      "secret": "h_paper",
+      "add": {
+       "craft": 4,
+       "fit": 5
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "paper"
+     },
+     {
+      "text": "Which is it now: use_this_one or not_that_one?",
+      "tone": "funny",
+      "secret": "h_names",
+      "add": {
+       "fit": 6
+      },
+      "sets": [
+       "laughed",
+       "asked",
+       "homework"
+      ],
+      "then": "which"
+     },
+     {
+      "text": "Is there anything else that you would like to know about me?",
+      "tone": "safe",
+      "add": {
+       "nerve": -8
+      },
+      "then": "me"
+     }
+    ]
+   },
+   "planned": {
+    "who": "a",
+    "say": "Everything. It was made for genomes, and then people with telescopes wrote to us. I had to look up what they were counting.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "broke": {
+    "who": "b",
+    "say": "A default value. One word. Within the hour somebody wrote, politely, with a table. Scientists are frightening when they are polite.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "paper": {
+    "who": "b",
+    "say": "He had sorted the table by hand. Once, in a hotel, before the talk. He was so relieved that somebody asked. He had wondered for eight years.",
+    "do": "think",
+    "shot": "close"
+   },
+   "which": {
+    "who": "b",
+    "say": "Neither. It was in an attachment. Of a forwarded mail. I had to lie down.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "me": {
+    "who": "a",
+    "say": "That was my question to you. You have sent it back unopened.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "We ran it twice, once each, without looking at the other's result. Same answer. Yes."
+  },
+  {
+   "who": "b",
+   "say": "Your account will be ready on Monday. Without a space in the name, I shall see to it personally."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not yet. You looked for who was wrong, and I need somebody who looks for what was different. Repeat something of your own from last year, exactly. It hurts. Then come back.",
+   "why": "They liked you, but you explained the difference before you had looked for it."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Your answers were correct, and I noticed that nobody at this table had become curious about anything. That is rare here. It is a no, and I am sorry.",
+   "why": "They believe your answers. They missed the questions you did not ask them."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "Professors will tell you that their file is fine. It is not fine. You would have believed them. Practise on me, in half a year.",
+   "why": "They need somebody who tells an expert that the file is wrong."
+  }
+ },
+ "jobs": [
+  {
+   "title": "Senior Software Engineer, Scientific AI",
+   "url": "https://jobs.ashbyhq.com/seqera.io/76fe8239-6671-48b3-a3d7-30ec3d60d0eb",
+   "seen": "2026-12-25",
+   "team": "Growth and AI, Barcelona",
+   "family": "software",
+   "must": [
+    "building software that scientists use",
+    "taking a vague problem all the way to production",
+    "practical experience with AI tools"
+   ],
+   "duties": [
+    "Build services and features for Co-Scientist",
+    "Help scientists to set up and understand their runs"
+   ]
+  },
+  {
+   "title": "Technical Solutions Architect",
+   "url": "https://jobs.ashbyhq.com/seqera.io/0e6dca4a-9d78-4ef3-b84e-eceb861448b3",
+   "seen": "2026-12-25",
+   "team": "Professional services, remote in Spain",
+   "family": "deploy",
+   "must": [
+    "setting up cloud infrastructure for a client",
+    "automating a deployment so that it repeats",
+    "finding the real need in half a request"
+   ],
+   "duties": [
+    "Install the platform inside a client's own network",
+    "Sit with a client until the need is clear"
+   ]
+  },
+  {
+   "title": "Bioinformatics Engineer, Services",
+   "url": "https://jobs.ashbyhq.com/seqera.io/293aac10-51c3-4af1-9eff-7dcc07e3f7f9",
+   "seen": "2026-12-25",
+   "team": "Customer experience, Spain",
+   "family": "science",
+   "must": [
+    "strong knowledge of Nextflow and nf-core",
+    "programming in Groovy, Python or R",
+    "explaining technical work to clients"
+   ],
+   "duties": [
+    "Build pipelines that clients can run again",
+    "Train scientists to use the platform"
+   ]
+  },
+  {
+   "title": "Senior Accountant",
+   "url": "https://jobs.ashbyhq.com/seqera.io/63e3ff35-f7eb-4bf4-b6fd-905554deec99",
+   "seen": "2026-12-25",
+   "team": "Finance, Barcelona",
+   "family": "finance",
+   "must": [
+    "closing two companies within three working days",
+    "handling revenue, payables and tax on your own",
+    "openness to accounting tools with AI"
+   ],
+   "duties": [
+    "Own billing and follow up overdue invoices",
+    "Prepare the monthly figures for both entities"
+   ]
+  },
+  {
+   "title": "Business Operations Analyst",
+   "url": "https://jobs.ashbyhq.com/seqera.io/7de6d5b9-b1e7-4481-a01d-f712f1457144",
+   "seen": "2026-12-25",
+   "team": "Business operations, Barcelona or London",
+   "family": "operations",
+   "must": [
+    "keeping sales data in Salesforce reliable",
+    "reports that people can act on",
+    "repairing the cause and not the symptom"
+   ],
+   "duties": [
+    "Find deals whose closing date has long passed",
+    "Prepare the numbers for the forecast call"
+   ]
+  },
+  {
+   "title": "Senior Talent Partner",
+   "url": "https://jobs.ashbyhq.com/seqera.io/6c1a8fa2-5123-4ab3-a5c2-2874bf6fc41c",
+   "seen": "2026-12-25",
+   "team": "People, hybrid in Barcelona",
+   "family": "people",
+   "must": [
+    "hiring engineers and bioinformaticians",
+    "patience with a search that takes long",
+    "using AI in the daily work"
+   ],
+   "duties": [
+    "Lead a search from first message to first day",
+    "Make the company known before a role opens"
+   ]
+  },
+  {
+   "title": "Head of Legal",
+   "url": "https://jobs.ashbyhq.com/seqera.io/601b1cb9-c19d-4a38-bf5d-ee30f31fedc6",
+   "seen": "2026-12-25",
+   "team": "Legal, UK or Spain",
+   "family": "finance",
+   "must": [
+    "a qualification in England and Wales or the US",
+    "negotiating software contracts across borders",
+    "knowing when to escalate and when not"
+   ],
+   "duties": [
+    "Lead the legal team and set its priorities",
+    "Negotiate licences, data and research agreements"
+   ]
+  },
+  {
+   "title": "Software Engineer, Platform",
+   "url": "https://jobs.ashbyhq.com/seqera.io/a3ab4ac9-3be9-49d1-aa43-fe33ad7c67c2",
+   "seen": "2026-12-25",
+   "team": "Platform team, Barcelona",
+   "family": "software",
+   "must": [
+    "building APIs in Java or Groovy",
+    "front-end work in Angular",
+    "owning one area from end to end"
+   ],
+   "duties": [
+    "Design APIs that launch pipelines in the cloud",
+    "Write tests from the browser down to the server"
+   ]
+  }
+ ],
+ "color": "#0b8e74"
+}

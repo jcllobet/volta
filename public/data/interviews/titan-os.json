@@ -1,0 +1,571 @@
+{
+ "id": "titan-os",
+ "name": "Titan OS",
+ "seen": "2026-12-25",
+ "site": "https://www.titanos.tv/",
+ "room": "glass",
+ "gift": "cap",
+ "facts": [
+  "An independent operating system for connected televisions (titanos.tv)",
+  "It runs on devices of brands such as Philips, AOC and JVC (adverts)",
+  "It earns with advertising and shares the revenue with manufacturers (titanos.tv)",
+  "Its home screen is there so that people search less and watch more (titanos.tv)",
+  "Office at Plaça de Catalunya 9 (sheet)"
+ ],
+ "slots": {
+  "product": "the home screen of the television",
+  "customer": "a viewer in Lleida",
+  "customers": "viewers",
+  "mishap": "the volume jumps when the adverts begin"
+ },
+ "people": {
+  "a": {
+   "cast": "chore_man",
+   "name": "Edu Vilaplana",
+   "title": "Runs the floor at Plaça de Catalunya",
+   "voice": {
+    "gender": "m",
+    "age": 43,
+    "accent": "Alcoi",
+    "mood": "sociable, restless thumb, hates scrolling"
+   }
+  },
+  "b": {
+   "cast": "sat-aina",
+   "name": "Naima Toledano",
+   "title": "Keeps thirty televisions awake",
+   "voice": {
+    "gender": "f",
+    "age": 31,
+    "accent": "Barcelona",
+    "mood": "sharp ears, deadpan, protective of old machines"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Laura"
+ },
+ "posters": [
+  "Three clicks to a film",
+  "The thumb is right",
+  "Somebody is watching"
+ ],
+ "board": "What comes first at nine?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_snail",
+   "where": "demo",
+   "text": "A wall of televisions, all with the same football match. One is four seconds behind the others. Somebody has drawn a snail on its frame."
+  },
+  {
+   "id": "h_clicks",
+   "where": "poster",
+   "text": "\"Three clicks to a film.\" In small letters under it, with a date: \"Four. I have counted. N.\""
+  },
+  {
+   "id": "h_ears",
+   "where": "desk",
+   "text": "Laura at the desk: \"Naima does not need to look. She hears the little click sounds and knows which menu you have got lost in.\""
+  },
+  {
+   "id": "h_fifty",
+   "where": "bar",
+   "text": "At the bar: \"On film night Edu may not hold the remote any more. It took him fifty minutes to choose. He makes the thing that is supposed to help with that.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Sit, sit. Yes, on the sofa, this is the workplace. Thirty televisions, thirty remote controls, and one of them is between the cushions. I believe you are sitting on it. What is on?",
+    "do": "sit",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "The settings, in Finnish. I only wanted to go back.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 3
+      },
+      "then": "finnish"
+     },
+     {
+      "text": "A very nice picture.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -4
+      },
+      "then": "nice"
+     },
+     {
+      "text": "Naima, close your eyes. I am pressing. Where am I?",
+      "tone": "bold",
+      "secret": "h_ears",
+      "add": {
+       "nerve": 4,
+       "fit": 4
+      },
+      "sets": "homework",
+      "then": "ears"
+     },
+     {
+      "text": "The news. A candidate has sat on something.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "news"
+     },
+     {
+      "text": "Fourteen rows of pictures, and I still could not tell you one film.",
+      "tone": "bold",
+      "add": {
+       "nerve": 4,
+       "craft": 3
+      },
+      "then": "rows"
+     }
+    ]
+   },
+   "finnish": {
+    "who": "b",
+    "say": "Everybody ends up in Finnish once. From there it is up, up, left, and trust.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "nice": {
+    "who": "b",
+    "say": "The picture comes from the factory. We are everything that you complained about just now, but quietly.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "ears": {
+    "who": "b",
+    "say": "Settings. Sound. Second line. Now you are pressing back. ... And now you are pretending that you did not.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "news": {
+    "who": "a",
+    "say": "And the reporter says he is still sitting there! Give it to me. No, the other one.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "rows": {
+    "who": "a",
+    "say": "Thank you. I say that in every meeting. They always reply with a twelfth row.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Fill the first row for a family at nine",
+   "flag": "nine"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Saturday, nine in the evening. Four people, one sofa, one bowl of crisps. The television goes on. Five things want to stand in front. There is room for two.",
+    "do": "point",
+    "shot": "board",
+    "task": {
+     "kind": "pick",
+     "ask": "Which two come first?",
+     "items": [
+      "Try our new settings page",
+      "Live football, starts in three minutes",
+      "New: thirty series with detectives",
+      "Go on watching: episode four, 22 minutes left",
+      "An advert for a lawnmower"
+     ],
+     "right": [
+      1,
+      3
+     ],
+     "count": 2,
+     "good": {
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "nine",
+      "then": "good"
+     },
+     "ok": {
+      "add": {
+       "craft": 3
+      },
+      "sets": "nine",
+      "then": "ok"
+     },
+     "bad": {
+      "add": {
+       "craft": -7,
+       "fit": -2
+      },
+      "then": "bad"
+     }
+    }
+   },
+   "good": {
+    "who": "b",
+    "say": "What starts and what they had not finished. Everything else can wait until the crisps are gone.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ok": {
+    "who": "b",
+    "say": "One of them. With the other one you have started a family discussion. It lasts until a quarter to ten.",
+    "do": "think",
+    "shot": "close"
+   },
+   "bad": {
+    "who": "a",
+    "say": "They have switched over to the telephone. All four. We have lost a whole sofa.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "I will ask you what my neighbour asks me on the stairs: \"I paid for that television. Why is there an advert on it?\" He is a polite man. He carries his bicycle while he says it.",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Because people love relevant content.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "relevant"
+     },
+     {
+      "text": "He is right to ask. Tell him what the set would cost without it, and let him choose.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "choose"
+     },
+     {
+      "text": "One advert, clearly an advert, and never where the thumb lands by itself. That one you can defend on the stairs.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 4
+      },
+      "then": "thumb"
+     },
+     {
+      "text": "Hold the bicycle for him first. Then he hears you better.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "bike"
+     }
+    ]
+   },
+   "relevant": {
+    "who": "b",
+    "say": "Last night mine was for a lawnmower. I live on the fifth floor.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "choose": {
+    "who": "a",
+    "say": "... I know that number. I have never said it aloud on the stairs. Perhaps I should.",
+    "do": "think",
+    "shot": "close"
+   },
+   "thumb": {
+    "who": "b",
+    "say": "We have a word for the other kind: \"accident\". It counts very well and nobody comes back.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bike": {
+    "who": "a",
+    "say": "Twelve years in that house, and I have never thought of it. That is embarrassing.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now you hold the remote. Ask. If it takes longer than fifty minutes, Naima chooses.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "After the fifty minutes: what did you watch in the end?",
+      "tone": "funny",
+      "secret": "h_fifty",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "fifty"
+     },
+     {
+      "text": "Why do you keep the one with the snail?",
+      "tone": "honest",
+      "secret": "h_snail",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "snail"
+     },
+     {
+      "text": "Three clicks or four? There seem to be two opinions on your wall.",
+      "tone": "bold",
+      "secret": "h_clicks",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "clicks"
+     },
+     {
+      "text": "Who can switch off something that everybody hates, and how long does it take?",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "off"
+     },
+     {
+      "text": "No, I have seen everything. Great screens.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "fifty": {
+    "who": "a",
+    "say": "The first one. It is always the first one. That is the most expensive sentence in our trade.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "snail": {
+    "who": "b",
+    "say": "Because in some kitchen it is the best television they own. If it runs on the snail, it runs. I love that snail.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "clicks": {
+    "who": "b",
+    "say": "Four! He does not count the one that wakes it up. A click is a click.",
+    "do": "point",
+    "shot": "close"
+   },
+   "off": {
+    "who": "a",
+    "say": "Anybody here, by standing up and saying it. After that, three weeks. The standing up is the slow part.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "We did not make the screens. We are what happens when you press.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "That took us less than fifty minutes, so I did not choose alone. Yes. Come. The sofa is a workplace, but you will get a table as well."
+  },
+  {
+   "who": "b",
+   "say": "One rule: nobody unplugs the snail. Welcome."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not now. You looked at the picture, and we live in the two seconds before the picture. Watch your family choose a film. Do not touch anything. Write it all down. Then come back.",
+   "why": "You watched the picture, not the family in front of it."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You know a lot. But there are thirty televisions and one sofa here, and I could not see all of us on it. That makes it a no.",
+   "why": "Neither of them could picture you on that sofa at nine on a Saturday."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Whenever I changed the channel you came along. I am spoilt, I do that all day. I need somebody who takes the remote away from me. Next time, please do.",
+   "why": "Each time they changed the channel, you came along."
+  }
+ },
+ "jobs": [
+  {
+   "title": "Global Business Development Manager, Apps and FAST",
+   "url": "https://apply.workable.com/j/F2D9EEAF93/",
+   "seen": "2026-12-25",
+   "team": "Business Development, Barcelona",
+   "family": "sales",
+   "must": [
+    "negotiating with content partners",
+    "business cases that hold",
+    "partnerships that last after the signature"
+   ],
+   "duties": [
+    "Bring new apps and channels onto the television",
+    "Renegotiate the agreements that already exist"
+   ]
+  },
+  {
+   "title": "Lead Data Scientist",
+   "url": "https://apply.workable.com/j/8C96A89572/",
+   "seen": "2026-12-25",
+   "team": "Data, hybrid in Barcelona",
+   "family": "data",
+   "must": [
+    "six years or more in data science",
+    "data products that went to production",
+    "solid statistics"
+   ],
+   "duties": [
+    "Build audiences and models for advertising",
+    "Decide when the simple solution is good enough"
+   ]
+  },
+  {
+   "title": "Lead Ad Tech",
+   "url": "https://apply.workable.com/j/E5C84C3F1E/",
+   "seen": "2026-12-25",
+   "team": "Technology, Barcelona",
+   "family": "software",
+   "must": [
+    "solid production experience with Go",
+    "two years or more of leading engineers",
+    "designing fast distributed systems"
+   ],
+   "duties": [
+    "Build the services that deliver the adverts",
+    "Lead and grow a team of engineers"
+   ]
+  },
+  {
+   "title": "Senior Accountant",
+   "url": "https://apply.workable.com/j/15E4F50490/",
+   "seen": "2026-12-25",
+   "team": "Finance, Barcelona",
+   "family": "finance",
+   "must": [
+    "five to eight years in financial accounting",
+    "knowledge of GAAP and IFRS",
+    "advanced Excel"
+   ],
+   "duties": [
+    "Manage the close of month, quarter and year",
+    "Be the person the external auditors talk to"
+   ]
+  },
+  {
+   "title": "Full Stack Developer",
+   "url": "https://apply.workable.com/j/2602FC5BA7/",
+   "seen": "2026-12-25",
+   "team": "Technology, Barcelona",
+   "family": "software",
+   "must": [
+    "two years or more with TypeScript and React",
+    "experience with Replit",
+    "a working knowledge of PostgreSQL"
+   ],
+   "duties": [
+    "Keep the advertising platform running and growing",
+    "Find the root of a bug, not only the bug"
+   ]
+  },
+  {
+   "title": "BI Analyst",
+   "url": "https://apply.workable.com/j/5ECA429992/",
+   "seen": "2026-12-25",
+   "team": "Data, Barcelona",
+   "family": "data",
+   "must": [
+    "six years or more as an analyst",
+    "high proficiency in Python and dbt",
+    "telling a story with data"
+   ],
+   "duties": [
+    "Turn the goals of a team into numbers it can follow",
+    "Build dashboards that people understand"
+   ]
+  },
+  {
+   "title": "Legal Intern",
+   "url": "https://apply.workable.com/j/581A336670/",
+   "seen": "2026-12-25",
+   "team": "Legal, Barcelona",
+   "family": "finance",
+   "must": [
+    "law studies, running or just finished",
+    "strong English",
+    "attention to detail"
+   ],
+   "duties": [
+    "Help to review NDAs and commercial contracts",
+    "Research media and advertising law in several countries"
+   ]
+  },
+  {
+   "title": "Product Intern",
+   "url": "https://apply.workable.com/j/2B39B2CCE7/",
+   "seen": "2026-12-25",
+   "team": "Product, Barcelona",
+   "family": "product",
+   "must": [
+    "a curiosity about digital products",
+    "an organised, analytical head",
+    "fluent English"
+   ],
+   "duties": [
+    "Write user stories and acceptance criteria",
+    "Collect what users say and what the market does"
+   ]
+  }
+ ],
+ "color": "#f6434e"
+}

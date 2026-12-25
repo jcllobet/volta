@@ -1,0 +1,433 @@
+{
+ "id": "saye",
+ "name": "saye",
+ "seen": "2026-12-25",
+ "site": "https://sayebrand.factorial.es/",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "Trainers and clothes from Barcelona, vegan, with bio-based, recycled and organic materials (sayebrand.com)",
+  "The name is short for \"Say Yes to Change\" (sayebrand.com)",
+  "Sells worn pairs again, \"Pre-Loved Edit\" (sayebrand.com)",
+  "A small team on the fourth floor of Ciutat de Granada 28 (careers page)",
+  "Welcome lunch, and a library called \"Cultiva\" (careers page)"
+ ],
+ "slots": {
+  "product": "the white trainer",
+  "customer": "a shoe shop in Girona",
+  "customers": "people who look at their shoes",
+  "mishap": "two left shoes come in one box"
+ },
+ "people": {
+  "a": {
+   "cast": "polo_man",
+   "name": "Adrià Farràs",
+   "title": "Runs the brand",
+   "voice": {
+    "gender": "m",
+    "age": 38,
+    "accent": "Elx",
+    "mood": "thoughtful, enthusiastic, honest to a fault"
+   }
+  },
+  "b": {
+   "cast": "student_m",
+   "name": "Teo Golobart",
+   "title": "Draws the shoes and wears them out",
+   "voice": {
+    "gender": "m",
+    "age": 27,
+    "accent": "Barcelona, Poblenou",
+    "mood": "playful, restless, walks everywhere"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Alba"
+ },
+ "posters": [
+  "Left. Left. Oh no.",
+  "Walk first. Then talk.",
+  "White until Sunday"
+ ],
+ "board": "What is it when it is old?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_km",
+   "where": "bar",
+   "text": "On the bar stands a pair of trainers, completely finished. A colleague: \"Teo's test pair. 1,100 kilometres. On the last day he went up to Tibidabo and apologised to them.\""
+  },
+  {
+   "id": "h_window",
+   "where": "demo",
+   "text": "A row of photos on the screen: the same sole, every day, in a shop window. Day 1 white. Day 9 ivory. Day 21: butter. Someone has written \"toast?\" next to day 30."
+  },
+  {
+   "id": "h_left",
+   "where": "poster",
+   "text": "\"Left. Left. Oh no.\" Below it a letter from a customer: \"Dear all, I have two left ones. My brother is happy, he has two right ones from you. We are now meeting again more often.\""
+  },
+  {
+   "id": "h_worn",
+   "where": "desk",
+   "text": "Alba at the desk: \"People send us their old pairs, and sometimes there is a note in them. 'These were in Lisbon.' Adrià reads them all. He keeps the notes, we sell the shoes.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Excuse us, we always look at the shoes first. It is a professional disease. Yours are ... aha. Would you please tell us about them? From the bottom up.",
+    "do": "point",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Four years old, second sole, and the left one squeaks when it rains. I like them all the same.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 5
+      },
+      "then": "squeak"
+     },
+     {
+      "text": "They are not from you. And I would like to know what yours would have to be able to do better.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 5
+      },
+      "then": "other"
+     },
+     {
+      "text": "Both of them are different feet. I hear that is not a matter of course with you.",
+      "tone": "funny",
+      "secret": "h_left",
+      "add": {
+       "craft": 1,
+       "fit": 6,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "left"
+     },
+     {
+      "text": "I bought new ones for today.",
+      "tone": "safe",
+      "add": {
+       "craft": -1,
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "new"
+     }
+    ]
+   },
+   "squeak": {
+    "who": "b",
+    "say": "Second sole! Adrià, a second sole! May I hear it squeak? No, honestly. I am collecting.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "other": {
+    "who": "a",
+    "say": "Good. The heel. Yours is better there, I see it from here, and it has annoyed me since you walked in.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "left": {
+    "who": "a",
+    "say": "That was one box! One! ... The brothers have been having lunch together every month since. I consider it our greatest success.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "new": {
+    "who": "b",
+    "say": "One hears it. They are still talking to the floor in the formal way.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Decide about the sole that turns yellow",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "New sole, made of plants. Beautiful, light, it grips. In five weeks it is supposed to go on sale. Only: in a shop window it turns yellow after three weeks. It holds just as well. But it is yellow. What now?",
+    "do": "think",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "Do not hide it. Either postpone it, or sell it as a shoe that changes, and show the photos.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3,
+       "nerve": 1
+      },
+      "sets": "why",
+      "then": "show"
+     },
+     {
+      "text": "Begin with butter. If on day twenty-one it is beautiful, then make it in that colour from the start.",
+      "tone": "bold",
+      "secret": "h_window",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "butter"
+     },
+     {
+      "text": "Sell it. In three weeks they will have bought it already.",
+      "tone": "safe",
+      "add": {
+       "craft": -6,
+       "fit": -2,
+       "nerve": -1
+      },
+      "then": "sell"
+     },
+     {
+      "text": "Close the blinds in the shops.",
+      "tone": "funny",
+      "add": {
+       "craft": -1,
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "blinds"
+     }
+    ]
+   },
+   "show": {
+    "who": "b",
+    "say": "Jeans do it as well! They get lighter, and people pay more for that. A shoe that becomes yours. ... I need a pencil.",
+    "do": "write",
+    "shot": "close"
+   },
+   "butter": {
+    "who": "b",
+    "say": "Day twenty-one! That was my favourite, too! I did not dare to say so. Everybody was so sad about the white.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sell": {
+    "who": "a",
+    "say": "Then we have a few hundred people with yellow shoes and a good memory. And our name means yes. They would then say no.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "blinds": {
+    "who": "a",
+    "say": "The shop in Girona did suggest that. They sold umbrellas in the dark for a week.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "I say it before somebody else does. The most sustainable shoe is the one that is already standing in your hall. And I live from selling you a new one. Every morning I get dressed with that sentence. What do I do with it?",
+    "do": "sit",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Say it to the customers, too. And then sell only to those whose old pair is really finished.",
+      "tone": "honest",
+      "add": {
+       "craft": 3,
+       "fit": 4,
+       "nerve": 2
+      },
+      "then": "say"
+     },
+     {
+      "text": "Make one that lasts so long that you see the same customer only every five years. And do the sums honestly.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 5
+      },
+      "then": "five"
+     },
+     {
+      "text": "The old ones come back to you, with a note in them. A shoe that has been in Lisbon is not a new one.",
+      "tone": "honest",
+      "secret": "h_worn",
+      "add": {
+       "craft": 2,
+       "fit": 5,
+       "nerve": 1
+      },
+      "sets": "homework",
+      "then": "note"
+     },
+     {
+      "text": "Sustainability is part of our DNA.",
+      "tone": "safe",
+      "add": {
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "dna"
+     }
+    ]
+   },
+   "say": {
+    "who": "b",
+    "say": "\"Do you really need these?\" in the shopping basket. I once suggested that as a joke. Alba laughed. He did not.",
+    "do": "think",
+    "shot": "close"
+   },
+   "five": {
+    "who": "a",
+    "say": "I did the sums. They work. Just about, with a small team, and without a second pair in the box \"to match\". It is the only sheet of figures that I like looking at.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "note": {
+    "who": "a",
+    "say": "I have a hundred and twelve of them. \"Got married in these.\" How am I supposed to throw a shoe like that away? One gives it a new lace and a second wedding.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "dna": {
+    "who": "b",
+    "say": "We have checked. It is mostly laces.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Come on, we ask on the move. Two rounds round the table. One thinks better when one is walking.",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "What does one say to a pair of shoes on Tibidabo?",
+      "tone": "funny",
+      "secret": "h_km",
+      "add": {
+       "craft": 1,
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "tibi"
+     },
+     {
+      "text": "Which part of a shoe does nobody appreciate?",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "sets": "asked",
+      "then": "part"
+     },
+     {
+      "text": "What did you want to make and then left alone, because it was not honest?",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "fit": 1,
+       "nerve": 5
+      },
+      "sets": "asked",
+      "then": "honest"
+     },
+     {
+      "text": "Do I get a pair for free?",
+      "tone": "safe",
+      "add": {
+       "fit": -1,
+       "nerve": -7
+      },
+      "then": "free"
+     }
+    ]
+   },
+   "tibi": {
+    "who": "b",
+    "say": "\"You were good. It was the cobblestones.\" And then one goes down in socks. It is a long way. I had underestimated that part.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "part": {
+    "who": "b",
+    "say": "The heel counter. Nobody knows what it is called. If it is good, one never thinks of it. If it is bad, one thinks of nothing else. I would like to be one.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "honest": {
+    "who": "a",
+    "say": "A green one. With leaves on it. The leaf was printed, the shoe was quite ordinary. It would have sold brilliantly. It hangs in the toilet, as a warning.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "free": {
+    "who": "a",
+    "say": "A welcome present, yes. Walk another round and ask me something that squeaks.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes. It is our name, after all, we do not say it lightly. Yes."
+  },
+  {
+   "who": "b",
+   "say": "One left, one right, I have checked twice. Put them on. We are going to lunch on foot."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not yet. You wanted to talk about the shoe, and I had wanted you to turn it over. Everything stands on the sole. Take one of your own apart tonight. Then come by again, in the other pair.",
+   "why": "They liked you, but you stayed on the surface."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You are good. But there are few of us, and at lunch we all sit at one table. I looked for the thing that you love, and you only told me what you can do. It is a no.",
+   "why": "They know what you can do. They do not know what you love."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "The yellow sole. I saw that you did not like my idea. And you said: \"Great.\" We are called yes, but not that kind of yes. Come again and say no to me.",
+   "why": "You said yes to something that you did not believe in."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "design",
+  "marketing",
+  "operations"
+ ],
+ "color": "#24364f"
+}

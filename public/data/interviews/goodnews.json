@@ -1,0 +1,483 @@
+{
+ "id": "goodnews",
+ "name": "GoodNews",
+ "seen": "2026-12-25",
+ "site": "https://goodnews.coffee/",
+ "room": "garden",
+ "gift": "mug",
+ "facts": [
+  "Born in Barcelona in 2020, with the aim of giving newspaper kiosks a second life as meeting places (careers page)",
+  "More than 40 spots: Barcelona, both big airports, Madrid, Paris, Amsterdam (careers page)",
+  "Speciality coffee, functional drinks and ceremonial matcha; thermos flasks with charms to hang on them (goodnews.coffee)",
+  "Staff drink for free during their shift (careers page)"
+ ],
+ "slots": {
+  "product": "the thermos",
+  "customer": "a nurse on her way to the first shift",
+  "customers": "regulars",
+  "mishap": "somebody gets the oat milk of the person behind"
+ },
+ "people": {
+  "a": {
+   "cast": "chore_man",
+   "name": "Òscar Miralles",
+   "title": "Runs the kiosks",
+   "voice": {
+    "gender": "m",
+    "age": 39,
+    "accent": "Barcelona",
+    "mood": "sunny, restless, up since five"
+   }
+  },
+  "b": {
+   "cast": "student_m",
+   "name": "Thiago Moura",
+   "title": "Opens the first shutter",
+   "voice": {
+    "gender": "m",
+    "age": 27,
+    "accent": "Brazilian",
+    "mood": "gentle, funny, remembers every order"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Mar"
+ },
+ "posters": [
+  "Today: nothing bad",
+  "Whisk it, do not stir",
+  "Name on the cup: \"Me\""
+ ],
+ "board": "What the queue taught us",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_name",
+   "where": "poster",
+   "text": "\"Name on the cup: Me.\" Below hang the best ones: \"Not Him\", \"Mama 2\", \"Whoever Pays\". One cup only says \"Sorry\". Nobody remembers that story."
+  },
+  {
+   "id": "h_queue",
+   "where": "demo",
+   "text": "A drawing of a queue on the screen. Over every head is a number: the minutes until their train. Over the last one it says: \"On holiday. Has all day. Will ask.\""
+  },
+  {
+   "id": "h_press",
+   "where": "desk",
+   "text": "Mar at the desk: \"An old gentleman still asks Thiago for his newspaper every morning. So Thiago buys one at the station and hands it over with the cortado.\""
+  },
+  {
+   "id": "h_shutter",
+   "where": "bar",
+   "text": "At the bar: \"The shutter in the first kiosk sticks. You kick it at the bottom left. Òscar never lets anybody repair it. He says it has to be learnt.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Good morning! Two cups. One matcha was whisked by me, the other one by Òscar. He does not know that I am asking you. Which one do we pour away?",
+    "do": "stand coffee",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "The left one. There are lumps at the bottom, somebody was in a hurry.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "then": "lumps"
+     },
+     {
+      "text": "Neither. I am thirsty, and I came on foot.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "fit": 1
+      },
+      "then": "thirsty"
+     },
+     {
+      "text": "They are both delicious, really.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -2
+      },
+      "then": "both"
+     },
+     {
+      "text": "The green one.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "green"
+     }
+    ]
+   },
+   "lumps": {
+    "who": "a",
+    "say": "It was mine. I was on the telephone with Paris. You whisk with the wrist and with your whole head, or you leave it alone.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "thirsty": {
+    "who": "b",
+    "say": "Look, Òscar, somebody who drinks the evidence.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "both": {
+    "who": "b",
+    "say": "One of them tastes like a lawn. I have seen your eyebrow, you know which one.",
+    "do": "think",
+    "shot": "close"
+   },
+   "green": {
+    "who": "b",
+    "say": "I have been doing this for four years, and nobody has said that. I am so happy.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get the queue to its train",
+   "flag": "queue"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Ten past eight, nine people. First in the queue is a visitor. He wants to know what \"ceremonial\" means, and whether the thermos comes in cherry. Fourth is a nurse, her train goes in five minutes. You are alone. Go.",
+    "do": "point",
+    "shot": "board",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "I start his matcha and talk while I whisk. And over his shoulder I ask the nurse: \"The usual?\"",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "queue",
+      "then": "usual"
+     },
+     {
+      "text": "One after the other. Everybody in the queue is equally important.",
+      "tone": "safe",
+      "add": {
+       "fit": -2,
+       "craft": -3
+      },
+      "then": "order"
+     },
+     {
+      "text": "I ask down the queue who has a train to catch. The one on holiday always says: \"Please, go ahead.\"",
+      "tone": "bold",
+      "secret": "h_queue",
+      "add": {
+       "craft": 10,
+       "nerve": 2
+      },
+      "sets": [
+       "queue",
+       "homework"
+      ],
+      "then": "train"
+     },
+     {
+      "text": "I tell him that we are out of matcha. Then it goes faster.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "out"
+     }
+    ]
+   },
+   "usual": {
+    "who": "b",
+    "say": "Three hands. That is the whole job: one for the milk, one for the card reader, one to wave.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "order": {
+    "who": "a",
+    "say": "Fair. And the nurse is on the platform without coffee, being treated equally.",
+    "do": "think",
+    "shot": "close"
+   },
+   "train": {
+    "who": "a",
+    "say": "Always! And then he is proud all day that he has saved a life. We send him home with two good stories.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "out": {
+    "who": "b",
+    "say": "He can see it. It is behind you. It is very green.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "There were newspapers in this kiosk before us. A man sold them here for thirty years. Some mornings I look at our pink flasks and wonder: did we save the place, or only the roof?",
+    "do": "coffee",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Only the roof, so far. The rest depends on whether anybody stops here for longer than the coffee takes.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "roof"
+     },
+     {
+      "text": "A closed kiosk is a metal box. If people say good morning here, he would recognise it.",
+      "tone": "honest",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "then": "morning"
+     },
+     {
+      "text": "Print is dead, that is how it is with progress.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "dead"
+     },
+     {
+      "text": "You buy a newspaper every day and hand it over with a cortado. I think you know the answer.",
+      "tone": "bold",
+      "secret": "h_press",
+      "add": {
+       "fit": 8,
+       "nerve": 2
+      },
+      "sets": "homework",
+      "then": "cortado"
+     }
+    ]
+   },
+   "roof": {
+    "who": "a",
+    "say": "Ouch. ... Right. We put two stools outside last winter. That was the best meeting we ever had, and it was about two stools.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "morning": {
+    "who": "b",
+    "say": "He would say that the coffee is too expensive, and he would stay for an hour.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "dead": {
+    "who": "a",
+    "say": "So was the kiosk. Look around you.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "cortado": {
+    "who": "b",
+    "say": "... It is on my way. And he tells me the football, so I do not have to read it.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Come on, now you. I have until the milk comes. The milk always comes when it gets interesting.",
+    "do": "lean",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What do you see from inside the kiosk that nobody sees from outside?",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "sets": "asked",
+      "then": "inside"
+     },
+     {
+      "text": "Bottom left, with the foot? May I try the shutter?",
+      "tone": "funny",
+      "secret": "h_shutter",
+      "add": {
+       "fit": 8,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "shutter"
+     },
+     {
+      "text": "What happened to the person whose cup says \"Sorry\"?",
+      "tone": "funny",
+      "secret": "h_name",
+      "add": {
+       "fit": 8,
+       "craft": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "sorry"
+     },
+     {
+      "text": "Do the shifts really start that early?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "early"
+     }
+    ]
+   },
+   "inside": {
+    "who": "b",
+    "say": "Knees. You learn to know people by their knees and their dogs. I recognised a customer at the beach, and I could not explain to him how.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "shutter": {
+    "who": "a",
+    "say": "Tomorrow at six. The whole street hears whether you are one of us.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "sorry": {
+    "who": "b",
+    "say": "He ordered two. An hour later a woman came by with one of the cups and bought him a croissant. That is all we know, and we talk about it every week.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "early": {
+    "who": "b",
+    "say": "At six. In June you get the sunrise with it. In January you get me, singing.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Yes! I knew it when you drank the evidence, or when you did not. I always know it at the beginning, and then Òscar asks forty questions."
+  },
+  {
+   "who": "a",
+   "say": "Your name goes on the cup. Your real one, please. We already have a \"Me\"."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "a",
+   "say": "Not today. You had good ideas for the kiosk and none for the queue, and the queue is the kiosk. Stand beside any bar at eight in the morning and only watch the hands. Then come and see me.",
+   "why": "They liked your ideas, but at ten past eight somebody has to make the coffee."
+  },
+  "fit": {
+   "who": "b",
+   "say": "I do not like saying this before the second coffee: no. You were polite the whole time, and I still do not know how you take your coffee. Here people come for four euros and for being seen.",
+   "why": "You did nothing wrong. They missed the warmth that brings people back the next morning."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "No. You looked at me before every answer. At six in the morning I am not there, and the shutter sticks, and somebody has to decide to kick it.",
+   "why": "They need somebody who decides alone, early, and with cold hands."
+  }
+ },
+ "jobs": [
+  {
+   "title": "Junior International Brand Partnerships & Growth",
+   "url": "https://careers.goodnewsco.es/es/jobs/8910383-junior-international-brand-partnerships-growth",
+   "seen": "2026-12-25",
+   "team": "Marketing and PR, Barcelona",
+   "family": "marketing",
+   "must": [
+    "one to three years in PR, brands or partnerships",
+    "excellent English and Spanish",
+    "a nose for what is happening in other cities"
+   ],
+   "duties": [
+    "Find people and places that suit the brand",
+    "Pitch an idea to a partner and make it happen"
+   ]
+  },
+  {
+   "title": "Graphic Designer, Brand & Trade Marketing",
+   "url": "https://careers.goodnewsco.es/es/jobs/8910075-graphic-designer-brand-trade-marketing-ia-advanced",
+   "seen": "2026-12-25",
+   "team": "Marketing, Barcelona, two days from home",
+   "family": "design",
+   "must": [
+    "three years of graphic design",
+    "a very good eye for type and colour",
+    "taking a design all the way to the printer"
+   ],
+   "duties": [
+    "Design menus, posters and windows for the shops",
+    "Work with printers until it hangs on the wall"
+   ]
+  },
+  {
+   "title": "Staff for GoodNews Aeropuerto Barcelona",
+   "url": "https://careers.goodnewsco.es/es/jobs/7683109-staff-for-goodnews-aeropuerto-barcelona",
+   "seen": "2026-12-25",
+   "team": "Shops, Terminal 1, El Prat",
+   "family": "hands",
+   "must": [
+    "staying calm when the queue is long",
+    "being good with customers",
+    "keeping the store room in order"
+   ],
+   "duties": [
+    "Make coffee and matcha for people with a flight",
+    "Bake, restock and close the shop"
+   ]
+  },
+  {
+   "title": "Staff / Barista for GoodNews Barcelona",
+   "url": "https://careers.goodnewsco.es/es/jobs/1880840-staff-barista-for-goodnews-barcelona",
+   "seen": "2026-12-25",
+   "team": "Shops, Barcelona",
+   "family": "hands",
+   "must": [
+    "a good way with customers",
+    "interest in coffee",
+    "being on time"
+   ],
+   "duties": [
+    "Make coffees and matchas to our standard",
+    "Open or close the kiosk"
+   ]
+  }
+ ],
+ "color": "#24364f"
+}

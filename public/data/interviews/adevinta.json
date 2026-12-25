@@ -1,0 +1,490 @@
+{
+ "id": "adevinta",
+ "name": "Adevinta",
+ "seen": "2026-12-25",
+ "site": "https://adevinta.com/",
+ "room": "glass",
+ "gift": "bag",
+ "facts": [
+  "Runs big websites for small ads, such as leboncoin, Marktplaats, Kleinanzeigen and Subito (adevinta.com, adverts)",
+  "More than 120 million people a month (adevinta.com)",
+  "\"We exist to help everything and everyone find a new purpose\" (adevinta.com)",
+  "Hubs in Barcelona and Amsterdam (adverts)",
+  "A platform on which agents help the engineers of all marketplaces (advert Senior Platform Engineer)"
+ ],
+ "slots": {
+  "product": "the search for second-hand bicycles",
+  "customer": "a couple with a wardrobe to sell",
+  "customers": "people with a full cellar",
+  "mishap": "the sofa is long gone and forty people still write"
+ },
+ "people": {
+  "a": {
+   "cast": "student_m",
+   "name": "Pau Gispert",
+   "title": "Runs the Barcelona hub",
+   "voice": {
+    "gender": "m",
+    "age": 34,
+    "accent": "Barcelona, Gràcia",
+    "mood": "curious, chatty, buys too much"
+   }
+  },
+  "b": {
+   "cast": "sat-aina",
+   "name": "Dominika Wójcik",
+   "title": "Reads small ads",
+   "voice": {
+    "gender": "f",
+    "age": 38,
+    "accent": "Kraków, ten years in Barcelona",
+    "mood": "dry, sharp-eyed, soft at heart"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Ivet"
+ },
+ "posters": [
+  "Is it still available?",
+  "As good as new. Hm.",
+  "Collect it yourself"
+ ],
+ "board": "What does the ad not say?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_spoon",
+   "where": "desk",
+   "text": "Ivet at the desk: \"When Dominika does not believe an ad, she asks for a photo with a spoon in it. She says: whoever really has the thing also has a spoon.\""
+  },
+  {
+   "id": "h_chair",
+   "where": "demo",
+   "text": "An ad on the screen: \"Chair, blue, not very comfortable, belonged to my grandfather, 0 euros. Only to somebody who sits a lot.\" Seen 3,012 times."
+  },
+  {
+   "id": "h_pau",
+   "where": "bar",
+   "text": "A colleague with a cake tin: \"Pau comes to work with something second-hand every Monday. Last week it was half a canoe. Do not ask him for the other half. Or do.\""
+  },
+  {
+   "id": "h_avail",
+   "where": "poster",
+   "text": "\"Is it still available?\" Under it is a tally, five bars, five bars, five bars. \"Asked today, only on this floor.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Listen. \"Wardrobe, solid oak, as good as new, fourth floor, no lift, must go by Friday.\" You have ten seconds. What does this ad really say?",
+    "do": "write",
+    "shot": "over",
+    "options": [
+     {
+      "text": "That somebody is moving out by the weekend and is afraid of the staircase.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "stairs"
+     },
+     {
+      "text": "That two people bought it together and only one of them is staying.",
+      "tone": "bold",
+      "add": {
+       "craft": 3,
+       "fit": 3,
+       "nerve": 3
+      },
+      "then": "two"
+     },
+     {
+      "text": "Is it still available?",
+      "tone": "funny",
+      "secret": "h_avail",
+      "add": {
+       "fit": 8,
+       "nerve": 2
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "avail"
+     },
+     {
+      "text": "That there is a wardrobe for sale.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -2
+      },
+      "then": "wardrobe"
+     }
+    ]
+   },
+   "stairs": {
+    "who": "b",
+    "say": "Exactly. And the price is not in the ad. The price is on the staircase.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "two": {
+    "who": "a",
+    "say": "Oh. I had not thought of that. Dominika, he was going to offer them less. I mean I was. I was going to offer them less.",
+    "do": "think",
+    "shot": "close"
+   },
+   "avail": {
+    "who": "b",
+    "say": "Sixteen. ... Pau, make a bar. Whoever says it in the interview gets a good chair.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "wardrobe": {
+    "who": "b",
+    "say": "Correct. Our search engine sees it the same way, and we are working on that.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out whether the bicycle exists",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "New ad this morning. Racing bike, half the normal price. The photo is from a shop catalogue, and he has never sold anything here. Perhaps it is a trick. Perhaps he is only a shy man with a bad camera. What do we do?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Hold the ad back and write to him, kindly, what is missing. A real seller answers.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 4
+      },
+      "sets": "why",
+      "then": "hold"
+     },
+     {
+      "text": "Ask for a photo with a spoon next to the front wheel.",
+      "tone": "bold",
+      "secret": "h_spoon",
+      "add": {
+       "craft": 6,
+       "fit": 4,
+       "nerve": 2
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "spoon"
+     },
+     {
+      "text": "Delete it and block him. Better safe than sorry.",
+      "tone": "safe",
+      "add": {
+       "craft": -6,
+       "fit": -3
+      },
+      "then": "delete"
+     },
+     {
+      "text": "Leave it. The buyers will notice by themselves.",
+      "tone": "bluff",
+      "add": {
+       "craft": -7,
+       "fit": -2
+      },
+      "then": "leave"
+     }
+    ]
+   },
+   "hold": {
+    "who": "a",
+    "say": "He did answer. Four minutes. He had thought that the photo had to be beautiful. His own one was much better: one could see the garage.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "spoon": {
+    "who": "b",
+    "say": "... Ivet. I ought to have it patented. In three years not one of the wrong ones has sent me a spoon. The right ones send two and ask whether I mean the big one.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "delete": {
+    "who": "b",
+    "say": "Then the trick comes back tomorrow under another name. The shy man does not come back.",
+    "do": "think",
+    "shot": "close"
+   },
+   "leave": {
+    "who": "a",
+    "say": "One of them will notice. After he has paid. That one then writes to us, and he does not begin with \"Dear\".",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "We say that we give things a second life. True. But the couple sells the wardrobe because a new one is coming. Sometimes I think that we are not the answer, only the back door of the shopping centre. Well?",
+    "do": "lean",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Both. But a back door where somebody is waiting for the wardrobe is better than a skip.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 6
+      },
+      "then": "skip"
+     },
+     {
+      "text": "Then measure it: how many of them buy used the next time? That number would tell you what you are.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 6
+      },
+      "then": "measure"
+     },
+     {
+      "text": "Sustainability is a megatrend.",
+      "tone": "safe",
+      "add": {
+       "fit": -7,
+       "nerve": -1
+      },
+      "then": "trend"
+     },
+     {
+      "text": "You are asking that with half a canoe under your desk?",
+      "tone": "funny",
+      "secret": "h_pau",
+      "add": {
+       "fit": 7,
+       "nerve": 3
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "canoe"
+     }
+    ]
+   },
+   "skip": {
+    "who": "b",
+    "say": "On my street there is a skip. I look into it every evening. Pau knows about it. It is where our first office lamp comes from.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "measure": {
+    "who": "a",
+    "say": "I do not know that number. ... I ought to know that number, oughtn't I. Dominika, do we know that number?",
+    "do": "think",
+    "shot": "close"
+   },
+   "trend": {
+    "who": "b",
+    "say": "I shall write that under the wardrobe. Perhaps it sells faster then.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "canoe": {
+    "who": "a",
+    "say": "It is a very good half. The front.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your turn. You may ask three questions and haggle about the fourth.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Who got the blue chair in the end?",
+      "tone": "honest",
+      "secret": "h_chair",
+      "add": {
+       "craft": 2,
+       "fit": 9
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "chair"
+     },
+     {
+      "text": "What can one country do better than all your others?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": "asked",
+      "then": "country"
+     },
+     {
+      "text": "What do you know about people that you would rather not know?",
+      "tone": "bold",
+      "add": {
+       "craft": 1,
+       "nerve": 7
+      },
+      "sets": "asked",
+      "then": "know"
+     },
+     {
+      "text": "When will I hear from you?",
+      "tone": "safe",
+      "add": {
+       "fit": -2,
+       "nerve": -5
+      },
+      "then": "when"
+     }
+    ]
+   },
+   "chair": {
+    "who": "b",
+    "say": "A woman who was studying for the bar exam. She sent the grandson a photo when she had passed. He put it into the ad, and the ad is still there. We have a rule against that. Nobody has applied it.",
+    "do": "think",
+    "shot": "close"
+   },
+   "country": {
+    "who": "a",
+    "say": "In every country they swear that they haggle best. The Dutch are really good. They write only a number. No hello.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "know": {
+    "who": "b",
+    "say": "How many wedding dresses are sold unworn. I looked it up once, on a Sunday. One should not look up things on a Sunday.",
+    "do": "think",
+    "shot": "close"
+   },
+   "when": {
+    "who": "b",
+    "say": "Is it still available, you mean. The post. Yes, it is.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "As good as new, one careful owner, can begin at once. We take you. Without haggling."
+  },
+  {
+   "who": "a",
+   "say": "I would have haggled! ... No. Yes. Welcome. Do you happen to need half a canoe?"
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "No. You read what was written there, and you read it well. But the money is in what is missing. Read fifty ads tonight, and ask of every one: why now? Then try again.",
+   "why": "They liked you, but you stopped at what the ad said."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I would buy a bike from you at once. But I should know nothing about you except the price. We sit very close together here. It is a no, and I am sorry about it.",
+   "why": "They trust you. They would have liked to see a bit more of the person."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "First offer, and you said yes. I had two more in my pocket. On a marketplace that is a pity, and in a team as well. Come back and say no to me once.",
+   "why": "You gave in at the first offer."
+  }
+ },
+ "jobs": [
+  {
+   "title": "Growth Manager (Generalist)",
+   "url": "https://adevinta.com/jobs/growth-manager-generalist/",
+   "seen": "2026-12-25",
+   "team": "Seventh Wave, in person in Barcelona",
+   "family": "marketing",
+   "must": [
+    "clear thinking on unfamiliar ground",
+    "following through when it gets hard",
+    "a year or two in consulting or a start-up"
+   ],
+   "duties": [
+    "Own a commercial initiative from idea to result",
+    "Turn what works in one country into a playbook"
+   ]
+  },
+  {
+   "title": "Senior Product Engineer, AI-Enabled Platforms",
+   "url": "https://adevinta.com/jobs/senior-product-engineer-ai-enabled-platforms/",
+   "seen": "2026-12-25",
+   "team": "Platform engineering, Spain",
+   "family": "software",
+   "must": [
+    "software that real users rely on",
+    "a critical eye for what an agent writes",
+    "getting to know an unfamiliar codebase"
+   ],
+   "duties": [
+    "Join a marketplace team for some weeks and deliver",
+    "Improve the agent platform with what you learn"
+   ]
+  },
+  {
+   "title": "Growth Intern",
+   "url": "https://adevinta.com/jobs/growth-intern/",
+   "seen": "2026-12-25",
+   "team": "Seventh Wave, in person in Barcelona",
+   "family": "marketing",
+   "must": [
+    "breaking a question into small parts",
+    "care with numbers and spreadsheets",
+    "raising problems early"
+   ],
+   "duties": [
+    "Take on one part of a live initiative",
+    "Test an idea with AI and measure what it does"
+   ]
+  },
+  {
+   "title": "Senior Platform Engineer, AI Developer Experience",
+   "url": "https://adevinta.com/jobs/senior-platform-engineer-ai-developer-experience/",
+   "seen": "2026-12-25",
+   "team": "Platform engineering, Spain",
+   "family": "software",
+   "must": [
+    "platforms that other engineers depend on",
+    "safe places for code to run in",
+    "measuring everything from the first day"
+   ],
+   "duties": [
+    "Connect agents with repositories and approvals",
+    "Make one good pilot usable for every team"
+   ]
+  }
+ ],
+ "color": "#284ffe"
+}

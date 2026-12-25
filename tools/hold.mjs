@@ -1,18 +1,15 @@
-// For now, phones get this page in place of the game, which needs more memory than they have. It runs before anything heavy is fetched.
+// For now, phones get this page in place of the game, which needs more memory than they have: the cover, with a link to take to a computer. It runs before anything heavy is fetched.
 // Add ?ride to the address to load the game on a phone anyway. To take it down, remove HOLD from vite.config.js.
-const CSS = `.hold { position: fixed; inset: 0; overflow: auto; display: flex; flex-direction: column; background: var(--red); pointer-events: auto; -webkit-text-size-adjust: 100% }
-.hold > img { width: 100%; flex: 1 1 40%; min-height: 160px; object-fit: cover; object-position: 36% 50%; display: block }
-.hold > div { flex: none; box-sizing: border-box; padding: 26px 24px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-start }
-.hold h1 { font: 700 34px/1 'Archivo Narrow', 'Arial Narrow', sans-serif; margin: 0; background: var(--paper); color: #101010; border: 3px solid #101010; outline: 4px solid var(--paper); margin: 4px; padding: .24em .4em .2em; text-transform: uppercase }
-.hold h2 { font-size: 22px; line-height: 1.25; font-weight: 700; margin: 20px 0 0 } .hold p { margin: 6px 0 0; font-size: 17px; line-height: 1.4 }
-.hold button { font: 600 17px/1 Cabin, sans-serif; width: 100%; min-height: 52px; margin: 20px 0 0; border: 0; border-radius: 26px; background: var(--paper); color: #101010 } .hold button:active { background: #fff }
+const CSS = `.load.cv.hold { pointer-events: auto; -webkit-text-size-adjust: 100% } .hold .in { overflow: auto; padding: 24px max(24px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)) }
+.hold h2 { font-size: 24px; line-height: 1.25; font-weight: 700; margin: auto 0 0 } .hold h2 + p { margin: 6px 0 0; font-size: 17px; line-height: 1.4; max-width: 30em }
+.hold button { flex: none; box-sizing: border-box; font: 700 18px/1 Cabin, sans-serif; width: 100%; max-width: 420px; min-height: 54px; margin: 20px 0 0; border: 0; border-radius: 6px; background: #fff; color: #141b2e } .hold button:active { background: #dfe3ee }
 .hold output { font-size: 17px; font-weight: 600; margin-top: 12px; word-break: break-all; -webkit-user-select: text; user-select: text } .hold output:empty { display: none }
-@media (orientation: landscape) { .hold { flex-direction: row } .hold > img { width: auto; height: 100%; min-height: 0; flex: 1 1 45% ; min-width: 0 } .hold > div { flex: 1 1 55%; min-height: 100%; height: max-content; justify-content: center; padding: 16px calc(24px + env(safe-area-inset-right)) 16px 24px } .hold h1 { font-size: 26px } .hold h2 { font-size: 19px; margin-top: 12px } .hold p { font-size: 15px } .hold button { min-height: 46px; margin-top: 12px } }`;
-const HTML = `<img src="./share.jpg" alt="Passeig de Gràcia between plane trees, seen from the saddle of a hire bike"><div><h1>Barcelona by bike</h1><h2>Best on a laptop for now</h2><p>Copy the link and open it on a computer to ride.</p><button type="button">Copy the link</button><output></output></div>`;
-/** Shows the page on a phone (a touch screen with a short side under 600 px), then stops the start-up it sits in. */
+@media (orientation: portrait) { .load.cv.hold { --u: 2vw } .hold .art.on { inset: 0 0 auto; height: 60%; background-position: 63% 50%; animation: none } .load.cv.hold:after { background: linear-gradient(#141b2e00 34%, #141b2e 59%) } .hold .in { justify-content: flex-end } .hold h2 { margin: 30px 0 0 } }`;
+const HTML = `<h2>Best on a laptop for now</h2><p>Copy the link and open it on a computer to play.</p><button type="button">Copy the link</button><output></output>`;
+/** Turns the cover into this page on a phone (a touch screen with a short side under 600 px), then stops the start-up it sits in. */
 export const HOLD = `if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600 && !/[?&]ride\\b/.test(location.search)) {
     document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(CSS)} }));
-    const m = Object.assign(document.createElement('main'), { className: 'hold', innerHTML: ${JSON.stringify(HTML)} }), b = m.querySelector('button'), link = location.origin + location.pathname;
+    const m = document.querySelector('.load.cv'), link = location.origin + location.pathname; m.classList.add('hold'); for (const o of m.querySelectorAll('.menu, .foot, .bar2, .art:not(.on)')) o.remove(); m.querySelector('.in').insertAdjacentHTML('beforeend', ${JSON.stringify(HTML)}); const b = m.querySelector('button');
     b.onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(link); } catch { const t = Object.assign(document.createElement('textarea'), { value: link, readOnly: true }); m.append(t); t.select(); try { ok = document.execCommand('copy'); } catch { ok = false; } t.remove(); }
       b.textContent = ok ? 'Copied' : 'Copy the link'; m.querySelector('output').textContent = ok ? '' : link; if (ok) setTimeout(() => { b.textContent = 'Copy the link'; }, 2500); };
-    document.querySelector('#ui').replaceChildren(m); return; }`;
+    return; }`;

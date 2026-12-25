@@ -1,0 +1,436 @@
+{
+ "id": "piper",
+ "name": "Piper",
+ "seen": "2026-12-25",
+ "site": "https://www.piperai.com/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "Gathers calls, mails, messages and meetings with customers and keeps the CRM up to date (piperai.com)",
+  "Has an agent for each team: sales, management, marketing, service, product",
+  "One can ask it questions in Slack",
+  "Sales reps lose two hours a day to typing, according to the site",
+  "Based at Plaça Pau Vila"
+ ],
+ "slots": {
+  "product": "the call summary",
+  "customer": "a sales rep in Terrassa with nine open deals",
+  "customers": "sales teams",
+  "mishap": "the summary only mentions the dog"
+ },
+ "people": {
+  "a": {
+   "cast": "student_f",
+   "name": "Clara Leal",
+   "title": "Runs product and memory",
+   "voice": {
+    "gender": "f",
+    "age": 29,
+    "accent": "Barcelona",
+    "mood": "fast, attentive, forgets her own keys"
+   }
+  },
+  "b": {
+   "cast": "suit_man",
+   "name": "Moussa Keita",
+   "title": "Sold for ten years",
+   "voice": {
+    "gender": "m",
+    "age": 36,
+    "accent": "Barcelona, Besòs",
+    "mood": "big laugh, sharp ear, hates typing"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Fina"
+ },
+ "posters": [
+  "\"After the summer\"",
+  "Who said that, when?",
+  "90 % sure of what?"
+ ],
+ "board": "What did he really say?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_summer",
+   "where": "poster",
+   "text": "\"After the summer.\" Below it Moussa has made a list of what customers say, and what they mean. \"Interesting: no. Send me something: no. After the summer: no, but with sun cream.\""
+  },
+  {
+   "id": "h_kid",
+   "where": "demo",
+   "text": "The screen shows what is known about a customer: size, budget, contract. And below, in small print: \"Mentioned twice that her son plays the tuba. Nobody asked about it.\""
+  },
+  {
+   "id": "h_keys",
+   "where": "desk",
+   "text": "Fina at the desk: \"Clara builds a memory for whole companies. I have three of her spare keys here. The third one is for the drawer with the first two.\""
+  },
+  {
+   "id": "h_red",
+   "where": "bar",
+   "text": "At the bar: \"Moussa switches the recording off when somebody says something private. By hand, every time. He once missed a deal because of it, and he told everybody about it, proudly.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Before we begin: a short test, and it has already begun. You have come up with a colleague in the lift. She told you three things. What do you still know?",
+    "do": "lean",
+    "shot": "over",
+    "options": [
+     {
+      "text": "That she is moving on Saturday. The other two I did not listen to properly, I was thinking about you two.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "then": "moving"
+     },
+     {
+      "text": "That she needs four strong people on Saturday. I have already said yes.",
+      "tone": "bold",
+      "add": {
+       "nerve": 4,
+       "fit": 5
+      },
+      "then": "four"
+     },
+     {
+      "text": "That Clara has left her keys somewhere again.",
+      "tone": "funny",
+      "secret": "h_keys",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "keys"
+     },
+     {
+      "text": "Of course, all three! All very interesting.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "fit": -2
+      },
+      "then": "all"
+     }
+    ]
+   },
+   "moving": {
+    "who": "a",
+    "say": "One of three, and you know why. That is honest. The average is nil, and \"she was nice\".",
+    "do": "nod",
+    "shot": "close"
+   },
+   "four": {
+    "who": "b",
+    "say": "You are carrying the washing machine? With ME? You do not know me, and you are carrying a washing machine with me. I like this day.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "keys": {
+    "who": "a",
+    "say": "They are not lost. They are ... Fina? ... They are with Fina.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "all": {
+    "who": "b",
+    "say": "What was the second one? ... You see. That look I know from three hundred customer calls. It is mine.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Read what was said, not what was hoped",
+   "flag": "said"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A deal. In the system it says: \"90 per cent, closes this month.\" We have the calls. The customer said three times: \"Let us talk after the summer.\" And once: \"I have to ask my partner first.\" What does one write in there?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "What he said, with a date. And as the next step: get to know the partner. The ninety I would take out.",
+      "tone": "honest",
+      "add": {
+       "craft": 9
+      },
+      "sets": "said",
+      "then": "partner"
+     },
+     {
+      "text": "Twenty. And I ask the rep what he heard, before I show him what was said.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 4
+      },
+      "sets": "said",
+      "then": "twenty"
+     },
+     {
+      "text": "Three times \"after the summer\" is a no with sun cream. Only the partner is interesting.",
+      "tone": "honest",
+      "secret": "h_summer",
+      "add": {
+       "craft": 8,
+       "fit": 3
+      },
+      "sets": [
+       "said",
+       "homework"
+      ],
+      "then": "cream"
+     },
+     {
+      "text": "Leave ninety. The rep knows his customer.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "craft": -4
+      },
+      "then": "ninety"
+     },
+     {
+      "text": "Eighty. In the middle.",
+      "tone": "bluff",
+      "add": {
+       "craft": -7
+      },
+      "then": "eighty"
+     }
+    ]
+   },
+   "partner": {
+    "who": "b",
+    "say": "The partner! In ten years I have lost forty deals to people I had never seen. Partners, brothers, once it was a mother-in-law with a power of attorney.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "twenty": {
+    "who": "a",
+    "say": "Good order. If one shows him the recording first, he defends himself. If one asks him first, he hears it himself.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cream": {
+    "who": "b",
+    "say": "My list! It is based on tears. Mine. The one with \"send me something\" cost me a whole year.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ninety": {
+    "who": "b",
+    "say": "The rep was me. The customer was in Menorca. I sent him an ice cream with the contract. He ate the ice cream.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "eighty": {
+    "who": "a",
+    "say": "Why eighty? ... Nobody ever has an answer to that. That is why we exist.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "When I know that everything is written down, I speak differently. More carefully. More boringly. We sell something that remembers everything. What if people then only say things that do not matter?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Then it must be allowed to forget. And one has to see the moment when it is not listening.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "then": "forget"
+     },
+     {
+      "text": "Say it at the very beginning, in one sentence, and take a no for an answer. A no must not cost anybody the discount.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "begin"
+     },
+     {
+      "text": "You switch it off by hand when it gets private. The product should learn that from you.",
+      "tone": "honest",
+      "secret": "h_red",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "sets": "homework",
+      "then": "hand"
+     },
+     {
+      "text": "Whoever has nothing to hide can speak freely.",
+      "tone": "safe",
+      "add": {
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "hide"
+     }
+    ]
+   },
+   "forget": {
+    "who": "a",
+    "say": "A memory that forgets on purpose. I have a keyring that can do that. ... No, seriously. That belongs in it. As a button. A big one.",
+    "do": "write",
+    "shot": "close"
+   },
+   "begin": {
+    "who": "b",
+    "say": "I do that. \"Something is taking notes here, is that all right?\" Two of a hundred say no. With those two I have the best conversations.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "hand": {
+    "who": "b",
+    "say": "He was talking about his father. The deal was in the sentence after that. I would switch it off again. Every time.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "hide": {
+    "who": "b",
+    "say": "Good. Then tell me now, for the record, what you think of your last boss.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now it is you who does the remembering. Ask, and tomorrow I will ask you what we said.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Has anybody asked about the tuba by now?",
+      "tone": "honest",
+      "secret": "h_kid",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "tuba"
+     },
+     {
+      "text": "Which sentence about your own product did customers say most often, and you did not want to hear it?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "hear"
+     },
+     {
+      "text": "Moussa, what did you do with the two hours when you no longer had to type?",
+      "tone": "honest",
+      "add": {
+       "craft": 3,
+       "fit": 4
+      },
+      "sets": "asked",
+      "then": "hours"
+     },
+     {
+      "text": "I will send you my questions by mail.",
+      "tone": "safe",
+      "add": {
+       "nerve": -6
+      },
+      "then": "mail"
+     }
+    ]
+   },
+   "tuba": {
+    "who": "b",
+    "say": "I did. Forty minutes! He is eleven, and the tuba is bigger than he is. She signed a week later. And I had a concert in Sabadell.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hear": {
+    "who": "a",
+    "say": "\"Nice, but it is one more window.\" It was in the summary nineteen times. By our own product. We then moved into Slack. Quietly.",
+    "do": "think",
+    "shot": "close"
+   },
+   "hours": {
+    "who": "b",
+    "say": "The first week: nothing. I looked out of the window. The second week: I rang people without wanting anything. My best quarter.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "mail": {
+    "who": "b",
+    "say": "\"Send me something.\" Look at the poster, my friend.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Not after the summer. Not once we have asked a partner. Yes. Today."
+  },
+  {
+   "who": "a",
+   "say": "Summary: we want you. Next step: Monday. I have nothing else to add, and that never happens to me."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "a",
+   "say": "No. He said \"after the summer\", and you wrote down a number. Listen to an old voice message, write out what is really in it, and compare that with what you remembered. It is frightening.",
+   "why": "They liked you, but you wrote down the hope and not the sentence."
+  },
+  "fit": {
+   "who": "b",
+   "say": "You told me many good things about you. I told you about the ice cream, and you did not even ask which flavour. Pistachio. It is a no.",
+   "why": "They believe that you can sell. They noticed that you did not ask back."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "One day a boss says: \"Write ninety, it looks better.\" And he is your boss. Somebody has to write twenty. I waited for that today.",
+   "why": "They needed somebody who writes twenty when everybody wants to read ninety."
+  }
+ },
+ "open": [
+  "software",
+  "sales",
+  "customers"
+ ],
+ "jobs": [],
+ "color": "#2a8d31"
+}

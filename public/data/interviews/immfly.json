@@ -1,0 +1,452 @@
+{
+ "id": "immfly",
+ "name": "Immfly",
+ "seen": "2026-12-25",
+ "site": "https://www.immfly.com/",
+ "room": "factory",
+ "gift": "cap",
+ "facts": [
+  "Internet, shopping and films on board aircraft (immfly.com)",
+  "Passengers can order before the flight or from their seat; the crew has its own till (immfly.com)",
+  "The antenna is built in within 24 hours or less and weighs under 30 kilos (immfly.com)",
+  "Office at Carrer d'Albert Einstein 1 (sheet)"
+ ],
+ "slots": {
+  "product": "the shop and the films on board",
+  "customer": "an airline with thirty aircraft",
+  "customers": "airlines",
+  "mishap": "the card reader loses the connection over the Pyrenees"
+ },
+ "people": {
+  "a": {
+   "cast": "office_man",
+   "name": "Sergi Tusell",
+   "title": "Runs the cabin team",
+   "voice": {
+    "gender": "m",
+    "age": 45,
+    "accent": "El Prat",
+    "mood": "speaks like a captain, twinkle in the eye"
+   }
+  },
+  "b": {
+   "cast": "chore_man",
+   "name": "Rachid Toumi",
+   "title": "Fits the boxes into aircraft",
+   "voice": {
+    "gender": "m",
+    "age": 41,
+    "accent": "L'Hospitalet",
+    "mood": "night worker, exact, dry"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Noa"
+ },
+ "posters": [
+  "Flight mode is a mood",
+  "Every gram flies along",
+  "Toastie at minute 40"
+ ],
+ "board": "Lands 23:40, leaves 06:10",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_toast",
+   "where": "poster",
+   "text": "\"Toastie at minute 40.\" Somebody has drawn a curve: nothing, nothing, nothing, and then a mountain. On the summit: \"The first one opens the foil. Then ALL of them want one.\""
+  },
+  {
+   "id": "h_gram",
+   "where": "demo",
+   "text": "On the scales in the corner lies a small bracket. The screen says 312 grams. On a note: \"Was 340. Rachid has filed on it for a weekend. Do not touch.\""
+  },
+  {
+   "id": "h_palma",
+   "where": "desk",
+   "text": "Noa at the desk: \"Rachid has been inside two hundred aircraft. The furthest he has ever flown is Palma. He does not like it when they move.\""
+  },
+  {
+   "id": "h_capt",
+   "where": "bar",
+   "text": "At the bar a loudspeaker crackles: \"This is Sergi speaking. On your left you will see the lentils.\" The colleagues do not even look up any more."
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Mind the trolley, it only brakes for people it knows. Good. You are in seat 23C, I am the crew, we land in twenty-five minutes. What do you buy from me?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Whatever 22C is having. It smelt like victory.",
+      "tone": "funny",
+      "add": {
+       "fit": 6,
+       "craft": 1
+      },
+      "sets": "laughed",
+      "then": "smelt"
+     },
+     {
+      "text": "A water, by card. I would like to see what your reader does at ten thousand metres.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "nerve": 1
+      },
+      "then": "water"
+     },
+     {
+      "text": "Nothing. I ordered at home, and it ought to be lying on my seat already.",
+      "tone": "bold",
+      "add": {
+       "nerve": 4,
+       "craft": 4
+      },
+      "then": "ordered"
+     },
+     {
+      "text": "I never buy anything on board.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -1
+      },
+      "then": "never"
+     },
+     {
+      "text": "Is that the captain who was at the bar a moment ago, with the lentils?",
+      "tone": "funny",
+      "secret": "h_capt",
+      "add": {
+       "fit": 6,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "captain"
+     }
+    ]
+   },
+   "smelt": {
+    "who": "b",
+    "say": "There you are. We could throw away the whole menu and just heat up one toastie in row one.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "water": {
+    "who": "b",
+    "say": "It says \"accepted\" and hopes for the best until there is a connection again. Like me with my landlord.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ordered": {
+    "who": "a",
+    "say": "Seat 23C, yes. And then you changed seats, because of the window. That is where our work starts.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "never": {
+    "who": "a",
+    "say": "Of course not. And at minute forty-one you will ask me very quietly whether there is a toastie left.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "captain": {
+    "who": "a",
+    "say": "Ladies and gentlemen, we have a very attentive passenger on board. Please remain seated.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get the aircraft out by ten past six",
+   "flag": "night"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "The aircraft lands at 23:40, and at 06:10 it is full of people again. In between, a box and an antenna cable go in. Put the night in order. I will tell you when it gets expensive.",
+    "do": "point",
+    "shot": "board",
+    "task": {
+     "kind": "order",
+     "ask": "First thing first",
+     "items": [
+      "Sign it back to the airline",
+      "Take off the ceiling panel",
+      "Check that this is the aircraft on the paper",
+      "Test it with a normal telephone, from the last row",
+      "Fit the box and lay the cable"
+     ],
+     "right": [
+      2,
+      1,
+      4,
+      3,
+      0
+     ],
+     "good": {
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "night",
+      "then": "good"
+     },
+     "ok": {
+      "add": {
+       "craft": 3
+      },
+      "sets": "night",
+      "then": "ok"
+     },
+     "bad": {
+      "add": {
+       "craft": -7
+      },
+      "then": "bad"
+     }
+    }
+   },
+   "good": {
+    "who": "b",
+    "say": "First read the number on the tail. You laugh. There are nine that look the same, and at night they are all grey.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ok": {
+    "who": "b",
+    "say": "It would fly. But one thing you did twice, and at five in the morning you no longer have a twice.",
+    "do": "think",
+    "shot": "close"
+   },
+   "bad": {
+    "who": "a",
+    "say": "The passengers are standing at the gate, and the ceiling is lying on seat 14A. I shall make the announcement. You will hand out the water.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "An aeroplane was the last place in the world where nobody could reach you. Two hours of clouds. And now we have put internet in. My wife says: \"Thank you very much.\" She does not mean it kindly.",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Then the off switch has to be as good as the connection. On by itself should be nothing.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "then": "off"
+     },
+     {
+      "text": "People expect to be connected everywhere today.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "expect"
+     },
+     {
+      "text": "She is right. Sell her the silence: a row without a screen, by the window. Somebody would pay for that.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "silence"
+     },
+     {
+      "text": "Over the Pyrenees she has her peace. I have read about the card reader.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "pyrenees"
+     }
+    ]
+   },
+   "off": {
+    "who": "b",
+    "say": "Nothing on by itself. I am in favour, for professional reasons: what is off cannot break.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "expect": {
+    "who": "a",
+    "say": "That is what I said. In the kitchen. It is quiet there now, a bit like in the clouds.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "silence": {
+    "who": "a",
+    "say": "... Row twelve. \"Cloud class.\" Rachid, how many grams does nothing weigh?",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "pyrenees": {
+    "who": "b",
+    "say": "Four minutes. I am working on it, but for her I could leave one minute in.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "We have begun our descent. If you have any questions, now would be a good moment.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Why do you not like it when they move, Rachid?",
+      "tone": "funny",
+      "secret": "h_palma",
+      "add": {
+       "fit": 6,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "move"
+     },
+     {
+      "text": "Twenty-eight grams, a whole weekend. Was it worth it?",
+      "tone": "honest",
+      "secret": "h_gram",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "gram"
+     },
+     {
+      "text": "Who eats the first toastie, if everybody is waiting for somebody?",
+      "tone": "funny",
+      "secret": "h_toast",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "toast"
+     },
+     {
+      "text": "What does the crew say about your till when you are not there?",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "crew"
+     },
+     {
+      "text": "No questions. A very smooth flight.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "move": {
+    "who": "b",
+    "say": "I know every screw in there. I sit there and I listen to them. My wife reads, and I say: \"That was 14B.\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "gram": {
+    "who": "b",
+    "say": "Twenty-eight grams, thirty aircraft, six flights a day, ten years. You work it out. I have. On the Sunday night, while filing.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "toast": {
+    "who": "a",
+    "say": "The crew. If one of them eats in the galley, with the curtain open a little, we sell forty. I did not tell you that.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "crew": {
+    "who": "a",
+    "say": "That it is quicker than they are, and that this annoys them. So we flew along for a week and moved the big button to where the thumb is.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "He did not notice that we were still standing on the ground.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Ladies and gentlemen, we have arrived, twelve minutes ahead of time. The answer is yes. Please take all your luggage with you, to the desk at the back."
+  },
+  {
+   "who": "b",
+   "say": "He has been wanting to say that all day. Welcome. Buy yourself a good torch."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not for the night shift, not yet. You began with the box, and I begin with the number on the tail. Build something together at home, against the clock, and then take it apart again. Then come.",
+   "why": "You began with the box and not with the number on the tail."
+  },
+  "fit": {
+   "who": "a",
+   "say": "A correct flight. Only, up there somebody is afraid, somebody is hungry, and somebody is both, and I did not see you walk through the cabin. It is a no, with regret.",
+   "why": "You never once walked through the cabin."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "I made a bit of turbulence, and you fastened your belt. But at half past five in the morning somebody has to say: \"It is not ready.\" Will you try again some time?",
+   "why": "At half past five you would have let an unfinished aircraft roll."
+  }
+ },
+ "open": [
+  "hardware",
+  "operations",
+  "customers"
+ ],
+ "jobs": [],
+ "color": "#db344e"
+}

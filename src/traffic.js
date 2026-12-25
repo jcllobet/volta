@@ -138,7 +138,7 @@ export class Traffic {
     }
   }
   update(dt, B, t, on) {
-    const wantV = on ? Math.round(74 * this.density) : 0; const cold = this.v.length < 10; for (let i = 0; i < (cold ? 160 : 3) && this.v.length < wantV; i++) this.spawnCar(B.x, B.z, cold ? 22 : 120); const P = this.people; P.density = this.density; P.bf = this.bf; P.bv = this.bv; P.update(dt, B, t, on, this.v); this.buses?.before(dt, B, on, cold); this.drive(dt, this.left || (this.buses?.ride?.v ? FAR : B) /* aboard a bus she stands in nobody's way */, t, B); this.buses?.after(dt);
+    const wantV = on ? Math.round(74 * this.density) : 0; const cold = this.v.length < 10; for (let i = 0; i < (cold ? 160 : 3) && this.v.length < wantV; i++) this.spawnCar(B.x, B.z, cold ? 22 : 120); const P = this.people; P.density = this.density; P.bf = this.bf; P.bv = this.bv; if (!P.lent) P.update(dt, B, t, on, this.v); this.buses?.before(dt, B, on, cold); this.drive(dt, this.left || (this.buses?.ride?.v ? FAR : B) /* aboard a bus she stands in nobody's way */, t, B); this.buses?.after(dt);
     this.near = 99; this.siren = 0; for (const T of this.types) T.items.length = 0; for (const v of this.buses ? [...this.v, ...this.buses.rails] : this.v) { if (v.hidden) continue; const T = this.types[v.t], d = Math.hypot(v.x - B.x, v.z - B.z), q = v.state; this.near = Math.min(this.near, d); if (q.siren) this.siren = Math.max(this.siren, 1 - d / 130); q.speed = v.v; q.brake = v.brake; q.roll += v.v * dt / (T.wheel || .32); q.crank += v.v * dt / 1.05; if (!v.real) T.items.push(v); }
     for (const T of this.types) if (T.fleet) { T.fleet.list = T.items; T.fleet.place(B.x, B.z, !on); T.fleet.draw(t); } if (on) P.draw(dt, B, t);
   }

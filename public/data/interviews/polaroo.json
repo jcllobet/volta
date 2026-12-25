@@ -1,0 +1,449 @@
+{
+ "id": "polaroo",
+ "name": "Polaroo",
+ "seen": "2026-12-25",
+ "site": "https://polaroo.com/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "Manages electricity, gas, water, internet and telephone bills for companies (polaroo.com)",
+  "Works for holiday flats, shared housing, bars, restaurants and shops (polaroo.com)",
+  "It collects the data of many suppliers and removes mistakes and duplicates (polaroo.com)",
+  "Office at Carrer de Tuset 23 (sheet)"
+ ],
+ "slots": {
+  "product": "the one place for all bills",
+  "customer": "a landlady with nineteen holiday flats",
+  "customers": "flat owners",
+  "mishap": "the highest bill of all comes from the empty flat"
+ },
+ "people": {
+  "a": {
+   "cast": "student_m",
+   "name": "Gerard Utset",
+   "title": "Runs the bills",
+   "voice": {
+    "gender": "m",
+    "age": 30,
+    "accent": "Mollet",
+    "mood": "cheerful, switches lights off behind people"
+   }
+  },
+  "b": {
+   "cast": "recep_woman",
+   "name": "Sònia Ventosa",
+   "title": "Argues with the suppliers",
+   "voice": {
+    "gender": "f",
+    "age": 44,
+    "accent": "Badalona",
+    "mood": "charming on the phone, terrible memory for faces"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Damià"
+ },
+ "posters": [
+  "Who left it on?",
+  "Zero is suspicious",
+  "Listen to the cistern"
+ ],
+ "board": "Empty flat, full bill",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_zero",
+   "where": "poster",
+   "text": "\"Zero is suspicious.\" Next to it a bill for 0.00 euros, framed, with a second page: \"Reminder: please pay the above amount at once.\""
+  },
+  {
+   "id": "h_curve",
+   "where": "demo",
+   "text": "On the screen the electricity of one flat, hour by hour. At 03:14, every night, a small peak. Somebody has written: \"Who ARE you?\""
+  },
+  {
+   "id": "h_light",
+   "where": "desk",
+   "text": "Damià at the desk, in the half-dark: \"That was Gerard. He switches everything off. Last week, I was still sitting in the lift.\""
+  },
+  {
+   "id": "h_sonia",
+   "where": "bar",
+   "text": "At the bar: \"Sònia knows the hold music of nineteen suppliers. She has a ranking. The water company is in first place, there is a real violin in it.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Good that you are here. You are walking past the kitchen anyway: what in there is switched on that nobody needs? You have ten seconds. I ask everybody.",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "The big fridge with one lemon in it. And the light over nobody.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 1
+      },
+      "then": "lemon"
+     },
+     {
+      "text": "I did not notice anything. All very modern!",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -2
+      },
+      "then": "modern"
+     },
+     {
+      "text": "You. You were running on the spot when I came in.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "you"
+     },
+     {
+      "text": "Before I look: what does it cost a year? For three euros I would leave the lemon in peace.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 4
+      },
+      "then": "cost"
+     },
+     {
+      "text": "Is that why the gentleman in the lift was sitting in the dark?",
+      "tone": "bold",
+      "secret": "h_light",
+      "add": {
+       "fit": 4,
+       "nerve": 3
+      },
+      "sets": "homework",
+      "then": "lift"
+     }
+    ]
+   },
+   "lemon": {
+    "who": "a",
+    "say": "Eighty euros a year for a lemon! I have told them. They say it is the principle. Whose principle?",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "modern": {
+    "who": "b",
+    "say": "Modern things use electricity in a particularly quiet way.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "you": {
+    "who": "b",
+    "say": "He is on standby. All day. You cannot switch him off, we have tried.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "cost": {
+    "who": "a",
+    "say": "Eighty. ... You asked for the figure before you were indignant. I still have to learn that.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "lift": {
+    "who": "a",
+    "say": "That was only four minutes! And he has written a poem in there. Damià, tell him the one about the lift.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Tell from the bill what is going on",
+   "flag": "bills"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Three flats, three bills, one landlady with high blood pressure. She rings in five minutes. What belongs to what?",
+    "do": "point",
+    "shot": "board",
+    "task": {
+     "kind": "match",
+     "ask": "Which cause belongs to which bill?",
+     "left": [
+      "Water, day and night, and nobody lives there",
+      "Electricity three times as high, only in August",
+      "Gas, twelve euros, every month the same"
+     ],
+     "right": [
+      "The standing charge",
+      "A cistern that never stops running",
+      "Air conditioning and an open balcony"
+     ],
+     "pairs": [
+      1,
+      2,
+      0
+     ],
+     "good": {
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "bills",
+      "then": "good"
+     },
+     "ok": {
+      "add": {
+       "craft": 3
+      },
+      "sets": "bills",
+      "then": "ok"
+     },
+     "bad": {
+      "add": {
+       "craft": -7
+      },
+      "then": "bad"
+     }
+    }
+   },
+   "good": {
+    "who": "b",
+    "say": "The cistern! It is always the cistern. She sent the neighbour up. He pressed the button twice, and it was quiet for the first time since Easter.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ok": {
+    "who": "a",
+    "say": "One of them was right. With the others she would have bought a new boiler. She is quick with boilers.",
+    "do": "think",
+    "shot": "close"
+   },
+   "bad": {
+    "who": "b",
+    "say": "Now she is looking for a leak in the gas because of twelve euros. I shall take the call. You put the kettle on. No, do not put the kettle on.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The best kilowatt hour is the one that nobody uses. But our customers do not pay us for less electricity, they pay us for less paperwork. Is that enough?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "We contribute to a more sustainable world.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -4
+      },
+      "then": "world"
+     },
+     {
+      "text": "It is the door. Whoever sees all their bills on one page for the first time also sees the cistern.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "door"
+     },
+     {
+      "text": "No. Put the waste right at the top, in euros, even if it is embarrassing to them.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "top"
+     },
+     {
+      "text": "Then send Gerard round to them all. In person.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "gerard"
+     }
+    ]
+   },
+   "world": {
+    "who": "b",
+    "say": "That is on the electricity bills as well, on page four, on green paper.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "door": {
+    "who": "b",
+    "say": "On the first page they always look for the biggest one. Always. It is like with photographs, everybody looks for themselves first.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "top": {
+    "who": "a",
+    "say": "One of them wrote: \"Take that away, my wife can see it.\" It stayed. She has written to us since then.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "gerard": {
+    "who": "b",
+    "say": "We did, once. A hotel. They have asked us not to do it again. It was dark for the guests.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your turn. And speak up, I have had violins in my ear since nine.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Who was it, at 03:14?",
+      "tone": "honest",
+      "secret": "h_curve",
+      "add": {
+       "craft": 4,
+       "fit": 4
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "who"
+     },
+     {
+      "text": "Did you pay the zero euros in the end?",
+      "tone": "funny",
+      "secret": "h_zero",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "zero"
+     },
+     {
+      "text": "Who is in last place in the ranking of the hold music?",
+      "tone": "funny",
+      "secret": "h_sonia",
+      "add": {
+       "fit": 6,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "music"
+     },
+     {
+      "text": "Which mistake do suppliers make that nobody ever notices?",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 3
+      },
+      "sets": "asked",
+      "then": "mistake"
+     },
+     {
+      "text": "No, everything is as clear as day.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "who": {
+    "who": "a",
+    "say": "A bread machine. The tenant left in October, the timer did not. Every night it kneaded nothing. We found that very sad and switched it off.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "zero": {
+    "who": "b",
+    "say": "Yes! By bank transfer. 0.00 euros. With the reason: \"With pleasure\". Since then there has been peace.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "music": {
+    "who": "b",
+    "say": "A gas company. A panpipe, and after every eight bars a voice says: \"Did you know?\" I do know. I have known since 2017.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "mistake": {
+    "who": "b",
+    "say": "The same meter under two names. Both bills look perfectly right. You have to put them side by side, and nobody ever does. We do.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "As day? Then we could switch off the light in here.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "I leave the light on for you. You do not know what that means in this place. It means yes."
+  },
+  {
+   "who": "b",
+   "say": "He has never done that for me! Welcome. If you forget my name, that is fine, I have forgotten yours already."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not now. You saw the big number and had an opinion. First you have to see the flat. Read your own bills for a year, each line, and find the one that is wrong. There is one. Then ring.",
+   "why": "You had an opinion about the bill before you had seen the flat."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You calculate well. But our landlady with the high blood pressure needs somebody who laughs with her about the cistern. I did not hear a laugh. So, no.",
+   "why": "They could not imagine you laughing about a cistern with a worried landlady."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "I argue with suppliers. I tried it on you, a little, and you paid at once. Never pay at once! Learn that, then we shall see each other again. I shall not recognise you, but come.",
+   "why": "You paid at the first reminder, although you were in the right."
+  }
+ },
+ "open": [
+  "operations",
+  "customers",
+  "finance"
+ ],
+ "jobs": [],
+ "color": "#24364f"
+}

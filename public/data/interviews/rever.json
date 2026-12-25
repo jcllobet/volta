@@ -1,0 +1,574 @@
+{
+ "id": "rever",
+ "name": "REVER",
+ "seen": "2026-12-25",
+ "site": "https://www.itsrever.com/en",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "Returns, exchanges and refunds for online fashion shops (itsrever.com)",
+  "Every return reason lands on a dashboard, by product and variant (home page)",
+  "The refund is always one click away, next to exchange and shopping (home page)",
+  "Return rates of 40 to 60 % in German fashion and footwear (adverts)"
+ ],
+ "slots": {
+  "product": "the returns page",
+  "customer": "a shoe brand in Elx",
+  "customers": "fashion shops",
+  "mishap": "the refund arrives before the parcel does"
+ },
+ "people": {
+  "a": {
+   "cast": "mum",
+   "name": "Montse Cabré",
+   "title": "Runs the customer operations",
+   "voice": {
+    "gender": "f",
+    "age": 43,
+    "accent": "Barcelona",
+    "mood": "warm, quick, tidies while she talks"
+   }
+  },
+  "b": {
+   "cast": "suit_man",
+   "name": "Iker Dávila",
+   "title": "Brings new brands on board",
+   "voice": {
+    "gender": "m",
+    "age": 37,
+    "accent": "Bilbao",
+    "mood": "elegant, blunt, loves labels"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Biel"
+ },
+ "posters": [
+  "It fitted in the shop",
+  "Other: please specify",
+  "Come back any time"
+ ],
+ "board": "Reasons, honest ones",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_black",
+   "where": "demo",
+   "text": "A chart of trousers on the screen. Same cut, five colours. Four bars are small, and one is as tall as a door. Somebody has drawn a question mark on the tall one: black."
+  },
+  {
+   "id": "h_other",
+   "where": "poster",
+   "text": "\"Other: please specify.\" Beneath it a collection, written by hand: \"My sister said something.\" \"It looked at me.\" \"I was sad on Thursday.\""
+  },
+  {
+   "id": "h_jacket",
+   "where": "desk",
+   "text": "Biel at the desk: \"Iker has sent the same jacket back four times, as a test. He says each time it hurts a little more.\""
+  },
+  {
+   "id": "h_tape",
+   "where": "bar",
+   "text": "At the bar a colleague is peeling something off a sleeve: \"Montse opens every sample parcel herself. She says that you can read a person by how they close a box.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Come in, careful with the dresses. One customer, one evening, the same dress in S, M and L. What was going on there?",
+    "do": "point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Nothing strange. The size chart let her down once, so now her bedroom is the fitting room.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 4
+      },
+      "then": "chart"
+     },
+     {
+      "text": "She has two very different sisters.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "sisters"
+     },
+     {
+      "text": "She will keep M, and you will pay two journeys. I would like to talk to whoever wrote the size chart.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 4
+      },
+      "then": "two"
+     },
+     {
+      "text": "A very satisfied customer. Three sales at once!",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "fit": -2,
+       "nerve": -2
+      },
+      "then": "three"
+     }
+    ]
+   },
+   "chart": {
+    "who": "b",
+    "say": "Exactly. People do not send things back because they are bad. They send them back because \"M\" is an opinion.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sisters": {
+    "who": "a",
+    "say": "I would like that to be true. I would keep all three and send nobody a label.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "two": {
+    "who": "b",
+    "say": "He is on the third floor of a building in Prato, and he does not answer. I have tried. Twice.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "three": {
+    "who": "b",
+    "say": "And on Monday two of them come home. We call that weekend revenue. It is lovely until Monday.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out why the trousers come back",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "One pair of trousers. A third of them come back, always with the same reason: too small. The brand wants to make the whole model one size bigger. Do we let them?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Is it all of them, or only the black ones? Dye can make a cloth shrink. Leave the others in peace.",
+      "tone": "bold",
+      "secret": "h_black",
+      "add": {
+       "craft": 11,
+       "nerve": 2
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "black"
+     },
+     {
+      "text": "Not yet. Split it by colour and by size first. If it is one corner, it is not the cut.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2,
+       "nerve": 1
+      },
+      "sets": "why",
+      "then": "split"
+     },
+     {
+      "text": "Yes. The customers have spoken.",
+      "tone": "safe",
+      "add": {
+       "craft": -6,
+       "fit": -2,
+       "nerve": -2
+      },
+      "then": "yes"
+     },
+     {
+      "text": "Only if they also make the people one size smaller.",
+      "tone": "funny",
+      "add": {
+       "craft": -1,
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "people"
+     }
+    ]
+   },
+   "black": {
+    "who": "b",
+    "say": "... The black ones. Hotter dye, two centimetres. They nearly changed forty thousand good trousers. Who are you?",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "split": {
+    "who": "a",
+    "say": "Good. We did, and one colour was guilty. The beige ones had been innocent the whole time, and nobody had told them.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "yes": {
+    "who": "b",
+    "say": "Then next season four colours come back as too big. And we meet here again, with the same trousers.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "people": {
+    "who": "a",
+    "say": "We had a workshop with a brand where that was nearly the result. There was a slide.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "The uncomfortable one. If everything fitted, nobody would need us. We say to brands: we will help you to have fewer returns. Would you believe a man who says that and sells returns?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "I would ask you to show me a brand that has fewer now, and still pays you. Then yes.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "then": "show"
+     },
+     {
+      "text": "A good dentist also wants you to come less often. You go to him because of it.",
+      "tone": "funny",
+      "add": {
+       "craft": 1,
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "dentist"
+     },
+     {
+      "text": "No. So say it first, before they think it. It is stronger from you.",
+      "tone": "bold",
+      "add": {
+       "fit": 1,
+       "nerve": 9
+      },
+      "then": "first"
+     },
+     {
+      "text": "Returns are simply part of the modern shopping experience.",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -6,
+       "nerve": -2
+      },
+      "then": "modern"
+     }
+    ]
+   },
+   "show": {
+    "who": "b",
+    "say": "There is one, with trainers. Four thousand fewer in half a year. I carry the number in my jacket like a photo of a nephew.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "dentist": {
+    "who": "a",
+    "say": "Nobody loves the dentist, though. We would like a little love. A postcard.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "first": {
+    "who": "b",
+    "say": "I did that once, in Milan. There was a pause in which I grew older. Then he said: finally. He signed the same week.",
+    "do": "think",
+    "shot": "close"
+   },
+   "modern": {
+    "who": "a",
+    "say": "That sentence has come back to me before. Unopened.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "You may ask us everything. No label needed, and you have thirty days.",
+    "do": "laugh sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What is the best thing anybody has ever written under \"Other\"?",
+      "tone": "funny",
+      "secret": "h_other",
+      "add": {
+       "craft": 1,
+       "fit": 9
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "other"
+     },
+     {
+      "text": "What did you learn from sending the same jacket back four times?",
+      "tone": "honest",
+      "secret": "h_jacket",
+      "add": {
+       "craft": 6,
+       "fit": 3,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "jacket"
+     },
+     {
+      "text": "What does it tell you when somebody closes a box badly?",
+      "tone": "honest",
+      "secret": "h_tape",
+      "add": {
+       "craft": 4,
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "box"
+     },
+     {
+      "text": "Your advert says that you work like a sports team. Who may say: slower?",
+      "tone": "bold",
+      "add": {
+       "fit": 3,
+       "nerve": 8
+      },
+      "sets": "asked",
+      "then": "slower"
+     },
+     {
+      "text": "When will I hear from you?",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -3,
+       "nerve": -5
+      },
+      "then": "when"
+     }
+    ]
+   },
+   "other": {
+    "who": "a",
+    "say": "\"I bought it for the person I was going to be.\" Size 38, linen. We sent it round to everybody. One of us kept the sentence on her fridge.",
+    "do": "think",
+    "shot": "close"
+   },
+   "jacket": {
+    "who": "b",
+    "say": "That you check the tracking eleven times. Eleven! For a jacket that I did not even want. Since then I am kinder to people who write twice.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "box": {
+    "who": "a",
+    "say": "That they were angry when they closed it. Those I ring first. The neat ones with a little note, they come back to the shop by themselves.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "slower": {
+    "who": "a",
+    "say": "Whoever sees the wall. It has happened. Last time it was an intern, and we were all looking at our own feet.",
+    "do": "think",
+    "shot": "two"
+   },
+   "when": {
+    "who": "b",
+    "say": "Your request has been received and is being processed. You see how that feels? Nobody should have to feel that.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "We are keeping you. No exchange, no voucher. Yes. Iker, take the dresses off the chair, somebody works here now."
+  },
+  {
+   "who": "b",
+   "say": "M. I guess M. For the sweatshirt. If it does not fit, you know people."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "I have to send you back this time. Reason: you answered before you had looked at the colours. That can be mended. Try it on something you know, and come again.",
+   "why": "They liked talking to you, but you decided before you had split the numbers."
+  },
+  "fit": {
+   "who": "a",
+   "say": "It is a no from us. The answers were right, all of them. I just never felt that there was somebody with a parcel on their knees behind them.",
+   "why": "They trust your head. They did not see you think of the person at home."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "Not yet. Brands will tell you that their size chart is perfect. You would have nodded. I need somebody who takes the tape measure out of the drawer.",
+   "why": "They liked you, but you agreed with everybody who spoke loudly."
+  }
+ },
+ "jobs": [
+  {
+   "title": "Founding Market Operations Launcher (DACH)",
+   "url": "https://www.ycombinator.com/companies/rever/jobs/jzPXTKf-founding-market-operations-launcher-dach",
+   "seen": "2026-12-25",
+   "team": "Operations, Barcelona",
+   "family": "operations",
+   "must": [
+    "some account management or sales experience",
+    "an eagerness to learn",
+    "wanting the full responsibility"
+   ],
+   "duties": [
+    "Start the operations in Germany, Austria and Switzerland",
+    "Bring the first brands on board with their carriers"
+   ]
+  },
+  {
+   "title": "Founding Sales Development Representative, German Speaking",
+   "url": "https://www.ycombinator.com/companies/rever/jobs/YfPwzJW-founding-sales-development-representative-german-speaking",
+   "seen": "2026-12-25",
+   "team": "Sales, Barcelona",
+   "family": "sales",
+   "must": [
+    "fluent German",
+    "some sales experience",
+    "an eagerness to learn"
+   ],
+   "duties": [
+    "Research German fashion shops, ring them and show the product",
+    "Write the first playbook for the German market"
+   ]
+  },
+  {
+   "title": "Global Operations & AI Intern",
+   "url": "https://www.ycombinator.com/companies/rever/jobs/bClINAp-global-operations-ai-intern",
+   "seen": "2026-12-25",
+   "team": "Operations, internship",
+   "family": "operations",
+   "must": [
+    "fluent Spanish and English",
+    "curiosity about AI tools",
+    "making decisions without being told"
+   ],
+   "duties": [
+    "Build AI agents that answer real return requests",
+    "Keep the promise of a refund within 24 hours"
+   ]
+  },
+  {
+   "title": "Junior Software Engineer",
+   "url": "https://www.ycombinator.com/companies/rever/jobs/TkoX6t1-junior-software-engineer",
+   "seen": "2026-12-25",
+   "team": "Engineering, Barcelona",
+   "family": "software",
+   "must": [
+    "learning quickly",
+    "a feeling for product and business",
+    "an engineering degree or time in a startup"
+   ],
+   "duties": [
+    "Build the product together with the shops that use it",
+    "Ship fast, look at the result, and repair it"
+   ]
+  },
+  {
+   "title": "FDE (Forward Deployment Engineer)",
+   "url": "https://www.ycombinator.com/companies/rever/jobs/G96JvtT-fde-forward-deployment-engineer",
+   "seen": "2026-12-25",
+   "team": "Engineering, Barcelona",
+   "family": "deploy",
+   "must": [
+    "experience as a software engineer",
+    "strong use of AI",
+    "curiosity about how companies earn money"
+   ],
+   "duties": [
+    "Solve one big shop's messiest problem from start to finish",
+    "Bring what you learned back into the product"
+   ]
+  },
+  {
+   "title": "Founding SDR Internship, German Speaking",
+   "url": "https://www.ycombinator.com/companies/rever/jobs/pzQ6oqJ-founding-sdr-internship-german-speaking",
+   "seen": "2026-12-25",
+   "team": "Sales, internship",
+   "family": "sales",
+   "must": [
+    "fluent German",
+    "some sales experience",
+    "an eagerness to learn"
+   ],
+   "duties": [
+    "Find German shops with many returns and ring them",
+    "Help to improve what we say on the first call"
+   ]
+  },
+  {
+   "title": "Backend Engineer",
+   "url": "https://www.ycombinator.com/companies/rever/jobs/CjCpj0t-backend-engineer",
+   "seen": "2026-12-25",
+   "team": "Engineering, Barcelona",
+   "family": "software",
+   "must": [
+    "learning quickly",
+    "a feeling for product and business",
+    "adapting when the plan changes"
+   ],
+   "duties": [
+    "Own a service from its infrastructure to the customer",
+    "Make the technology grow with the number of shops"
+   ]
+  },
+  {
+   "title": "Founding Account Executive, German Speaking",
+   "url": "https://www.ycombinator.com/companies/rever/jobs/ejbx3Kj-founding-account-executive-german-speaking",
+   "seen": "2026-12-25",
+   "team": "Sales, Barcelona",
+   "family": "sales",
+   "must": [
+    "fluent German",
+    "sales experience",
+    "wanting the whole sale, first call to signature"
+   ],
+   "duties": [
+    "Show the product to German fashion brands",
+    "Build the way we sell in Germany with the head of the market"
+   ]
+  }
+ ],
+ "color": "#2683d7"
+}

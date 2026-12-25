@@ -1,0 +1,416 @@
+{
+ "id": "dost",
+ "name": "Dost",
+ "seen": "2026-12-25",
+ "site": "https://www.dost.io/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Reads invoices and delivery notes and puts them into the customer's accounts (dost.io)",
+  "Compares order, delivery note and invoice by itself, \"3 way matching\" (dost.io)",
+  "For construction, food, retail and wholesale (dost.io)",
+  "Configurable approvals: who may say yes to what (dost.io)",
+  "Office on Via Augusta (address)"
+ ],
+ "slots": {
+  "product": "the machine that reads delivery notes",
+  "customer": "a builder in Terrassa",
+  "customers": "accounts departments",
+  "mishap": "a coffee ring lands exactly on the total"
+ },
+ "people": {
+  "a": {
+   "cast": "mum",
+   "name": "Lourdes Guasch",
+   "title": "Runs the product and the numbers",
+   "voice": {
+    "gender": "f",
+    "age": 51,
+    "accent": "Sabadell",
+    "mood": "sharp, motherly, never rounds up"
+   }
+  },
+  "b": {
+   "cast": "ame-giulia",
+   "name": "Elisa Greco",
+   "title": "Finds the missing three cents",
+   "voice": {
+    "gender": "f",
+    "age": 34,
+    "accent": "Turin, in Barcelona since university",
+    "mood": "cheerful, stubborn, a detective"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Bernat"
+ },
+ "posters": [
+  "Where are the 3 cents?",
+  "Paco has signed",
+  "38 is not 40"
+ ],
+ "board": "Order. Delivery. Invoice.",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_plank",
+   "where": "demo",
+   "text": "A gallery on the screen: \"Delivery notes that we could read.\" A napkin. A cement bag. The back of a parking ticket. A plank. The plank has a green tick."
+  },
+  {
+   "id": "h_paco",
+   "where": "poster",
+   "text": "\"Paco has signed.\" Forty signatures from forty building sites, all different, all Paco. Below: \"It is not always the same Paco. We checked.\""
+  },
+  {
+   "id": "h_cents",
+   "where": "desk",
+   "text": "Bernat at the desk: \"Elisa once looked for three cents for two days. They were in Portugal. She has framed them. Three real one-cent coins.\""
+  },
+  {
+   "id": "h_friday",
+   "where": "bar",
+   "text": "A colleague with a calculator: \"In every accounts department there is one person who knows that a certain supplier always writes the seven like a one. When that person goes on holiday, they ring us.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "You have come at the right moment, we are voting. A customer has photographed a delivery note. It is written in pencil. On a plank. Six metres long. Do we accept it, yes or no?",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "What does it say? If there is an amount, a date and a name on it, it is a delivery note.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 3
+      },
+      "then": "say"
+     },
+     {
+      "text": "You have already accepted it. It has a green tick.",
+      "tone": "bold",
+      "secret": "h_plank",
+      "add": {
+       "craft": 5,
+       "fit": 4,
+       "nerve": 4
+      },
+      "sets": "homework",
+      "then": "tick"
+     },
+     {
+      "text": "Yes, but who puts it into the folder?",
+      "tone": "funny",
+      "add": {
+       "fit": 8
+      },
+      "sets": "laughed",
+      "then": "folder"
+     },
+     {
+      "text": "Please send it again in PDF format.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -5
+      },
+      "then": "pdf"
+     }
+    ]
+   },
+   "say": {
+    "who": "b",
+    "say": "Forty bags, the fourteenth, Paco. So everything is there! The paper is only a habit. That is what I say, too.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "tick": {
+    "who": "a",
+    "say": "Two votes to one, then. I was against it. I said that we would have the whole forest by Christmas.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "folder": {
+    "who": "a",
+    "say": "He asked that as well, the auditor. He wanted to see the original. We went there with him. He was very quiet, and then he took a photograph.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "pdf": {
+    "who": "b",
+    "say": "The gentleman is standing on a roof.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find the line that does not match",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Three papers, one delivery. A builder in Terrassa has to pay by Friday. Five lines. One of them we do not pay yet. Which?",
+    "do": "write",
+    "shot": "board",
+    "task": {
+     "kind": "spot",
+     "ask": "Which line do we not pay yet?",
+     "lines": [
+      "Order: 40 bags of cement at 6.10",
+      "Delivery note: 38 bags, signed Paco",
+      "Invoice: 40 bags at 6.10, makes 244.00",
+      "Invoice: deposit for the pallet, 12.00",
+      "Invoice: total 256.00, due on Friday"
+     ],
+     "right": 2,
+     "near": [
+      4
+     ],
+     "good": {
+      "add": {
+       "craft": 10,
+       "nerve": 2
+      },
+      "sets": "why",
+      "then": "two"
+     },
+     "ok": {
+      "add": {
+       "craft": 3
+      },
+      "then": "total"
+     },
+     "bad": {
+      "add": {
+       "craft": -6
+      },
+      "then": "no"
+     }
+    }
+   },
+   "two": {
+    "who": "b",
+    "say": "Two bags! Twelve euros and twenty cents. It is not about the money. It is about the fact that somebody has written \"38\", in the rain, with a glove on. That man has to be believed.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "total": {
+    "who": "a",
+    "say": "The total is wrong, too, yes. But only because the line above it is. One has to find the first mistake. The others are just its children.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "no": {
+    "who": "a",
+    "say": "That one is all right. Count the bags, not the euros. Forty ordered, thirty-eight delivered, forty on the bill. It is always the bags.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Suppose that we read ninety-nine out of a hundred correctly. People get used to it. After three months nobody looks any more. And then comes the hundredth. Whose mistake is that, theirs or ours?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Ours, if we do not say how sure we are. The hundredth must look different from the ninety-nine.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2,
+       "nerve": 1
+      },
+      "then": "sure"
+     },
+     {
+      "text": "Ours. Whoever takes away the checking takes the responsibility along with it.",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "fit": 1,
+       "nerve": 8
+      },
+      "then": "ours"
+     },
+     {
+      "text": "Ask the one who knows about the seven that looks like a one. She should look at the doubtful ones, and only at those.",
+      "tone": "honest",
+      "secret": "h_friday",
+      "add": {
+       "craft": 7,
+       "fit": 6
+      },
+      "sets": "homework",
+      "then": "seven"
+     },
+     {
+      "text": "Theirs. It is in the terms of use.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -4,
+       "nerve": -2
+      },
+      "then": "theirs"
+     }
+    ]
+   },
+   "sure": {
+    "who": "b",
+    "say": "A yellow field. \"I believe that is a seven.\" Customers love it. A machine that says \"I believe\" gets a chair in the office.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ours": {
+    "who": "a",
+    "say": "I have said that sentence to a customer. My lawyer closed his eyes. The customer signed for another two years.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "seven": {
+    "who": "b",
+    "say": "Pilar! With us that is Pilar, from Granollers. Since she only gets the doubtful ones, she goes home at five. She has sent us ham.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "theirs": {
+    "who": "a",
+    "say": "On page fourteen. Whoever reads page fourteen does not need us.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Please, your questions. I shall add them up at the end.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What were the three cents doing in Portugal?",
+      "tone": "funny",
+      "secret": "h_cents",
+      "add": {
+       "craft": 1,
+       "fit": 10,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "cents"
+     },
+     {
+      "text": "Which Paco has the best handwriting?",
+      "tone": "honest",
+      "secret": "h_paco",
+      "add": {
+       "craft": 2,
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "paco"
+     },
+     {
+      "text": "What do your customers check by hand and do not tell you?",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 6
+      },
+      "sets": "asked",
+      "then": "hand"
+     },
+     {
+      "text": "Is the position permanent?",
+      "tone": "safe",
+      "add": {
+       "fit": -1,
+       "nerve": -4
+      },
+      "then": "perm"
+     }
+    ]
+   },
+   "cents": {
+    "who": "b",
+    "say": "Rounding! An invoice from Porto, three lines, each one rounded up by a cent. Two days. When I had found it I ran once round the block. Without a coat.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "paco": {
+    "who": "a",
+    "say": "The one from Badalona. He writes like a monk. We believe that he does it for the machine. We have never told him that it can read the others just as well.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hand": {
+    "who": "a",
+    "say": "The big ones. Over ten thousand they print it out, all of them, and put a ruler under the line. I would not take the ruler away from them. I have one, too.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "perm": {
+    "who": "b",
+    "say": "Nothing here is rounded, not even that. Yes, permanent.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Order: one good person. Delivered: one good person. The three papers match. I approve it."
+  },
+  {
+   "who": "b",
+   "say": "No difference! Not one cent! Do you know how rarely I can say that? Welcome!"
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "It does not add up yet. You looked at the total, and the mistake was two lines higher. Take the next receipt from the supermarket and go through it line by line. You will be amazed. And then come back.",
+   "why": "They liked you, but you checked the result and not the way to it."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You are exact, and I like that. But Paco was standing in the rain, and you talked about him as if he were a field in a form. It is a no. I am sorry, it is a round one.",
+   "why": "They believe in your accuracy. They missed the person behind the paper."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "There were thirty-eight bags. You had counted them. Then I said: \"Forty, surely?\" and you said: \"Forty, of course.\" I do that with everybody. Come back with thirty-eight.",
+   "why": "You had the right number and gave it up."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "deploy",
+  "finance",
+  "software"
+ ],
+ "color": "#102a49"
+}

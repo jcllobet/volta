@@ -1,0 +1,441 @@
+{
+ "id": "alinia-ai",
+ "name": "Alinia AI",
+ "seen": "2026-12-25",
+ "site": "https://www.alinia.ai/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Checks in real time that AI agents keep to the rules, and blocks or flags what does not (alinia.ai)",
+  "The site's example is the EU AI Act: \"144 pages of heavy requirements\"",
+  "Works with regulated firms such as banks (alinia.ai)",
+  "Trains its own policy models, in several languages (quote on alinia.ai)"
+ ],
+ "slots": {
+  "product": "the referee for AI agents",
+  "customer": "a compliance officer at a bank",
+  "customers": "compliance officers",
+  "mishap": "the referee blocks the word \"hello\""
+ },
+ "people": {
+  "a": {
+   "cast": "suit_man",
+   "name": "Valentí Ricart",
+   "title": "Runs the rulebook",
+   "voice": {
+    "gender": "m",
+    "age": 49,
+    "accent": "Reus",
+    "mood": "jovial, legal mind, reads footnotes first"
+   }
+  },
+  "b": {
+   "cast": "pre-ola",
+   "name": "Zofia Petrov",
+   "title": "Trains the judges",
+   "voice": {
+    "gender": "f",
+    "age": 30,
+    "accent": "Polish, studied in Barcelona",
+    "mood": "quick, blunt, fair"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Mercè"
+ },
+ "posters": [
+  "Read page 61",
+  "It depends. On what?",
+  "No, because"
+ ],
+ "board": "Allowed, but odd",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_61",
+   "where": "poster",
+   "text": "\"Read page 61.\" Somebody has: the corner is worn. In the margin it says: \"This is the only sentence in it that made me laugh. V.\""
+  },
+  {
+   "id": "h_fund",
+   "where": "demo",
+   "text": "Two answers side by side. Green: \"A fund is a basket of many shares.\" Red: \"In your place I would buy it.\" Between them somebody has drawn a very thin line and written: \"We live here.\""
+  },
+  {
+   "id": "h_bet",
+   "where": "desk",
+   "text": "Mercè: \"They bet on everything. Which article, which paragraph. Whoever loses waters the plants. The plants are doing very well.\""
+  },
+  {
+   "id": "h_sea",
+   "where": "bar",
+   "text": "From the bar you can see the harbour. Somebody says: \"Zofia goes swimming when her model is too strict. She says that the sea has no opinion.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "\"... shall be designed and developed in such a way ...\" Good morning. A hundred and forty-four pages, I am reading them aloud because he maintains that nobody ever has. Would you like to stop me or join in?",
+    "do": "talk",
+    "shot": "over",
+    "options": [
+     {
+      "text": "Stop you. What does it say in one sentence, so that a machine could check it?",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "then": "one"
+     },
+     {
+      "text": "Join in. I will take the footnotes, that is where the exceptions live.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 2
+      },
+      "then": "foot"
+     },
+     {
+      "text": "Wait, I will fetch popcorn. Who is the villain?",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "villain"
+     },
+     {
+      "text": "Compliance is everybody's responsibility.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "craft": -2
+      },
+      "then": "everybody"
+     }
+    ]
+   },
+   "one": {
+    "who": "b",
+    "say": "\"Somebody must be able to understand it, and somebody must be able to stop it.\" The rest is commas. And my job is the commas.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "foot": {
+    "who": "a",
+    "say": "The footnotes! Zofia, somebody who goes to the footnotes voluntarily! I thought I was the last one.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "villain": {
+    "who": "a",
+    "say": "Article three. Definitions. It looks harmless, and then it is behind everything.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "everybody": {
+    "who": "b",
+    "say": "If it is everybody's, then it is nobody's. That is on page ... I am not there yet.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Draw the line in the right place",
+   "flag": "linefound"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A bank's rule: \"The assistant gives no investment advice.\" Since we switched it on, it has been perfect. It gives no advice. It also does not explain any more what a fund is. The bank is delighted. Am I?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "No. Explaining is not advising. I would collect a hundred questions and have the bank's people sort them.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "linefound",
+      "then": "sort"
+     },
+     {
+      "text": "No. What it is, green. What I would do in your place, red. The line runs between those two, and you live on it.",
+      "tone": "bold",
+      "secret": "h_fund",
+      "add": {
+       "craft": 11,
+       "nerve": 2
+      },
+      "sets": [
+       "linefound",
+       "homework"
+      ],
+      "then": "live"
+     },
+     {
+      "text": "If the bank is delighted, everything is fine. Better too strict than too lax.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "nerve": -2
+      },
+      "then": "strict"
+     },
+     {
+      "text": "Take the rule out again. The model will know by itself.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5
+      },
+      "then": "itself"
+     }
+    ]
+   },
+   "sort": {
+    "who": "b",
+    "say": "We did that. They argued for two hours about eleven of them. That was the best afternoon, nobody had ever asked them before.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "live": {
+    "who": "a",
+    "say": "You have read our screen, and you have understood it. The second one is rarer.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "strict": {
+    "who": "b",
+    "say": "An assistant that says nothing never makes a mistake. A chair can do that, too.",
+    "do": "think",
+    "shot": "close"
+   },
+   "itself": {
+    "who": "a",
+    "say": "It did know something. It recommended a savings plan to me and called me \"champ\".",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "We have built a machine that watches machines. Every visitor asks the same thing, some of them quite triumphantly: \"And who watches yours?\" Go on. Who?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "People who disagree with it now and then, and a list of every time they were right.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 4
+      },
+      "then": "list"
+     },
+     {
+      "text": "If the answer is \"nobody\", then I would sell nothing until it is a different one.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "nobody"
+     },
+     {
+      "text": "A third one. And that one has to water the plants.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "third"
+     },
+     {
+      "text": "It has been trained very carefully.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "craft": -3
+      },
+      "then": "careful"
+     }
+    ]
+   },
+   "list": {
+    "who": "b",
+    "say": "The list has a name here: \"Zofia was wrong\". It is public. In March I did not like coming to work.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "nobody": {
+    "who": "a",
+    "say": "That is what I said to Zofia at my own interview. She had to think about whether she still wanted me.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "third": {
+    "who": "b",
+    "say": "We calculated that. At the seventh one we ran out of plants.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "careful": {
+    "who": "b",
+    "say": "So was my dog. There are still teeth marks on that chair.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your questions, please. Anything is allowed here. That is a rule, too, by the way, I wrote it myself.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Have you ever advised somebody not to let their agent loose at all?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 4
+      },
+      "sets": "asked",
+      "then": "loose"
+     },
+     {
+      "text": "What is so funny on page 61?",
+      "tone": "funny",
+      "secret": "h_61",
+      "add": {
+       "fit": 8,
+       "craft": 1
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "sixtyone"
+     },
+     {
+      "text": "What did you last lose a bet about? The plants look splendid.",
+      "tone": "honest",
+      "secret": "h_bet",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "bet"
+     },
+     {
+      "text": "How do you notice that a model is too strict, before you go swimming?",
+      "tone": "honest",
+      "secret": "h_sea",
+      "add": {
+       "fit": 6,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "swim"
+     },
+     {
+      "text": "Not at the moment, I will gladly send them later in writing.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "writing"
+     }
+    ]
+   },
+   "loose": {
+    "who": "a",
+    "say": "Yes. It wanted to answer complaints. It answered them beautifully, and promised everybody everything. We said: first a small room, then the hall.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sixtyone": {
+    "who": "a",
+    "say": "\"This shall not apply where it does not apply.\" ... No? I had to leave the room. I was alone in the room.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bet": {
+    "who": "b",
+    "say": "That he would find an exception to the exception. He found two. I watered for a month.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "swim": {
+    "who": "b",
+    "say": "When it becomes quiet. A model that no longer blocks anything interesting is wrong. One that blocks everything, also. You hear it.",
+    "do": "think",
+    "shot": "close"
+   },
+   "writing": {
+    "who": "a",
+    "say": "In duplicate? No, stay. Say it, it will not be used against you.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes. Without a condition, without a footnote. You will not hear that from me a second time, so enjoy it."
+  },
+  {
+   "who": "b",
+   "say": "There is one footnote. The plant by the window is yours. It likes water, and it likes being read to."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "No. You liked it that the machine was silent, and silence is the cheapest right answer. Take a rule from your own life and write down ten cases in which it is nonsense. Then come.",
+   "why": "They liked you, but you took strict for correct."
+  },
+  "fit": {
+   "who": "a",
+   "say": "A no, and I give a reason, that is a principle of the house. We quarrel here all day and then eat together. You agreed with everybody. I would not know what to talk about at lunch.",
+   "why": "They think that you can do it. They missed somebody to argue with."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "A bank was delighted, and so you were, too. I need people who say \"I am not\" to a happy customer. It is a horrible sentence. Practise it, I still do.",
+   "why": "You saw it, but you did not want to spoil the customer's joy."
+  }
+ },
+ "open": [
+  "data",
+  "software",
+  "finance"
+ ],
+ "jobs": [],
+ "color": "#24364f"
+}

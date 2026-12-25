@@ -1,0 +1,454 @@
+{
+ "id": "xrhealth",
+ "name": "XRHealth",
+ "seen": "2026-12-25",
+ "site": "https://www.xr.health/",
+ "room": "lab",
+ "gift": "cap",
+ "facts": [
+  "Therapy with virtual reality glasses, at home and guided by licensed clinicians (xr.health)",
+  "For body, mind and thinking: exercises in invented places",
+  "Clinicians follow the progress from afar and adapt the programme",
+  "The website has pages for the USA and Australia"
+ ],
+ "slots": {
+  "product": "the exercise in the glasses",
+  "customer": "a retired postman with a stiff shoulder",
+  "customers": "clinics",
+  "mishap": "the virtual garden is upside down"
+ },
+ "people": {
+  "a": {
+   "cast": "eng_man",
+   "name": "Xavi Jurado",
+   "title": "Runs the exercise worlds",
+   "voice": {
+    "gender": "m",
+    "age": 35,
+    "accent": "Barcelona, Nou Barris",
+    "mood": "playful, attentive, bruises on both shins"
+   }
+  },
+  "b": {
+   "cast": "tit-marta",
+   "name": "Helena Leiva",
+   "title": "Physiotherapist",
+   "voice": {
+    "gender": "f",
+    "age": 45,
+    "accent": "Cádiz",
+    "mood": "warm hands, clear words, no patience for gadgets"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Noor"
+ },
+ "posters": [
+  "Mind the real table",
+  "Reach for the apple",
+  "Two minutes count"
+ ],
+ "board": "Why did he stop on day 15?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_apple",
+   "where": "poster",
+   "text": "\"Reach for the apple.\" Below it: \"In the exercise nobody lifts an arm. They pick an apple. The arm goes along. If you say 'arm', it hurts. Helena\""
+  },
+  {
+   "id": "h_day",
+   "where": "demo",
+   "text": "The screen shows how often somebody practises. Fourteen days, a fine row of dots. Then nothing. A note at the side: \"Not worse. Finished! He had picked all the apples.\""
+  },
+  {
+   "id": "h_table",
+   "where": "desk",
+   "text": "Noor at the desk: \"Xavi tests every world himself. He has fallen over the same real table six times. We offered to move it. He says that patients have tables, too.\""
+  },
+  {
+   "id": "h_hand",
+   "where": "bar",
+   "text": "At the bar: \"Helena was against the glasses. She tried them on in order to say so, and she stayed on that beach for forty minutes. She came back with sand on her shoes. She swears it.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Stay by the door, please, he cannot see us. He is in an orchard. ... More to the left, Xavi! ... And now he is walking towards our coffee table. What do we do?",
+    "do": "point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "I go and stand beside the table and speak softly. If somebody grabs me in an orchard, I scream.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "softly"
+     },
+     {
+      "text": "I move the table. Quietly. He need never know.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 4
+      },
+      "then": "move"
+     },
+     {
+      "text": "Let him. It would be his seventh, and he has a point to prove.",
+      "tone": "funny",
+      "secret": "h_table",
+      "add": {
+       "fit": 9
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "seventh"
+     },
+     {
+      "text": "Should we not call somebody?",
+      "tone": "safe",
+      "add": {
+       "nerve": -6
+      },
+      "then": "call"
+     }
+    ]
+   },
+   "softly": {
+    "who": "a",
+    "say": "Who is there? You have a nice voice. There is a bee on your right. ... Oh. There is a person on the right.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "move": {
+    "who": "b",
+    "say": "I have wanted to do that for a year. He will notice it. He will go looking for his table. ... There, now he is looking for it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "seventh": {
+    "who": "a",
+    "say": "Au! ... Seven. Noor, write it down. ... Good morning, hello, is somebody here?",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "call": {
+    "who": "b",
+    "say": "You are here. I am here. How many more people does one need for a table?",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out why he really stopped",
+   "flag": "stopped"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A made-up case, but a typical one. A man with a stiff shoulder practises at home with the glasses. Fourteen days, every day. On day fifteen he stops. The glasses are lying under the ironing. What do you do?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 24,
+    "options": [
+     {
+      "text": "I ring him and ask what day fourteen was like. Not why he stopped. \"Why\" sounds like school.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 4
+      },
+      "sets": "stopped",
+      "then": "ring"
+     },
+     {
+      "text": "Perhaps he had simply finished. Then he needs new apples and not a reminder.",
+      "tone": "bold",
+      "secret": "h_day",
+      "add": {
+       "craft": 9,
+       "nerve": 3
+      },
+      "sets": [
+       "stopped",
+       "homework"
+      ],
+      "then": "apples"
+     },
+     {
+      "text": "I look at what the last exercise was. Too easy, too difficult, or was it embarrassing because somebody was watching?",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 1
+      },
+      "sets": "stopped",
+      "then": "last"
+     },
+     {
+      "text": "He gets a reminder every day at nine.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -3
+      },
+      "then": "remind"
+     },
+     {
+      "text": "Fourteen days is enough. Case closed.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8
+      },
+      "then": "closed"
+     }
+    ]
+   },
+   "ring": {
+    "who": "b",
+    "say": "\"On day fourteen I hung up the washing. With that arm.\" That is what he said, by the way, as if it was nothing. I had to sit down for a moment.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "apples": {
+    "who": "a",
+    "say": "He had picked the whole orchard. I had built nine trees. Who needs more than nine trees, I thought. Now there is a second orchard, with pears.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "last": {
+    "who": "b",
+    "say": "His granddaughter had filmed him. With music. It was very funny, and he never put the things on again. We now write: \"Close the door.\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "remind": {
+    "who": "a",
+    "say": "We had that. At nine in the morning the ironing said: \"Time for your shoulder!\" His wife threw a towel over it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "closed": {
+    "who": "b",
+    "say": "For the glasses, yes. The shoulder has not read the file.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "I have worked with my hands for twenty years. I feel it when somebody is afraid of a movement. A pair of glasses does not feel that. Sometimes I sit here and think: am I helping to do away with hands?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Six days a week nobody comes to that man. The glasses are for those six days. The seventh day is yours.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "then": "seventh"
+     },
+     {
+      "text": "Only if somebody uses it to save on you. So say it aloud whenever somebody wants to do that. You in particular.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "aloud"
+     },
+     {
+      "text": "You came back from the beach with sand on your shoes. Perhaps it feels something after all, only something different.",
+      "tone": "honest",
+      "secret": "h_hand",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": "homework",
+      "then": "sand"
+     },
+     {
+      "text": "The technology is clinically proven.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "proven"
+     }
+    ]
+   },
+   "seventh": {
+    "who": "b",
+    "say": "The seventh is mine. ... Yes. I can live with that. Then on the seventh I can also ask how his wife is.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "aloud": {
+    "who": "a",
+    "say": "She does that. In every meeting. I have started to leave a chair free for that sentence.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sand": {
+    "who": "b",
+    "say": "I shook it out in the lift. Nobody believes me. Xavi has written it down as a \"bug\".",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "proven": {
+    "who": "b",
+    "say": "I have read the studies. I asked you about hands.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now you. I am back, I can see you, you have fewer bees than I thought.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Why does one say \"apple\" and not \"arm\"?",
+      "tone": "honest",
+      "secret": "h_apple",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "apple"
+     },
+     {
+      "text": "For whom are the glasses the wrong thing, and do you say so?",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "sets": "asked",
+      "then": "wrong"
+     },
+     {
+      "text": "Which world did you build that nobody wanted to leave?",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "leave"
+     },
+     {
+      "text": "May I try the orchard, and would you hold the table?",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": [
+       "laughed",
+       "asked"
+      ],
+      "then": "hold"
+     },
+     {
+      "text": "Which devices do you work with?",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "fit": -2
+      },
+      "then": "device"
+     }
+    ]
+   },
+   "apple": {
+    "who": "b",
+    "say": "Say \"lift your arm\", and everybody watches their shoulder. Say \"there is an apple\", and nobody has a shoulder any more. I have been doing that since before there were any glasses.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "wrong": {
+    "who": "b",
+    "say": "For some who get dizzy. And for some who simply want to be seen by a person. Then I say: \"Leave them in the box and come to me.\"",
+    "do": "nod",
+    "shot": "close"
+   },
+   "leave": {
+    "who": "a",
+    "say": "A bench. Only a bench, with a view of a harbour. It was a loading screen. People wrote: \"Please do not finish loading.\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hold": {
+    "who": "b",
+    "say": "Finally! Somebody who asks for the table first. Come, I will take your bag. Mind the pears.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "device": {
+    "who": "a",
+    "say": "With two pairs of glasses and one table.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Give me your hand. ... Yes. That is all, I only wanted to give you my hand on it."
+  },
+  {
+   "who": "a",
+   "say": "Welcome! On the right is the kitchen, on the left are the pears, and in the middle, as you know, the table."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not today. You wanted to remind him, and he had long since hung up the washing. Learn one exercise yourself and do it for fifteen days. On day fifteen write down what you felt. Bring me that.",
+   "why": "They liked you, but you did not find out why he had stopped."
+  },
+  "fit": {
+   "who": "a",
+   "say": "One looks silly in these things. Everybody does. You have to be able to laugh with somebody then, and never at them. I could not tell which it would be. No.",
+   "why": "They believe that you can do it. They were not sure how you laugh when somebody looks silly."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "Everybody in this room is in love with the glasses. Sometimes one has to say: \"Not for this person.\" You looked at Xavi first. I would have liked you to look at the person.",
+   "why": "They wanted somebody who can say that the glasses are not the answer."
+  }
+ },
+ "open": [
+  "care",
+  "software",
+  "hardware"
+ ],
+ "jobs": [],
+ "color": "#24364f"
+}

@@ -1,0 +1,570 @@
+{
+ "id": "amphora-logistics",
+ "name": "Amphora Logistics",
+ "seen": "2026-12-25",
+ "site": "https://amphoralogistics.com/",
+ "room": "factory",
+ "gift": "bag",
+ "facts": [
+  "Stores, packs and ships for more than 500 online brands (amphoralogistics.com)",
+  "Own warehouses in Spain, Italy, Poland and the United States, more than 100,000 square metres",
+  "Atenea, its own warehouse software (adverts)",
+  "Each client has an account manager who works from the warehouse (home page)"
+ ],
+ "slots": {
+  "product": "the warehouse software",
+  "customer": "a sock brand in Mataró",
+  "customers": "online shops",
+  "mishap": "the left shoe travels to Lyon without the right one"
+ },
+ "people": {
+  "a": {
+   "cast": "office_man",
+   "name": "Bernat Colomer",
+   "title": "Runs the client operations",
+   "voice": {
+    "gender": "m",
+    "age": 44,
+    "accent": "Vallès",
+    "mood": "calm, loud voice, likes things in rows"
+   }
+  },
+  "b": {
+   "cast": "seq-ines",
+   "name": "Rosario Yuste",
+   "title": "Finds what the shelves have lost",
+   "voice": {
+    "gender": "f",
+    "age": 39,
+    "accent": "Andalusian, long in Barcelona",
+    "mood": "fast, exact, amused"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Mariona"
+ },
+ "posters": [
+  "Air travels for free?",
+  "Scan first, talk later",
+  "Row B is not a joke"
+ ],
+ "board": "Where are the 12 hoodies?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_left",
+   "where": "demo",
+   "text": "A film from the warehouse, no sound. Somebody looks for a box, sighs, and takes it from the shelf next door. The caption: \"One place to the left. Again.\""
+  },
+  {
+   "id": "h_tape",
+   "where": "poster",
+   "text": "\"Row B is not a joke.\" Under it, in felt pen: \"Whoever puts the heavy things on the top shelf carries them down personally. Rosario.\""
+  },
+  {
+   "id": "h_box",
+   "where": "desk",
+   "text": "Mariona at the desk is folding a small box: \"Bernat shakes every parcel. If it rattles, somebody gets a speech about air.\""
+  },
+  {
+   "id": "h_friday",
+   "where": "bar",
+   "text": "At the bar somebody in safety shoes: \"The last Friday in November we do not say the name. We say: that day. And we bring lentils.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Good, two hands! Hold this. No, do not open it. Shake it. What do you hear?",
+    "do": "stand shake",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Something small, and very lonely.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "lonely"
+     },
+     {
+      "text": "Air. You are paying a courier to drive air to somebody.",
+      "tone": "bold",
+      "secret": "h_box",
+      "add": {
+       "craft": 6,
+       "nerve": 3
+      },
+      "sets": "homework",
+      "then": "air"
+     },
+     {
+      "text": "I would rather look at the label first. Who is it for?",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 3
+      },
+      "then": "label"
+     },
+     {
+      "text": "A quality product, carefully packed.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -2
+      },
+      "then": "quality"
+     }
+    ]
+   },
+   "lonely": {
+    "who": "b",
+    "say": "One lipstick. In a box for boots. It has more room in there than I have at home.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "air": {
+    "who": "a",
+    "say": "Thank you! The van fills up by size, not by weight. I have been saying it for years, mostly to boxes.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "label": {
+    "who": "b",
+    "say": "A lady in Pau. She ordered a lipstick, and she will think that we are sending her a pair of boots.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "quality": {
+    "who": "b",
+    "say": "It is a lipstick in a box for boots. But you said it beautifully.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find the twelve hoodies",
+   "flag": "found"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "The system says: twelve grey hoodies, row B, place fourteen. I am standing in front of B fourteen. Empty. The lorry goes at five, and four of the twelve are sold. What do I do?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Look one place to the left. Then one above. Things get put down beside the right place, not on the moon.",
+      "tone": "bold",
+      "secret": "h_left",
+      "add": {
+       "craft": 10,
+       "fit": 2,
+       "nerve": 1
+      },
+      "sets": [
+       "found",
+       "homework"
+      ],
+      "then": "left"
+     },
+     {
+      "text": "Ask who touched that shelf last, and where the returns from this morning went. Then count.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "found",
+      "then": "last"
+     },
+     {
+      "text": "Change the twelve to a zero. Then the system is right again.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8,
+       "fit": -2,
+       "nerve": -2
+      },
+      "then": "zero"
+     },
+     {
+      "text": "Write to the four customers that there is a delay.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -2,
+       "nerve": -3
+      },
+      "then": "delay"
+     }
+    ]
+   },
+   "left": {
+    "who": "b",
+    "say": "B thirteen. All twelve, folded, very pleased with themselves. You have seen our film, or you have a kitchen cupboard.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "last": {
+    "who": "b",
+    "say": "The returns table. Two of them were still there, with the sticker on. The other ten next door. Somebody had cold hands and a long day.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "zero": {
+    "who": "a",
+    "say": "Then the shop sells none, the hoodies are still in the building, and in March somebody finds them and cries.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "delay": {
+    "who": "b",
+    "say": "Four polite letters. And the hoodies are listening, eighty centimetres away.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Everybody wants it tomorrow, and nobody wants to pay for the way. Somebody walks that way, between shelves. Tell me honestly: does anyone need socks by tomorrow morning?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "No. I would offer them Thursday, one parcel instead of three, and see how many say yes.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "then": "thursday"
+     },
+     {
+      "text": "Then say it to the shops. You are the only one in the chain who sees the feet.",
+      "tone": "bold",
+      "add": {
+       "craft": 1,
+       "nerve": 9
+      },
+      "then": "feet"
+     },
+     {
+      "text": "The customer is always right.",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -5,
+       "nerve": -4
+      },
+      "then": "right"
+     },
+     {
+      "text": "Once. A wedding, a dog, one sock. I do not want to talk about it.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "dog"
+     }
+    ]
+   },
+   "thursday": {
+    "who": "b",
+    "say": "I would say yes to Thursday. I never remember what I ordered anyway, it is like a present from somebody who knows my size.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "feet": {
+    "who": "a",
+    "say": "... The only one who sees the feet. I had a meeting with a shoe brand about exactly that. I should have had you there.",
+    "do": "think",
+    "shot": "close"
+   },
+   "right": {
+    "who": "b",
+    "say": "The customer has ordered the same lamp three times to compare. The customer is a person, like us.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "dog": {
+    "who": "b",
+    "say": "No, now you have to. Bernat, move the lipstick, this will take a minute.",
+    "do": "laugh",
+    "shot": "two"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now you. Ask what you want. If a forklift passes we wait, one cannot win against it.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What do you bring for the others, on that day in November?",
+      "tone": "honest",
+      "secret": "h_friday",
+      "add": {
+       "craft": 3,
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "lentils"
+     },
+     {
+      "text": "What was the heaviest thing on the top shelf, and who carried it down?",
+      "tone": "funny",
+      "secret": "h_tape",
+      "add": {
+       "craft": 2,
+       "fit": 8,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "heavy"
+     },
+     {
+      "text": "When a brand grows too fast for you, who tells them to wait?",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 6
+      },
+      "sets": "asked",
+      "then": "wait"
+     },
+     {
+      "text": "What does your software still not know that Rosario knows?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": "asked",
+      "then": "knows"
+     },
+     {
+      "text": "How many days of holiday are there?",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "days"
+     }
+    ]
+   },
+   "lentils": {
+    "who": "b",
+    "say": "A pot of lentils for sixty. At four in the afternoon nobody speaks any more, one only hears spoons and tape. I love that day, do not tell them.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "heavy": {
+    "who": "a",
+    "say": "Dog food. Fifteen kilos a bag. I put it there. I carried it down. She stood next to me with her arms folded and counted.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "wait": {
+    "who": "a",
+    "say": "I do. By telephone, never in writing. The first time my voice shook. They waited, and they are still here.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "knows": {
+    "who": "b",
+    "say": "That a box is wet before it looks wet. And that nobody puts things to the right. I do not know why. Always to the left.",
+    "do": "think",
+    "shot": "close"
+   },
+   "days": {
+    "who": "a",
+    "say": "It is in the contract, with a stamp. You had one question, and you asked the paper.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Rosario has already put your name on a shelf. That is not a joke, everybody gets one. Row C, place one, eye level. Yes."
+  },
+  {
+   "who": "b",
+   "say": "And take this box with you. It has the right size. I want you to see what that looks like."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not this time. You looked at the screen, and the hoodies were next door. Come by one morning and walk the rows with me, I mean it. After that we talk again.",
+   "why": "They would enjoy having you there, but you trusted the list more than the shelf."
+  },
+  "fit": {
+   "who": "a",
+   "say": "It is a no. You know a lot. But here ten people lift one thing together, and I did not see you look for the other end of the box.",
+   "why": "They believe that you can do the work. They did not see you doing it with others."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Today, no. When the lorry is waiting, somebody has to say \"it goes\" or \"it stays\". You said \"it depends\". Practise on something small, and come back.",
+   "why": "They liked your ideas, but nobody heard you decide."
+  }
+ },
+ "jobs": [
+  {
+   "title": "Product Manager",
+   "url": "https://team.amphoralogistics.com/jobs/7719355-product-manager",
+   "seen": "2026-12-25",
+   "team": "Product, reports to the Head of Product",
+   "family": "product",
+   "must": [
+    "two years or more as a product manager in B2B",
+    "judgement built on data and talks with customers",
+    "quick mockups and prototypes"
+   ],
+   "duties": [
+    "Decide what the order system or the warehouse system gets next",
+    "Turn problems of the warehouse into clear requirements"
+   ]
+  },
+  {
+   "title": "HR Generalist Trainee",
+   "url": "https://team.amphoralogistics.com/jobs/8842539-hr-generalist-trainee",
+   "seen": "2026-12-25",
+   "team": "People, internship",
+   "family": "people",
+   "must": [
+    "an organised, methodical way of working",
+    "an eye for detail",
+    "a talent for doing several things at once"
+   ],
+   "duties": [
+    "Keep the office running and look after its small repairs",
+    "Help new colleagues through their first days"
+   ]
+  },
+  {
+   "title": "Técnico Superior en Prevención de Riesgos Laborales (PRL)",
+   "url": "https://team.amphoralogistics.com/jobs/8741927-tecnico-superior-prevencion-de-riesgos-laborales-prl",
+   "seen": "2026-12-25",
+   "team": "People, warehouses near Vilafranca",
+   "family": "operations",
+   "must": [
+    "three or four years in risk prevention",
+    "knowing the dangers of a warehouse",
+    "care with documents and expiry dates"
+   ],
+   "duties": [
+    "Write the safety procedures for the warehouses from zero",
+    "Keep track of protective gear, its sizes and its dates"
+   ]
+  },
+  {
+   "title": "Key Account Manager",
+   "url": "https://team.amphoralogistics.com/jobs/8467393-key-account-manager",
+   "seen": "2026-12-25",
+   "team": "Accounts, close to the warehouse",
+   "family": "customers",
+   "must": [
+    "two years with complex accounts or in consulting",
+    "being at home in data and spreadsheets",
+    "advanced English"
+   ],
+   "duties": [
+    "Be the one contact for a few of the largest brands",
+    "Lead the daily work for them inside the warehouse"
+   ]
+  },
+  {
+   "title": "Onboarding & Operations Specialist (SaaS), Italian Market",
+   "url": "https://team.amphoralogistics.com/jobs/7726553-onboarding-operations-specialist-saas-italian-market",
+   "seen": "2026-12-25",
+   "team": "Atenea team, Italian market",
+   "family": "deploy",
+   "must": [
+    "native Italian",
+    "two to four years in onboarding or accounts",
+    "a habit of looking for the root cause"
+   ],
+   "duties": [
+    "Bring new Italian customers in, from first call to daily use",
+    "Set up the warehouse software for each customer"
+   ]
+  },
+  {
+   "title": "Backend Developer (Python)",
+   "url": "https://team.amphoralogistics.com/jobs/7948979-backend-developer-python",
+   "seen": "2026-12-25",
+   "team": "Product and technology, Atenea",
+   "family": "software",
+   "must": [
+    "four years of backend work in Python",
+    "experience with event-driven systems",
+    "AWS and serverless in daily use"
+   ],
+   "duties": [
+    "Build services that handle thousands of warehouse moves a day",
+    "Improve the architecture together with product"
+   ]
+  },
+  {
+   "title": "Graphic Designer, Trainee",
+   "url": "https://team.amphoralogistics.com/jobs/8706020-graphic-designer-trainee",
+   "seen": "2026-12-25",
+   "team": "Marketing, internship",
+   "family": "design",
+   "must": [
+    "Illustrator, Photoshop and InDesign",
+    "a feeling for type, colour and order",
+    "files that a printer can really print"
+   ],
+   "duties": [
+    "Adapt one campaign to many formats and languages",
+    "Lay out presentations, guides and flyers"
+   ]
+  },
+  {
+   "title": "Tech Intern",
+   "url": "https://team.amphoralogistics.com/jobs/7656758-tech-intern",
+   "seen": "2026-12-25",
+   "team": "Atenea team, one day a week from home",
+   "family": "software",
+   "must": [
+    "basic Python or JavaScript",
+    "wanting to learn both backend and frontend",
+    "an interest in cloud and databases"
+   ],
+   "duties": [
+    "Build and ship new functions for the warehouse software",
+    "Work with Python on AWS and with Vue in the frontend"
+   ]
+  }
+ ],
+ "color": "#24364f"
+}

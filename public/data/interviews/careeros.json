@@ -1,0 +1,438 @@
+{
+ "id": "careeros",
+ "name": "careeros",
+ "seen": "2026-12-25",
+ "site": "https://careeros.com/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "Connects students and alumni, universities and employers: one workspace for the search (careeros.com)",
+  "Students move their applications over a board: saved, networking, applying, applied, interviewing, offer (careeros.com)",
+  "It shows alumni of one's own school who work at a company (careeros.com)",
+  "Universities follow a whole year group on one board (careeros.com)"
+ ],
+ "slots": {
+  "product": "the board for the job search",
+  "customer": "a career adviser at a business school",
+  "customers": "students",
+  "mishap": "the reminder comes the day after the deadline"
+ },
+ "people": {
+  "a": {
+   "cast": "office_man",
+   "name": "Andreu Bassols",
+   "title": "Runs the student side",
+   "voice": {
+    "gender": "m",
+    "age": 36,
+    "accent": "Barcelona",
+    "mood": "encouraging, organised, was rejected often and gladly tells"
+   }
+  },
+  "b": {
+   "cast": "mum",
+   "name": "Beatrice Allegri",
+   "title": "Looks after the universities",
+   "voice": {
+    "gender": "f",
+    "age": 39,
+    "accent": "Turinese, long in Barcelona",
+    "mood": "brisk, fair, allergic to buzzwords"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "shopper_woman",
+  "name": "Nati"
+ },
+ "posters": [
+  "\"Team player\": banned",
+  "Applied is not a plan",
+  "Ask someone who did it"
+ ],
+ "board": "Saved. Applied. And then?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_banned",
+   "where": "poster",
+   "text": "\"Team player: banned.\" Below it is a jar with coins. The label: \"One euro for every buzzword in a CV. Contents: two dinners and a plant.\""
+  },
+  {
+   "id": "h_board",
+   "where": "demo",
+   "text": "On the board on the screen there are 140 cards in the column \"Applied\" and none in the column \"Networking\". Somebody has drawn an arrow and written: \"Here is the hole.\""
+  },
+  {
+   "id": "h_wall",
+   "where": "desk",
+   "text": "Nati at the desk: \"Andreu has framed all his rejections, they hang in the toilet. The nicest one begins with \"Dear Andrea\". Take your time.\""
+  },
+  {
+   "id": "h_coffee",
+   "where": "bar",
+   "text": "At the bar a student is telling a story: \"I asked a woman for fifteen minutes. She stayed for an hour, and then she asked ME whether her job was a good one.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Hello! Here is our board, and this card is you. It has your name on it. At the moment it is in \"Applied\". Before we start: where would you put it?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "In \"Interviewing\". I am standing here, and you have already offered me a chair.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "then": "inter"
+     },
+     {
+      "text": "In \"Offer\". And you have to say out loud why you are pushing me back.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8
+      },
+      "then": "offer"
+     },
+     {
+      "text": "I need a new column: \"Rang the bell, now nervous.\"",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "new"
+     },
+     {
+      "text": "I will leave it wherever you think is right.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -2
+      },
+      "then": "leave"
+     }
+    ]
+   },
+   "inter": {
+    "who": "b",
+    "say": "Correct, soberly described. Nine out of ten leave the card where it is, and then they wonder why nothing moves.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "offer": {
+    "who": "a",
+    "say": "Beatrice, take the pen away from this person! ... No, leave it. I want to see how long I can keep my hands still.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "new": {
+    "who": "a",
+    "say": "That column exists in every head and on no board. I will put it in tonight. Honestly.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "leave": {
+    "who": "b",
+    "say": "That is the sentence we work against, from nine until six.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find the hole in 140 applications",
+   "flag": "hole"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A student, good marks, nice, awake. She has sent off a hundred and forty applications in six weeks. Answers: none. She asks whether she should do two hundred. What do you tell her?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Stop. Choose five that you really want. And for each of them find somebody who works there.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 4
+      },
+      "sets": "hole",
+      "then": "five"
+     },
+     {
+      "text": "There is a hole in the board: \"Networking\" is empty. A hundred and forty letters, and she has not spoken to one human being.",
+      "tone": "bold",
+      "secret": "h_board",
+      "add": {
+       "craft": 11,
+       "nerve": 3
+      },
+      "sets": [
+       "hole",
+       "homework"
+      ],
+      "then": "net"
+     },
+     {
+      "text": "Make the CV more attractive. Perhaps with a little colour.",
+      "tone": "safe",
+      "add": {
+       "craft": -4
+      },
+      "then": "cv"
+     },
+     {
+      "text": "Yes, two hundred. It is a numbers game.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "nerve": 1
+      },
+      "then": "more"
+     }
+    ]
+   },
+   "five": {
+    "who": "a",
+    "say": "She cried a little, then she chose four. The fifth one was a cheese dairy. Guess where she works. She smells wonderful.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "net": {
+    "who": "b",
+    "say": "Exactly there. She wrote to a woman from her own school. The answer came in twenty minutes, with three exclamation marks.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "cv": {
+    "who": "b",
+    "say": "It was turquoise already. She had plenty of time between the applications.",
+    "do": "think",
+    "shot": "close"
+   },
+   "more": {
+    "who": "b",
+    "say": "Then there are two hundred machines that say \"unfortunately\". And one student who believes them.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Something that keeps me awake. Today a machine writes the applications, and at the other end a machine reads them. In between sit two people and wait. What are we doing in the middle?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Bringing those two to a table as fast as possible. Everything before that is post.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 5
+      },
+      "then": "shorten"
+     },
+     {
+      "text": "Then help people to send fewer. Even if your numbers look smaller for it.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "stop"
+     },
+     {
+      "text": "It is only a tool, it depends on how one uses it.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "tool"
+     },
+     {
+      "text": "Let the two machines get married, and then we can go to lunch.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "both"
+     }
+    ]
+   },
+   "shorten": {
+    "who": "b",
+    "say": "\"Everything before that is post.\" I am going to steal it. For a slide. With your name, I am fair.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "stop": {
+    "who": "a",
+    "say": "I proposed that once. In the meeting somebody asked whether I was feeling well. I felt excellent.",
+    "do": "think",
+    "shot": "close"
+   },
+   "tool": {
+    "who": "b",
+    "say": "One euro into the jar, please. That sentence is on the list.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "both": {
+    "who": "a",
+    "say": "And in their child's first CV it says \"team player\". Into the jar.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Turn it round now. You are choosing us. Ask what you would ask if you already had two other offers.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What did they write to Andrea?",
+      "tone": "funny",
+      "secret": "h_wall",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "andrea"
+     },
+     {
+      "text": "What does one ask in the fifteen minutes, so that it becomes an hour?",
+      "tone": "honest",
+      "secret": "h_coffee",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "fifteen"
+     },
+     {
+      "text": "Who of you two has paid more into the jar?",
+      "tone": "bold",
+      "secret": "h_banned",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "jar"
+     },
+     {
+      "text": "What do universities want to see first: how many got a job, or how many like it?",
+      "tone": "honest",
+      "add": {
+       "craft": 7
+      },
+      "sets": "asked",
+      "then": "count"
+     },
+     {
+      "text": "No, I am a team player and would fit in well.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "andrea": {
+    "who": "a",
+    "say": "That \"her\" profile was very impressive, but that somebody else fitted even better. I have often thought of Andrea. I hope she is well.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "fifteen": {
+    "who": "b",
+    "say": "\"What did you do yesterday, from morning till evening?\" No grand questions. Nobody can resist talking about their own yesterday.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "jar": {
+    "who": "a",
+    "say": "She has. \"Low-hanging fruit\", in front of the dean. She paid at once, and the dean did, too, out of solidarity.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "count": {
+    "who": "b",
+    "say": "The first one. Then I show them the second one, and it gets quiet, and after that we have a good conversation.",
+    "do": "think",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "One euro. ... No, really. It is the custom of the house.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "I am pushing your card. Look, all the way to the right. I love this movement. I do it far too seldom myself."
+  },
+  {
+   "who": "b",
+   "say": "Accepted? Then say it out loud, a click is not enough for me. ... Good. The plant from the jar goes on your desk."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Today it stays a no. You had a lot to do, and I was missing the one step that changes something. Take one person who is looking for a job, and get them one conversation, a single one. After that you know our trade.",
+   "why": "They liked your drive, but they missed the one step that changes something."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I will write you a proper rejection, with the right name. You were good. But our students come with their heads down, and they need somebody who is on their side first. I did not feel that enough.",
+   "why": "They believe that you know the market. They missed the part where you cheer somebody up."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "The whole time I was hoping that you would push your own card a little further. We tell students every day that they are allowed to. Go and push something, and come back.",
+   "why": "They liked you, but you waited to be moved."
+  }
+ },
+ "open": [
+  "customers",
+  "sales",
+  "product"
+ ],
+ "jobs": [],
+ "color": "#218d88"
+}

@@ -1,0 +1,438 @@
+{
+ "id": "poseidona",
+ "name": "poseidona",
+ "seen": "2026-12-25",
+ "site": "https://poseidona.eu/",
+ "room": "lab",
+ "gift": "mug",
+ "facts": [
+  "Turns seaweed side streams and invasive algae into ingredients for food, cosmetics and nutraceuticals (poseidona.eu)",
+  "OnaGel, from red seaweed, binds water and gives texture in doughs; it can be licensed (poseidona.eu)",
+  "Mild extraction keeps the useful compounds together (poseidona.eu)"
+ ],
+ "slots": {
+  "product": "the seaweed powder",
+  "customer": "a baker of industrial bread in Lleida",
+  "customers": "food makers",
+  "mishap": "the parcel smells of low tide"
+ },
+ "people": {
+  "a": {
+   "cast": "ame-giulia",
+   "name": "Estel Albareda",
+   "title": "Runs the extraction",
+   "voice": {
+    "gender": "f",
+    "age": 38,
+    "accent": "Palamós",
+    "mood": "clear, salty humour, swims all the year round"
+   }
+  },
+  "b": {
+   "cast": "suit_man",
+   "name": "Enric Bruguera",
+   "title": "Takes it to the bakers",
+   "voice": {
+    "gender": "m",
+    "age": 46,
+    "accent": "Barcelona",
+    "mood": "well dressed, curious, flour on his cuffs"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "sweeper",
+  "name": "Manel"
+ },
+ "posters": [
+  "It is not green, look",
+  "Low tide at eleven",
+  "Dry it twice"
+ ],
+ "board": "Which beach was that?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_twice",
+   "where": "poster",
+   "text": "\"Dry it twice.\" Below it a newspaper photo: a lorry on a harbour quay, and behind it forty-one seagulls. \"We dried it once.\""
+  },
+  {
+   "id": "h_colours",
+   "where": "demo",
+   "text": "Six little jars of powder in a row, from cream to sand to brown. On the lids no numbers but dates and beaches: \"March, after the storm.\" \"June, calm.\""
+  },
+  {
+   "id": "h_smell",
+   "where": "desk",
+   "text": "Manel at the desk: \"Whoever works here stops smelling it after a week. That is why they ask every visitor. Say the truth, last week somebody said \"sushi\" and they were happy.\""
+  },
+  {
+   "id": "h_bread",
+   "where": "bar",
+   "text": "The woman who is cutting the bread at the bar: \"Enric carries a loaf in his briefcase, next to the laptop. At the airport they unpacked it, sniffed at it, and asked for the recipe.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Good that you are here, we need a nose. We cannot smell it any more. Breathe in, please, deeply. What does it smell of here? And no politeness, it falsifies the data.",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Of a harbour, early in the morning. Not bad. Only one would not expect it in a bun.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 4
+      },
+      "then": "harbour"
+     },
+     {
+      "text": "Low tide. And a little of soap, somebody tidied up because of me.",
+      "tone": "bold",
+      "secret": "h_smell",
+      "add": {
+       "nerve": 6,
+       "fit": 2
+      },
+      "sets": "homework",
+      "then": "low"
+     },
+     {
+      "text": "Of a place where my cat would like to apply for a job.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "cat"
+     },
+     {
+      "text": "Oh, I do not smell anything at all.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -3
+      },
+      "then": "nothing"
+     }
+    ]
+   },
+   "harbour": {
+    "who": "b",
+    "say": "\"One would not expect it in a bun.\" That is the sentence that I hear from bakers, and then I take out the bun.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "low": {
+    "who": "a",
+    "say": "Manel! Did you mop? You are supposed to leave it as it is when somebody is coming! ... It does smell of lemon. Noted.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "cat": {
+    "who": "a",
+    "say": "We had one. She resigned. Too much of a good thing.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "nothing": {
+    "who": "b",
+    "say": "Then either your nose is blocked, or you are very well brought up. Neither helps us with batch nineteen.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out what the darker batch means for the baker",
+   "flag": "bread"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Batch nineteen. It binds water exactly like the others, it tastes of nothing, perfect. Only it is two shades darker. The customer bakes sliced bread. White. The lorry leaves at four. What do you do?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Bake one loaf with it, now, and look at it. Perhaps nobody sees it once it is in the bread. Then ring him, either way.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 4
+      },
+      "sets": "bread",
+      "then": "bake"
+     },
+     {
+      "text": "Look at the lid. Which beach, which month? If it is the season, he will get it every summer, and has to know that.",
+      "tone": "bold",
+      "secret": "h_colours",
+      "add": {
+       "craft": 10,
+       "nerve": 4
+      },
+      "sets": [
+       "bread",
+       "homework"
+      ],
+      "then": "beach"
+     },
+     {
+      "text": "Send it. It meets the specification.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "nerve": -2
+      },
+      "then": "send"
+     },
+     {
+      "text": "Mix it with a lighter batch, then nobody will notice anything.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "fit": -3
+      },
+      "then": "mix"
+     }
+    ]
+   },
+   "bake": {
+    "who": "a",
+    "say": "It was one shade, not two, and only if you held it to the window. We sent him the slice by courier. He held it to the window as well, and laughed.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "beach": {
+    "who": "b",
+    "say": "June. More sun, more colour. Since then we have been sending the baker a calendar. He likes it so much that it hangs beside the football fixtures.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "send": {
+    "who": "a",
+    "say": "It does meet it. And on Thursday four thousand toasts lie there and look as if they had been on holiday.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "mix": {
+    "who": "a",
+    "say": "Everybody who works with powder has thought of that once. And then one has to remember for ever what one mixed. I would rather make a phone call.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Part of what we use is an invasive alga. Nobody wants it on the beach, everybody is glad when we take it away. And now imagine that we are successful. What if one day there is none left?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Then you have won, and you need a second plan. And you should have it before, otherwise you will begin to want it to stay.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 5
+      },
+      "then": "plan"
+     },
+     {
+      "text": "Then you say so, loudly, and celebrate. A firm that needs the pest is part of the pest.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "say"
+     },
+     {
+      "text": "There will always be enough of it.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -4
+      },
+      "then": "enough"
+     },
+     {
+      "text": "Then you put one in an aquarium, as a founding member.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "miss"
+     }
+    ]
+   },
+   "plan": {
+    "who": "b",
+    "say": "\"Begin to want it to stay.\" I got goose pimples just now. That belongs in the business plan, on page one.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "say": {
+    "who": "a",
+    "say": "I swim there every morning. I would be the first to celebrate. On the second day I would come here and be frightened. Both are allowed.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "enough": {
+    "who": "a",
+    "say": "That is what they said about the sardines.",
+    "do": "think",
+    "shot": "close"
+   },
+   "miss": {
+    "who": "b",
+    "say": "With a little plate! And on Sundays we show it to the children: \"That one paid for your school.\"",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now it is your turn. Enric is cutting the bread meanwhile. If you do not ask anything, you will at least have eaten.",
+    "do": "coffee",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What does one do about forty-one seagulls?",
+      "tone": "funny",
+      "secret": "h_twice",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "gulls"
+     },
+     {
+      "text": "What does a baker say when a man in a suit takes a loaf out of his briefcase?",
+      "tone": "honest",
+      "secret": "h_bread",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "briefcase"
+     },
+     {
+      "text": "What can your powder not do, although you would love it to?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "notyet"
+     },
+     {
+      "text": "Where do you get it from, and who used to throw it away?",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "sets": "asked",
+      "then": "side"
+     },
+     {
+      "text": "What career opportunities would I have here?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "career"
+     }
+    ]
+   },
+   "gulls": {
+    "who": "a",
+    "say": "Drive slowly. They followed us as far as the Ronda. One came along to Sabadell. We think he had relatives there.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "briefcase": {
+    "who": "b",
+    "say": "Nothing at first. He presses it. Bakers press everything. When it comes up again, he looks at you for the first time, and then you are allowed to sit down.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "notyet": {
+    "who": "b",
+    "say": "Rise. It holds the water, it holds the shape, but it does not rise by itself. I tell every baker that. Then he says, \"Neither does my son\", and we are friends.",
+    "do": "think",
+    "shot": "close"
+   },
+   "side": {
+    "who": "a",
+    "say": "From people who make agar. They take out the one thing that they need, and the rest used to be waste. For us it begins with the rest.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "career": {
+    "who": "a",
+    "say": "You begin with the drying and work your way up to the seagulls.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes. You told us what you noticed, and not what we wanted to hear. That is rarer than you think, and one cannot train it."
+  },
+  {
+   "who": "b",
+   "say": "Here, the end piece. I only give it to people who stay. Press it. ... You see? It comes up again."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "a",
+   "say": "Not today. You trust what is written on the paper, and I trust the slice that I hold to the window. Bake a loaf at home, change one thing, and look at it in daylight. Then tell me what you saw, and I will listen.",
+   "why": "They liked you, but you trusted the paper more than the bread."
+  },
+  "fit": {
+   "who": "b",
+   "say": "All correct, and rather cool. The baker gets up at three. When you ring him about a colour, he has to hear that you know that. I did not hear it. For now it is a no.",
+   "why": "They believe that you can do it. They missed respect for somebody who has been up since three."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "You were very considerate with us. We need somebody who says: this stinks, Estel. I can take it, I swim in January. Not yet, but do come by on a hot day, then it is easier.",
+   "why": "They liked your politeness, but it was too much of it."
+  }
+ },
+ "open": [
+  "science",
+  "sales",
+  "operations"
+ ],
+ "jobs": [],
+ "color": "#2a8c73"
+}

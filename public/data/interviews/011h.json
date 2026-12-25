@@ -1,0 +1,441 @@
+{
+ "id": "011h",
+ "name": "011h",
+ "seen": "2026-12-25",
+ "site": "https://011h.com/",
+ "room": "factory",
+ "gift": "cap",
+ "facts": [
+  "Designs and builds housing with an industrialised system and a digital platform that joins factory, design and site (011h.com)",
+  "Whole bathrooms, façades and cross-laminated timber panels arrive prefabricated (011h.com)",
+  "An approved catalogue with suppliers that can be exchanged (011h.com)"
+ ],
+ "slots": {
+  "product": "the building kit",
+  "customer": "a developer in Sabadell",
+  "customers": "developers",
+  "mishap": "the bathroom arrives before the floor"
+ },
+ "people": {
+  "a": {
+   "cast": "eng-pol",
+   "name": "Roger Busquets",
+   "title": "Runs the building projects",
+   "voice": {
+    "gender": "m",
+    "age": 40,
+    "accent": "Barcelona",
+    "mood": "impatient, humorous, hates waste"
+   }
+  },
+  "b": {
+   "cast": "ame-giulia",
+   "name": "Francesca Barbieri",
+   "title": "Architect, looks after the catalogue",
+   "voice": {
+    "gender": "f",
+    "age": 37,
+    "accent": "Bolognese, long in Barcelona",
+    "mood": "exact, devoted to joints, laughs late"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "old_man",
+  "name": "Eusebi"
+ },
+ "posters": [
+  "Measure, then lift",
+  "No part left over",
+  "Glue is an excuse"
+ ],
+ "board": "Two centimetres. Whose?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_left",
+   "where": "poster",
+   "text": "\"No part left over.\" On the shelf underneath stands one single screw under a glass dome. The plate: \"Model 3, spring. We still do not know.\""
+  },
+  {
+   "id": "h_lego",
+   "where": "demo",
+   "text": "A model house out of wood in eighteen pieces. A sheet beside it: \"Record: 4 min 10 s, Francesca. Without the bathroom: 2 min. Always begin with the bathroom.\""
+  },
+  {
+   "id": "h_eusebi",
+   "where": "desk",
+   "text": "Eusebi at the desk: \"I was a bricklayer for forty years. They ask me every week whether it holds. I knock on it, I listen, and I say: ask me again in a hundred years.\""
+  },
+  {
+   "id": "h_crane",
+   "where": "bar",
+   "text": "An engineer drinks his coffee standing up: \"The crane costs the same whether it lifts or waits. Roger knows the price per minute. He says it aloud, like the time on the radio.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Good that you have come, we need a third hand. This model has eighteen pieces. We have built it, it is standing, it looks good, and there is a piece left over. Here. What now?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Take it apart again, back to where the piece belongs. If it stands without it, that worries me more.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "then": "apart"
+     },
+     {
+      "text": "Show me the list. Perhaps there are nineteen pieces in the box and somebody has counted wrongly.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 4
+      },
+      "then": "list"
+     },
+     {
+      "text": "Put it under the glass dome. Then the screw from Model 3 has company.",
+      "tone": "funny",
+      "secret": "h_left",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "pocket"
+     },
+     {
+      "text": "If it is standing, then it will be all right.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -1
+      },
+      "then": "stands"
+     }
+    ]
+   },
+   "apart": {
+    "who": "b",
+    "say": "It was the stairs. It looked wonderful, and nobody would ever have got to the second floor.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "list": {
+    "who": "b",
+    "say": "Nineteen! The catalogue is right and the box is wrong. Roger, I told you so, I told you so on Monday!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "pocket": {
+    "who": "a",
+    "say": "You have seen my shame. It was in my jacket until the model had been photographed for the newspaper.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "stands": {
+    "who": "b",
+    "say": "It stands today. Houses have to do it for longer than an interview.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out where the two centimetres come from",
+   "flag": "gap"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "On site. The crane is there until noon. The bathroom is hanging on the hook, tiled, with a mirror and a tap. And the opening is two centimetres too narrow. The foreman reaches for the saw. What do you say?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 25,
+    "options": [
+     {
+      "text": "Put it down, and measure again. Is the opening wrong, or the bathroom? And there are eleven more to come.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "nerve": 2
+      },
+      "sets": "gap",
+      "then": "down"
+     },
+     {
+      "text": "Leave the saw. Lift the façade panels meanwhile, then the crane works while we measure.",
+      "tone": "bold",
+      "secret": "h_crane",
+      "add": {
+       "craft": 11,
+       "nerve": 3
+      },
+      "sets": [
+       "gap",
+       "homework"
+      ],
+      "then": "minute"
+     },
+     {
+      "text": "Ring the office and wait until somebody decides.",
+      "tone": "safe",
+      "add": {
+       "craft": -4
+      },
+      "then": "office"
+     },
+     {
+      "text": "Saw. The mirror can go somewhere else.",
+      "tone": "bluff",
+      "add": {
+       "craft": -7,
+       "nerve": 1
+      },
+      "then": "saw"
+     }
+    ]
+   },
+   "down": {
+    "who": "b",
+    "say": "It was the opening, and only on that floor. If you cut the bathroom, then you have to cut all twelve, and one day somebody asks why.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "minute": {
+    "who": "a",
+    "say": "You have been to the bar! Yes. We put up four panels while Francesca lay on her stomach with a laser. She was so happy.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "office": {
+    "who": "a",
+    "say": "Four euros. Eight euros. Twelve euros. I am only saying the time.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "saw": {
+    "who": "b",
+    "say": "You cannot hear it, but in the factory a machine has just begun to cry.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "I studied architecture because every house is different. Now I look after a catalogue. In the evening I sometimes ask myself whether I am helping to build the same house a hundred times. Am I?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "It depends on what you leave free. A piano has eighty-eight keys, always the same ones.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "then": "alphabet"
+     },
+     {
+      "text": "Perhaps the bathroom, yes. Who needs a bathroom with a personality? Put the difference where people look out.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "maybe"
+     },
+     {
+      "text": "The main thing is that it is cheaper and faster.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "efficient"
+     },
+     {
+      "text": "My flat is unique. No wall is straight, and no wardrobe fits.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "mine"
+     }
+    ]
+   },
+   "alphabet": {
+    "who": "b",
+    "say": "Then I am the piano tuner. ... I like that. It sounds like a profession one could explain to one's grandmother.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "maybe": {
+    "who": "a",
+    "say": "A bathroom with a personality! I have rented one. It had opinions about hot water.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "efficient": {
+    "who": "b",
+    "say": "Roger says that as well. Until I ask him where he would like to live.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "mine": {
+    "who": "b",
+    "say": "Mine too! From 1890! I love it, and I would never forgive anybody who built it today.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now you. Ask us something, and we shall see whether it holds.",
+    "do": "coffee",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What does Eusebi hear when he knocks on it?",
+      "tone": "funny",
+      "secret": "h_eusebi",
+      "add": {
+       "fit": 6,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "knock"
+     },
+     {
+      "text": "Why does one always begin with the bathroom?",
+      "tone": "honest",
+      "secret": "h_lego",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "bath"
+     },
+     {
+      "text": "Which part of the catalogue did you have to throw out?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "fail"
+     },
+     {
+      "text": "It is wood. What do you do when it rains on the building site?",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "sets": "asked",
+      "then": "rain"
+     },
+     {
+      "text": "None, I am familiar with construction.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "knock": {
+    "who": "b",
+    "say": "He says: \"It is not hollow, and it is not brick, and it is not my problem.\" Then he goes round it once more and strokes it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bath": {
+    "who": "b",
+    "say": "Because everything that is difficult comes together there: water, power, tiles, and people who are in a hurry. If it is right, the rest is walls.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "fail": {
+    "who": "b",
+    "say": "A very beautiful window. It could only be opened by people over one metre ninety. We noticed when Roger could, and I could not.",
+    "do": "think",
+    "shot": "close"
+   },
+   "rain": {
+    "who": "a",
+    "say": "Cover it, wait, measure how damp it is, and be in a bad mood. Francesca has an app for the rain and I have a knee.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "Familiar. Then you know that at this moment somewhere something is two centimetres too narrow.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Fits. First try, no saw. You do not know how rarely I am able to say that."
+  },
+  {
+   "who": "b",
+   "say": "And no part left over! ... Wait. Whose umbrella is that? Fine. Now none is left over. Welcome."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "It does not fit yet. You like to get on, but first we have to know where the two centimetres come from. Build a shelf without the instructions, then with them, and write down the difference. Then ring again.",
+   "why": "They liked your drive, but you wanted to get on before the cause was clear."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You know what you are talking about. Only I heard a lot of \"I\" and little of the others. On my site there are nine trades and one crane, and somebody has to ask them. This time I say no.",
+   "why": "They believe that you know the work. They did not hear enough about the others."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "There is always a foreman with a saw in his hand, and I am in the traffic on the Ronda. Somebody has to say \"leave it\". I was not certain that it would be you. Not yet, but do practise.",
+   "why": "They liked you, but they were not certain that you would stop the saw."
+  }
+ },
+ "open": [
+  "hardware",
+  "operations",
+  "design"
+ ],
+ "jobs": [],
+ "color": "#438528"
+}

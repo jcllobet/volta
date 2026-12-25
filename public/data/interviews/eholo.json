@@ -1,0 +1,456 @@
+{
+ "id": "eholo",
+ "name": "eholo",
+ "seen": "2026-12-25",
+ "site": "https://www.eholo.health/",
+ "room": "garden",
+ "gift": "mug",
+ "facts": [
+  "Software for psychologists and their practices, \"made by and for psychologists\" (eholo.health)",
+  "Calendar, invoices, secure video calls, reminders by WhatsApp (eholo.health)",
+  "It also has functions with artificial intelligence (eholo.health)",
+  "Office at Carrer del Consell de Cent 191 (sheet)"
+ ],
+ "slots": {
+  "product": "the practice software",
+  "customer": "a psychologist in Manresa",
+  "customers": "psychologists",
+  "mishap": "the reminder goes out for an hour that has been moved"
+ },
+ "people": {
+  "a": {
+   "cast": "hijab_woman",
+   "name": "Judith Savall",
+   "title": "Runs the practice team",
+   "voice": {
+    "gender": "f",
+    "age": 43,
+    "accent": "Sitges",
+    "mood": "attentive, answers with questions"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Nil Ubach",
+   "title": "Builds the calendar",
+   "voice": {
+    "gender": "m",
+    "age": 30,
+    "accent": "Reus",
+    "mood": "quick, likes ten-minute gaps"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Raquel"
+ },
+ "posters": [
+  "Ten minutes are sacred",
+  "Who reads the phone?",
+  "Fifty is not sixty"
+ ],
+ "board": "What nobody should see",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_gap",
+   "where": "poster",
+   "text": "\"Ten minutes are sacred.\" Beneath it are coffee rings and a list: \"Notes. Window. Water. Nothing.\" The word \"Nothing\" is underlined."
+  },
+  {
+   "id": "h_lock",
+   "where": "demo",
+   "text": "On the screen a photograph: a kitchen table, bread, a telephone that has just lit up. On it only: \"Tomorrow, 17:00. J.\" Underneath: \"Four people are having dinner here.\""
+  },
+  {
+   "id": "h_padel",
+   "where": "desk",
+   "text": "Raquel at the desk: \"In Nil's calendar it says \"dentist\" every Thursday at six. The man has wonderful teeth. And a padel racket under his desk.\""
+  },
+  {
+   "id": "h_ask",
+   "where": "bar",
+   "text": "At the bar: \"If you ask Judith something, she asks you back. It comes from the customers. Last week I only wanted the milk.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "You are just in time for the quarrel. A session lasts fifty minutes, the hour has sixty. Everybody wants those ten minutes from my calendar. Who are they for?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "For another short appointment.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -3
+      },
+      "then": "short"
+     },
+     {
+      "text": "For notes, water, and an open window. The next person should not meet the last one in the room.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "then": "window"
+     },
+     {
+      "text": "They belong to the psychologist. A calendar should not even ask.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "then": "belong"
+     },
+     {
+      "text": "For looking for the glasses that are on your head.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "glasses"
+     },
+     {
+      "text": "For nothing. It says so on your wall, and it is even underlined.",
+      "tone": "bold",
+      "secret": "h_gap",
+      "add": {
+       "craft": 5,
+       "fit": 3,
+       "nerve": 2
+      },
+      "sets": "homework",
+      "then": "nothing"
+     }
+    ]
+   },
+   "short": {
+    "who": "a",
+    "say": "And when does she breathe? ... Forgive me. I am asking that quite seriously.",
+    "do": "think",
+    "shot": "close"
+   },
+   "window": {
+    "who": "a",
+    "say": "In the room of a customer in Mataró there really is a mark on the window handle. Twenty years of ten minutes.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "belong": {
+    "who": "b",
+    "say": "My first version asked. Every day, very politely. They hated me, every day, very politely.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "glasses": {
+    "who": "b",
+    "say": "Judith! ... She is feeling for them. She is actually feeling for them.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "nothing": {
+    "who": "a",
+    "say": "That was me who underlined it. It was the hardest word to get into a program.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Write a reminder that gives nothing away",
+   "flag": "lock"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The evening before, we send patients a reminder by WhatsApp. The telephone lies on the table. The whole family is eating. It lights up. What is written there?",
+    "do": "lean",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "\"We look forward to your therapy session!\" And the logo.",
+      "tone": "safe",
+      "add": {
+       "craft": -7,
+       "fit": -1
+      },
+      "then": "logo"
+     },
+     {
+      "text": "Whatever the patient has chosen. Ask at the first visit: who else sees your telephone?",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 3
+      },
+      "sets": "lock",
+      "then": "chosen"
+     },
+     {
+      "text": "A time and one letter. Whoever has to know what it means, knows.",
+      "tone": "bold",
+      "secret": "h_lock",
+      "add": {
+       "craft": 9,
+       "nerve": 3
+      },
+      "sets": [
+       "homework",
+       "lock"
+      ],
+      "then": "letter"
+     },
+     {
+      "text": "Nobody reads other people's telephones.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "fit": -2
+      },
+      "then": "nobody"
+     },
+     {
+      "text": "\"Dentist, 17:00.\" Everybody believes in dentists.",
+      "tone": "funny",
+      "add": {
+       "fit": 4,
+       "craft": 1
+      },
+      "sets": "laughed",
+      "then": "dentist"
+     }
+    ]
+   },
+   "logo": {
+    "who": "b",
+    "say": "And then somebody at the table asks: \"What session?\" And it is quiet, in a kitchen where nobody wanted that.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "chosen": {
+    "who": "a",
+    "say": "It is one question more on the first day. The psychologists were against it for a week. Now they ask it first.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "letter": {
+    "who": "a",
+    "say": "Four people are having dinner, and one of them knows. Exactly that. Nil wanted to add a full stop. We talked about it for an hour.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "nobody": {
+    "who": "b",
+    "say": "My mother reads mine from the other end of the table. Upside down. She only says \"Ah.\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "dentist": {
+    "who": "a",
+    "say": "Interesting that you say dentist. Nil, what do you think about that?",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "The program can now help with the notes. One psychologist wrote to me: \"My patients talk to me because I am the only one who is listening. Who is listening now?\" I have not replied yet.",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Write: \"Only you, unless you switch it on, and your patient has said yes.\"",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "then": "only"
+     },
+     {
+      "text": "Artificial intelligence is the future of all professions.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -2
+      },
+      "then": "future"
+     },
+     {
+      "text": "She is right. Some hours should have no button at all. Did you ask her which?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "fit": 3
+      },
+      "then": "hours"
+     },
+     {
+      "text": "Do not reply at once. She will know what a pause is for.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "pause"
+     }
+    ]
+   },
+   "only": {
+    "who": "b",
+    "say": "And the \"unless\" has to be true tomorrow, too. That is the part I build. I shall write it like that.",
+    "do": "write",
+    "shot": "close"
+   },
+   "future": {
+    "who": "a",
+    "say": "And how do you feel when you say that sentence?",
+    "do": "think",
+    "shot": "close"
+   },
+   "hours": {
+    "who": "a",
+    "say": "She said: \"The first one, and the one in which somebody cries.\" Since then there is a day in Nil's plan called \"no button\".",
+    "do": "nod",
+    "shot": "close"
+   },
+   "pause": {
+    "who": "b",
+    "say": "It has been nine days. That is no longer a pause, that is a backlog.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "And what would you like to know? Take your time.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Nil, how are your teeth?",
+      "tone": "funny",
+      "secret": "h_padel",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "teeth"
+     },
+     {
+      "text": "How is it if somebody always answers you with a question?",
+      "tone": "bold",
+      "secret": "h_ask",
+      "add": {
+       "nerve": 4,
+       "fit": 4
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "question"
+     },
+     {
+      "text": "What did a psychologist tell you about your program that hurt?",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "nerve": 3
+      },
+      "sets": "asked",
+      "then": "hurt"
+     },
+     {
+      "text": "Nothing, I feel very well informed.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "teeth": {
+    "who": "b",
+    "say": "... Excellent. Seven-five, six-four. Who told you? Raquel plays, too! She says \"physiotherapist\"!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "question": {
+    "who": "a",
+    "say": "How would it be for you? ... Oh no. I did it again. I went to the baker's, and he did not know how to go on.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hurt": {
+    "who": "b",
+    "say": "\"It is very efficient. My patients are not.\" I moved three buttons and threw one away. Then she wrote: \"Better. Less.\"",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "You say that with your coat on. I only mention it.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "What would you say if I said yes? ... No, wait, I can do this. Yes. It is a yes. Without a question mark."
+  },
+  {
+   "who": "b",
+   "say": "I have never heard her do that before. Come on Monday. Not Thursday at six."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "a",
+   "say": "What did you notice today? I noticed that you filled every gap at once. In this work the gaps matter. Leave ten minutes free every day for a month, and then we talk.",
+   "why": "You filled every gap, and in this trade the gaps are the work."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You could build it, I am convinced. But our customers spend all day noticing how somebody says something. And how you said it left me outside. No, for that reason.",
+   "why": "They listened closely, and did not find you in what you said."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "I moved your idea three times, like an appointment, and each time you said \"fits me\". You may say no in here. It is practically a house rule. See you next time.",
+   "why": "You let your idea be postponed three times and said it suited you."
+  }
+ },
+ "open": [
+  "customers",
+  "marketing",
+  "software"
+ ],
+ "jobs": [],
+ "color": "#2264f4"
+}

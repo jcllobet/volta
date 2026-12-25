@@ -1,0 +1,455 @@
+{
+ "id": "workfully",
+ "name": "workfully",
+ "seen": "2026-12-25",
+ "site": "https://workfully.com/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Finds specialists, with senior recruiters and AI agents together (workfully.com)",
+  "Paid per hire, with a 12-month guarantee (workfully.com)",
+  "Learns from the people who do well in a firm, and from every interview (workfully.com)",
+  "Office in Barceloneta (advert Senior Software Engineer)",
+  "\"Knowing when not to use an agent\" is asked for in the advert (advert Senior Software Engineer)"
+ ],
+ "slots": {
+  "product": "the shortlist",
+  "customer": "a factory in Rubí that needs one engineer",
+  "customers": "companies that are hiring",
+  "mishap": "the perfect candidate already works there"
+ },
+ "people": {
+  "a": {
+   "cast": "sat-aina",
+   "name": "Helena Estruch",
+   "title": "Runs the Barceloneta office",
+   "voice": {
+    "gender": "f",
+    "age": 42,
+    "accent": "València",
+    "mood": "quick, ironic, listens very well"
+   }
+  },
+  "b": {
+   "cast": "dad",
+   "name": "Jordi Gomis",
+   "title": "Finds people nobody finds",
+   "voice": {
+    "gender": "m",
+    "age": 55,
+    "accent": "Barcelona, Barceloneta",
+    "mood": "slow, friendly, forgets no name"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Candela"
+ },
+ "posters": [
+  "Junior, 10 years' exp.",
+  "Five times \"not quite\"",
+  "We read to the end"
+ ],
+ "board": "Who is good here, and why?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_five",
+   "where": "demo",
+   "text": "Five profiles, five times \"not quite\". Somebody has put the five reasons in one column and drawn a red circle round one word. It is in all five: \"quiet\"."
+  },
+  {
+   "id": "h_bet",
+   "where": "desk",
+   "text": "Candela at the desk: \"Those two have a bet running. Helena says that every candidate begins with the CV. Jordi says with the weather. The loser fetches the lunch.\""
+  },
+  {
+   "id": "h_box",
+   "where": "bar",
+   "text": "On the bar stands a shoe box with postcards. A colleague: \"From people he once turned down. He writes to each of them why. Some still write back, years later.\""
+  },
+  {
+   "id": "h_junior",
+   "where": "poster",
+   "text": "\"Junior, 10 years' experience.\" Under it, in red: \"This was a real advert. The customer meant patience. Ask what they mean.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Sit down. I must warn you: we do this for a living, you cannot surprise us. So, very openly: please begin.",
+    "do": "sit",
+    "shot": "over",
+    "options": [
+     {
+      "text": "I would rather begin with you. Who was the last person you were wrong about?",
+      "tone": "bold",
+      "add": {
+       "craft": 3,
+       "fit": 1,
+       "nerve": 4
+      },
+      "then": "wrong"
+     },
+     {
+      "text": "I have prepared a first sentence. It was good in the lift. Now it is gone.",
+      "tone": "honest",
+      "add": {
+       "fit": 5
+      },
+      "then": "lift"
+     },
+     {
+      "text": "Terrible weather, my CV. Now you both have to fetch the lunch.",
+      "tone": "funny",
+      "secret": "h_bet",
+      "add": {
+       "craft": 2,
+       "fit": 6,
+       "nerve": 2
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "bet"
+     },
+     {
+      "text": "I am a motivated team player with excellent communication skills.",
+      "tone": "safe",
+      "add": {
+       "fit": -9
+      },
+      "then": "team"
+     }
+    ]
+   },
+   "wrong": {
+    "who": "b",
+    "say": "A bookkeeper. I wrote \"too quiet\". She now runs the whole factory, very quietly. I send her a card every Christmas.",
+    "do": "think",
+    "shot": "close"
+   },
+   "lift": {
+    "who": "b",
+    "say": "They are all still in there. That lift could fill any vacancy in this town.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bet": {
+    "who": "b",
+    "say": "... Fifteen years, and nobody has ever hit both! Helena, I should like the squid. Candela knows everything, one ought to promote her.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "team": {
+    "who": "a",
+    "say": "Thank you. Four hundred and eleven. I am counting, and I am not proud of it.",
+    "do": "write",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out what the customer is looking for",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A factory in Rubí needs an engineer. I have sent them five people. Five good ones. Five times the boss says: \"Good, but not quite.\" He cannot say what is missing. What do we do with number six?",
+    "do": "lean",
+    "shot": "two",
+    "options": [
+     {
+      "text": "There is no number six yet. Ask him who is excellent in his team today, and what that person does differently.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": "why",
+      "then": "who"
+     },
+     {
+      "text": "Lay the five refusals side by side. They are all quiet people. He wants somebody who contradicts him, and does not dare to say it.",
+      "tone": "bold",
+      "secret": "h_five",
+      "add": {
+       "craft": 5,
+       "fit": 2,
+       "nerve": 3
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "quiet"
+     },
+     {
+      "text": "Send ten more. One of them will fit.",
+      "tone": "safe",
+      "add": {
+       "craft": -7,
+       "fit": -2
+      },
+      "then": "ten"
+     },
+     {
+      "text": "Send him number one again, with other glasses.",
+      "tone": "funny",
+      "add": {
+       "fit": 4
+      },
+      "sets": "laughed",
+      "then": "glasses"
+     }
+    ]
+   },
+   "who": {
+    "who": "a",
+    "say": "He talked for forty minutes about somebody called Manolo, who has been retired since spring. We were not looking for an engineer. We were looking for Manolo.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "quiet": {
+    "who": "b",
+    "say": "... It took me until Sunday to see that. I went to see him afterwards, and I contradicted him twice, as a test. He beamed.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ten": {
+    "who": "b",
+    "say": "Then he has fifteen people whom he almost likes. That is not a list, that is a sorrow.",
+    "do": "think",
+    "shot": "close"
+   },
+   "glasses": {
+    "who": "a",
+    "say": "We did that once, by mistake. He got the job. We have never talked about it.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "At night an agent of ours reads four hundred profiles, and in the morning there are twelve on my table. They are good. Jordi always asks me about the other three hundred and eighty-eight. What do I answer him?",
+    "do": "think",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Take ten of them every week, at random, and read them yourself. Then you know what it overlooks.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "random"
+     },
+     {
+      "text": "That you owe them a sentence. Whoever is turned down by a machine should hear it from a person.",
+      "tone": "bold",
+      "add": {
+       "fit": 4,
+       "nerve": 5
+      },
+      "then": "sentence"
+     },
+     {
+      "text": "Show him the shoe box. That is the answer, only it does not work for four hundred. Not yet.",
+      "tone": "honest",
+      "secret": "h_box",
+      "add": {
+       "craft": 2,
+       "fit": 5,
+       "nerve": 2
+      },
+      "sets": "homework",
+      "then": "box"
+     },
+     {
+      "text": "An algorithm is always objective.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -4,
+       "nerve": -2
+      },
+      "then": "objective"
+     }
+    ]
+   },
+   "random": {
+    "who": "b",
+    "say": "That is what I do on Thursday evenings. In secret, up to now. Two of them have a job today.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sentence": {
+    "who": "a",
+    "say": "A sentence. A real one. Four hundred times. ... I do not know how yet. But I like that it is uncomfortable.",
+    "do": "think",
+    "shot": "close"
+   },
+   "box": {
+    "who": "b",
+    "say": "She told you about the cards? \"Dear Jordi, you were right, I hated Excel.\" That one is my favourite.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "objective": {
+    "who": "b",
+    "say": "It learnt from us. And I once turned down the best bookkeeper in Catalonia.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you interview us. Take your time. I have learnt more from the questions of candidates than from all their answers.",
+    "do": "sit",
+    "shot": "you",
+    "options": [
+     {
+      "text": "What does a customer really mean who is looking for a junior with ten years' experience?",
+      "tone": "honest",
+      "secret": "h_junior",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "junior"
+     },
+     {
+      "text": "For which job would you two not recommend yourselves?",
+      "tone": "bold",
+      "add": {
+       "fit": 4,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "not"
+     },
+     {
+      "text": "How do you notice after three months that somebody is in the right place?",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 4
+      },
+      "sets": "asked",
+      "then": "three"
+     },
+     {
+      "text": "What are your values?",
+      "tone": "safe",
+      "add": {
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "values"
+     }
+    ]
+   },
+   "junior": {
+    "who": "b",
+    "say": "Somebody who can already do it all and does not yet know what it costs. I say that to them. Half of them laugh. With those I work.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "not": {
+    "who": "a",
+    "say": "Mine. I was turned down for it twice. The third time nobody else had applied. I tell everybody who needs to hear it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "three": {
+    "who": "b",
+    "say": "They say \"we\". It happens in the middle of a sentence, and they do not notice it themselves. I ring them only to hear that.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "values": {
+    "who": "a",
+    "say": "Oh, now you are doing it, too. Four hundred and twelve.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "We look for people all day long. It is rather strange when one simply comes in. Yes. Please stay."
+  },
+  {
+   "who": "b",
+   "say": "I shall ring you in three months. I will not say why. You only have to say one word."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "It is a no, and I will tell you the reason, as always. You looked for a candidate before you knew what for. Ask one question more next time. Only one. I shall write you a card.",
+   "why": "They liked you, but you had an answer before the question was clear."
+  },
+  "fit": {
+   "who": "a",
+   "say": "A very good profile. That is the point: I have met the profile. I should have liked to meet you. Come again, without it.",
+   "why": "They saw what you can do, and not who you are."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "You changed your mind when Helena frowned, and she only had the sun in her eyes. A customer frowns for money. It is a no for today.",
+   "why": "You gave way before anybody had contradicted you."
+  }
+ },
+ "jobs": [
+  {
+   "title": "AI Content & Social Media Manager",
+   "url": "https://careers.workfully.com/jobs/4b4d9885-0632-4d85-a34a-0f2fc4396e6f",
+   "seen": "2026-12-25",
+   "team": "Marketing, Barcelona office",
+   "family": "marketing",
+   "must": [
+    "growing an account from a standing start",
+    "filming and cutting",
+    "sentences that sound like a person"
+   ],
+   "duties": [
+    "Decide what we say on LinkedIn, and say it well",
+    "Make videos with AI tools, from idea to cut"
+   ]
+  },
+  {
+   "title": "Senior Software Engineer, Applied AI",
+   "url": "https://careers.workfully.com/jobs/mj_4ecd35277d1d4ed2be755c9c9e129448",
+   "seen": "2026-12-25",
+   "team": "Engineering, four days a week in Barceloneta",
+   "family": "software",
+   "must": [
+    "TypeScript and PostgreSQL",
+    "an AI feature that real people use",
+    "knowing when not to use an agent"
+   ],
+   "duties": [
+    "Build agents and look after them in production",
+    "Find out why one failed, and make it better"
+   ]
+  }
+ ],
+ "color": "#311a5e"
+}

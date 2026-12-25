@@ -38,6 +38,8 @@ export class Walk {
   mark() { this.pigeon.swap.mark(this.way); }
   /** Down at a place inside the city in whatever way she is about: a walker on that very spot, a bike and a bird's bike on the street beside it. g: the street nearest to it, if there is one. */
   async land(x, z, yaw, g) { this.spawner?.hide(); const far = Math.hypot(x - this.bike.pos.x, z - this.bike.pos.z) > 150; if (!this.free && !this.foot.away) return this.A.land(g?.x ?? x, g?.z ?? z, yaw * 180 / Math.PI); const there = this.A.to(x, z, yaw); if (far) this.glide(0); /* no flight through the houses between */ await there; if (this.foot.on) this.stand(x, z, yaw); }
+  /** On her own feet at this very spot, from wherever she is. */
+  async set(x, z, yaw) { if (bird.on) this.pigeon.go('bike'); if (!this.free) this.begin(true); const far = Math.hypot(x - this.foot.pos.x, z - this.foot.pos.z) > 150, there = this.A.to(x, z, yaw); if (far) this.glide(0); await there; this.stand(x, z, yaw); const F = this.foot, p = { x, z }; this.streets.resolve(p, .28); this.streets.bumpPosts(p, .28); F.pos.set(p.x, 0, p.z); F.stand(); F.tell(); /* not a better place nearby: this one */ if (this.at >= 0) { this.kept = Math.min(3, this.at); this.at = -1; } /* the lesson waits for the next walk */ this.mark(); }
   /** Once a step of the world, on whichever way. The edge of the city and the choice of places come once the ride runs. */
   step(dt) { this.edge?.step(dt); this.trip?.step(dt); if (this.asked || (this.age = (this.age || 0) + dt) < 4) return; this.asked = true; this.rest(); }
   async rest() { const [{ Edge }, { Trip }] = await Promise.all([import('./edge.js'), import('./trip.js')]);  this.edge = new Edge({ walk: this, foot: this.foot, bike: this.bike, ground: this.ground, ui: this.ui, A: this.A, mode: this.mode }); this.trip = new Trip(this); }
@@ -51,7 +53,7 @@ export class Walk {
     if (!silent && !this.told) { this.told = true; this.ui.toast('On foot', 'The bike finds its own way back to its station.', '', 3200); } if (!this.play.saved.strolled) this.at = this.kept || 0;
   }
   /** She is no longer on foot: a bike is under her, or the map put her on one. */
-  end() { if (this.seat) this.seat = null; this.free = false; this.kept = Math.max(0, Math.min(3, this.at)); this.at = -1; this.unlock(); this.root.classList.remove('strolling'); this.mark(); }
+  end() { if (this.seat) this.seat = null; this.free = false; this.kept = this.at < 0 ? this.kept : Math.min(3, this.at); this.at = -1; this.unlock(); this.root.classList.remove('strolling'); this.mark(); }
   /** A bike from the station she stands at, else one rolls to the nearest street. at: no time for getting on. */
   ride(at) {
     const F = this.foot, p = F.pos, L = F.left; if (!F.on) return true; if (L?.away) { this.ui.toast('Your bike is still out there', 'Catch the thief or tell the police first.', '', 3000); return false; } if (!at && !F.act) { if (F.near()) return F.mount(); const d = (!L || L.dock) && F.dockNear(); if (d) return F.hire(d); }

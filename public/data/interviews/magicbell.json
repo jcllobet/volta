@@ -1,0 +1,458 @@
+{
+ "id": "magicbell",
+ "name": "MagicBell",
+ "seen": "2026-12-25",
+ "site": "https://www.magicbell.com/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "One interface for notifications by e-mail, push, Slack and SMS (magicbell.com)",
+  "The people who receive them can choose what reaches them and where (magicbell.com)",
+  "One can follow whether a message was delivered (magicbell.com)",
+  "Kits for React, Node.js, Ruby, Python and Go (magicbell.com)"
+ ],
+ "slots": {
+  "product": "the notification service",
+  "customer": "a team that builds an app for allotments",
+  "customers": "developers",
+  "mishap": "one message rings on the phone, the laptop and the watch"
+ },
+ "people": {
+  "a": {
+   "cast": "office_man",
+   "name": "Ivo Sørensen",
+   "title": "Runs the delivery team",
+   "voice": {
+    "gender": "m",
+    "age": 42,
+    "accent": "Danish",
+    "mood": "laconic, thumbs-up, hates noise"
+   }
+  },
+  "b": {
+   "cast": "sat-aina",
+   "name": "Laia Trullàs",
+   "title": "Routes the messages",
+   "voice": {
+    "gender": "f",
+    "age": 32,
+    "accent": "Cardedeu",
+    "mood": "merry, merciless with \"urgent\""
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Berenice"
+ },
+ "posters": [
+  "Did it arrive?",
+  "One ring is enough",
+  "Nothing is urgent"
+ ],
+ "board": "Who was asleep?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_urgent",
+   "where": "poster",
+   "text": "\"Nothing is urgent.\" Someone has added a list of exceptions: \"1. Fire. 2. Login codes. 3. Cake in the kitchen, for a limited time.\""
+  },
+  {
+   "id": "h_life",
+   "where": "demo",
+   "text": "On the screen the life of one single message: \"Sent 09:00:00. Delivered 09:00:01. Seen 09:00:04. Regretted 09:00:05.\""
+  },
+  {
+   "id": "h_off",
+   "where": "desk",
+   "text": "Berenice at the desk: \"Laia sends millions of notifications a day. On her own phone they have all been off since 2019. If you want something from her, you have to walk over.\""
+  },
+  {
+   "id": "h_thumb",
+   "where": "bar",
+   "text": "At the bar: \"Ivo replies to everything with a thumb. When his daughter was born, he sent the whole company a thumb. It was the biggest one, though.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your phone has just buzzed. So has mine, and so has hers. All with the same message: \"The candidate is here.\" Well, that is you. Which of the three ought to have rung?",
+    "do": "phone",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Hers. She was nearest to the door. And once she had seen it, the other two should have kept quiet.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 2
+      },
+      "then": "hers"
+     },
+     {
+      "text": "All three. Better safe than sorry.",
+      "tone": "safe",
+      "add": {
+       "craft": -6,
+       "fit": -1
+      },
+      "then": "three"
+     },
+     {
+      "text": "None. I had already rung the bell. At the door, with my finger.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 3
+      },
+      "then": "none1"
+     },
+     {
+      "text": "Mine is the nicest. It was good to hear that I had arrived.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "mine"
+     }
+    ]
+   },
+   "hers": {
+    "who": "b",
+    "say": "Seen once, quiet everywhere. It sounds like nothing. I have been working on that nothing for three years.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "three": {
+    "who": "a",
+    "say": "And in the evening seven devices wish you good night. I had that hotel once.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "none1": {
+    "who": "a",
+    "say": "A finger, a wire, one ring. We have been trying to get back to that ever since.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "mine": {
+    "who": "b",
+    "say": "That should be a feature. \"You are here. Well done.\"",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Let the gardeners sleep",
+   "flag": "sleep"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "The allotment app marks everything as urgent: login code, frost warning, \"Fancy a new watering can?\" At three this morning a watering can rang for nine thousand people. The customer is upset. What do you tell him?",
+    "do": "lean",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "\"We are sorry. We have passed it on to our team.\"",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "craft": -3
+      },
+      "then": "sorry"
+     },
+     {
+      "text": "\"Three messages, three doors: the code at once, the frost before bedtime, the can on Saturday, by e-mail.\"",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "sleep",
+      "then": "doors"
+     },
+     {
+      "text": "\"The list of urgent things is short: fire and login codes. Your watering can is not on it. Nor is ours.\"",
+      "tone": "bold",
+      "secret": "h_urgent",
+      "add": {
+       "craft": 7,
+       "nerve": 3,
+       "fit": 1
+      },
+      "sets": [
+       "homework",
+       "sleep"
+      ],
+      "then": "list"
+     },
+     {
+      "text": "\"Would you ring at each of these doors in person, at three, holding a can?\"",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 3
+      },
+      "then": "person"
+     },
+     {
+      "text": "\"Then send everything twice, so that they notice it.\"",
+      "tone": "bluff",
+      "add": {
+       "craft": -8
+      },
+      "then": "twice"
+     }
+    ]
+   },
+   "sorry": {
+    "who": "b",
+    "say": "He got that by e-mail, by push and by text. We are very thorough.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "doors": {
+    "who": "b",
+    "say": "The frost before bedtime! Yes! That one has saved tomatoes. People write to us with photographs of tomatoes.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "list": {
+    "who": "b",
+    "say": "And cake. Do not forget the cake. ... He laughed, and then he took \"urgent\" away from eight kinds of message.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "person": {
+    "who": "a",
+    "say": "He was quiet for a moment. Then: \"Not even my brother.\" That is a good test. I shall steal it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "twice": {
+    "who": "a",
+    "say": "I have just switched you off. With one thumb. You see how quickly that goes.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The world has enough notifications. Nobody lies on the beach and wishes for one more. And we make it easier to send them. Is that a problem?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "We offer our customers more ways to reach people.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -4
+      },
+      "then": "reach"
+     },
+     {
+      "text": "Only if you count what is sent. Count what somebody was glad about, and you will send less.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "then": "glad"
+     },
+     {
+      "text": "Yes. So make \"off\" the most beautiful button in the whole product, and look at who presses it.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "off"
+     },
+     {
+      "text": "Berenice says you have to walk over to her anyway.",
+      "tone": "funny",
+      "add": {
+       "fit": 5,
+       "nerve": 1
+      },
+      "sets": "laughed",
+      "then": "walk"
+     }
+    ]
+   },
+   "reach": {
+    "who": "b",
+    "say": "My gym has five ways to reach me. I have become very fit in running away from it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "glad": {
+    "who": "a",
+    "say": "Last night: \"Your sister has landed.\" One line. I was glad. ... One of forty-four.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "off": {
+    "who": "b",
+    "say": "It is grey, and quite small. ... You are right. It looks as if we were hoping that nobody would find it.",
+    "do": "think",
+    "shot": "close"
+   },
+   "walk": {
+    "who": "b",
+    "say": "Twenty-two steps. Most people notice at step ten that it was not so important.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you may ring. Once.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Laia, how did you find out about the really important things since 2019?",
+      "tone": "honest",
+      "secret": "h_off",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "since"
+     },
+     {
+      "text": "What was in the message that somebody regretted after five seconds?",
+      "tone": "funny",
+      "secret": "h_life",
+      "add": {
+       "fit": 7,
+       "craft": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "regret"
+     },
+     {
+      "text": "Ivo, can you also give a thumb down here?",
+      "tone": "bold",
+      "secret": "h_thumb",
+      "add": {
+       "nerve": 7,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "thumb"
+     },
+     {
+      "text": "A message is lost on the way. How would you know, and who tells the customer?",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "nerve": 2
+      },
+      "sets": "asked",
+      "then": "lost"
+     },
+     {
+      "text": "No, all received, thanks.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "since": {
+    "who": "b",
+    "say": "Somebody comes. Or somebody shouts. When Barça won the league, I heard it from the street, a second before the others got it on their phones.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "regret": {
+    "who": "b",
+    "say": "\"I quit!\" To the whole company. He meant the chess club. He is still here. He is a very friendly man.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "thumb": {
+    "who": "a",
+    "say": "... You can. Nobody ever has. Do it once, in your first month. I will know then that you are at home.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "lost": {
+    "who": "a",
+    "say": "We know it before he does, each one has its log. And we tell him. By telephone, oddly enough.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "\"Delivered.\" Not the same as \"read\". We are strict about that.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Look at your phone. ... One thumb. A big one. That is a yes, and for me that was almost a speech."
+  },
+  {
+   "who": "b",
+   "say": "He used both hands for that! Welcome. My desk is twenty-two steps away. Do come over."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not delivered, this time. You thought about how to send it, and never about where it lands. Switch everything on for one day, really everything, and keep a diary. Then ring again. Once.",
+   "why": "You thought of the sender and not of the one who is asleep."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Technically good. But it arrived like a message from a system, correct and without a sender. We are few here, and we walk over to each other. No.",
+   "why": "Your answers arrived like a system message: correct, with no sender."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "The customer said \"urgent\", and you ran. Here somebody has to remain seated and ask: \"Really?\" Learn that word. Then try again.",
+   "why": "Somebody said \"urgent\", and you ran."
+  }
+ },
+ "open": [
+  "software",
+  "customers",
+  "marketing"
+ ],
+ "jobs": [],
+ "color": "#a57211"
+}

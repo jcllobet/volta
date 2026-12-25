@@ -1,0 +1,444 @@
+{
+ "id": "lapso-studios",
+ "name": "lapso studios",
+ "seen": "2026-12-25",
+ "site": "https://lapsostudios.com/",
+ "room": "factory",
+ "gift": "bag",
+ "facts": [
+  "Cycling, barre and functional classes to the beat of the music (lapsostudios.com)",
+  "Three boutique studios in Barcelona: Diagonal, Eixample and Turó Park (lapsostudios.com)",
+  "\"Join the beat\" (lapsostudios.com)"
+ ],
+ "slots": {
+  "product": "the seven o'clock class",
+  "customer": "a beginner in the last row",
+  "customers": "people who come before work",
+  "mishap": "the music stops in the middle of the hill"
+ },
+ "people": {
+  "a": {
+   "cast": "hijab_woman",
+   "name": "Yasmin Fuster",
+   "title": "Runs the three studios",
+   "voice": {
+    "gender": "f",
+    "age": 34,
+    "accent": "Barcelona, Sants",
+    "mood": "full of energy, hoarse, notices everybody"
+   }
+  },
+  "b": {
+   "cast": "eng_man",
+   "name": "Kike Galindo",
+   "title": "Builds the playlists",
+   "voice": {
+    "gender": "m",
+    "age": 30,
+    "accent": "Hospitalet",
+    "mood": "counts under his breath, cannot sit still"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Martina"
+ },
+ "posters": [
+  "Row four is fine, too",
+  "5, 6, 7, and breathe",
+  "Your towel misses you"
+ ],
+ "board": "Which song is the hill?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_towel",
+   "where": "desk",
+   "text": "Martina at the desk, behind a mountain of towels: \"Forty-one this month. Yasmin knows whose they are. By the smell, she says. I hope that she is joking.\""
+  },
+  {
+   "id": "h_bpm",
+   "where": "demo",
+   "text": "A playlist as a mountain range. At the highest point there is no loud song, but a very quiet one. Kike has written: \"Here they hear themselves. Do NOT talk.\""
+  },
+  {
+   "id": "h_row",
+   "where": "poster",
+   "text": "\"Row four is fine, too.\" Below it: \"The best ones began there. Yasmin, for example. For three months. Next to the door.\""
+  },
+  {
+   "id": "h_neigh",
+   "where": "bar",
+   "text": "A colleague with a plate of croissants: \"For the lady upstairs. Every song with a lot of bass costs us two croissants. Kike has already changed whole playlists so that we can afford it.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "WHAT? ... Oh. Sorry. We have just come out of a class, my ears are still pedalling. HELLO! Sit down. Or stay standing. Kike never sits. How did you get here?",
+    "do": "stand shake",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "On foot, and I walked faster because of the music on the stairs. I only noticed at the top.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 6
+      },
+      "then": "stairs"
+     },
+     {
+      "text": "WHAT?",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "what"
+     },
+     {
+      "text": "Slowly. And I would like to know why your music begins at the door and not in the studio.",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 4
+      },
+      "then": "door"
+     },
+     {
+      "text": "I am a very sporty and dynamic person.",
+      "tone": "safe",
+      "add": {
+       "fit": -7
+      },
+      "then": "sporty"
+     }
+    ]
+   },
+   "stairs": {
+    "who": "b",
+    "say": "A hundred and eighteen beats a minute! That is on purpose! Nobody has ever said that to me. My stairs, Yasmin! They work!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "what": {
+    "who": "a",
+    "say": "I LIKE YOU ALREADY! ... Good. Now all of us normally.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "door": {
+    "who": "b",
+    "say": "Because the first song decides whether somebody turns round. Most people do not give up on the hill. They give up in the changing room.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sporty": {
+    "who": "a",
+    "say": "That is nice for you. My favourite customers are the others.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Keep the beginner on the bike",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Ten past seven, forty bikes, dark and loud. In the last row, a beginner. He is out of step and looking at the door. You are in front, with the microphone. What do you do, without stopping the class?",
+    "do": "lean",
+    "shot": "close",
+    "seconds": 16,
+    "options": [
+     {
+      "text": "Say to everybody: \"Take some weight off, whoever wants to.\" Then he may, and nobody turns round.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 4
+      },
+      "sets": "why",
+      "then": "all"
+     },
+     {
+      "text": "Say nothing at all. Play the quiet song, and in the dark ride at his speed.",
+      "tone": "bold",
+      "secret": "h_bpm",
+      "add": {
+       "craft": 9,
+       "fit": 3,
+       "nerve": 1
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "quiet"
+     },
+     {
+      "text": "Call out: \"You at the back, keep going, you can do it!\"",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -4
+      },
+      "then": "you"
+     },
+     {
+      "text": "Lock the door.",
+      "tone": "funny",
+      "add": {
+       "craft": -3,
+       "fit": 4
+      },
+      "sets": "laughed",
+      "then": "lock"
+     }
+    ]
+   },
+   "all": {
+    "who": "a",
+    "say": "\"Whoever wants to.\" Those three words have saved more people than any muscle. Half of the front row takes the weight off as well, and they are all grateful.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "quiet": {
+    "who": "b",
+    "say": "Then forty people hear forty people breathing. And he notices that they are all just as finished as he is. That is what the song is there for. Nobody ever notices.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "you": {
+    "who": "a",
+    "say": "Now thirty-nine people are looking at him. He is never coming back. He is going to learn the cello.",
+    "do": "think",
+    "shot": "close"
+   },
+   "lock": {
+    "who": "b",
+    "say": "The fire brigade had a word with us about that. In general, I mean. Not because of him.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "People say to us: \"This is the only hour of my day without a telephone.\" That makes me proud. And when they come out, we say: \"Take a photo, tag us!\" It has been bothering me since Sunday. What do you think?",
+    "do": "think",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Leave them five minutes. Whoever still wants a photo after that means it.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 6
+      },
+      "then": "five"
+     },
+     {
+      "text": "Stop asking for it. If the hour is good, they will tell somebody at lunch.",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "nerve": 7
+      },
+      "then": "stop"
+     },
+     {
+      "text": "Social media is indispensable today.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -3
+      },
+      "then": "social"
+     },
+     {
+      "text": "Take the photo of the towels. They stay behind anyway.",
+      "tone": "funny",
+      "secret": "h_towel",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "towels"
+     }
+    ]
+   },
+   "five": {
+    "who": "a",
+    "say": "For five minutes nobody can hold a telephone anyway. Their arms are trembling. It would even be honest.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "stop": {
+    "who": "b",
+    "say": "At lunch! With tired legs and a fork in the air! That is the best poster there is. And I do not have to design it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "social": {
+    "who": "b",
+    "say": "I know. That is the sentence that I have been hearing in my head since Sunday.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "towels": {
+    "who": "a",
+    "say": "\"Do you recognise yourself?\" ... Kike, write that down. Forty-one people would come back.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "You ask, I drink water. Kike answers in time, he cannot help it.",
+    "do": "stand",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What was it like for you in row four, next to the door?",
+      "tone": "honest",
+      "secret": "h_row",
+      "add": {
+       "craft": 2,
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "row"
+     },
+     {
+      "text": "How many croissants does the new playlist cost?",
+      "tone": "funny",
+      "secret": "h_neigh",
+      "add": {
+       "craft": 2,
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "croissant"
+     },
+     {
+      "text": "What do you do when the music stops in the middle of the hill?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": "asked",
+      "then": "silence"
+     },
+     {
+      "text": "What would you say to somebody who would do better to stay in bed?",
+      "tone": "bold",
+      "add": {
+       "craft": 1,
+       "fit": 1,
+       "nerve": 7
+      },
+      "sets": "asked",
+      "then": "bed"
+     },
+     {
+      "text": "May the staff train for free?",
+      "tone": "safe",
+      "add": {
+       "fit": -2,
+       "nerve": -5
+      },
+      "then": "free"
+     }
+    ]
+   },
+   "row": {
+    "who": "a",
+    "say": "Lovely. I could have left at any time. That is why I stayed. Today the last row is my favourite, and I put nobody in the front who does not want to be there.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "croissant": {
+    "who": "b",
+    "say": "Six! I have taken out one drum solo. Now it is four, and she has even said that she likes the slow one. She was tapping her foot. I heard it through the ceiling.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "silence": {
+    "who": "b",
+    "say": "Clap. Then forty people clap. It happened once, a whole song long. Since then they have been asking me when it will break down again.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bed": {
+    "who": "a",
+    "say": "\"Stay there. We shall still be here tomorrow.\" I write that sometimes. The next day they come, and they are the best in the room.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "free": {
+    "who": "b",
+    "say": "Yes. And then: five, six, seven, a question with a bit of courage?",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "YES! ... Sorry. Yes. Quite softly: we would like to have you."
+  },
+  {
+   "who": "b",
+   "say": "And five, and six, and seven, and welcome. You start on the one."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "a",
+   "say": "Not yet. You had your eye on the front row, and they do not need anybody. Go to a class, any class, and stand at the back by the door. Then you will know what is missing.",
+   "why": "They liked you, but you overlooked the last row."
+  },
+  "fit": {
+   "who": "b",
+   "say": "Technically in time. But I kept giving you a beat, and you did not pick it up. Here we clap for each other when the music stops. It is a no.",
+   "why": "They think that you are good. The rhythm between you was not there."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "I was loud, and you became quiet. I am always loud, I have forty bikes. I need somebody who stays on the microphone in spite of me. Come again, and talk over me.",
+   "why": "You let yourself be drowned out."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "customers",
+  "marketing",
+  "operations"
+ ],
+ "color": "#24364f"
+}

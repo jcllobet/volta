@@ -1,0 +1,512 @@
+{
+ "id": "antai-ventures",
+ "name": "Antai Ventures",
+ "seen": "2026-12-25",
+ "site": "https://antaiventures.com/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "A venture studio: starts companies together with founders and invests in them (antaiventures.com)",
+  "Co-founded more than 30 companies since 2012, among them Glovo and Wallapop (adverts)",
+  "The founders get help with product, tech, legal, finance, talent and fundraising",
+  "Open now: founders for compliance, public funding and maintenance (adverts)",
+  "Based at Plaça Pau Vila, by the port"
+ ],
+ "slots": {
+  "product": "the first version",
+  "customer": "a maintenance chief in Martorell",
+  "customers": "founders",
+  "mishap": "two new companies pick the same name"
+ },
+ "people": {
+  "a": {
+   "cast": "linen_woman",
+   "name": "Aisha Koné",
+   "title": "Runs the studio",
+   "voice": {
+    "gender": "f",
+    "age": 34,
+    "accent": "Barcelona, a little French",
+    "mood": "fast, amused, asks everything twice"
+   }
+  },
+  "b": {
+   "cast": "dad",
+   "name": "Quim Llorens",
+   "title": "Does the first hundred days",
+   "voice": {
+    "gender": "m",
+    "age": 37,
+    "accent": "Vic",
+    "mood": "tired, kind, allergic to big words"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "recep_woman",
+  "name": "Mariona"
+ },
+ "posters": [
+  "Who paid for it?",
+  "Day 1 of 100",
+  "The .com is taken"
+ ],
+ "board": "Nice is not a yes",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_nice",
+   "where": "poster",
+   "text": "\"Who paid for it?\" Below it, a tally: \"Said it was a great idea: 61. Asked what it costs: 4. Paid: 1.\" Somebody has drawn a crown on the one."
+  },
+  {
+   "id": "h_folder",
+   "where": "demo",
+   "text": "On the screen a folder called \"Resting\". Nineteen ideas are in it, each with a date and one sentence. The first one reads: \"Everybody loved it. Nobody missed it.\""
+  },
+  {
+   "id": "h_chair",
+   "where": "desk",
+   "text": "Mariona at the desk: \"Quim keeps a folding chair in his car. On the first day he goes to where the customer works, unfolds it and says nothing until lunch.\""
+  },
+  {
+   "id": "h_name",
+   "where": "bar",
+   "text": "At the bar by the port: \"Aisha has never let anybody choose a name before the first invoice. Until then, everything here is called Paquito. Paquito One to Paquito Nine.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "You are just in time. This company is nine days old and needs a name by noon. The three good ones are taken, by a dentist, by a band and by a boat. What do we do?",
+    "do": "stand point",
+    "shot": "board",
+    "options": [
+     {
+      "text": "Nothing. A name is for the second week. Who is the first customer?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 3
+      },
+      "then": "first"
+     },
+     {
+      "text": "Buy the boat.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "boat"
+     },
+     {
+      "text": "Take one that somebody can spell on the phone. The rest you will grow into.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "then": "spell"
+     },
+     {
+      "text": "Call it Paquito Ten until somebody pays.",
+      "tone": "bold",
+      "secret": "h_name",
+      "add": {
+       "fit": 6,
+       "nerve": 4
+      },
+      "sets": "homework",
+      "then": "paquito"
+     },
+     {
+      "text": "We could do a brand workshop with everybody.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "nerve": -4
+      },
+      "then": "workshop"
+     }
+    ]
+   },
+   "first": {
+    "who": "b",
+    "say": "She has been standing at that board since eight. I asked her the same thing at half past. I got a marker thrown at me.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "boat": {
+    "who": "b",
+    "say": "I went to look at it. It has more customers than we do. Twelve, and they all paid in advance.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "spell": {
+    "who": "a",
+    "say": "My name has four letters, and nobody can spell it. ... You are right, though. The one with the double \"y\" goes.",
+    "do": "write",
+    "shot": "close"
+   },
+   "paquito": {
+    "who": "a",
+    "say": "Who told you about ... Fine. Quim, wipe the board. Welcome to the world, Paquito Ten.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "workshop": {
+    "who": "b",
+    "say": "We had one. The result was \"Nexo\". There are eleven of those between here and Sants.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out if anybody would pay",
+   "flag": "pay"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A founder comes back from his first round. An app for people who repair machines in factories. Twenty talks, twenty times \"great idea!\". He is glowing. What do you say to him?",
+    "do": "lean",
+    "shot": "over",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "I ask what they did after the talk. Did anybody send him a list of machines? A date? Anything that cost them something?",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 1
+      },
+      "sets": "pay",
+      "then": "after"
+     },
+     {
+      "text": "That sixty-one people say \"great\", and one pays. He should go back tomorrow with a price.",
+      "tone": "bold",
+      "secret": "h_nice",
+      "add": {
+       "craft": 9,
+       "nerve": 5
+      },
+      "sets": [
+       "pay",
+       "homework"
+      ],
+      "then": "price"
+     },
+     {
+      "text": "I would go along to number twenty-one, with a folding chair, and watch how they repair things today.",
+      "tone": "honest",
+      "secret": "h_chair",
+      "add": {
+       "craft": 8,
+       "fit": 5
+      },
+      "sets": "homework",
+      "then": "chair"
+     },
+     {
+      "text": "Congratulations! Then we can start building.",
+      "tone": "safe",
+      "add": {
+       "craft": -8
+      },
+      "then": "build"
+     },
+     {
+      "text": "Twenty out of twenty: with that I can go to investors.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "fit": -2
+      },
+      "then": "invest"
+     }
+    ]
+   },
+   "after": {
+    "who": "b",
+    "say": "One did. He wrote at eleven at night: \"Does it also work without a signal? I am always in the cellar.\" That is not praise. That is a customer.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "price": {
+    "who": "a",
+    "say": "He will hate you until Thursday. And then he will bring you a coffee. They all bring one, sooner or later.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "chair": {
+    "who": "b",
+    "say": "... Take a cushion. On the third day you will know who really decides. It is never the person with the office.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "build": {
+    "who": "b",
+    "say": "I have done that. Seven months. It was beautiful. They all came to the launch, ate the croquettes and went home.",
+    "do": "think",
+    "shot": "close"
+   },
+   "invest": {
+    "who": "a",
+    "say": "They ask the same question that I do, only in a better shirt: \"And who has paid?\"",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The uncomfortable one. We bring the idea, the money, the lawyer, even the chair. A founder comes in and sits down on it. Whose company is it then?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Of whoever still thinks about it on Sunday night. If that is you, you have taken on an employee.",
+      "tone": "honest",
+      "add": {
+       "nerve": 5,
+       "fit": 3,
+       "craft": 2
+      },
+      "then": "sunday"
+     },
+     {
+      "text": "That belongs in the contract, on page one, with a number. If I have to ask, it is not mine.",
+      "tone": "bold",
+      "add": {
+       "nerve": 10
+      },
+      "then": "page"
+     },
+     {
+      "text": "It belongs to all of us, like a family.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "family"
+     },
+     {
+      "text": "The dentist's. He had the name first.",
+      "tone": "funny",
+      "add": {
+       "fit": 6,
+       "craft": -1
+      },
+      "sets": "laughed",
+      "then": "dentist"
+     }
+    ]
+   },
+   "sunday": {
+    "who": "b",
+    "say": "The first one I helped rang me on a Sunday night to say that I should stop ringing him. I was very proud.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "page": {
+    "who": "a",
+    "say": "It is on page one. With a number. Most people read page one last, and then they sit very upright.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "family": {
+    "who": "b",
+    "say": "I have a family. We have been arguing about a garage for nine years.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "dentist": {
+    "who": "a",
+    "say": "He has offered to sell it to us. With a check-up.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "And what do you want to know? Ask her, she has seen thirty of these begin. I have only cleaned up after some of them.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Which idea in the folder \"Resting\" still hurts?",
+      "tone": "honest",
+      "secret": "h_folder",
+      "add": {
+       "craft": 5,
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "rest"
+     },
+     {
+      "text": "When do you take a founder aside and say that it is over?",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "sets": "asked",
+      "then": "over"
+     },
+     {
+      "text": "What did the good founders do in the first week that the others did not?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "nerve": 1
+      },
+      "sets": "asked",
+      "then": "week"
+     },
+     {
+      "text": "What would my title be?",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "title"
+     }
+    ]
+   },
+   "rest": {
+    "who": "a",
+    "say": "Number seven. Everybody loved it, nobody missed it. I still have the sticker on my fridge. One needs something to say goodnight to.",
+    "do": "think",
+    "shot": "close"
+   },
+   "over": {
+    "who": "b",
+    "say": "When they begin to talk about the logo again. She never says it is over. She asks: \"What would you do with the time?\" Then they say it themselves.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "week": {
+    "who": "a",
+    "say": "They rang somebody who did not want to talk to them. And then they rang again. The others made a very nice calendar.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "title": {
+    "who": "b",
+    "say": "Chief of everything. Bins included. They go out on Thursdays.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "I am saying yes, and I am saying it before noon, which is more than the name can claim."
+  },
+  {
+   "who": "b",
+   "say": "Take the desk by the stairs. Every company began there. It wobbles, that is part of it."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not now. You heard \"great idea\" and you stopped asking. Sell something small, to a stranger, for real money. A lamp will do. Then ring again.",
+   "why": "They liked you, but you took applause for an order."
+  },
+  "fit": {
+   "who": "a",
+   "say": "One spends the first hundred days in a very small room. I tried to imagine it, and after about day four I was alone in it. So, no.",
+   "why": "They believe in your work. They could not picture the small room with you in it."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "You are clever, but you looked at Aisha before every answer. On day thirty she is not in the room, and somebody has to say no to a big customer.",
+   "why": "They looked for somebody who decides when nobody is there to nod."
+  }
+ },
+ "jobs": [
+  {
+   "title": "CEO & Co-Founder, B2B SaaS venture in compliance",
+   "url": "https://jobs.ashbyhq.com/antaiventures/a7d25836-40f8-405b-b2c3-d5f2bb566b42",
+   "seen": "2026-12-25",
+   "team": "Founders, Barcelona office",
+   "family": "sales",
+   "must": [
+    "having taken a digital business from zero to one",
+    "attracting good people and keeping them",
+    "winning the trust of a cautious buyer"
+   ],
+   "duties": [
+    "Talk to compliance chiefs until the need is clear",
+    "Win the first customers and turn pilots into deals"
+   ]
+  },
+  {
+   "title": "CEO & Co-Founder, AI Public Funding",
+   "url": "https://jobs.ashbyhq.com/antaiventures/dce5d9c3-bb66-4219-8de9-3961b9de1c42",
+   "seen": "2026-12-25",
+   "team": "Founders, Barcelona or Madrid office",
+   "family": "sales",
+   "must": [
+    "having led people in a fast-growing firm",
+    "getting your own hands dirty",
+    "speaking well in front of strangers"
+   ],
+   "duties": [
+    "Win the first paying customers outside the house",
+    "Turn a pile of documents into a clean application"
+   ]
+  },
+  {
+   "title": "Founder, New Venture",
+   "url": "https://jobs.ashbyhq.com/antaiventures/311d95d2-eb1a-41b4-88e7-e3a3aaf9b56c",
+   "seen": "2026-12-25",
+   "team": "Founders, Barcelona or Madrid office",
+   "family": "product",
+   "must": [
+    "having built something from nothing",
+    "public speaking in English and Spanish",
+    "comfort with a high degree of uncertainty"
+   ],
+   "duties": [
+    "Decide what to build first, and for whom",
+    "Show partners and investors where it is going"
+   ]
+  },
+  {
+   "title": "CEO & Co-Founder, AI Maintenance",
+   "url": "https://jobs.ashbyhq.com/antaiventures/796f2663-c875-4228-9ee5-31ce8a4df9a3",
+   "seen": "2026-12-25",
+   "team": "Founders, Barcelona office",
+   "family": "operations",
+   "must": [
+    "experience in fast-growing startups",
+    "having held a leadership position",
+    "a hands-on way of getting things done"
+   ],
+   "duties": [
+    "Turn paper processes of repair teams into software",
+    "Build and lead the first commercial team"
+   ]
+  }
+ ],
+ "color": "#827811"
+}

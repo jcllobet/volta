@@ -1,0 +1,454 @@
+{
+ "id": "superlativa",
+ "name": "superlativa",
+ "seen": "2026-12-25",
+ "site": "https://superlativabotanicals.com/",
+ "room": "garden",
+ "gift": "bag",
+ "facts": [
+  "Food supplements for stress, sleep and digestion (superlativabotanicals.com)",
+  "Sold online and in pharmacies, with an area for pharmacies that want to sell them (home page)",
+  "A test on the page leads to a product (home page: Haz el test)",
+  "Premio Farmacia 2025 (home page)"
+ ],
+ "slots": {
+  "product": "the magnesium jar",
+  "customer": "a pharmacist in Poblenou",
+  "customers": "pharmacies",
+  "mishap": "the courier rings at seven in the morning with the sleeping capsules"
+ },
+ "people": {
+  "a": {
+   "cast": "hijab_woman",
+   "name": "Amina Carreras",
+   "title": "Runs the brand",
+   "voice": {
+    "gender": "f",
+    "age": 37,
+    "accent": "Barcelona",
+    "mood": "fast, funny, has three lists"
+   }
+  },
+  "b": {
+   "cast": "chore_man",
+   "name": "Pol Duch",
+   "title": "Drives from pharmacy to pharmacy",
+   "voice": {
+    "gender": "m",
+    "age": 41,
+    "accent": "Granollers",
+    "mood": "unhurried, always has parking coins"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Tecla"
+ },
+ "posters": [
+  "Breathe. Then reply.",
+  "Ten seconds, one jar",
+  "The third list is mine"
+ ],
+ "board": "What to say at the till?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_ten",
+   "where": "demo",
+   "text": "A stopwatch on the screen, beside a pharmacy till. \"Time that a pharmacist has for one sentence: 10 seconds. Our leaflet: 4 minutes. P.\""
+  },
+  {
+   "id": "h_list",
+   "where": "poster",
+   "text": "\"The third list is mine.\" Under it three slips of paper: \"Must.\" \"Should.\" And on the third only: \"Sea. Call Mum. Nothing.\""
+  },
+  {
+   "id": "h_plant",
+   "where": "desk",
+   "text": "Tecla at the desk: \"We sell calm. Please do not tell anybody how it sounds here before a launch. Amina once answered the stapler.\""
+  },
+  {
+   "id": "h_shelf",
+   "where": "bar",
+   "text": "At the bar a colleague is showing a photo of a shelf: \"Pol found us at the very bottom, between the insoles and the cough sweets. He did not complain. He bought insoles.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Come in, sit, no, not there, that is the launch. Three phones, one new product, noon. We are a company against stress. What do you see here?",
+    "do": "phone",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Your best test customer.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "fit": 5,
+       "nerve": 4
+      },
+      "then": "customer"
+     },
+     {
+      "text": "Somebody who needs one phone less. Give me that one, I will write down who it was.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 6,
+       "nerve": 1
+      },
+      "then": "phone"
+     },
+     {
+      "text": "That you have just said hello to a stapler.",
+      "tone": "funny",
+      "secret": "h_plant",
+      "add": {
+       "craft": 1,
+       "fit": 8
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "stapler"
+     },
+     {
+      "text": "A dynamic working environment.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -8,
+       "nerve": -2
+      },
+      "then": "dynamic"
+     }
+    ]
+   },
+   "customer": {
+    "who": "b",
+    "say": "She was. The first jar had her name on it. She forgot to take it, she had a meeting about it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "phone": {
+    "who": "a",
+    "say": "... It is so quiet on this side. Pol, is it always like that on this side?",
+    "do": "think",
+    "shot": "two"
+   },
+   "stapler": {
+    "who": "a",
+    "say": "It had the same shape! It was in the dark! ... Tecla. I am going to have a word with Tecla.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "dynamic": {
+    "who": "b",
+    "say": "She has not sat down since eight. We also have another word for that. It is on the jar.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find the sentence for the till",
+   "flag": "till"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A pharmacy in Poblenou. A lady at the till says: \"I am tired, but in bed I am wide awake.\" The pharmacist has ten seconds, and our leaflet has four pages. Which sentence do I give her for it?",
+    "do": "talk",
+    "shot": "close",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "A question: \"Since when? And are you taking anything else?\" After that she knows whether our jar fits at all.",
+      "tone": "bold",
+      "secret": "h_ten",
+      "add": {
+       "craft": 10,
+       "fit": 3,
+       "nerve": 2
+      },
+      "sets": [
+       "till",
+       "homework"
+      ],
+      "then": "since"
+     },
+     {
+      "text": "\"Many people know that. This is magnesium, for the evening. If it stays like this, please see your doctor.\"",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 2
+      },
+      "sets": "till",
+      "then": "doctor"
+     },
+     {
+      "text": "\"This cures your stress.\"",
+      "tone": "bluff",
+      "add": {
+       "craft": -9,
+       "fit": -2,
+       "nerve": -2
+      },
+      "then": "cures"
+     },
+     {
+      "text": "\"With this you will sleep like the man who installed my kitchen.\"",
+      "tone": "funny",
+      "add": {
+       "craft": -1,
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "kitchen"
+     }
+    ]
+   },
+   "since": {
+    "who": "b",
+    "say": "Eight seconds! With two left for the change. And if it does not fit, she says so. That is why the lady comes back to her, and not to the internet.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "doctor": {
+    "who": "a",
+    "say": "The last half is the one that marketing always wants to cut off. I am marketing. I leave it in.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cures": {
+    "who": "a",
+    "say": "That word is not allowed to live here. Not on a jar, not at a till, not after a glass of wine. We sell a food supplement.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "kitchen": {
+    "who": "b",
+    "say": "I know him! He did mine, too! He is still asleep, I believe. The door is still leaning against the wall.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Sometimes I think: what this person needs is not a capsule. It is a better boss, and Sunday off. And then I sell the capsule. How do you live with that?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "By saying both. \"This may help you in the evening. The boss you have to change in the morning.\"",
+      "tone": "honest",
+      "add": {
+       "craft": 3,
+       "fit": 6
+      },
+      "then": "both"
+     },
+     {
+      "text": "Put it on the page. At the end of your test one result should be: you do not need anything from us.",
+      "tone": "bold",
+      "add": {
+       "craft": 3,
+       "fit": 2,
+       "nerve": 9
+      },
+      "then": "result"
+     },
+     {
+      "text": "Demand decides.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -8,
+       "nerve": -2
+      },
+      "then": "demand"
+     },
+     {
+      "text": "I would sell the boss a jar.",
+      "tone": "funny",
+      "add": {
+       "craft": 1,
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "boss"
+     }
+    ]
+   },
+   "both": {
+    "who": "b",
+    "say": "Mrs Roca on the Rambla del Poblenou says that at the till. She sells less than the others, on the first day. After a year she sells the most.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "result": {
+    "who": "a",
+    "say": "\"You are all right. Go to the sea.\" ... How many would get that? ... No, do not tell me. We will build it, and then we will look.",
+    "do": "think",
+    "shot": "close"
+   },
+   "demand": {
+    "who": "a",
+    "say": "At two in the morning demand also wanted a karaoke machine. I own one now.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "boss": {
+    "who": "a",
+    "say": "I am the boss. ... Pol, why are you nodding?",
+    "do": "laugh",
+    "shot": "two"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your turn. She is putting the phones into the drawer, look. All three. That is an honour.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Amina, when did you last tick something off on the third list?",
+      "tone": "honest",
+      "secret": "h_list",
+      "add": {
+       "craft": 1,
+       "fit": 9,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "third"
+     },
+     {
+      "text": "How did you get from the insoles up to eye level?",
+      "tone": "honest",
+      "secret": "h_shelf",
+      "add": {
+       "craft": 7,
+       "fit": 4
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "insoles"
+     },
+     {
+      "text": "What does a pharmacist say about you when you have left?",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "fit": 1,
+       "nerve": 6
+      },
+      "sets": "asked",
+      "then": "left"
+     },
+     {
+      "text": "Which jar would you leave out of the range, if you had to choose one?",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 5
+      },
+      "sets": "asked",
+      "then": "out"
+     },
+     {
+      "text": "Is it stressful here?",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -3,
+       "nerve": -2
+      },
+      "then": "stressful"
+     }
+    ]
+   },
+   "third": {
+    "who": "a",
+    "say": "\"Call Mum\", last week. She said: you sound tired, child. I said: I sell something for that. She laughed for so long that I had to hang up.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "insoles": {
+    "who": "b",
+    "say": "I went there four times and never mentioned the shelf. I asked how her knee was. The fifth time we were standing next to the till. The insoles are good, by the way.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "left": {
+    "who": "b",
+    "say": "\"That one at least does not talk.\" I have it from three of them. I would like to have it on my card.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "out": {
+    "who": "a",
+    "say": "I know which one. He knows it, too. We have been avoiding it since spring, each time we go past the store room. Thank you. Ugh.",
+    "do": "think",
+    "shot": "close"
+   },
+   "stressful": {
+    "who": "b",
+    "say": "No.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "New list! First item: you. Tick. Yes! That was the best tick of the week, and I have made nineteen."
+  },
+  {
+   "who": "b",
+   "say": "Breathe. Then reply. That is what it says up there. ... Good. Your first pharmacy is on Monday, I will bring the coins."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "It does not fit yet. The lady said two things, and you answered with a product. Stand in a pharmacy for half an hour, pretend to look at toothbrushes, and listen. Then we will talk.",
+   "why": "They liked you, but you sold before you had asked."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I am sorry, no. It was all clever. But I was standing here with three phones, and you gave me a fourth thing to think about.",
+   "why": "They noticed that you are clever. It did not make their morning any lighter."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "No. Someone who is very nice will ask you to write \"cures\" on it, just this once. I looked for the place in you where that stops, and did not find it.",
+   "why": "They thought you kind, but they did not find your limit."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "marketing",
+  "sales",
+  "science"
+ ],
+ "color": "#fe5407"
+}

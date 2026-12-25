@@ -1,0 +1,437 @@
+{
+ "id": "veriff",
+ "name": "Veriff",
+ "seen": "2026-12-25",
+ "site": "https://www.veriff.com/",
+ "room": "glass",
+ "gift": "cap",
+ "facts": [
+  "Checks online if somebody is who they say they are (veriff.com)",
+  "More than 12,500 kinds of documents from over 230 countries and territories",
+  "A decision takes six seconds on average (site)",
+  "Interfaces in 50 languages and dialects",
+  "Compares the document with the face, and checks if a real person is in front of the camera"
+ ],
+ "slots": {
+  "product": "the document check",
+  "customer": "a nurse with a brand-new passport",
+  "customers": "online services",
+  "mishap": "the lamp shines exactly on the date of birth"
+ },
+ "people": {
+  "a": {
+   "cast": "eng-pol",
+   "name": "Joel Lafuente",
+   "title": "Runs the checks",
+   "voice": {
+    "gender": "m",
+    "age": 32,
+    "accent": "Barcelona",
+    "mood": "suspicious by trade, trusting in private"
+   }
+  },
+  "b": {
+   "cast": "hijab_woman",
+   "name": "Salma Idrissi",
+   "title": "Looks at the difficult cases",
+   "voice": {
+    "gender": "f",
+    "age": 33,
+    "accent": "Tetouan, Barcelona",
+    "mood": "calm, funny, never forgets a stamp"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Pep"
+ },
+ "posters": [
+  "Nobody looks like it",
+  "Tilt it a little",
+  "230 kinds of blue"
+ ],
+ "board": "What changed on Monday?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_photo",
+   "where": "poster",
+   "text": "\"Nobody looks like it.\" Below it hang the passport photos of the whole team, without names. Somebody has written under one: \"Wanted for boredom in four countries.\""
+  },
+  {
+   "id": "h_glare",
+   "where": "demo",
+   "text": "On the screen a document with a white spot. The machine wants to say no. Next to it: \"Not a forger. A kitchen lamp. Ask her to tilt it a little, and say please.\""
+  },
+  {
+   "id": "h_stamp",
+   "where": "desk",
+   "text": "Pep at the desk: \"Salma recognises identity cards by the background pattern. At a wedding she said to a guest: 'Lisbon office, before 2015.' He nearly left.\""
+  },
+  {
+   "id": "h_mother",
+   "where": "bar",
+   "text": "At the bar: \"Joel's father tried to open an account, and our own system refused him three times. He had held up his library card. He is still proud that it did not let him in.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Good morning. Your visitor's badge, please, and the photo next to your face. ... Hm. That is not you. Is that you?",
+    "do": "stand point",
+    "shot": "close",
+    "options": [
+     {
+      "text": "It was me for a tenth of a second. In a machine at the station, and somebody was knocking.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 3
+      },
+      "then": "station"
+     },
+     {
+      "text": "You tell me. That is your trade. What would you still like to see?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "trade"
+     },
+     {
+      "text": "Wanted for boredom in five countries.",
+      "tone": "funny",
+      "secret": "h_photo",
+      "add": {
+       "fit": 9
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "wanted"
+     },
+     {
+      "text": "Oh, is something wrong? I can bring another one!",
+      "tone": "safe",
+      "add": {
+       "nerve": -5
+      },
+      "then": "another"
+     }
+    ]
+   },
+   "station": {
+    "who": "b",
+    "say": "They all knock. That is why the whole of Europe looks as if it had just been caught. Welcome.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "trade": {
+    "who": "a",
+    "say": "Ears. We look at the ears. Beards come and go, but ears are loyal. ... She has decided already, by the way. A minute ago.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "wanted": {
+    "who": "b",
+    "say": "That is Joel's! That photo is Joel's! He has not renewed it since, out of spite.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "another": {
+    "who": "a",
+    "say": "Everybody who is honest gets nervous. The forgers are completely relaxed. It is the great injustice of our trade.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out what is new since Monday",
+   "flag": "new"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "An exercise. Since Monday we turn away one country twice as often. Only one, and only identity cards. Three hundred people are waiting. Somebody says: \"A wave of fraud. Tighten it.\" What do you say?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "What was new on Monday? With them or with us. Perhaps the country has simply printed a new card.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "nerve": 1
+      },
+      "sets": "new",
+      "then": "card"
+     },
+     {
+      "text": "I tighten nothing until I have looked at twenty of them. With my own eyes, now, before lunch.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "nerve": 5
+      },
+      "sets": "new",
+      "then": "twenty"
+     },
+     {
+      "text": "Could it be the light? A new card that shines more, and every kitchen lamp is on it.",
+      "tone": "honest",
+      "secret": "h_glare",
+      "add": {
+       "craft": 9,
+       "fit": 1
+      },
+      "sets": [
+       "new",
+       "homework"
+      ],
+      "then": "glare"
+     },
+     {
+      "text": "Better too strict than too lax. Tighten.",
+      "tone": "safe",
+      "add": {
+       "craft": -7,
+       "fit": -1
+      },
+      "then": "tight"
+     },
+     {
+      "text": "Wait until next Monday. It often settles by itself.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "wait"
+     }
+    ]
+   },
+   "card": {
+    "who": "b",
+    "say": "A new card. More beautiful, with a bird on it. Nobody had told us about the bird. Three hundred honest people, because of a bird.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "twenty": {
+    "who": "b",
+    "say": "After the fourth you see it. All of them have got the same bird in the corner, and forgers do not agree on birds.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "glare": {
+    "who": "a",
+    "say": "Both at once: new card, and glossy as a fish. We now write \"please tilt it a little\". Two out of three were through with that.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "tight": {
+    "who": "b",
+    "say": "Then it is six hundred. And among them a nurse who starts on Thursday and needs an account for her wages.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "wait": {
+    "who": "b",
+    "say": "For whom does it settle? For us.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A forger whom we send away is annoyed for an hour. An honest person feels like a criminal for a week, and never writes to us. How many honest ones may we get wrong, to catch one of the others?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "I do not know the number. But I would want everybody we refuse to have a way to a human, on the same day.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "human"
+     },
+     {
+      "text": "Then count them. If nobody measures the honest ones who were refused, the number is a zero, and it is a lie.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 3
+      },
+      "then": "count"
+     },
+     {
+      "text": "Your father was refused three times and he was proud. Most people have no son here. Who explains it to them?",
+      "tone": "honest",
+      "secret": "h_mother",
+      "add": {
+       "fit": 8,
+       "nerve": 2
+      },
+      "sets": "homework",
+      "then": "father"
+     },
+     {
+      "text": "Our accuracy is above ninety-nine per cent.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "craft": -2
+      },
+      "then": "accuracy"
+     }
+    ]
+   },
+   "human": {
+    "who": "b",
+    "say": "I am the human. On the same day. I get forty of them every morning, and to each one I first write: \"This is not your fault.\"",
+    "do": "nod",
+    "shot": "close"
+   },
+   "count": {
+    "who": "a",
+    "say": "It is difficult to count somebody who has gone away in silence. ... No. That is an excuse. I will write it down as an excuse.",
+    "do": "write",
+    "shot": "close"
+   },
+   "father": {
+    "who": "a",
+    "say": "Pep! ... He still has the library card in his wallet, at the front. But you are right. Not everybody can ring me at lunch.",
+    "do": "think",
+    "shot": "close"
+   },
+   "accuracy": {
+    "who": "b",
+    "say": "Yes. And I know the ones after the comma by their first names.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now it is your turn to check us. Two people, no documents at hand. Ask.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What do you two know about me by now that I have not told you?",
+      "tone": "bold",
+      "add": {
+       "nerve": 8
+      },
+      "sets": "asked",
+      "then": "know"
+     },
+     {
+      "text": "Salma, what does my card say about me? Which office, which year?",
+      "tone": "funny",
+      "secret": "h_stamp",
+      "add": {
+       "fit": 9
+      },
+      "sets": [
+       "laughed",
+       "asked",
+       "homework"
+      ],
+      "then": "office"
+     },
+     {
+      "text": "What was the best forgery, and what gave it away?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 1
+      },
+      "sets": "asked",
+      "then": "forgery"
+     },
+     {
+      "text": "Is the work very stressful?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -1
+      },
+      "then": "stress"
+     }
+    ]
+   },
+   "know": {
+    "who": "b",
+    "say": "That you came on foot, that you wear your watch for show, because it is wrong, and that you are honest. You got nervous at the badge.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "office": {
+    "who": "b",
+    "say": "May I? ... Third counter. The one with the plant. She always cuts the photos a little crooked. ... Oh, do not look at me like that. It is a hobby.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "forgery": {
+    "who": "b",
+    "say": "Everything perfect: paper, print, pattern. Only the town was spelt correctly, and on the real ones there is a mistake in it. It has been there for nine years.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "stress": {
+    "who": "a",
+    "say": "Six seconds of it at a time.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Checked. Ears, face, story: all belong together. Yes."
+  },
+  {
+   "who": "b",
+   "say": "Your real badge will have a new photo. Pep takes it. He knocks while he does it, sorry, it is a tradition."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not today. You saw a wave of fraud, and it was a bird. Lay two banknotes of the same kind side by side, and find five differences. There are always five. Then you will understand me.",
+   "why": "They liked you, but you suspected people before you had looked at the card."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I trust you professionally. But all day long we look at people who are nervous, and somebody has to be friendly about it. You were correct. It is not the same thing. No.",
+   "why": "They trust your judgement. They missed a friendly word for nervous people."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "In a room full of people somebody says \"tighten it\", and it sounds so sensible. You need courage for \"wait, show me twenty\". I was looking at you then. Another time.",
+   "why": "They needed somebody who stops the room and asks to see twenty cases first."
+  }
+ },
+ "open": [
+  "operations",
+  "data",
+  "software"
+ ],
+ "jobs": [],
+ "color": "#0f927e"
+}

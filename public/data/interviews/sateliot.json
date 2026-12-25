@@ -1,0 +1,519 @@
+{
+ "id": "sateliot",
+ "name": "Sateliot",
+ "seen": "2026-12-25",
+ "site": "https://sateliot.space/",
+ "room": "lab",
+ "gift": "cap",
+ "facts": [
+  "Small satellites in low orbit that ordinary 5G NB-IoT devices can talk to (sateliot.space)",
+  "Mission control, clean room and laboratory in Barcelona (sateliot.space)",
+  "Ground networks cover only a fifth of the Earth (sateliot.space)",
+  "Spare capacity is free for projects that protect nature (sateliot.space)",
+  "Coverage comes and goes with the satellite: long delays, Doppler (advert Senior RAN Software Engineer)"
+ ],
+ "slots": {
+  "product": "the link to the satellite",
+  "customer": "a cattle farmer in the Pallars",
+  "customers": "farmers and shipping companies",
+  "mishap": "a cow is reported in the middle of the sea"
+ },
+ "people": {
+  "a": {
+   "cast": "shopper_woman",
+   "name": "Laia Escoda",
+   "title": "Runs the programme from the ground",
+   "voice": {
+    "gender": "f",
+    "age": 41,
+    "accent": "Tarragona",
+    "mood": "clear, energetic, counts in minutes"
+   }
+  },
+  "b": {
+   "cast": "perk-tom",
+   "name": "Dídac Grau",
+   "title": "Talks to satellites",
+   "voice": {
+    "gender": "m",
+    "age": 36,
+    "accent": "Lleida",
+    "mood": "quiet, amused, a little in love with the sky"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Txell"
+ },
+ "posters": [
+  "Next pass: 14:52",
+  "No mast? No problem",
+  "Please do not sneeze"
+ ],
+ "board": "What if nobody answers?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_pass",
+   "where": "demo",
+   "text": "A table with times. \"14:52, eleven minutes. Then nothing for a good while.\" Next to \"nothing\" somebody has drawn a sandwich."
+  },
+  {
+   "id": "h_sneeze",
+   "where": "poster",
+   "text": "\"Please do not sneeze.\" It hangs at the door of the clean room. Below it: \"Laia. 9 March. We say no more.\""
+  },
+  {
+   "id": "h_catalan",
+   "where": "desk",
+   "text": "Txell at the desk: \"Dídac says bon dia to every satellite when it comes over the horizon. Aloud. They have never answered him. He says that they are shy.\""
+  },
+  {
+   "id": "h_stork",
+   "where": "bar",
+   "text": "A colleague with a map of storks: \"The birds are for free. Whoever protects animals gets what is left over up there. Nobody in the building ever skips that meeting.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "You have chosen your moment. In four minutes one of ours comes up over the Atlantic, and then we have it for about ten minutes. Until then we are only people with cables. What would you like to ask it?",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "Whether it is warm enough up there. I know that it is a machine.",
+      "tone": "honest",
+      "add": {
+       "craft": 1,
+       "fit": 6
+      },
+      "then": "warm"
+     },
+     {
+      "text": "What it did wrong on the last round. I would start with that.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 4
+      },
+      "then": "wrong"
+     },
+     {
+      "text": "Nothing. First I would say bon dia, as is right and proper.",
+      "tone": "funny",
+      "secret": "h_catalan",
+      "add": {
+       "fit": 8,
+       "nerve": 2
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "bondia"
+     },
+     {
+      "text": "I am fascinated by space and by innovation.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -1
+      },
+      "then": "space"
+     }
+    ]
+   },
+   "warm": {
+    "who": "b",
+    "say": "On the sunny side too warm, on the other one too cold, and it changes sides every three quarters of an hour. It is the first thing I look at, too.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "wrong": {
+    "who": "a",
+    "say": "That is exactly the order. First the temperatures, then the battery, then the list of regrets. It is usually short.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bondia": {
+    "who": "b",
+    "say": "... Txell talks too much. But yes. It costs nothing, and one day one of them will say it back.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "space": {
+    "who": "a",
+    "say": "Everybody is, until they see the first spreadsheet. Three minutes.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get the cow home",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A collar on a cow, high up, no mast anywhere. A tiny battery that has to last for years. It wakes up, calls \"I am here\", and above it there is no satellite. What should the collar do?",
+    "do": "lean",
+    "shot": "close",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Go back to sleep, and wake up when the next one comes. The times can be known.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "why",
+      "then": "sleep"
+     },
+     {
+      "text": "Note the position, eat a sandwich, and send both at the next pass. The gap is part of the plan.",
+      "tone": "bold",
+      "secret": "h_pass",
+      "add": {
+       "craft": 7,
+       "fit": 3,
+       "nerve": 2
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "sandwich"
+     },
+     {
+      "text": "Try again every few seconds until somebody answers.",
+      "tone": "safe",
+      "add": {
+       "craft": -7
+      },
+      "then": "again"
+     },
+     {
+      "text": "Transmit with more power. Space is far away.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8,
+       "nerve": -1
+      },
+      "then": "power"
+     }
+    ]
+   },
+   "sleep": {
+    "who": "b",
+    "say": "The best radio is the one that is switched off. It took us a while to be able to say that with pride.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sandwich": {
+    "who": "b",
+    "say": "You have read the table! The sandwich is mine. Ham, eleven minutes before contact. The cow does the same with grass.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "again": {
+    "who": "a",
+    "say": "Very loyal. And after a week the battery is empty, and the cow is only a cow again.",
+    "do": "think",
+    "shot": "close"
+   },
+   "power": {
+    "who": "b",
+    "say": "There is nobody up there, and now you are shouting. It is like the beach in January.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "I love the night sky. That is why I am here. And I help to put more things into it. A friend of mine takes photographs of stars, and he no longer asks me how work is going. What would you say to him?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Show him what it is for. And ask him what bothers him most. Perhaps something can be done about it.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 6
+      },
+      "then": "ask"
+     },
+     {
+      "text": "That he is right to be annoyed. Few, small, and down again at the end: he should hold you to that.",
+      "tone": "bold",
+      "add": {
+       "craft": 3,
+       "nerve": 7
+      },
+      "then": "few"
+     },
+     {
+      "text": "Take him along to the meeting about the storks.",
+      "tone": "honest",
+      "secret": "h_stork",
+      "add": {
+       "craft": 2,
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": "homework",
+      "then": "storks"
+     },
+     {
+      "text": "That one cannot stop progress.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -3
+      },
+      "then": "progress"
+     }
+    ]
+   },
+   "ask": {
+    "who": "b",
+    "say": "I have never asked him. I explained orbits to him for an hour. That was perhaps the mistake.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "few": {
+    "who": "a",
+    "say": "That is on our wall, in other words. A wall is patient. A friend with a telescope is better.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "storks": {
+    "who": "b",
+    "say": "He photographs birds in the daytime! Why have I never thought of that? ... I am writing it down.",
+    "do": "write",
+    "shot": "close"
+   },
+   "progress": {
+    "who": "b",
+    "say": "One can, you know. One can always leave something on the ground. We decide that every week.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your questions. We have until the next pass. Nobody has ever needed more, the sky is very good for discipline.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What happened on the ninth of March?",
+      "tone": "funny",
+      "secret": "h_sneeze",
+      "add": {
+       "fit": 8,
+       "nerve": 3
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "march"
+     },
+     {
+      "text": "What do you do when one of them does not answer?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": "asked",
+      "then": "silent"
+     },
+     {
+      "text": "What can a device not do with you that a mast could do easily?",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 5
+      },
+      "sets": "asked",
+      "then": "cannot"
+     },
+     {
+      "text": "Everything is clear, thank you.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -5
+      },
+      "then": "clear"
+     }
+    ]
+   },
+   "march": {
+    "who": "b",
+    "say": "A sneeze. In the clean room. With a mask, a hood and gloves on, and she still apologised to a solar panel.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "silent": {
+    "who": "b",
+    "say": "Wait for the next pass. That is the hardest part of the job. You go and buy bread, and in your head you turn over every line.",
+    "do": "think",
+    "shot": "close"
+   },
+   "cannot": {
+    "who": "a",
+    "say": "Video. A chat. Anything in a hurry. We carry small sentences: here, still here, too warm, open the valve. It is amazing how far one gets with those.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "clear": {
+    "who": "b",
+    "say": "When everything is clear up there, we get nervous.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Signal received, loud and clear. We would like to have you. Start whenever you like, but be here by 14:52."
+  },
+  {
+   "who": "b",
+   "say": "I will tell it. In ten minutes, when it comes over Portugal."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not this time. You wanted to answer at once, and with us the answer often has to wait for an hour. Get to know something that sleeps most of the day. A sensor, or a cat. Then ring again.",
+   "why": "They liked you, but you planned as if there was always a connection."
+  },
+  "fit": {
+   "who": "b",
+   "say": "You are certainly good. But at night there are sometimes only three of us sitting here, and I could not imagine what we would talk about between two passes. It is a no.",
+   "why": "They believe in your work. They did not get to know you."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "You had a good answer and gave it back to me when I frowned. I frown at everything, it is the light in here. Up there nobody can help you. Not yet.",
+   "why": "Your ideas were right. You let go of them too soon."
+  }
+ },
+ "jobs": [
+  {
+   "title": "FPGA & Firmware Engineer",
+   "url": "https://careers.sateliot.com/jobs/7795141-fpga-firmware-engineer",
+   "seen": "2026-12-25",
+   "team": "Technology, hybrid in Barcelona",
+   "family": "hardware",
+   "must": [
+    "SystemVerilog or VHDL",
+    "C and C++ close to the hardware",
+    "embedded Linux"
+   ],
+   "duties": [
+    "Write the logic and the firmware of the payload",
+    "Bring fast interfaces to life on the bench"
+   ]
+  },
+  {
+   "title": "5G DSP System Engineer",
+   "url": "https://careers.sateliot.com/jobs/8868390-5g-dsp-system-engineer",
+   "seen": "2026-12-25",
+   "team": "Technology, hybrid in Barcelona",
+   "family": "software",
+   "must": [
+    "signal processing for radio systems",
+    "MATLAB",
+    "C++ that the hardware can live with"
+   ],
+   "duties": [
+    "Design and simulate algorithms for the 5G signal",
+    "Turn them into C++ together with the FPGA team"
+   ]
+  },
+  {
+   "title": "Finance Specialist",
+   "url": "https://careers.sateliot.com/jobs/8479888-finance-specialist",
+   "seen": "2026-12-25",
+   "team": "Finance, hybrid in Barcelona",
+   "family": "finance",
+   "must": [
+    "practice with SAP",
+    "the full accounting cycle",
+    "exactness with very many invoices"
+   ],
+   "duties": [
+    "Take every invoice from arrival to payment",
+    "Compare the books with what is on the shelf"
+   ]
+  },
+  {
+   "title": "5G NTN Test Engineer (Junior)",
+   "url": "https://careers.sateliot.com/jobs/8438605-5g-ntn-test-engineer-junior",
+   "seen": "2026-12-25",
+   "team": "Technology, hybrid in Barcelona",
+   "family": "hardware",
+   "must": [
+    "the basics of IP networks",
+    "patience in the search for a fault",
+    "being ready to travel to an operator"
+   ],
+   "duties": [
+    "Run tests together with mobile operators",
+    "Report what is odd and propose a solution"
+   ]
+  },
+  {
+   "title": "Senior RAN Test Architect, NTN eNodeB and gNodeB",
+   "url": "https://careers.sateliot.com/jobs/8417417-senior-ran-test-architect-ntn-enodeb-and-gnodeb",
+   "seen": "2026-12-25",
+   "team": "Technology, hybrid in Barcelona",
+   "family": "software",
+   "must": [
+    "test specifications written by yourself",
+    "long practice in the laboratory",
+    "finding out where a fault really sits"
+   ],
+   "duties": [
+    "Decide what is tested and what counts as proof",
+    "Build the test system and keep it strict"
+   ]
+  },
+  {
+   "title": "Senior RAN Software Engineer, NTN eNodeB and gNodeB",
+   "url": "https://careers.sateliot.com/jobs/8438333-senior-ran-software-engineer-ntn-enodeb-and-gnodeb",
+   "seen": "2026-12-25",
+   "team": "Technology, hybrid in Barcelona",
+   "family": "software",
+   "must": [
+    "a radio stack built in C or C++",
+    "real-time work on small hardware",
+    "reading 3GPP specifications"
+   ],
+   "duties": [
+    "Build our own radio stack, beginning with NB-IoT",
+    "Make it fit into very little power and memory"
+   ]
+  }
+ ],
+ "color": "#e26002"
+}

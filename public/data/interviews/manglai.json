@@ -1,0 +1,428 @@
+{
+ "id": "manglai",
+ "name": "manglai",
+ "seen": "2026-12-25",
+ "site": "https://www.manglai.io/",
+ "room": "garden",
+ "gift": "bag",
+ "facts": [
+  "Measures and reduces the environmental footprint of companies: carbon, water, waste, product, logistics (manglai.io)",
+  "An agent reads invoices, PDFs and spreadsheets; people decide (manglai.io)",
+  "Every figure arrives in the report with its evidence, ready for the audit (manglai.io)"
+ ],
+ "slots": {
+  "product": "the carbon footprint",
+  "customer": "the owner of a noodle factory in Osona",
+  "customers": "factories",
+  "mishap": "the electricity bill arrives as a photo of a photo"
+ },
+ "people": {
+  "a": {
+   "cast": "tit-marta",
+   "name": "Marina Bofill",
+   "title": "Runs the customer projects",
+   "voice": {
+    "gender": "f",
+    "age": 37,
+    "accent": "Barcelona",
+    "mood": "frank, quick, cycles in any weather"
+   }
+  },
+  "b": {
+   "cast": "dad",
+   "name": "Lluís Agustí",
+   "title": "Checks the figures",
+   "voice": {
+    "gender": "m",
+    "age": 48,
+    "accent": "Reus",
+    "mood": "meticulous, mild, frightened by good news"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "tourist_man",
+  "name": "Bru"
+ },
+ "posters": [
+  "Good news? Check it.",
+  "Litres are not kWh",
+  "Where is August?"
+ ],
+ "board": "Down 30 %. Really?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_august",
+   "where": "poster",
+   "text": "\"Where is August?\" Below it a row of twelve envelopes on a string. The eighth one is empty. \"Every year. In every company. They are at the beach, and so is the invoice.\""
+  },
+  {
+   "id": "h_cow",
+   "where": "demo",
+   "text": "A footprint in bars on the screen. Heating, lorries, flights, all tiny. Beside them a bar that goes up to the ceiling: \"Milk\". On it a sticker: \"Hello.\""
+  },
+  {
+   "id": "h_printer",
+   "where": "desk",
+   "text": "Bru at the desk: \"Lluís once worked out the footprint of our own office. The worst was not the heating, it was the parcels. Marina has been fetching hers on foot since then.\""
+  },
+  {
+   "id": "h_lorry",
+   "where": "bar",
+   "text": "At the bar a man in overalls who is visiting: \"They told me that my lorries drive home empty. I have known that for twenty years. Only it never had a number before.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Hello, and before you sit down: how did you get here? I ask everybody. It is not a trap, it goes into our own table. Lluís will not sleep if there is a gap in it.",
+    "do": "stand shake",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "By train and then on foot. But I took a taxi to the station, so please write that down as well.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 4
+      },
+      "then": "mixed"
+     },
+     {
+      "text": "I will tell you as soon as you tell me how you two came. In the rain, last Monday.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "then": "both"
+     },
+     {
+      "text": "On the scooter, and with a guilty conscience in the lift.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "lift"
+     },
+     {
+      "text": "In an environmentally friendly way, of course.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -2
+      },
+      "then": "green"
+     }
+    ]
+   },
+   "mixed": {
+    "who": "b",
+    "say": "The taxi! Nobody ever says the taxi. Marina, somebody has just told me the truth without being asked, I have to sit down for a moment.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "both": {
+    "who": "a",
+    "say": "By bicycle. ... All right. By taxi, with the bicycle in the boot. It is in the table, row 340.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "lift": {
+    "who": "b",
+    "say": "One floor by lift is nearly nothing. I have worked it out. Whoever feels guilty all the same may take the stairs down.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "green": {
+    "who": "b",
+    "say": "How many kilometres is \"of course\"?",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find the mistake in the good news",
+   "flag": "mistake"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A noodle factory. This year its footprint is thirty per cent smaller. The managing director wants to open the bubbly. I have a bad feeling. Here is the table. Which line would you look at first?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 25,
+    "task": {
+     "kind": "spot",
+     "ask": "Where does the good news come from?",
+     "lines": [
+      "Flour: 410 t last year, 415 t this year",
+      "Electricity: 12 invoices last year, 12 this year",
+      "Gas for the drying rooms: 12 invoices last year, 8 this year",
+      "Lorries: 96,000 km last year, 97,500 km this year",
+      "Noodles made: 1,900 t last year, 1,920 t this year"
+     ],
+     "right": 2,
+     "near": [
+      4
+     ],
+     "good": {
+      "add": {
+       "craft": 11,
+       "nerve": 1
+      },
+      "sets": "mistake",
+      "then": "gas"
+     },
+     "ok": {
+      "add": {
+       "craft": 4
+      },
+      "then": "near"
+     },
+     "bad": {
+      "add": {
+       "craft": -6
+      },
+      "then": "cava"
+     }
+    }
+   },
+   "gas": {
+    "who": "a",
+    "say": "Four months of gas are missing. They changed the supplier, and the new one sends his invoices to somebody called Jordi, who retired. We found Jordi. He had them all in a folder, by date.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "near": {
+    "who": "b",
+    "say": "A good place to begin: just as many noodles, and a third less footprint? Then something else must be missing. It was the gas. Four invoices.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cava": {
+    "who": "b",
+    "say": "That line is all right. The noodles have been drying for four months with no gas at all, look. One would have to call it a miracle.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "We measure. In the evening I ride home and think: today I have made eleven tables, and not one of them has planted a tree. Is what we do here only paper?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Ask the man with the lorries. He had known it for twenty years, and only a number got him moving.",
+      "tone": "honest",
+      "secret": "h_lorry",
+      "add": {
+       "craft": 6,
+       "fit": 5
+      },
+      "sets": "homework",
+      "then": "light"
+     },
+     {
+      "text": "It is, if nothing happens afterwards. So ask every customer after a year what they have changed, and publish that.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "after"
+     },
+     {
+      "text": "The companies have to do it because of the rules, so there will always be demand.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "duty"
+     },
+     {
+      "text": "Eleven tables without a tree: at least you have not printed them.",
+      "tone": "funny",
+      "add": {
+       "fit": 5,
+       "nerve": 1
+      },
+      "sets": "laughed",
+      "then": "tree"
+     }
+    ]
+   },
+   "light": {
+    "who": "b",
+    "say": "You have met him! Now they carry oranges on the way back. I check that figure especially gladly.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "after": {
+    "who": "a",
+    "say": "Publish it. ... Two of them would leave us. And the others would tell everybody. Lluís, are you writing this down?",
+    "do": "think",
+    "shot": "close"
+   },
+   "duty": {
+    "who": "b",
+    "say": "That is true, and it is the sentence that makes me most tired.",
+    "do": "think",
+    "shot": "close"
+   },
+   "tree": {
+    "who": "a",
+    "say": "Lluís has printed one! For the wall! He has offset it, he says. He gave up a week of his lift.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "You are next. Ask what you like, but I warn you: Lluís will answer with two places after the comma.",
+    "do": "coffee",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Who said \"hello\" to the milk?",
+      "tone": "funny",
+      "secret": "h_cow",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "milk"
+     },
+     {
+      "text": "How do you get hold of August?",
+      "tone": "honest",
+      "secret": "h_august",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "august"
+     },
+     {
+      "text": "Has a customer ever asked you to make a figure a bit smaller?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "leave"
+     },
+     {
+      "text": "What was in all the parcels?",
+      "tone": "honest",
+      "secret": "h_printer",
+      "add": {
+       "fit": 5,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "parcels"
+     },
+     {
+      "text": "No, I think sustainability is very important.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "milk": {
+    "who": "a",
+    "say": "The owner of an ice-cream factory. He had changed all the light bulbs, he was so happy. Then he saw that bar, was silent for a while, and greeted it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "august": {
+    "who": "b",
+    "say": "I ring in September and say: \"It is about the electricity for the air conditioning.\" Then it comes at once. Guilt has a good memory. 94.25 per cent.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "leave": {
+    "who": "a",
+    "say": "Yes. I said: \"Gladly. By how many ovens?\" It was a bakery. Then we really did look, and one oven was running at night for nobody.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "parcels": {
+    "who": "b",
+    "say": "Cables, mostly. For devices with which one saves energy. I did not know where to look.",
+    "do": "think",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "So do I. That is why I am asking about the gas.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes from me. And I am checking it straight away, because it is good news: Lluís, is it true?"
+  },
+  {
+   "who": "b",
+   "say": "One moment. ... Twelve months are there, the sum is right, the evidence is sitting on the chair. It is true. I am really pleased."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "It is a no, and I have checked it twice. You trust a table a little too quickly. Take your own gas bills, twelve of them, and see whether twelve are there. It is a good start.",
+   "why": "They liked you, but you trusted the figures too quickly."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You know what is right, and you say so. But the people who send us invoices have forty other things to do. If they are ashamed, they send nothing. It is a no, sadly.",
+   "why": "They believe that you can do the work. They feared that customers would hide things from you."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "I am a cautious person, and even I would sometimes have contradicted us today. Somebody has to tell a director that the bubbly must wait. Not yet. Please do try again.",
+   "why": "They liked you, but they were not sure that you would spoil a director's party."
+  }
+ },
+ "open": [
+  "customers",
+  "data",
+  "product"
+ ],
+ "jobs": [],
+ "color": "#009480"
+}

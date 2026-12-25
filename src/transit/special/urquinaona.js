@@ -12,6 +12,8 @@ async function joined(Q, { passage, flights, Way }) {
   const tile = F.add({ kind: 'tile', color: '#e6e1d8', joint: '#b9b3a8', size: [40, 20], gloss: .55, bond: true }), floor = F.add({ kind: 'tile', color: '#a98579', joint: '#4a3d38', size: [40, 40], gloss: .55 }), roof = F.add({ kind: 'paint', color: '#2c2724', gloss: .1 });
   passage(Q, way, { y: from, segs: [[way.s1 - run - 9.5, 0], ...down, [7.9, 0], [.6, -hump], [1.0, 0]], w: 1.5, h: 2.5, zone: 'way1', wall: [[0, 9, tile]], floor, roof, step: '#5d5a58' }); Q.floors.link('way1', D.zone); Q.change = way; Q.floors.in(null);
 }
+/** Where the way to L1 leaves that from the platforms to the square: the route of that door, up to a point, then these; and the rooms it goes through. */
+export const change = { zone: 'hall', via: 'E.42401', until: [25.6, -77.1], then: [[28, HALL1, -78], [42, HALL1, -78], [47, HALL1 + .85, -77.92]], through: ['corridor', 'descent', 'hall'] };
 /** L1 lies behind Carrer de Trafalgar with halls and doors of its own: the kit builds it. */
 export const beside = facts => ({ skip: ['E.42401', 'E.42411'], facts: { ...facts, parts: facts.parts.filter(p => p.line === 'L1'), halls: facts.halls.filter(h => /^l1/.test(h.id)).map(h => h.id === 'l1-trafalgar' ? { ...h, door: { wall: 'right', at: -2.1, w: 1.5 } } : h), entrances: facts.entrances.filter(e => /^E\.127/.test(e.id)), links: [], own: [] }, after: joined });
 export async function add(k, S) {

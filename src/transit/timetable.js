@@ -156,7 +156,14 @@ export function departures(where, clock, n = 6, filter = null) {
 // ---- where that is
 
 const spread = v => { let d = 0, a = 0; return Float32Array.from(v, (q, i) => i ? a += d += q : (a = q, a)); };
-const piece = i => { const p = T.pieces[i]; return p.done ??= { x: second(p[0], 100), z: second(p[1], 100), y: second(p[2], 100), about: p[3] }; };
+const piece = i => { const p = T.pieces[i]; return p.done ??= level(i, apart({ x: second(p[0], 100), z: second(p[1], 100), y: second(p[2], 100), about: p[3] })); };
+/** The shuttle L12 shares an island with the trains to town at Sarria, but the depths guessed for the two lines differ by 1.4 m: its track comes up to the platform, and eases back within half a kilometre. */
+const level = (i, q) => { const s = T.tracks.some(t => t.lines.includes('L12') && (t.pieces.includes(i) || t.tail === i || t.head === i)); if (s) for (let k = 0; k < q.x.length; k++) q.y[k] += 1.4 * Math.max(0, Math.min(1, 1 - (Math.hypot(q.x[k] + 3752, q.z[k] + 1312) - 90) / 420)); for (const [x, z, rail, flat, ease] of FLAT) for (let k = 0; k < q.x.length; k++) { const d = Math.hypot(q.x[k] - x, q.z[k] - z); if (d < flat + ease && Math.abs(q.y[k] - rail) < 6) { const t = Math.max(0, (d - flat) / ease); q.y[k] = rail + (q.y[k] - rail) * t * t * (3 - 2 * t); } } return q; };
+/** Stations in the open whose tracks climb and part along platforms that lie level: middle, height of the rail, how far level, how far to ease back. */
+const FLAT = [[-7673, -9013, 131.04, 84, 150]];
+/** Where OpenStreetMap draws both tracks side by side through a station whose platform really lies between them (la Sagrera, L1 and L5: 9 m wide): middle, way of the tracks, half the platform, how long they take to part, how far each moves to its right. */
+const APART = [[1423.4, -3956.4, -.032, 47, 62, 4.2], [1386.2, -3809.2, .002, 49, 55, 2.25]];
+function apart(q) { for (const [x0, z0, yaw, half, ease, by] of APART) { const C = Math.cos(yaw), S = Math.sin(yaw), n = q.x.length, X = [], Z = []; let any = false; for (let k = 0; k < n; k++) { X[k] = q.x[k]; Z[k] = q.z[k]; const dx = X[k] - x0, dz = Z[k] - z0, u = dx * C + dz * S, v = Math.abs(dz * C - dx * S); if (v > half + ease || Math.abs(u) > 9 + v * .1) continue; const a = Math.max(0, k - 1), b = Math.min(n - 1, k + 1), dz2 = q.z[b] - q.z[a], dx2 = q.x[b] - q.x[a], s = Math.sign(-(dz2 * C - dx2 * S)), t = Math.min(1, (half + ease - v) / ease), w = s * by * t * t * (3 - 2 * t); if (Math.abs(dz2 * C - dx2 * S) < .85 * Math.hypot(dx2, dz2)) continue; /* another line, crossing */ X[k] += C * w; Z[k] += S * w; any = true; } if (any) { q.was ??= [Float32Array.from(q.x), Float32Array.from(q.z)]; /* its metres stay those the timetable counts by */ for (let k = 0; k < n; k++) { q.x[k] = X[k]; q.z[k] = Z[k]; } } } return q; }
 /** Undoes the differences of differences of tools/transit.py. */
 function second(v, by) { const o = new Float32Array(v.length); let a = 0, d = 0; for (let i = 0; i < v.length; i++) { a += v[i]; d += a; o[i] = d / by; } return o; }
 /** The way of a pattern: x, z, y and metres of each point, tx and tz the direction there. For rails `about` lists [metre, kind] from which one kind of surroundings holds. */
@@ -166,13 +173,13 @@ export function path(P) {
 }
 /** The centre line of one track; `T.tracks[i]` says which lines use it and where they stop. */
 export function track(i) {
-  const t = T.tracks[i]; if (t.path) return t.path; const X = [], Z = [], Y = [], about = []; let m = 0;
-  const add = (q, back) => { const n = q.x.length, len = []; for (let k = 0; k < n; k++) { const j = back ? n - 1 - k : k; if (k) m += Math.hypot(q.x[j] - q.x[back ? j + 1 : j - 1], q.z[j] - q.z[back ? j + 1 : j - 1]); if (!k) { len.push(m); if (X.length) continue; } X.push(q.x[j]); Z.push(q.z[j]); Y.push(q.y[j]); } if (back) { const A = q.about; for (let k = A.length - 2; k >= 0; k -= 2) note(len[0] + (m - len[0]) - (k + 2 < A.length ? A[k + 2] : m - len[0]), A[k + 1]); } else for (let k = 0; k < q.about.length; k += 2) note(len[0] + q.about[k], q.about[k + 1]); };
+  const t = T.tracks[i]; if (t.path) return t.path; const X = [], Z = [], Y = [], M = [[], []], about = []; let m = 0;
+  const add = (q, back) => { const n = q.x.length, len = []; for (let k = 0; k < n; k++) { const j = back ? n - 1 - k : k; if (k) { const [x, z] = q.was || [q.x, q.z], o = back ? j + 1 : j - 1; m += Math.hypot(x[j] - x[o], z[j] - z[o]); } if (!k) { len.push(m); if (X.length) continue; } X.push(q.x[j]); Z.push(q.z[j]); Y.push(q.y[j]); M[0].push((q.was?.[0] || q.x)[j]); M[1].push((q.was?.[1] || q.z)[j]); } if (back) { const A = q.about; for (let k = A.length - 2; k >= 0; k -= 2) note(len[0] + (m - len[0]) - (k + 2 < A.length ? A[k + 2] : m - len[0]), A[k + 1]); } else for (let k = 0; k < q.about.length; k += 2) note(len[0] + q.about[k], q.about[k + 1]); };
   const note = (at, c) => { const k = T.kinds[c]; if (!about.length || about[about.length - 1][1] !== k) about.push([at, k]); };
-  add(piece(t.tail), true); for (const p of t.pieces) add(piece(p)); add(piece(t.head)); return t.path = lay(X, Z, Y, about);
+  add(piece(t.tail), true); for (const p of t.pieces) add(piece(p)); add(piece(t.head)); return t.path = lay(X, Z, Y, about, M);
 }
-function lay(x, z, y, about) {
-  const n = x.length, m = new Float32Array(n), tx = new Float32Array(n), tz = new Float32Array(n), ty = new Float32Array(n); for (let i = 1; i < n; i++) m[i] = m[i - 1] + Math.hypot(x[i] - x[i - 1], z[i] - z[i - 1]);
+function lay(x, z, y, about, [mx, mz] = [x, z]) {
+  const n = x.length, m = new Float32Array(n), tx = new Float32Array(n), tz = new Float32Array(n), ty = new Float32Array(n); for (let i = 1; i < n; i++) m[i] = m[i - 1] + Math.hypot(mx[i] - mx[i - 1], mz[i] - mz[i - 1]);
   for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = x[b] - x[a], dz = z[b] - z[a], l = Math.hypot(dx, dz) || 1; tx[i] = dx / l; tz[i] = dz / l; ty[i] = y ? (y[b] - y[a]) / (m[b] - m[a] || 1) : 0; }
   return { x: Float32Array.from(x), z: Float32Array.from(z), y: y && Float32Array.from(y), m, tx, tz, ty, about, length: m[n - 1] };
 }

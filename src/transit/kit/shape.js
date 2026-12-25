@@ -25,6 +25,8 @@ export class Shape {
   box(x0, y0, z0, x1, y1, z1, f, skip = '', o) {
     const s = c => !skip.includes(c); if (s('X')) this.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], f, o); if (s('x')) this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], f, o); if (s('Y')) this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], f, o); if (s('y')) this.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], f, o); if (s('Z')) this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], f, o); if (s('z')) this.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], f, o); return this;
   }
+  /** A pane of glass: f its two faces, edge its narrow sides, which are green. */
+  pane(x0, y0, z0, x1, y1, z1, f, edge) { const d = [x1 - x0, y1 - y0, z1 - z0], a = d.indexOf(Math.min(...d)), F = ['xX', 'yY', 'zZ'][a], E = 'xXyYzZ'.replace(F, ''); return this.box(x0, y0, z0, x1, y1, z1, f, E).box(x0, y0, z0, x1, y1, z1, edge, F); }
   /** Floor and ceiling and upright walls, each seen from inside. */
   floor(x0, z0, x1, z1, y, f, o) { return this.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], f, o); }
   ceil(x0, z0, x1, z1, y, f, o) { return this.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], f, o); }
@@ -58,7 +60,7 @@ export class Way {
   /** Through the corners given, each rounded off with radius r. */
   static round(C, r = 2) { const P = [C[0]]; for (let i = 1; i < C.length - 1; i++) { const [a, b, c] = [C[i - 1], C[i], C[i + 1]], u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]], lu = Math.hypot(...u), lv = Math.hypot(...v); if (lu < .01 || lv < .01) continue; const g = Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / lu / lv))); if (g > 3.1) { P.push(b); continue; } const t = Math.min(r / Math.tan(g / 2), lu * .48, lv * .48), n = Math.max(3, Math.ceil((Math.PI - g) / .16)), p = [b[0] + u[0] / lu * t, b[1] + u[1] / lu * t], q = [b[0] + v[0] / lv * t, b[1] + v[1] / lv * t]; for (let k = 0; k <= n; k++) { const h = k / n, A = (1 - h) * (1 - h), B = 2 * h * (1 - h), D = h * h; P.push([p[0] * A + b[0] * B + q[0] * D, p[1] * A + b[1] * B + q[1] * D]); } } P.push(C[C.length - 1]); return new Way(P); }
   at(s) { const S = this.S, n = S.length - 1; let i = 0; while (i < n - 1 && S[i + 1] < s) i++; const t = (s - S[i]) / (S[i + 1] - S[i] || 1), a = this.P[i], b = this.P[i + 1], u = Math.max(0, Math.min(1, t)); return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, yaw: this.Y[i] + (this.Y[i + 1] - this.Y[i]) * u }; }
-  bends(a, b) { const p = this.at(a), q = this.at(b), m = this.at((a + b) / 2); return Math.abs(p.yaw - q.yaw) > .004 || Math.hypot((p.x + q.x) / 2 - m.x, (p.z + q.z) / 2 - m.z) > .01; }
+  bends(a, b) { const p = this.at(a), q = this.at(b), m = this.at((a + b) / 2); if (Math.abs(p.yaw - q.yaw) > .004 || Math.hypot((p.x + q.x) / 2 - m.x, (p.z + q.z) / 2 - m.z) > .01) return true; /* it may swing out and come back in between */ const S = this.S, L = this.leg; let k = 1; while (k < S.length - 1 && S[k] <= a) k++; for (const y = L[k - 1]; k < L.length && S[k] < b; k++) if (Math.abs(L[k] - y) > .004) return true; return false; }
   /** x to the right of the line, z = -s: the place in the frame of the station. */
   out(x, z) { const o = this.at(-z); return [o.x + Math.cos(o.yaw) * x, o.z + Math.sin(o.yaw) * x]; }
 }

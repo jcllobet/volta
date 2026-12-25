@@ -1,0 +1,547 @@
+{
+ "id": "enginy",
+ "name": "Enginy",
+ "seen": "2026-12-25",
+ "site": "https://www.enginy.ai/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Finds contacts, completes them from more than 30 sources and writes to them on several channels (enginy.ai)",
+  "Published an Outbound Benchmark 2026 with numbers from 567 sales teams (enginy.ai)",
+  "Is opening the United Kingdom as one of its next big markets (UK adverts)",
+  "Short Fridays all year round (Customer Success advert)"
+ ],
+ "slots": {
+  "product": "the list that writes the first mail",
+  "customer": "a sales manager in Cornellà",
+  "customers": "sales managers",
+  "mishap": "the mail begins with \"Dear First Name\""
+ },
+ "people": {
+  "a": {
+   "cast": "ame-giulia",
+   "name": "Giulia Rossi",
+   "title": "Runs the first ten seconds of a mail",
+   "voice": {
+    "gender": "f",
+    "age": 34,
+    "accent": "Italian",
+    "mood": "sharp, generous, deletes quickly"
+   }
+  },
+  "b": {
+   "cast": "suit_man",
+   "name": "Marc Olivé",
+   "title": "Counts the answers",
+   "voice": {
+    "gender": "m",
+    "age": 44,
+    "accent": "Sant Cugat",
+    "mood": "courteous, sceptical, well ironed"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Txell"
+ },
+ "posters": [
+  "Shorter. No, shorter.",
+  "Would you answer?",
+  "Dear First Name"
+ ],
+ "board": "Answers, not mails",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_dear",
+   "where": "poster",
+   "text": "\"Dear First Name\", printed large and framed in gold. A small brass plate: \"Sent to 1,900 people. Two answered: Dear Company.\""
+  },
+  {
+   "id": "h_four",
+   "where": "demo",
+   "text": "On the screen a campaign: 2,000 sent, 4 answers. Somebody has opened the four answers and coloured one word yellow in each: \"when\"."
+  },
+  {
+   "id": "h_marc",
+   "where": "desk",
+   "text": "Txell: \"If Marc asks if you have a minute, say no. He respects that. It is how he hired me.\""
+  },
+  {
+   "id": "h_friday",
+   "where": "bar",
+   "text": "A voice from the next table: \"On Fridays we go home early. Giulia is strict about it. Nobody has ever bought anything on a Friday at five, she says, except shoes.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "One second, I am deleting. Quick question. No! Not \"quick question\"! I have deleted nine of those today. What was the last mail from a stranger that you answered, and why?",
+    "do": "write",
+    "shot": "over",
+    "options": [
+     {
+      "text": "It was three lines long, and the second one could only have been meant for me.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "then": "three"
+     },
+     {
+      "text": "My dentist. She knew exactly where it hurts.",
+      "tone": "funny",
+      "add": {
+       "fit": 6,
+       "nerve": 1
+      },
+      "sets": "laughed",
+      "then": "dentist"
+     },
+     {
+      "text": "None, ever. I would be a hard case for you.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7
+      },
+      "then": "none"
+     },
+     {
+      "text": "I value every form of communication.",
+      "tone": "safe",
+      "add": {
+       "craft": -5
+      },
+      "then": "value"
+     }
+    ]
+   },
+   "three": {
+    "who": "b",
+    "say": "The second line. Giulia has been writing on that wall for a year what you have just said in a breath.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "dentist": {
+    "who": "a",
+    "say": "Relevant, personal, a reason to act now. That woman should give a course.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "Ah. Then you are ninety-eight per cent of our market. Please sit down, we have questions.",
+    "do": "lean",
+    "shot": "close"
+   },
+   "value": {
+    "who": "a",
+    "say": "That could be the first line of number ten.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out who should get the mail at all",
+   "flag": "who"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A customer has written to two thousand companies. Four answers. He rings me, quite cheerful: \"Then we will send eight thousand, that makes sixteen.\" The sum is correct. What do you tell him?",
+    "do": "phone",
+    "shot": "two",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "That we send nothing, and read the four. What do they have in common that the others do not?",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "who",
+      "then": "read"
+     },
+     {
+      "text": "That all four asked \"when\". They have a date in mind. Find people with a date, not eight thousand people.",
+      "tone": "bold",
+      "secret": "h_four",
+      "add": {
+       "craft": 11,
+       "nerve": 3
+      },
+      "sets": [
+       "who",
+       "homework"
+      ],
+      "then": "when"
+     },
+     {
+      "text": "That it works, and that with eight thousand he should also take the bigger plan.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "plan"
+     },
+     {
+      "text": "That he should try another subject line.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "nerve": -2
+      },
+      "then": "subject"
+     }
+    ]
+   },
+   "read": {
+    "who": "b",
+    "say": "All four had just opened a second warehouse. He wrote to two hundred of those. Nineteen answered. He was almost disappointed by how little work it was.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "when": {
+    "who": "b",
+    "say": "You read our screen! The four had a move coming up. Nobody buys because of a mail. They buy because of a date.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "plan": {
+    "who": "a",
+    "say": "And in March he is gone, and tells everyone at the trade fair why. We have done that sum, too.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "subject": {
+    "who": "b",
+    "say": "He had nineteen subject lines. One had a small rocket in it. I asked him to take a holiday from the rocket.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "I will say it myself, before you do. Everybody gets too many mails. And I sit here in a good jacket and help people to send more of them. What do you make of me?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That you should charge by the answer, not by the mail. Then you would be on my side.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "fit": 1
+      },
+      "then": "charge"
+     },
+     {
+      "text": "The bad ones are the ones that did not look who I am. If you make people look, you are part of the cure.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "look"
+     },
+     {
+      "text": "That it is a very good jacket. I would have opened that.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "jacket"
+     },
+     {
+      "text": "E-mail is still a highly effective channel.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "channel"
+     }
+    ]
+   },
+   "charge": {
+    "who": "a",
+    "say": "Marc proposed exactly that in the first week. We argued until the lights went out. They are on a timer. But still.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "look": {
+    "who": "b",
+    "say": "Part of the cure. My daughter calls it \"the man who knocks, but wipes his shoes\". I think you two agree.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "jacket": {
+    "who": "b",
+    "say": "Thank you. It has a second line, too: it is lined.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "channel": {
+    "who": "a",
+    "say": "You sound like the ones I delete. I say it with affection.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your questions! One line each, please. If I want to read on, I will say so.",
+    "do": "point",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What is your own answer rate?",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "rate"
+     },
+     {
+      "text": "Who were the two who wrote back \"Dear Company\"?",
+      "tone": "funny",
+      "secret": "h_dear",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "company"
+     },
+     {
+      "text": "Marc, no. I do not have a minute. I have a question.",
+      "tone": "bold",
+      "secret": "h_marc",
+      "add": {
+       "nerve": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "minute"
+     },
+     {
+      "text": "Is it true that you all go home early on Fridays? What do people do with it?",
+      "tone": "honest",
+      "secret": "h_friday",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "friday"
+     },
+     {
+      "text": "Could you tell me a little about the company, its history and its vision?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "craft": -1
+      },
+      "then": "vision"
+     }
+    ]
+   },
+   "rate": {
+    "who": "b",
+    "say": "Better than two years ago, worse than Giulia says. We asked 567 teams for theirs, so that we could not lie about ours.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "company": {
+    "who": "a",
+    "say": "Two ladies in Vic, an accountancy. They are customers now! They sign all their mails \"Your First Name\".",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "minute": {
+    "who": "b",
+    "say": "Oh, very good. Txell has talked. ... Go on. You may have five of mine.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "friday": {
+    "who": "a",
+    "say": "I go to the sea and do not look at anything that has a subject line.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "vision": {
+    "who": "a",
+    "say": "Too long. I stopped at \"a little\".",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Subject: yes. Text: when can you come? That is the whole mail. I am sending it to you now, although you are sitting there."
+  },
+  {
+   "who": "b",
+   "say": "Please answer it. It would be good for my statistics."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "It is a no, and I owe you a reason. You wanted to send more before you had read what came back. Read your own inbox for a week with a yellow pen. It teaches everything.",
+   "why": "They liked you, but you reached for more instead of for better."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Everything was correct, and I did not want to read on. That is hard to say to somebody who is sitting here. Tell me next time what makes you furious, begin with that.",
+   "why": "They believe that you can do the work. They did not find out who you are."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "A customer will say \"send eight thousand\", with a large order in his hand. Today you would have sent them. Practise the word no. It is short, Giulia will like it.",
+   "why": "You saw the mistake, but you did not dare to stop the customer."
+  }
+ },
+ "jobs": [
+  {
+   "title": "Senior Product Engineer",
+   "url": "https://job-boards.eu.greenhouse.io/enginy/jobs/4996480101",
+   "seen": "2026-12-25",
+   "team": "Technology, Barcelona",
+   "family": "software",
+   "must": [
+    "four years of software engineering",
+    "strong TypeScript",
+    "getting to the bottom of complex bugs"
+   ],
+   "duties": [
+    "Set the technical direction for a team",
+    "Connect Enginy to the CRMs of its customers"
+   ]
+  },
+  {
+   "title": "Senior Product Manager",
+   "url": "https://job-boards.eu.greenhouse.io/enginy/jobs/5044504101",
+   "seen": "2026-12-25",
+   "team": "Product, Barcelona",
+   "family": "product",
+   "must": [
+    "four to six years as a product manager in software",
+    "strong user research",
+    "setting priorities with data"
+   ],
+   "duties": [
+    "Find out what salespeople really struggle with",
+    "Clear the way for the team when it is stuck"
+   ]
+  },
+  {
+   "title": "Account Executive, UK and Ireland",
+   "url": "https://job-boards.eu.greenhouse.io/enginy/jobs/5081360101",
+   "seen": "2026-12-25",
+   "team": "Sales, Barcelona",
+   "family": "sales",
+   "must": [
+    "two to five years of closing software deals",
+    "knowing how companies in the UK buy",
+    "English at the level of a native speaker"
+   ],
+   "duties": [
+    "Take a British customer from first call to contract",
+    "Learn what buyers in the UK care about"
+   ]
+  },
+  {
+   "title": "Product Designer",
+   "url": "https://job-boards.eu.greenhouse.io/enginy/jobs/5057836101",
+   "seen": "2026-12-25",
+   "team": "Product, Barcelona",
+   "family": "design",
+   "must": [
+    "a portfolio that shows decisions, not only screens",
+    "turning ideas into working prototypes",
+    "sharp craft on dense, complex interfaces"
+   ],
+   "duties": [
+    "Try an idea on five users before it is built",
+    "Design the lists, the edge cases and the empty page"
+   ]
+  },
+  {
+   "title": "Customer Success Manager DACH",
+   "url": "https://job-boards.eu.greenhouse.io/enginy/jobs/5029831101",
+   "seen": "2026-12-25",
+   "team": "Customer Success, Barcelona",
+   "family": "customers",
+   "must": [
+    "German as a native language",
+    "two to five years in customer success",
+    "being at ease with CRM tools"
+   ],
+   "duties": [
+    "Bring a German customer to the first good result",
+    "Look after renewals before anybody has to ask"
+   ]
+  },
+  {
+   "title": "Sales Development Representative, UK and Ireland",
+   "url": "https://job-boards.eu.greenhouse.io/enginy/jobs/5081364101",
+   "seen": "2026-12-25",
+   "team": "Sales, Barcelona",
+   "family": "sales",
+   "must": [
+    "a year in outbound sales",
+    "confidence on cold calls",
+    "fluent English"
+   ],
+   "duties": [
+    "Open doors to British companies",
+    "Report what works there and what does not"
+   ]
+  },
+  {
+   "title": "Key Account Manager",
+   "url": "https://job-boards.eu.greenhouse.io/enginy/jobs/5048153101",
+   "seen": "2026-12-25",
+   "team": "Customer Success, Barcelona",
+   "family": "customers",
+   "must": [
+    "three to five years with software customers",
+    "proving value with the customer's own numbers",
+    "native Spanish and fluent English"
+   ],
+   "duties": [
+    "Find out why a big customer gets no results",
+    "Know more than one person in every account"
+   ]
+  }
+ ],
+ "color": "#238e47"
+}

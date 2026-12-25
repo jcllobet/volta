@@ -1,0 +1,440 @@
+{
+ "id": "durcal",
+ "name": "Durcal",
+ "seen": "2026-12-25",
+ "site": "https://www.durcal.com/",
+ "room": "lab",
+ "gift": "bag",
+ "facts": [
+  "A watch with an SOS button and fall detection, connected to an emergency centre day and night (durcal.com)",
+  "The centre attends to an alert in less than 40 seconds (durcal.com)",
+  "The family sees the position in real time (durcal.com)",
+  "The battery lasts two days; you can try it for 15 days (durcal.com)"
+ ],
+ "slots": {
+  "product": "the watch that calls for help",
+  "customer": "a retired tram driver in Horta",
+  "customers": "families",
+  "mishap": "the watch reports a very lively game of dominoes"
+ },
+ "people": {
+  "a": {
+   "cast": "eng-pol",
+   "name": "Guillem Pascual",
+   "title": "Runs the watch",
+   "voice": {
+    "gender": "m",
+    "age": 37,
+    "accent": "Igualada",
+    "mood": "friendly, thorough, falls over on purpose"
+   }
+  },
+  "b": {
+   "cast": "office_woman",
+   "name": "Pilar Quintana",
+   "title": "Rings the customers",
+   "voice": {
+    "gender": "f",
+    "age": 55,
+    "accent": "Zaragoza",
+    "mood": "motherly tone, iron memory"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Pep"
+ },
+ "posters": [
+  "40 seconds",
+  "Ramon is fine",
+  "Ask her, not her son"
+ ],
+ "board": "What it took for a fall",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_ramon",
+   "where": "demo",
+   "text": "On a mat lies a dummy in slippers. A sign round its neck: \"Ramon. Falls 40 times a day. Never complains. Please do not help him up, he is working.\""
+  },
+  {
+   "id": "h_clap",
+   "where": "poster",
+   "text": "\"What it took for a fall\", a list: applause at the Liceu, making pizza dough, a goal by Barça in the 93rd minute (180 alerts, all happy)."
+  },
+  {
+   "id": "h_drawer",
+   "where": "bar",
+   "text": "Pilar is on the phone by the window: \"And where is it now? ... In the drawer. ... No, no, I am not cross. What colour are your curtains, tell me.\""
+  },
+  {
+   "id": "h_pilar",
+   "where": "desk",
+   "text": "Pep: \"Pilar knows two hundred birthdays by heart. Nobody asked her to. One lady rings on hers, so that Pilar can congratulate her.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Careful! Do not step on Ramon! He is just having a fall. ... There. Did you hear it? The watch asks if he is all right. He never answers. How would you have fallen, so that it does NOT notice?",
+    "do": "point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Slowly. Down along the wall, until I am sitting. That does not look like a fall.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 1
+      },
+      "then": "slow"
+     },
+     {
+      "text": "Show me what you have tried, then I will try something else.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 4
+      },
+      "then": "else"
+     },
+     {
+      "text": "Elegantly. Nobody ever noticed when I did it at school.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "elegant"
+     },
+     {
+      "text": "Safety comes first, I would rather not fall.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "craft": -2
+      },
+      "then": "safety"
+     }
+    ]
+   },
+   "slow": {
+    "who": "b",
+    "say": "That is what I tell him! They do not fall like Ramon. They sit down where there is no chair.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "else": {
+    "who": "a",
+    "say": "Forward, backward, off the sofa, over the dog. The dog is Pep. He does it very well.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "elegant": {
+    "who": "b",
+    "say": "Then you are my next dummy, love. Ramon has the afternoon off.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "safety": {
+    "who": "a",
+    "say": "Nobody plans it. That is more or less why we exist.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get the watch out of the drawer",
+   "flag": "drawer"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A daughter in Reus has bought our watch for her father. He used to drive a tram. After a week she rings: \"It is in the drawer. He says that it is for old people.\" What do we do?",
+    "do": "phone",
+    "shot": "close",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "Ring him, not her. Ask what he needs a watch for in the morning. The button can wait.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 5
+      },
+      "sets": "drawer",
+      "then": "ring"
+     },
+     {
+      "text": "Ask him about his curtains first. Then about his tram. Then about the time.",
+      "tone": "bold",
+      "secret": "h_drawer",
+      "add": {
+       "craft": 9,
+       "fit": 5
+      },
+      "sets": [
+       "drawer",
+       "homework"
+      ],
+      "then": "curtains"
+     },
+     {
+      "text": "Send him the manual again, in larger print.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -2
+      },
+      "then": "manual"
+     },
+     {
+      "text": "Tell him what could happen to him without it.",
+      "tone": "bluff",
+      "add": {
+       "fit": -7,
+       "craft": -2
+      },
+      "then": "fear"
+     }
+    ]
+   },
+   "ring": {
+    "who": "b",
+    "say": "To be on time! He was never late in thirty-one years. Now he wears it because it is exact. The button? \"Oh, that is on there as well.\"",
+    "do": "nod",
+    "shot": "close"
+   },
+   "curtains": {
+    "who": "b",
+    "say": "... You heard me on the telephone. Yes. Yellow ones, by the way. And then we talked for an hour about line 29.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "manual": {
+    "who": "a",
+    "say": "We did that once. A gentleman corrected it and sent it back. Four mistakes. He was right about all of them.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "fear": {
+    "who": "b",
+    "say": "He knows what could happen. He thinks about it at night. He does not need us for that.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The daughter can see on a map where her father is. All the time. He says: \"Now I am sixty years older than when my own father last did that.\" He laughed. I did not know what to say. You?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That he should decide who may look, and when. It is his walk.",
+      "tone": "honest",
+      "add": {
+       "fit": 8,
+       "craft": 2
+      },
+      "then": "walk"
+     },
+     {
+      "text": "That you should ask him first, before you sell it to her. He is the customer.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8
+      },
+      "then": "customer"
+     },
+     {
+      "text": "That it is for his own good.",
+      "tone": "safe",
+      "add": {
+       "fit": -5
+      },
+      "then": "good"
+     },
+     {
+      "text": "That he should walk in the shape of a heart now and then. Or of something else.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "shape"
+     }
+    ]
+   },
+   "walk": {
+    "who": "b",
+    "say": "\"It is his walk.\" Guillem, write that on the wall. Take down the forty seconds, everybody knows those.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "customer": {
+    "who": "b",
+    "say": "I have been saying that since I came! She pays, but he has it on his wrist! Who are we asking?",
+    "do": "point",
+    "shot": "close"
+   },
+   "good": {
+    "who": "b",
+    "say": "My mother says that when she wants to win an argument. Not when she is right.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "shape": {
+    "who": "a",
+    "say": "He was a tram driver. He walks his old line. Every day. She only noticed it on the map, and then she cried a little.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now ask, love. And sit properly, you are sitting like Ramon.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What happens in second forty-one?",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "fortyone"
+     },
+     {
+      "text": "What did you do in the 93rd minute, with 180 alerts?",
+      "tone": "funny",
+      "secret": "h_clap",
+      "add": {
+       "fit": 8,
+       "craft": 1
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "barca"
+     },
+     {
+      "text": "Do you still know the birthday of your first customer?",
+      "tone": "honest",
+      "secret": "h_pilar",
+      "add": {
+       "fit": 9
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "birthday"
+     },
+     {
+      "text": "Does Ramon get a holiday? Forty falls a day, and nobody helps him up.",
+      "tone": "funny",
+      "secret": "h_ramon",
+      "add": {
+       "fit": 6,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "ramon"
+     },
+     {
+      "text": "I have no questions, it is all very important work.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "important"
+     }
+    ]
+   },
+   "fortyone": {
+    "who": "a",
+    "say": "If there is one, somebody writes down why. Not who. Why. A sheet like that is worth more than a poster.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "barca": {
+    "who": "a",
+    "say": "The centre asked each one: \"Are you all right?\" And 180 people shouted: \"GOAL!\" It was the loudest night of the year.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "birthday": {
+    "who": "b",
+    "say": "The third of November. Encarna. She pretends every year that she had forgotten it herself.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ramon": {
+    "who": "a",
+    "say": "In August. He sits on the balcony, in his slippers. The neighbours greet him.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "important": {
+    "who": "b",
+    "say": "It is. It is also very funny, quite often. Has nobody told you?",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "You are staying. I decided that ten minutes ago, when you moved Ramon's slipper out of the way. You did not notice. I did."
+  },
+  {
+   "who": "a",
+   "say": "Welcome. When is your birthday? You need not tell me. Tell her."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "a",
+   "say": "No, not yet. You thought of the watch, and it was about the wrist. Give somebody you like a new thing and do not explain it. Just watch where they put it down.",
+   "why": "They liked you, but you explained the watch and not the reason."
+  },
+  "fit": {
+   "who": "b",
+   "say": "You are clever, love, and you were in such a hurry. People tell us the important thing at the very end, after the weather. I do not think you would have waited for it. It is a no.",
+   "why": "They believe that you can do the work. They missed the patience for the weather."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "The daughter was unhappy, so you wanted what the daughter wanted. Somebody must also be on his side, and that is unpleasant on the telephone. Next time, stay with him.",
+   "why": "You knew what the father wanted, but you gave in to whoever was paying."
+  }
+ },
+ "open": [
+  "customers",
+  "care",
+  "hardware"
+ ],
+ "jobs": [],
+ "color": "#4527b3"
+}

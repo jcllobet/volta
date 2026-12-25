@@ -1,0 +1,457 @@
+{
+ "id": "fregata-space",
+ "name": "fregata space",
+ "seen": "2026-12-25",
+ "site": "https://fregata.space/",
+ "room": "lab",
+ "gift": "cap",
+ "facts": [
+  "Watches the sea and the land from satellites (sheet)",
+  "Works in climate technology (sheet)"
+ ],
+ "slots": {
+  "product": "the picture from the satellite",
+  "customer": "a harbour master in Palamós",
+  "customers": "harbours and town halls",
+  "mishap": "the only cloud sits right over the place one paid for"
+ },
+ "people": {
+  "a": {
+   "cast": "student_m",
+   "name": "Oriol Sunyer",
+   "title": "Runs the pictures from above",
+   "voice": {
+    "gender": "m",
+    "age": 29,
+    "accent": "Roses",
+    "mood": "restless, points at the ceiling"
+   }
+  },
+  "b": {
+   "cast": "mum",
+   "name": "Teresa Vidiella",
+   "title": "Reads the images",
+   "voice": {
+    "gender": "f",
+    "age": 51,
+    "accent": "Tortosa",
+    "mood": "calm, sceptical, grew up by the river"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Fina"
+ },
+ "posters": [
+  "Clouds are data, too",
+  "Go there once",
+  "White is not foam"
+ ],
+ "board": "What was there yesterday?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_cloud",
+   "where": "poster",
+   "text": "\"Clouds are data, too.\" Somebody has replied underneath: \"Then please bill the cloud. Oriol.\""
+  },
+  {
+   "id": "h_pixel",
+   "where": "demo",
+   "text": "On the screen the coast, very large, all little squares. Beside it a ruler made of paper: \"One square = ten metres = one bus.\""
+  },
+  {
+   "id": "h_beach",
+   "where": "desk",
+   "text": "Fina at the desk: \"You cannot go to the beach with Teresa any more. She lies down, closes her eyes and tells you how many parasols there are.\""
+  },
+  {
+   "id": "h_bird",
+   "where": "bar",
+   "text": "At the bar hangs a drawing of a frigatebird. \"It can stay in the air for weeks without landing,\" it says. Below: \"Oriol cannot even stay sitting for one lunch.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Come closer. This white spot here, off the Ebro delta, this morning. What is it? And please do not say \"cloud\" just to be polite.",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "I do not know. What was there yesterday, at the same time?",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "then": "yesterday"
+     },
+     {
+      "text": "A ship. It is pulling a line behind it. Clouds are too lazy for that.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 4
+      },
+      "then": "ship"
+     },
+     {
+      "text": "Toothpaste. Somebody was brushing in front of the screen.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "paste"
+     },
+     {
+      "text": "Very impressive, that resolution.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -3
+      },
+      "then": "resolution"
+     }
+    ]
+   },
+   "yesterday": {
+    "who": "b",
+    "say": "Nothing. The day before, nothing either. And that, you see, is the interesting part. You may stay.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ship": {
+    "who": "a",
+    "say": "A mussel boat! Sergi's. He always goes out too early. From up here everybody has their habits.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "paste": {
+    "who": "b",
+    "say": "... Oriol. Come here a moment, please. With a cloth.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "resolution": {
+    "who": "b",
+    "say": "I asked you what it is, and you have praised my glasses.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Do not let nine metres become a headline",
+   "flag": "nine"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A town hall wants to know whether its beach is getting smaller. We have a picture from March and one from September. The difference: nine metres. The mayor wants to tell the newspaper today. What do you say to him?",
+    "do": "lean",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "\"Your beach is disappearing. Do tell the paper.\"",
+      "tone": "safe",
+      "add": {
+       "craft": -7,
+       "nerve": -1
+      },
+      "then": "paper"
+     },
+     {
+      "text": "\"One square of the picture is ten metres. So nine is not a result, it is a rumour.\"",
+      "tone": "bold",
+      "secret": "h_pixel",
+      "add": {
+       "craft": 9,
+       "nerve": 3
+      },
+      "sets": [
+       "homework",
+       "nine"
+      ],
+      "then": "rumour"
+     },
+     {
+      "text": "\"Compare March with March. In September a beach has had a summer, in March it has had the storms.\"",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 2
+      },
+      "sets": "nine",
+      "then": "march"
+     },
+     {
+      "text": "\"Send somebody there with a tape measure. Once. Then we know what our picture is worth.\"",
+      "tone": "bold",
+      "add": {
+       "nerve": 4,
+       "craft": 5
+      },
+      "sets": "nine",
+      "then": "tape"
+     },
+     {
+      "text": "I send both pictures. Everybody can see it for themselves.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "nerve": -2
+      },
+      "then": "both"
+     }
+    ]
+   },
+   "paper": {
+    "who": "b",
+    "say": "And next spring the beach comes back, with parasols, and we are the ones who had buried it.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "rumour": {
+    "who": "b",
+    "say": "Not even one bus! I have been carrying that ruler from meeting to meeting. Somebody has finally picked it up.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "march": {
+    "who": "b",
+    "say": "My grandfather would have said that, and he never saw a satellite. Sand goes, sand comes. You must ask in the same month.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "tape": {
+    "who": "a",
+    "say": "They sent the lifeguard. Twelve metres, and he had lost a flip-flop. Now we have a picture that has been checked on foot.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "both": {
+    "who": "a",
+    "say": "He saw what he wanted to see. That is not a picture, that is a mirror.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "From up there I see a small boat fishing where it is not allowed. I know the village. He does not know that I see him. We are not the police. What do we do with a picture like that?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Decide beforehand what we look for and who gets it. Not on the day when you know the boat.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 4
+      },
+      "then": "before"
+     },
+     {
+      "text": "We only deliver data.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -4
+      },
+      "then": "data"
+     },
+     {
+      "text": "Then first show the picture to him. Perhaps the line is only drawn on our map, and not on the water.",
+      "tone": "bold",
+      "add": {
+       "nerve": 4,
+       "fit": 4
+      },
+      "then": "him"
+     },
+     {
+      "text": "I would wait for a cloud.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "cloud"
+     }
+    ]
+   },
+   "before": {
+    "who": "a",
+    "say": "We wrote it on one page. It took longer than the whole program. I carry it in my jacket.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "data": {
+    "who": "b",
+    "say": "Everybody up there only delivers something. Down there he has a name.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "him": {
+    "who": "b",
+    "say": "\"What line?\" he would say. I know him. And then he would tell you where the fish went ten years ago. We have no picture of that.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cloud": {
+    "who": "a",
+    "say": "There has never been one there when I needed it!",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Ask! We are over Barcelona again in ninety minutes. No, not we. The thing.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Teresa, how many parasols were there on your last day at the beach?",
+      "tone": "funny",
+      "secret": "h_beach",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "parasols"
+     },
+     {
+      "text": "Has the cloud ever paid its bill?",
+      "tone": "funny",
+      "secret": "h_cloud",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "bill"
+     },
+     {
+      "text": "The bird stays up for weeks. How long do you stay with one question?",
+      "tone": "bold",
+      "secret": "h_bird",
+      "add": {
+       "nerve": 3,
+       "craft": 4
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "bird"
+     },
+     {
+      "text": "Tell me about a time when the picture was right and all of you did not believe it.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 1
+      },
+      "sets": "asked",
+      "then": "believe"
+     },
+     {
+      "text": "No, it is all quite fantastic.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "parasols": {
+    "who": "b",
+    "say": "One hundred and eighty-six, and one tent, which is not allowed. My sister has stopped coming with me.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bill": {
+    "who": "a",
+    "say": "No. But a farmer bought it! He did not want to see his field, he wanted to know when it would be in the shade. Clouds are data, too. Teresa was right.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bird": {
+    "who": "b",
+    "say": "He? Two hours. I have had one since 1997: where does the river put its sand? I am slowly getting close.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "believe": {
+    "who": "b",
+    "say": "An island that was not on any map. We laughed. It was a raft of reeds, forty metres long, with a heron on it. It travelled for three days.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "\"Fantastic\" is the word people use before they ask for the price.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Can you see that? There, on the picture, that white spot. That is our roof. You are standing under it. Stay there, please."
+  },
+  {
+   "who": "b",
+   "say": "He means yes. He has been rehearsing that since the lift."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "No, not yet. You saw something in the picture at once, and the first thing to see is what is not there. Look at the same piece of sea every morning for a month. Write down the boring days, too.",
+   "why": "You had a result before you had a second picture."
+  },
+  "fit": {
+   "who": "b",
+   "say": "You are clever from a great height, my dear. But under each of those pixels somebody is mending a net. I did not hear them in what you said. So, no.",
+   "why": "You saw the pixel and not the person mending nets under it."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "The mayor wanted a headline, and you would have written it for him. I need somebody who says \"nine metres is nothing\", to his face. Next orbit, perhaps.",
+   "why": "You knew that it was only one square, and kept it to yourself."
+  }
+ },
+ "open": [
+  "data",
+  "science",
+  "operations"
+ ],
+ "jobs": [],
+ "color": "#24364f"
+}

@@ -1,0 +1,597 @@
+{
+ "id": "lodgify",
+ "name": "Lodgify",
+ "seen": "2026-12-25",
+ "site": "https://www.lodgify.com/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Software for owners and managers of holiday homes: website, calendar, payments, messages (lodgify.com)",
+  "A channel manager keeps the calendars of several portals together: \"zero double bookings\"",
+  "Based in Barcelona, more than 380 people from over 60 countries, home office possible (adverts)",
+  "They want hosts to get direct bookings, not only those of the portals (Growth advert)",
+  "Smart locks, an inbox for all messages and an AI co-host belong to it"
+ ],
+ "slots": {
+  "product": "the booking calendar",
+  "customer": "a host with three flats in Cadaqués",
+  "customers": "hosts",
+  "mishap": "the same weekend is booked twice"
+ },
+ "people": {
+  "a": {
+   "cast": "hs-lena",
+   "name": "Laia Homs",
+   "title": "Runs the host side of the house",
+   "voice": {
+    "gender": "f",
+    "age": 38,
+    "accent": "Girona",
+    "mood": "brisk, curious, laughs late"
+   }
+  },
+  "b": {
+   "cast": "fac-nuria",
+   "name": "Carla Ibáñez",
+   "title": "Rings hosts all day",
+   "voice": {
+    "gender": "f",
+    "age": 39,
+    "accent": "Valencia",
+    "mood": "loud, loyal, never off the phone"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Gonzalo"
+ },
+ "posters": [
+  "The key is in the pot",
+  "Check-in is a feeling",
+  "Towels: count them"
+ ],
+ "board": "Why did she ring at night?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_wifi",
+   "where": "poster",
+   "text": "\"The key is in the pot.\" Under it a list of all questions guests ask, by number. First: the wifi. Second: the wifi again, but written in capitals."
+  },
+  {
+   "id": "h_two",
+   "where": "demo",
+   "text": "The screen shows two calendars growing into one. A small line under it: \"They talk to each other every few minutes. Everything bad happens in between.\""
+  },
+  {
+   "id": "h_flat",
+   "where": "desk",
+   "text": "Gonzalo at the desk: \"Laia cleans her aunt's holiday flat herself, every last Saturday of the month. She says that there she learns more than in any meeting.\""
+  },
+  {
+   "id": "h_spoon",
+   "where": "bar",
+   "text": "At the bar, over patates braves: \"Ask Carla about the paella pan. A host in Dénia rang her about it eleven times. They are friends now, she was at the wedding.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "One second, I have a host on the line. Yes, Remei. No, Remei. ... She has a guest at the door, he is ringing, and she is at the hairdresser's in another town. You there! What does she tell him?",
+    "do": "phone",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Give me the phone. \"Good morning, are you at the green door or at the brown one?\"",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 3
+      },
+      "then": "phone"
+     },
+     {
+      "text": "First that he has come to the right place. After that, where the key is. In that order.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "right"
+     },
+     {
+      "text": "That the hairdresser is included in the price.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "hair"
+     },
+     {
+      "text": "That he should send an e-mail to support.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "craft": -3
+      },
+      "then": "mail"
+     }
+    ]
+   },
+   "phone": {
+    "who": "b",
+    "say": "Remei, somebody has just taken my telephone. ... She says he is at the brown one. It is always the brown one. She likes you.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "right": {
+    "who": "a",
+    "say": "Somebody with a suitcase in a strange street wants to hear just that. We needed two years to put it into the first line.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "hair": {
+    "who": "b",
+    "say": "Remei says she would go in with him, for the colour. ... No, Remei, that was a joke. ... She is thinking about it.",
+    "do": "phone laugh",
+    "shot": "close"
+   },
+   "mail": {
+    "who": "a",
+    "say": "He is standing in the sun with two children and a cool box. He will not write to you. He will write about you.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Say who gets the first call",
+   "flag": "first"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The classic. A host with three flats: the big one is booked twice for the same weekend. Once through a portal, and four minutes later on her own website. She writes: \"HELP\". What happens first?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Block the date everywhere, so that there is no third one. Then see if one of her other two flats is free.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": "first",
+      "then": "block"
+     },
+     {
+      "text": "Ring her and not write. And ask which of the two guests she could imagine moving with a bottle of wine.",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 5
+      },
+      "sets": "first",
+      "then": "wine"
+     },
+     {
+      "text": "Four minutes: that is between two talks of the calendars. Close the date by hand, then find out why it was so slow.",
+      "tone": "honest",
+      "secret": "h_two",
+      "add": {
+       "craft": 11,
+       "nerve": 2
+      },
+      "sets": [
+       "first",
+       "homework"
+      ],
+      "then": "between"
+     },
+     {
+      "text": "Send her the article about calendar settings.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -4
+      },
+      "then": "article"
+     },
+     {
+      "text": "Cancel the second one. First come, first served.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "cancel"
+     }
+    ]
+   },
+   "block": {
+    "who": "b",
+    "say": "A third one! Nobody ever thinks of the third one. I had a host with three families and one bathroom. By Sunday they were running a kitchen rota.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "wine": {
+    "who": "a",
+    "say": "People move for wine. They move even more for a terrace. But they have to be asked by a voice.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "between": {
+    "who": "a",
+    "say": "You have read our screen. Most visitors look at the pretty photo of the pool.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "article": {
+    "who": "b",
+    "say": "She wrote in capitals. Somebody who writes in capitals does not read articles.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "cancel": {
+    "who": "b",
+    "say": "The second one was the direct booking. Without commission. From a family that has come every August for nine years. Bravo.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "My neighbour stopped me on the stairs: \"So you make it easier to turn flats into hotels?\" In this city that is not small talk. I said that I was in a hurry. What would you have said?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That she has a point. A house by the sea is one thing, the flat next door is another. And I would say which hosts we want.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "nerve": 5
+      },
+      "then": "point"
+     },
+     {
+      "text": "I would have put down the shopping and listened to the end. You will meet her on those stairs for twenty years.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 5
+      },
+      "then": "stairs"
+     },
+     {
+      "text": "That you clean such a flat yourself. Somebody who changes the sheets knows what the neighbours hear.",
+      "tone": "honest",
+      "secret": "h_flat",
+      "add": {
+       "fit": 8,
+       "craft": 2
+      },
+      "sets": "homework",
+      "then": "sheets"
+     },
+     {
+      "text": "That we only make the software.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "only"
+     },
+     {
+      "text": "\"Third floor. Is this one free in August?\"",
+      "tone": "funny",
+      "add": {
+       "fit": 3,
+       "nerve": 1,
+       "craft": -2
+      },
+      "sets": "laughed",
+      "then": "august"
+     }
+    ]
+   },
+   "point": {
+    "who": "a",
+    "say": "Which hosts we want. ... Say that again in your second week, at the big table. It will be quiet, and then it will be useful.",
+    "do": "think",
+    "shot": "close"
+   },
+   "stairs": {
+    "who": "b",
+    "say": "She did go back! With a cake. Tell them, Laia. They talked until ten, and now they share a parking space.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "sheets": {
+    "who": "a",
+    "say": "Gonzalo talks too much. ... Yes. In July I found a neighbour's note on the door. It said thank you, for the quiet ones.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "only": {
+    "who": "a",
+    "say": "I nearly said that. I had already opened my mouth, and then I heard how it sounds.",
+    "do": "think",
+    "shot": "close"
+   },
+   "august": {
+    "who": "b",
+    "say": "Oh no. No. ... I will tell that one tonight, but you must never say it on a staircase.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your questions. Quickly, Remei will ring again at a quarter past, she has found his hat.",
+    "do": "phone sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What exactly happened with the paella pan?",
+      "tone": "funny",
+      "secret": "h_spoon",
+      "add": {
+       "fit": 9,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "asked",
+       "homework"
+      ],
+      "then": "pan"
+     },
+     {
+      "text": "When a host leaves you, what was the last thing that annoyed them?",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "nerve": 2
+      },
+      "sets": "asked",
+      "then": "leave"
+     },
+     {
+      "text": "If everybody asks for the wifi first, why is it not printed on the door?",
+      "tone": "honest",
+      "secret": "h_wifi",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "wifi"
+     },
+     {
+      "text": "What do hosts do better in their paper notebook than in your calendar?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 4
+      },
+      "sets": "asked",
+      "then": "paper"
+     },
+     {
+      "text": "Thank you, I have found everything on your website.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "site"
+     }
+    ]
+   },
+   "pan": {
+    "who": "b",
+    "say": "It would not fit into the cupboard. Eleven calls. In the end I drove there. We built a hook. The whole village has the hook now.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "leave": {
+    "who": "a",
+    "say": "Nearly never the big thing. A cleaner who was not told. Somebody forgives us for a bad hour, but not for a bad Saturday.",
+    "do": "think",
+    "shot": "close"
+   },
+   "wifi": {
+    "who": "b",
+    "say": "Because then they ask what the zero is. If it is an O. There is no end to it, that is why I have work.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "paper": {
+    "who": "a",
+    "say": "They write \"nice people\" beside a name. And \"never again\". I have wanted that in the calendar since the first day.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "site": {
+    "who": "b",
+    "say": "Everything? I have worked here for six years, and I find something new every week. And a hat.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Remei wants to know how it ended. ... Yes, Remei. They are staying!"
+  },
+  {
+   "who": "a",
+   "say": "Come on Monday. The key is not in the pot. We tried that, everybody here knows about the pot."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "a",
+   "say": "Not today. You would have written her a very good message, and the third family would have been in the lift. Spend one Saturday doing check-ins with somebody. Then ring.",
+   "why": "They liked you, but you explained the mess before you stopped it from growing."
+  },
+  "fit": {
+   "who": "b",
+   "say": "Look, I talk to people with keys in their hands all day. With you I felt like a ticket. A well-handled ticket! But no.",
+   "why": "They believe that you would solve it. A host would not have felt it."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "There were three moments when you should have contradicted me, and I left a gap for each. Hosts leave no gaps at all. Not yet.",
+   "why": "They left room for a contradiction, and you were polite three times."
+  }
+ },
+ "jobs": [
+  {
+   "title": "Director of Growth (Acquisition and Experimentation)",
+   "url": "https://jobs.lever.co/lodgify/60106255-7285-44fd-a275-5e6a72c8665d",
+   "seen": "2026-12-25",
+   "team": "Acquisition, Barcelona",
+   "family": "marketing",
+   "must": [
+    "owning the number of new customers",
+    "leading marketers and a product squad",
+    "stopping what does not work, with evidence"
+   ],
+   "duties": [
+    "Share out the budget between paid, search and new",
+    "Build loops that bring hosts in by themselves"
+   ]
+  },
+  {
+   "title": "Senior Product Data Analyst",
+   "url": "https://jobs.lever.co/lodgify/580c6a38-8a50-4774-901e-577145cb085e",
+   "seen": "2026-12-25",
+   "team": "Data, Barcelona or remote in Europe",
+   "family": "data",
+   "must": [
+    "explaining why customers stay or leave",
+    "designing experiments on prices and plans",
+    "saying clearly what a number cannot show"
+   ],
+   "duties": [
+    "Find out which hosts are about to leave",
+    "Look after the numbers on revenue and retention"
+   ]
+  },
+  {
+   "title": "Group Product Manager",
+   "url": "https://jobs.lever.co/lodgify/4a456b27-4243-4039-b2fd-20d21b6c8b2b",
+   "seen": "2026-12-25",
+   "team": "Product, Barcelona or anywhere in Europe",
+   "family": "product",
+   "must": [
+    "building AI products that customers really use",
+    "leading other product managers",
+    "testing what a model answers"
+   ],
+   "duties": [
+    "Help hosts build habits after the first week",
+    "Cut the work that hosts still do by hand"
+   ]
+  },
+  {
+   "title": "Retention Growth Lead",
+   "url": "https://jobs.lever.co/lodgify/b64494e5-dfd1-4df4-9b7d-02e1b713f05b",
+   "seen": "2026-12-25",
+   "team": "Retention and monetisation, Barcelona",
+   "family": "marketing",
+   "must": [
+    "moving a churn number yourself",
+    "running tests against a holdout group",
+    "winning people over without being their boss"
+   ],
+   "duties": [
+    "Find the signs that a host is about to leave",
+    "Choose which ideas to try and which to leave"
+   ]
+  },
+  {
+   "title": "Future jobs in sales",
+   "url": "https://jobs.lever.co/lodgify/f96b593c-bfaf-493d-be1f-ba288648bdf8",
+   "seen": "2026-12-25",
+   "team": "Sales talent pool, Barcelona",
+   "family": "sales",
+   "must": [
+    "speaking several languages with customers",
+    "drive when nobody has called back yet",
+    "liking a good conversation with a stranger"
+   ],
+   "duties": [
+    "Get in touch with hosts who do not know Lodgify",
+    "Give demos and find out what a host needs"
+   ]
+  },
+  {
+   "title": "IT Support Engineer (parental leave cover)",
+   "url": "https://jobs.lever.co/lodgify/e3b6c20d-3a79-4f8c-a5b2-134bff38859c",
+   "seen": "2026-12-25",
+   "team": "IT, Barcelona",
+   "family": "software",
+   "must": [
+    "solving faults on Windows, macOS and Linux",
+    "handling devices, access and passwords safely",
+    "automating what comes back every week"
+   ],
+   "duties": [
+    "Take over the tickets that nobody else can solve",
+    "Set up laptops and access for new colleagues"
+   ]
+  },
+  {
+   "title": "Senior Marketing Data Analyst",
+   "url": "https://jobs.lever.co/lodgify/37b38a7a-2075-41c1-8874-013cb18dce8d",
+   "seen": "2026-12-25",
+   "team": "Data, Barcelona or remote in Europe",
+   "family": "data",
+   "must": [
+    "measuring what each marketing channel brings",
+    "combining attribution with experiments",
+    "telling marketing people an unwelcome truth"
+   ],
+   "duties": [
+    "Explain why a channel has become more expensive",
+    "Test if a campaign changed anything at all"
+   ]
+  },
+  {
+   "title": "Junior Talent Acquisition Sourcer",
+   "url": "https://jobs.lever.co/lodgify/8fc4434b-6e21-4c6d-96ad-a6f9979b9536",
+   "seen": "2026-12-25",
+   "team": "People, Barcelona",
+   "family": "people",
+   "must": [
+    "finding candidates who are not looking",
+    "clear English in a first message",
+    "keeping order in many searches at once"
+   ],
+   "duties": [
+    "Write to people for roles that are hard to fill",
+    "Keep candidates informed at every step"
+   ]
+  }
+ ],
+ "color": "#807a15"
+}

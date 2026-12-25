@@ -1,0 +1,440 @@
+{
+ "id": "pneumetrix",
+ "name": "pneumetrix",
+ "seen": "2026-12-25",
+ "site": "https://pneumetrix.com/es/",
+ "room": "factory",
+ "gift": "cap",
+ "facts": [
+  "Helps factories to use less energy for compressed air (pneumetrix.com)",
+  "Finds leaks, puts a price on each one and repairs those that are worth it (pneumetrix.com)",
+  "Independent: \"our only focus is to help you save energy, not to sell you equipment\" (pneumetrix.com, translated)",
+  "Installs sensors and watches the air system continuously (pneumetrix.com)"
+ ],
+ "slots": {
+  "product": "the box that listens to the compressed air",
+  "customer": "a yoghurt factory in Vic",
+  "customers": "factories",
+  "mishap": "the sensor reports a leak, and it is somebody whistling"
+ },
+ "people": {
+  "a": {
+   "cast": "office_woman",
+   "name": "Berta Riera",
+   "title": "Runs the leak hunts",
+   "voice": {
+    "gender": "f",
+    "age": 42,
+    "accent": "Vic",
+    "mood": "keen-eared, frugal, whispers"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Oleguer Puig",
+   "title": "Repairs what hisses",
+   "voice": {
+    "gender": "m",
+    "age": 47,
+    "accent": "Sabadell",
+    "mood": "broad, unhurried, tools in every pocket"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Martí"
+ },
+ "posters": [
+  "Shhh.",
+  "Air is not free",
+  "What runs at 3 am?"
+ ],
+ "board": "Holes, by price",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_night",
+   "where": "demo",
+   "text": "A curve of a whole week. By day it is a mountain range, at night it does not go down to zero. Somebody has coloured the night orange: \"Nobody is here. Who is breathing?\""
+  },
+  {
+   "id": "h_price",
+   "where": "poster",
+   "text": "\"Air is not free.\" On the poster hangs a tiny hole in a frame, three millimetres. The price tag has been filled in by hand, and it has four figures."
+  },
+  {
+   "id": "h_ear",
+   "where": "desk",
+   "text": "Martí whispers, too: \"Berta heard a leak at her cousin's christening. It was the organ. She offered the priest a quotation.\""
+  },
+  {
+   "id": "h_tape",
+   "where": "bar",
+   "text": "\"Oleguer takes a photo of every repair with tape,\" says somebody. \"He has four hundred. The oldest tape was from the Olympic Games. It held.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Shhh. Do not move. Do you hear that? In OUR office! It has been going on since Monday, and Oleguer says that I am imagining it. Shut your eyes. Where is it coming from?",
+    "do": "point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "From the left, down low. But I hear better when nobody is looking at me.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "then": "left"
+     },
+     {
+      "text": "Turn everything off that hums. After that we will talk again.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "nerve": 2
+      },
+      "then": "off"
+     },
+     {
+      "text": "From Oleguer.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "oleguer"
+     },
+     {
+      "text": "I cannot hear anything, but I am sure you are right.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "craft": -3
+      },
+      "then": "sure"
+     }
+    ]
+   },
+   "left": {
+    "who": "b",
+    "say": "Down low ... the bicycle! It is her bicycle! The tyre! Three days, Berta!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "off": {
+    "who": "a",
+    "say": "The refrigerator, the screen, the lamp ... There. THERE! By the bicycle! Oh. Oh no. It is my bicycle.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "oleguer": {
+    "who": "b",
+    "say": "That is only when I climb stairs. She has already measured me.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sure": {
+    "who": "a",
+    "say": "No, no. If you do not hear it, say so. Half the leaks in this country exist because somebody was polite.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out where the pressure goes",
+   "flag": "pressure"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A factory for yoghurt pots. At ten in the morning the pressure drops, every day, and the line stops. The manager wants a bigger compressor, he has the brochure in his hand already. What do we tell him?",
+    "do": "lean",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "To wait with the brochure. What begins at ten? Let us measure for a week, machine by machine.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "pressure",
+      "then": "ten"
+     },
+     {
+      "text": "That I first want to see his night. If it blows when nobody is there, he already owns the bigger one.",
+      "tone": "bold",
+      "secret": "h_night",
+      "add": {
+       "craft": 10,
+       "nerve": 3
+      },
+      "sets": [
+       "pressure",
+       "homework"
+      ],
+      "then": "night"
+     },
+     {
+      "text": "If he wants a bigger one, he should have a bigger one.",
+      "tone": "safe",
+      "add": {
+       "craft": -5
+      },
+      "then": "bigger"
+     },
+     {
+      "text": "That he should turn up the pressure.",
+      "tone": "bluff",
+      "add": {
+       "craft": -4,
+       "fit": -3
+      },
+      "then": "up"
+     }
+    ]
+   },
+   "ten": {
+    "who": "b",
+    "say": "At ten somebody cleans the crates. With an air gun, wide open, for twenty minutes. A brush costs four euros. I bought it myself.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "night": {
+    "who": "a",
+    "say": "Forty per cent! At night! He was feeding a second factory, made of holes. He put the brochure away very quietly.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bigger": {
+    "who": "a",
+    "say": "Then he has the same holes, with more wind behind them. And the invoice comes every month.",
+    "do": "think",
+    "shot": "close"
+   },
+   "up": {
+    "who": "b",
+    "say": "Then it hisses louder. Berta would find it more easily, that is true.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "I repair a leak, and then it is gone. In two years there will be hardly any left in that factory. We are making ourselves superfluous, hole by hole. Is that a business or a hobby?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Things wear out. Somebody has to keep listening, and they will ask the one who did not sell them anything.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "then": "listen"
+     },
+     {
+      "text": "If you become superfluous there, you have the best reference in the whole industrial estate.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "fit": 1
+      },
+      "then": "estate"
+     },
+     {
+      "text": "One could leave a few small ones.",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "craft": -3
+      },
+      "then": "leave"
+     },
+     {
+      "text": "Berta will go on hearing something, I would not worry.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "hears"
+     }
+    ]
+   },
+   "listen": {
+    "who": "b",
+    "say": "Seals get old. So do I. The one who comes back and does not have a brochure in his bag gets coffee.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "estate": {
+    "who": "a",
+    "say": "The one next door rang. And then the one behind. We went down the whole street, like the postman.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "leave": {
+    "who": "b",
+    "say": "No. ... I believe that was a joke. It was a joke, was it not? I have to be able to sleep, and I sleep well.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "hears": {
+    "who": "a",
+    "say": "There is one in this room again. I am not saying anything. I am only looking up.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your questions, please. Quietly, if you can. I like this hour, the neighbours have switched off their air conditioning.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Which leak do you leave alone? Not every hole can be worth a repair.",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "alone"
+     },
+     {
+      "text": "Did the priest accept the quotation?",
+      "tone": "funny",
+      "secret": "h_ear",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "organ"
+     },
+     {
+      "text": "What did the oldest tape hold together?",
+      "tone": "honest",
+      "secret": "h_tape",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "tape"
+     },
+     {
+      "text": "Three millimetres, and the price has four figures? Who believes that at the first go?",
+      "tone": "honest",
+      "secret": "h_price",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "price"
+     },
+     {
+      "text": "Do you also sell compressors?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "sell"
+     }
+    ]
+   },
+   "alone": {
+    "who": "b",
+    "say": "One up on the ceiling: scaffolding two thousand, loss forty a year. We gave it a name. Whenever I am there, I greet it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "organ": {
+    "who": "a",
+    "say": "He said that it had been sighing like that since 1890 and that the Lord knew about it. I respect that.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "tape": {
+    "who": "b",
+    "say": "A pipe, since '92. Under it, somebody had written: \"Temporary.\" I photographed it, and then I did take off my cap.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "price": {
+    "who": "a",
+    "say": "Nobody. So we hold their hand in front of it, and next to it a meter with euros. After one minute they go and get the boss.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sell": {
+    "who": "b",
+    "say": "No. That is the whole point of us. Not even a small one.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes. ... I said yes. ... YES! Sorry, I have been whispering for years, nobody hears my good news."
+  },
+  {
+   "who": "b",
+   "say": "Here are your ear defenders. You put them on when we celebrate."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "It is a no. You wanted to give him more air, and he had too many holes. Go through your own flat tonight, at three, and write down what is running. There is always something. Then come.",
+   "why": "They liked you, but you added something where something should have been stopped."
+  },
+  "fit": {
+   "who": "a",
+   "say": "A no, a quiet one. We walk through halls where people have been working for thirty years, and we find their mistakes. That only works if one is very nice about it. I did not hear enough of that.",
+   "why": "They believe that you can do the work. They were afraid for the people whose leaks you find."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "The manager had his brochure in his hand, and you were already reading along. Somebody has to say: not yet. Politely, with dirty hands. Come back when you have talked somebody out of buying something.",
+   "why": "You had doubts, and you kept them to yourself."
+  }
+ },
+ "open": [
+  "hands",
+  "data",
+  "sales"
+ ],
+ "jobs": [],
+ "color": "#2283a6"
+}

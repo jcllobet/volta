@@ -1,0 +1,425 @@
+{
+ "id": "irb-barcelona",
+ "name": "IRB Barcelona",
+ "seen": "2026-12-25",
+ "site": "https://www.irbbarcelona.org/ca",
+ "room": "lab",
+ "gift": "bag",
+ "facts": [
+  "The Institute for Research in Biomedicine studies the biology behind cancer and the illnesses of ageing (Wikipedia, English)",
+  "Founded in 2005 by the Generalitat and the University of Barcelona, in the Barcelona Science Park (Wikipedia, English)",
+  "Around thirty research groups and several technology platforms, people from many countries (Wikipedia, English)"
+ ],
+ "slots": {
+  "product": "the experiment on bench four",
+  "customer": "a group leader with a deadline at midnight",
+  "customers": "research groups",
+  "mishap": "the label on the tube says only \"important\""
+ },
+ "people": {
+  "a": {
+   "cast": "sat-aina",
+   "name": "Txell Moragas",
+   "title": "Runs bench four",
+   "voice": {
+    "gender": "f",
+    "age": 45,
+    "accent": "Barcelona",
+    "mood": "curious, wry, speaks softly near instruments"
+   }
+  },
+  "b": {
+   "cast": "seq-ines",
+   "name": "Irene Narváez",
+   "title": "Keeps the cells alive",
+   "voice": {
+    "gender": "f",
+    "age": 30,
+    "accent": "Granada",
+    "mood": "precise, funny, tired in a cheerful way"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Àngels"
+ },
+ "posters": [
+  "n = 3, or n = hope",
+  "Who took my pipette?",
+  "Feed me on Sunday"
+ ],
+ "board": "What if we are wrong?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_sunday",
+   "where": "poster",
+   "text": "\"Feed me on Sunday.\" A rota of who looks after the cells at weekends. Somebody has swapped a Sunday for \"two paellas and one wedding\". The cells have a photo on it, like pets."
+  },
+  {
+   "id": "h_batch",
+   "where": "demo",
+   "text": "On the screen three bars. Two are high, one is flat. Below, very small, the numbers of the bottles: A, A, B. Somebody has circled the B, and not said a word."
+  },
+  {
+   "id": "h_book",
+   "where": "desk",
+   "text": "Àngels at the desk: \"Txell keeps a book of the things that did not work. It is thicker than the other one. Doctoral students may borrow it, but only with clean hands.\""
+  },
+  {
+   "id": "h_tortilla",
+   "where": "bar",
+   "text": "At the bar: \"Irene cooks tortilla from a protocol. Twelve steps, plus controls. The one without salt was the control. We had to eat that one, too.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Hello, sorry, do not shake my hand, I am wearing gloves. It will beep in four minutes, and then I have to go to that door, whatever you are saying. Can you tell me by then why you are here?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "I need one minute. For the other three you can explain to me what will beep.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "fit": 2
+      },
+      "then": "minute"
+     },
+     {
+      "text": "Because here somebody is allowed to say \"I do not know yet\" and is paid for it.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "then": "yet"
+     },
+     {
+      "text": "I want to find a cure.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "fit": -1
+      },
+      "then": "cure"
+     },
+     {
+      "text": "Whatever I say, please do not let anything starve behind that door because of me.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "door"
+     }
+    ]
+   },
+   "minute": {
+    "who": "b",
+    "say": "Cells! They are moving house, from a small dish into a bigger one. If I am late, they are cross, and then they do something interesting that nobody can use.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "yet": {
+    "who": "a",
+    "say": "It says something similar in my contract. In more words, and with a date by which I should please know.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cure": {
+    "who": "a",
+    "say": "So does everybody who comes in here. Then you spend two years finding out how one single switch works. It is a wonderful switch. But you have to love the switch.",
+    "do": "think",
+    "shot": "close"
+   },
+   "door": {
+    "who": "b",
+    "say": "They are only a bit hungry. ... Two minutes. You are doing well.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Understand the third result",
+   "flag": "third"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "An experiment, three times. Twice we see a beautiful effect, and the third time nothing at all. The article has to be sent off on Friday. The doctoral student asks: \"Can we leave the third one out?\" What do you say?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 25,
+    "options": [
+     {
+      "text": "Two out of three is a majority.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8
+      },
+      "then": "majority"
+     },
+     {
+      "text": "No. The third one is the only one that is telling us something new. What was different on that day?",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "third",
+      "then": "different"
+     },
+     {
+      "text": "I would ask the group leader what is usual.",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "nerve": -3
+      },
+      "then": "usual"
+     },
+     {
+      "text": "Look at the bottles. If the third time it came from a new batch, your effect may be living in the old bottle.",
+      "tone": "bold",
+      "secret": "h_batch",
+      "add": {
+       "craft": 11,
+       "nerve": 1
+      },
+      "sets": [
+       "third",
+       "homework"
+      ],
+      "then": "bottle"
+     }
+    ]
+   },
+   "majority": {
+    "who": "a",
+    "say": "Cells do not vote. I wish they did. I would be a professor in Boston.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "different": {
+    "who": "b",
+    "say": "Everything was the same, he said. And then, after an hour: \"Oh. The bottle was new.\" It is always after an hour, and it always begins with \"Oh\".",
+    "do": "nod",
+    "shot": "close"
+   },
+   "usual": {
+    "who": "a",
+    "say": "I am the group leader. I am asking you. That is how it goes here, unfortunately, in all directions.",
+    "do": "think",
+    "shot": "close"
+   },
+   "bottle": {
+    "who": "a",
+    "say": "It was living in the bottle. Four months of work, in a bottle. We sent the article off in autumn, a different one, and it was true.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "My neighbour pays taxes and fixes lifts. If he does it badly, the lift stops. He asks me on the stairs: \"And you? When will it be finished?\" What should I tell him? Please, he is up there every evening.",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That somebody will finish it who does not know your name. And then ask him who built the first lift.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 6
+      },
+      "then": "lift"
+     },
+     {
+      "text": "That most of it leads nowhere. And that nobody can say beforehand which part. He can stand that.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8
+      },
+      "then": "nowhere"
+     },
+     {
+      "text": "That research is an investment in the future.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "future"
+     },
+     {
+      "text": "Lend him the thick book. A man who repairs things will like that one better.",
+      "tone": "funny",
+      "secret": "h_book",
+      "add": {
+       "fit": 8,
+       "craft": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "thick"
+     }
+    ]
+   },
+   "lift": {
+    "who": "a",
+    "say": "He will know. He knows everything about lifts. We shall stand there until half past nine, and my dinner will be cold. ... It is a good answer.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "nowhere": {
+    "who": "b",
+    "say": "My mother took that better than the ministry did. She said: \"Like when you lose your keys. You have to look in the wrong places, too.\"",
+    "do": "nod",
+    "shot": "close"
+   },
+   "future": {
+    "who": "a",
+    "say": "He would ask me about the interest rate.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "thick": {
+    "who": "a",
+    "say": "... I will do that. He reads instructions for fun. Perhaps he finds the mistake on page two hundred. I have been looking for it since 2019.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "It has beeped, I went, I am back. Did you notice? Good. Now you ask, I have eleven minutes until the next one.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Who gave away two paellas and a wedding for one Sunday?",
+      "tone": "funny",
+      "secret": "h_sunday",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "sunday"
+     },
+     {
+      "text": "What did you believe for a year, and then it was wrong?",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 4
+      },
+      "sets": "asked",
+      "then": "year"
+     },
+     {
+      "text": "Did the tortilla without salt teach you anything?",
+      "tone": "funny",
+      "secret": "h_tortilla",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "tortilla"
+     },
+     {
+      "text": "What are the opportunities for publication?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "publish"
+     }
+    ]
+   },
+   "sunday": {
+    "who": "b",
+    "say": "Me. It was my own cousin's wedding. I went, and somebody fed the cells. I got a photo of them during the speeches. I showed it to the table.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "year": {
+    "who": "a",
+    "say": "That two proteins held on to each other. They had only been sitting next to each other in the same tube. Like people on the metro. I wrote them a very nice farewell.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "tortilla": {
+    "who": "b",
+    "say": "That it is the salt. We suspected it. Now we know it, with three repetitions.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "publish": {
+    "who": "b",
+    "say": "Good ones, if it is true. Bad ones, if you hurry. Nine minutes.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "I would not say \"proven\". I would say: a strong indication. We would very much like you to come."
+  },
+  {
+   "who": "b",
+   "say": "She has never said \"strong\" before! Welcome. You have the Sunday after next."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "a",
+   "say": "The result is negative, I am sorry. You wanted the third result to go away. I understand that well, I want it every time. But whoever wants a result too much stops seeing. Come back when a surprise makes you happy.",
+   "why": "You looked away from the result that did not fit. That is where their work begins."
+  },
+  "fit": {
+   "who": "b",
+   "say": "I do not see it working. When it beeped, you went on talking to the place where I had been standing. Here we watch out for each other's dishes. I need somebody who asks: \"Shall I hold something?\"",
+   "why": "You did not notice what the people around you were busy with."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Not yet. I am the group leader, and I was wrong once this afternoon, in the middle, about the bottle. You saw it. I saw that you saw it. Next time you say it.",
+   "why": "You noticed that the boss was wrong, and kept quiet about it."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "science",
+  "data",
+  "operations"
+ ],
+ "color": "#24364f"
+}

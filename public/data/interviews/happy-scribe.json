@@ -1,0 +1,451 @@
+{
+ "id": "happy-scribe",
+ "name": "Happy Scribe",
+ "seen": "2026-12-25",
+ "site": "https://www.happyscribe.com/",
+ "room": "garden",
+ "gift": "mug",
+ "facts": [
+  "Transcription and subtitles in more than 150 languages, by AI or by people (happyscribe.com)",
+  "The human transcription is given as 99 % accurate (happyscribe.com)",
+  "About 20 people, bootstrapped and profitable (AI Engineer advert)",
+  "\"You don't trust a demo until you've seen the error rate\" (AI Engineer advert)"
+ ],
+ "slots": {
+  "product": "the page that writes down what was said",
+  "customer": "a radio journalist in Girona",
+  "customers": "journalists",
+  "mishap": "every cough is written down as \"yes\""
+ },
+ "people": {
+  "a": {
+   "cast": "hs-lena",
+   "name": "Ada Planas",
+   "title": "Runs the text side of speech",
+   "voice": {
+    "gender": "f",
+    "age": 36,
+    "accent": "Mallorca",
+    "mood": "attentive, mischievous, hears commas"
+   }
+  },
+  "b": {
+   "cast": "dad",
+   "name": "Gerard Peiró",
+   "title": "Collects mistakes",
+   "voice": {
+    "gender": "m",
+    "age": 48,
+    "accent": "Alcoi",
+    "mood": "gentle, thorough, delighted by errors"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Ivet"
+ },
+ "posters": [
+  "(laughs)",
+  "Who said that?",
+  "Um is a word"
+ ],
+ "board": "Heard today",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_who",
+   "where": "demo",
+   "text": "A transcript with two names. Somebody has swapped them by hand on every second line and written underneath: \"Same words. Now the other one is getting divorced.\""
+  },
+  {
+   "id": "h_um",
+   "where": "poster",
+   "text": "\"Um is a word.\" Below it, a tally of the week: um 4,102, eh 3,977, \"to be honest\" 611."
+  },
+  {
+   "id": "h_xavi",
+   "where": "bar",
+   "text": "At the bar: \"Say a sentence in Mallorcan to Ada's computer and she buys you a coffee. If it understands you, you have to buy one.\""
+  },
+  {
+   "id": "h_museum",
+   "where": "desk",
+   "text": "Ivet points at a frame behind her: \"The first mistake Gerard ever kept. It was supposed to be a speech about olive oil. It turned into one about all of Troy.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Bon dia! ... Look there, on the screen, it has been listening since you came in. I said \"bon dia\". It has written \"Bondi\". Say something, too. It is rather curious about you.",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "\"The sea sees the C.\" So. Now it has to work for it.",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 2
+      },
+      "then": "sea"
+     },
+     {
+      "text": "\"I am the most talented candidate of the day.\" I want that in writing.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "writing"
+     },
+     {
+      "text": "Oh. Now I can hear myself saying \"um\". Do I always do that?",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 1
+      },
+      "then": "um"
+     },
+     {
+      "text": "One, two, one, two. Test.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "craft": -1
+      },
+      "then": "test"
+     }
+    ]
+   },
+   "sea": {
+    "who": "b",
+    "say": "\"The C sees the sea.\" Grammatically faultless! Oh, that one I am keeping. May I keep it?",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "writing": {
+    "who": "a",
+    "say": "It says: \"I am the most talented candid ate.\" As one word it would have counted.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "um": {
+    "who": "b",
+    "say": "Everybody. The question is if we leave it in. In court, yes. In a love letter, I would.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "test": {
+    "who": "a",
+    "say": "It knows that one. It has written \"microphone check\" by itself and looks bored.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out who has to send the budget",
+   "flag": "speaker"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A meeting, three people. Our summary: \"Marta sends the budget by Friday.\" Every word was in there. On Friday nothing comes. Marta had said: \"Pere, you send it.\" Where do you begin?",
+    "do": "write",
+    "shot": "board",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "With who said what to whom. I count in a hundred meetings how often the wrong person gets the work.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "speaker",
+      "then": "count"
+     },
+     {
+      "text": "With the names. Swap two speakers and every word stays right, and the meeting is a different one.",
+      "tone": "bold",
+      "secret": "h_who",
+      "add": {
+       "craft": 11,
+       "nerve": 2
+      },
+      "sets": [
+       "speaker",
+       "homework"
+      ],
+      "then": "swap"
+     },
+     {
+      "text": "Take a bigger model. Then that goes away.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "bigger"
+     },
+     {
+      "text": "Put a line below it: \"May contain errors.\"",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -2
+      },
+      "then": "line"
+     }
+    ]
+   },
+   "count": {
+    "who": "b",
+    "say": "Seven in a hundred. We had been measuring words and were so proud of them. Nobody had measured Marta.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "swap": {
+    "who": "a",
+    "say": "Gerard, somebody has read your screen! ... He put up that page for visitors. You are the first who did not go past it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bigger": {
+    "who": "a",
+    "say": "We did. Then it was wrong in more beautiful sentences.",
+    "do": "think",
+    "shot": "close"
+   },
+   "line": {
+    "who": "b",
+    "say": "Then Marta has a line, and still no budget.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A machine sits in every meeting now and writes everything down. I am building it. And I ask myself: does anybody still say \"this is a bad idea\" when it is listening?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Only if they can see that it is there, and one person can say: not this part.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "part"
+     },
+     {
+      "text": "Fewer, probably. So say it first, into the microphone, you as the boss.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "first"
+     },
+     {
+      "text": "People get used to everything.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "used"
+     },
+     {
+      "text": "They will cough it. Then it writes down \"yes\".",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "cough"
+     }
+    ]
+   },
+   "part": {
+    "who": "b",
+    "say": "A button for \"not this part\". The best things are said right after it. And that is fine, they are not for us.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "first": {
+    "who": "a",
+    "say": "\"This is a bad idea.\" ... Look, it has written it down. It looks quite harmless in black and white.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "used": {
+    "who": "a",
+    "say": "That is exactly what I am afraid of.",
+    "do": "think",
+    "shot": "close"
+   },
+   "cough": {
+    "who": "b",
+    "say": "You know our mistakes better than our tests do.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "And your questions? Please speak normally. When people know that it is me who is listening, they begin to pronounce everything.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "In which language are you really bad? I want the error rate, not the demo.",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "rate"
+     },
+     {
+      "text": "How do you get from olive oil to Troy?",
+      "tone": "funny",
+      "secret": "h_museum",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "troy"
+     },
+     {
+      "text": "Ada, one sentence in Mallorcan. The coffee is on whoever loses.",
+      "tone": "funny",
+      "secret": "h_xavi",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "mallorca"
+     },
+     {
+      "text": "Four thousand times \"um\" in a week. When do you leave it in, and when not?",
+      "tone": "honest",
+      "secret": "h_um",
+      "add": {
+       "fit": 6,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "leave"
+     },
+     {
+      "text": "No, no questions. Um.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "rate": {
+    "who": "b",
+    "say": "Finally somebody who asks! Come round the table, I have it by language, by dialect, and by how much wind there is.",
+    "do": "point",
+    "shot": "close"
+   },
+   "troy": {
+    "who": "b",
+    "say": "\"Oli d'oliva\", bad line, a tractor. After that it had to go through with it. By page three there was a horse.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "mallorca": {
+    "who": "a",
+    "say": "\"Es ca menja a sa cuina.\" It has written: \"Escape, my cousin.\" You owe me nothing. I owe Gerard a new frame.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "leave": {
+    "who": "a",
+    "say": "If somebody is looking for a word, it goes. If somebody is looking for courage, it stays.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "That \"um\" was a question. I have it here at 24 minutes 11.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Say after me: \"I am starting here.\" ... Look at the screen. No mistake. It has never written anything so cleanly."
+  },
+  {
+   "who": "b",
+   "say": "It has put an exclamation mark after it. We did not teach it that."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "It is a no this time. You wanted to cure it before you had counted it. Take one hour of any conversation, write it out by hand, and mark where you were wrong. You will never be bored again.",
+   "why": "They liked you, but you wanted to repair before you had measured."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I listen to people for a living, and I have a page full of correct sentences from you. In none of them did I hear you. We are twenty, one hears everybody here. It is a no.",
+   "why": "They believe that you can do the work. They could not hear who you are."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "You said something good, and then you said \"but I may be wrong\" four times. I have the transcript. Delete those four, and come and read it to us again.",
+   "why": "Your ideas were good, and you took each of them back again."
+  }
+ },
+ "jobs": [
+  {
+   "title": "AI Engineer, Speech Intelligence",
+   "url": "https://jobs.ashbyhq.com/happyscribe.com/047e1542-06d3-451a-b8ed-0e42e13b9c87",
+   "seen": "2026-12-25",
+   "team": "Engineering, Barcelona, a team of about 20",
+   "family": "data",
+   "must": [
+    "five years of engineering, two of them deep in AI",
+    "tests that have changed a decision",
+    "hands-on experience with speech"
+   ],
+   "duties": [
+    "Measure every change before and after",
+    "Find out who said what in a noisy room"
+   ]
+  }
+ ],
+ "color": "#24364f"
+}

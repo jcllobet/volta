@@ -1,0 +1,446 @@
+{
+ "id": "mimark",
+ "name": "MiMARK",
+ "seen": "2026-12-25",
+ "site": "https://www.mimark.es/",
+ "room": "lab",
+ "gift": "mug",
+ "facts": [
+  "Develops protein-based tests for gynaecological diseases from a simple fluid sample (mimark.es)",
+  "Founded in 2021 as a spin-off of the Vall d'Hebron research institute (mimark.es)",
+  "Has standardised how the samples are handled, so that results can be repeated (mimark.es)",
+  "From mass spectrometry to an immunoassay for clinical laboratories (mimark.es)",
+  "At the Parc Científic de Barcelona (address)"
+ ],
+ "slots": {
+  "product": "the test in the small tube",
+  "customer": "a hospital laboratory in Lleida",
+  "customers": "clinical laboratories",
+  "mishap": "the tube and the list have different numbers"
+ },
+ "people": {
+  "a": {
+   "cast": "fac-nuria",
+   "name": "Assumpta Genís",
+   "title": "Runs the laboratory",
+   "voice": {
+    "gender": "f",
+    "age": 53,
+    "accent": "Barcelona, Les Corts",
+    "mood": "quiet, exact, with a warm sense of humour"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Lluc Espinosa",
+   "title": "Guards the samples",
+   "voice": {
+    "gender": "m",
+    "age": 31,
+    "accent": "Reus",
+    "mood": "conscientious, sets alarms for everything"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Remei"
+ },
+ "posters": [
+  "Label first, then talk",
+  "Again. The same. Good.",
+  "n = 3 is an anecdote"
+ ],
+ "board": "How long was it out?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_minutes",
+   "where": "demo",
+   "text": "A table: 80 tubes, and for each one the minutes between taking the sample and the freezer. Almost everywhere it says 20 to 30. In one block it says: 190."
+  },
+  {
+   "id": "h_label",
+   "where": "poster",
+   "text": "\"Label first, then talk\" Below it is glued a tiny tube. On the label: \"??\". \"2021. Never forgotten. L. E.\""
+  },
+  {
+   "id": "h_freezer",
+   "where": "desk",
+   "text": "Remei at the desk: \"The freezers have names, so that nobody mixes them up. Lluc wishes Montserrat a good night every evening. She is at minus eighty and does not answer.\""
+  },
+  {
+   "id": "h_wall",
+   "where": "bar",
+   "text": "A colleague is stirring her tea with a pipette tip, a clean one: \"Assumpta has hung a frame in the corridor with the experiments that did not work. She says that is the more expensive half of our knowledge.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Good morning. Three timers are running, and one will ring in the middle of a sentence. Then I jump up, and you go on talking. Agreed? So: what is the most careful thing you have ever done?",
+    "do": "stand",
+    "shot": "over",
+    "options": [
+     {
+      "text": "Carried a birthday cake across the whole city, on the metro, standing up, line 5.",
+      "tone": "honest",
+      "add": {
+       "craft": 3,
+       "fit": 6
+      },
+      "then": "cake"
+     },
+     {
+      "text": "Thrown away a whole week of work because I was not sure about the first day.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "nerve": 4
+      },
+      "then": "week"
+     },
+     {
+      "text": "Come in quietly. I did not want to wake Montserrat.",
+      "tone": "funny",
+      "secret": "h_freezer",
+      "add": {
+       "craft": 1,
+       "fit": 7
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "mont"
+     },
+     {
+      "text": "I am always careful in everything I do.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -5
+      },
+      "then": "always"
+     }
+    ]
+   },
+   "cake": {
+    "who": "b",
+    "say": "At rush hour? Upright? With candles? ... I would give you a tray with eighty tubes at once.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "week": {
+    "who": "a",
+    "say": "That is the most expensive sentence in this trade, and the best. Most people say \"it will be all right\". It is not all right.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "mont": {
+    "who": "b",
+    "say": "She sleeps very deeply. Núria next to her hums a bit, we are keeping an eye on her.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "always": {
+    "who": "a",
+    "say": "Nobody is. That is why we have lists.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out why the second hospital differs",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A protein that we are measuring. In the samples from the first hospital it gives a beautiful curve. In those from the second one it gives soup. Same device, same day, same hands. What do you look at first?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "The way the samples took. Who took them, how long did they stand, when were they frozen?",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "why",
+      "then": "way"
+     },
+     {
+      "text": "The minutes in your table. One block stood outside for a hundred and ninety. That is not a disease, that is a lunch break.",
+      "tone": "bold",
+      "secret": "h_minutes",
+      "add": {
+       "craft": 10,
+       "fit": 1,
+       "nerve": 1
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "minutes"
+     },
+     {
+      "text": "The first hospital. There it works, so that is the right one.",
+      "tone": "safe",
+      "add": {
+       "craft": -8,
+       "fit": -1
+      },
+      "then": "first"
+     },
+     {
+      "text": "Leave the second one out. The curve is nicer that way.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8,
+       "nerve": -1
+      },
+      "then": "out"
+     }
+    ]
+   },
+   "way": {
+    "who": "b",
+    "say": "They stood in the corridor until the porter came. Nobody's fault. Nobody had said that the corridor is part of the experiment.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "minutes": {
+    "who": "a",
+    "say": "Three hours and ten minutes. Proteins are like fish. One would not have to explain that to anybody in this city, and yet I explain it every month.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "first": {
+    "who": "b",
+    "say": "Perhaps. Or it is right by accident. One hospital alone is always very convincing.",
+    "do": "think",
+    "shot": "close"
+   },
+   "out": {
+    "who": "a",
+    "say": "Then we would have a very beautiful curve, and nobody in the world could repeat it.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A friend of mine asks me at every dinner: \"Is it ready? When can I have it?\" And I say: \"Not yet.\" For years. I see her face when I say it. How do you stay slow when somebody is waiting?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Tell her what \"not yet\" is made of. Which step you are at, and what it protects her from.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "then": "step"
+     },
+     {
+      "text": "By never saying a date in order to be nice. That would be the first wrong result.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 6
+      },
+      "then": "date"
+     },
+     {
+      "text": "Show her the frame with everything that did not work. Then she sees that you were not idle.",
+      "tone": "honest",
+      "secret": "h_wall",
+      "add": {
+       "craft": 2,
+       "fit": 6,
+       "nerve": 1
+      },
+      "sets": "homework",
+      "then": "wall"
+     },
+     {
+      "text": "Good things take time.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -2
+      },
+      "then": "time"
+     }
+    ]
+   },
+   "step": {
+    "who": "a",
+    "say": "I drew it for her on a napkin. She kept the napkin. The next time she asked: \"Are you still in the third box?\" I was so glad.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "date": {
+    "who": "b",
+    "say": "I would have that printed on a mug. In small letters. Whoever is in a hurry should not be able to read it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "wall": {
+    "who": "a",
+    "say": "There are twenty-six of them. Number nineteen still hurts. It would have been so elegant.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "time": {
+    "who": "a",
+    "say": "I once said that. She replied: \"Pears also take time. But they fall down by themselves.\"",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "You may ask now. If it rings ... no, it is not ringing. Go on. It will ring in a moment.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What was in the tube with the two question marks?",
+      "tone": "honest",
+      "secret": "h_label",
+      "add": {
+       "craft": 4,
+       "fit": 5,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "tube"
+     },
+     {
+      "text": "How do you explain to a hospital that it has to be more punctual?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": "asked",
+      "then": "punct"
+     },
+     {
+      "text": "What was the last result that you would have liked to believe?",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 6
+      },
+      "sets": "asked",
+      "then": "believe"
+     },
+     {
+      "text": "Which of the freezers is the nicest?",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": [
+       "asked",
+       "laughed"
+      ],
+      "then": "nice"
+     },
+     {
+      "text": "Is the laboratory modern?",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -5
+      },
+      "then": "modern"
+     }
+    ]
+   },
+   "tube": {
+    "who": "b",
+    "say": "I do not know. That is the whole story. It was my second week. I know it is not nice to keep it. But since then I have labelled even my sandwiches.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "punct": {
+    "who": "a",
+    "say": "Not with a letter. Lluc goes there with a cool box and cake, and stays for a morning. Then they ring us when the porter is late. By themselves.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "believe": {
+    "who": "a",
+    "say": "In spring. Fourteen out of fourteen. I went for a walk, came back and said: \"Everything again, and I do not want to know which is which.\" It was eleven. Eleven is good. Eleven is true.",
+    "do": "think",
+    "shot": "close"
+   },
+   "nice": {
+    "who": "b",
+    "say": "Montserrat. Do not tell the others. ... RIIING! You see? I said so!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "modern": {
+    "who": "b",
+    "say": "The device, yes. The pencil next to it is from my grandfather.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "We have looked at it twice, independently of each other, without talking. The same result both times: yes."
+  },
+  {
+   "who": "b",
+   "say": "I have already written your label. Name, date, legible. Now you exist."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "a",
+   "say": "Not at the moment. You explained the curve before you had asked where the tube had been. Write down everything for one day, with the time. You will be surprised what stands around for how long. Then come back.",
+   "why": "They liked you, but you skipped the way the sample took."
+  },
+  "fit": {
+   "who": "b",
+   "say": "You know a lot. But my timer rang, and you rolled your eyes. Only a bit. With us something always rings, and it always belongs to somebody. It is a no.",
+   "why": "They respect what you know. They need more patience with small things."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "I said that we could surely leave the second hospital out. That was the test, and you said: \"If you think so.\" I must never think so. Please contradict me next time.",
+   "why": "You agreed to something that should not be done."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "science",
+  "operations",
+  "people"
+ ],
+ "color": "#24364f"
+}

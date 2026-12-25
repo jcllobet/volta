@@ -1,0 +1,455 @@
+{
+ "id": "silence",
+ "name": "Silence",
+ "seen": "2026-12-25",
+ "site": "https://www.silence.eco/es",
+ "room": "factory",
+ "gift": "bag",
+ "facts": [
+  "Electric scooters with a removable battery that you pull along behind you (sheet, silence.eco)",
+  "The S01: 0 to 50 km/h in 3.6 seconds, a range of 133 km by the WMTC standard (silence.eco)",
+  "A network of Battery Stations where you can swap the battery (silence.eco)",
+  "Also a small car, the S04, and vehicles for company fleets (silence.eco)"
+ ],
+ "slots": {
+  "product": "the battery on wheels",
+  "customer": "a delivery firm in Cornellà",
+  "customers": "riders",
+  "mishap": "the scooter says goodbye when you switch it on"
+ },
+ "people": {
+  "a": {
+   "cast": "recep_woman",
+   "name": "Gemma Roca",
+   "title": "Runs the workshop side",
+   "voice": {
+    "gender": "f",
+    "age": 48,
+    "accent": "Molins de Rei",
+    "mood": "hearty, oily hands, rides in any weather"
+   }
+  },
+  "b": {
+   "cast": "hijab_woman",
+   "name": "Salma Rubió",
+   "title": "Looks after the batteries",
+   "voice": {
+    "gender": "f",
+    "age": 31,
+    "accent": "Cornellà",
+    "mood": "analytic, playful, races up hills"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Eloi"
+ },
+ "posters": [
+  "Did you hear that?",
+  "No lift? No problem.",
+  "Uphill is the truth"
+ ],
+ "board": "Kilometres, real ones",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_hill",
+   "where": "poster",
+   "text": "\"Uphill is the truth.\" A drawn profile of the road up to Tibidabo, with a small scooter on it and a note: \"Salma + shopping + headwind = believe THIS number.\""
+  },
+  {
+   "id": "h_suitcase",
+   "where": "desk",
+   "text": "Eloi, in a suit, with a battery by the handle: \"I once took this one home on the train. A gentleman lifted it on to the luggage rack for me. He did not let on how heavy it was.\""
+  },
+  {
+   "id": "h_bell",
+   "where": "demo",
+   "text": "On the workbench are seven bells, a horn and a rubber duck. A label: \"Test for: people who step into the road with a telephone. Winner so far: the duck.\""
+  },
+  {
+   "id": "h_plant",
+   "where": "bar",
+   "text": "\"Gemma does not hear the scooters any more, but she hears if one of them is unhappy,\" says somebody. \"She puts her hand on it. Like a vet.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Hold the door open! Thank you. This is a battery, it weighs as much as a big suitcase, and it lives on the fourth floor today. The lift is broken. How do we do this, the two of us?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "We do not. Is there a socket down here?",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 4
+      },
+      "then": "socket"
+     },
+     {
+      "text": "You at the bottom, me at the top, and we stop on the second floor and lie to each other about why.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 1
+      },
+      "then": "second"
+     },
+     {
+      "text": "Like with a pram: we wait until somebody strong and embarrassed comes along.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "pram"
+     },
+     {
+      "text": "Is there no staff for that?",
+      "tone": "safe",
+      "add": {
+       "fit": -5
+      },
+      "then": "staff"
+     }
+    ]
+   },
+   "socket": {
+    "who": "b",
+    "say": "There is. Behind the plant. Gemma has been carrying it up since the spring. I did not want to say anything, she was so fit.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "second": {
+    "who": "a",
+    "say": "\"I am only looking at the view.\" There is no window on the second floor. Yes, that is how we do it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "pram": {
+    "who": "b",
+    "say": "That works in Gràcia. I got a battery, two shopping bags and a dog up to the third floor like that.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "staff": {
+    "who": "a",
+    "say": "Yes. You are looking at her. And at the other one.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out where the kilometres have gone",
+   "flag": "kilometres"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A delivery firm with twenty scooters rings. \"The brochure says a hundred and thirty-three kilometres. My people get ninety. You are lying.\" He is shouting a bit. What do you do with the ninety?",
+    "do": "phone",
+    "shot": "two",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Believe him. And ride along for a morning: what is in the box, how many stops, how many hills?",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "kilometres",
+      "then": "ride"
+     },
+     {
+      "text": "Ask him where they ride. With the box full, uphill, and a stop every two minutes, ninety is honest.",
+      "tone": "bold",
+      "secret": "h_hill",
+      "add": {
+       "craft": 11,
+       "nerve": 2
+      },
+      "sets": [
+       "kilometres",
+       "homework"
+      ],
+      "then": "uphill"
+     },
+     {
+      "text": "Explain the WMTC standard to him.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -4
+      },
+      "then": "standard"
+     },
+     {
+      "text": "Tell him that his batteries must be broken, and swap all of them.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "swap"
+     }
+    ]
+   },
+   "ride": {
+    "who": "b",
+    "say": "I did, on the back, with paella on my knees. Forty stops, half of them in Vallvidrera. I rang him from up there. We looked at the view, both of us.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "uphill": {
+    "who": "a",
+    "say": "\"Ninety is honest!\" Put THAT in the brochure! For flat people a hundred and thirty-three, for Sarrià ninety!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "standard": {
+    "who": "b",
+    "say": "I once read the whole of it to somebody. He put me on loudspeaker so that the others could laugh, too.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "swap": {
+    "who": "a",
+    "say": "Twenty healthy batteries. And next Monday they get ninety with those as well. Then he really does shout.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "We are called Silence, and we are proud of it. The neighbours sleep. But a lady on the Rambla del Poblenou told me: \"I did not hear you coming.\" She was not angry. Only pale. What do you do with that?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "She is right. Quiet for the bedroom, but not for the crossing. A small sound below twenty, perhaps.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "sound"
+     },
+     {
+      "text": "Slower. The one who is not heard must be the one who looks out. That belongs in every handover.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "slower"
+     },
+     {
+      "text": "People should simply pay more attention.",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "fit": -5
+      },
+      "then": "attention"
+     },
+     {
+      "text": "I vote for the duck.",
+      "tone": "funny",
+      "secret": "h_bell",
+      "add": {
+       "fit": 8,
+       "craft": 2
+      },
+      "sets": [
+       "homework",
+       "laughed"
+      ],
+      "then": "duck"
+     },
+     {
+      "text": "Sing. On the Rambla that attracts no attention.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "sing"
+     }
+    ]
+   },
+   "sound": {
+    "who": "b",
+    "say": "Which one, though? We listened to forty. One sounded like a spaceship that is ashamed of itself.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "slower": {
+    "who": "a",
+    "say": "I say that at every handover: \"You are a cat now. So behave like somebody who knows that nobody can hear them.\"",
+    "do": "nod",
+    "shot": "close"
+   },
+   "attention": {
+    "who": "a",
+    "say": "I told my brother that once. He was seven and I was on a tricycle. I was wrong then, too.",
+    "do": "think",
+    "shot": "close"
+   },
+   "duck": {
+    "who": "b",
+    "say": "THE DUCK! Gemma, a vote for the duck! That makes nine! It is ahead!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sing": {
+    "who": "a",
+    "say": "I do that. In the rain. People do not step into the road, they flee into doorways.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Ask, please. As long as the battery is charging, we have time. That is the beautiful thing about it.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What happens to a battery when it is too tired for a scooter?",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "tired"
+     },
+     {
+      "text": "Has the gentleman on the train recovered?",
+      "tone": "funny",
+      "secret": "h_suitcase",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "train"
+     },
+     {
+      "text": "How does a scooter feel when it is unhappy? I mean: under the hand.",
+      "tone": "honest",
+      "secret": "h_plant",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "hand"
+     },
+     {
+      "text": "What do you ride yourselves, and what annoys you about it?",
+      "tone": "bold",
+      "add": {
+       "fit": 4,
+       "nerve": 5
+      },
+      "sets": "asked",
+      "then": "annoy"
+     },
+     {
+      "text": "Which colours does it come in?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "colours"
+     }
+    ]
+   },
+   "tired": {
+    "who": "b",
+    "say": "That is my favourite question. Too tired for a hill is not too tired for a lamp. I have one at home, it runs my whole balcony.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "train": {
+    "who": "b",
+    "say": "He said \"it is nothing\", got off at the next stop, and it was not his stop.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hand": {
+    "who": "a",
+    "say": "Warm on one side. Or it trembles before it stops. Give me your hand. ... Here. Do you feel it? That one is happy.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "annoy": {
+    "who": "a",
+    "say": "The hook for the bag! It is one finger too short! I have told them for years, and now I am telling you.",
+    "do": "point",
+    "shot": "close"
+   },
+   "colours": {
+    "who": "a",
+    "say": "In the one that is not washed.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "You are coming to us! Did you hear that? No? Exactly. YOU ARE COMING TO US! That is how we do it on the crossing."
+  },
+  {
+   "who": "b",
+   "say": "Your first way home is on one of ours. Uphill, please. I want to know what is left at the top."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "It is a no for now. You defended the brochure, and there was a man with ninety kilometres on the telephone. Next time, believe the hill. Ride up one and look at the display. It educates.",
+   "why": "They liked you, but you believed the brochure more than the rider."
+  },
+  "fit": {
+   "who": "a",
+   "say": "No, sorry. I like your head. But here everybody grabs hold, and when I came in with that thing, you looked at your shoes. It sounds petty. It is the whole workshop.",
+   "why": "They like your head. In a workshop they need the hands, too."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "He shouted, and you gave him twenty batteries. I do like him, but he shouts at everybody, he shouts at traffic lights. One has to stay quiet and stay there. Quiet is our strong point. Come again.",
+   "why": "You gave in to the shouting instead of asking about the hills."
+  }
+ },
+ "open": [
+  "hands",
+  "hardware",
+  "sales"
+ ],
+ "jobs": [],
+ "color": "#f6303e"
+}

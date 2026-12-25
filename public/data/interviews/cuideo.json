@@ -1,0 +1,425 @@
+{
+ "id": "cuideo",
+ "name": "Cuideo",
+ "seen": "2026-12-25",
+ "site": "https://cuideo.com/",
+ "room": "garden",
+ "gift": "mug",
+ "facts": [
+  "Cuideo finds carers for older people who want to go on living at home (cuideo.com)",
+  "By the hour or living in, every day of the year (cuideo.com)",
+  "They also help with applications for public support (cuideo.com)",
+  "The page promises a solution when something unexpected happens (cuideo.com)"
+ ],
+ "slots": {
+  "product": "the match between two people",
+  "customer": "a daughter in Madrid whose father lives in Horta",
+  "customers": "families",
+  "mishap": "two people arrive at the same flat with the same soup"
+ },
+ "people": {
+  "a": {
+   "cast": "fac-nuria",
+   "name": "Dolors Morera",
+   "title": "Runs the matching",
+   "voice": {
+    "gender": "f",
+    "age": 53,
+    "accent": "Barcelona",
+    "mood": "motherly without fuss, direct, laughs low"
+   }
+  },
+  "b": {
+   "cast": "suit_man",
+   "name": "Santi Nebot",
+   "title": "Finds a stand-in by nine",
+   "voice": {
+    "gender": "m",
+    "age": 35,
+    "accent": "Lleida",
+    "mood": "fast on the phone, soft with people"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Noa"
+ },
+ "posters": [
+  "Who deals the cards?",
+  "He takes no sugar",
+  "Ring twice, he is slow"
+ ],
+ "board": "What nobody writes down",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_cards",
+   "where": "poster",
+   "text": "\"Who deals the cards?\" A list of pairs that have worked: \"both hate the radio\", \"both from Jaén\", \"she lets him win, he knows\". The last one has a star."
+  },
+  {
+   "id": "h_card",
+   "where": "demo",
+   "text": "A card on the screen. \"Pilar, 87. Coffee before talking. The cat is called Minister. Long story. Do not ask before Thursday.\" Below: \"Read this aloud on the stairs.\""
+  },
+  {
+   "id": "h_nine",
+   "where": "desk",
+   "text": "Noa at the desk: \"Santi has a sentence for the telephone: 'Not later. Now, and in this order.' He says it to himself, too. I have heard it in the kitchen.\""
+  },
+  {
+   "id": "h_ten",
+   "where": "bar",
+   "text": "At the bar: \"Dolors goes along on every first visit, and after ten minutes she needs the bathroom. She does not. She listens from the corridor to how it sounds without her.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Sit with us. We are arguing, and it is about dominoes. Senyor Antoni, ninety, looks for company for the afternoons. Candidate one is a trained nurse. Candidate two is hopeless in the kitchen and plays dominoes. Who goes?",
+    "do": "sit",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "What does he need in the afternoon? If it is only company, dominoes. If there are tablets at five, both.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "five"
+     },
+     {
+      "text": "Ask him. He is ninety, he has chosen people all his life.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 3
+      },
+      "then": "him"
+     },
+     {
+      "text": "Whoever loses more convincingly.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "loses"
+     },
+     {
+      "text": "The one with the better qualifications, naturally.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -2
+      },
+      "then": "paper"
+     }
+    ]
+   },
+   "five": {
+    "who": "b",
+    "say": "Tablets at five. You ask the right thing. There were tablets at five, and it took me two calls to find that out.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "him": {
+    "who": "a",
+    "say": "He said: \"The one who does not call me grandpa.\" We had not put that question to either of them.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "loses": {
+    "who": "a",
+    "say": "No! He notices. The last one let him win three times, and he rang me: \"This young man is being polite. Send me somebody else.\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "paper": {
+    "who": "b",
+    "say": "She has eleven certificates. She talked during the game.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get somebody to Senyora Pilar by nine",
+   "flag": "nine"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Quarter to eight. Rosa cannot come today, her train has stopped in the middle of nowhere. At nine Senyora Pilar, 87, expects her, and she does not open to strangers. Her son is at work in Bilbao. What first?",
+    "do": "phone",
+    "shot": "over",
+    "seconds": 18,
+    "options": [
+     {
+      "text": "Ring Pilar. Before anybody else. She should hear it from us, and who is coming, by name.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "nine",
+      "then": "pilar"
+     },
+     {
+      "text": "Write to the son and wait for what he decides.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -3
+      },
+      "then": "son"
+     },
+     {
+      "text": "Find the stand-in, and read her the card on the stairs. Coffee first, then talk, and nothing about the cat.",
+      "tone": "bold",
+      "secret": "h_card",
+      "add": {
+       "craft": 10,
+       "fit": 3
+      },
+      "sets": [
+       "nine",
+       "homework",
+       "laughed"
+      ],
+      "then": "cat"
+     },
+     {
+      "text": "Send somebody quickly, and explain at the door.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "door"
+     }
+    ]
+   },
+   "pilar": {
+    "who": "b",
+    "say": "She said: \"And who is this Marta? Does she drink coffee?\" That was the whole exam. At five past nine they were sitting in the kitchen.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "son": {
+    "who": "a",
+    "say": "He is in a meeting until eleven. At nine she is at the window in her good cardigan, looking down the street.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "cat": {
+    "who": "a",
+    "say": "Before Thursday! ... Good. You have read the card. It is worth more than any certificate in this building.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "door": {
+    "who": "b",
+    "say": "She does not open. She calls down that she already has a vacuum cleaner.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "What keeps me awake. The family wants Rosa. Always Rosa, every day. And Rosa has a family, too, and a back, and wants August. I stand between two people who are both right. How do you stand there?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "On Rosa's side, first. If she gives up, nobody has anything any more.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 2
+      },
+      "then": "rosa"
+     },
+     {
+      "text": "By having a second person come along from the start, now and then, for coffee. Then August is not a stranger.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "then": "second"
+     },
+     {
+      "text": "The customer always comes first.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -4
+      },
+      "then": "customer"
+     },
+     {
+      "text": "In the corridor, pretending to need the bathroom.",
+      "tone": "funny",
+      "secret": "h_ten",
+      "add": {
+       "fit": 5
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "corridor"
+     }
+    ]
+   },
+   "rosa": {
+    "who": "a",
+    "say": "I needed years to say that out loud. A son shouted at me for it, and in September he thanked me. He had done the August himself.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "second": {
+    "who": "b",
+    "say": "We call it \"the cousin\". Nobody has to call her that, but after three coffees everybody does.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "customer": {
+    "who": "a",
+    "say": "Which one? The one who pays, or the one who opens the door?",
+    "do": "think",
+    "shot": "close"
+   },
+   "corridor": {
+    "who": "a",
+    "say": "Who ... Noa! No. The bar. ... Yes. After ten minutes there is either laughter, or a spoon in a cup. If I only hear the spoon, I come back in.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Ask us, please. But I may have to jump up. It is that kind of telephone.",
+    "do": "phone",
+    "shot": "two",
+    "options": [
+     {
+      "text": "When did you put two people together who really did not suit each other?",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 4
+      },
+      "sets": "asked",
+      "then": "wrong"
+     },
+     {
+      "text": "\"Not later. Now, and in this order.\" What is the order?",
+      "tone": "honest",
+      "secret": "h_nine",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "order"
+     },
+     {
+      "text": "Does he really know that she lets him win?",
+      "tone": "funny",
+      "secret": "h_cards",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "win"
+     },
+     {
+      "text": "I think I would be a good addition to your team.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "addition"
+     }
+    ]
+   },
+   "wrong": {
+    "who": "a",
+    "say": "A lady who loved silence and a carer who sang. I was already looking for a new one. Then she rang: \"Today she did not sing. Is something wrong with her?\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "order": {
+    "who": "b",
+    "say": "The person who is waiting. The person who is coming. The family. And only then the computer. When I do it the other way round, the computer is very satisfied.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "win": {
+    "who": "a",
+    "say": "Of course. He puts the good cards back into the pack so that she has it easier. They have both been cheating for two years.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "addition": {
+    "who": "b",
+    "say": "That is an answer. I would still have liked a question.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "It is a yes. I am making a card for you, too. What do I write under \"nobody tells you, but\"? And how do you take your coffee?"
+  },
+  {
+   "who": "b",
+   "say": "Not later. Now. Welcome. Could you hold this telephone for a moment?"
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "You hear it straight away, without waiting: no. You did everything, but in the wrong order, and at quarter to eight the order is all there is. Next time somebody is waiting for you, ring them before you solve it.",
+   "why": "You solved things before you told the person who was waiting."
+  },
+  "fit": {
+   "who": "a",
+   "say": "No, and I say it kindly. You spoke about older people as if they were somewhere else. They choose, they cheat at cards, they send me people back. I need somebody who looks forward to that.",
+   "why": "You talked about the people they look after, not with them in mind."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Not yet. There is a lot of love in this job, and it needs somebody who can say no with it. To sons, to daughters, to me. You wanted everybody to be content. So do I. It does not work.",
+   "why": "You wanted to please everybody. Somebody has to protect the carers."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "care",
+  "customers",
+  "operations"
+ ],
+ "color": "#917202"
+}

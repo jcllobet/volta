@@ -1,0 +1,458 @@
+{
+ "id": "incapto",
+ "name": "Incapto",
+ "seen": "2026-12-25",
+ "site": "https://incapto.com/",
+ "room": "factory",
+ "gift": "mug",
+ "facts": [
+  "Freshly roasted speciality coffee in beans, and machines that grind it, instead of capsules (incapto.com)",
+  "A coffee in about 30 seconds (incapto.com)",
+  "Subscriptions for homes and coffee for companies (incapto.com)",
+  "More than 70 million coffees without a capsule, by its own count (incapto.com)",
+  "Reconditioned machines are sold, too (incapto.com)"
+ ],
+ "slots": {
+  "product": "the subscription for beans",
+  "customer": "an office in Sant Cugat",
+  "customers": "people who gave up capsules",
+  "mishap": "the decaf goes to the wrong house"
+ },
+ "people": {
+  "a": {
+   "cast": "ame-giulia",
+   "name": "Chiara Fusco",
+   "title": "Runs the beans and the machines",
+   "voice": {
+    "gender": "f",
+    "age": 36,
+    "accent": "Trieste, long in Poblenou",
+    "mood": "quick, all nose, hates waste"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Oriol Girbau",
+   "title": "Tastes everything first",
+   "voice": {
+    "gender": "m",
+    "age": 42,
+    "accent": "Manlleu",
+    "mood": "modest, precise, slurps loudly"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Rut"
+ },
+ "posters": [
+  "Slurp. Out loud.",
+  "Finer? Coarser? Yes.",
+  "No sugar yet. Try."
+ ],
+ "board": "Sour, bitter, or good?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_grandma",
+   "where": "bar",
+   "text": "A colleague with a dented moka pot: \"Oriol's grandmother. Every new blend has to go to Manlleu. If she says 'it can be drunk', we print the bags.\""
+  },
+  {
+   "id": "h_seven",
+   "where": "demo",
+   "text": "A chart: number of cups per employee and day. One bar goes right off the page. Beside it: \"Oriol. It is his job. He spits most of it out. Most.\""
+  },
+  {
+   "id": "h_sock",
+   "where": "poster",
+   "text": "\"No sugar yet. Try.\" Underneath, tasting notes by hand: \"Cherry. Cocoa. Wet dog, but a nice dog.\""
+  },
+  {
+   "id": "h_drawer",
+   "where": "desk",
+   "text": "Rut at the desk: \"Look in the drawer under the sink. Everybody who begins here brings along their last capsule. We are not allowed to throw them away. Chiara is collecting them for something, and she will not say what.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Three cups, one spoon. You do not drink it. You slurp it, so that it flies. Loud, please, louder than is decent. And then tell me the first thing that you see.",
+    "do": "coffee point",
+    "shot": "close",
+    "options": [
+     {
+      "text": "A kitchen in the morning. Somebody has burnt the toast a little, and it does not matter.",
+      "tone": "honest",
+      "add": {
+       "craft": 3,
+       "fit": 3
+      },
+      "then": "toast"
+     },
+     {
+      "text": "The middle one is a mistake. The other two are related.",
+      "tone": "bold",
+      "add": {
+       "craft": 3,
+       "nerve": 4
+      },
+      "then": "middle"
+     },
+     {
+      "text": "Wet dog. But a nice dog.",
+      "tone": "funny",
+      "secret": "h_sock",
+      "add": {
+       "craft": 2,
+       "fit": 4
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "dog"
+     },
+     {
+      "text": "Hm, very aromatic.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -6
+      },
+      "then": "aroma"
+     }
+    ]
+   },
+   "toast": {
+    "who": "b",
+    "say": "That is a better note than mine. I had written \"medium roast\". Nobody has ever fallen in love with a \"medium roast\".",
+    "do": "write",
+    "shot": "close"
+   },
+   "middle": {
+    "who": "a",
+    "say": "The middle one was in the machine for forty seconds too long. I hid it. He finds it every time, and now there are two of them.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "dog": {
+    "who": "b",
+    "say": "That was the lot from March! It got better. The dog went away, and the cherry stayed.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "aroma": {
+    "who": "a",
+    "say": "\"Aromatic\" is also written on the washing-up liquid.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Rescue the sour cup",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A customer rings. New machine, fresh beans, and she is unhappy. \"It runs through in twelve seconds, it is thin, and it tastes sour.\" The grinder stands at seven. One is very fine, ten is coarse. Where do you put it?",
+    "do": "phone",
+    "shot": "over",
+    "task": {
+     "kind": "slider",
+     "ask": "Grinder: 1 is fine, 10 is coarse",
+     "min": 1,
+     "max": 10,
+     "step": 1,
+     "start": 7,
+     "unit": "",
+     "best": [
+      3,
+      4
+     ],
+     "fair": [
+      2,
+      5
+     ],
+     "faces": [
+      {
+       "to": 1,
+       "do": "frown",
+       "say": "Nothing comes out any more. The machine sighs."
+      },
+      {
+       "to": 4,
+       "do": "nod",
+       "say": "Oriol is counting: twenty-five, twenty-six ..."
+      },
+      {
+       "to": 6,
+       "do": "think",
+       "say": "\"Still in a hurry.\""
+      },
+      {
+       "to": 10,
+       "do": "laugh",
+       "say": "\"That is tea.\""
+      }
+     ],
+     "good": {
+      "add": {
+       "craft": 11,
+       "fit": 2
+      },
+      "sets": "why",
+      "then": "good"
+     },
+     "ok": {
+      "add": {
+       "craft": 4
+      },
+      "then": "ok"
+     },
+     "bad": {
+      "add": {
+       "craft": -6
+      },
+      "then": "bad"
+     }
+    }
+   },
+   "good": {
+    "who": "b",
+    "say": "Finer. The water has to work for it. Twenty-six seconds, and suddenly she says nothing for a while. That is the most beautiful silence in customer service.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ok": {
+    "who": "b",
+    "say": "The direction is right. One more step, and only one. People always turn the whole wheel at once, and then they ring me again.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bad": {
+    "who": "a",
+    "say": "Then it runs even faster, or not at all. Sour means that the water was in too much of a hurry. It is the same with people.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A capsule is easy. One presses, one drinks, one is guilty for a second, and that is it. With us one has to buy beans, empty the grounds and clean something on Sundays. Are we asking too much of people?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Yes, a bit. So take the Sunday off them as far as you can, and be honest about the rest.",
+      "tone": "honest",
+      "add": {
+       "craft": 3,
+       "fit": 3,
+       "nerve": 1
+      },
+      "then": "sunday"
+     },
+     {
+      "text": "No. Say that it takes three minutes a week, and what one gets for it. Adults can do three minutes.",
+      "tone": "bold",
+      "add": {
+       "craft": 3,
+       "fit": 1,
+       "nerve": 3
+      },
+      "then": "three"
+     },
+     {
+      "text": "Ask the drawer. Everybody in it has already answered that question.",
+      "tone": "honest",
+      "secret": "h_drawer",
+      "add": {
+       "craft": 1,
+       "fit": 4,
+       "nerve": 1
+      },
+      "sets": "homework",
+      "then": "drawer"
+     },
+     {
+      "text": "Our customers are very environmentally aware.",
+      "tone": "safe",
+      "add": {
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "aware"
+     }
+    ]
+   },
+   "sunday": {
+    "who": "a",
+    "say": "The cleaning was eleven steps. Now it is four. Each step that we took out made more people happy than any new blend.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "three": {
+    "who": "b",
+    "say": "I timed it. Two minutes and forty seconds. With swearing, three.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "drawer": {
+    "who": "a",
+    "say": "... Rut has told you. Four hundred and six. It is going to be a chandelier. Do not say anything to Oriol. He thinks that it is going to be a lamp.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "aware": {
+    "who": "b",
+    "say": "At seven in the morning nobody is aware of anything. That is what the coffee is for.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Ask me something. Slowly, please. I have already had nineteen spoonfuls today.",
+    "do": "laugh",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What does your grandmother say to the new blend?",
+      "tone": "funny",
+      "secret": "h_grandma",
+      "add": {
+       "craft": 1,
+       "fit": 5
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "grandma"
+     },
+     {
+      "text": "How do you sleep, with that bar in the chart?",
+      "tone": "honest",
+      "secret": "h_seven",
+      "add": {
+       "craft": 1,
+       "fit": 3,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "sleep"
+     },
+     {
+      "text": "How does an office notice that its coffee is bad?",
+      "tone": "honest",
+      "add": {
+       "craft": 3,
+       "fit": 3
+      },
+      "sets": "asked",
+      "then": "office"
+     },
+     {
+      "text": "Which coffee do you sell although you do not like it?",
+      "tone": "bold",
+      "add": {
+       "craft": 3,
+       "nerve": 3
+      },
+      "sets": "asked",
+      "then": "like"
+     },
+     {
+      "text": "Do you have further training?",
+      "tone": "safe",
+      "add": {
+       "fit": -1,
+       "nerve": -8
+      },
+      "then": "training"
+     }
+    ]
+   },
+   "grandma": {
+    "who": "b",
+    "say": "\"It can be drunk, but it is thinking about itself.\" We have changed the roast. She was right. It was vain.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sleep": {
+    "who": "b",
+    "say": "Like a stone. From nine to half past four. Then I lie there and think about Ethiopia.",
+    "do": "think",
+    "shot": "close"
+   },
+   "office": {
+    "who": "a",
+    "say": "People go downstairs. First one, then in threes. The boss thinks that they are talking behind his back. They only want a cortado.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "like": {
+    "who": "b",
+    "say": "A very dark one. I find that one tastes the oven. But there is a gentleman in Lugo who writes to me that it tastes of his father. So who am I?",
+    "do": "nod",
+    "shot": "close"
+   },
+   "training": {
+    "who": "b",
+    "say": "Yes. It begins with slurping.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Twenty-six seconds, a fine crema, no dog. We take you. Did you bring your last capsule?"
+  },
+  {
+   "who": "b",
+   "say": "This is your spoon. Your name is on it. Nobody else is allowed to slurp with it. It is almost like getting engaged."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not yet. You turned the wheel, but you did not ask what it had tasted like. First taste, then turn. Make the same coffee ten times, and change only one thing each time. Then come.",
+   "why": "They liked you, but you changed things before you had tasted."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Everything right, all of it at ninety-three degrees. But over a cup of coffee one gets to know people, and I did not get to know you. It is a no. Take a bag of beans with you.",
+   "why": "They have no doubt about your work. They never got to know you."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "You tasted the mistake. I saw your face! And then you said: \"Interesting.\" The most expensive word in a roastery. Next time say: \"This one is burnt.\"",
+   "why": "You noticed the mistake and were too polite."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "customers",
+  "marketing",
+  "operations"
+ ],
+ "color": "#1a5640"
+}

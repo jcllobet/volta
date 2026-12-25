@@ -1,0 +1,451 @@
+{
+ "id": "parlem-telecom",
+ "name": "Parlem Telecom",
+ "seen": "2026-12-25",
+ "site": "https://parlem.com/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "Fibre, mobile and landline in Catalonia, in Catalan (parlem.com)",
+  "One rings 1713, or gets rung back (home page)",
+  "Has shops of its own (home page: Botigues)",
+  "A present for new customers ties them for 24 months (small print on the home page)"
+ ],
+ "slots": {
+  "product": "the home internet",
+  "customer": "a bakery in Olot",
+  "customers": "households",
+  "mishap": "the router blinks in a colour nobody has seen before"
+ },
+ "people": {
+  "a": {
+   "cast": "seq-ines",
+   "name": "Meritxell Capdevila",
+   "title": "Runs the customer care",
+   "voice": {
+    "gender": "f",
+    "age": 42,
+    "accent": "Olot",
+    "mood": "cheerful, energetic, remembers villages"
+   }
+  },
+  "b": {
+   "cast": "eng-pol",
+   "name": "Guillem Dalfó",
+   "title": "Lays the fibre up to the sofa",
+   "voice": {
+    "gender": "m",
+    "age": 35,
+    "accent": "Vic",
+    "mood": "practical, unhurried, always has a ladder"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Consol"
+ },
+ "posters": [
+  "Bon dia, digui'm?",
+  "Off. Wait. On.",
+  "It is behind the sofa"
+ ],
+ "board": "What else is on at seven?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_seven",
+   "where": "demo",
+   "text": "A map of Catalonia with small lights. One village goes yellow every evening at seven, and green again at ten. Beside it: \"Not the cable. Guillem, go there at SEVEN, not in the morning.\""
+  },
+  {
+   "id": "h_sofa",
+   "where": "poster",
+   "text": "\"It is behind the sofa.\" With a list by Guillem: \"Found behind sofas this year: 212 routers, 1 tortoise, 14 euros. The tortoise was fine.\""
+  },
+  {
+   "id": "h_word",
+   "where": "desk",
+   "text": "Consol at the desk: \"The proper Catalan word for router is 'encaminador'. We have a jar for everybody who says it without laughing. There is nothing in it.\""
+  },
+  {
+   "id": "h_leave",
+   "where": "bar",
+   "text": "At the bar two people from customer care: \"She helped him to leave. Properly, with the number and all. And in September he was back, with his mother and two cousins.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Bon dia! Do not laugh now. We are a telephone company, and since ten past nine we have had no internet. In this room. Guillem is under the table. What do you suggest?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Off, wait, on. And this time really wait. Nobody ever waits.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "fit": 3,
+       "nerve": 2
+      },
+      "then": "wait"
+     },
+     {
+      "text": "Ring 1713. I have heard that they are nice.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "ring"
+     },
+     {
+      "text": "What did somebody plug in at five past nine?",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 3
+      },
+      "then": "plug"
+     },
+     {
+      "text": "Surely it will be back in a moment.",
+      "tone": "safe",
+      "add": {
+       "craft": -7,
+       "fit": -4,
+       "nerve": -2
+      },
+      "then": "moment"
+     }
+    ]
+   },
+   "wait": {
+    "who": "b",
+    "say": "Thirty seconds! That is what I tell everybody. They count to eight, then they ring us, and say that they counted to thirty.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ring": {
+    "who": "a",
+    "say": "I did! I got through to my own desk. I was very friendly to myself.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "plug": {
+    "who": "b",
+    "say": "... A fan heater. Who has a fan heater in here? Meritxell. Meritxell has a fan heater.",
+    "do": "point laugh",
+    "shot": "two"
+   },
+   "moment": {
+    "who": "b",
+    "say": "That is what I say as well, when I do not know. I say it in a deeper voice.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out what happens at seven",
+   "flag": "seven"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A baker near Olot. His internet dies every evening. Guillem was there twice, at ten in the morning: everything perfect. The baker says that we take him for a fool. What do we do?",
+    "do": "phone",
+    "shot": "close",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Go at seven. And look what else goes on at seven, at his place and at the neighbours'.",
+      "tone": "bold",
+      "secret": "h_seven",
+      "add": {
+       "craft": 10,
+       "fit": 2,
+       "nerve": 2
+      },
+      "sets": [
+       "seven",
+       "homework"
+      ],
+      "then": "seven"
+     },
+     {
+      "text": "First tell him that we believe him. Then ask him to write down for three days what is running when it dies.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 4
+      },
+      "sets": "seven",
+      "then": "believe"
+     },
+     {
+      "text": "Send him a new router.",
+      "tone": "safe",
+      "add": {
+       "craft": -6,
+       "fit": -1,
+       "nerve": -2
+      },
+      "then": "new"
+     },
+     {
+      "text": "Recommend that he does his surfing in the morning. He is up anyway.",
+      "tone": "funny",
+      "add": {
+       "craft": -1,
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "morning"
+     }
+    ]
+   },
+   "seven": {
+    "who": "b",
+    "say": "The big dough mixer. At seven he starts it for the night, and the box stood right on top of it. At ten in the morning it sleeps, like him.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "believe": {
+    "who": "a",
+    "say": "He wrote three pages. With drawings. On the second one it said: \"19:02, mixer.\" He found it himself. He is telling the whole valley.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "new": {
+    "who": "b",
+    "say": "Then he has two that die at seven. I would have to go there anyway, only with a worse face.",
+    "do": "think",
+    "shot": "close"
+   },
+   "morning": {
+    "who": "a",
+    "say": "He gets up at three. At that hour it runs like a dream. He told me so, very loudly.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Nobody rings to say that the internet is lovely today. They ring when it is broken, or when they want to leave. Somebody rings and wants to leave. What do you do?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Help them, quickly and properly. Ask once why, and write down the answer. How one leaves is what one tells people about.",
+      "tone": "honest",
+      "secret": "h_leave",
+      "add": {
+       "craft": 4,
+       "fit": 8
+      },
+      "sets": "homework",
+      "then": "help"
+     },
+     {
+      "text": "Ask what we did wrong, and tell them if they are still tied, and until when. Before they have to ask.",
+      "tone": "bold",
+      "add": {
+       "craft": 3,
+       "fit": 1,
+       "nerve": 8
+      },
+      "then": "tied"
+     },
+     {
+      "text": "Pass them on to another department.",
+      "tone": "bluff",
+      "add": {
+       "craft": -2,
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "pass"
+     },
+     {
+      "text": "Play them the waiting music until they like us again.",
+      "tone": "funny",
+      "add": {
+       "craft": -1,
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "music"
+     }
+    ]
+   },
+   "help": {
+    "who": "a",
+    "say": "I was taught the opposite, in another place. Seven questions before they are allowed out. I went home hoarse, and ashamed.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "tied": {
+    "who": "b",
+    "say": "To the day, please. My father was in one of those contracts. Not with us. He had the date on the fridge, like a birthday.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "pass": {
+    "who": "b",
+    "say": "And the other one passes them on to me. And I am standing on a ladder.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "music": {
+    "who": "a",
+    "say": "We had panpipes. We received letters. One was from a panpipe player.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your turn. I am coming out from under the table for this.",
+    "do": "stand sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Whose tortoise was it?",
+      "tone": "funny",
+      "secret": "h_sofa",
+      "add": {
+       "craft": 1,
+       "fit": 9
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "tortoise"
+     },
+     {
+      "text": "May I try? Encaminador.",
+      "tone": "funny",
+      "secret": "h_word",
+      "add": {
+       "fit": 8,
+       "nerve": 3
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "word"
+     },
+     {
+      "text": "Which village do you still not reach, and what do you say to the people there?",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "fit": 2,
+       "nerve": 6
+      },
+      "sets": "asked",
+      "then": "village"
+     },
+     {
+      "text": "What does somebody on the phone have to understand about your work on the ladder?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 4
+      },
+      "sets": "asked",
+      "then": "ladder"
+     },
+     {
+      "text": "Which tariff would you recommend?",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -2,
+       "nerve": -1
+      },
+      "then": "tariff"
+     }
+    ]
+   },
+   "tortoise": {
+    "who": "b",
+    "say": "It belonged to the grandson. It had been missing since Reis. It was sitting next to the router, because it is warm there. Clever animal.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "word": {
+    "who": "a",
+    "say": "... Not a muscle. Consol! CONSOL! The jar! Somebody has done it!",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "village": {
+    "who": "b",
+    "say": "Behind Beget, four houses. I tell them the truth: not this year. They always give me something to eat. That makes it worse.",
+    "do": "think",
+    "shot": "close"
+   },
+   "ladder": {
+    "who": "b",
+    "say": "That \"he will be with you between nine and two\" is a sentence with a person in it. Two people, actually. One is waiting, and one is up there in the wind.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "tariff": {
+    "who": "a",
+    "say": "That depends. How many of you are at home, and who is playing games up in the bedroom? You see, now I am working.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Benvingut, benvinguda, whatever fits: yes! We are so pleased. I would write to everybody at once, but there is no internet."
+  },
+  {
+   "who": "b",
+   "say": "It is back. ... It was the fan heater. She must not have it any more. Here, you look after it."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "No, not today. You wanted to swap the box before you knew what was wrong with the evening. Drive with me one day, from door to door. After three sofas you will understand it.",
+   "why": "They liked you, but you changed the part before you looked for the cause."
+  },
+  "fit": {
+   "who": "a",
+   "say": "It is a no, and I am telling you so myself, and not a letter. The baker needed one sentence first: \"I believe you.\" It did not come.",
+   "why": "They think you are capable. They waited in vain for a kind word for the baker."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Not this time. When everything is down, three hundred people ring, and all of them are right. You need a voice that does not get smaller then. Yours did, a little.",
+   "why": "They liked your voice, but it became smaller when things got loud."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "customers",
+  "hands",
+  "sales"
+ ],
+ "color": "#90701e"
+}

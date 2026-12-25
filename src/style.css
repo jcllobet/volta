@@ -9,13 +9,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #ui > * { transition: opacity .3s, visibility .3s }
 .off { opacity: 0 !important; visibility: hidden !important }
 /* the street nameplate */
-.where { position: absolute; left: 22px; bottom: 22px; display: flex; align-items: flex-end; gap: 14px }
+.where { position: absolute; left: 22px; bottom: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px }
 .mini { width: 124px; height: 124px; border-radius: 50%; border: 3px solid var(--paper); box-shadow: 0 3px 14px #0006; pointer-events: auto; overflow: hidden; background: #dcd8cc; flex: none }
 .mini canvas { width: 100%; height: 100%; display: block }
-.plate { background: var(--paper); color: #101010; padding: 9px 14px 8px; border: 2px solid #101010; outline: 3px solid var(--paper); box-shadow: 0 4px 16px #0007; max-width: min(52vw, 430px) }
-.plate b { display: block; font: 700 23px/1.04 'Archivo Narrow', 'Arial Narrow', sans-serif; text-transform: uppercase; letter-spacing: .01em }
-.plate i { display: block; font: 700 14px/1.2 'Archivo Narrow', 'Arial Narrow', sans-serif; color: var(--red); text-transform: uppercase; margin-top: 3px }
-.near { margin: 8px 0 0 2px; text-shadow: 0 1px 5px #000a, 0 0 2px #0008; font-size: 15px }
+/* a slim label as wide as the map: the quarter stands beside the street if there is room */
+.plate { box-sizing: border-box; width: 250px; height: 28px; overflow: hidden; display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 10px; background: var(--paper); color: #17181b; padding: 0 11px; border-radius: 9px; box-shadow: 0 3px 12px #0006; font: 600 15px/28px Cabin, sans-serif }
+.plate b { font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .plate i { font-style: normal; font-size: 13px; color: #6a675f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100% }
+.plate.two { height: auto; padding: 4px 11px 5px } .plate.two b, .plate.two i { line-height: 19px }
 .speed { position: absolute; right: 26px; bottom: 20px; text-shadow: 0 2px 10px #0009; font-weight: 700; font-size: 58px; line-height: 1; font-variant-numeric: tabular-nums }
 .speed small { font-size: 19px; font-weight: 600; margin-left: 5px }
 .top { position: absolute; right: 20px; top: 20px; display: flex; gap: 10px }
@@ -29,10 +29,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .touch .hint .tap { display: none }
 .hint kbd, .keys kbd { font: 700 14px/1 Cabin, sans-serif; display: inline-block; min-width: 26px; text-align: center; background: var(--paper); color: var(--ink); border-radius: 5px; padding: 6px 7px; margin: 0 2px }
 .load { position: absolute; inset: 0; background: var(--red); display: grid; place-content: center; text-align: center; transition: opacity .9s, visibility .9s; padding: 24px }
-.load h1 { font: 700 clamp(38px, 7vw, 74px)/.98 'Archivo Narrow', 'Arial Narrow', sans-serif; margin: 0; background: var(--paper); color: #101010; border: 4px solid #101010; outline: 6px solid var(--paper); padding: .28em .45em .24em; text-transform: uppercase; text-align: left }
-.load h1 span { display: block; color: var(--red); font-size: .46em; margin-top: .16em }
-.load fieldset { border: 0; margin: 34px 0 0; padding: 0; pointer-events: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px } .load legend { padding: 0; margin: 0 auto 12px; font-weight: 600; font-size: 18px } .load label { cursor: pointer } .load input { position: absolute; opacity: 0 } .load label span { display: block; padding: 13px 22px; border-radius: 24px; background: #0003; font-weight: 600; font-size: 17px; line-height: 1.2 } .load label:hover span { background: #0005 } .load input:checked + span { background: var(--paper); color: #101010 } .load input:focus-visible + span { outline: 3px solid #ffd23a; outline-offset: 2px } .load .also { margin: 18px auto 0; max-width: 46ch; font-weight: 500; line-height: 1.4 }
-.load p[role=status] { margin: 30px 0 0; font-weight: 600 } .bar { height: 6px; background: #0003; margin-top: 12px } .bar i { display: block; height: 100%; width: 0; background: var(--paper) }
+/* what a page without the cover shows (src/ui.js brings one) */
+.load:not(.cv) h1 { margin: 0 } .load:not(.cv) p[role=status] { margin: 30px 0 0; font-weight: 600 } .bar { height: 6px; background: #0003; margin-top: 12px } .bar i { display: block; height: 100%; width: 0; background: var(--paper) } .load fieldset { pointer-events: auto }
 .map > button { position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; color: #101010; background: var(--paper); font: 700 15px/1 'Archivo Narrow', sans-serif; text-transform: uppercase; padding: 8px 9px 7px; border: 1.5px solid #101010; box-shadow: 0 2px 8px #0006; will-change: transform }
 .map > button:hover, .map > button:focus-visible { background: var(--red); color: #fff; z-index: 3 }
 .map > button.dock { width: 13px; height: 13px; padding: 0; border-radius: 50%; background: var(--red); border: 2px solid #fff }
@@ -50,7 +48,24 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .card a { color: var(--blue); font-weight: 600 } .card p { max-width: 64ch; margin: 0 0 12px }
 .pads { position: absolute; right: 20px; bottom: 96px; display: none; gap: 10px; flex-direction: column } .touch .pads { display: flex } .pads button { pointer-events: auto; width: 62px; height: 62px; border-radius: 50%; background: #14161ab8; font-weight: 700; font-size: 14px }
 .err { position: absolute; inset: 0; background: var(--ink); display: grid; place-content: center; padding: 30px; text-align: center }
-@media (max-width: 640px) { .where { left: 12px; bottom: 14px; gap: 10px } .mini { width: 88px; height: 88px } .plate b { font-size: 18px } .plate { max-width: 56vw } .near { display: none } .speed { font-size: 42px; right: 16px; bottom: 16px } .top { right: 12px; top: 12px } .toast { top: 68px } .map > button { font-size: 12px; padding: 6px 7px 5px } .row > span { width: 100% } .card section { padding: 16px 18px 24px } }
+@media (max-width: 640px) { .where { left: 12px; bottom: 14px; gap: 10px } .mini { width: 88px; height: 88px } .plate { width: 190px } .speed { font-size: 42px; right: 16px; bottom: 16px } .top { right: 12px; top: 12px } .toast { top: 68px } .map > button { font-size: 12px; padding: 6px 7px 5px } .row > span { width: 100% } .card section { padding: 16px 18px 24px } }
+/* the cover: a picture of the game for each way to go, the logo with one panot, the menu (src/cover/cover.js) */
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.load.cv{position:absolute;inset:0;display:block;padding:0;text-align:left;overflow:hidden;background:#141b2e;color:#fff;font-family:Cabin,"Gill Sans","Gill Sans MT",Calibri,var(--font-sans,sans-serif);--u:min(1vw,1.78vh)}
+.cv .art{position:absolute;inset:-1px;background-size:cover;background-position:62% var(--y,50%);transform-origin:50% 25%;opacity:0;transition:opacity .7s;animation:push 26s linear infinite alternate}
+.cv .art.on{opacity:1}@keyframes push{from{transform:translateX(var(--x,0)) scale(var(--z,1))}to{transform:translateX(var(--x,0)) scale(calc(var(--z,1)*1.06))}}
+.cv:after{content:"";position:absolute;inset:0;background:linear-gradient(96deg,rgba(9,13,30,.66),rgba(9,13,30,.34) 32%,rgba(9,13,30,0) 56%),linear-gradient(0deg,rgba(9,13,30,.55),rgba(9,13,30,0) 20%);pointer-events:none}
+.cv .in{position:absolute;inset:0;z-index:1;padding:calc(var(--u)*5.2) calc(var(--u)*5.4);display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;margin:0;height:calc(var(--u)*10.6);gap:calc(var(--u)*.7)}.logo svg{height:100%;fill:#fff;filter:drop-shadow(0 calc(var(--u)*.25) calc(var(--u)*.6) rgba(0,0,0,.35))}.logo .o{height:100%;aspect-ratio:1;position:relative}.logo canvas{position:absolute;inset:-8.14%;width:116.28%;height:116.28%}.logo svg:nth-of-type(3){margin-left:calc(var(--u)*-.6)}.logo svg:last-child{margin-left:calc(var(--u)*-2.4)}
+.tag{margin:calc(var(--u)*1.6) 0 0;font-size:max(14px,calc(var(--u)*2.5));font-weight:600;letter-spacing:.005em}
+.menu{border:0;padding:0;margin:auto 0 calc(var(--u)*3.2);display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*.35)}
+.menu label{cursor:pointer;position:relative;font-size:max(20px,calc(var(--u)*3));font-weight:700;line-height:1.35;color:rgba(255,255,255,.72);transition:color .2s,padding .2s;padding-left:0}.menu input{position:absolute;opacity:0}.menu label:hover{color:#fff}
+.menu label:has(input:checked){color:#fff;padding-left:calc(var(--u)*2.6)}.menu label:has(input:checked):before{content:"";position:absolute;left:0;top:.38em;width:calc(var(--u)*1.35);height:.66em;background:#e32826}.menu label:has(input:focus-visible){outline:3px solid #fff;outline-offset:4px}
+.foot{display:flex;justify-content:space-between;align-items:baseline;font-size:max(13px,calc(var(--u)*1.7));font-weight:600;margin-bottom:calc(var(--u)*-1.4)}
+.bar2{position:absolute;left:0;right:0;bottom:0;height:max(4px,calc(var(--u)*.5));background:rgba(255,255,255,.22);z-index:2}.load.cv .bar2 i{display:block;height:100%;width:0;margin:0;background:#e32826;position:absolute;left:0;top:0}
+@media (prefers-reduced-motion:reduce){.cv .art{animation:none;transition:none}}
+.load .foot p[role=status] { margin: 0 } 
+@media (max-aspect-ratio: 1/1) { .load.cv { --u: 1.75vw } .cv .art { background-position: 64% var(--y, 50%) } }
 @media (prefers-reduced-motion: reduce) { #ui > * , .load { transition: none } }
 /* hire, errands, camera */
 .trip { position: absolute; right: 26px; bottom: 84px; font-weight: 600; text-shadow: 0 1px 5px #000a; font-variant-numeric: tabular-nums }
@@ -77,4 +92,4 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (max-height: 560px) { .pads { flex-direction: row; bottom: 84px } .pads button { width: 52px; height: 52px } }
 @media (prefers-reduced-motion: reduce) { .flash.go { animation-duration: .01s } }
 @media (max-width: 1000px) { .goal { top: 74px } #ui:has(.goal:not(.off)) .toast { top: 146px } }
-@media (max-width: 640px) { .top { gap: 6px } .top button { padding-left: 13px; padding-right: 13px } .plate { max-width: 43vw; padding-left: 9px; padding-right: 9px } .plate b { font-size: 15px } .speed { font-size: 34px } .speed small { font-size: 14px; margin-left: 3px } .trip { font-size: 14px; bottom: 54px } }
+@media (max-width: 640px) { .top { gap: 6px } .top button { padding-left: 13px; padding-right: 13px } .speed { font-size: 34px } .speed small { font-size: 14px; margin-left: 3px } .trip { font-size: 14px; bottom: 54px } }

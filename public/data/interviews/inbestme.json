@@ -1,0 +1,450 @@
+{
+ "id": "inbestme",
+ "name": "inbestMe",
+ "seen": "2026-12-25",
+ "site": "https://www.inbestme.com/es/es/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Invests savings automatically in index funds, ETFs and pension plans (inbestme.com)",
+  "A short questionnaire leads to a profile and a plan (home page)",
+  "From 1,000 euros, low costs (home page)",
+  "The slogan: \"Define your goals today\" (home page)"
+ ],
+ "slots": {
+  "product": "the savings plan",
+  "customer": "a teacher in Reus",
+  "customers": "savers",
+  "mishap": "the app wishes everybody good morning at midnight"
+ },
+ "people": {
+  "a": {
+   "cast": "hijab_woman",
+   "name": "Pilar Codina",
+   "title": "Runs the client side",
+   "voice": {
+    "gender": "f",
+    "age": 50,
+    "accent": "Barcelona",
+    "mood": "serene, elegant, waters plants under pressure"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Hèctor Dorado",
+   "title": "Keeps the portfolios in balance",
+   "voice": {
+    "gender": "m",
+    "age": 36,
+    "accent": "Terrassa",
+    "mood": "nervous hands, very calm sentences"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Remigia"
+ },
+ "posters": [
+  "Do nothing. Well.",
+  "Long is long",
+  "Costs also grow"
+ ],
+ "board": "What is the money for?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_for",
+   "where": "poster",
+   "text": "\"Long is long.\" Below it, on small cards, in many handwritings: \"A roof.\" \"Not having to ask.\" \"Lisbon, once, with a sea view.\" Someone has titled it: \"Ask this first.\""
+  },
+  {
+   "id": "h_plant",
+   "where": "desk",
+   "text": "Remigia at the desk: \"When the markets fall, Pilar waters the plants. In March we lost two of them. Too much water.\""
+  },
+  {
+   "id": "h_button",
+   "where": "demo",
+   "text": "On the screen the sketch of an app. A big red button: \"Sell everything\". Next to it in pencil: \"Make smaller? Make honest? First ask: what has changed, you or the news?\""
+  },
+  {
+   "id": "h_cent",
+   "where": "bar",
+   "text": "At the bar two colleagues are arguing over a receipt: \"One per cent sounds like nothing. Over thirty years it is a car.\" \"Which car?\" \"A good one.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Good morning, you find us in the middle of a storm. The market has been falling since nine. Three per cent. Everybody here is working at full power. Do you see at what?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "At nothing. And it looks exhausting.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "fit": 3,
+       "nerve": 3
+      },
+      "then": "nothing"
+     },
+     {
+      "text": "Somebody is watering a plant that is already swimming.",
+      "tone": "funny",
+      "secret": "h_plant",
+      "add": {
+       "craft": 2,
+       "fit": 8
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "plant"
+     },
+     {
+      "text": "At the telephone, I hope. Three per cent, somebody is sitting at home and is frightened.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 6
+      },
+      "then": "phone"
+     },
+     {
+      "text": "At finding the best moment to buy.",
+      "tone": "bluff",
+      "add": {
+       "craft": -7,
+       "nerve": -2
+      },
+      "then": "moment"
+     }
+    ]
+   },
+   "nothing": {
+    "who": "b",
+    "say": "Eight years of training. Anybody can do something. Do nothing for a whole morning, with these screens!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "plant": {
+    "who": "a",
+    "say": "It is a strong plant. It has already been through 2022.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "phone": {
+    "who": "a",
+    "say": "Eleven calls so far. Nine only wanted to hear that somebody picks up. The other two wanted to tell me about their dog.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "moment": {
+    "who": "a",
+    "say": "If you know it, please do not tell us. We would have to close, and I like it here.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Answer the letter from Reus",
+   "flag": "letter"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A client writes: \"Everything is red. Please sell all of it, today.\" She is saving for a flat, in fifteen years. It is her money. What do you write back?",
+    "do": "write",
+    "shot": "close",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "\"We can do that today. First one question: has your plan changed, or only the news?\"",
+      "tone": "bold",
+      "secret": "h_button",
+      "add": {
+       "craft": 9,
+       "fit": 3,
+       "nerve": 3
+      },
+      "sets": [
+       "letter",
+       "homework"
+      ],
+      "then": "plan"
+     },
+     {
+      "text": "I would ring instead of writing. Ask what the money is for, and show her the last fall, and what came after, without a promise.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 4
+      },
+      "sets": "letter",
+      "then": "ring"
+     },
+     {
+      "text": "\"Do not worry, it always goes up again.\"",
+      "tone": "bluff",
+      "add": {
+       "craft": -9,
+       "fit": -1,
+       "nerve": -2
+      },
+      "then": "always"
+     },
+     {
+      "text": "\"Your order has been received and will be carried out.\"",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -5,
+       "nerve": -1
+      },
+      "then": "order"
+     }
+    ]
+   },
+   "plan": {
+    "who": "a",
+    "say": "She answered with one line: \"Only the news.\" And one hour later: \"Thank you for not simply doing it. Or simply not doing it.\"",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ring": {
+    "who": "b",
+    "say": "No promise. That is the important part. I write it on my hand on days like this. Look. It is still there from March.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "always": {
+    "who": "b",
+    "say": "You must not say that. It is not allowed, and it is also not true. It has mostly gone up. In \"mostly\" there is a lot of room.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "order": {
+    "who": "a",
+    "say": "Correct, polite, and at the end she has no flat. In fifteen years she will look for that letter.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "We tell people: put it in, and then leave it alone for ten years. My uncle says: and for that they pay you? For leaving it alone?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "For the one morning when they do not want to leave it alone. That is what the rest was for.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 7
+      },
+      "then": "morning"
+     },
+     {
+      "text": "Tell him what it costs, to the euro, over thirty years. If it is still worth it to him then, he can stay.",
+      "tone": "bold",
+      "secret": "h_cent",
+      "add": {
+       "craft": 5,
+       "nerve": 7
+      },
+      "sets": "homework",
+      "then": "euro"
+     },
+     {
+      "text": "For our many years of expertise.",
+      "tone": "safe",
+      "add": {
+       "craft": -1,
+       "fit": -6,
+       "nerve": -1
+      },
+      "then": "expertise"
+     },
+     {
+      "text": "Your uncle also pays for a gym.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "gym"
+     }
+    ]
+   },
+   "morning": {
+    "who": "a",
+    "say": "One morning in ten years. Then one has to be there, and be boring, in a warm voice. That is a craft.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "euro": {
+    "who": "b",
+    "say": "I worked it out for him on a paper napkin. He looked at it for a long time. Then at his bank. Then he became a client. An unpleasant one, but still.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "expertise": {
+    "who": "b",
+    "say": "My uncle has expertise, too. In all things. That is exactly the problem.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "gym": {
+    "who": "b",
+    "say": "Since 2011. He has the bag in the car. It must be the bag that is getting fitter.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "And your questions? Take your time. Here that is not only a phrase.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Did somebody get to Lisbon? The one with the sea view.",
+      "tone": "honest",
+      "secret": "h_for",
+      "add": {
+       "craft": 2,
+       "fit": 9
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "lisbon"
+     },
+     {
+      "text": "What was your own worst investment, before you worked here?",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "fit": 5,
+       "nerve": 6
+      },
+      "sets": "asked",
+      "then": "worst"
+     },
+     {
+      "text": "How do you explain risk to somebody, without a chart?",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 3
+      },
+      "sets": "asked",
+      "then": "risk"
+     },
+     {
+      "text": "How does one train doing nothing?",
+      "tone": "funny",
+      "add": {
+       "craft": 2,
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "laughed"
+      ],
+      "then": "train"
+     },
+     {
+      "text": "Which share should I buy?",
+      "tone": "safe",
+      "add": {
+       "craft": -8,
+       "fit": -1,
+       "nerve": -2
+      },
+      "then": "share"
+     }
+    ]
+   },
+   "lisbon": {
+    "who": "a",
+    "say": "In October. He sent a photograph. You can see mainly a balcony, and a very small piece of sea. He wrote: \"Enough.\"",
+    "do": "nod",
+    "shot": "close"
+   },
+   "worst": {
+    "who": "b",
+    "say": "Mushrooms. A cellar in Terrassa, a friend, a brilliant idea. The mushrooms came. The buyers did not. We ate risotto for a year.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "risk": {
+    "who": "a",
+    "say": "I ask: if it were a third less in the morning, would you ring me or go swimming? Then they are quiet. And then they tell me the truth.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "train": {
+    "who": "b",
+    "say": "With a pan of rice. You are not allowed to stir it. My grandmother would have been a great fund manager.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "share": {
+    "who": "a",
+    "say": "You see, now I have to water the plant again.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "We slept on it for ten minutes. For us that is hasty. Yes. For the long term, if that suits you."
+  },
+  {
+   "who": "b",
+   "say": "Then welcome to the storm. Your first task: sit down here, look at that red screen, and touch nothing. ... Excellent."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "I am afraid not. You wanted to calm her down with something that nobody can know. Look at one long curve, with all of its holes, until you do not like any promises any more. Then write to us.",
+   "why": "They found you warm, but you promised something that nobody can promise."
+  },
+  "fit": {
+   "who": "a",
+   "say": "We will not go on together. What you said about money was right. She had written about a flat, and about being afraid, and that you skipped.",
+   "why": "They trust you with numbers. They missed the person who wrote the letter."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "No, my dear, not now. When it falls, people pull at one's sleeve. You need somebody who stands there like a cupboard. A friendly cupboard. You were more of a curtain.",
+   "why": "You were gentle, but they need somebody who stays put when it falls."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "finance",
+  "customers",
+  "software"
+ ],
+ "color": "#24364f"
+}

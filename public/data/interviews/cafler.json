@@ -1,0 +1,468 @@
+{
+ "id": "cafler",
+ "name": "Cafler",
+ "seen": "2026-12-25",
+ "site": "https://cafler.ai/",
+ "room": "factory",
+ "gift": "cap",
+ "facts": [
+  "Software for garages: diary, quotes, work orders, purchases and invoices in one place (cafler.ai)",
+  "An agent answers customers on WhatsApp and by phone, day and night, and hands over to a person (cafler.ai)",
+  "More than 1,200 connected centres, available in 12 countries (cafler.ai)",
+  "From 2027 the new rules for digital invoices apply to garages; the page prepares them for it (cafler.ai)"
+ ],
+ "slots": {
+  "product": "the diary of the garage",
+  "customer": "a garage owner in Badalona",
+  "customers": "garages",
+  "mishap": "the car is ready and nobody has told the owner"
+ },
+ "people": {
+  "a": {
+   "cast": "dad",
+   "name": "Toni Masip",
+   "title": "Runs the garage side",
+   "voice": {
+    "gender": "m",
+    "age": 46,
+    "accent": "Badalona",
+    "mood": "hearty, loud, grew up under a lift"
+   }
+  },
+  "b": {
+   "cast": "shopper_woman",
+   "name": "Rocío Naranjo",
+   "title": "Teaches the agent to answer",
+   "voice": {
+    "gender": "f",
+    "age": 35,
+    "accent": "Seville",
+    "mood": "sharp, musical, allergic to vague words"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Eloi"
+ },
+ "posters": [
+  "It only does it cold",
+  "Ready means ready",
+  "While you are at it..."
+ ],
+ "board": "What did the thumb mean?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_cold",
+   "where": "poster",
+   "text": "\"It only does it cold.\" A list of things customers have said about noises: \"like a cricket\", \"like my father-in-law\", \"like money\". Toni has solved nineteen of twenty."
+  },
+  {
+   "id": "h_2240",
+   "where": "demo",
+   "text": "On the screen a chat at 22:40. Customer: \"is it serious\". The agent has written \"No.\" and deleted it, and then: \"A mechanic will look at it at nine. You can drive home.\""
+  },
+  {
+   "id": "h_thumb",
+   "where": "desk",
+   "text": "Eloi at the desk: \"Rocío hates the thumbs-up. She says a thumb has cost this industry more than rust.\""
+  },
+  {
+   "id": "h_radio",
+   "where": "bar",
+   "text": "At the bar: \"Toni has one rule for a garage: give the car back with the radio on the same station. Everything else they forgive.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Ostres, come in! Quick, before you sit. A customer writes to our agent: \"It goes tac tac tac, but only on the way to work.\" What is wrong with the car?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "I would ask what is different on the way to work. Cold engine? Cobbles? The child in the back seat?",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "different"
+     },
+     {
+      "text": "Nothing. The car does not want to go to work either.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "monday"
+     },
+     {
+      "text": "The gearbox. I would change it straight away.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5
+      },
+      "then": "gearbox"
+     },
+     {
+      "text": "I want to hear it. Send me on the way to work with him.",
+      "tone": "bold",
+      "add": {
+       "nerve": 4,
+       "craft": 2
+      },
+      "then": "hear"
+     }
+    ]
+   },
+   "different": {
+    "who": "a",
+    "say": "A lunch box! In the door pocket. True story. He had been to three garages. One of them changed a shock absorber for him.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "monday": {
+    "who": "b",
+    "say": "I will put that into the agent as a third possible answer.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "gearbox": {
+    "who": "a",
+    "say": "Eighteen hundred euros. It was a lunch box.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "hear": {
+    "who": "a",
+    "say": "That is a mechanic's answer. The ear first, then the computer, then the invoice. Many people do it backwards.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out what the thumb means",
+   "flag": "clear"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Quote for a customer: brakes, 240 euros. And as an option new discs, 180 more. We ask: \"Shall we do the brakes, or both?\" He answers with a thumb. The mechanic is standing there with a spanner. Now?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Both. A thumb is a yes, and it was the last thing we wrote.",
+      "tone": "safe",
+      "add": {
+       "craft": -4
+      },
+      "then": "both"
+     },
+     {
+      "text": "One more question, with two buttons and the prices on them. Until then only the brakes come off.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "clear",
+      "then": "buttons"
+     },
+     {
+      "text": "Ask a second time. And if there is another thumb, he has only himself to blame.",
+      "tone": "bluff",
+      "add": {
+       "craft": -3,
+       "fit": -3
+      },
+      "then": "blame"
+     },
+     {
+      "text": "The thumb is not the mistake. We asked a question that a thumb can answer in two ways.",
+      "tone": "bold",
+      "secret": "h_thumb",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": [
+       "clear",
+       "homework"
+      ],
+      "then": "question"
+     }
+    ]
+   },
+   "both": {
+    "who": "a",
+    "say": "And at six o'clock he is standing at the counter with 420 on the paper and 240 in his head. I know that face. I have a drawer full of those faces.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "buttons": {
+    "who": "b",
+    "say": "With the prices on them. Yes. People do not read a paragraph with a spanner over it, but they read a button.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "blame": {
+    "who": "a",
+    "say": "In a village with one garage you can say that once.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "question": {
+    "who": "b",
+    "say": "Thank you! \"Shall we do A or B\", answer \"yes\". I have a grandmother who does that on purpose. I rewrote the sentence, and it took me two days.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "My father had a garage. He knew every customer by the sound of the horn. Now a machine answers at twenty to eleven at night. Tell me honestly: is that better, or only later?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Your father could not be reached at twenty to eleven. Somebody lay awake because of a noise. That one sleeps now.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "sleep"
+     },
+     {
+      "text": "Only later, if nobody at nine in the morning has read what the machine said at night.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "nine"
+     },
+     {
+      "text": "Customers today expect availability around the clock.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "clock"
+     },
+     {
+      "text": "Can it learn the horns?",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "horns"
+     }
+    ]
+   },
+   "sleep": {
+    "who": "a",
+    "say": "... He did sleep badly, my father. Because of the ones who had not rung. I had not thought of that.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "nine": {
+    "who": "b",
+    "say": "That is the first screen of the day now. \"This is what I said while you were asleep.\" The good garages read it with their first coffee.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "clock": {
+    "who": "a",
+    "say": "Customers today expect their car.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "horns": {
+    "who": "a",
+    "say": "Two short ones and a long one was the baker. ... I could teach it that. Rocío, could I teach it that?",
+    "do": "laugh",
+    "shot": "two"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "So, ask. Toni answers with a story, and I tell you at the end what the answer was.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Which noise is the one in twenty that you have never found?",
+      "tone": "funny",
+      "secret": "h_cold",
+      "add": {
+       "fit": 8,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "noise"
+     },
+     {
+      "text": "Why did the agent delete its \"No\" at twenty to eleven?",
+      "tone": "honest",
+      "secret": "h_2240",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "no"
+     },
+     {
+      "text": "What do garages do with your diary that you never intended?",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "intended"
+     },
+     {
+      "text": "Do you check the radio before you give the car back?",
+      "tone": "funny",
+      "secret": "h_radio",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "radio"
+     },
+     {
+      "text": "Do I need a driving licence?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "licence"
+     }
+    ]
+   },
+   "noise": {
+    "who": "a",
+    "say": "\"Like money.\" A lady from Sarrià. I drove that car for a week. It did sound like money. I have never found it, and I think of it at night.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "no": {
+    "who": "b",
+    "say": "Because it does not know. It can hear that he is afraid, but it has not seen the car. It may calm somebody. It may not diagnose. That line is my whole job.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "intended": {
+    "who": "b",
+    "say": "One has a customer called LUNCH, every day at two, with a red van. It has a service history by now.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "radio": {
+    "who": "a",
+    "say": "Always. Station, seat, mirrors. The engine they cannot see. But if the seat is wrong, they think you have been to Andorra with it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "licence": {
+    "who": "a",
+    "say": "You need a bus ticket. The B24 is excellent.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "You are in! Come on Monday, at eight, through the big door. If you hear a tac tac tac, do not say anything, I want to find it myself."
+  },
+  {
+   "who": "b",
+   "say": "The answer was yes. In case it got lost in the story."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "We are not signing this quote. You understood what people said, but not what they left open, and in a garage it is always the open part that costs money. Listen to yourself for a day, how often you say \"more or less\".",
+   "why": "You let unclear things stay unclear. In a garage somebody pays for that."
+  },
+  "fit": {
+   "who": "a",
+   "say": "No, I am sorry. You know a lot. But my people have black hands and little time, and I did not hear that you like them. They hear that before I do.",
+   "why": "They missed some affection for the people at the other end of the software."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Not today. I said something quite stupid about gearboxes, on purpose, and you nodded. With a customer that is an invoice. Come back when you have got louder.",
+   "why": "You nodded at something you knew was wrong."
+  }
+ },
+ "jobs": [
+  {
+   "title": "Product Manager Data Partnership Integration",
+   "url": "https://career.cafler.com/jobs/7523280-product-manager-data-partnership-intergration",
+   "seen": "2026-12-25",
+   "team": "Product, Barcelona",
+   "family": "product",
+   "must": [
+    "product work with a lot of integrations",
+    "experience with APIs and outside systems",
+    "knowing how data travels"
+   ],
+   "duties": [
+    "Decide which system gets connected next",
+    "Find out why a partner's data does not match"
+   ]
+  },
+  {
+   "title": "Product Manager, Platform B2B SaaS",
+   "url": "https://career.cafler.com/jobs/7500680-product-manager-platform-b2b-saas",
+   "seen": "2026-12-25",
+   "team": "Product, Barcelona",
+   "family": "product",
+   "must": [
+    "experience with a complicated platform",
+    "thinking in systems",
+    "leading people who are not your team"
+   ],
+   "duties": [
+    "Decide what is standard and what each country sets",
+    "Look after roles, permissions and the back office"
+   ]
+  }
+ ],
+ "color": "#2a8b5a"
+}

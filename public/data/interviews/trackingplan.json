@@ -1,0 +1,458 @@
+{
+ "id": "trackingplan",
+ "name": "Trackingplan",
+ "seen": "2026-12-25",
+ "site": "https://www.trackingplan.com/",
+ "room": "lab",
+ "gift": "cap",
+ "facts": [
+  "Watches whether the measurements of websites and apps are right (trackingplan.com)",
+  "It says why the figures have dropped, and shows the evidence (trackingplan.com)",
+  "It also catches data being sent without consent (trackingplan.com)",
+  "Checks what goes to more than 170 analytics and advertising services (trackingplan.com)"
+ ],
+ "slots": {
+  "product": "the watch over the numbers",
+  "customer": "an online shop for hiking boots",
+  "customers": "marketing teams",
+  "mishap": "every purchase is counted twice"
+ },
+ "people": {
+  "a": {
+   "cast": "suit_man",
+   "name": "Manel Sentís",
+   "title": "Runs the watch",
+   "voice": {
+    "gender": "m",
+    "age": 43,
+    "accent": "Mataró",
+    "mood": "suspicious of good news"
+   }
+  },
+  "b": {
+   "cast": "recep_woman",
+   "name": "Priya Singh",
+   "title": "Hunts for lost events",
+   "voice": {
+    "gender": "f",
+    "age": 35,
+    "accent": "London",
+    "mood": "cheerful, tenacious, talks to logs"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Teo"
+ },
+ "posters": [
+  "Too good? Look again",
+  "Undefined bought shoes",
+  "First the cork, then?"
+ ],
+ "board": "Who renamed the button?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_undef",
+   "where": "poster",
+   "text": "\"Undefined bought shoes.\" It is a real line from a report: \"Our best customer this month: undefined, 1,204 pairs.\" Somebody has drawn a face for him."
+  },
+  {
+   "id": "h_buy",
+   "where": "demo",
+   "text": "On the screen two lines. One is called \"purchase\" and falls to zero at 11:02. The other is called \"Purchase\", with a capital, and begins at 11:02."
+  },
+  {
+   "id": "h_cork",
+   "where": "desk",
+   "text": "Teo at the desk: \"Manel has a drawer full of corks. From other companies. Each one belongs to a success that was a mistake in the counting.\""
+  },
+  {
+   "id": "h_dog",
+   "where": "bar",
+   "text": "At the bar: \"Priya knows no peace. Last week she counted her own steps by hand, because she did not trust the watch. The watch was wrong.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "You have come on a great day! A customer's sales have been up by exactly one hundred per cent since ten o'clock. In their office somebody has a hand on the cava. What do you say?",
+    "do": "phone",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Congratulations! What a success!",
+      "tone": "safe",
+      "add": {
+       "craft": -7,
+       "fit": -1
+      },
+      "then": "congrats"
+     },
+     {
+      "text": "Exactly one hundred? Nature does not do that. Somebody is counting everything twice.",
+      "tone": "honest",
+      "add": {
+       "craft": 9
+      },
+      "then": "twice"
+     },
+     {
+      "text": "I would ring them up: leave the cork in for ten minutes.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "then": "cork"
+     },
+     {
+      "text": "First one glass. Then we look at the figures. In that order nobody ever gets sad.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "glass"
+     }
+    ]
+   },
+   "congrats": {
+    "who": "b",
+    "say": "They sold the same boots as yesterday. Only now each boot has been sold twice. The left one and the right one, so to speak.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "twice": {
+    "who": "b",
+    "say": "The thank-you page. It loads, it counts, somebody reloads it, it counts again. My old friend, the thank-you page!",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cork": {
+    "who": "a",
+    "say": "Ten minutes! It was the right moment. One second later I would have had one more cork.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "glass": {
+    "who": "a",
+    "say": "That is how four of the corks in my drawer came about. They were good evenings.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out why the shop sells nothing",
+   "flag": "zero"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Another customer. Since 11:02 the shop has been selling nothing. Zero. Marketing has already stopped all the adverts. But in the warehouse they are packing as if it were Christmas. What do you look at?",
+    "do": "lean",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "The warehouse is telling the truth. So what went live at 11:02, and who did it?",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 1
+      },
+      "sets": "zero",
+      "then": "live"
+     },
+     {
+      "text": "I look for a sister of the event. \"Purchase\" with a capital letter, for example.",
+      "tone": "bold",
+      "secret": "h_buy",
+      "add": {
+       "craft": 9,
+       "nerve": 3
+      },
+      "sets": [
+       "homework",
+       "zero"
+      ],
+      "then": "capital"
+     },
+     {
+      "text": "Zero is zero. Then the campaign was bad.",
+      "tone": "safe",
+      "add": {
+       "craft": -7
+      },
+      "then": "campaign"
+     },
+     {
+      "text": "First I ring marketing: switch the adverts back on. Every minute costs. Then I look.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "zero",
+      "then": "on"
+     },
+     {
+      "text": "I wait until tomorrow, these things often sort themselves out.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "nerve": -2
+      },
+      "then": "wait"
+     }
+    ]
+   },
+   "live": {
+    "who": "b",
+    "say": "A tidy person. At 11:02 somebody tidied up. \"I only made the names look nicer,\" he said. They always say that.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "capital": {
+    "who": "b",
+    "say": "One letter! For a machine they are two different worlds. You have good eyes, or you stood in front of my screen for a long time. Both are fine.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "campaign": {
+    "who": "a",
+    "say": "They changed the whole campaign because of one capital letter. New photographs. New slogan. The old one had been better.",
+    "do": "think",
+    "shot": "close"
+   },
+   "on": {
+    "who": "a",
+    "say": "Right! The measurement is broken, the shop is not. People always look at the thermometer first and never out of the window.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "wait": {
+    "who": "b",
+    "say": "Tomorrow somebody will be sitting in a meeting with a chart of it. After that it is no longer a mistake, it is history.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "We make sure that people are measured correctly. My neighbour says: \"I would rather be measured wrongly.\" He clicks on \"reject\" every time, with real joy. Is he our opponent?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "No, he is a test. If he says no and something is sent all the same, you should be the ones who notice.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "test"
+     },
+     {
+      "text": "Data helps to improve his experience.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -2
+      },
+      "then": "experience"
+     },
+     {
+      "text": "He is your best customer. Tell the shops that his \"no\" is also a correct figure.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "then": "figure"
+     },
+     {
+      "text": "Undefined! So that is where he lives!",
+      "tone": "funny",
+      "secret": "h_undef",
+      "add": {
+       "fit": 7,
+       "craft": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "undefined"
+     }
+    ]
+   },
+   "test": {
+    "who": "b",
+    "say": "We do notice. It is my favourite alarm. I think of him when it rings. I imagine him in a dressing gown, clicking.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "experience": {
+    "who": "a",
+    "say": "His experience is improved by a hedge between our gardens.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "figure": {
+    "who": "a",
+    "say": "\"Forty per cent said no\" is a true sentence. Most reports leave it out, because it looks sad. It is the only one that I believe at once.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "undefined": {
+    "who": "b",
+    "say": "One thousand two hundred pairs! I should like to see his hallway.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Questions, please! I log everything. No, I am joking. I am not joking.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Manel, which cork hurts the most?",
+      "tone": "funny",
+      "secret": "h_cork",
+      "add": {
+       "fit": 6,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "whichcork"
+     },
+     {
+      "text": "How did you prove it to the watch, Priya?",
+      "tone": "funny",
+      "secret": "h_dog",
+      "add": {
+       "fit": 6,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "watch"
+     },
+     {
+      "text": "Who watches whether you are counting correctly?",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 5
+      },
+      "sets": "asked",
+      "then": "who"
+     },
+     {
+      "text": "How many alarms a day before somebody switches you off?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "nerve": 1
+      },
+      "sets": "asked",
+      "then": "alarms"
+     },
+     {
+      "text": "No questions, very exciting.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "whichcork": {
+    "who": "a",
+    "say": "This one. French. A record day for a customer, he had hired a band. It was a robot that had put four thousand tents into a basket.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "watch": {
+    "who": "b",
+    "say": "With beans. One in the pocket for every hundred steps. Eighty-one beans. The watch said ten thousand. I sent the beans to the manufacturer.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "who": {
+    "who": "a",
+    "say": "A small shop that does not exist. It sells exactly seven things a day, always. If one day it sells eight, we all jump up.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "alarms": {
+    "who": "b",
+    "say": "Three. At the fourth people begin to click it away. So we have to earn each one. I have deleted some that I had loved.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "\"Very exciting\", zero questions. The two figures do not match.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "I have looked at it twice, because it was too good. It is still right. We would like to have you."
+  },
+  {
+   "who": "b",
+   "say": "Counted once! Only once! Welcome. And now, please, the cork."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not this time. You believed the figure because it was a figure. Count something by hand for a week, anything, birds. And compare it with somebody who says he knows. Then come back.",
+   "why": "You believed a number because it was a number."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You would find the mistake. But then somebody has to be rung who has just opened a bottle, and that has to be done kindly. I would not have wanted to be him. So, no.",
+   "why": "You found the mistake, and had no kind word for the man with the bottle."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "You saw that it was wrong, and you looked at the cava, and you said nothing. I know that. It is the most expensive kind of politeness. Try again with me.",
+   "why": "You noticed it, and did not want to spoil the party."
+  }
+ },
+ "open": [
+  "data",
+  "software",
+  "customers"
+ ],
+ "jobs": [],
+ "color": "#24364f"
+}

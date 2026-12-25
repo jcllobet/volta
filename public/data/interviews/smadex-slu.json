@@ -1,0 +1,549 @@
+{
+ "id": "smadex-slu",
+ "name": "Smadex",
+ "seen": "2026-12-25",
+ "site": "https://smadex.com/",
+ "room": "glass",
+ "gift": "cap",
+ "facts": [
+  "Smadex buys advertising for mobile apps and connected TV by machine (adverts)",
+  "Headquarters in Barcelona, part of Entravision (adverts)",
+  "The adverts speak of auctions, playable ads and tests that prove the effect of a campaign",
+  "Colleagues from over 40 countries; snacks, monthly parties and work anniversaries are part of the office intern's job (advert)"
+ ],
+ "slots": {
+  "product": "the machine that buys the ads",
+  "customer": "a puzzle game from Gràcia",
+  "customers": "makers of apps",
+  "mishap": "a cat walks over the telephone and buys the premium version"
+ },
+ "people": {
+  "a": {
+   "cast": "student_m",
+   "name": "Kenji Nakamura",
+   "title": "Runs the campaigns floor",
+   "voice": {
+    "gender": "m",
+    "age": 31,
+    "accent": "Japanese",
+    "mood": "light, quick, always half in an auction"
+   }
+  },
+  "b": {
+   "cast": "fac-nuria",
+   "name": "Mercè Nualart",
+   "title": "Checks whether it worked",
+   "voice": {
+    "gender": "f",
+    "age": 45,
+    "accent": "Barcelona",
+    "mood": "sceptical, exact, warm underneath"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "recep_woman",
+  "name": "Leonor"
+ },
+ "posters": [
+  "The X is very small",
+  "Was it the ad?",
+  "Going, going, gone"
+ ],
+ "board": "Clicked. And then?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_thumb",
+   "where": "poster",
+   "text": "\"The X is very small.\" On the poster people have measured their thumbs with a pencil. The widest one is signed: \"Mercè. This is why I am here.\""
+  },
+  {
+   "id": "h_night",
+   "where": "demo",
+   "text": "On the screen a map of clicks by the hour. One flashlight app glows at three in the morning. A note: \"Nobody is that interested in puzzles in the dark.\""
+  },
+  {
+   "id": "h_snacks",
+   "where": "desk",
+   "text": "Leonor at the desk: \"We tested the snacks. Half the floor got nuts, half got crisps, for a month. Mercè insisted on a group with nothing. They are still cross.\""
+  },
+  {
+   "id": "h_umbrella",
+   "where": "bar",
+   "text": "At the bar: \"Mercè has one example for everything: the man who sells umbrellas and believes that his shouting makes it rain.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Hello! Sorry, one second. While you came through that door, an advertising space came up, forty machines wanted it, and we got it. What would you have put there?",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "First I would like to know who is holding the telephone, and what they are doing right now.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "then": "who"
+     },
+     {
+      "text": "An empty space. People would be so grateful that they would buy anything.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "empty"
+     },
+     {
+      "text": "Nothing. For the first one I would have let the others pay, and watched the price.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "then": "watch"
+     },
+     {
+      "text": "Something emotional, with a strong brand message.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -1
+      },
+      "then": "brand"
+     }
+    ]
+   },
+   "who": {
+    "who": "a",
+    "say": "Bus stop, one thumb, four minutes until the V15. That is about all we know. And honestly, it is enough.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "empty": {
+    "who": "b",
+    "say": "It has been tried. People tapped on it to see what was wrong. Very good numbers. Completely useless.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "watch": {
+    "who": "b",
+    "say": "A person who does not bid. Kenji, look at this. They exist.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "brand": {
+    "who": "a",
+    "say": "It is five centimetres wide and somebody's thumb is on it. Your strong message is now \"Buy sho\".",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out why nobody plays",
+   "flag": "light"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Our puzzle game from Gràcia. One app sends us more clicks than all the others together, and very cheap. It is a flashlight app. The day after, nobody plays. Kenji is happy, I am not. What is going on?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "They are looking for the X and hitting the ad. I would pay for people who still play on day two, not for thumbs.",
+      "tone": "bold",
+      "add": {
+       "craft": 8,
+       "nerve": 2
+      },
+      "sets": "light",
+      "then": "thumbs"
+     },
+     {
+      "text": "The game is too difficult. I would tell the client.",
+      "tone": "safe",
+      "add": {
+       "craft": -4
+      },
+      "then": "game"
+     },
+     {
+      "text": "Look at the hours. If the clicks come at three in the morning, somebody is looking for the light switch, not for a puzzle.",
+      "tone": "honest",
+      "secret": "h_night",
+      "add": {
+       "craft": 10,
+       "fit": 1
+      },
+      "sets": [
+       "light",
+       "homework"
+      ],
+      "then": "hours"
+     },
+     {
+      "text": "More budget on it. When something is that cheap, you buy it.",
+      "tone": "bluff",
+      "add": {
+       "craft": -7
+      },
+      "then": "more"
+     }
+    ]
+   },
+   "thumbs": {
+    "who": "b",
+    "say": "Day two. If I had a tattoo, it would say that. The client pays for a player and gets a person who wanted to find the toilet.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "game": {
+    "who": "b",
+    "say": "I have played it. I finished it on the metro between Fontana and Liceu. It is not the game.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "hours": {
+    "who": "a",
+    "say": "It is dark, they are barefoot, and we show them a puzzle. ... I feel a bit guilty now.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "more": {
+    "who": "b",
+    "say": "That is exactly what the machine said. That is why there are two of us.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "I ask everybody this. When an ad comes up in your game, what do you do? And please do not be polite. My own sister pays not to see my work.",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "I skip it. So would you. The question is what you do with the four seconds before that.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "fit": 1
+      },
+      "then": "four"
+     },
+     {
+      "text": "I actually find advertising very informative.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "inform"
+     },
+     {
+      "text": "I skip most of them. But two apps I use every day I found that way, and I had forgotten it until now.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "then": "found"
+     },
+     {
+      "text": "I put the telephone face down and tell the table I am a good listener.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "table"
+     }
+    ]
+   },
+   "four": {
+    "who": "b",
+    "say": "Four seconds, and he spends weeks on them. I have seen him cry over a button. It was a nice button.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "inform": {
+    "who": "b",
+    "say": "I have been measuring this for fourteen years, and you would be the first.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "found": {
+    "who": "b",
+    "say": "Forgotten it. Write that down, Kenji. That is the hardest thing I measure: people never remember that it was the ad.",
+    "do": "write",
+    "shot": "close"
+   },
+   "table": {
+    "who": "a",
+    "say": "So we improve conversations. Finally something I can tell my sister.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your turn. If he answers, ask me afterwards whether it is true. If I answer, ask him whether it was fun.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Nuts or crisps? And how is the group with nothing?",
+      "tone": "funny",
+      "secret": "h_snacks",
+      "add": {
+       "fit": 8,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "snacks"
+     },
+     {
+      "text": "How do you know it was your ad, and not the rain that sold the umbrella?",
+      "tone": "honest",
+      "secret": "h_umbrella",
+      "add": {
+       "craft": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "rain"
+     },
+     {
+      "text": "Which result did you not want to believe, and it was true?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "result"
+     },
+     {
+      "text": "May I see the thumb?",
+      "tone": "funny",
+      "secret": "h_thumb",
+      "add": {
+       "fit": 6,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "thumb"
+     },
+     {
+      "text": "I think I will find out everything else when I start.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "start"
+     }
+    ]
+   },
+   "snacks": {
+    "who": "b",
+    "say": "Crisps, by a hair. And the group with nothing worked best and complained most. We have not published it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "rain": {
+    "who": "b",
+    "say": "You leave some people without the ad, on purpose, and compare. It costs money, clients hate it, and it is the only honest thing in the building.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "result": {
+    "who": "a",
+    "say": "An ad with a spelling mistake. It beat the correct one by a third. We ran it again. It won again. The copywriter took a long walk.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "thumb": {
+    "who": "b",
+    "say": "There. Two centimetres and a half. I have never closed an ad in my life. I have visited everything.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "start": {
+    "who": "a",
+    "say": "Going, going ... no, nobody is bidding on that answer.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "We compared you with nobody, which is bad method. But I am convinced. Yes."
+  },
+  {
+   "who": "a",
+   "say": "Sold! Sorry. I have wanted to say that all afternoon."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "The data says no. You believed the first number each time, and it was always the pretty one. Take any figure in the paper tomorrow and ask who counted it, and what was left out. Do that for a while.",
+   "why": "You trusted the nice number. They need somebody who asks where it comes from."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Not this time. You were right quite often, but alone. Here one of us runs and the other one brakes, and I could not find out which of them you are.",
+   "why": "Your answers were good. They could not see how you would work between the two of them."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "No, sorry. I frowned once and you changed your answer. I always frown. It is my face. You have to be able to work next to it.",
+   "why": "You changed a good answer because somebody looked sceptical."
+  }
+ },
+ "jobs": [
+  {
+   "title": "AI R&D & Effectiveness Lead",
+   "url": "https://smadexslu.applytojob.com/apply/snCws3t4kD/AI-RD-Effectiveness-Lead",
+   "seen": "2026-12-25",
+   "team": "AI, Barcelona",
+   "family": "data",
+   "must": [
+    "four years or more of building with AI",
+    "agents that really run in production",
+    "showing what an investment brings back"
+   ],
+   "duties": [
+    "Decide which AI projects are worth the money",
+    "Build agents and check that they stay safe"
+   ]
+  },
+  {
+   "title": "Senior Full Stack Engineer",
+   "url": "https://smadexslu.applytojob.com/apply/CslvCBW7k0/Senior-Full-Stack-Engineer",
+   "seen": "2026-12-25",
+   "team": "Creative tools, Barcelona",
+   "family": "software",
+   "must": [
+    "deep knowledge of TypeScript",
+    "modern Angular",
+    "solid Node.js"
+   ],
+   "duties": [
+    "Design the tools for playable ads",
+    "Mentor engineers and review their code"
+   ]
+  },
+  {
+   "title": "Senior Client Success Manager",
+   "url": "https://smadexslu.applytojob.com/apply/1f2tfZwMhd/Senior-Client-Success-Manager-Hybrid",
+   "seen": "2026-12-25",
+   "team": "Client success, hybrid, three office days",
+   "family": "customers",
+   "must": [
+    "three years of mobile advertising",
+    "clear English with clients",
+    "reading a campaign from its numbers"
+   ],
+   "duties": [
+    "Look after a portfolio of clients in Europe",
+    "Improve campaigns until they beat their targets"
+   ]
+  },
+  {
+   "title": "Office Manager Intern",
+   "url": "https://smadexslu.applytojob.com/apply/fnKFvVCAlu/Office-Manager-Intern",
+   "seen": "2026-12-25",
+   "team": "Office, six months on site in Barcelona",
+   "family": "people",
+   "must": [
+    "English and Spanish, spoken and written",
+    "a good command of Excel",
+    "being very well organised"
+   ],
+   "duties": [
+    "Receive guests, deliveries and the snacks",
+    "Help to organise parties and first days"
+   ]
+  },
+  {
+   "title": "Senior Growth Data Scientist",
+   "url": "https://smadexslu.applytojob.com/apply/qe0zBFY2Rl/Senior-Growth-Data-Scientist",
+   "seen": "2026-12-25",
+   "team": "Data, Barcelona",
+   "family": "data",
+   "must": [
+    "five years of growth or marketing data",
+    "fluent Python and SQL",
+    "proving cause and not only coincidence"
+   ],
+   "duties": [
+    "Design tests that show what a campaign is worth",
+    "Explain the result to an advertiser"
+   ]
+  },
+  {
+   "title": "Cybersecurity Engineer",
+   "url": "https://smadexslu.applytojob.com/apply/bwMFflgnDS/Cybersecurity-Engineer",
+   "seen": "2026-12-25",
+   "team": "Security, Barcelona",
+   "family": "software",
+   "must": [
+    "about two years in security or IT audits",
+    "knowing ISO 27001 in practice",
+    "bringing order where there is none yet"
+   ],
+   "duties": [
+    "Write the security rules people really follow",
+    "Collect the evidence for the next audit"
+   ]
+  },
+  {
+   "title": "Supply Data Scientist Lead",
+   "url": "https://smadexslu.applytojob.com/apply/RWvRopMdWd/Supply-Data-Scientist-Lead",
+   "seen": "2026-12-25",
+   "team": "Data, Barcelona",
+   "family": "data",
+   "must": [
+    "seven years of data analysis",
+    "having led or coached analysts",
+    "excellent SQL"
+   ],
+   "duties": [
+    "Lead a team of two and analyse alongside them",
+    "Find out which auctions are worth entering"
+   ]
+  }
+ ],
+ "color": "#24364f"
+}

@@ -1,4 +1,4 @@
-# Barcelona by bike
+# Volta
 
 A 3D cycling game set in Barcelona, in the browser. Work in progress.
 

@@ -1,0 +1,443 @@
+{
+ "id": "bookline",
+ "name": "bookline",
+ "seen": "2026-12-25",
+ "site": "https://bookline.ai/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "A voice agent that answers the telephone of restaurants and hotels, day and night, since 2019 (bookline.ai)",
+  "Takes, changes and answers bookings by telephone, WhatsApp and Instagram (bookline.ai)",
+  "Customers can talk to the agent before the demo (advert Account Executive)",
+  "More than 2,000 agents at work, customers in 16 countries (adverts)",
+  "Office at Muntaner 200 (adverts)"
+ ],
+ "slots": {
+  "product": "the voice that answers the telephone",
+  "customer": "a rice restaurant in Cambrils",
+  "customers": "restaurants and hotels",
+  "mishap": "a table for two becomes a table for twelve"
+ },
+ "people": {
+  "a": {
+   "cast": "pre-ola",
+   "name": "Ariadna Freixa",
+   "title": "Runs the office on Muntaner",
+   "voice": {
+    "gender": "f",
+    "age": 37,
+    "accent": "Barcelona, Eixample",
+    "mood": "brisk, warm, used to be a waitress"
+   }
+  },
+  "b": {
+   "cast": "dad",
+   "name": "Bruno Grimaldi",
+   "title": "Teaches the voice to listen",
+   "voice": {
+    "gender": "m",
+    "age": 33,
+    "accent": "Naples, long in Barcelona",
+    "mood": "musical, talks with his hands, hears everything"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Pep"
+ },
+ "posters": [
+  "Dos or doce?",
+  "Half past nine is full",
+  "Let it ring. No: don't"
+ ],
+ "board": "What did the guest mean?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_doce",
+   "where": "poster",
+   "text": "\"Dos or doce?\" Two photographs. On the left a small table with a candle. On the right the same restaurant, twelve people, one candle."
+  },
+  {
+   "id": "h_paella",
+   "where": "demo",
+   "text": "A recording runs across the screen. Behind the guest one hears a street, a scooter, a baby. Bruno has marked every noise with a name. The scooter is called Vicente."
+  },
+  {
+   "id": "h_waitress",
+   "where": "bar",
+   "text": "A colleague with three plates on one arm: \"Ariadna taught us that. In her day she had the receiver between ear and shoulder, and a tray. She says the agent has it easy.\""
+  },
+  {
+   "id": "h_aunt",
+   "where": "desk",
+   "text": "Pep at the desk: \"The hardest tester is Bruno's aunt. She rings from Naples and orders for a christening, a dog and a cousin who may come. Nobody has ever got her into one booking.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Do not sit down yet! It is Saturday, half past nine, you are on a scooter, you are hungry, and you ring a restaurant. I am the restaurant. Rrring. ... Say something!",
+    "do": "phone",
+    "shot": "you",
+    "options": [
+     {
+      "text": "Hola! A table for ... wait. PEP! HOW MANY ARE WE? ... He does not know either.",
+      "tone": "funny",
+      "add": {
+       "craft": 1,
+       "fit": 6,
+       "nerve": 1
+      },
+      "sets": "laughed",
+      "then": "pep"
+     },
+     {
+      "text": "Good evening, two people, in twenty minutes? If you are full, just say so.",
+      "tone": "honest",
+      "add": {
+       "craft": 3,
+       "fit": 3
+      },
+      "then": "full"
+     },
+     {
+      "text": "Doce! No, dos! Dos! The candle, not the banquet!",
+      "tone": "bold",
+      "secret": "h_doce",
+      "add": {
+       "craft": 4,
+       "fit": 5,
+       "nerve": 2
+      },
+      "sets": "homework",
+      "then": "doce"
+     },
+     {
+      "text": "Good evening. I should like to make a reservation.",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -6
+      },
+      "then": "polite"
+     }
+    ]
+   },
+   "pep": {
+    "who": "b",
+    "say": "PERFECT! That is exactly how people telephone! Nobody ever knows how many they are. I have eight thousand recordings, and in every second one somebody shouts a name.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "full": {
+    "who": "a",
+    "say": "\"If you are full, just say so.\" For that sentence I would once have carried a table out onto the pavement for you.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "doce": {
+    "who": "b",
+    "say": "You have looked at the poster! Three weeks of my life, that little \"ce\". On the scooter one hears only \"do\". I dreamt of it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "polite": {
+    "who": "b",
+    "say": "On a scooter? At half past nine? You are the only calm person in the province.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Hear what the guest did not say",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A call from yesterday, word for word. The voice was friendly, the guest was happy, and the restaurant was not. In which line did it stop listening?",
+    "do": "point",
+    "shot": "screen",
+    "task": {
+     "kind": "spot",
+     "ask": "Where did it stop listening?",
+     "lines": [
+      "Guest: Hola, a table for Saturday at nine, please.",
+      "Voice: With pleasure. For how many people?",
+      "Guest: Six. Well, seven, with the pram.",
+      "Voice: A table for seven, on Saturday at nine.",
+      "Guest: Perfect. Merci, adéu!"
+     ],
+     "right": 3,
+     "near": [
+      2
+     ],
+     "good": {
+      "add": {
+       "craft": 10,
+       "fit": 3
+      },
+      "sets": "why",
+      "then": "pram"
+     },
+     "ok": {
+      "add": {
+       "craft": 3
+      },
+      "then": "near"
+     },
+     "bad": {
+      "add": {
+       "craft": -6
+      },
+      "then": "miss"
+     }
+    }
+   },
+   "pram": {
+    "who": "a",
+    "say": "A pram is not a guest. It does not eat, and it takes up the room of two who do. As a waitress I would have asked: \"Does the little one sleep, or does it need a high chair?\"",
+    "do": "nod",
+    "shot": "close"
+   },
+   "near": {
+    "who": "b",
+    "say": "Close. There the guest told us something, and one line later we did not hear it. We wrote down seven chairs, and an empty one stood in the way of the pram.",
+    "do": "think",
+    "shot": "close"
+   },
+   "miss": {
+    "who": "b",
+    "say": "That line is all right. Go back to the pram. Seven chairs for six people, and at nine o'clock a waiter with a pram and no idea.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Last week a gentleman booked a table for his anniversary. He told the voice for four minutes how they had met. It said: \"A table for two, at nine.\" It was correct. I listened to it three times. What is wrong there?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Nobody was pleased for him. The voice should pass that on, so that a person at the restaurant is.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "then": "pass"
+     },
+     {
+      "text": "He ought to have known at once whom he was telling it to. Say in the first sentence that it is a machine.",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "nerve": 6
+      },
+      "then": "first"
+     },
+     {
+      "text": "You would have had the receiver on your shoulder and no time either. But you would have remembered it at nine.",
+      "tone": "honest",
+      "secret": "h_waitress",
+      "add": {
+       "craft": 2,
+       "fit": 6,
+       "nerve": 1
+      },
+      "sets": "homework",
+      "then": "shoulder"
+     },
+     {
+      "text": "Nothing. The booking was successful.",
+      "tone": "safe",
+      "add": {
+       "craft": -1,
+       "fit": -8
+      },
+      "then": "nothing"
+     }
+    ]
+   },
+   "pass": {
+    "who": "b",
+    "say": "\"Anniversary, met on a ferry, she was seasick.\" One line in the booking. I will build that tomorrow. No, tonight.",
+    "do": "write",
+    "shot": "close"
+   },
+   "first": {
+    "who": "a",
+    "say": "Some people hang up when they hear it. I still think you are right. Whoever stays on the line then stays on purpose.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "shoulder": {
+    "who": "a",
+    "say": "... With a candle, without saying anything. Yes. That is what is missing. You know, in all these years nobody has explained my own problem to me so quickly.",
+    "do": "think",
+    "shot": "close"
+   },
+   "nothing": {
+    "who": "b",
+    "say": "You are the voice! Ariadna, it is sitting here!",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your questions. The kitchen is open for another five minutes.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Has your aunt got a table by now?",
+      "tone": "funny",
+      "secret": "h_aunt",
+      "add": {
+       "fit": 8,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "aunt"
+     },
+     {
+      "text": "What does Vicente the scooter do to a booking?",
+      "tone": "honest",
+      "secret": "h_paella",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "scooter"
+     },
+     {
+      "text": "What does a good waiter still do better than your voice?",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 5
+      },
+      "sets": "asked",
+      "then": "waiter"
+     },
+     {
+      "text": "What does a typical day look like?",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "day"
+     }
+    ]
+   },
+   "aunt": {
+    "who": "b",
+    "say": "No! She got as far as the dog. Then the voice asked: \"And how many guests is that?\" and she said: \"My child, that depends on the weather.\" It has a point, she has a point.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "scooter": {
+    "who": "b",
+    "say": "He swallows the end of every word. Half past becomes half, twelve becomes two. That is why I gave him a name. One should know one's enemies.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "waiter": {
+    "who": "a",
+    "say": "Lie. \"The kitchen is asking whether you would mind the terrace.\" The kitchen asks nothing. The terrace is empty. The guest is happy.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "day": {
+    "who": "b",
+    "say": "At one o'clock everybody rings. At nine everybody rings. In between we find out why.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Table for one, from the first of the month, by the window. Do we have a name for the booking? ... We do. Welcome."
+  },
+  {
+   "who": "b",
+   "say": "I repeat: ONE person. Not eleven. I just want to be sure."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "It is a no, for now. You heard the words, but not the scooter. Sit down in a loud bar for an evening and write down what people really order. Then ring me. Literally.",
+   "why": "They liked you, but you heard the words and not the person."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You are quick and clever. But a guest hears in the first hello whether somebody is pleased about the call. I was not sure. I am sorry.",
+   "why": "They believe that you can do it. They were not sure that you like guests."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "I told you that we were full, so to speak, and you said thank you and hung up. The good ones ask: \"And at half past ten?\" Not today.",
+   "why": "You let yourself be sent away too quickly."
+  }
+ },
+ "jobs": [
+  {
+   "title": "Sales Development Representative (SDR), Francia",
+   "url": "https://bookline.ai/trabaja-con-nosotros?role=7dc459f7-5778-463a-952e-c55e065c9280",
+   "seen": "2026-12-25",
+   "team": "Sales for France, internship in Barcelona",
+   "family": "sales",
+   "must": [
+    "French like a native speaker",
+    "no fear of the telephone",
+    "real curiosity about AI in sales"
+   ],
+   "duties": [
+    "Find restaurants in France that we could help",
+    "Ring their owners and arrange a first meeting"
+   ]
+  },
+  {
+   "title": "Account Executive (AE), España",
+   "url": "https://bookline.ai/trabaja-con-nosotros?role=e71920b3-514e-4e91-ae92-03b4cc2654d4",
+   "seen": "2026-12-25",
+   "team": "Sales for Spain, Barcelona",
+   "family": "sales",
+   "must": [
+    "Spanish as a mother tongue",
+    "negotiating until it is signed",
+    "order in the CRM"
+   ],
+   "duties": [
+    "Lead restaurants from first talk to signature",
+    "Hand them over so that the launch goes well"
+   ]
+  }
+ ],
+ "color": "#24364f"
+}

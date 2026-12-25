@@ -1,0 +1,450 @@
+{
+ "id": "onlive-ai",
+ "name": "Onlive.AI",
+ "seen": "2026-12-25",
+ "site": "https://onlive.site/",
+ "room": "glass",
+ "gift": "cap",
+ "facts": [
+  "Live video, AI advice and appointments inside online shops (onlive.site)",
+  "For things one does not buy in passing: cars, telephones, flats, cosmetics",
+  "An AI answers first and puts people through to a specialist",
+  "Also live shopping and video one can shop from"
+ ],
+ "slots": {
+  "product": "the video button",
+  "customer": "a car dealer in Manresa",
+  "customers": "online shops",
+  "mishap": "the camera only shows the ceiling"
+ },
+ "people": {
+  "a": {
+   "cast": "eng-pol",
+   "name": "Dídac Janer",
+   "title": "Runs the live floor",
+   "voice": {
+    "gender": "m",
+    "age": 31,
+    "accent": "Mataró",
+    "mood": "alert, soft-spoken, always has a spare cable"
+   }
+  },
+  "b": {
+   "cast": "hs-lena",
+   "name": "Frida Jansen",
+   "title": "Trains the people on camera",
+   "voice": {
+    "gender": "f",
+    "age": 36,
+    "accent": "Rotterdam",
+    "mood": "cheerful, frank, elegant down to the belt"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Arcadi"
+ },
+ "posters": [
+  "Just looking",
+  "Camera off. Really.",
+  "Light from the front"
+ ],
+ "board": "Eight of ten hang up",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_look",
+   "where": "poster",
+   "text": "\"Just looking.\" Below it: \"This is the most honest sentence in retail. It means: stay near, but do not breathe. F.\""
+  },
+  {
+   "id": "h_off",
+   "where": "demo",
+   "text": "The screen shows two versions of one button. \"Talk to an expert\": 2 of 10 stay. \"You see us. We do not see you.\": 7 of 10 stay. Nothing else is different."
+  },
+  {
+   "id": "h_slippers",
+   "where": "desk",
+   "text": "Arcadi at the desk: \"Frida's jacket is from Milan. Below the desk she wears slippers with ducks on them. In April she stood up in the middle of a broadcast. Sales doubled.\""
+  },
+  {
+   "id": "h_kettle",
+   "where": "bar",
+   "text": "At the bar: \"Dídac's father had a shop for lamps in Mataró. He never went up to a customer. He switched on a lamp next to them and went away again.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "And we are live! No, stay there, it is only a rehearsal. You are in the picture. I am holding a kettle, the sound is gone and forty people are watching. Help me!",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "I step up beside you, point at the spout and pour. For that nobody needs sound.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "fit": 3
+      },
+      "then": "pour"
+     },
+     {
+      "text": "A piece of paper: \"No sound. One minute. It is a good kettle.\"",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "then": "paper"
+     },
+     {
+      "text": "I whistle when the water boils.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "whistle"
+     },
+     {
+      "text": "I step out of the picture, so as not to disturb.",
+      "tone": "safe",
+      "add": {
+       "nerve": -6
+      },
+      "then": "out"
+     }
+    ]
+   },
+   "pour": {
+    "who": "a",
+    "say": "You stayed in the picture! Frida, they always run away! The last one is still in the corridor somewhere, I think.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "paper": {
+    "who": "b",
+    "say": "\"It is a good kettle.\" With that I would have sold nine. People love it when something goes wrong and nobody screams.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "whistle": {
+    "who": "a",
+    "say": "Now I would have to put the sound back on, just for that. It was only the cable, by the way. It is always the cable.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "out": {
+    "who": "b",
+    "say": "And now I am alone with a kettle. As so often in life.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out what they are afraid of",
+   "flag": "seen"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A shop for expensive cameras. There is a button: \"Talk to an expert, live\". Ten people press it. A friendly face appears, and eight of them close the window at once. The shop says: \"We need prettier experts.\" And you?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "They think that they can be seen. They are sitting there in pyjamas. That should be written on the button, before one presses it.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 1
+      },
+      "sets": "seen",
+      "then": "pyjamas"
+     },
+     {
+      "text": "\"You see us. We do not see you.\" And I bet that seven will stay.",
+      "tone": "bold",
+      "secret": "h_off",
+      "add": {
+       "craft": 8,
+       "nerve": 4
+      },
+      "sets": [
+       "seen",
+       "homework"
+      ],
+      "then": "seven"
+     },
+     {
+      "text": "I press it myself, at home, in the evening, on the sofa. And watch what my hand does.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "sets": "seen",
+      "then": "hand"
+     },
+     {
+      "text": "We train the experts to smile more.",
+      "tone": "safe",
+      "add": {
+       "craft": -6
+      },
+      "then": "smile"
+     },
+     {
+      "text": "Two of ten is a very good rate.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "nerve": -1
+      },
+      "then": "rate"
+     }
+    ]
+   },
+   "pyjamas": {
+    "who": "b",
+    "say": "One of them told us that she had held a cushion in front of her face. For a camera that was switched off! A good, thick cushion.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "seven": {
+    "who": "a",
+    "say": "Seven. Exactly. You stood in front of our screen. Two sentences, and we had been looking for prettier people for a month.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "hand": {
+    "who": "a",
+    "say": "Mine went to the lens. By itself. I had built the thing, I knew that it was off, and I still covered it with my thumb.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "smile": {
+    "who": "b",
+    "say": "A stranger who appears suddenly and smiles even more. Have you ever seen a horror film?",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "rate": {
+    "who": "a",
+    "say": "For the two of them, yes.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "In a shop people run from the salesperson. \"Just looking, thank you!\" Now they sit at home, at last nobody bothers them. And then we come in through the screen. Is that service, or have we followed them home?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "If they rang the bell, it is service. If you ring the bell, you have followed them home.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 5
+      },
+      "then": "bell"
+     },
+     {
+      "text": "Then take out everything that pops up by itself. All of it. And look if they still ask for you.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "pop"
+     },
+     {
+      "text": "Do it like the lamp shop in Mataró: switch something on, and go away again.",
+      "tone": "honest",
+      "secret": "h_kettle",
+      "add": {
+       "fit": 8,
+       "craft": 2
+      },
+      "sets": "homework",
+      "then": "lamp"
+     },
+     {
+      "text": "Customers today expect personal advice everywhere.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "expect"
+     }
+    ]
+   },
+   "bell": {
+    "who": "b",
+    "say": "Who rings the bell. ... I have a training course of two days about that. I believe it has just become shorter.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "pop": {
+    "who": "a",
+    "say": "The customers would say: \"But it brings us clicks.\" Yes. A stone in one's shoe brings attention, too.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "lamp": {
+    "who": "a",
+    "say": "... He switched it on and walked to the back. People stood there in the light and thought about their hall. I have never seen a better algorithm.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "expect": {
+    "who": "b",
+    "say": "I am a customer today. I expect to be left alone, and that somebody is there. Both. At once.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Ask us something. We see you, you see us, everybody is dressed. Ideal conditions.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Frida, may I see the ducks?",
+      "tone": "funny",
+      "secret": "h_slippers",
+      "add": {
+       "fit": 9
+      },
+      "sets": [
+       "laughed",
+       "asked",
+       "homework"
+      ],
+      "then": "ducks"
+     },
+     {
+      "text": "What can the AI tell a customer better than Frida, and what does it say worse?",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 4
+      },
+      "sets": "asked",
+      "then": "ai"
+     },
+     {
+      "text": "How long do you wait after \"just looking\"?",
+      "tone": "honest",
+      "secret": "h_look",
+      "add": {
+       "craft": 8
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "wait"
+     },
+     {
+      "text": "Who is good in front of a camera, although nobody expected it?",
+      "tone": "honest",
+      "add": {
+       "fit": 7
+      },
+      "sets": "asked",
+      "then": "good"
+     },
+     {
+      "text": "Which big brands do you work with?",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "fit": -3
+      },
+      "then": "brands"
+     }
+    ]
+   },
+   "ducks": {
+    "who": "b",
+    "say": "... You may. There. They are called Joan and Pep. In April forty people wrote to ask where one can buy them. We do not sell slippers. We should.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "ai": {
+    "who": "b",
+    "say": "It knows every size, at four in the morning, without a sigh. But it does not say: \"Honestly? Take the cheaper one.\" That is my best sentence.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "wait": {
+    "who": "a",
+    "say": "Until they touch the same thing for the second time. Online that is: until they scroll back up. That is when one switches on the lamp.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "good": {
+    "who": "b",
+    "say": "The shy ones. They look at the thing and not at themselves. We had a warehouse man with drills. People asked him about his weekend.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "brands": {
+    "who": "a",
+    "say": "They are on the website, in grey, one beside the other. You were just looking.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "And ... cut! We are keeping that one. No second take."
+  },
+  {
+   "who": "a",
+   "say": "Monday at nine. Shoes are optional, a spare cable is not."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "a",
+   "say": "Not today. You wanted to change the face, and it was about the person in front of it. Sit down beside somebody who is buying something expensive online. Watch their hands, not the screen.",
+   "why": "They liked you, but you did not see what the customers were shy of."
+  },
+  "fit": {
+   "who": "b",
+   "say": "Everything about you was well lit. I should have liked to see the slippers as well, so to speak. I say that with great affection, and it is a no.",
+   "why": "They believe that you are good. They would have liked to see a bit more of the real you."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "When the sound was gone, you looked for the way out. That is human! But we are live here, every day, and something is always gone. Not yet.",
+   "why": "They needed somebody who stays in the picture when something fails."
+  }
+ },
+ "open": [
+  "sales",
+  "software",
+  "customers"
+ ],
+ "jobs": [],
+ "color": "#24364f"
+}

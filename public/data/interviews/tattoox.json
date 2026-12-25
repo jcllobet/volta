@@ -1,0 +1,428 @@
+{
+ "id": "tattoox",
+ "name": "Tattoox",
+ "seen": "2026-12-25",
+ "site": "https://tattoox.com/",
+ "room": "loft",
+ "gift": "cap",
+ "facts": [
+  "Teaches tattooing online, with more than 3,500 students so far (tattoox.com)",
+  "Sells machines, inks and synthetic skin for practising (tattoox.com)",
+  "Wants tattooists to be recognised as artists and to live from it (tattoox.com)",
+  "Has just started an account in English (tattoox.com)",
+  "Office on Carrer de Llull (address)"
+ ],
+ "slots": {
+  "product": "the lesson about straight lines",
+  "customer": "a beginner in Zaragoza",
+  "customers": "students with shaky hands",
+  "mishap": "the rose looks like a cabbage"
+ },
+ "people": {
+  "a": {
+   "cast": "eng_man",
+   "name": "Rubén Gimeno",
+   "title": "Runs the academy",
+   "voice": {
+    "gender": "m",
+    "age": 40,
+    "accent": "Barcelona, La Verneda",
+    "mood": "relaxed, serious about craft"
+   }
+  },
+  "b": {
+   "cast": "shopper_woman",
+   "name": "Vera Franch",
+   "title": "Teaches straight lines",
+   "voice": {
+    "gender": "f",
+    "age": 36,
+    "accent": "Alcoi",
+    "mood": "strict hand, soft voice"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Kira"
+ },
+ "posters": [
+  "Breathe out, then draw",
+  "A cabbage is a start",
+  "Spell it twice"
+ ],
+ "board": "What does the hand do?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_spell",
+   "where": "poster",
+   "text": "\"Spell it twice.\" Underneath, in beautiful letters on synthetic skin: \"No regerts.\" \"Vera, first year. She hung it up herself.\""
+  },
+  {
+   "id": "h_banana",
+   "where": "bar",
+   "text": "On the bar lies a banana with a perfect swallow on it. A colleague: \"Everybody here begins with fruit. Bananas forgive. Oranges are liars. Nobody talks about the kiwi.\""
+  },
+  {
+   "id": "h_breath",
+   "where": "demo",
+   "text": "A video without sound: a hand, a line, twelve centimetres long. In the corner runs a curve, it is the breath of the one who is drawing. The line is made exactly where the curve goes down."
+  },
+  {
+   "id": "h_first",
+   "where": "desk",
+   "text": "Kira at the desk pulls up her sleeve: \"My dog. He looks like a potato. It is Rubén's very first one, from back then. He wants to repair it every year. Over my dead body.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Do not bump into the table. ... Not yet ... now. Good. This is synthetic skin, nobody is suffering. I need a word for the next line. Four letters. It stays there for ever, so take your time. But not too long.",
+    "do": "write",
+    "shot": "close",
+    "options": [
+     {
+      "text": "\"Casa\". It has only round letters, and those are the hard ones, aren't they?",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 4
+      },
+      "then": "casa"
+     },
+     {
+      "text": "None. First show me the line. Only a line. If it is good, one does not need a word.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 5
+      },
+      "then": "line"
+     },
+     {
+      "text": "\"Oops\".",
+      "tone": "funny",
+      "add": {
+       "fit": 8
+      },
+      "sets": "laughed",
+      "then": "oops"
+     },
+     {
+      "text": "\"Love\", perhaps?",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -2
+      },
+      "then": "love"
+     }
+    ]
+   },
+   "casa": {
+    "who": "b",
+    "say": "They are. Anybody can do an I. An S shows you who somebody is. Rubén's S looks like a road in the Pyrenees.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "line": {
+    "who": "a",
+    "say": "That is how my teacher began. One line, for three months. I hated him. I ring him every year on his birthday.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "oops": {
+    "who": "a",
+    "say": "That is the bestseller among the students. Mostly unintentionally.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "love": {
+    "who": "b",
+    "say": "Number four hundred and six. ... No, it is fine. The V is good practice.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "See what the hand is doing",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A student in Zaragoza sends a photo. Twenty lines on synthetic skin, and all of them wobble. She writes: \"I have no talent, have I?\" You only see the lines, not her. What do you answer?",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "That it is not talent. She is drawing with her fingers. She should put the hand down and move the whole arm.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 3
+      },
+      "sets": "why",
+      "then": "arm"
+     },
+     {
+      "text": "Ask when she breathes. Every line wobbles in the same place. There she is holding her breath.",
+      "tone": "bold",
+      "secret": "h_breath",
+      "add": {
+       "craft": 10,
+       "fit": 3
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "breath"
+     },
+     {
+      "text": "\"Great, keep it up!\"",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -2,
+       "nerve": -2
+      },
+      "then": "great"
+     },
+     {
+      "text": "That she should buy a better machine.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "fit": -3
+      },
+      "then": "machine"
+     }
+    ]
+   },
+   "arm": {
+    "who": "b",
+    "say": "From the shoulder. Like somebody who is painting a wall. She sent me twenty new ones the next day. Number eighteen was so straight that I showed it to Rubén.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "breath": {
+    "who": "b",
+    "say": "Always after two centimetres! You saw that? People breathe in, get a fright, and stop. I say: hum something. Then one has to breathe out.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "great": {
+    "who": "a",
+    "say": "She knows that it is not great. Now she thinks that we have not looked.",
+    "do": "think",
+    "shot": "close"
+   },
+   "machine": {
+    "who": "a",
+    "say": "We do sell machines. And precisely for that reason I do not say it. The most expensive one also wobbles.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now the serious one. We teach a craft on a screen. And at some point one of our students has real skin in front of them, warm, and it moves, and it belongs to somebody. Can one learn that from us?",
+    "do": "lean",
+    "shot": "two",
+    "options": [
+     {
+      "text": "The hand, yes. The rest only next to somebody who can do it. Then say on the first day where your course ends.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 5,
+       "nerve": 1
+      },
+      "then": "ends"
+     },
+     {
+      "text": "No. And whoever finishes your course should know that they are now allowed to begin, and not that they are done.",
+      "tone": "bold",
+      "add": {
+       "craft": 3,
+       "nerve": 8
+      },
+      "then": "begin"
+     },
+     {
+      "text": "Ask Kira. She wears the answer on her arm, and she does not want it any other way.",
+      "tone": "honest",
+      "secret": "h_first",
+      "add": {
+       "craft": 1,
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": "homework",
+      "then": "kira"
+     },
+     {
+      "text": "Online learning is the future.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "future"
+     }
+    ]
+   },
+   "ends": {
+    "who": "b",
+    "say": "I tell them in the first lesson. \"After this you need a person who takes the needle out of your hand.\" Some are disappointed. Those are the ones I like to see leave.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "begin": {
+    "who": "a",
+    "say": "I would like to print that on the certificate. \"You may now begin.\" In your handwriting, Vera. Not in mine.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "kira": {
+    "who": "a",
+    "say": "... The potato. She held my hand while I was doing it. SHE held MINE. That is the part that is missing in the video. I do not know how one films that.",
+    "do": "think",
+    "shot": "close"
+   },
+   "future": {
+    "who": "b",
+    "say": "Skin is the present.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Go ahead, ask. Everything except \"Does it hurt?\" Everybody asks that, and the answer is yes.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What happened to the kiwi?",
+      "tone": "funny",
+      "secret": "h_banana",
+      "add": {
+       "fit": 9,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "kiwi"
+     },
+     {
+      "text": "Vera, why did you hang up the one with the spelling mistake?",
+      "tone": "honest",
+      "secret": "h_spell",
+      "add": {
+       "craft": 3,
+       "fit": 7
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "spell"
+     },
+     {
+      "text": "To whom do you say that this is not the right trade for them?",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "fit": 1,
+       "nerve": 7
+      },
+      "sets": "asked",
+      "then": "not"
+     },
+     {
+      "text": "How many hours does the course have?",
+      "tone": "safe",
+      "add": {
+       "fit": -2,
+       "nerve": -4
+      },
+      "then": "hours"
+     }
+    ]
+   },
+   "kiwi": {
+    "who": "b",
+    "say": "We do not talk about it. ... It was the hair. It was like tattooing an uncle. Rubén needed fresh air.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "spell": {
+    "who": "b",
+    "say": "Because it is my straightest line from that year. The hand was perfect. The head was at the beach. Both have to be there, that is why it hangs there.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "not": {
+    "who": "a",
+    "say": "To whoever cannot say no. One day somebody wants the name of a person they met on Friday. Then you have to be able to put the needle down and make coffee.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "hours": {
+    "who": "b",
+    "say": "The course has an end. The S does not.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Breathe out. ... Now. Yes. That was a straight line, from the door to here."
+  },
+  {
+   "who": "a",
+   "say": "Welcome. You are staying, like everything here. Kira will show you the fruit basket."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not yet. You looked at the picture, and I had wanted you to look at the hand. Draw one line today. Then nineteen more. Keep them all. In a month you ring again and bring me the last one.",
+   "why": "They liked you, but you saw the result and not the movement."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You are certain of yourself, that is good. But somebody is lying in front of you, and they are nervous. You did not ask us once how we were. It is a no. No ink, no hard feelings.",
+   "why": "They see your ability. They missed the calm eye for the other person."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "I suggested nonsense to you. A dolphin with sunglasses. You said: \"Sure.\" In our trade it stays there for sixty years. Learn to put the needle down. Then come back.",
+   "why": "You did not say no when it was needed."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "marketing",
+  "design",
+  "customers"
+ ],
+ "color": "#24364f"
+}

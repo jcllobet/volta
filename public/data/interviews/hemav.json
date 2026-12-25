@@ -1,0 +1,439 @@
+{
+ "id": "hemav",
+ "name": "Hemav",
+ "seen": "2026-12-25",
+ "site": "https://hemav.com/",
+ "room": "garden",
+ "gift": "cap",
+ "facts": [
+  "LAYERS predicts harvests for sugarcane, corn, soy, wheat and cotton (hemav.com)",
+  "Combines pictures from several satellites with soil, water stress and vigour, updated weekly per parcel (hemav.com)",
+  "A sample on the site shows a prediction of 84.2 tonnes of cane per hectare (hemav.com)",
+  "Recommends for each parcel whether to bring the harvest forward or to wait (hemav.com)"
+ ],
+ "slots": {
+  "product": "the map with the harvest forecast",
+  "customer": "an agronomist in Lleida",
+  "customers": "growers",
+  "mishap": "the map takes a greenhouse for a lake"
+ },
+ "people": {
+  "a": {
+   "cast": "tit-marta",
+   "name": "Roser Piñol",
+   "title": "Runs the harvest forecasts",
+   "voice": {
+    "gender": "f",
+    "age": 38,
+    "accent": "Les Garrigues",
+    "mood": "earthy, impatient, reads clouds"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Wellington Rocha",
+   "title": "Knows sugarcane",
+   "voice": {
+    "gender": "m",
+    "age": 41,
+    "accent": "São Paulo state, in Barcelona",
+    "mood": "slow, smiling, never in a hurry with a plant"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Bruna"
+ },
+ "posters": [
+  "That is not a lake",
+  "Ask the boots",
+  "Week 30, no clouds!"
+ ],
+ "board": "Cow, cloud or drought?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_boots",
+   "where": "poster",
+   "text": "\"Ask the boots.\" Beneath it stands a real pair, still muddy, with a label: \"Lent to: everybody who says 'according to the data'.\""
+  },
+  {
+   "id": "h_lake",
+   "where": "demo",
+   "text": "A satellite picture with a bright blue spot, circled in red: \"Lake, 2 hectares\". Underneath: \"Tomatoes, under plastic. The owner has asked for a boat.\""
+  },
+  {
+   "id": "h_smell",
+   "where": "desk",
+   "text": "Bruna: \"Wellington can tell from a photograph if the cane is thirsty. He says that the leaves roll up like somebody pulling up a collar.\""
+  },
+  {
+   "id": "h_rain",
+   "where": "bar",
+   "text": "Somebody at the bar is laughing: \"Roser looks at the weather in eleven countries before breakfast. And then she gets wet on her bike, here, every time.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Come and see. A field from seven hundred kilometres up. Here everything is green, and there is one brown spot. She says drought. I say cow. Lunch depends on it. What do you say?",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "Show me last week. A drought stays where it is, a cow does not.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "nerve": 2
+      },
+      "then": "week"
+     },
+     {
+      "text": "Is there somebody down there whom we could simply ring?",
+      "tone": "honest",
+      "add": {
+       "fit": 4,
+       "craft": 2
+      },
+      "then": "ring"
+     },
+     {
+      "text": "A very thirsty cow. Then you both pay.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "both"
+     },
+     {
+      "text": "Neither. That is a rain cloud, and it is on its way to your bicycle.",
+      "tone": "funny",
+      "secret": "h_rain",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "sets": [
+       "homework",
+       "laughed"
+      ],
+      "then": "bike"
+     },
+     {
+      "text": "That needs a thorough analysis with artificial intelligence.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "craft": -3
+      },
+      "then": "ai"
+     }
+    ]
+   },
+   "bike": {
+    "who": "a",
+    "say": "Eleven countries I had this morning! Eleven! And who looks at Barcelona? Nobody! ... Is it really coming?",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "week": {
+    "who": "a",
+    "say": "Last week ... it was over there. It has WALKED. Fine. Fine! What do you want to eat, Wellington?",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ring": {
+    "who": "b",
+    "say": "There is. His name is Tonet. He says: \"That is my car.\" ... We have both lost, Roser.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "both": {
+    "who": "a",
+    "say": "I like this person already. We are having rice, there is enough for three.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ai": {
+    "who": "b",
+    "say": "We have some. It says: \"Object, brown.\"",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find the week that is lying",
+   "flag": "weekfound"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "One field of cane, five weeks, one number for how green it is. This morning the forecast for it fell off a cliff, and the customer is on line two. Which week do you distrust?",
+    "do": "write",
+    "shot": "board",
+    "task": {
+     "kind": "spot",
+     "ask": "Which measurement is lying?",
+     "lines": [
+      "Week 27: 0.61",
+      "Week 28: 0.64",
+      "Week 29: 0.22",
+      "Week 30: 0.66",
+      "Week 31: 0.67"
+     ],
+     "right": [
+      2
+     ],
+     "good": {
+      "add": {
+       "craft": 8,
+       "nerve": 1
+      },
+      "sets": "weekfound",
+      "then": "cloud"
+     },
+     "ok": {
+      "add": {
+       "craft": 1
+      },
+      "sets": "weekfound",
+      "then": "cloud"
+     },
+     "bad": {
+      "add": {
+       "craft": -8,
+       "fit": -1
+      },
+      "then": "plant"
+     }
+    }
+   },
+   "cloud": {
+    "who": "b",
+    "say": "A plant does not die on Monday and stand there greener the Monday after. That was a cloud. It passed, and our forecast believed it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "plant": {
+    "who": "b",
+    "say": "Look at the one in the middle. It drops to a third, and a week later all is well again. No plant can do that. Clouds can.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Our page says: 84.2 tonnes per hectare. A man looks at me, he has been cutting cane for thirty years, and he asks: \"What is the point two?\" I liked him very much. What is the point two?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Vanity. Tell him: between eighty and eighty-eight, and what would push it up or down.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "then": "range"
+     },
+     {
+      "text": "The part you should leave out until he has told you what he expects himself.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8
+      },
+      "then": "himself"
+     },
+     {
+      "text": "The result of a very precise algorithm.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -5
+      },
+      "then": "precise"
+     },
+     {
+      "text": "The stalk that he takes home for his children.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "stalk"
+     }
+    ]
+   },
+   "range": {
+    "who": "a",
+    "say": "Eighty to eighty-eight. With that he can order lorries. With point two he can only order point two lorries.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "himself": {
+    "who": "b",
+    "say": "He said eighty-five. Without a satellite. We wrote both numbers down, his and ours, and in October we ate together.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "precise": {
+    "who": "b",
+    "say": "He would have nodded, very politely. And then he would have asked his neighbour.",
+    "do": "think",
+    "shot": "close"
+   },
+   "stalk": {
+    "who": "b",
+    "say": "That is true! You peel it and chew it! Now I am homesick, thank you very much.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your turn, and then I must look at the sky. What would you like to know?",
+    "do": "stand",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Which forecast went wrong last season, and what did you see too late?",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "late"
+     },
+     {
+      "text": "Did the man with the tomatoes get his boat?",
+      "tone": "funny",
+      "secret": "h_lake",
+      "add": {
+       "fit": 9
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "boat"
+     },
+     {
+      "text": "Who had the boots on last, and what did they find out?",
+      "tone": "honest",
+      "secret": "h_boots",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "boots"
+     },
+     {
+      "text": "How does a leaf pull up its collar? Can you show me?",
+      "tone": "honest",
+      "secret": "h_smell",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "collar"
+     },
+     {
+      "text": "How many satellites do you use?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "sat"
+     }
+    ]
+   },
+   "late": {
+    "who": "a",
+    "say": "One that had been cut already. We were forecasting stubble. For ten days. Very precisely.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "boat": {
+    "who": "a",
+    "say": "A small one, made of paper, from one of our maps. It stands on his tractor. He sends us photos of it, when it rains.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "boots": {
+    "who": "b",
+    "say": "I did. The field was green because it was full of weeds. From above, weeds are a wonderful harvest.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "collar": {
+    "who": "b",
+    "say": "Like this. ... From the edges, inwards. At midday, when it wants to be left alone. I do it myself in August.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sat": {
+    "who": "a",
+    "say": "Enough. The question is always who is standing under them.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes! We take you. Outlook: changeable, sunny later. Monday, and bring something for the rain, my forecasts are only good for other people."
+  },
+  {
+   "who": "b",
+   "say": "You get the boots. Everybody here has one field. We will find you one that is honest."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "No, friend. You believed the cliff. When something living changes overnight, first doubt the picture. Look at one tree in your street every morning for a month. Then write to me about it.",
+   "why": "They liked you, but you believed the picture more than the plant."
+  },
+  "fit": {
+   "who": "a",
+   "say": "It is a no, I will be quick, that is kinder. You talked about the field and never about the one who gets up at five for it. He notices that. I noticed it, too.",
+   "why": "They believe that you can do the work. They missed a question about the grower."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "The man with thirty years looked at you, and you were ready to give him our number and his at once. He does not want to be right. He wants somebody to think with. Come back in the dry season.",
+   "why": "You had a view of your own, and you let go of it out of respect."
+  }
+ },
+ "open": [
+  "data",
+  "science",
+  "sales"
+ ],
+ "jobs": [],
+ "color": "#24364f"
+}

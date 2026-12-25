@@ -1,0 +1,447 @@
+{
+ "id": "paack",
+ "name": "Paack",
+ "seen": "2026-12-25",
+ "site": "https://www.paack.co/",
+ "room": "factory",
+ "gift": "cap",
+ "facts": [
+  "Delivers parcels for online shops, scheduled, on the same day or within 24 to 48 hours (paack.co)",
+  "Gives a first-attempt success rate of 99 % (paack.co)",
+  "Cold shipping with the temperature watched all the way (paack.co)",
+  "Covers the Iberian Peninsula and the Balearic Islands, with automated logistics centres (paack.co)"
+ ],
+ "slots": {
+  "product": "the hour you can choose",
+  "customer": "a lady on the fifth floor in Sarrià",
+  "customers": "online shops",
+  "mishap": "the parcel waits politely in front of the wrong door"
+ },
+ "people": {
+  "a": {
+   "cast": "student_m",
+   "name": "Pol Recasens",
+   "title": "Runs the evening routes",
+   "voice": {
+    "gender": "m",
+    "age": 28,
+    "accent": "Sant Andreu",
+    "mood": "wiry, quick, former rider"
+   }
+  },
+  "b": {
+   "cast": "eng_man",
+   "name": "Lamine Ochoa",
+   "title": "Draws the routes",
+   "voice": {
+    "gender": "m",
+    "age": 39,
+    "accent": "Hospitalet",
+    "mood": "methodical, warm, loves one-way streets"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "recep_woman",
+  "name": "Encarna"
+ },
+ "posters": [
+  "7 pm is not 6:40",
+  "Ring once. Wait.",
+  "Mind the dog"
+ ],
+ "board": "Doors that do not open",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_dog",
+   "where": "poster",
+   "text": "\"Mind the dog.\" Beneath it a map of the city with little paws: green, yellow, red. By the only red one it says: \"Chihuahua.\""
+  },
+  {
+   "id": "h_lift",
+   "where": "demo",
+   "text": "A route on the screen, 62 stops. Next to one of them, in capitals: \"5TH FLOOR, NO LIFT, SHE HAS A STRING AND A BASKET. Brilliant woman.\""
+  },
+  {
+   "id": "h_parcel",
+   "where": "desk",
+   "text": "Encarna is signing for a parcel: \"It is for the neighbours. We are a parcel company, and we take in parcels for the whole street. Every day. Nobody sees the joke but me.\""
+  },
+  {
+   "id": "h_shoes",
+   "where": "bar",
+   "text": "\"Before he draws a new route, Lamine walks it,\" says somebody. \"On foot. His wife gave him insoles for their anniversary. He was moved.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Finally! Montserrat? No? You are not Montserrat. Three people have come in here today, and none of them is Montserrat, and I have her parcel. What would you do with it?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Read the label again, slowly. Perhaps it is not her first name.",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 3
+      },
+      "then": "label"
+     },
+     {
+      "text": "Ring her. Somebody is looking out of a window right now and waiting.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "then": "window"
+     },
+     {
+      "text": "Give it here. For ten minutes I can be Montserrat.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "montse"
+     },
+     {
+      "text": "Give it to Encarna. She takes in parcels for the whole street anyway.",
+      "tone": "funny",
+      "secret": "h_parcel",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "sets": [
+       "homework",
+       "laughed"
+      ],
+      "then": "encarna"
+     },
+     {
+      "text": "Send it back to the sender, according to the process.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -3
+      },
+      "then": "back"
+     }
+    ]
+   },
+   "encarna": {
+    "who": "b",
+    "say": "Seven she has today! For the hairdresser, for the dentist, for a man called Quim. We are the neighbours that we write on the card.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "label": {
+    "who": "b",
+    "say": "\"Carrer de Montserrat.\" ... Pol. It is the street. It is the STREET, Pol.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "window": {
+    "who": "a",
+    "say": "That is how I started. I used to look up, there was always a curtain moving. One learns to wave.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "montse": {
+    "who": "a",
+    "say": "Signature here. No! Stop! Give me back the pen! Lamine, that would really have been signed!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "back": {
+    "who": "b",
+    "say": "It has just come from there. It knows the way better than you do.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Keep four promises in one morning",
+   "flag": "promise"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "One van, four parcels, the depot is in Zona Franca. I give you what was promised to people. You give me the order. Careful: my first computer got this wrong as well.",
+    "do": "point",
+    "shot": "board",
+    "task": {
+     "kind": "order",
+     "ask": "Which stop comes first?",
+     "items": [
+      "Dog food, two streets from the depot, any time before 20:00",
+      "Flowers, Sarrià, between 10 and 11",
+      "Fish on ice, Gràcia, between 9 and 10",
+      "Television, Horta, between 12 and 13, two people carry"
+     ],
+     "right": [
+      2,
+      1,
+      3,
+      0
+     ],
+     "good": {
+      "add": {
+       "craft": 10,
+       "nerve": 2
+      },
+      "sets": "promise",
+      "then": "good"
+     },
+     "ok": {
+      "add": {
+       "craft": 3
+      },
+      "sets": "promise",
+      "then": "okay"
+     },
+     "bad": {
+      "add": {
+       "craft": -7,
+       "fit": -1
+      },
+      "then": "bad"
+     }
+    }
+   },
+   "good": {
+    "who": "b",
+    "say": "And the dog food last, although it is round the corner. Everybody wants to throw that out first. It is so close! It is a trap that barks.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "okay": {
+    "who": "a",
+    "say": "That works. Nearly. Somebody is standing in the hall with a vase and looking at the clock, but it works.",
+    "do": "think",
+    "shot": "close"
+   },
+   "bad": {
+    "who": "b",
+    "say": "You went by the distance. So did my first computer. The dog was happy, and the fish was not.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "We promise a lady seven o'clock. She types that with one finger, on the sofa. And then there is somebody in the rain on the Ronda, and it is ten to seven. I was that somebody. Is the promise fair?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Only if the route already has the rain in it. Whoever makes the promise must also plan the traffic.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "rain"
+     },
+     {
+      "text": "Not if only he pays for it. Then you have to be able to ring the lady: ten past.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "ten"
+     },
+     {
+      "text": "Punctuality is a question of attitude.",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "fit": -5
+      },
+      "then": "attitude"
+     },
+     {
+      "text": "How is the lady with the finger? Does she at least open the door?",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "finger"
+     }
+    ]
+   },
+   "rain": {
+    "who": "b",
+    "say": "Eleven minutes for rain, I put them in. Then they said that I was making the routes slow. I left them in.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ten": {
+    "who": "a",
+    "say": "Do you know what she says when you ring? \"Oh, take your time, dear, I am here.\" Nearly every time! It is only the silence that makes people angry.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "attitude": {
+    "who": "a",
+    "say": "My attitude was excellent. My tyre was flat.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "finger": {
+    "who": "a",
+    "say": "In a dressing gown, with a mandarin for me. In December always with a mandarin.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now it is your turn. You have a window from now until quarter past.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Ninety-nine out of a hundred at the first try. What happens with the hundredth?",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "hundredth"
+     },
+     {
+      "text": "What did the chihuahua do?",
+      "tone": "funny",
+      "secret": "h_dog",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "dog"
+     },
+     {
+      "text": "Does the lady with the basket still get her parcels by the string?",
+      "tone": "honest",
+      "secret": "h_lift",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "basket"
+     },
+     {
+      "text": "What do you see on foot that is not on the map?",
+      "tone": "honest",
+      "secret": "h_shoes",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "foot"
+     },
+     {
+      "text": "What about parking?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "parking"
+     }
+    ]
+   },
+   "hundredth": {
+    "who": "b",
+    "say": "That one has its own list, and I read it in the evening, by name. Mostly it is a doorbell with the name of the people from before.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "dog": {
+    "who": "a",
+    "say": "Nothing. It looked at me. For the whole four minutes. I have never been read like that.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "basket": {
+    "who": "a",
+    "say": "Of course. Up to three kilos. Above that, she says, we have to talk about it, and then there is vermouth.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "foot": {
+    "who": "b",
+    "say": "Steps. Benches. Where the school comes out at five. The map says two minutes. The school says twelve.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "parking": {
+    "who": "a",
+    "say": "Ha! ... Ha ha! Lamine, somebody has asked about parking!",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Delivered! At the first try! Sign here, no, that is Montserrat's. Here. Welcome."
+  },
+  {
+   "who": "b",
+   "say": "You start at eight. Not at 7:40. Here that is also unpunctual."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not this time. You took the short way, and it is about the promised one. Ride along with somebody for one morning, any van, any trade. After four stops you will see the city differently.",
+   "why": "They liked you, but you went by distance and not by promise."
+  },
+  "fit": {
+   "who": "a",
+   "say": "It is a no. You planned very well, and in your plan nobody got wet. I was the one who got wet for six years, so I notice that. Do not take it amiss.",
+   "why": "They believe that you can do the work. They missed the driver in your plan."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "\"By seven!\" they shout, and you said \"by seven\", and we both knew that it was going to be ten past. Say ten past. At seven, that is the only thing people want to hear. Ring here again.",
+   "why": "You knew that it would be late, and you did not say so."
+  }
+ },
+ "open": [
+  "operations",
+  "software",
+  "hands"
+ ],
+ "jobs": [],
+ "color": "#24364f"
+}

@@ -1,0 +1,438 @@
+{
+ "id": "danelfin",
+ "name": "Danelfin",
+ "seen": "2026-12-25",
+ "site": "https://danelfin.com/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Scores shares on the stock market with AI (sheet)",
+  "A fintech, danelfin.com (sheet)"
+ ],
+ "slots": {
+  "product": "the page with the scores",
+  "customer": "a private investor in Gavà",
+  "customers": "private investors",
+  "mishap": "the score arrives a day late and is proud of it"
+ },
+ "people": {
+  "a": {
+   "cast": "chore_man",
+   "name": "Lluc Ribas",
+   "title": "Runs the scores",
+   "voice": {
+    "gender": "m",
+    "age": 45,
+    "accent": "Girona",
+    "mood": "cautious, dry, never gives tips"
+   }
+  },
+  "b": {
+   "cast": "pre-ola",
+   "name": "Milena Popescu",
+   "title": "Hunts for wishful thinking",
+   "voice": {
+    "gender": "f",
+    "age": 36,
+    "accent": "Cluj, in Barcelona",
+    "mood": "severe, funny, always asks once more"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Eudald"
+ },
+ "posters": [
+  "The past flatters",
+  "No tips. Not even you.",
+  "Says who?"
+ ],
+ "board": "Coin against model",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_coin",
+   "where": "demo",
+   "text": "A chart with two lines, \"Model\" and \"Coin\". Beside it lies a real coin on a velvet cushion. A note: \"Tossed every morning at nine. Had a brilliant April. We do not talk about April.\""
+  },
+  {
+   "id": "h_past",
+   "where": "poster",
+   "text": "\"The past flatters.\" Underneath, by hand: \"Especially if somebody has already told it how the story ends.\""
+  },
+  {
+   "id": "h_tips",
+   "where": "desk",
+   "text": "Eudald, softly: \"I have asked them for a tip every day for three years. This morning Lluc gave me one. He said: take an umbrella.\""
+  },
+  {
+   "id": "h_dentist",
+   "where": "bar",
+   "text": "\"Milena once turned down an idea because it was too good,\" says somebody at the bar. \"The boy was in tears. Later he thanked her. He calls it the dentist day.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Hold out your hand. It is nine o'clock, and I have a cold, so you toss. Heads: the market goes up today. Tails: down. ... What do you say while it is in the air?",
+    "do": "point",
+    "shot": "over",
+    "options": [
+     {
+      "text": "That I want to know how often it has been right before I look.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "nerve": 3
+      },
+      "then": "often"
+     },
+     {
+      "text": "Nothing. I just noticed that I hope for heads. That is already the problem, is it not?",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 2
+      },
+      "then": "hope"
+     },
+     {
+      "text": "\"Best of three.\"",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "three"
+     },
+     {
+      "text": "Heads. I have a feeling for things like that.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "feeling"
+     }
+    ]
+   },
+   "often": {
+    "who": "b",
+    "say": "Fifty-one times in a hundred. In April sixty. He nearly gave it an office in April.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hope": {
+    "who": "a",
+    "say": "That is it, the whole of it. We have a great deal of mathematics here, so that hope does not get in.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "three": {
+    "who": "b",
+    "say": "That is exactly how people treat their shares.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "feeling": {
+    "who": "a",
+    "say": "Everybody has. They come in pairs: first the feeling, then the telephone call.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out why it looks too good",
+   "flag": "good"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A colleague has found a new signal. He tried it on the past ten years: it would have won every year. Every single one! He has already told his parents. You have one question. Which?",
+    "do": "write",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "On the day it decided, did it already know something that nobody could have known that day?",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 1
+      },
+      "sets": "good",
+      "then": "know"
+     },
+     {
+      "text": "\"Who told it the ending?\" And then I would buy him a coffee.",
+      "tone": "bold",
+      "secret": "h_past",
+      "add": {
+       "craft": 9,
+       "nerve": 5
+      },
+      "sets": [
+       "good",
+       "homework"
+      ],
+      "then": "ending"
+     },
+     {
+      "text": "How soon can we put it on the page?",
+      "tone": "safe",
+      "add": {
+       "craft": -5
+      },
+      "then": "soon"
+     },
+     {
+      "text": "If he can make it a bit better still.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "nerve": -1
+      },
+      "then": "better"
+     }
+    ]
+   },
+   "know": {
+    "who": "b",
+    "say": "The annual figures. It had them on the first of January. They come out in March. For ten years it had been reading tomorrow's newspaper.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ending": {
+    "who": "a",
+    "say": "The coffee is important. That is what Milena forgets. She says \"no\" and goes back to her desk.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "soon": {
+    "who": "b",
+    "say": "And on the first real morning it does not know what to do. Because it is the first morning without tomorrow's newspaper.",
+    "do": "think",
+    "shot": "close"
+   },
+   "better": {
+    "who": "a",
+    "say": "Better than always? ... I think I will go for a little walk.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "This came in the night, from a customer: \"If your scores are so good, why do you sell them to me and not keep them?\" He is getting an answer at noon. I have thrown away fourteen. Dictate me the fifteenth.",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That a score is not a promise. It tilts the odds a little, and you still have to be able to sleep.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "then": "tilt"
+     },
+     {
+      "text": "\"Because then I would have to stop showing when I am wrong.\"",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "show"
+     },
+     {
+      "text": "\"Because my colleague tells everybody everything anyway.\"",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "tells"
+     },
+     {
+      "text": "\"Wait until next year.\"",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "fit": -3
+      },
+      "then": "wait"
+     }
+    ]
+   },
+   "tilt": {
+    "who": "a",
+    "say": "\"You still have to be able to sleep.\" He wrote at ten past three in the morning. I think that is the sentence he was looking for.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "show": {
+    "who": "b",
+    "say": "That one is good. That one hurts a bit. Lluc, that is the fifteenth, you may throw the others away.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "tells": {
+    "who": "b",
+    "say": "I have never told anybody anything. Except where the mistakes are. All right: everybody, everything.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "wait": {
+    "who": "b",
+    "say": "That is what the coin says.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Ask. Only no tips, please. I say that to everybody, even to my own father, and he has not forgiven me.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Where do you show the scores that were wrong? How many clicks?",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 5
+      },
+      "sets": "asked",
+      "then": "clicks"
+     },
+     {
+      "text": "What did you do about the coin in April?",
+      "tone": "funny",
+      "secret": "h_coin",
+      "add": {
+       "fit": 8,
+       "craft": 1
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "april"
+     },
+     {
+      "text": "How do you tell somebody that his best idea is too good?",
+      "tone": "honest",
+      "secret": "h_dentist",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "dentist"
+     },
+     {
+      "text": "Did it rain today? Eudald has his umbrella with him.",
+      "tone": "funny",
+      "secret": "h_tips",
+      "add": {
+       "fit": 7
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "umbrella"
+     },
+     {
+      "text": "What is the outlook for the coming year?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "craft": -2
+      },
+      "then": "outlook"
+     }
+    ]
+   },
+   "clicks": {
+    "who": "b",
+    "say": "I count them every month. If it were up to me, they would play a sad tune, too. I am in negotiations about the tune.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "april": {
+    "who": "b",
+    "say": "We checked it. We weighed it. Then came May, thank God, and it was a coin again.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "dentist": {
+    "who": "b",
+    "say": "Sitting down. With the evidence on the table. And I never say \"unfortunately\", it is good news: we found it before the customers did.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "umbrella": {
+    "who": "a",
+    "say": "Not a drop. You see? One time I give a tip.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "outlook": {
+    "who": "a",
+    "say": "Twelve months. I am quite sure about that.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "I have looked for the mistake in you for half an hour. I am tired. Yes. Come. I will go on looking on Monday."
+  },
+  {
+   "who": "a",
+   "say": "That is the warmest thing she has ever said to anybody. I asked the coin as well. It was for you."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "No. You were pleased when it was too good, and that is exactly the moment to be frightened. Take any pretty result of your own and try for a day to ruin it. If it survives, bring it.",
+   "why": "They liked you, but you believed a result that was too good."
+  },
+  "fit": {
+   "who": "a",
+   "say": "It is a no, from me, and I toss no coin for it. You were right several times and let us feel it. We are wrong here together, every day, it takes a certain cheerfulness.",
+   "why": "They believe that you can do the work. Being wrong together is part of it here."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "I asked \"are you sure?\", and you were not any more. I always ask that. I ask it at the bakery. You must be able to say: yes, and here is why. Come again when you can.",
+   "why": "You were right until she asked if you were sure."
+  }
+ },
+ "open": [
+  "data",
+  "software",
+  "customers"
+ ],
+ "jobs": [],
+ "color": "#1a2b57"
+}

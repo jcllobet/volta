@@ -3,7 +3,7 @@
 //   mouth    the eye is under the ground but may look up through the opening: first the street, then this world over it, which covers everything but the opening
 //   below    only this world is drawn
 import * as THREE from 'three'; import { U, clamp, lerp } from '../data.js'; import { L } from '../light/chunks.js'; import { LOOK } from '../light/finish.js'; import { H } from '../land.js'; import { sunMap } from '../lean.js';
-import { emit } from '../play/bus.js'; import { COMMON } from './kit/surface.js'; import { breath } from './kit/shape.js'; import { Entrances, seen } from './entrance.js'; import { Above } from './above.js'; import { WELL } from './kit/halls.js';
+import { emit } from '../play/bus.js'; import { COMMON } from './kit/surface.js'; import { Mirror } from './kit/mirror.js'; import { breath } from './kit/shape.js'; import { Entrances, seen } from './entrance.js'; import { Above } from './above.js'; import { WELL } from './kit/halls.js';
 
 /** How a picture is developed under the ground. */
 export const EXPOSURE = 1.3, INSIDE = { con: 1.5, sat: .98, cool: .3, warm: .1, bloom: .05, key: .43 };
@@ -12,11 +12,16 @@ const soft = (v, a, b) => { const t = clamp((v - a) / (b - a), 0, 1); return t *
 export class Below {
   /** G: window.LDN, everything the game is made of. */
   constructor(G) {
-    this.G = G; this.foot = G.foot; this.hero = G.bike.hero.root; this.street = G.scene; this.scene = new THREE.Scene(); this.scene.background = null; this.scene.fog = new THREE.FogExp2(0x050505, .0008); this.mode = 'street'; this.depth = 0; this.stations = new Map(); this.parts = []; this.mouths = []; this.above = new Above(G); this.light();
+    this.G = G; this.foot = G.foot; this.hero = G.bike.hero.root; this.street = G.scene; this.scene = new THREE.Scene(); this.scene.background = null; this.scene.fog = new THREE.FogExp2(0x050505, .0008); this.mode = 'street'; this.depth = 0; this.stations = new Map(); this.parts = []; this.mouths = []; this.above = new Above(G, this.scene); this.light();
     this.here = new Set(); this.foot.before.add(dt => { for (const p of this.parts) p.update?.(dt); for (const S of this.here) for (const f of S.ticks) f(dt); }); this.cars = this.foot.cars; this.doors = this.use(new Entrances(this)); for (const [q, S] of [[this.doors.lid, this.street], [this.doors.pit, this.street], [this.back.children[0], this.back]]) this.above.shaders(q, S);
   }
   /** True while only this world is drawn: the street may rest. */
   get on() { return this.mode === 'below'; }
+  /** Where she is, for the plate that names the street above ground: the station and its lines, or the train and its next stop. Null in the street. */
+  get place() {
+    const F = this.foot, r = F.car?.train?.run; if (r) { const n = r.next?.[0]?.stop; return { street: `${r.line.id} ${r.headsign || ''}`.trim(), hood: n?.name ? 'Next: ' + n.name : 'Metro', cross: '', two: true }; }
+    const S = F.floor && [...this.here].find(q => q.floors === F.floor); return S ? { street: S.facts.name, hood: [...new Set((S.facts.parts || []).flatMap(q => q.line.split('/')))].join(' · '), cross: '', two: true } : null;
+  }
   /** TRAINS, BUSES and others: { update(dt) before she moves, frame(dt, camera) before a picture }. */
   use(part) { this.parts.push(part); return part; }
   add(o) { this.scene.add(o); return o; }
@@ -61,7 +66,7 @@ export class Below {
     if (mode === 'street') { this.open(F.on ? near : null); finish.render(scene, camera, ex); for (const p of this.parts) p.after?.(dt, camera); return; } this.open(null); if (mode === 'below') this.above.tick();
     const p = F.pos; this.sun.target.position.set(p.x, F.y, p.z); this.sun.position.set(p.x + 1.2, F.y + 9, p.z + .8); this.sun.shadow.autoUpdate = true;
     const k = this.depth, keep = {}, night = U.uNight.value, wet = U.uWet.value; for (const q in INSIDE) { keep[q] = LOOK[q]; LOOK[q] = lerp(LOOK[q], INSIDE[q], k); }
-    finish.paint = (r, s, c) => { if (mode === 'mouth') { this.through(near, c, eye); r.render(this.back, this.flatCam); } this.swap(); try { r.render(this.scene, c); } finally { this.swap(); } if (mode === 'below') { U.uNight.value = U.uWet.value = 0; } };
+    finish.paint = (r, s, c) => { if (mode === 'mouth') { this.through(near, c, eye); r.render(this.back, this.flatCam); } this.swap(); try { if (mode === 'below' && finish.level > 0) this.glass(dt).draw(r, this.scene, c); r.render(this.scene, c); } finally { this.mirror?.rest(); this.swap(); } if (mode === 'below') { U.uNight.value = U.uWet.value = 0; } };
     try { finish.render(this.scene, camera, lerp(ex, EXPOSURE, k)); } finally { finish.paint = null; Object.assign(LOOK, keep); U.uNight.value = night; U.uWet.value = wet; }
   }
   /** The street as it shows through one opening: only that part of the picture is drawn, and only what lies in it. */
@@ -73,13 +78,17 @@ export class Below {
       const P = (this.whole ||= new THREE.Matrix4()).copy(c.projectionMatrix), I = (this.wholeI ||= new THREE.Matrix4()).copy(c.projectionMatrixInverse), sx = W / (x1 - x0), sy = H / (y1 - y0), ox = sx - 2 * x0 / (x1 - x0) - 1, oy = sy - 2 * y0 / (y1 - y0) - 1, cut = (this.cut ||= new THREE.Matrix4()).set(sx, 0, 0, ox, 0, sy, 0, oy, 0, 0, 1, 0, 0, 0, 0, 1); c.projectionMatrix.premultiply(cut); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); rt.viewport.set(x0, y0, x1 - x0, y1 - y0); r.setRenderTarget(rt);
       try { r.render(this.street, c); } finally { c.projectionMatrix.copy(P); c.projectionMatrixInverse.copy(I); rt.viewport.set(0, 0, W, H); r.setRenderTarget(rt); } } finally { sh.autoUpdate = auto; }
   }
+  /** The mirror in the floor she walks on; none on stairs and in trains. */
+  glass(dt) { const F = this.foot, p = F.pos, q = F.floor && !F.car && F.floor.piece(p.x, p.z, F.y), M = this.mirror ??= new Mirror(); M.follow(q && q.y0 === q.y1 && !q.lift ? q.y0 : null, dt); return M; }
   /** The entrance whose opening may be in the picture, or null. */
   mouth(camera) { const F = this.foot, S = F.floor && this.mouths.find(m => m.S.floors === F.floor && m.zone === F.floor.now); return S || this.doors.pick(camera.position.x, camera.position.z); }
   open(m) { this.doors.open(m); }
+  /** Corridors to other lines lead under and over the rest of a station: from inside one its two halls, and where it had to cross something not their ways to the street; from elsewhere only those that open into her own room. */
+  seenFrom(F) { const z = F.now, k = z[0] === 'k', N = F.round(z, k ? 2 : 3), mine = F.links.get(z); for (const q of N) if (q !== z && (k ? q[0] === 'k' || F.crossed?.has(z) && q[0] === 'e' : F.crossed?.has(q) && !mine?.has(q))) N.delete(q); return N; }
   /** Only the rooms a few doors away are drawn: old stations cross themselves on the plan. */
-  rooms(mode) { for (const S of this.here) { if (!S.zones?.size) continue; const mine = this.foot.floor === S.floors && S.floors.now, near = mine ? S.floors.round(S.floors.now, 3) : null, key = mine || (this.foot.car ? 'car' : ''); if (S.shownFor === key) continue; S.shownFor = key; for (const [z, L] of S.zones) for (const o of L) o.visible = near ? near.has(z) : /^p|s\d+$/.test(z); } }
+  rooms(mode) { for (const S of this.here) { if (!S.zones?.size) continue; const mine = this.foot.floor === S.floors && S.floors.now, near = mine ? this.seenFrom(S.floors) : null, key = mine || (this.foot.car ? 'car' : ''); if (S.shownFor === key) continue; S.shownFor = key; for (const [z, L] of S.zones) for (const o of L) o.visible = near ? near.has(z) : /^p|s\d+$/.test(z); } }
   /** The tubes of the lines pass beside and under the halls, where nobody can see them. */
-  tubes() { const z = this.foot.floor?.now, on = !z || !/^[he]/.test(z) || /s\d+$/.test(z); for (const c of this.trains?.tunnels?.on?.values() || []) if (c.mesh) c.mesh.visible = on; }
+  tubes() { const z = this.foot.floor?.now, on = !z || !/^[hek]/.test(z) || /s\d+$/.test(z); for (const c of this.trains?.tunnels?.on?.values() || []) if (c.mesh) c.mesh.visible = on; }
   told(m, down) { emit('below', { on: down, station: m.station, entrance: m.id }); }
   /** Soft shade under her and those round her. */
   blobs() { const L = COMMON.uBlob.value, F = this.foot; for (const q of L) q.w = 0; if (F.deep && !F.car) this.blob = { x: F.pos.x, y: F.y, z: F.pos.z }; else this.blob = null; }

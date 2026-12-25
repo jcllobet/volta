@@ -1,0 +1,499 @@
+{
+ "id": "id-finance",
+ "name": "ID Finance",
+ "seen": "2026-12-25",
+ "site": "https://idfinance.com/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Financial apps in Spain and Mexico: Plazo, Moneyman, Turrón (idfinance.com)",
+  "Plazo gives cashback on purchases and finance when it is needed (idfinance.com)",
+  "More than 10 million users in all (idfinance.com)",
+  "About 400 people work there (idfinance.com)"
+ ],
+ "slots": {
+  "product": "the app with the small loan in it",
+  "customer": "a florist in Hospitalet",
+  "customers": "customers",
+  "mishap": "the app asks for your surname three times"
+ },
+ "people": {
+  "a": {
+   "cast": "mum",
+   "name": "Núria Rosell",
+   "title": "Runs the application form",
+   "voice": {
+    "gender": "f",
+    "age": 46,
+    "accent": "Hospitalet",
+    "mood": "practical, quick-witted, hates small print"
+   }
+  },
+  "b": {
+   "cast": "dad",
+   "name": "Dídac Olmo",
+   "title": "Reads what people do not type",
+   "voice": {
+    "gender": "m",
+    "age": 28,
+    "accent": "Cornellà",
+    "mood": "shy, sharp, thinks in curves"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Bernat"
+ },
+ "posters": [
+  "Say it like a person",
+  "No is also service",
+  "Small print is rude"
+ ],
+ "board": "Where they stop typing",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_guess",
+   "where": "demo",
+   "text": "A form in slow motion. In the box \"monthly expenses\" somebody types 400, deletes it, types 900, deletes it, types 650. Then the window closes. Note: \"Nobody knows this number. I do not, either. D.\""
+  },
+  {
+   "id": "h_no",
+   "where": "poster",
+   "text": "\"No is also service.\" Beneath it a letter with the refusal in it, crossed out until only one sentence is left: \"Not now, because of this, and in March ask us again.\""
+  },
+  {
+   "id": "h_print",
+   "where": "desk",
+   "text": "Bernat: \"There is a magnifying glass on her desk. If she needs it to read one of our texts, somebody has to go out for pastries. I have put on two kilos.\""
+  },
+  {
+   "id": "h_flor",
+   "where": "bar",
+   "text": "A woman is putting flowers on the counter. \"From the florist's across the road,\" says the barman. \"Núria tests every new form on her. If she sighs, it goes back.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Perfect, a stranger! I am filling in our own form, as if I did not know it. Question four: \"Type of employment relationship.\" I have sold flowers in the market for nine years. What do I put?",
+    "do": "write",
+    "shot": "over",
+    "options": [
+     {
+      "text": "\"I sell flowers.\" If the form cannot do anything with that, the form is wrong.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "flowers"
+     },
+     {
+      "text": "Nothing. What do you need it for? If nobody knows, take the question out.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "then": "out"
+     },
+     {
+      "text": "\"It's complicated.\"",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "complicated"
+     },
+     {
+      "text": "There is probably a help text for that.",
+      "tone": "safe",
+      "add": {
+       "craft": -4
+      },
+      "then": "help"
+     }
+    ]
+   },
+   "flowers": {
+    "who": "b",
+    "say": "We have \"florist\". Under \"other\". Between \"fisherman\" and \"flautist\". I will put it further up.",
+    "do": "write",
+    "shot": "close"
+   },
+   "out": {
+    "who": "a",
+    "say": "I asked three departments. Each of them thought that another one needed it. Tonight it dies, question four.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "complicated": {
+    "who": "b",
+    "say": "Eleven per cent choose \"other\". I think that is exactly what they mean.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "help": {
+    "who": "a",
+    "say": "There is. The help text has a help text. I found that out just now, and I am still a bit shaken.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out what stops people here",
+   "flag": "stops"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Then page two. Question nine: \"Your monthly expenses, in euros.\" One in three goes away exactly there. The page is fast, the button is large. What is going on?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "They do not know the number. Who does? They are ashamed, or they go and look for a receipt.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 2
+      },
+      "sets": "stops",
+      "then": "know"
+     },
+     {
+      "text": "They type three different numbers and leave. They are not lying, they are guessing. Ask for rent, food, telephone.",
+      "tone": "bold",
+      "secret": "h_guess",
+      "add": {
+       "craft": 10,
+       "nerve": 2
+      },
+      "sets": [
+       "stops",
+       "homework"
+      ],
+      "then": "guess"
+     },
+     {
+      "text": "They have something to hide.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "fit": -1
+      },
+      "then": "hide"
+     },
+     {
+      "text": "Make the button even larger. Green, perhaps.",
+      "tone": "safe",
+      "add": {
+       "craft": -4
+      },
+      "then": "green"
+     }
+    ]
+   },
+   "know": {
+    "who": "a",
+    "say": "And what would you do with a number that somebody has guessed, out of shame? Careful, that is the second half of the question.",
+    "do": "lean",
+    "then": "second",
+    "shot": "close"
+   },
+   "guess": {
+    "who": "a",
+    "say": "And if those three small numbers show that a loan would be too heavy for her? She has filled in everything so nicely.",
+    "do": "lean",
+    "then": "second",
+    "shot": "close"
+   },
+   "hide": {
+    "who": "b",
+    "say": "I looked at my own. I was off by three hundred euros. I had nothing to hide, except from myself.",
+    "do": "think",
+    "shot": "close"
+   },
+   "green": {
+    "who": "b",
+    "say": "It has been green, blue, and for one week pink. The pink one was my fault.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "second": {
+    "who": "a",
+    "say": "So: she would like six hundred euros, and it does not fit. What does the next page say?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "\"Not this amount, and this is why.\" And what would fit, if anything does.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 4
+      },
+      "then": "why"
+     },
+     {
+      "text": "No. In the first line. Without a smiling picture beside it.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 2
+      },
+      "then": "first"
+     },
+     {
+      "text": "\"We are processing your application.\"",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "nerve": -3
+      },
+      "then": "process"
+     }
+    ]
+   },
+   "why": {
+    "who": "b",
+    "say": "With a reason. People keep those. One of them came back a year later and said: you were right.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "first": {
+    "who": "a",
+    "say": "The smiling picture! Everybody has the one with the woman and the salad! I had it taken down.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "process": {
+    "who": "a",
+    "say": "For how many days? She looks at it every hour. I know, because she told me, over a bucket of tulips.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Our customers are people for whom the bank has no time. On good days I say: we help them. On other days I say: borrowed money has to be paid back, and it costs. Which Núria is right?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Both. And whoever only hears the first one should not be writing the texts.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 4
+      },
+      "then": "texts"
+     },
+     {
+      "text": "The second. If she understands on page one what it costs, then the first one is right as well.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "page"
+     },
+     {
+      "text": "The first. Access to finance is always positive.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "always"
+     },
+     {
+      "text": "The one with the magnifying glass.",
+      "tone": "funny",
+      "secret": "h_print",
+      "add": {
+       "fit": 8,
+       "craft": 2
+      },
+      "sets": [
+       "homework",
+       "laughed"
+      ],
+      "then": "glass"
+     }
+    ]
+   },
+   "texts": {
+    "who": "a",
+    "say": "I will put them both on the door: one on the way in, one on the way out.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "page": {
+    "who": "b",
+    "say": "The total. In euros, not in per cent. We tried it. Some went away. Those who stayed wrote fewer angry mails.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "always": {
+    "who": "a",
+    "say": "So is a ladder. It depends a little on what it is leaning against.",
+    "do": "think",
+    "shot": "close"
+   },
+   "glass": {
+    "who": "a",
+    "say": "How do you know about that? ... I have it here. Look. \"Subject to conditions.\" Eight point! Eight!",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "You can ask now. I ... will look at the table while you do. That is not because of you.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "How many do you turn down, and what does it do to you?",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 5
+      },
+      "sets": "asked",
+      "then": "down"
+     },
+     {
+      "text": "What did the refusal say before it was only one sentence?",
+      "tone": "honest",
+      "secret": "h_no",
+      "add": {
+       "fit": 6,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "letter"
+     },
+     {
+      "text": "When did you last have to go out for pastries?",
+      "tone": "funny",
+      "secret": "h_print",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "pastry"
+     },
+     {
+      "text": "What was the florist's worst sigh?",
+      "tone": "honest",
+      "secret": "h_flor",
+      "add": {
+       "fit": 7,
+       "craft": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "sigh"
+     },
+     {
+      "text": "Could you explain the company's three pillars?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "craft": -1
+      },
+      "then": "pillars"
+     }
+    ]
+   },
+   "down": {
+    "who": "b",
+    "say": "Many. I look at the curve and see that it is right. Then I look at a single one. That is not right or wrong, it is somebody. One should do both.",
+    "do": "think",
+    "shot": "close"
+   },
+   "letter": {
+    "who": "a",
+    "say": "A page and a half. It began with \"We are pleased\". Pleased! I had to sit down.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "pastry": {
+    "who": "b",
+    "say": "On Friday. I had written \"hereinafter\".",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sigh": {
+    "who": "a",
+    "say": "At \"Congratulations!\" She said: \"For what? I owe you money.\" Since then nobody is congratulated here.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "pillars": {
+    "who": "b",
+    "say": "I ... walk past them every day. They hold up the ceiling, I think.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Decision: yes. Reason: you asked who this is for. What happens next: contract, three pages, twelve point. You see? It can be done."
+  },
+  {
+   "who": "b",
+   "say": "I looked up twice. That is ... a lot, for me. Welcome."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "It is a no, because of this: you repaired the button, and it was the question. Ask five people what they spend in a month. Do not correct them. And then ask us again.",
+   "why": "They liked you, but you were looking at the button and not at the person."
+  },
+  "fit": {
+   "who": "a",
+   "say": "No. And I will not say \"unfortunately\", I will say why. When I spoke about a woman who sells flowers, you spoke about users. She has a name, and cold hands. That is where it begins.",
+   "why": "They believe that you can do the work. They missed the person behind the form."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Somebody has to say \"not this amount\" to a friendly face. You looked for a nicer word for it, four times, and in the end it was gone. In March, ask us again. I mean that literally.",
+   "why": "You knew that it was a no, and you did not say it."
+  }
+ },
+ "open": [
+  "data",
+  "customers",
+  "software"
+ ],
+ "jobs": [],
+ "color": "#11275a"
+}

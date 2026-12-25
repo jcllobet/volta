@@ -1,4 +1,4 @@
-Barcelona by bike
+Volta
 
 This game is a fork of Boris Bikes: https://github.com/terminum-labs/boris-bikes
 

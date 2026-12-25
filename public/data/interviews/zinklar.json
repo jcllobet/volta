@@ -1,0 +1,449 @@
+{
+ "id": "zinklar",
+ "name": "Zinklar",
+ "seen": "2026-12-25",
+ "site": "https://www.zinklar.com/",
+ "room": "glass",
+ "gift": "bag",
+ "facts": [
+  "Asks real consumers and gives brands the answer within hours (zinklar.com)",
+  "A quality system called Sentinel checks that each answer comes from a real person (zinklar.com)",
+  "Its AI agents never do the sums: \"same input, same result, every time\" (zinklar.com)",
+  "An Interviewer Agent asks on after open answers to get to the why (zinklar.com)"
+ ],
+ "slots": {
+  "product": "the survey that asks why",
+  "customer": "a yoghurt brand in Vic",
+  "customers": "brands",
+  "mishap": "the survey asks a cat if it would recommend us"
+ },
+ "people": {
+  "a": {
+   "cast": "student_m",
+   "name": "Adrià Rius",
+   "title": "Runs the questions",
+   "voice": {
+    "gender": "m",
+    "age": 30,
+    "accent": "Vic",
+    "mood": "polite, suspicious of adjectives"
+   }
+  },
+  "b": {
+   "cast": "qid-rosa",
+   "name": "Consol Perelló",
+   "title": "Listens to the open answers",
+   "voice": {
+    "gender": "f",
+    "age": 56,
+    "accent": "Sueca",
+    "mood": "amused, wise, has heard everything"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Noa"
+ },
+ "posters": [
+  "Compared with what?",
+  "No adjectives!",
+  "\"Fine\" means no"
+ ],
+ "board": "What people really wrote",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_fine",
+   "where": "poster",
+   "text": "\"'Fine' means no.\" Under it a small dictionary: \"Interesting\" = no. \"Different\" = no. \"My sister would like it\" = no. \"Where can I get it?\" = yes."
+  },
+  {
+   "id": "h_bot",
+   "where": "demo",
+   "text": "Two answers side by side. \"I appreciate the balanced flavour profile.\" And: \"tastes like my grans fridge but nice\". Under the second one is a stamp: HUMAN."
+  },
+  {
+   "id": "h_cards",
+   "where": "desk",
+   "text": "Noa gives you a card: \"How was your arrival? Good, very good, excellent?\" She sighs: \"That is a test. Adrià wants to see if you notice that something is missing.\""
+  },
+  {
+   "id": "h_yog",
+   "where": "bar",
+   "text": "Somebody is eating yoghurt with olives, bravely. \"Seventy per cent said they would buy it,\" they say. \"I am the only one who has done it. And I work there.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Before we start, a short survey, it is only one question: \"How much do you like our wonderful, bright new office?\" A: very much. B: extraordinarily. C: I am speechless. Please tick.",
+    "do": "write",
+    "shot": "over",
+    "options": [
+     {
+      "text": "D: that is not a question, that is a compliment to yourselves.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "nerve": 3
+      },
+      "then": "d"
+     },
+     {
+      "text": "I like the light. The chair not so much. Where do I put that?",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 4
+      },
+      "then": "chair"
+     },
+     {
+      "text": "The card downstairs had the same problem. I have added \"wet\", it is raining.",
+      "tone": "funny",
+      "secret": "h_cards",
+      "add": {
+       "fit": 8,
+       "craft": 1
+      },
+      "sets": [
+       "homework",
+       "laughed"
+      ],
+      "then": "card"
+     },
+     {
+      "text": "C. ... ... ...",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "c"
+     },
+     {
+      "text": "A, very much, of course.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -1
+      },
+      "then": "a"
+     }
+    ]
+   },
+   "d": {
+    "who": "b",
+    "say": "Passed. Adrià gets a warm feeling when somebody crosses out his adjectives. He does not show it. That there is it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "chair": {
+    "who": "b",
+    "say": "In the box for open answers. That is where everything is. The rest is only ticks. The chair is terrible, yes.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "card": {
+    "who": "a",
+    "say": "\"Wet\"! That was you! Consol, that is the most useful answer since October!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "c": {
+    "who": "b",
+    "say": "He will wait now. He has the patience for it. I once saw him wait for eleven minutes.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "a": {
+    "who": "a",
+    "say": "Four hundred people ticked that. Then we sold them an office. No, that was a joke. But that is exactly how it happens.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Throw out the questions that lie",
+   "flag": "questions"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A brand wants to launch yoghurt with olives. Seventy per cent said that they would buy it. In the shop nobody did. Here is their questionnaire. Two of the questions spoil everything. Out with them!",
+    "do": "point",
+    "shot": "board",
+    "task": {
+     "kind": "pick",
+     "ask": "Which two questions would you throw out?",
+     "count": 2,
+     "items": [
+      "What did you have for breakfast yesterday?",
+      "Would you try our healthy, delicious new yoghurt?",
+      "Which yoghurt did you buy last, and where?",
+      "Do you agree that olives are good for you?",
+      "What would you leave on the shelf to buy this one?"
+     ],
+     "right": [
+      1,
+      3
+     ],
+     "good": {
+      "add": {
+       "craft": 10,
+       "nerve": 2
+      },
+      "sets": "questions",
+      "then": "good"
+     },
+     "ok": {
+      "add": {
+       "craft": 3
+      },
+      "sets": "questions",
+      "then": "half"
+     },
+     "bad": {
+      "add": {
+       "craft": -7,
+       "fit": -1
+      },
+      "then": "bad"
+     }
+    }
+   },
+   "good": {
+    "who": "b",
+    "say": "\"Healthy, delicious.\" \"Do you agree?\" Who says no to that? Only my mother, and she was not in the sample.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "half": {
+    "who": "a",
+    "say": "One of the two. The other one was dressed very nicely, too. If a question smiles at you, throw it out.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bad": {
+    "who": "a",
+    "say": "Look: yesterday's breakfast has already happened, so nobody can flatter us with it. \"Do you agree?\" is the one that pats you on the back.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A machine can make up a thousand consumers by lunchtime. They answer politely, in whole sentences, and are cheaper. We go on asking real people. Is that principle, or are we just slow?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "The invented ones only know what has already been written down. Nobody has written down the olives yet.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "olives"
+     },
+     {
+      "text": "Ask both the same thing and publish the difference. If there is none, you are too slow.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 4
+      },
+      "then": "difference"
+     },
+     {
+      "text": "Not one machine would come up with \"my grans fridge but nice\".",
+      "tone": "funny",
+      "secret": "h_bot",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "sets": [
+       "homework",
+       "laughed"
+      ],
+      "then": "gran"
+     },
+     {
+      "text": "The human being must always be at the centre.",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "craft": -3
+      },
+      "then": "centre"
+     }
+    ]
+   },
+   "olives": {
+    "who": "b",
+    "say": "And then somebody writes: \"Only at my father-in-law's, out of politeness.\" You cannot invent that. That is a whole market.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "difference": {
+    "who": "a",
+    "say": "That would be ... uncomfortable. And good. I need a sheet of paper. A large one.",
+    "do": "write",
+    "shot": "close"
+   },
+   "gran": {
+    "who": "b",
+    "say": "That woman is my heroine. The brand wanted to delete the answer. I would have had it printed on the lid.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "centre": {
+    "who": "b",
+    "say": "At the centre of what? You see, that is why I always ask on.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "And now open answers only. You ask, we talk. That is the part I like, there is nothing to tick.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "When has a brand not wanted to hear the answer? What did you do then?",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 5
+      },
+      "sets": "asked",
+      "then": "hear"
+     },
+     {
+      "text": "If \"fine\" means no: what does \"yes\" sound like?",
+      "tone": "honest",
+      "secret": "h_fine",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "yes"
+     },
+     {
+      "text": "How do olives in yoghurt taste? You have got somebody who knows.",
+      "tone": "funny",
+      "secret": "h_yog",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "taste"
+     },
+     {
+      "text": "What is the best sentence that anybody has ever written into the box?",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "best"
+     },
+     {
+      "text": "It was all very interesting, thank you.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "interesting"
+     }
+    ]
+   },
+   "hear": {
+    "who": "a",
+    "say": "We send it anyway. The same number, on page one. One of them did not write to us for a year. Then he came back with a different yoghurt.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "yes": {
+    "who": "b",
+    "say": "\"Where can I get it?\" And quite annoyed, because it is not there yet. If somebody is annoyed, you have won.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "taste": {
+    "who": "a",
+    "say": "He says: \"Interesting.\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "best": {
+    "who": "b",
+    "say": "Question: \"Why do you buy this brand?\" Answer: \"Because he liked it.\" Nothing else. I went for a walk after that.",
+    "do": "think",
+    "shot": "close"
+   },
+   "interesting": {
+    "who": "b",
+    "say": "\"Interesting.\" ... Adrià, hand me the dictionary.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "How happy would you be with a job here? Not at all, a little, quite, very? You see: a proper scale. And ours is at the far end."
+  },
+  {
+   "who": "b",
+   "say": "He means yes. And I ask on: why did you come? You can tell me on Monday, in your own words."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "a",
+   "say": "It is a no. You liked the seventy per cent, and I would first have wanted to know what the question was. Collect bad questions for a week. The supermarket till asks three a day.",
+   "why": "They liked you, but you believed the answer before you had read the question."
+  },
+  "fit": {
+   "who": "b",
+   "say": "It is a no, my dear, and you may ask why. You waited until I had finished. But you did not ask on. People always tell you the real thing in the second sentence.",
+   "why": "They believe that you can do the work. They missed the second question."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "The brand wanted seventy per cent, and I saw you looking for them. Somebody has to say \"nobody will buy this\" to nice people with a cooler bag. It is hard. Try it out on a friend's cooking first.",
+   "why": "You had your doubts about the number, and you kept quiet."
+  }
+ },
+ "open": [
+  "data",
+  "customers",
+  "product"
+ ],
+ "jobs": [],
+ "color": "#24364f"
+}

@@ -1,0 +1,582 @@
+{
+ "id": "wallapop",
+ "name": "Wallapop",
+ "seen": "2026-12-25",
+ "site": "https://es.wallapop.com/",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "A marketplace for second-hand things in Spain, Italy and Portugal (adverts)",
+  "It wants second-hand to be the norm (adverts)",
+  "Buyers can use Wallapop Protect and have things shipped (Pricing Specialist advert)",
+  "A Trust and Safety team watches over fraud (Fraud Specialist advert)",
+  "At least six days a month in the office (adverts)"
+ ],
+ "slots": {
+  "product": "the second-hand app",
+  "customer": "a seller in Hospitalet",
+  "customers": "buyers",
+  "mishap": "buyer and seller wait at two different exits of the metro"
+ },
+ "people": {
+  "a": {
+   "cast": "chore_man",
+   "name": "Tomeu Sureda",
+   "title": "Runs the marketplace floor",
+   "voice": {
+    "gender": "m",
+    "age": 45,
+    "accent": "Mallorca",
+    "mood": "cheerful, haggles for sport"
+   }
+  },
+  "b": {
+   "cast": "office_woman",
+   "name": "Carol Urpí",
+   "title": "Works in trust and safety",
+   "voice": {
+    "gender": "f",
+    "age": 39,
+    "accent": "Vilafranca",
+    "mood": "friendly, suspicious, fast reader"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Joel"
+ },
+ "posters": [
+  "Still available?",
+  "Every scratch, please",
+  "Meet by daylight"
+ ],
+ "board": "What is it doing in a box?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_dear",
+   "where": "demo",
+   "text": "On the screen a queue of messages. One of them again and again, to 212 different sellers in four minutes: \"Hello dear, is the item available, my cousin will collect it\"."
+  },
+  {
+   "id": "h_yes",
+   "where": "poster",
+   "text": "\"Still available?\" Under it somebody has kept a tally of the answers: \"Yes. Yes. Yes. Yes. No. Yes, but I have grown fond of it.\""
+  },
+  {
+   "id": "h_boat",
+   "where": "desk",
+   "text": "Joel at the desk: \"Tomeu sold his boat with our app. Four months later he bought it back. For more. Please ask him, we all enjoy it.\""
+  },
+  {
+   "id": "h_chair",
+   "where": "bar",
+   "text": "At the bar: \"Nothing in here is new. Lamps, tables, cups. The chair for candidates came from a notary in Manresa. It squeaks when somebody exaggerates.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "You come at the right moment. This lamp has been online for three months. Nobody wants it. There is the photograph. Be cruel.",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "I can see your foot, half a radiator and no switch. I do not know whether it works, so I scroll on.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 1
+      },
+      "then": "foot"
+     },
+     {
+      "text": "It is lovely! Somebody is sure to come.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -3
+      },
+      "then": "lovely"
+     },
+     {
+      "text": "The photograph is fine. The price is a memory of what you paid.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "then": "price"
+     },
+     {
+      "text": "The lamp looks as if it had heard about the three months.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "sad"
+     },
+     {
+      "text": "First tell me: is this the chair that squeaks when people exaggerate? Then I shall be careful.",
+      "tone": "funny",
+      "secret": "h_chair",
+      "add": {
+       "fit": 5,
+       "nerve": 2
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "chair"
+     }
+    ]
+   },
+   "foot": {
+    "who": "b",
+    "say": "That is my foot. It has had more questions than the lamp.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "lovely": {
+    "who": "b",
+    "say": "Did you hear that? The chair squeaked.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "price": {
+    "who": "a",
+    "say": "Ouch. Ninety euros in 2009. You are right, I am not selling a lamp, I am selling 2009.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sad": {
+    "who": "a",
+    "say": "We have put it by the window now. It gets a little hope there in the mornings.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "chair": {
+    "who": "a",
+    "say": "The notary's chair! It has not been wrong yet. Sit down slowly.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Keep the seller's card number out of it",
+   "flag": "card"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A seller writes to us: \"My buyer wants to go on by WhatsApp. He has sent a link, I should enter my card there so that he can pay me. He is very nice. Is that normal?\" You have a minute.",
+    "do": "lean",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "\"No. Nobody needs your card to give you money. Do not click, stay in our chat, I am looking at him now.\"",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "card",
+      "then": "no"
+     },
+     {
+      "text": "\"Please read our safety guidelines, section four.\"",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "craft": -3
+      },
+      "then": "four"
+     },
+     {
+      "text": "I block him first and answer her afterwards. He is being very nice to forty others right now.",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 3
+      },
+      "sets": "card",
+      "then": "block"
+     },
+     {
+      "text": "Before I answer: how many got the same \"Hello dear\"? With 212 of them this is a job, not a person.",
+      "tone": "bold",
+      "secret": "h_dear",
+      "add": {
+       "craft": 8,
+       "nerve": 3
+      },
+      "sets": [
+       "homework",
+       "card"
+      ],
+      "then": "dear"
+     },
+     {
+      "text": "\"If he is nice, you can try it with a small amount.\"",
+      "tone": "bluff",
+      "add": {
+       "craft": -8
+      },
+      "then": "small"
+     }
+    ]
+   },
+   "no": {
+    "who": "b",
+    "say": "Short, and the first word is \"No\". People in love with a sale do not read a second line.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "four": {
+    "who": "a",
+    "say": "By the time she has found section four he knows her card by heart.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "block": {
+    "who": "b",
+    "say": "Forty-three. And one of the forty-three was me, with a test account and an invented bicycle. He was very nice to me as well.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "dear": {
+    "who": "b",
+    "say": "Nobody sees the clock! Everybody reads the text. He has a cousin in every city, that man.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "small": {
+    "who": "b",
+    "say": "With these people there are no small amounts. There are only first ones.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "I have a wardrobe at home that is full because of us. I buy more easily, because I can sell it again. So: are we saving things from the bin, or are we helping people to buy?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Both. I would measure how often a thing gets a third owner. From then on you may be a little proud.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "then": "third"
+     },
+     {
+      "text": "Every purchase with us saves the planet.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "planet"
+     },
+     {
+      "text": "Helping them to buy. Say it, and then build the button that says \"You already own two of these\".",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "button"
+     },
+     {
+      "text": "How big is the wardrobe, and is it still available?",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "wardrobe"
+     }
+    ]
+   },
+   "third": {
+    "who": "b",
+    "say": "There is a pram in our data that has been through six families. It must look like a tank. I would like to meet it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "planet": {
+    "who": "b",
+    "say": "The chair. Did you hear it? The whole bar heard it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "button": {
+    "who": "a",
+    "say": "... I would hate that button. I own three lamps. Write it on the board, please, before I can stop you.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "wardrobe": {
+    "who": "a",
+    "say": "Two metres forty. Collection only, fourth floor, no lift. You see, now you are quiet.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your turn. Ask us something that is not in the description. In my work that is the only thing that counts.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Why did you buy the boat back?",
+      "tone": "funny",
+      "secret": "h_boat",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "boat"
+     },
+     {
+      "text": "What did you forbid although it earned you money?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "forbid"
+     },
+     {
+      "text": "How often is somebody asked whether it is still available, before it is not?",
+      "tone": "honest",
+      "secret": "h_yes",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "yes"
+     },
+     {
+      "text": "None. I use the app and I love it.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -4
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "boat": {
+    "who": "a",
+    "say": "The buyer sent me a photograph. My boat, in Portocolom, at six in the evening, without me. I paid three hundred more. The best business I ever did.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "forbid": {
+    "who": "b",
+    "say": "Ask me again when you have signed. But there was one, and there was a very long face in finance, and it was right.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "yes": {
+    "who": "b",
+    "say": "About nine times. The tenth person does not ask, he says: \"I can be there in twenty minutes.\" That is the one.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "Not one scratch? In our trade that is the moment to become careful.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Sold! No, wait, that is the wrong word. We would like you to come. I shall not haggle, Carol has forbidden it."
+  },
+  {
+   "who": "b",
+   "say": "Look for a desk you like. They all belonged to somebody. Yours was a dentist's, there is a drawer that will not open."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "No, for now. You believed the description, and our work begins behind it. Sell ten things this winter, honestly, with every scratch. You will learn more than from us.",
+   "why": "You believed the description. Their work begins behind it."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Everything correct, no question. But second-hand is people who meet at a metro exit, and I would not have waited for you in the rain. Forgive me. No.",
+   "why": "Nobody in the room would have waited for you at the metro exit in the rain."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "I offered you half of what you were worth, all afternoon, and you took it every time. Never do that. Come back and haggle.",
+   "why": "You took the first offer, every single time."
+  }
+ },
+ "jobs": [
+  {
+   "title": "Principal Product Manager",
+   "url": "https://job-boards.eu.greenhouse.io/wallapop/jobs/5027245101",
+   "seen": "2026-12-25",
+   "team": "Product, hybrid in Barcelona",
+   "family": "product",
+   "must": [
+    "a product strategy that has proved itself",
+    "decisions built on data and research",
+    "working closely with engineers"
+   ],
+   "duties": [
+    "Shape the roadmap of large marketplace projects",
+    "Take a new idea from evidence to delivery"
+   ]
+  },
+  {
+   "title": "Senior Data Analyst",
+   "url": "https://job-boards.eu.greenhouse.io/wallapop/jobs/4535028101",
+   "seen": "2026-12-25",
+   "team": "Product, hybrid in Barcelona",
+   "family": "data",
+   "must": [
+    "strong SQL and clear dashboards",
+    "a practical grasp of A/B tests",
+    "experience with marketing data"
+   ],
+   "duties": [
+    "Design experiments with Product and Marketing",
+    "Define the numbers a team is measured by"
+   ]
+  },
+  {
+   "title": "Staff Security Engineer, Application and Platform Security",
+   "url": "https://job-boards.eu.greenhouse.io/wallapop/jobs/5075517101",
+   "seen": "2026-12-25",
+   "team": "Engineering, hybrid in Barcelona",
+   "family": "software",
+   "must": [
+    "seven years or more in application security",
+    "reading and debugging other people's code",
+    "security tools tuned to make less noise"
+   ],
+   "duties": [
+    "Work on security inside the application's own code",
+    "Prove a weakness with a working example"
+   ]
+  },
+  {
+   "title": "GTM Systems Lead (Salesforce)",
+   "url": "https://job-boards.eu.greenhouse.io/wallapop/jobs/4266793101",
+   "seen": "2026-12-25",
+   "team": "Operations, hybrid in Barcelona",
+   "family": "software",
+   "must": [
+    "deep Salesforce development skills",
+    "integrations you have built yourself",
+    "keeping an external agency on course"
+   ],
+   "duties": [
+    "Connect Salesforce with the other sales tools",
+    "Decide what is built in-house and what is not"
+   ]
+  },
+  {
+   "title": "Fraud Specialist",
+   "url": "https://job-boards.eu.greenhouse.io/wallapop/jobs/5084375101",
+   "seen": "2026-12-25",
+   "team": "Trust and Safety, hybrid in Barcelona",
+   "family": "operations",
+   "must": [
+    "hands-on experience in fraud prevention",
+    "a grip on approvals and false positives",
+    "English and Spanish"
+   ],
+   "duties": [
+    "Find the cause of a fraud and close the gap for good",
+    "Write the playbooks for the review queues"
+   ]
+  },
+  {
+   "title": "Pricing Specialist",
+   "url": "https://job-boards.eu.greenhouse.io/wallapop/jobs/4699521101",
+   "seen": "2026-12-25",
+   "team": "Operations, hybrid in Barcelona",
+   "family": "data",
+   "must": [
+    "experience in pricing or revenue management",
+    "advanced SQL and spreadsheets",
+    "a feeling for two-sided marketplaces"
+   ],
+   "duties": [
+    "Test prices for protection and shipping",
+    "Work out what a new fee does to buyers and sellers"
+   ]
+  },
+  {
+   "title": "Staff Data Scientist, Experimentation",
+   "url": "https://job-boards.eu.greenhouse.io/wallapop/jobs/4917916101",
+   "seen": "2026-12-25",
+   "team": "Product, hybrid in Barcelona",
+   "family": "data",
+   "must": [
+    "eight years or more in data science",
+    "deep experience with experiments",
+    "coaching product managers and analysts"
+   ],
+   "duties": [
+    "Set the standards for every experiment in the house",
+    "Help teams to believe a result they do not like"
+   ]
+  },
+  {
+   "title": "Privacy and E-Commerce Legal Counsel",
+   "url": "https://job-boards.eu.greenhouse.io/wallapop/jobs/4360863101",
+   "seen": "2026-12-25",
+   "team": "Finance and Legal, hybrid in Barcelona",
+   "family": "finance",
+   "must": [
+    "practice in privacy law under the GDPR",
+    "a working knowledge of e-commerce law",
+    "admission to practise law in Spain"
+   ],
+   "duties": [
+    "Advise Product and Marketing before they launch",
+    "Negotiate data processing agreements"
+   ]
+  }
+ ],
+ "color": "#1f887c"
+}

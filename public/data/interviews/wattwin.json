@@ -1,0 +1,441 @@
+{
+ "id": "wattwin",
+ "name": "Wattwin",
+ "seen": "2026-12-25",
+ "site": "https://wattwin.com/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "Software for solar installers: design, calculation, offers, customer portal and paperwork in one place (wattwin.com)",
+  "Installers, energy retailers and engineering firms use it (wattwin.com)",
+  "It works out what an added battery would save an existing installation (wattwin.com)",
+  "Automates procedures and legalisations (wattwin.com)"
+ ],
+ "slots": {
+  "product": "the offer in one click",
+  "customer": "an installer with three vans in Manresa",
+  "customers": "installers",
+  "mishap": "the chimney is missing from the drawing"
+ },
+ "people": {
+  "a": {
+   "cast": "polo_man",
+   "name": "Jordi Argelich",
+   "title": "Runs product and customers",
+   "voice": {
+    "gender": "m",
+    "age": 37,
+    "accent": "Igualada",
+    "mood": "sociable, impatient with paper, draws on napkins"
+   }
+  },
+  "b": {
+   "cast": "student_f",
+   "name": "Noa Briones",
+   "title": "Was an installer's planner, now builds the tool",
+   "voice": {
+    "gender": "f",
+    "age": 34,
+    "accent": "Galician, long in Barcelona",
+    "mood": "matter-of-fact, quick-witted, hates copying"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "waiter",
+  "name": "Blai"
+ },
+ "posters": [
+  "14, 15 or 16 panels?",
+  "Never type it twice",
+  "The chimney was there"
+ ],
+ "board": "One roof, three numbers",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_three",
+   "where": "poster",
+   "text": "\"14, 15 or 16 panels?\" Three photos: the engineer with a calculator, the salesman with a smile, the storeman with a pallet. Under all three: \"But I am sure.\""
+  },
+  {
+   "id": "h_napkin",
+   "where": "demo",
+   "text": "A napkin in a frame: a roof, a sun, a sum, a wine stain. Below: \"Offer no. 1, Manresa. It was accepted. Nobody has ever been able to read what was accepted.\""
+  },
+  {
+   "id": "h_stamp",
+   "where": "desk",
+   "text": "Blai at the desk: \"Noa has a stamp from her old job: \"Sent again\". She wanted to throw it away. Now it lies on her desk as a warning, like a skull in a monk's cell.\""
+  },
+  {
+   "id": "h_click",
+   "where": "bar",
+   "text": "At the bar a visitor with a tool belt: \"One click and the offer is out. Great. Last week I sent one to my own mother-in-law by mistake. She has accepted it.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Sit down here, there is still a corner free. I am just explaining our whole product on a napkin. Noa is timing me. Your turn: draw me a roof, with a sun, and where you would put the panels.",
+    "do": "sit",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "First an arrow: where is south? Without the arrow it is only a pretty house.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "then": "north"
+     },
+     {
+      "text": "Roof, sun, and here a chimney. It throws a shadow, and you have not told me about it.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 5
+      },
+      "then": "chimney"
+     },
+     {
+      "text": "I am drawing the sun with a face. That was the only thing that I could do at school.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "smile"
+     },
+     {
+      "text": "I am afraid I cannot draw.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "craft": -1
+      },
+      "then": "sorry"
+     }
+    ]
+   },
+   "north": {
+    "who": "b",
+    "say": "Eleven seconds, and south is on it. Jordi has been doing this for six years. His sun rises wherever there is room.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "chimney": {
+    "who": "b",
+    "say": "The chimney! Finally! I used to have a form with forty fields, and the chimney was under \"Other remarks\".",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "smile": {
+    "who": "a",
+    "say": "With a face it sells better, too! I have the figures! ... I do not have any figures. But I am sure.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sorry": {
+    "who": "b",
+    "say": "Nobody here can. That is why there is software. Draw all the same, the napkin does not mind.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find the one right number",
+   "flag": "onenumber"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A real roof in Manresa. The engineer designed fourteen panels. The salesman sold sixteen, because it \"looks better\". The warehouse sent fifteen, as a compromise. The van is outside. What do you do?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 25,
+    "options": [
+     {
+      "text": "Fourteen, because of the roof. Then ring the customer and correct the offer before anybody unloads anything.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": "onenumber",
+      "then": "roof"
+     },
+     {
+      "text": "Ask where the number was typed in three times. Today we fix the roof, tomorrow the copying.",
+      "tone": "bold",
+      "secret": "h_three",
+      "add": {
+       "craft": 10,
+       "nerve": 4
+      },
+      "sets": [
+       "onenumber",
+       "homework"
+      ],
+      "then": "source"
+     },
+     {
+      "text": "Mount the fifteen. It is nearly in the middle.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "nerve": -1
+      },
+      "then": "fifteen"
+     },
+     {
+      "text": "Sixteen. The customer has signed for sixteen.",
+      "tone": "bluff",
+      "add": {
+       "craft": -7
+      },
+      "then": "sixteen"
+     }
+    ]
+   },
+   "roof": {
+    "who": "a",
+    "say": "The customer was relieved. He had been wondering why two of them would hang over the edge. He had thought that it was a design feature.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "source": {
+    "who": "b",
+    "say": "In an e-mail, in a spreadsheet, and on a hand. On the back of a hand! It was a hot day. It could have been a six or a four.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "fifteen": {
+    "who": "b",
+    "say": "The fifteenth one would be lying on the chimney. It would keep it warm, that is true.",
+    "do": "think",
+    "shot": "close"
+   },
+   "sixteen": {
+    "who": "b",
+    "say": "He has signed for sixteen, the roof has not signed. The roof always wins, it has more patience.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "It used to take me a day to make an offer. So we made three a week, and thought about them. Now it takes one click, and some people send out forty. Have we helped them, or have we only made more paper, faster?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Count something else. Not how many go out, but how many roofs look as they did in the offer.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 4
+      },
+      "then": "won"
+     },
+     {
+      "text": "Build in a brake. One question before you click: \"Have you seen the roof?\"",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "brake"
+     },
+     {
+      "text": "Forty is more than three. That is productivity.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "productivity"
+     },
+     {
+      "text": "Ask the mother-in-law. She got one.",
+      "tone": "funny",
+      "add": {
+       "fit": 5,
+       "nerve": 1
+      },
+      "sets": "laughed",
+      "then": "mother"
+     }
+    ]
+   },
+   "won": {
+    "who": "a",
+    "say": "That is a nasty number. I should like to have it on the screen tomorrow. ... Next to the pretty one. Not instead of it. All right: instead of it.",
+    "do": "think",
+    "shot": "close"
+   },
+   "brake": {
+    "who": "b",
+    "say": "They would hate us for a week. Then the first one would go and look, and see the chimney. ... I am going to build that.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "productivity": {
+    "who": "b",
+    "say": "I had a boss who said that. He had a very large bin.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "mother": {
+    "who": "a",
+    "say": "She is a terrific customer! She has asked more questions than all the others put together. And she has got a discount, because she is family.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Right, turn the napkin over. This side belongs to you. Write down your question, or say it, but then I will write it down.",
+    "do": "coffee",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What did the wine stain mean? Was that the battery?",
+      "tone": "funny",
+      "secret": "h_napkin",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "wine"
+     },
+     {
+      "text": "Noa, what did you have to send again most often?",
+      "tone": "honest",
+      "secret": "h_stamp",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "stamp"
+     },
+     {
+      "text": "Which customer went back to his spreadsheet, and was he right?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "leave"
+     },
+     {
+      "text": "Does the mother-in-law have her panels by now?",
+      "tone": "honest",
+      "secret": "h_click",
+      "add": {
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "mum"
+     },
+     {
+      "text": "What does an installer do with your program at seven in the morning, in the van, with gloves on?",
+      "tone": "honest",
+      "add": {
+       "craft": 4
+      },
+      "sets": "asked",
+      "then": "day"
+     }
+    ]
+   },
+   "wine": {
+    "who": "a",
+    "say": "We mounted it. As a water heater! The customer was very happy. He still asks why it was not on the invoice.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "stamp": {
+    "who": "b",
+    "say": "The electrician's certificate. Each town hall wanted it in another order. I knew eleven town halls by their staples. Now the program knows them, and I have forgotten them, with great pleasure.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "leave": {
+    "who": "b",
+    "say": "One. He mounts four roofs a year, all for friends. He was right. I helped him with a formula. He sends us people.",
+    "do": "think",
+    "shot": "close"
+   },
+   "mum": {
+    "who": "b",
+    "say": "Fourteen! Not fifteen and not sixteen. She counted them herself, from the street, with binoculars.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "day": {
+    "who": "a",
+    "say": "He looks for one thing: the address. And it was on page three. ... It is right at the top now, and so big that you can hit it with your nose.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Offer accepted! One click! ... No, wait. Noa wants to see the roof first. ... She is nodding. Welcome!"
+  },
+  {
+   "who": "b",
+   "say": "One chair, one desk, one contract. Everywhere the same number. You have no idea what a lovely feeling that is."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not today. You like a compromise, and a roof has no middle. Measure something with three people, separately, and find out why you get three numbers. That is our work.",
+   "why": "They liked you, but you looked for a compromise and not for the source."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You were quick, and I heard a lot about the program. Our user is called Manel, and he has got the van in the second row. I missed Manel. It is a no, with regret.",
+   "why": "They believe that you can build it. They missed interest in the people in the van."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "The salesman says that sixteen looks better. He says it nicely, he always does. I need somebody who holds the fourteen, for the length of a lunch at least. I was not certain. Not yet.",
+   "why": "They liked you, but they were not certain that you would hold on to the right number."
+  }
+ },
+ "open": [
+  "product",
+  "customers",
+  "software"
+ ],
+ "jobs": [],
+ "color": "#0791a3"
+}

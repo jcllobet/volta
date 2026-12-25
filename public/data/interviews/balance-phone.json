@@ -1,0 +1,457 @@
+{
+ "id": "balance-phone",
+ "name": "Balance Phone",
+ "seen": "2026-12-25",
+ "site": "https://www.thebalancephone.com/",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "A smartphone without social networks, games, gambling or streaming (thebalancephone.com)",
+  "For children and for adults who want fewer distractions (thebalancephone.com)",
+  "You can try it for 45 days and send it back (thebalancephone.com)",
+  "There is a blog for families called The Family Room (thebalancephone.com)"
+ ],
+ "slots": {
+  "product": "the telephone that leaves you in peace",
+  "customer": "a violin teacher in Gràcia",
+  "customers": "people who want their evenings back",
+  "mishap": "somebody misses the bus because the bus app has a video in it"
+ },
+ "people": {
+  "a": {
+   "cast": "linen_woman",
+   "name": "Blanca Muntané",
+   "title": "Runs what stays out",
+   "voice": {
+    "gender": "f",
+    "age": 41,
+    "accent": "Barcelona",
+    "mood": "composed, curious, comfortable with silence"
+   }
+  },
+  "b": {
+   "cast": "suit_man",
+   "name": "Esteve Milà",
+   "title": "Talks to the ones who return it",
+   "voice": {
+    "gender": "m",
+    "age": 38,
+    "accent": "Terrassa",
+    "mood": "warm, self-mocking, recovering scroller"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "recep_woman",
+  "name": "Fanny"
+ },
+ "posters": [
+  "Look, a window",
+  "45 days, then talk",
+  "What did I want here?"
+ ],
+ "board": "May it in? Why?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_window",
+   "where": "poster",
+   "text": "\"Look, a window.\" It hangs right beside a window. Under it a list of what people have seen since: a parrot, a proposal, the same man with the same ladder for nine days."
+  },
+  {
+   "id": "h_day3",
+   "where": "demo",
+   "text": "On the screen a curve: how often people take out the new telephone. Day 3 is the peak. Note: \"They take it out, look, find nothing, and put it away. Thirty times. Do not ring them today.\""
+  },
+  {
+   "id": "h_lift",
+   "where": "desk",
+   "text": "Fanny at the desk: \"Watch Esteve in the lift. He looks at the floors. Four, three, two. He says it is the best series he has seen this year.\""
+  },
+  {
+   "id": "h_bus",
+   "where": "bar",
+   "text": "At the bar: \"Blanca fought about the bus app for a week. It is only a timetable, but since the update there is a little video in it. A LITTLE video, she said, as if it were a little fire.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Welcome. The basket is for telephones. Nobody has to. But before you decide: how many times did you look at yours between the front door and here?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Three times. Once for the time, and I still do not know what time it is.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "nerve": 2
+      },
+      "then": "time"
+     },
+     {
+      "text": "Not once. I hardly use it.",
+      "tone": "bluff",
+      "add": {
+       "fit": -4,
+       "nerve": -1
+      },
+      "then": "hardly"
+     },
+     {
+      "text": "It stays in my pocket. If I can only listen without it, you should not hire me.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "then": "pocket"
+     },
+     {
+      "text": "Once. To look for the quickest way to a telephone without anything on it.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "way"
+     }
+    ]
+   },
+   "time": {
+    "who": "b",
+    "say": "Ten to eleven. I look at that thing up there. It is called a clock, and it wants nothing from me.",
+    "do": "point laugh",
+    "shot": "close"
+   },
+   "hardly": {
+    "who": "b",
+    "say": "It has buzzed twice, and you have looked at your leg twice. I do not say that to be cruel. It is my speciality.",
+    "do": "think",
+    "shot": "close"
+   },
+   "pocket": {
+    "who": "a",
+    "say": "Good. The basket is also a test, but not the one that people think.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "way": {
+    "who": "a",
+    "say": "And it showed you an advertisement for it, I suppose.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Decide about the volleyball club",
+   "flag": "club"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A mother writes. Her daughter plays volleyball, and the club puts the match times only on a social network. We do not let that in. The girl has missed a match. \"Please, just this one app.\" What do you write?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 25,
+    "options": [
+     {
+      "text": "That this is unfortunately not possible for technical reasons.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -1
+      },
+      "then": "technical"
+     },
+     {
+      "text": "The app stays out. But the times can get in, and I write to the club with her: one message a week to everybody.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 4
+      },
+      "sets": "club",
+      "then": "times"
+     },
+     {
+      "text": "An exception for her. One app does not matter.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "exception"
+     },
+     {
+      "text": "First I would ask the girl. Everybody here is writing about her, and she knows how the others heard about it.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "nerve": 5
+      },
+      "sets": "club",
+      "then": "girl"
+     }
+    ]
+   },
+   "technical": {
+    "who": "a",
+    "say": "That is not true. It is possible, we do not want it. If we begin by lying about that, we can sell anything.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "times": {
+    "who": "b",
+    "say": "The club had never thought of it. Now even the grandfather comes, he had also never seen a match time in his life.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "exception": {
+    "who": "a",
+    "say": "One. Then the riding school. Then the aunt in Chile. In March we are selling a completely normal telephone, only more expensive.",
+    "do": "think",
+    "shot": "close"
+   },
+   "girl": {
+    "who": "a",
+    "say": "... She wrote back herself. \"Laura tells me. I just forgot to ask Laura.\" It had never been about an app.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "I will say it before you do. We sell a telephone that can do less, and it is not a free one. My brother-in-law asks: \"So I pay you for what is missing?\" Help me, he is coming on Saturday.",
+    "do": "sit",
+    "shot": "close",
+    "options": [
+     {
+      "text": "You pay for not having to decide forty times a day. By the evening I am very bad at deciding.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 4
+      },
+      "then": "evening"
+     },
+     {
+      "text": "Yes. Say yes. He also pays for a rest day in the gym, and for water in a restaurant.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8
+      },
+      "then": "yes"
+     },
+     {
+      "text": "Digital wellbeing is an important topic of our time.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "topic"
+     },
+     {
+      "text": "Put his in the freezer until dessert. Then he knows the price.",
+      "tone": "funny",
+      "add": {
+       "fit": 5,
+       "craft": 1
+      },
+      "sets": "laughed",
+      "then": "freezer"
+     }
+    ]
+   },
+   "evening": {
+    "who": "b",
+    "say": "At eleven at night I am a man without any character at all. I know that, and that is why I have this one.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "yes": {
+    "who": "a",
+    "say": "I like that. We explain too much. The best customers do not ask. They look at it, and they breathe out.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "topic": {
+    "who": "b",
+    "say": "He would have his own out by \"wellbeing\".",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "freezer": {
+    "who": "b",
+    "say": "We did that at Easter. Nobody spoke for ten minutes, and then my mother told us how she met my father. It was a different story from the official one.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "You may ask us things now. There is no hurry. I like it when somebody thinks for a moment, it has become rare.",
+    "do": "lean",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Why do you not ring anybody on day three?",
+      "tone": "honest",
+      "secret": "h_day3",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "day3"
+     },
+     {
+      "text": "Which app did you leave out and then let in again?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "again"
+     },
+     {
+      "text": "Has the man with the ladder ever finished?",
+      "tone": "funny",
+      "secret": "h_window",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "ladder"
+     },
+     {
+      "text": "Esteve, how does the series in the lift end?",
+      "tone": "funny",
+      "secret": "h_lift",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "lift"
+     },
+     {
+      "text": "How big may a little video be before it is a fire?",
+      "tone": "honest",
+      "secret": "h_bus",
+      "add": {
+       "craft": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "bus"
+     },
+     {
+      "text": "No, nothing comes to mind.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "mind"
+     }
+    ]
+   },
+   "day3": {
+    "who": "b",
+    "say": "Because on day three they hate us, and they are right. On day nine they write to us about a bird. We ring after the bird.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "again": {
+    "who": "a",
+    "say": "Maps. I wanted people to ask the way. Then somebody stood in Cornellà for an hour and a half. I apologised with a printed map.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ladder": {
+    "who": "b",
+    "say": "He is changing one lamp. We believe that he comes for the view of us.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "lift": {
+    "who": "b",
+    "say": "Zero. The door opens. I cry every time.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bus": {
+    "who": "a",
+    "say": "If it moves without being asked, it is a fire. That is the whole rule. It took me a week, and it fits on a stamp.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "mind": {
+    "who": "a",
+    "say": "Wait a little longer. ... No? Then not. That was a pleasant silence, all the same.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "I have thought about it, just now, while you were looking out of the window. Yes. We would like that."
+  },
+  {
+   "who": "b",
+   "say": "You can take your telephone out of the basket again. Or not. No pressure. It has buzzed nineteen times."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "a",
+   "say": "No. You were quick to let things in, because each single one is harmless. They always are, one by one. Try to say no to one harmless thing every day for a month. It is a craft.",
+   "why": "You allowed too many small exceptions. This product consists of saying no."
+  },
+  "fit": {
+   "who": "b",
+   "say": "I am sorry, we are sending you back, and well within the 45 days. You were a little strict with the people out there. I was one of them, six hours a day. They do not need a teacher.",
+   "why": "You judged the customers a little. Esteve was one of them."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Not today. There was a silence, and you filled it with something you did not mean. Twice. We make a thing for exactly that moment. Come again when you can stand it.",
+   "why": "You could not bear a pause, and said things that you did not mean."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "customers",
+  "product",
+  "marketing"
+ ],
+ "color": "#24364f"
+}

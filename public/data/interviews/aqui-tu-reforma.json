@@ -1,0 +1,455 @@
+{
+ "id": "aqui-tu-reforma",
+ "name": "Aquí tu Reforma",
+ "seen": "2026-12-25",
+ "site": "https://www.aquitureforma.com/",
+ "room": "factory",
+ "gift": "mug",
+ "facts": [
+  "Renovates kitchens, bathrooms, whole flats and facades (aquitureforma.com)",
+  "A closed quote and a finishing date fixed in the contract (home page)",
+  "Three years of guarantee (home page)",
+  "The builders are independent licence holders with their own shops (home page)"
+ ],
+ "slots": {
+  "product": "the closed quote",
+  "customer": "a couple in Sants",
+  "customers": "flat owners",
+  "mishap": "the fridge door opens towards the wall"
+ },
+ "people": {
+  "a": {
+   "cast": "eng-pol",
+   "name": "Quim Comas",
+   "title": "Runs the shop and the sites",
+   "voice": {
+    "gender": "m",
+    "age": 47,
+    "accent": "Gràcia",
+    "mood": "dusty, good-humoured, taps on walls"
+   }
+  },
+  "b": {
+   "cast": "student_f",
+   "name": "Abril Canet",
+   "title": "Plans the kitchens",
+   "voice": {
+    "gender": "f",
+    "age": 29,
+    "accent": "Mataró",
+    "mood": "quick pencil, incorruptible with centimetres"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Loli"
+ },
+ "posters": [
+  "Measure it again",
+  "White is not a colour",
+  "Two weeks. Really."
+ ],
+ "board": "What is behind the tiles?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_pipe",
+   "where": "demo",
+   "text": "A film on the screen: a hammer, a tile, a hole. In the hole a pipe that is on no plan. A hand writes on the wall: \"Hello. Who are you?\" and the date."
+  },
+  {
+   "id": "h_white",
+   "where": "poster",
+   "text": "\"White is not a colour.\" Around it are eleven white tiles. Under one of them it says in pencil: \"They all choose this one. After three hours.\""
+  },
+  {
+   "id": "h_tap",
+   "where": "desk",
+   "text": "Loli at the desk: \"Quim knocks on every wall. Also at weddings. He told the restaurant that something was hollow, and he was right.\""
+  },
+  {
+   "id": "h_key",
+   "where": "bar",
+   "text": "At the bar a fitter is drinking standing up: \"The worst thing is not the dust. It is when they come home and nobody has told them that there is no water.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Good, somebody neutral. Two people have been standing outside for an hour because of these. Tile one, tile two, tile three. Which one is white?",
+    "do": "point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "All three, until you lay them side by side. Which light do they cook in?",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 3
+      },
+      "then": "light"
+     },
+     {
+      "text": "The one that they liked first, before they started to think.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "fit": 3,
+       "nerve": 4
+      },
+      "then": "first"
+     },
+     {
+      "text": "The second one is called \"Polar Whisper\", I am certain of it.",
+      "tone": "funny",
+      "add": {
+       "craft": 1,
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "name"
+     },
+     {
+      "text": "White is always a good choice.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -3,
+       "nerve": -2
+      },
+      "then": "always"
+     }
+    ]
+   },
+   "light": {
+    "who": "b",
+    "say": "North side, a lamp from the grandmother. Then it is the third. Quim, tell them it is the third. No, I will. You always say \"whatever you like\".",
+    "do": "nod",
+    "shot": "close"
+   },
+   "first": {
+    "who": "a",
+    "say": "It was the first one. It is always the first one. They only need the hour so that they can believe it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "name": {
+    "who": "a",
+    "say": "\"Nordic Milk\". You were close. Somebody is paid for that, somewhere in Castelló.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "always": {
+    "who": "b",
+    "say": "There are forty-one of them in this drawer. Which white do you mean? They are looking at you.",
+    "do": "point",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Save the evening of the people in Sants",
+   "flag": "evening"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Bathroom in Sants, old house. We take off the tiles, and there is a pipe where the shower should go. It is on no plan. The price is closed, the date is fixed, and the two come home at seven. What do you do?",
+    "do": "lean",
+    "shot": "close",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Ring them now, before seven. A photo of the pipe, two ways out, and for each one what it means for them.",
+      "tone": "bold",
+      "secret": "h_key",
+      "add": {
+       "craft": 10,
+       "fit": 4,
+       "nerve": 1
+      },
+      "sets": [
+       "evening",
+       "homework"
+      ],
+      "then": "ring"
+     },
+     {
+      "text": "First find out what is in the pipe. If the neighbour above is showering through it, my plan has to go round it.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 1,
+       "nerve": 2
+      },
+      "sets": "evening",
+      "then": "what"
+     },
+     {
+      "text": "Tile over it. Nobody has seen it for sixty years.",
+      "tone": "bluff",
+      "add": {
+       "craft": -9,
+       "fit": -2,
+       "nerve": -2
+      },
+      "then": "over"
+     },
+     {
+      "text": "Stop the work until somebody has decided.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -2,
+       "nerve": -5
+      },
+      "then": "stop"
+     }
+    ]
+   },
+   "ring": {
+    "who": "b",
+    "say": "That is it. At four it is a problem. At seven, in the dark, with one's coat on, it is a catastrophe.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "what": {
+    "who": "a",
+    "say": "Mr Ferrer, third floor. He showers at eleven. We heard him before we saw him. He sings.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "over": {
+    "who": "a",
+    "say": "Then it drips in October, and in November I am standing there with a hammer and my own guarantee. I have been that man. Once.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "stop": {
+    "who": "b",
+    "say": "A bathroom that has stopped is a hole with a door. Try washing your hair in it.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "When I say at a dinner what I do for a living, everybody puts down the fork. Everyone has a story. Two weeks that turned into four months. What should I say to them?",
+    "do": "coffee",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Nothing. Let them tell it to the end, and ask what nobody told them at the time. That is always the real story.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 8
+      },
+      "then": "end"
+     },
+     {
+      "text": "Your date, with your name under it, and what you pay if it is not true. Then pass the bread.",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "fit": 1,
+       "nerve": 9
+      },
+      "then": "date"
+     },
+     {
+      "text": "That there are black sheep in every trade.",
+      "tone": "safe",
+      "add": {
+       "craft": -1,
+       "fit": -6,
+       "nerve": -1
+      },
+      "then": "sheep"
+     },
+     {
+      "text": "That you are a florist.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "florist"
+     }
+    ]
+   },
+   "end": {
+    "who": "a",
+    "say": "My cousin talked for forty minutes. In the end it was not the four months. It was that the man no longer picked up the phone.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "date": {
+    "who": "b",
+    "say": "He did that at my sister's. The table went quiet. Two of them now have a kitchen from us.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sheep": {
+    "who": "b",
+    "say": "They all say that. The black ones say it best.",
+    "do": "think",
+    "shot": "close"
+   },
+   "florist": {
+    "who": "a",
+    "say": "I tried that, in Vic. Before dessert I had promised somebody the flowers for a wedding. I did them, too. They leaned a little.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your turn. Mind your sleeve, that is wet. That is also wet.",
+    "do": "laugh",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Did the restaurant ever look at that hollow wall?",
+      "tone": "funny",
+      "secret": "h_tap",
+      "add": {
+       "craft": 2,
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "hollow"
+     },
+     {
+      "text": "After three hours, which white is it?",
+      "tone": "funny",
+      "secret": "h_white",
+      "add": {
+       "craft": 3,
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "white"
+     },
+     {
+      "text": "Did somebody ever answer the \"Who are you?\" in the wall?",
+      "tone": "honest",
+      "secret": "h_pipe",
+      "add": {
+       "craft": 4,
+       "fit": 7
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "wall"
+     },
+     {
+      "text": "When did you last tell somebody not to renovate?",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "fit": 2,
+       "nerve": 6
+      },
+      "sets": "asked",
+      "then": "not"
+     },
+     {
+      "text": "How long does a kitchen take, on average?",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -2,
+       "nerve": -1
+      },
+      "then": "average"
+     }
+    ]
+   },
+   "hollow": {
+    "who": "a",
+    "say": "A door. Behind it a small wine cellar that nobody knew about. I was given a bottle from 1981. It was vinegar. I was very moved.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "white": {
+    "who": "b",
+    "say": "Number seven. Every time. I could tell them that at the door, but then it would not be theirs.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "wall": {
+    "who": "a",
+    "say": "We always write the date on the wall before we close it. Last year we opened one, and there it was: \"Joan, 1958. It was raining.\" So we answered.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "not": {
+    "who": "b",
+    "say": "On Monday. A lady wanted a new kitchen, because the old one was sad. It needed a lamp. She has a lamp now.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "average": {
+    "who": "a",
+    "say": "Which one? With or without a Mr Ferrer?",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "I have knocked on everything, and nothing sounds hollow. Yes. Closed price, fixed date: Monday, eight o'clock. That is in the morning, unfortunately."
+  },
+  {
+   "who": "b",
+   "say": "Here, a pencil. Not that one, that one is Quim's, it lies by three millimetres."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Not this time. You wanted to begin before you knew what was behind it. Watch a flat being opened up one day, from the first tile on. After that you ask differently.",
+   "why": "They liked you, but you laid tiles before you knew what was behind them."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I have to say no. The wall was in good hands with you. The two people with their coats on, at seven, you forgot. We work in their house, you see.",
+   "why": "They would trust you with the wall. They missed the people who live behind it."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "No, not yet. On a site six people ask you something at once, and one of them has a drill. You waited until it got quiet. It does not get quiet.",
+   "why": "They liked your calm, but on a site somebody has to say how it goes on."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "hands",
+  "design",
+  "sales"
+ ],
+ "color": "#4b2416"
+}

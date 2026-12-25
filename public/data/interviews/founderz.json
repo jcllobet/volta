@@ -1,0 +1,441 @@
+{
+ "id": "founderz",
+ "name": "founderz",
+ "seen": "2026-12-25",
+ "site": "https://founderz.com/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "Online school for AI and innovation, 100 % online, no fixed timetable (founderz.com)",
+  "More than 800.000 people have trained with it (founderz.com)",
+  "Students are assessed by challenges and get a certificate (founderz.com)",
+  "One of its programmes is called \"AI in Sports\" (founderz.com)"
+ ],
+ "slots": {
+  "product": "the lesson for people with a job",
+  "customer": "a pharmacist in Tarragona who studies at night",
+  "customers": "students",
+  "mishap": "the certificate congratulates somebody called Test Test"
+ },
+ "people": {
+  "a": {
+   "cast": "hijab_woman",
+   "name": "Samira Reig",
+   "title": "Runs the lessons",
+   "voice": {
+    "gender": "f",
+    "age": 35,
+    "accent": "Mataró",
+    "mood": "theatrical, precise, cuts without mercy"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Arnau Pujadas",
+   "title": "Films and forgives",
+   "voice": {
+    "gender": "m",
+    "age": 31,
+    "accent": "Tarragona",
+    "mood": "easy-going, patient, drops things"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "recep_woman",
+  "name": "Fina"
+ },
+ "posters": [
+  "Say it in 4 minutes",
+  "Do it, then watch it",
+  "Test Test, class of 26"
+ ],
+ "board": "Where they press pause",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_pause",
+   "where": "demo",
+   "text": "A curve that shows where students press pause. At minute 3:40 there is a cliff. Somebody has written on it: \"Here we ask them to DO something. They go and get a biro. They come back on Sunday.\""
+  },
+  {
+   "id": "h_take",
+   "where": "poster",
+   "text": "A strip of photographs: Samira in front of the camera, the same sentence, 31 times. In the last picture she is asleep. Below: \"We used take two.\""
+  },
+  {
+   "id": "h_test",
+   "where": "desk",
+   "text": "Fina: \"Test Test has eleven certificates. He is our best student. At Christmas he got a card from us, all on his own.\""
+  },
+  {
+   "id": "h_dog",
+   "where": "bar",
+   "text": "At the bar somebody is looking at a telephone and laughing: \"In lesson six you can hear Arnau's dog. They wanted to cut it out. The students voted against it.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Quiet, please, we are recording! ... Now you are in the picture. Oh well. Look into the camera and explain in one sentence what AI is. For my aunt. She has a haberdashery. And: go!",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "It has seen a great many buttons, and now it guesses which one you have lost.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "button"
+     },
+     {
+      "text": "No. First your aunt tells me what annoys her every evening. Then I explain it.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 1
+      },
+      "then": "annoys"
+     },
+     {
+      "text": "Hello, Auntie. Do not be afraid. It cannot sew.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "sew"
+     },
+     {
+      "text": "A paradigm shift based on neural architectures.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "para"
+     }
+    ]
+   },
+   "button": {
+    "who": "a",
+    "say": "Cut! Arnau, did we get that? ... You did not press the red one. You NEVER press the red one.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "annoys": {
+    "who": "b",
+    "say": "The thread catalogue. She calls every evening about the thread catalogue. I would watch that lesson.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sew": {
+    "who": "a",
+    "say": "She will be so relieved. She has been hiding the good scissors since spring.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "para": {
+    "who": "b",
+    "say": "That is good for the bloopers. We show them at Christmas. With popcorn.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out why they stop at lesson three",
+   "flag": "three"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A course with twelve lessons. One and two: everybody happy. Lesson three: a quarter of them take a break, and it is a long one. The marks for the video are excellent. What is wrong with lesson three?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "What do they have to hand in there for the first time? It is probably not the video.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "three",
+      "then": "hand"
+     },
+     {
+      "text": "They went to get a biro. Make the first task so small that it can be done without standing up.",
+      "tone": "bold",
+      "secret": "h_pause",
+      "add": {
+       "craft": 11,
+       "fit": 2
+      },
+      "sets": [
+       "three",
+       "homework"
+      ],
+      "then": "biro"
+     },
+     {
+      "text": "It is too long. Shorten the video.",
+      "tone": "safe",
+      "add": {
+       "craft": -4
+      },
+      "then": "shorten"
+     },
+     {
+      "text": "Those are the ones who do not really want it.",
+      "tone": "bluff",
+      "add": {
+       "craft": -3,
+       "fit": -5
+      },
+      "then": "want"
+     }
+    ]
+   },
+   "hand": {
+    "who": "a",
+    "say": "\"Apply this to your company.\" At eleven at night, with the dishwasher running! I wrote that task. In the morning, in the sunshine.",
+    "do": "think",
+    "shot": "close"
+   },
+   "biro": {
+    "who": "b",
+    "say": "We rewrote it: \"Say it into your telephone. Thirty seconds.\" They stayed. Some were lying in bed, you can hear it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "shorten": {
+    "who": "b",
+    "say": "We shortened it twice. In the end it was so short that they were gone before it had begun.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "want": {
+    "who": "a",
+    "say": "A pharmacist who sits down after ten hours in the shop, for herself. Tell me again what she does not want.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "What I film today is out of date in the spring. Tools change every month. Sometimes I feel that I am selling yoghurt, with a certificate. Am I?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "The buttons go off. How to ask a good question and check the answer, that keeps.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "keeps"
+     },
+     {
+      "text": "Then print the date on it. Large. And say which lesson has already turned.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "date"
+     },
+     {
+      "text": "I have eaten yoghurt a week later and learnt a lot from it.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "week"
+     },
+     {
+      "text": "Lifelong learning is the key to the future.",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "fit": -4
+      },
+      "then": "key"
+     }
+    ]
+   },
+   "keeps": {
+    "who": "a",
+    "say": "Checking the answer. Lesson seven. Nobody puts it in the advertising, and it is the only one I would show my own brother.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "date": {
+    "who": "b",
+    "say": "\"Best before June.\" I would honestly find that cool. Samira, somebody here agrees with me, note the time.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "week": {
+    "who": "b",
+    "say": "That could be the slogan for our whole trade.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "key": {
+    "who": "a",
+    "say": "That is take one. We never use take one.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Questions! The camera is off. I believe. The little light is ... yes. Off.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "How many finish? Not how many begin.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "finish"
+     },
+     {
+      "text": "What does Test Test do with eleven certificates?",
+      "tone": "funny",
+      "secret": "h_test",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "testtest"
+     },
+     {
+      "text": "Why did you use the second one, and what did you need the other twenty-nine for?",
+      "tone": "honest",
+      "secret": "h_take",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "take"
+     },
+     {
+      "text": "Is the dog in the new course as well?",
+      "tone": "funny",
+      "secret": "h_dog",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "dog"
+     },
+     {
+      "text": "Would I get a certificate, too?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "craft": -1
+      },
+      "then": "cert"
+     }
+    ]
+   },
+   "finish": {
+    "who": "a",
+    "say": "Now you have asked it. Come round here, I will show you the curve. It is better than it was, and not as good as I say on stage.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "testtest": {
+    "who": "a",
+    "say": "He has applied to us. Twice. A very strong application. He writes \"asdf\" where others write about their strengths.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "take": {
+    "who": "a",
+    "say": "In the second one I still believed it. After that I only pronounced it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "dog": {
+    "who": "b",
+    "say": "He has four lines. He was better prepared than I was.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "cert": {
+    "who": "b",
+    "say": "You would get a job. I can print a border round it.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "And ... cut! That was it. That was the one. We take you. No second take."
+  },
+  {
+   "who": "b",
+   "say": "Would you say goodbye again, for the camera? I had not pressed the red one."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "a",
+   "say": "It is a no, and I am saying it in one take. You explained to me what you know. The question was what she needs, at eleven at night. Teach somebody one thing this week, and watch their hands.",
+   "why": "They liked you, but you taught what you knew and not what was needed."
+  },
+  "fit": {
+   "who": "b",
+   "say": "You did well, honestly. But we do everything here nine times, and something always falls over, mostly me. You looked at the clock at the second time. I do not think you would be happy.",
+   "why": "They believe that you can do the work. They were afraid that take nine would annoy you."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "I said \"again\", and you did it differently, just because I had said \"again\". Sometimes the first one was right, and somebody has to tell me so. Arnau does it with a nod. Come back.",
+   "why": "You had it right the first time, and you let yourself be talked out of it."
+  }
+ },
+ "open": [
+  "marketing",
+  "product",
+  "customers"
+ ],
+ "jobs": [],
+ "color": "#493cc8"
+}

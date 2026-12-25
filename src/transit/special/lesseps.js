@@ -1,7 +1,7 @@
 // Lesseps: the white tiles of 1924 laid bare again, stained and patched; under them bent white boards between riveted ribs with mint at the foot and leaf green behind the seats; round the tunnel towards Fontana what is left of the old mosaic.
 import { clone } from './clones/platform.js'; import { BEND, board } from './clones/panels.js'; import { toward } from './clones/tools.js'; import { scrolls } from './fontana.js'; import { dressing, DIM } from './clones/halls.js';
 const TILE = { kind: 'old', color: '#e2decb', joint: '#8a8473', gloss: .95, size: [15, 7.5], gap: .35 }, BOARDS = { kind: 'panel', color: '#e4e5df', joint: '#9ea19b', gloss: .75, size: [400, 15], gap: .3 }, MINT = { kind: 'panel', color: '#9fd0a9', joint: '#6b9a76', gloss: .75, size: [400, 15], gap: .3 }, LEAF = { kind: 'panel', color: '#5cb135', joint: '#38771f', gloss: .75, size: [400, 15], gap: .3 }, RIB = { kind: 'metal', color: '#4a4a48', gloss: .6 };
-export function facts(f) { f.parts[0].high = 4.9; for (const h of f.halls) Object.assign(h, { light: DIM, ceiling: { kind: 'paint', color: '#4a4844', gloss: .5 }, floor: { kind: 'terrazzo', color: '#55514b', joint: '#3e3b36', gloss: 1.8, size: [120, 120], gap: .1 }, wall: [{ from: 0, to: 3, kind: 'stone', color: '#b9b09b', joint: '#6e6756', gloss: .5, size: [120, 60] }] }); }
+export function facts(f) { f.parts[0].high = 4.9; for (const h of f.halls) Object.assign(h, { machines: 5, wide: 12, gateAt: 1, light: DIM, ceiling: { kind: 'paint', color: '#4a4844', gloss: .5 }, floor: { kind: 'terrazzo', color: '#55514b', joint: '#3e3b36', gloss: 1.8, size: [120, 120], gap: .1 }, wall: [{ from: 0, to: 3, kind: 'stone', color: '#b9b09b', joint: '#6e6756', gloss: .5, size: [120, 60] }] }); }
 async function look(b) {
   const S = b.sides, H = b.half; b.light([...S.map(q => [b.at(q, { w: .95 }), 2.86, -1.9, .05]), ...S.map(q => [b.at(q, { w: .5 }), 2.86, .85, .05])], { amb: [.088, .088, .08], room: [.2, .34, .06], high: 4.9 });
   await b.floor({ main: { kind: 'terrazzo', color: '#4c4c4a', joint: '#383836', gloss: 1.6, size: [40, 40], gap: .12 }, edge: .74, grooves: [.36, .5], guide: [1.25, 1.7], edgeFin: { kind: 'stone', color: '#cbc3b0', joint: '#8a8474', gloss: .8, size: [60, 74], gap: .2 }, guideFin: { kind: 'stone', color: '#cbc3b0', joint: '#4c483f', gloss: .6, size: [7.4, 40], gap: 1 }, lip: .2 }); await b.track({ bed: 'stones', mids: false });
@@ -14,4 +14,4 @@ async function look(b) {
 }
 export const platform = clone(look);
 export const dress = dressing({ '*': { beams: { f: { kind: 'paint', color: '#2a2927', gloss: .4 }, every: 1.2, h: .06, w: .5 } } });
-export const sheet = 1760; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece
+export const sheet = 2272; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece

@@ -1,0 +1,443 @@
+{
+ "id": "learnlife",
+ "name": "Learnlife",
+ "seen": "2026-12-25",
+ "site": "https://www.learnlife.com/",
+ "room": "garden",
+ "gift": "bag",
+ "facts": [
+  "Schools in and around Barcelona for ages 5 to 18, with learning in studios (learnlife.com)",
+  "Urban Hub in the city, Eco Hub and Village Hub (learnlife.com)",
+  "Learners become more and more independent and follow what moves them (learnlife.com)",
+  "The schools have an international accreditation (learnlife.com)"
+ ],
+ "slots": {
+  "product": "the week without a bell",
+  "customer": "a mother with two very different sons",
+  "customers": "learners and their parents",
+  "mishap": "a boat gets finished and does not fit through the door"
+ },
+ "people": {
+  "a": {
+   "cast": "student_m",
+   "name": "Liam Murphy",
+   "title": "Runs the studios",
+   "voice": {
+    "gender": "m",
+    "age": 33,
+    "accent": "Irish",
+    "mood": "relaxed, attentive, answers with questions"
+   }
+  },
+  "b": {
+   "cast": "shopper_woman",
+   "name": "Candela Miró",
+   "title": "Runs the workshop",
+   "voice": {
+    "gender": "f",
+    "age": 47,
+    "accent": "Barcelona",
+    "mood": "hands-on, unsentimental, very fond of twelve-year-olds"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "recep_woman",
+  "name": "Lluïsa"
+ },
+ "posters": [
+  "Ask me why. Again.",
+  "It fell down. Good.",
+  "Measure the door"
+ ],
+ "board": "What do you need from me?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_boat",
+   "where": "poster",
+   "text": "\"Measure the door.\" A photo of a boat, a real one, 2.10 metres, inside the workshop. The door in the photo is 1.90. Everybody is laughing, except for the boy with the tape measure."
+  },
+  {
+   "id": "h_silent",
+   "where": "demo",
+   "text": "On the screen notes after a day in the studio. \"Vega, 13. Did nothing all morning.\" Crossed out. Above it: \"Vega, 13. Watched the potter all morning.\""
+  },
+  {
+   "id": "h_wait",
+   "where": "desk",
+   "text": "Lluïsa at the desk: \"Liam counts to ten before he helps anybody. With the printer, too. We have learnt a lot about the printer.\""
+  },
+  {
+   "id": "h_saw",
+   "where": "bar",
+   "text": "At the bar: \"Candela does not say be careful. She says: show me where your other hand is. It works with the saw, and with the director as well.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Sit down on that chair, please. It was built by an eleven-year-old, she is standing outside and wants an honest opinion. It wobbles. You can say it to her in a minute. How?",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "That I felt safe on the seat and not on the left leg. And then I ask her what she suspects.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "then": "left"
+     },
+     {
+      "text": "That it has turned out really lovely.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -4
+      },
+      "then": "lovely"
+     },
+     {
+      "text": "\"It wobbles. Did you know?\" I bet that she knows.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "then": "knew"
+     },
+     {
+      "text": "That I have paid for worse, and had to put those together myself.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "worse"
+     }
+    ]
+   },
+   "left": {
+    "who": "b",
+    "say": "She suspects the left leg. She has suspected it since yesterday, but she wanted to hear it from somebody who does not have to love her.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "lovely": {
+    "who": "b",
+    "say": "She will thank you, and she will never ask you anything again.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "knew": {
+    "who": "a",
+    "say": "\"Of course I know. I wanted to see whether you say it.\" That is word for word what she told me this morning.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "worse": {
+    "who": "b",
+    "say": "Tell her exactly that. She plans to go into business.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Decide what happens in week four",
+   "flag": "week"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Bruna, fourteen. She wants to build a boat, six weeks. In week four there is no boat. There are two hundred drawings of ropes. In two weeks the parents come and look at everything. What do you do on Monday?",
+    "do": "sit",
+    "shot": "two",
+    "seconds": 25,
+    "options": [
+     {
+      "text": "Give her a plan with daily targets, so that the boat still gets finished.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -1
+      },
+      "then": "plan"
+     },
+     {
+      "text": "Look at the ropes with her. Maybe the boat was only the way there. And then ask what she wants to show.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 4
+      },
+      "sets": "week",
+      "then": "ropes"
+     },
+     {
+      "text": "Help her along a bit in the evening. She does not have to know.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "fit": -2
+      },
+      "then": "evening"
+     },
+     {
+      "text": "Tell her: two weeks. \"Boat or ropes? You decide today, and I will help you with whatever it is.\"",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 5
+      },
+      "sets": "week",
+      "then": "today"
+     }
+    ]
+   },
+   "plan": {
+    "who": "b",
+    "say": "Then there is a boat. Mine, with her name on it. I have seen a lot of those at other schools, they are all the same shade of blue.",
+    "do": "think",
+    "shot": "close"
+   },
+   "ropes": {
+    "who": "a",
+    "say": "Knots. It was the knots. Her exhibition was a wall of knots, and beside it a grandfather from Cadaqués who stood there for an hour and corrected two of them.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "evening": {
+    "who": "b",
+    "say": "She counts her screws. She would know by nine o'clock.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "today": {
+    "who": "b",
+    "say": "Good. Freedom without a date is only a long afternoon. I say that to Liam once a week, and he counts to ten.",
+    "do": "laugh",
+    "shot": "two"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A father, every open day, the same sentence. \"All very nice. But what mark does he have in maths?\" He is not a bad father. He is afraid. What do you answer?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Show him what the boy calculated this week, with the mistakes. A mark would tell him less than that.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 4
+      },
+      "then": "show"
+     },
+     {
+      "text": "First I would ask what he is afraid of. Then I tell him the truth, also when it is: maths, not enough yet.",
+      "tone": "honest",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "then": "fear"
+     },
+     {
+      "text": "That marks do not matter in the modern world.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -4
+      },
+      "then": "modern"
+     },
+     {
+      "text": "Hand him the tape measure and ask him about the door.",
+      "tone": "funny",
+      "secret": "h_boat",
+      "add": {
+       "fit": 5
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "tape"
+     }
+    ]
+   },
+   "show": {
+    "who": "a",
+    "say": "We did. He found a mistake that none of us had seen. Then the two of them sat there, father and son, and calculated a roof.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "fear": {
+    "who": "b",
+    "say": "Not enough yet. YET. You would not believe how few people dare to say the first two words.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "modern": {
+    "who": "a",
+    "say": "He is an engineer. In his modern world bridges have to hold.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "tape": {
+    "who": "b",
+    "say": "Twenty centimetres. We took the window out of its frame. Everybody in that room will know for the rest of their lives what \"subtract\" is for.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "You must have questions. I am bad at answering, I warn you. I usually ask something back.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "How did you notice that Vega was not doing nothing?",
+      "tone": "honest",
+      "secret": "h_silent",
+      "add": {
+       "craft": 8,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "vega"
+     },
+     {
+      "text": "When did you help too early, and what did it cost?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "early"
+     },
+     {
+      "text": "Where is your other hand, Candela?",
+      "tone": "funny",
+      "secret": "h_saw",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "hand"
+     },
+     {
+      "text": "I am going to be silent for ten seconds now. Go on, count.",
+      "tone": "funny",
+      "secret": "h_wait",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "ten"
+     },
+     {
+      "text": "Is it very loud here?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "loud"
+     }
+    ]
+   },
+   "vega": {
+    "who": "b",
+    "say": "On the next day she sat down at the wheel and threw a bowl. The first try. Nobody does that at the first try. She had been working the whole time, only not with her hands.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "early": {
+    "who": "a",
+    "say": "A bridge made of spaghetti. I said: \"Perhaps a triangle there?\" It held. And he never touched it again, because it was mine from then on. ... What would you have done?",
+    "do": "think",
+    "shot": "close"
+   },
+   "hand": {
+    "who": "b",
+    "say": "On the table! Very good. You can start on the band saw. No, you cannot. But the question is the right one.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ten": {
+    "who": "a",
+    "say": "... eight, nine. You held out. Most people offer me a job of their own at six.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "loud": {
+    "who": "b",
+    "say": "Very. When it is quiet, I run.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "I will go out and tell her that from now on you will be sitting on her chairs. She will have questions. Yes, of course: yes."
+  },
+  {
+   "who": "a",
+   "say": "What would you like to start with? ... I am really asking. That was the contract."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "We are not going to do this. You wanted there to be a boat. I wanted to know what was with the ropes. Spend an afternoon with a child who is building something, and keep your hands in your pockets. It is terribly hard.",
+   "why": "You wanted to finish the project for her. Their craft is to wait and look."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I do not think so, not now. You talked about children all the time, and there was one outside the door, with a chair. You did not ask once what she is called. ... Why, do you think?",
+   "why": "You had theories about children, and did not ask after the one outside."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "No. She wanted an honest sentence, and you gave her a nice one. They smell that, at eleven. Then they are polite to you, and that is the end.",
+   "why": "You were kind where honesty would have been the kinder thing."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "people",
+  "care",
+  "operations"
+ ],
+ "color": "#fe00cb"
+}

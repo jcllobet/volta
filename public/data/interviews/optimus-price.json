@@ -1,0 +1,441 @@
+{
+ "id": "optimus-price",
+ "name": "Optimus Price",
+ "seen": "2026-12-25",
+ "site": "https://www.optimusprice.ai/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Watches the prices of competitors and suggests or sets the best one for a shop (optimusprice.ai)",
+  "The customer sets the rules, the machine decides within them (optimusprice.ai)",
+  "Matching the same article in different shops is done by AI and checked by hand (optimusprice.ai)",
+  "For online shops and for shops with a door (optimusprice.ai)"
+ ],
+ "slots": {
+  "product": "the machine that suggests the price",
+  "customer": "a shop for kitchen things in Mataró",
+  "customers": "shopkeepers",
+  "mishap": "a ladder costs less than its third rung"
+ },
+ "people": {
+  "a": {
+   "cast": "sat-aina",
+   "name": "Mariona Novell",
+   "title": "Runs the rules",
+   "voice": {
+    "gender": "f",
+    "age": 36,
+    "accent": "Mataró",
+    "mood": "clear, sceptical, daughter of a shop"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Hugo Matas",
+   "title": "Compares pears with pears",
+   "voice": {
+    "gender": "m",
+    "age": 33,
+    "accent": "Tarragona",
+    "mood": "patient, pedantic, cheerful about it"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Albert"
+ },
+ "posters": [
+  "It was only the lid",
+  "9.99 is not a number",
+  "And below cost?"
+ ],
+ "board": "Is it the same kettle?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_lid",
+   "where": "poster",
+   "text": "\"It was only the lid.\" Hugo's collection of twins that were not twins: a sofa and its cover, twelve screws and one screw, a tent, and a photo of a tent."
+  },
+  {
+   "id": "h_race",
+   "where": "demo",
+   "text": "Two lines on the screen, two shops, the same drill. At night they go down like a staircase. One cent, one cent, one cent. At six in the morning it says: 3.07. A little sweating face beside it."
+  },
+  {
+   "id": "h_shop",
+   "where": "desk",
+   "text": "Albert at the desk: \"Mariona grew up under a shop counter. If you want to see her angry, tell her that a price is just data.\""
+  },
+  {
+   "id": "h_umbrella",
+   "where": "bar",
+   "text": "At the bar: \"There is one rule that Mariona put in and nobody may take out: umbrellas do not get dearer when it rains. It says so in capitals.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Good, you are here. A test, it does not hurt. This mug. Handmade in La Bisbal, small crack, good story. What would you ask for it? Slide, and I will tell you what my mother thinks.",
+    "do": "stand point",
+    "shot": "wide",
+    "task": {
+     "kind": "slider",
+     "ask": "The price of this mug",
+     "min": 1,
+     "max": 40,
+     "step": 1,
+     "start": 1,
+     "unit": " euros",
+     "best": [
+      12,
+      18
+     ],
+     "fair": [
+      8,
+      24
+     ],
+     "faces": [
+      {
+       "to": 5,
+       "do": "frown",
+       "say": "\"For that my mother would keep it.\""
+      },
+      {
+       "to": 11,
+       "do": "think",
+       "say": "{B} turns the mug round and shows the crack."
+      },
+      {
+       "to": 20,
+       "do": "nod",
+       "say": "\"Now somebody is reaching for a purse.\""
+      },
+      {
+       "to": 40,
+       "do": "laugh",
+       "say": "\"With a second mug inside it?\""
+      }
+     ],
+     "good": {
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "then": "good"
+     },
+     "ok": {
+      "add": {
+       "craft": 2,
+       "fit": 1
+      },
+      "then": "fair"
+     },
+     "bad": {
+      "add": {
+       "craft": -4
+      },
+      "then": "far"
+     }
+    }
+   },
+   "good": {
+    "who": "a",
+    "say": "Fifteen, she said, and she never explained why. Forty years behind a counter. I have been trying to build that into a machine since then.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "fair": {
+    "who": "b",
+    "say": "It would sell. Either too fast, or with a sigh. We work on the sigh.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "far": {
+    "who": "a",
+    "say": "She would have put it back on the shelf without a word. You would have heard the \"without a word\".",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out why the kettle is so cheap",
+   "flag": "lid"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Our shop in Mataró sells a kettle for 39 euros. At night the machine reports: a competitor has it for 9. Same brand, same number, same photo. It suggests 8.90. The owner gets up at seven. What do you do before then?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Let it do it. The machine sees more than we do.",
+      "tone": "bluff",
+      "add": {
+       "craft": -7
+      },
+      "then": "let"
+     },
+     {
+      "text": "Open the other page and read to the end. For nine euros something is missing. The kettle, for example.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 1
+      },
+      "sets": "lid",
+      "then": "read"
+     },
+     {
+      "text": "Go to the middle: 24. Then we are not completely wrong.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "nerve": -2
+      },
+      "then": "middle"
+     },
+     {
+      "text": "It is the lid, isn't it?",
+      "tone": "bold",
+      "secret": "h_lid",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": [
+       "lid",
+       "homework",
+       "laughed"
+      ],
+      "then": "lid"
+     }
+    ]
+   },
+   "let": {
+    "who": "a",
+    "say": "At seven she has sold thirty-one kettles. At a loss of a fridge. She rings me, not the machine.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "read": {
+    "who": "b",
+    "say": "\"Spare lid, kettle not included.\" In grey, right at the bottom. I live at the bottom of those pages. It is quiet there, and everybody tells the truth.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "middle": {
+    "who": "b",
+    "say": "Between a kettle and a lid there is no middle.",
+    "do": "think",
+    "shot": "close"
+   },
+   "lid": {
+    "who": "b",
+    "say": "It is always the lid! I would like to have that on my gravestone. In grey, right at the bottom.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "My mother wrote the price on a card, with a pencil, and it stayed there until Christmas. Today it changes while somebody is getting their glasses. She asks me: \"And that is honest?\" What do I tell her?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "It is honest as long as you can explain to the person at the counter why. If you go red, it was the wrong rule.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 6
+      },
+      "then": "red"
+     },
+     {
+      "text": "Not always. There should be things that a machine may see and must not use.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "must"
+     },
+     {
+      "text": "That supply and demand have always existed.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -4
+      },
+      "then": "demand"
+     },
+     {
+      "text": "Tell her about the umbrellas.",
+      "tone": "funny",
+      "secret": "h_umbrella",
+      "add": {
+       "fit": 6,
+       "nerve": 2
+      },
+      "sets": [
+       "homework"
+      ],
+      "then": "umbrella"
+     }
+    ]
+   },
+   "red": {
+    "who": "a",
+    "say": "She always went red. When a grater was too dear, one could see it from the street. ... An alarm for going red. Hugo, how do we build that?",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "must": {
+    "who": "b",
+    "say": "We have a list like that. It is short, and every line on it was an argument. The longest one lasted from lunch until it got dark.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "demand": {
+    "who": "a",
+    "say": "She knows. She also knew the names of the children.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "umbrella": {
+    "who": "a",
+    "say": "She was the reason for it. In a cloudburst in 1998 she sold umbrellas at the old price, and half of Mataró still buys its pans from her.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "I like questions. But please one that is exactly the same for both of us, otherwise we cannot compare the answers.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Who stopped the two shops at 3.07, and with what?",
+      "tone": "honest",
+      "secret": "h_race",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "stop"
+     },
+     {
+      "text": "What would you each forbid the machine, if the other one were not in the room?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "forbid"
+     },
+     {
+      "text": "A price is just data, isn't it?",
+      "tone": "bold",
+      "secret": "h_shop",
+      "add": {
+       "fit": 5,
+       "nerve": 4
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "data"
+     },
+     {
+      "text": "Which sectors are you active in?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "sectors"
+     }
+    ]
+   },
+   "stop": {
+    "who": "b",
+    "say": "The night porter of a warehouse. Somebody had ordered two hundred drills, and he thought: no. He rang. Now there is a floor under every price, and it has his name.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "forbid": {
+    "who": "b",
+    "say": "Prices that end in 99.",
+    "do": "point",
+    "shot": "close"
+   },
+   "data": {
+    "who": "a",
+    "say": "It is a PROMISE, with a ... Albert! Albert has told you that. I can hear him laughing.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "sectors": {
+    "who": "a",
+    "say": "Everywhere where somebody turns a thing over to look at the bottom.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "I will say it in my mother's words: \"This one I would let behind the counter.\" She has said that about four people. Two of them are related to us."
+  },
+  {
+   "who": "b",
+   "say": "And you are not the lid. I read to the end."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "No, I am sorry. You compared fast, and it was two different things. That is the only mistake that really costs money here. Read the small print of ten things that you do not want to buy. It is good training.",
+   "why": "You compared two things before you had checked that they were the same."
+  },
+  "fit": {
+   "who": "a",
+   "say": "My mother would have wrapped it up nicely: no. You spoke about margins, and well. But I never saw anybody standing in the shop. With my mother everybody was somebody. I cannot build it if you do not see them.",
+   "why": "You knew the numbers. They missed the people at the counter."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Not today. The machine said 8.90 and you said \"well, if it says so\". It says a lot at night. We are here so that somebody tells it: no, go to bed.",
+   "why": "You let the machine overrule your own good sense."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "data",
+  "software",
+  "sales"
+ ],
+ "color": "#3a7bd9"
+}

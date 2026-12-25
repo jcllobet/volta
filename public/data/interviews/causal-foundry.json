@@ -1,0 +1,452 @@
+{
+ "id": "causal-foundry",
+ "name": "Causal Foundry",
+ "seen": "2026-12-25",
+ "site": "https://causalfoundry.ai/",
+ "room": "garden",
+ "gift": "bag",
+ "facts": [
+  "Adaptive AI that helps health workers and pharmacies decide (causalfoundry.ai)",
+  "Built for simple phones and real conditions (home page)",
+  "Works with programmes in Kenya, Rwanda, Ghana, Cambodia, Indonesia (home page)",
+  "Learns from feedback: reinforcement learning, bandits (home page)"
+ ],
+ "slots": {
+  "product": "the visit list",
+  "customer": "a pharmacy in Kumasi",
+  "customers": "health programmes",
+  "mishap": "the reminder arrives the day after the visit"
+ },
+ "people": {
+  "a": {
+   "cast": "eng_man",
+   "name": "Arnau Cortada",
+   "title": "Runs the field projects",
+   "voice": {
+    "gender": "m",
+    "age": 41,
+    "accent": "Manresa",
+    "mood": "out of breath, warm, asks back"
+   }
+  },
+  "b": {
+   "cast": "ame-giulia",
+   "name": "Chiara Costa",
+   "title": "Teaches the models",
+   "voice": {
+    "gender": "f",
+    "age": 35,
+    "accent": "Turin",
+    "mood": "sharp, quick, suspicious of nice curves"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Imma"
+ },
+ "posters": [
+  "No signal? Good.",
+  "Compared to what?",
+  "Ask who walks there"
+ ],
+ "board": "Twelve doors. Which ones?",
+ "goals": [],
+ "hints": [
+  {
+   "id": "h_change",
+   "where": "poster",
+   "text": "\"Compared to what?\" In small letters under it: \"Not who is worst off. Not who is nearest. Where does a visit change something? C.\""
+  },
+  {
+   "id": "h_lift",
+   "where": "desk",
+   "text": "Imma at the desk: \"If the lift is taken, it is Arnau. He is not going anywhere. There is no reception in there, and that is why he likes it.\""
+  },
+  {
+   "id": "h_phones",
+   "where": "demo",
+   "text": "A drawer full of old telephones, filmed from above. One has a crack like a river. On it: \"Our best tester. If it runs on this one, it runs.\""
+  },
+  {
+   "id": "h_akosua",
+   "where": "bar",
+   "text": "At the bar somebody is reading a message aloud: \"Your list is good. But on Fridays nobody is at home, everybody knows that.\" And then: \"Now we know it, too.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "One moment, I am just coming out of the lift. Eight floors, up and down, no network, this telephone is nine years old. And? Guess. Did it keep the notes?",
+    "do": "stand phone",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "It did, otherwise you would still be in there.",
+      "tone": "bold",
+      "secret": "h_lift",
+      "add": {
+       "craft": 4,
+       "fit": 4,
+       "nerve": 2
+      },
+      "sets": "homework",
+      "then": "still"
+     },
+     {
+      "text": "I would not guess. I would turn it off, turn it on again, and look.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 2,
+       "nerve": 1
+      },
+      "then": "look"
+     },
+     {
+      "text": "The notes yes. But you look as if you had been on a journey.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "journey"
+     },
+     {
+      "text": "With modern technology that should be no problem.",
+      "tone": "safe",
+      "add": {
+       "craft": -7,
+       "fit": -3,
+       "nerve": -2
+      },
+      "then": "modern"
+     }
+    ]
+   },
+   "still": {
+    "who": "b",
+    "say": "Three hours last week. The neighbours now greet him as if he belonged to the lift.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "look": {
+    "who": "b",
+    "say": "Off and on again. Finally. He always just looks at it lovingly.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "journey": {
+    "who": "a",
+    "say": "One meets people. The lady on the fourth floor thinks that I am testing the lift. She has complaints.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "modern": {
+    "who": "b",
+    "say": "This is where it works. The question is a tin roof, thirty-five degrees, four per cent battery.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Choose the twelve doors",
+   "flag": "doors"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A health worker, on foot. Forty households on her list, time for twelve today. The machine is to suggest which twelve. What should it sort by?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "By where her visit changes something. Some are fine without her, and some need the clinic, not a visit.",
+      "tone": "bold",
+      "secret": "h_change",
+      "add": {
+       "craft": 11,
+       "fit": 2,
+       "nerve": 1
+      },
+      "sets": [
+       "doors",
+       "homework"
+      ],
+      "then": "change"
+     },
+     {
+      "text": "First ask her which ones she would take, and why. She knows things that are in no table.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": "doors",
+      "then": "ask"
+     },
+     {
+      "text": "By distance. Then she manages the most.",
+      "tone": "safe",
+      "add": {
+       "craft": -7,
+       "fit": -2,
+       "nerve": -2
+      },
+      "then": "near"
+     },
+     {
+      "text": "Alphabetically. That is fair to everyone but the Zs.",
+      "tone": "funny",
+      "add": {
+       "craft": -1,
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "abc"
+     }
+    ]
+   },
+   "change": {
+    "who": "b",
+    "say": "Say that again, slowly, so that I can record it. I need a whole lecture for that sentence, and at the end they ask about distance.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ask": {
+    "who": "a",
+    "say": "We did. She said: the third one, because the light was not on yesterday. We have no column for light. We do now.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "near": {
+    "who": "b",
+    "say": "Then the twelve who live near the road get a visit each day. And the thirteenth never does.",
+    "do": "think",
+    "shot": "close"
+   },
+   "abc": {
+    "who": "a",
+    "say": "There is a Mr Zuberi. He would like a word with you.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Sometimes I sit here, on the Passeig de Sant Joan, with a good coffee, and we work on something for a village that I have been to twice. Who are we to do that? Say it honestly.",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Somebody who may suggest, and not decide. The last word has the person who is standing at the door.",
+      "tone": "honest",
+      "add": {
+       "craft": 3,
+       "fit": 7
+      },
+      "then": "suggest"
+     },
+     {
+      "text": "Too few, if nobody from there is sitting at this table. That is what I would change first.",
+      "tone": "bold",
+      "add": {
+       "craft": 1,
+       "fit": 2,
+       "nerve": 8
+      },
+      "then": "table"
+     },
+     {
+      "text": "You are making the world a better place.",
+      "tone": "safe",
+      "add": {
+       "craft": -1,
+       "fit": -6,
+       "nerve": -1
+      },
+      "then": "world"
+     },
+     {
+      "text": "Somebody with good coffee, and with a bad conscience. That is more than most.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "coffee"
+     }
+    ]
+   },
+   "suggest": {
+    "who": "b",
+    "say": "She can cross out every line of ours. The crossings-out are the best data that we have. She crosses out beautifully.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "table": {
+    "who": "a",
+    "say": "You are right. Now we ring first, and draw afterwards. It took us longer to learn that than all the mathematics.",
+    "do": "think",
+    "shot": "close"
+   },
+   "world": {
+    "who": "b",
+    "say": "We have made a list better. On good days.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "coffee": {
+    "who": "a",
+    "say": "... Can I use that? I am giving a talk on Thursday. Not the part with the coffee.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your questions. Ask hard ones, she likes that. I like soft ones.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What happens on Fridays?",
+      "tone": "honest",
+      "secret": "h_akosua",
+      "add": {
+       "craft": 5,
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "friday"
+     },
+     {
+      "text": "What has the telephone with the crack found that you had all overlooked?",
+      "tone": "honest",
+      "secret": "h_phones",
+      "add": {
+       "craft": 8,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "crack"
+     },
+     {
+      "text": "When did a beautiful curve last fool you, Chiara?",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "fit": 1,
+       "nerve": 5
+      },
+      "sets": "asked",
+      "then": "curve"
+     },
+     {
+      "text": "Is there a soft one that you have always wanted to be asked?",
+      "tone": "funny",
+      "add": {
+       "fit": 6,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed"
+      ],
+      "then": "soft"
+     },
+     {
+      "text": "What is your technology stack?",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "stack"
+     }
+    ]
+   },
+   "friday": {
+    "who": "a",
+    "say": "Market. Everybody. Our model knew two years of weather, and did not know that on Fridays there is a market. Akosua told us in one line.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "crack": {
+    "who": "b",
+    "say": "That one cannot press the lower button if the crack goes through it. Two hundred people had not complained. They had just stopped.",
+    "do": "think",
+    "shot": "close"
+   },
+   "curve": {
+    "who": "b",
+    "say": "In spring. Up, up, up. I had already opened a bottle. It was the rainy season. The bottle was good, at least.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "soft": {
+    "who": "a",
+    "say": "Whether I am tired. ... A bit. But the good kind. Thank you.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "stack": {
+    "who": "b",
+    "say": "An old telephone, a tin roof, and a woman with good shoes. We build around that.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "I have compared you. To what? To an empty chair, and to everybody who has sat there since May. The effect is large. Yes."
+  },
+  {
+   "who": "a",
+   "say": "And you get the drawer with the telephones. Take the lift down, please. Take this one along, and look whether it keeps your name."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "No, not now. You saw that two things go up together, and you were satisfied. I need the person who asks: and without us? Practise on the newspaper, it is full of it.",
+   "why": "They liked you, but you never asked \"compared to what\"."
+  },
+  "fit": {
+   "who": "a",
+   "say": "It is a no, and I find it hard. You are quick. But she walks, and you were always already there. I would like somebody who walks a stretch with her.",
+   "why": "They admire your speed. They missed the walk with the people who use it."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "Not yet. Somebody has to be able to say: this curve is beautiful, and it is wrong. In front of the person who paid for it. You found it beautiful, too.",
+   "why": "They liked your politeness, but you did not doubt out loud."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "data",
+  "software",
+  "science"
+ ],
+ "color": "#24364f"
+}
