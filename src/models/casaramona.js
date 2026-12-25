@@ -12,10 +12,12 @@ export const meta = {
   about: 'The cotton mill shut in 1919, after eight years. From 1940 it was a barracks for the mounted police, long before it was a museum.',
   kind: 'landmark', at: [41.3714, 2.1493], covers: [OUT], solid: [SE, MID, NW, HALL, TOWN, GATE, LODGE, [[8.5, 47], [12.6, 47.5], [44, 16], [41, 13]]],
 };
+/** too small to be seen in the far version? */
+const small = (g, s) => { g.computeBoundingBox(); const { min: a, max: b } = g.boundingBox; return Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) < s; };
 export async function build(k, detail) {
   const m = M.mason(meta.id, detail), PI = Math.PI, { THREE } = k, lamps = [[-15, 1.6, 26, 12], [-3, 1.6, 26, 10], [9, 1.6, 26, 10], [21, 1.6, 26, 10], [36, 1.6, 26, 12], [-15.4, 13, -8.2, 14], [48.4, 6, -9, 16], [-28.5, 2, 12, 9]], flood = { color: 0xffc27a, power: .9, lamps };
   const brick = M.stone('brick', { color: 0xa67e60, color2: 0x8e654b, mortar: 0xa89a84, vary: .36, dirt: .5, flood }), pale = M.stone('limestone', { color: 0xd9d0bb, color2: 0xc4b89d, course: .6, length: 1.2, relief: .3, flood }), glass = M.stone('glass', { glow: .55 }), iron = M.stone('iron', { flood: false }), tile = M.stone('ceramic', { color: 0x2f4a86, color2: 0x49618f, course: .16, length: .16, flood });
-  let far = m.far; const L = new Map(), add = (mat, ...g) => { for (const q of g.flat(9)) if (q) { if (!L.has(mat)) L.set(mat, []); L.get(mat).push(q); } }, G = (o, f) => { const was = new Map(L); L.clear(); f(); const got = [...L]; L.clear(); for (const [a, b] of was) L.set(a, b); for (const [a, b] of got) add(a, M.put(b, o)); };
+  let far = m.far; const L = new Map(), add = (mat, ...g) => { for (const q of g.flat(9)) if (q && !(m.far && small(q, 2.4))) { if (!L.has(mat)) L.set(mat, []); L.get(mat).push(q); } }, G = (o, f) => { const was = new Map(L); L.clear(); f(); const got = [...L]; L.clear(); for (const [a, b] of was) L.set(a, b); for (const [a, b] of got) add(a, M.put(b, o)); };
   const B = (w, h, d, x = 0, y = 0, z = 0, o = {}) => M.block(w, h, d, { blocks: 1, ...o }).translate(x, y, z), pane = (w, h, x, y, z) => M.own(new THREE.PlaneGeometry(w, h).translate(x, y + h / 2, z), { tint: 0x9fb0b0 });
   /** a merlon in steps, on the wall head */
   const merlon = (w, y, z = .5, s = 1) => far ? B(w * .55, .62 * s, .3, 0, y, z) : [B(w, .3 * s, .36, 0, y, z), B(w * .66, .27 * s, .34, 0, y + .3 * s, z), B(w * .36, .24 * s, .34, 0, y + .57 * s, z), B(w * .42, .07, .4, 0, y + .8 * s, z)];

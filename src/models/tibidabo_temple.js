@@ -12,11 +12,13 @@ export const meta = {
   covers: [CRYPT],
   solid: [CRYPT],
 };
+/** too small to be seen in the far version? */
+const small = (g, s) => { g.computeBoundingBox(); const { min: a, max: b } = g.boundingBox; return Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) < s; };
 export async function build(k, detail) {
   await M.figures(); const m = M.mason(meta.id, detail), PI = Math.PI, near = m.near, far = m.far, CU = 7.75, CV = -34.8, T = 17.2;
   const flood = { color: 0xffc070, power: .9, lamps: [[CU - 9, T + .5, CV + 17, 20], [CU + 9, T + .5, CV + 17, 20], [CU + 17, T + .5, CV, 20], [CU - 17, T + .5, CV, 20], [CU, T + .5, CV - 18, 20], [CU, 46, CV + 6, 16], [CU, 46, CV - 6, 16], [8, 3.4, 5, 13]] };
   const gold = M.stone('montjuic', { color: 0xb08d58, color2: 0x8a6a3f, course: .5, length: .95, relief: 1.4, depth: 1, broken: .6, flood }), grey = M.stone('limestone', { color: 0xc2c0b8, color2: 0xa3a199, course: .55, length: 1, dirt: .7, flood }), stain = M.stone('stained'), mosaic = M.stone('trencadis', { palette: [0xc9a13c, 0xd9b95a, 0x2f5f9a, 0xe0d9c4, 0x8f3b30, 0x4c8a6e], flood }), bronze = M.stone('bronze', { color: 0x6f5238, color2: 0x4c3a2a, flood });
-  const L = new Map(), add = (mat, ...g) => { for (const q of g.flat(9)) if (q) { if (!L.has(mat)) L.set(mat, []); L.get(mat).push(q); } }, G = (o, f) => { const was = [...L]; L.clear(); f(); const got = [...L]; L.clear(); for (const [a, b] of was) L.set(a, b); for (const [a, b] of got) add(a, M.put(b, o)); };
+  const L = new Map(), add = (mat, ...g) => { for (const q of g.flat(9)) if (q && !(m.far && small(q, 2.6))) { if (!L.has(mat)) L.set(mat, []); L.get(mat).push(q); } }, G = (o, f) => { const was = [...L]; L.clear(); f(); const got = [...L]; L.clear(); for (const [a, b] of was) L.set(a, b); for (const [a, b] of got) add(a, M.put(b, o)); };
   const B = (w, h, d, x = 0, y = 0, z = 0) => M.block(w, h, d, { blocks: 1 }).translate(x, y, z), at = (g, x, y, z, ry = 0, s = 1) => M.put([g].flat(9).filter(Boolean), { at: [x, y, z], rot: [0, ry, 0], scale: s }), oct = (r, y0, y1, n = 8) => M.turned([[r, y0], [r, y1]], { n, flat: true }), ground = -3;
   const sum = R => R.reduce((s, p, i) => { const q = R[(i + 1) % R.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0), sg = Math.sign(sum(M.plan(2, 2))), ccw = R => Math.sign(sum(R)) === sg ? R : R.slice().reverse();
   /** a small pinnacle: shaft, gablets, spire, bud */

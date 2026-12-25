@@ -13,11 +13,13 @@ export const meta = {
   covers: [MAIN.map(W), ARC.map(W)],
   solid: [MAIN.map(W), ARC.map(W)],
 };
+/** too small to be seen in the far version? */
+const small = (g, s) => { g.computeBoundingBox(); const { min: a, max: b } = g.boundingBox; return Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) < s; };
 export async function build(k, detail) {
   const m = M.mason(meta.id, detail), PI = Math.PI, near = m.near, far = m.far, lamp = (x, y, z, r) => { const p = W([x, z]); return [p[0], y, p[1], r]; };
   const flood = { color: 0xffcb92, power: .8, lamps: [lamp(-12, -1, -52, 14), lamp(2, -1.5, -52, 14), lamp(-24, 1, -55, 14), lamp(18, -2, -48, 13), lamp(-18.7, 21, -53, 12), lamp(-10, -1, 14, 13), lamp(20, -1, 14, 13), lamp(5, -1, -14, 14)] };
   const stone = M.stone('montjuic', { color: 0xb8a37e, color2: 0x93805f, course: .34, length: .66, relief: 1.2, broken: .55, flood }), dress = M.stone('limestone', { color: 0xc6b591, color2: 0xa8966f, course: .4, length: .8, flood }), plaster = M.stone('render', { color: 0xcbb48a, color2: 0xb39a70, flood }), tile = M.stone('tile', { color: 0xa9714a, color2: 0x835438, flood: false }), glass = M.stone('stained', { palette: [0x33506e, 0x7f8f92, 0x8a4a35, 0x9fa9a2, 0xb08a45, 0x3f6a5a] }), dark = M.stone('wood', { color: 0x3a2b20, color2: 0x271d16, flood: false });
-  const L = new Map(), add = (mat, ...g) => { for (const q of g.flat(9)) if (q) { if (!L.has(mat)) L.set(mat, []); L.get(mat).push(q); } }, G = (o, f) => { const was = [...L]; L.clear(); f(); const got = [...L]; L.clear(); for (const [a, b] of was) L.set(a, b); for (const [a, b] of got) add(a, M.put(b, o)); };
+  const L = new Map(), add = (mat, ...g) => { for (const q of g.flat(9)) if (q && !(m.far && small(q, 2.4))) { if (!L.has(mat)) L.set(mat, []); L.get(mat).push(q); } }, G = (o, f) => { const was = [...L]; L.clear(); f(); const got = [...L]; L.clear(); for (const [a, b] of was) L.set(a, b); for (const [a, b] of got) add(a, M.put(b, o)); };
   const B = (w, h, d, x = 0, y = 0, z = 0) => M.block(w, h, d, { blocks: 1 }).translate(x, y, z), at = (g, x, y, z, ry = 0) => M.put([g].flat(9).filter(Boolean), { at: [x, y, z], rot: [0, ry, 0] }), box = (x0, x1, z0, z1, y0, y1) => B(x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, y0, (z0 + z1) / 2);
   /** one sheet of tiles between two lines, eaves first; seen from above whichever way they run */
   const sheet = (a, b, c, d) => { const u = [b[0] - a[0], b[2] - a[2]], v = [d[0] - a[0], d[2] - a[2]], up = u[1] * v[0] - u[0] * v[1] > 0; add(tile, M.surface(up ? [[a, b], [d, c]] : [[b, a], [c, d]], { blocks: 1 })); };

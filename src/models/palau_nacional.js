@@ -13,7 +13,8 @@ export const meta = {
 export function build(k, detail) {
   // ---------- mason's tools. A group G builds in its own frame (x along the wall, +z out of it) and is then laid in place
   const { THREE, paint, box, cyl, lathe, prism, put, merge, hash, skin } = k, PI = Math.PI, C = new THREE.Color(); let P = {}, far = detail > 0;
-  const add = (slot, g, at, ry = 0) => { const a = [g].flat(5).filter(Boolean); if (at || ry) put(a, { at: at || [0, 0, 0], rot: [0, ry, 0] }); (P[slot] ||= []).push(...a); };
+  const span = q => { q.computeBoundingBox(); const b = q.boundingBox; return Math.hypot(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z); }, tiny = detail === 1 ? 3.2 : 0; // the far version leaves out what cannot be seen from there
+  const add = (slot, g, at, ry = 0) => { const a = [g].flat(5).filter(q => q && (!tiny || span(q) > tiny)); if (!a.length) return; if (at || ry) put(a, { at: at || [0, 0, 0], rot: [0, ry, 0] }); (P[slot] ||= []).push(...a); };
   const G = (o, f) => { const was = P; P = {}; f(); const got = P; P = was; for (const s in got) add(s, put(got[s], o)); };
   const both = f => { G({}, f); G({ scale: [-1, 1, 1] }, f); };
   const tone = (hex, i, a = .07) => { const h = hash(i * 7.13, i * 3.7 + 1) - .5; C.set(hex); C.multiplyScalar(1 + h * a * 2); return C.getHex(); };
