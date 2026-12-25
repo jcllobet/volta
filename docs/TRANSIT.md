@@ -32,6 +32,25 @@ Under the street a second scene, `below.scene`, stands in **true height** (metre
 `{ height(x, z, y) , resolve(p, r, y), sound(x, z, y) }`: the walking height nearest below `y + .6`, pushing `p` out of walls, and what a step sounds like (`stone`, `metal`, `rubber`, `wood`). `Floors` is made of flat pieces, ramps, stairs, escalators (`carry`: metres a second along them), walls as segments with a bottom and a top, and `gates` that open.
 A **carrier** is a floor that moves: `{ matrix, floor, seats: [{ x, y, z, yaw }], doors: [{ x, z, w, side, open }] }` in its own frame. `foot.board(carrier)`, `foot.alight(floor)`; while aboard her place is kept in the carrier's frame, so that she stands still in a moving train, walks through it, sits (`E` at a seat) and holds a bar. One step over a door's threshold passes from one floor to the other.
 
+How it is done (CORE):
+- `foot.land(floor, x, z, y, yaw)` stands her on a floor, `foot.land(null, x, z)` in the street. `foot.away`: on a floor or aboard. `foot.deep`: `foot.y` is a true height; in the street and aboard a carrier with `flat: true` (a bus) it is that of the flat town.
+- `below.use({ update(dt), frame(dt, camera) })`: `update` runs before she moves. Put your matrices there, or she trembles in a moving train; `frame` comes once before each picture.
+- A carrier goes into `foot.cars` while it is near and comes out afterwards. Its frame: -z forwards, +x its right, y 0 its floor. `matrix` in true height for trains, in the flat town with `flat: true` for buses. `floor` is a `Floors` without a frame, whose walls leave a gap at each door; `doors`: x at the wall, z the middle, w the width, side 1 right or -1 left, `open` 0..1: from .6 she can pass, below it the gap is shut. `seats`: y above the floor, yaw in the carrier's frame, `taken`. She gets on and off by walking; `emit('board' | 'alight', { car })`.
+- The rim of a platform is a wall with `{ edge: true }`: it lets her through only before an open door. The gap between rim and train may be up to 1 m; there she keeps her height.
+- `foot.more.push({ key(k), hint() })`: keys and hints of others while she is on foot.
+- A tie between two pieces of floor goes to the one that slopes.
+
+## A special station: `src/transit/special/<id>.js`
+Listed in `special/list.js`: `whole` builds everything itself, `more` adds to what the kit has built.
+- `frame(facts, below)` (only `whole`) gives `{ x, z, y, yaw }`: the middle of the platforms in game metres, the true height of the platform floor, and the way the tracks run. In that frame y 0 is the platform, -z along the track, +x its right hand.
+- `add(k, S)` (may be async) builds. `k`: `{ THREE, Shape, Finishes, surface, COMMON, Floors, station }`. `S`:
+  - `S.finishes.add({ kind, color, joint, gloss, size: [cm, cm], gap, bond })` gives the number of a finish. Kinds: plain tile panel mosaic concrete brick terrazzo tactile glow ribs stone metal ballast glass wood.
+  - `S.room(light, shape => { ... })` makes one mesh with one light: `{ box: [x0, y0, z0, x1, y1, z1], tubes: [[x, y, z, x, y, z, power, warm]], amb, room, day, map, glow, clear }`, at most ten tubes. Join a row of tubes into one long one. `map`: a picture (lettering, art made in code) laid by uv 0..1; `clear`: glass.
+  - `shape`: `quad box floor ceil wall rod pipe sweep at dye` (`kit/shape.js`). uv are metres along the surface by themselves, so tiles run on round corners.
+  - `S.floors`: what she can walk on, in the same frame. `S.world(x, y, z, yaw)`: a place in the world. `S.start = S.world(...)`: where one stands after a jump here.
+  - `S.group` for meshes of your own (materials `aloof`), `S.ticks.push(dt => ...)`, `S.readers`, `S.seats`, `S.lifts`, `S.mouths`, `S.spots` (where people stand).
+- See it: `below.enter({ station: '<id>' })`. `kit/testhall.js` is a small one to copy from, `tools/transit/core.mjs` drives her through it.
+
 ## The card: `src/transit/card.js`
 A T-mobilitat card in her hand. `await tap(reader)`: the hand lifts the card to the reader, one beep, green light, glass opens. No money, no balance, no way to fail. TMB: in only; the way out opens by itself. FGC: in and out. Bus: the reader beside the driver. `emit('tap', { op, station | line })`.
 
@@ -51,10 +70,12 @@ The survey writes the facts (`work/transit/facts/<id>.json`), the kit builds fro
 ## Files and who owns them
 | Part | Files |
 |---|---|
-| CORE | `src/transit/{below,floor,card,entrance}.js`, `src/transit/kit/`, movement in `src/play/foot.js` |
+| CORE | `src/transit/{index,below,floor,card,entrance}.js`, `src/transit/kit/`, movement in `src/play/foot.js` |
 | TIME | `tools/transit.py`, `public/data/transit/`, `src/transit/{clock,timetable,live}.js`, the line on the map |
 | TRAINS | `src/transit/{trains,tunnel,ride}.js`, `src/transit/stock/` |
 | BUSES | `src/transit/{buses,busride}.js`, `src/transit/bus/`, buses in `src/traffic.js`, `src/models/parada_bus.js` |
 | WALK | how a walk begins and ends (`src/play/walk.js`, the menu, the first screen), `src/play/edge.js` (the city's edge), `src/play/spawn.js` |
+
+`src/transit/index.js` starts the parts: each adds one line there.
 
 Everything of this folder loads after the first ride has begun, never before: the start may not grow by more than 100 kB.
