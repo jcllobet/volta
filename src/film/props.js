@@ -7,7 +7,7 @@ import { soffits } from '../models/encants_bcn.js';
 import { track } from './track.js';
 import { box, cyl, lathe, ball, merge, rod } from '../shapes.js';
 import { decal, card, put, FONT } from '../kit.js';
-import { folk, gulls, slip } from './folk.js';
+import { folk, gulls, slip } from './folk.js'; import { letters } from './letters.js';
 import { macba } from './macba.js';
 import { heaven, flare, trail, breath, fairLights } from './heaven.js';
 import { tray, drop } from './pigeon.js';
@@ -32,6 +32,7 @@ export const PROPS = {
   /** People with a part to play: see folk.js. */
   folk(L, list) { return folk(L, list); },
   gulls(L, list) { return gulls(L, list); },
+  letters(L, o) { return letters(L, o); },
   /** Finely made people for close shots (player.js); the pigeon in the tray, and what it drops (pigeon.js). */
   players, tray, drop,
   /** Dust that glows in a low sun, and the sun with its glare (keyart.js). */
