@@ -229,19 +229,9 @@ for k, (m, p) in enumerate(((57, -.7), (64, .6), (61, -.2), (69, .8), (57, -.5),
     if b < END - 1: FAR.put(tower(m, .7), G(b) + R.uniform(-.03, .03), .62 - .03 * k, p)
 
 # ---------- places for voices. words: (id, who, words, how, seconds it needs)
-NEED = [('i1', 'Marta', 'So. Global logistics. Oriol, look at this.', 'Reads from the CV, dry, a little impressed; turns to the colleague on "Oriol". Quick.', 3.0),
-        ('i2', 'Oriol', 'One night. Two billion deliveries. Alone?', 'Reads the first two parts in disbelief; looks up; "Alone?" straight to the guest.', 2.6),
-        ('i3', 'Voice', 'I have help.', 'Very deep, warm, unhurried, close to the microphone. A smile one hears. No hint of who it is.', .9),
-        ('i4', 'Marta', 'And there is a gap here. Eleven months.', 'Politely catching somebody out.', 2.1),
-        ('i5', 'Voice', 'Every year.', 'As if it were the most normal thing.', .75),
-        ('i6', 'Oriol', 'References?', 'Brisk, pen in hand.', .75),
-        ('i7', 'Voice', 'You have been on my list since you were four, Oriol.', 'Gently, like a grandfather. Not a threat.', 2.6),
-        ('i8', 'Voice', 'Mostly the good one.', 'After a beat; amused.', 1.15),
-        ('i9', 'Marta', 'What would you say is your greatest weakness?', 'The standard question, by the book.', 1.9)]
+SAID = next(s for s in CUT['shots'] if s['id'] == 'interview')['lines']  # who says what and when: one table for sound, lips (tools/film/mouths.py) and subtitles
 found = lambda id: next((f for f in (os.path.join(VOX, id + e) for e in ('.wav', '.mp3')) if os.path.exists(f)), None)
-NEED = [k[:4] + (len(C.clip(found(k[0]))) / SR if found(k[0]) else k[4],) for k in NEED]  # a recording takes the time it takes
-GAPS = {'i3': .25, 'i7': .15, 'i8': .35, 'i9': .25}; room = (cue('interview', 'cookie') * B) - .35 - .1; gaps = sum(GAPS.get(k[0], .12) for k in NEED[1:]); squeeze = min(1.0, room / (sum(k[4] for k in NEED) + gaps)); PLACE = []; t0 = T('interview') + .35
-for id, who, words, how, need in NEED: t0 += (GAPS.get(id, .12) if id != 'i1' else 0) * squeeze; PLACE.append(dict(id=id, who=who, words=words, how=how, shot='interview', at=t0, most=need * squeeze, needs=need)); t0 += need * squeeze
+PLACE = [dict(id=l['id'], who=l['who'], words=l['words'], how=l['how'], shot='interview', at=T('interview') + l['at'], most=l['most'], needs=len(C.clip(found(l['id']))) / SR if found(l['id']) else l['most']) for l in SAID]
 AT = {p['id']: p['at'] for p in PLACE}
 def says(id, who, words, how, shot, at, most, **k): PLACE.append(dict(id=id, who=who, words=words, how=how, shot=shot, at=at, most=most, needs=most, **k)); AT[id] = at
 says('r1', 'Old man on La Rambla', 'Però on vas, animal?', 'Recorded: public/data/voices/walk-ca-04.mp3', 'rambla', T('rambla', cue('rambla', 'shout'), 0), 1.4, clip='walk-ca-04', pan=-.45)
@@ -250,7 +240,7 @@ says('z1', 'Voice', 'Ho, ho, ho.', 'The deep voice of the interview, now laughin
 says('z2', 'Voice', 'Bon Nadal!', 'Same breath, big and warm, Catalan (bon nə-DAL).', 'bonnadal', G(fum3 + 3.35), 1.2, gain=4, duck=3.5)
 PLACE.sort(key=lambda p: p['at'])
 # the hands of the interview follow the words
-i = 'interview'; GLS = lambda x, t, g=1.0, p=0.0: (AIR.put(x, t, g, p), GL.put(x, t, g * .8, p)); GLS(C.rustle(.5, .8), T(i) + .02, .8, -.3); GLS(C.rustle(.28, .6, 30), AT['i2'] - .22, .7, .1); GLS(C.rustle(.42, .9), AT['i4'] - .30, .8, -.3); GLS(C.modal(2900, ((1, 1, .02), (1.8, .5, .015)), .05, .5, 4000), AT['i6'] + .5, .05, .35)
+i = 'interview'; GLS = lambda x, t, g=1.0, p=0.0: (AIR.put(x, t, g, p), GL.put(x, t, g * .8, p)); GLS(C.rustle(.5, .8), T(i) + .02, .8, -.3); GLS(C.rustle(.28, .6, 30), AT['i1'] + 1.9, .7, .1); GLS(C.rustle(.42, .9), AT['i3'] - .30, .8, -.3); GLS(C.modal(2900, ((1, 1, .02), (1.8, .5, .015)), .05, .5, 4000), AT['i5'] - .3, .05, .35)
 ck = cue(i, 'cookie'); GLS(shape(hiss(14400), both(hp(500), lp(3600))) * np.hanning(14400) ** 2, T(i, ck), .035, -.1); GLS(C.modal(3150, ((1, 1, .5), (1.52, .5, .35), (2.7, .4, .2)), .6, .3, 5000), T(i, ck + .45), .035, 0); AIR.put(C.bell(.3), T(i, ck + .3), .16, -.1); GLS(C.crunch(1), T(i, bite), 1.5, .1); [GLS(C.crunch(.6), T(i, bite) + q, .7 - .2 * k, .1) for k, q in enumerate((.42, .74))]
 GLS(C.stamp(1), T(i, stp) - .045, 1.7); DRM.put(drum(.9, 46), T(i, stp), .7); hit(i, stp + .5, 33, .6) if stp + .5 < L(i) else None; [(hp_(i, stp + .5 + q, m, .7), cel(i, stp + .5 + q, m + 12, .7)) for q, m in ((0, 69), (.25, 73), (.5, 76), (.75, 81)) if stp + .5 + q < L(i)]; [bow(i, stp + .5, m, max(.4, L(i) - stp - .5), .5, attack=.25, release=.3, swell=lambda u: .5 + .5 * u) for m in (45, 57, 64, 69, 73)]
 
@@ -309,5 +299,5 @@ for _ in range(9):
 if 'stems' in sys.argv: [save(np.clip(x / one, -1, 1), os.path.join(OUT, NAME + '-' + k + '.wav')) for k, x in stems.items()]
 rows = [{k: (round(v, 2) if isinstance(v, float) else v) for k, v in dict(id=p_['id'], who=p_['who'], words=p_['words'], how=p_['how'], shot=p_['shot'], at=p_['at'], most=p_['most'], needs=p_['needs'], recorded=p_['id'] in said).items()} for p_ in PLACE]
 json.dump({'about': 'Lines of the film. at: seconds from the start of the film; most: seconds free in this cut; needs: seconds the words take when spoken naturally. Put recordings at work/film2/voices/<id>.wav', 'length': round(LEN, 2), 'lines': rows}, open(os.path.join(LINES, 'voices.json' if NAME == 'score' else 'voices-%s.json' % NAME), 'w'), ensure_ascii=False, indent=1)
-print('%s.wav  %.1f s, %.2f LUFS, true peak %.2f dB, range %.1f LU, limiter %.1f dB at most; voices %d of %d%s' % (NAME, N / SR, *info, -20 * np.log10(np.min(np.abs(y).max(0)[np.abs(mix * g).max(0) > .5] / np.abs(mix * g).max(0)[np.abs(mix * g).max(0) > .5])), len(said), len(PLACE), '' if squeeze > .99 else '; the interview needs %d beats, it has %d' % (np.ceil(L('interview') + (1 / squeeze - 1) * room / B), L('interview'))))
+print('%s.wav  %.1f s, %.2f LUFS, true peak %.2f dB, range %.1f LU, limiter %.1f dB at most; voices %d of %d%s' % (NAME, N / SR, *info, -20 * np.log10(np.min(np.abs(y).max(0)[np.abs(mix * g).max(0) > .5] / np.abs(mix * g).max(0)[np.abs(mix * g).max(0) > .5])), len(said), len(PLACE), ''.join('; %s is %.1f s too long for its place' % (q['id'], q['needs'] - q['most']) for q in PLACE if q['needs'] > q['most'] + .05)))
 if 'video' in sys.argv or 'proof' in sys.argv: import score2_proof; score2_proof.make(p, NAME, OUT, SHOTS, B, rows, 'video' in sys.argv)

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { clamp } from '../data.js';
 import { model } from '../world.js';
 import { single } from '../kit.js';
-import { box, merge, lathe, ball } from '../shapes.js';
+import { box, merge, lathe, ball, torus } from '../shapes.js';
 import { Body, REST } from '../hero/body.js';
 import { BONES, INDEX } from '../hero/rig.js';
 import { ride, solve } from '../hero/acts.js';
@@ -130,7 +130,7 @@ export class Santa {
   /** The pigeon in the tray, with a cap of its own, and a parcel. */
   async passengers() {
     const c = await model('pigeon', 0, false), G = this.pigeon = new THREE.Group(); if (c && c !== 'later') { const b = this.bird = single(c); G.add(b); b.tick(0, { fly: 0, walk: 0, morph: 0 }); this.cap = tinyCap(); b.updateMatrixWorld(true); const hd = b.J.head, bb = new THREE.Box3(); hd.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox); } }); this.cap.position.set(0, bb.max.y - .0075, bb.min.z + (bb.max.z - bb.min.z) * .52); hd.add(this.cap); } this.bike.add(G);
-    const w = .19, h = .13, p = merge([box(w, h, .15, 0x24483a, 0, h / 2, 0), box(w + .002, h + .002, .022, 0xc99a3a, 0, h / 2, 0), box(.022, h + .002, .152, 0xc99a3a, 0, h / 2, 0), ball(.022, 0xc99a3a, -.022, h + .012, 0), ball(.022, 0xc99a3a, .022, h + .012, 0)]); this.parcel = new THREE.Mesh(p, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5 })); this.parcel.castShadow = this.parcel.receiveShadow = true; this.parcel.position.copy(TRAY).add(V(0, 0, 0)); this.parcel.rotation.y = .12; this.bike.add(this.parcel);
+    const w = .19, h = .13, p = merge([box(w, h, .15, 0x24483a, 0, h / 2, 0), box(w + .002, h + .002, .022, 0xc99a3a, 0, h / 2, 0), box(.022, h + .002, .152, 0xc99a3a, 0, h / 2, 0), ...[-1, 1].flatMap(k => [torus(.021, .0058, 0xc99a3a).scale(1, .62, 1.7).rotateZ(k * .35).translate(k * .024, h + .014, 0), box(.05, .003, .014, 0xc99a3a, k * .03, h + .003, .016, 0, k * .7, 0)]), ball(.0095, 0xb98a30, 0, h + .008, 0)]); this.parcel = new THREE.Mesh(p, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5 })); this.parcel.castShadow = this.parcel.receiveShadow = true; this.parcel.position.copy(TRAY).add(V(0, 0, 0)); this.parcel.rotation.y = .12; this.bike.add(this.parcel);
   }
   /** What a shot asks of him: { who: 'hidden' | 'santa', off: the second at which coat, scarf and helmet fly off and the cap springs up, veil: 1 the wool cap stays on and nothing white or red shows on his head, cuff: [[t, 0 | 1], ...] a white cuff peeps out, eye: how much he looks into the lens, look: [[t, [right, up]], ...] radians, wave, smile (0 to 1.2), laugh (0 to 1: jaw, belly and shoulders go "ho, ho, ho"), wink (0 to 1, his right eye), stand, brow, open (jaw): tracks, blink: seconds at which he blinks, tray: ['pigeon', 'cap', 'parcel'] } */
   role(o) { const T = (k, d) => track(o[k] ?? d); this.o = { who: o.who ?? 'hidden', off: o.off, veil: o.veil, tray: o.tray || [], cuff: T('cuff', 0), eye: T('eye', 0), look: T('look', [0, 0]), wave: T('wave', 0), smile: T('smile', .7), laugh: T('laugh', 0), wink: T('wink', 0), stand: T('stand', 0), brow: T('brow', .25), open: T('open', 0), wind: o.wind, blink: o.blink }; }

@@ -2,10 +2,14 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { hash } from '../data.js';
+import { cutGeometry, lies } from '../land.js';
 import { box, cyl, lathe, ball, merge, rod } from '../shapes.js';
 import { decal, card, put, FONT } from '../kit.js';
-import { folk, gulls } from './folk.js';
+import { folk, gulls, slip } from './folk.js';
+import { macba } from './macba.js';
 import { heaven, flare, trail } from './heaven.js';
+import { tray, drop } from './pigeon.js';
+import { players } from './player.js';
 import { fell } from '../green/woods.js';
 const COL = [0xb3202c, 0xf1ead8, 0x1f4b8f, 0xe0a83a, 0x2e7d5b, 0xd8697a], RAD = Math.PI / 180;
 const paintM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 }), solid = L => { const m = new THREE.Mesh(merge(L), paintM); m.castShadow = m.receiveShadow = true; return m; };
@@ -25,6 +29,10 @@ export const PROPS = {
   /** People with a part to play: see folk.js. */
   folk(L, list) { return folk(L, list); },
   gulls(L, list) { return gulls(L, list); },
+  /** Finely made people for close shots (player.js); the pigeon in the tray, and what it drops (pigeon.js). */
+  players, tray, drop,
+  /** Something that slips out of a hand (folk.js), and the white front of the MACBA (macba.js). */
+  slip, macba,
   /** The night sky of the end of the film, a star with rays, and a trail of sparks: see heaven.js. */
   heaven, flare, trail,
   /** A ramp of planks from one place to another: from, to: [x, y, z] of its middle line, wide in metres. */
@@ -38,7 +46,7 @@ export const PROPS = {
   },
   /** Cobbles laid over a square: corners [[x, z], ...], and the compass direction of the courses. */
   cobbles(L, P, yaw = 0) {
-    const s = new THREE.Shape(P.map(p => new THREE.Vector2(p[0], -p[1]))), g = new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), a = g.attributes.position, uv = g.attributes.uv, c = Math.cos(yaw * RAD), k = Math.sin(yaw * RAD); for (let i = 0; i < a.count; i++) { a.setY(i, .132); uv.setXY(i, (a.getX(i) * c + a.getZ(i) * k) / 2, (a.getX(i) * k - a.getZ(i) * c) / 2); } const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ ...setts(), roughness: .78, color: 0xe6ddd2, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; return m;
+    const s = new THREE.Shape(P.map(p => new THREE.Vector2(p[0], -p[1]))), g = new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), a = g.attributes.position, uv = g.attributes.uv, c = Math.cos(yaw * RAD), k = Math.sin(yaw * RAD); for (let i = 0; i < a.count; i++) { a.setY(i, .132); uv.setXY(i, (a.getX(i) * c + a.getZ(i) * k) / 2, (a.getX(i) * k - a.getZ(i) * c) / 2); } const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ ...setts(), roughness: .78, color: 0xe6ddd2, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.geometry = cutGeometry(g, 0, 0); lies(m.material); m.receiveShadow = true; m.frustumCulled = false; return m;
   },
   /** Rain on the road: a true mirror of the street, drawn out downwards as wet tar does, sharp in the puddles. y: height of the road. */
   shine(L, x, z, size = 90, y = .022, k = 1) {
