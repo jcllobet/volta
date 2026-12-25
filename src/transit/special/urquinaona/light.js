@@ -38,12 +38,12 @@ float lit(vec3 p, vec3 n, vec3 a, vec3 b) {
   vec3 w = B - A; float len = length(w); if (len < 1e-4) return 0.; w /= len; float l1 = dot(A, w), l2 = dot(B, w); vec3 o = A - l1 * w; float d = max(length(o), .02);
   return max(0., (fpo(d, l2) - fpo(d, l1)) * dot(n, o) + (fwt(d, l2) - fwt(d, l1)) * dot(n, w)) / PI;
 }
-// the trays above the tubes, and the edges of the platforms, keep the light from where it does not fall
+// the trays above the tubes, the hanging bands and the edges of the platforms keep the light from where it does not fall
 float seen(int i, vec3 p) {
-  float s = uC[i].w; if (abs(s) < .5) return 1.; vec2 q = p.xy - uA[i].xy, d = q / max(length(q), 1e-3);
-  float v = smoothstep(-.42, .3, dot(d, normalize(vec2(-.42 * s, -1.))));
-  if (p.y < -.02) { float c = mix(p.x, uA[i].x, clamp(-p.y / (uA[i].y - p.y), 0., 1.)); v *= 1. - smoothstep(${3.09 - .04}, ${3.09 + .03}, abs(c)); }
-  else if (sign(q.x) == s) v *= mix(1., smoothstep(2.02, 1.35, p.y), step(.9, abs(q.x))); // the band hangs before the top of its own wall
+  float w = uC[i].w; if (abs(w) < .5) return 1.; float s = sign(w), v = 1., x = p.x * s, lx = uA[i].x * s, ly = uA[i].y;
+  if (abs(w) > 1.5) { if (x < ${4.6}) v = 1. - smoothstep(${1.92 - .10}, ${1.92 + .03}, mix(ly, p.y, clamp((lx - 4.6) / max(lx - x, 1e-3), 0., 1.))); v *= smoothstep(2.45, 2.2, p.y); }
+  else { vec2 d = normalize(p.xy - uA[i].xy + 1e-4); v = smoothstep(-.42, .3, dot(d, normalize(vec2(-.42 * s, -1.)))); if (abs(p.x) > 4.62) { float c = 4.6 * sign(p.x) * s; v *= 1. - smoothstep(${1.92 - .06}, ${1.92 + .05}, mix(ly, p.y, clamp((c - lx) / (x - lx), 0., 1.))); } }
+  if (p.y < -.02) { float c = mix(p.x, uA[i].x, clamp(-p.y / (ly - p.y), 0., 1.)); v *= 1. - smoothstep(${3.09 - .04}, ${3.09 + .03}, abs(c)); }
   return v;
 }
 // what a mirror would see in a platform hall: the two walls with their bands, the vault, the dark over the tracks
