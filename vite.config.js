@@ -32,7 +32,7 @@ function freshData() {
 }
 // Relative paths, so the build can be hosted from any folder.
 export default defineConfig({
-  base: './', server: { port: 5199, strictPort: true }, build: { chunkSizeWarningLimit: 1200, rollupOptions: { output: { entryFileNames: 'assets/app-[hash].js', assetFileNames: 'assets/app-[hash][extname]' } } },
+  base: './', server: { port: 5199, strictPort: true }, build: { modulePreload: false /* it would fetch the parts of the zipped start a second time */, chunkSizeWarningLimit: 1200, rollupOptions: { output: { entryFileNames: 'assets/app-[hash].js', assetFileNames: 'assets/app-[hash][extname]' } } },
   // REPO_URL (such as https://github.com/you/barcelona) puts "Open the repository" on the card at the edge of the city; without it the line is left out.
   define: { __REPO_URL__: JSON.stringify((process.env.REPO_URL || '').trim().replace(/\/+$/, '')) },
   // Link previews need the full web address of the picture. Set SITE_URL (such as https://example.com) when building.
