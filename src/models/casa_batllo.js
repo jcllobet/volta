@@ -12,7 +12,8 @@ export const meta = {
 };
 
 // ---------- the mason's bench of this file: a mesher with a moving frame, sculpted solids, and shade in the nooks
-function mason(k, far) {
+// mid: the version for the middle distance, the same shapes on a wider grid and without what is thinner than a thumb
+function mason(k, far, mid = false) {
   const { THREE, hash } = k, PI = Math.PI, TAU = PI * 2, S = {}, rgb = new Map(), tint = new THREE.Color(); let F = [0, 0, 0, 1, 0];
   const lin = h => { let c = rgb.get(h); if (!c) { tint.set(h); rgb.set(h, c = [tint.r, tint.g, tint.b]); } return c; };
   const on = (x, y, z, a, f) => { const o = F, [X, Y, Z, C, s] = o; F = [X + x * C + z * s, Y + y, Z - x * s + z * C, C * Math.cos(a) - s * Math.sin(a), s * Math.cos(a) + C * Math.sin(a)]; f(); F = o; };
@@ -20,11 +21,13 @@ function mason(k, far) {
   const vert = (o, p, n, c, m) => { const [X, Y, Z, C, s] = F; o.p.push(X + p[0] * C + p[2] * s, Y + p[1], Z - p[0] * s + p[2] * C); o.n.push(n[0] * C + n[2] * s, n[1], -n[0] * s + n[2] * C); o.c.push(c[0] * m, c[1] * m, c[2] * m); };
   const cross = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; };
   const tri = (s, a, b, c, hex, m = 1) => { const n = cross(a, b, c), l = Math.hypot(...n); if (l < 1e-9) return; const N = [n[0] / l, n[1] / l, n[2] / l], o = slot(s), q = lin(hex); vert(o, a, N, q, m); vert(o, b, N, q, m); vert(o, c, N, q, m); };
-  const quad = (s, a, b, c, d, hex, m = 1) => { tri(s, a, b, c, hex, m); tri(s, a, c, d, hex, m); };
+  const quad = (s, a, b, c, d, hex, m = 1) => { if (mid && (Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) < .09 || Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) < .09)) return; tri(s, a, b, c, hex, m); tri(s, a, c, d, hex, m); };
   /** box standing on y, centred in x and z; o names the faces left out: b back, u under, t top, l, r */
-  const bx = (s, w, h, d, hex, x, y, z, o = 'b', m = 1) => { const a = x - w / 2, b = x + w / 2, e = y + h, f = z - d / 2, g = z + d / 2; quad(s, [a, y, g], [b, y, g], [b, e, g], [a, e, g], hex, m); if (!o.includes('b')) quad(s, [b, y, f], [a, y, f], [a, e, f], [b, e, f], hex, m); if (!o.includes('r')) quad(s, [b, y, g], [b, y, f], [b, e, f], [b, e, g], hex, m); if (!o.includes('l')) quad(s, [a, y, f], [a, y, g], [a, e, g], [a, e, f], hex, m); if (!o.includes('t')) quad(s, [a, e, g], [b, e, g], [b, e, f], [a, e, f], hex, m); if (!o.includes('u')) quad(s, [a, y, f], [b, y, f], [b, y, g], [a, y, g], hex, m * .8); };
+  const bx = (s, w, h, d, hex, x, y, z, o = 'b', m = 1) => { if (mid && w * h * d / Math.min(w, h, d) < .09) return; const a = x - w / 2, b = x + w / 2, e = y + h, f = z - d / 2, g = z + d / 2; quad(s, [a, y, g], [b, y, g], [b, e, g], [a, e, g], hex, m); if (!o.includes('b')) quad(s, [b, y, f], [a, y, f], [a, e, f], [b, e, f], hex, m); if (!o.includes('r')) quad(s, [b, y, g], [b, y, f], [b, e, f], [b, e, g], hex, m); if (!o.includes('l')) quad(s, [a, y, f], [a, y, g], [a, e, g], [a, e, f], hex, m); if (!o.includes('t')) quad(s, [a, e, g], [b, e, g], [b, e, f], [a, e, f], hex, m); if (!o.includes('u')) quad(s, [a, y, f], [b, y, f], [b, y, g], [a, y, g], hex, m * .8); };
   /** smooth surface through rows[i][j]; hex a colour or f(i, j) */
+  const thin = (n, few) => { const k = n > few * 4 ? 4 : n > few * 2.4 ? 3 : n > few ? 2 : 1, L = []; for (let i = 0; i < n - 1; i += k) L.push(i); return [...L, n - 1]; };
   const sheet = (s, rows, hex, f, wrap = false) => {
+    if (mid && (rows.length > 4 || rows[0].length > 5)) { const I = thin(rows.length, 4), J = thin(rows[0].length, 5), h0 = hex, f0 = f; rows = I.map(i => J.map(j => rows[i][j])); if (typeof h0 === 'function') hex = (i, j) => h0(I[i], J[j]); if (f0) f = (i, j) => f0(I[i], J[j]); }
     const n = rows.length, m = rows[0].length, N = rows.map(r => r.map(() => [0, 0, 0])), T = [], o = slot(s);
     for (let i = 0; i < n - 1; i++) for (let j = 0; j < m - 1; j++) for (const t of [[[i, j], [i, j + 1], [i + 1, j + 1]], [[i, j], [i + 1, j + 1], [i + 1, j]]]) { const q = cross(...t.map(([u, v]) => rows[u][v])); if (Math.hypot(...q) < 1e-9) continue; T.push(t); for (const [u, v] of t) { const w = N[u][v]; w[0] += q[0]; w[1] += q[1]; w[2] += q[2]; } }
     if (wrap) for (const r of N) { const a = r[0], b = r[m - 1]; for (let i = 0; i < 3; i++) a[i] = b[i] = a[i] + b[i]; }
@@ -32,15 +35,15 @@ function mason(k, far) {
   };
   /** turned body: prof [[r, y], ...] from below */
   const turn = (s, prof, n, hex, m, a0 = 0, a1 = TAU, wob) => sheet(s, prof.map(([r, y]) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n, q = wob ? r * wob(a, y) : r; return [q * Math.sin(a), y, q * Math.cos(a)]; })), hex, m, a1 - a0 > 6.28);
-  const orb = (s, r, x, y, z, hex, n = 8, sy = 1) => on(x, y, z, 0, () => turn(s, Array.from({ length: Math.max(4, n >> 1) + 1 }, (_, i, h = Math.max(4, n >> 1)) => { const a = -PI / 2 + i / h * PI; return [Math.max(.0005, r * Math.cos(a)), r * sy * Math.sin(a)]; }), n, hex));
+  const orb = (s, r, x, y, z, hex, n = 8, sy = 1) => (mid && r < .13) ? 0 : on(x, y, z, 0, () => turn(s, Array.from({ length: Math.max(4, n >> 1) + 1 }, (_, i, h = Math.max(4, n >> 1)) => { const a = -PI / 2 + i / h * PI; return [Math.max(.0005, r * Math.cos(a)), r * sy * Math.sin(a)]; }), n, hex));
   /** round bar through points, radius r or f(t) */
-  const bar = (s, pts, r, hex, n = 6, m = 1) => {
+  const bar = (s, pts, r, hex, n = 6, m = 1) => { if (mid) { if ((typeof r === 'function' ? Math.max(r(0), r(.5), r(1)) : r) < .036) return; n = Math.min(n, 4); }
     let u = null; const R = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1, t = d.map(v => v / l); if (!u) u = Math.abs(t[1]) > .9 ? [1, 0, 0] : [0, 1, 0]; const e = u[0] * t[0] + u[1] * t[1] + u[2] * t[2], q = [u[0] - e * t[0], u[1] - e * t[1], u[2] - e * t[2]], ql = Math.hypot(...q) || 1; u = q.map(v => v / ql); const w = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]], rr = typeof r === 'function' ? r(i / (pts.length - 1)) : r;
       return Array.from({ length: n + 1 }, (_, j) => { const g = -j / n * TAU, c = Math.cos(g) * rr, z = Math.sin(g) * rr; return [p[0] + u[0] * c + w[0] * z, p[1] + u[1] * c + w[1] * z, p[2] + u[2] * c + w[2] * z]; }); });
     sheet(s, R.map(r => r.slice().reverse()), hex, () => m, true);
   };
   /** solid given by its distance f(x, y, z), meshed where it is; paintAt(p, n, ao) gives [hex, factor] */
-  const sculpt = (s, f, [x0, y0, z0], [x1, y1, z1], h, paintAt) => {
+  const sculpt = (s, f, [x0, y0, z0], [x1, y1, z1], h, paintAt) => { if (mid) h *= 2.6;
     const nx = Math.ceil((x1 - x0) / h) + 1, ny = Math.ceil((y1 - y0) / h) + 1, nz = Math.ceil((z1 - z0) / h) + 1, V = new Float32Array(nx * ny * nz).fill(9), id = (i, j, l) => i + nx * (j + ny * l), B = 5, reach = h * B * .9;
     for (let l = 0; l < nz; l += B) for (let j = 0; j < ny; j += B) for (let i = 0; i < nx; i += B) { const c = f(x0 + (i + 2) * h, y0 + (j + 2) * h, z0 + (l + 2) * h), near = Math.abs(c) < reach * 1.35; for (let a = l; a < Math.min(nz, l + B); a++) for (let b = j; b < Math.min(ny, j + B); b++) for (let e = i; e < Math.min(nx, i + B); e++) V[id(e, b, a)] = near ? f(x0 + e * h, y0 + b * h, z0 + a * h) : c; }
     const at = new Map(), E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], o = slot(s);
@@ -65,8 +68,10 @@ function mason(k, far) {
       if (g === undefined) { const t = Math.abs(ny) > .9 ? [1, 0, 0] : [nz, 0, -nx], tl = Math.hypot(...t) || 1; t[0] /= tl; t[2] /= tl; const b = [ny * t[2] - nz * t[1], nz * t[0] - nx * t[2], nx * t[1] - ny * t[0]]; let open = 0; for (const [u, v, w] of D) { const dx = nx * w + t[0] * u + b[0] * v, dy = ny * w + t[1] * u + b[1] * v, dz = nz * w + t[2] * u + b[2] * v; let free = 1; for (let r = 1; r <= 4; r++) { const q = h * (.9 + r * .95); if (occ.has(key(p[i] + dx * q, p[i + 1] + dy * q, p[i + 2] + dz * q))) { free = (r - 1) / 5; break; } } open += free; } memo.set(kk, g = 1 - power + power * open / D.length); }
       c[i] *= g; c[i + 1] *= g; c[i + 2] *= g; } }
   };
+  /** one material less: what was put in a goes with b */
+  const into = (b, ...from) => { for (const a of from) { const o = S[a]; if (!o) continue; const q = S[b] ||= { p: [], n: [], c: [] }; for (const t of ['p', 'n', 'c']) for (const v of o[t]) q[t].push(v); delete S[a]; } };
   const geo = o => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(o.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3)); return g; };
-  return { S, on, tri, quad, bx, sheet, turn, orb, bar, sculpt, nooks, geo, hash, PI, TAU };
+  return { S, on, tri, quad, bx, sheet, turn, orb, bar, sculpt, nooks, into, geo, hash, PI, TAU };
 }
 const mix = (a, b, t) => a + (b - a) * t, clip = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (a, b, v) => { const t = clip((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** value at x on a smooth line through [[x, y], ...] that never swings past its points */
@@ -90,7 +95,7 @@ const SKIN = `{ vec2 w = kP.xy; vec4 v = shards(w * 13.); float px2 = fwidth(w.x
   vec4 u4 = shards(w * 3.4 + 11.); float mid = (1. - smoothstep(.12, .4, px2)); c *= 1. + (kh(vec3(u4.xy, 4.)) - .5) * .5 * mid; c = mix(c, vec3(.7, .68, .6), step(.72, kh(vec3(u4.xy, 8.))) * .5 * mid); float joint = (1. - smoothstep(.03, .1, v.w)) * fine; c = mix(c, vec3(.42, .4, .35), joint * .75); diffuseColor.rgb = c * vColor.rgb * mix(.8, 1.1, smoothstep(9., 25., w.y)); kRo = mix(-.35, -.62 + h * .3, fine) + joint * .4; kG = (vec2(h, h2) - .5) * .16 * fine; }`;
 // round panes of coloured glass in lead, lit from the rooms at night
 const DISCS = `vec2 dq = kP.xy / vec2(.3, .26); dq.x += mod(floor(dq.y), 2.) * .5; vec2 di = floor(dq), df = (fract(dq) - .5) * vec2(.3, .26); float dh = kh(vec3(di, 2.)), dr = length(df), disc = 1. - smoothstep(.108, .118, dr), ring = 1. - smoothstep(.05, .058, dr);
-  vec3 dc = dh < .3 ? vec3(.16, .24, .5) : dh < .55 ? vec3(.36, .3, .52) : dh < .72 ? vec3(.42, .5, .55) : dh < .86 ? vec3(.6, .42, .14) : vec3(.2, .42, .36); dc = mix(vec3(.3, .36, .44), dc, disc); dc = mix(dc, dc.brg * 1.15, ring * disc * step(.4, fract(dh * 7.)));
+  dc = dh < .3 ? vec3(.16, .24, .5) : dh < .55 ? vec3(.36, .3, .52) : dh < .72 ? vec3(.42, .5, .55) : dh < .86 ? vec3(.6, .42, .14) : vec3(.2, .42, .36); dc = mix(vec3(.3, .36, .44), dc, disc); dc = mix(dc, dc.brg * 1.15, ring * disc * step(.4, fract(dh * 7.)));
   float lead = smoothstep(.1, .112, dr) * (1. - smoothstep(.118, .128, dr)); dc *= 1. - .75 * lead; diffuseColor.rgb = dc * .75;`;
 // rooms behind the panes: dark by day with a hint of curtain, at night a lamp near the ceiling and warm walls, some rooms unlit
 const ROOMS = 'float rh = kh(vec3(floor((kP.x + 20.) / 2.9), floor((kP.y + .4) / 3.7), 2.)), ry = fract((kP.y + .4) / 3.7), rx = fract((kP.x + 20.) / 2.9) - .5; diffuseColor.rgb *= .8 + .5 * smoothstep(.36, .4, abs(rx)) * step(.4, rh);';
@@ -98,7 +103,7 @@ const LAMPS = 'if (uNight > .01) { float on = step(.32, rh) , lamp = exp(-dot(ve
 const WASH = (id, a, y, w) => `if (uNight > .01) totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .79, .52) * step(-6., kP.z) * (.045 + ${a} * exp(-abs(kP.y - ${y}.) * ${w})) * clamp(.7 + .45 * kN.z - .4 * kN.y, .08, 1.25) * uNight;`;
 
 export function build(k, detail) {
-  const far = detail > 0, { S, on, quad, tri, bx, sheet, turn, orb, bar, sculpt, nooks, geo, hash, PI, TAU } = mason(k, far), W = 7.3, Z = .5; // Z: face of the upper wall
+  const far = detail === 1, mid = detail === 2, { S, on, quad, tri, bx, sheet, turn, orb, bar, sculpt, nooks, into, geo, hash, PI, TAU } = mason(k, far, mid), W = 7.3, Z = .5; // Z: face of the upper wall
   const STONE = 0xb7a88f, PALE = 0xcabfa9, BONE = 0xc9bda6, SEA = 0x5f7f78, SHUT = 0x4d6b62, WHITE = 0xd9d3c4, ROOM = 0x232a2e;
   const eave = x => along([[-7.3, 23.7], [-6, 24.1], [-4.4, 24.9], [-3, 25.6], [-1.5, 26.35], [0, 26.8], [.9, 26.7], [1.8, 26.35], [2.7, 25.75], [3.6, 25.3], [4.8, 25], [6, 24.65], [7.3, 24.1]], x);
   const oval = (x, y, X, Y, a, b, p = 2.4) => ((Math.abs((x - X) / a) ** p + Math.abs((y - Y) / b) ** p) ** (1 / p) - 1) * Math.min(a, b);
@@ -121,7 +126,7 @@ export function build(k, detail) {
     if (y > 9 && y < 12.6) d = cut(d, inside(oval(x, y, Math.sign(x) * 5.55, 10.75, .92, 1.36, 2.15) - Math.max(0, z - .3) * .3, .02 - z), .2);
     return Math.max(d, Math.abs(x) - W, -y);
   };
-  sculpt('plain', stone, [-7.6, -.2, -.65], [7.6, 13.6, 3.6], far ? .56 : .128, (p, n, ao) => { const wet = smooth(.2, .9, n[1]), run = .93 + .07 * Math.sin(p[0] * 9 + Math.sin(p[1] * 2) * 2) * (1 - Math.abs(n[1])), foot = mix(.74, 1, smooth(0, 1.1, p[1])); return [STONE, (.42 + .66 * ao) * run * foot * (1 + .1 * wet - .1 * smooth(-.2, -.9, n[1]))]; });
+  sculpt('plain', stone, [-7.6, -.2, -.65], [7.6, 13.6, 3.6], far ? .7 : .132, (p, n, ao) => { const wet = smooth(.2, .9, n[1]), run = .93 + .07 * Math.sin(p[0] * 9 + Math.sin(p[1] * 2) * 2) * (1 - Math.abs(n[1])), foot = mix(.74, 1, smooth(0, 1.1, p[1])); return [STONE, (.42 + .66 * ao) * run * foot * (1 + .1 * wet - .1 * smooth(-.2, -.9, n[1]))]; });
 
   // ---------- behind the openings: rooms, frames of sea green, round panes above
   const glassZ = Z + .28, pane = (x0, x1, y0, y1, z, s = 'room', hex = ROOM) => quad(s, [x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], hex);
@@ -179,8 +184,8 @@ export function build(k, detail) {
   const even = (() => { const L = [[0, 0]]; for (let i = 1; i <= 60; i++) { const a = (i - 1) / 60, b = i / 60; L.push([L[i - 1][0] + Math.hypot(5.4 * (slope(b) - slope(a)), 3.8 / 60), b]); } const n = L[60][0]; return t => { const q = clip(t) * n, i = Math.min(60, Math.max(1, L.findIndex(v => v[0] >= q))); return mix(L[i - 1][1], L[i][1], (q - L[i - 1][0]) / (L[i][0] - L[i - 1][0])); }; })();
   const hide = (x, u, t = even(u)) => [x, mix(eave(x), spineY(x), slope(t)), mix(footZ(x), spineZ(x), t)], hole = (x, t) => ((x - 4.05) / .42) ** 2 + ((t - .42) / .13) ** 2 < 1;
   const hue = (x, t) => { const a = clip((x + 7.3) / 14.6), C = [[.34, .12, .07], [.3, .16, .17], [.14, .22, .3], [.08, .27, .3], [.07, .28, .18], [.13, .3, .12]], u = a * 5, i = Math.min(4, Math.floor(u)), f = u - i, g = 1 - t * .25; return C[i].map((v, j) => clip((mix(v, C[i + 1][j], f)) * g * 1.25)); }, hexOf = c => (Math.round(255 * c[0] ** .4545) << 16) | (Math.round(255 * c[1] ** .4545) << 8) | Math.round(255 * c[2] ** .4545);
-  { const n = far ? 16 : 60, m = far ? 4 : 14; sheet(far ? 'roof' : 'tile', Array.from({ length: m + 1 }, (_, j) => Array.from({ length: n + 1 }, (_, i) => hide(mix(-W, W, i / n), j / m))), (j, i) => hexOf(hue(mix(-W, W, i / n), j / m).map(v => v * (far ? 1 : .35))));
-    if (!far) for (let j = 0; j < 25; j++) for (let i = 0; i < 59; i++) { const w = 14.6 / 58, x = -W + (i + (j % 2) * .5) * w, t = j / 25; if (x > W - .05 || hole(x, t)) continue; const h = hash(i, j), c = hexOf(hue(x, t).map((v, q) => v * (.38 + .42 * h) * (1 + .25 * (hash(i + 90, j * 3 + q) - .5)))), a = hide(x - w * .5, t + .056), b = hide(x + w * .5, t + .056), lo = hide(x, t - .012), l = hide(x - w * .46, t + .018), r = hide(x + w * .46, t + .018), o = (p, d) => [p[0], p[1] + d * .6, p[2] + d]; tri('scale', o(a, .012), o(l, .03), o(b, .012), c); tri('scale', o(l, .03), o(r, .03), o(b, .012), c); tri('scale', o(l, .03), o(lo, .042), o(r, .03), c, 1.05); } }
+  { const n = far ? 16 : 60, m = far ? 4 : 14; sheet(far ? 'roof' : 'tile', Array.from({ length: m + 1 }, (_, j) => Array.from({ length: n + 1 }, (_, i) => hide(mix(-W, W, i / n), j / m))), (j, i) => hexOf(hue(mix(-W, W, i / n), j / m).map(v => v * (far ? 1 : mid ? .6 : .35))));
+    if (!far && !mid) for (let j = 0; j < 25; j++) for (let i = 0; i < 59; i++) { const w = 14.6 / 58, x = -W + (i + (j % 2) * .5) * w, t = j / 25; if (x > W - .05 || hole(x, t)) continue; const h = hash(i, j), c = hexOf(hue(x, t).map((v, q) => v * (.38 + .42 * h) * (1 + .25 * (hash(i + 90, j * 3 + q) - .5)))), a = hide(x - w * .5, t + .056), b = hide(x + w * .5, t + .056), lo = hide(x, t - .012), l = hide(x - w * .46, t + .018), r = hide(x + w * .46, t + .018), o = (p, d) => [p[0], p[1] + d * .6, p[2] + d]; tri('scale', o(a, .012), o(l, .03), o(b, .012), c); tri('scale', o(l, .03), o(r, .03), o(b, .012), c); tri('scale', o(l, .03), o(lo, .042), o(r, .03), c, 1.05); } }
   // the back of the hide, orange running into white
   sheet('tile', Array.from({ length: far ? 2 : 9 }, (_, j, m = far ? 1 : 8) => Array.from({ length: (far ? 12 : 48) + 1 }, (_, i, n = far ? 12 : 48) => { const x = mix(W, -W, i / n), t = j / m, y = spineY(x); return [x, mix(26.2, y, t), spineZ(x) - (1 - t) * 1.6 * (1 - .3 * t)]; })), (j, i) => j > 5 || hash(i, j) < j / 9 ? 0xb5662f : hash(j, i) > .5 ? 0xd9cfba : 0xcaa27a);
   if (!far) { bar('tile', Array.from({ length: 17 }, (_, i) => { const a = i / 16 * TAU, p = hide(4.05 + .5 * Math.cos(a), .42 + .155 * Math.sin(a)); return [p[0], p[1], p[2] + .05]; }), .1, 0xb5764a, 6); quad('glass', ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const p = hide(4.05 + a * .34, .42 + b * .11); return [p[0], p[1] + .06, p[2] + .1]; }), 0x0c0f12); }
@@ -213,8 +218,9 @@ export function build(k, detail) {
   wall([[W, BACK], [W, -41.5], [-W, -41.5], [-W, BACK]], 0, 4.7); flat(-W, W, -41.5, BACK, 4.7, 0xb8a487); wall([[W, -41.3], [-W, -41.3]].reverse(), 4.7, 6.2); wall([[W, -41.5], [-W, -41.5]], 4.7, 6.2);
 
   if (!far) nooks(.3, ['room', 'glass', 'discs', 'plain', 'metal'], .55);
+  into('tile', 'plate', 'paint'); into('metal', 'gold', 'glass'); into('scale', 'roof'); into('room', 'discs');
   const made = {}, extra = [], put = (id, base, o) => { if (!S[id]) return; extra.push({ geo: geo(S[id]), mat: dress(k, 'batllo-' + id, base, o) }); delete S[id]; };
-  put('skin', 'plain', { head: CELLS, tone: SKIN, glow: WASH('s', .24, 13, .11) }); put('plain', 'plain', { glow: WASH('p', .3, 8, .15) }); put('discs', 'glass', { tone: DISCS, glow: 'if (uNight > .01) totalEmissiveRadiance += dc * vec3(1.5, 1.1, .7) * .42 * uNight;' }); put('room', 'glass', { tone: ROOMS, glow: LAMPS }); put('plate', 'paint', { glow: WASH('l', .24, 13, .11) }); put('scale', 'roof', { tone: 'kRo -= .2; { float f = pow(1. - abs(dot(normalize(vViewPosition), normalize(vNormal))), 1.5); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.brg * 1.3, f * .4); }', glow: WASH('d', .3, 26, .16) }); put('tile', 'paint', { tone: 'kRo += .12; { vec3 v = normalize(vViewPosition); float f = pow(1. - abs(dot(v, normalize(vNormal))), 2.); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.gbr * 1.25, f * .35); }', glow: WASH('t', .3, 26, .16) });
+  put('skin', 'plain', { head: CELLS, tone: SKIN, glow: WASH('s', .24, 13, .11) }); put('plain', 'plain', { glow: WASH('p', .3, 8, .15) }); put('room', 'glass', { tone: `vec3 dc = vec3(0.); float isDisc = step(.9, vColor.r); ${ROOMS} if (isDisc > .5) { ${DISCS} }`, glow: `if (isDisc > .5) { if (uNight > .01) totalEmissiveRadiance += dc * vec3(1.5, 1.1, .7) * .42 * uNight; } else ${LAMPS}` }); put('scale', 'roof', { tone: 'kRo -= .2; { float f = pow(1. - abs(dot(normalize(vViewPosition), normalize(vNormal))), 1.5); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.brg * 1.3, f * .4); }', glow: WASH('d', .3, 26, .16) }); put('tile', 'paint', { tone: 'kRo += .12; { vec3 v = normalize(vViewPosition); float f = pow(1. - abs(dot(v, normalize(vNormal))), 2.); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.gbr * 1.25, f * .35); }', glow: WASH('t', .3, 26, .16) });
   for (const [s, o] of Object.entries(S)) made[s] = geo(o);
   return { joints: { site: { at: [OX, 0, OZ], rot: [0, A, 0], parts: made, extra } } };
 }
