@@ -6,7 +6,7 @@
 # extras: k blade sign, a awning, v band of film low on the glass, c posters; each with a colour; s height of the wall under the glass in cm
 CaixaBank | caixabank, =la caixa, =caixa bank | Q847225 S:CaixaBank | bank | b f3f3f1 | 4a4d50 | | kf3f3f1 c1f8fd0
 BBVA | bbva | Q806189 S:BBVA | bank | l 072146 ffffff | 072146 | | k072146
-Banc Sabadell | banco sabadell, banc sabadell, bancsabadell, =sabadell | Q762330 S:Sabadell | bank | b 006dff ffffff | 3c4043 | | k006dff
+Banc Sabadell | banco sabadell, banc sabadell, bancsabadell, =sabadell | - S:Sabadell | bank | b 006dff ffffff | 3c4043 | | k006dff
 Santander | banco santander, banc santander, santander | Q6496310 S:Santander | bank | b ec0000 ffffff | 5a5d5f | | kec0000 cec0000
 Bankinter | bankinter | ? S:bankinter. | bank | b ff6600 ffffff | 3c4043 | | kff6600
 Deutsche Bank | deutsche bank | Q66048 S:Deutsche_Bank | bank | b 0018a8 ffffff | 9a9da0 | | k0018a8
@@ -68,8 +68,8 @@ Clarel | clarel | ? g:clarel | pharmacy | l ffffff 6b2c6f | 6b2c6f | store goods
 La Sirena | la sirena | ? S:La_Sirena | supermarket | b 004b93 ffffff | 004b93 | store goods fish | v0a6fb7 cffffff
 Ametller Origen | ametller origen, casa ametller | ? f:Ametller_Origen | supermarket | p 4a3b2f ffffff | 4a3b2f | store goods veg|wine goods veg | a4a3b2f
 bonÀrea | bonarea, =bon area, =bonarea | ? R:bonÀrea | supermarket | b ffffff e2001a | e2001a | store goods meat | ve2001a cffd500
-Bonpreu | bonpreu, =bon preu | ? S:Bonpreu | supermarket | b ffffff d7191f | 6d7174 | store goods veg | vd7191f
-Consum | =consum, consum, charter | ? S:consum | supermarket | b f58220 ffffff | 6d7174 | store goods veg | vf58220
+Bonpreu | bonpreu, =bon preu | - S:Bonpreu | supermarket | b ffffff d7191f | 6d7174 | store goods veg | vd7191f
+Consum | =consum, consum, charter | - S:consum | supermarket | b f58220 ffffff | 6d7174 | store goods veg | vf58220
 Coaliment | coaliment, =co aliment | ? S:Coaliment | supermarket | b ffffff 00853f | 00853f | store goods veg | v00853f
 Suma | =suma, suma supermercats | - S:suma | supermarket | b f39200 ffffff | 6d7174 | store goods veg | vf39200
 Aldi | =aldi, aldi | Q125054 S:ALDI | supermarket | b ffffff 00387b | 6d7174 | store goods veg | v00387b c00387b
@@ -79,7 +79,7 @@ Carrefour | carrefour | Q217599 S:Carrefour | supermarket | b ffffff 1e5bc6 | 6d
 Veritas | veritas | ? f:Veritas | supermarket | l f4f1e8 3c6e3a | 5a5348 | store goods veg|wine goods veg | a3c6e3a
 Sorli | sorli, =sorli discau | ? S:Sorli | supermarket | b ffffff d3121a | d3121a | store goods veg | vd3121a
 Spar | =spar, spar | Q610492 S:SPAR | supermarket | b ffffff e2001a | 00843d | store goods veg | v00843d
-Alcampo | alcampo, mi alcampo | ? S:Alcampo | supermarket | b ffffff d3121a | 6d7174 | store goods veg | v00a03c
+Alcampo | alcampo, mi alcampo | - S:Alcampo | supermarket | b ffffff d3121a | 6d7174 | store goods veg | v00a03c
 Covirán | coviran | ? S:covirán | supermarket | b ffffff 00713d | 00713d | store goods veg | v00713d
 Plusfresc | plusfresc | ? S:Plusfresc | supermarket | b ffffff e2001a | 6d7174 | store goods veg | ve2001a
 Supercor | supercor | ? S:Supercor | supermarket | b ffffff 00843d | 6d7174 | store goods veg | v00843d
@@ -90,11 +90,11 @@ La Wash | la wash | - R:La_Wash | laundry | b 00a3e0 ffffff | 00a3e0 | store emp
 Speed Queen | speed queen | ? S:SPEED_QUEEN | laundry | b d2232a ffffff | 3a3a3a | store empty none |
 Lavaxpres | lavaxpres, lavaxpress | - S:LAVAXPRES | laundry | b 0072bc ffffff | 0072bc | store empty none |
 Druni | druni | ? g:druni | pharmacy | l 1b1b1b ffffff | 1b1b1b | salon goods none | cd4af7a
-Primor | primor | ? f:PRIMOR | pharmacy | l 1b1b1b ffffff | 1b1b1b | salon goods none | ce5007d
+Primor | primor | - f:PRIMOR | pharmacy | l 1b1b1b ffffff | 1b1b1b | salon goods none | ce5007d
 Sephora | sephora | Q2408041 f:SEPHORA | pharmacy | l 0c0c0c ffffff | 0c0c0c | salon goods none |
 Rituals | rituals | ? f:RITUALS... | pharmacy | l efe7da 1a1a1a | 2a2622 | salon goods none |
 L'Occitane | loccitane | Q1880676 g:L’OCCITANE_EN_PROVENCE | pharmacy | p f7b500 1a1a1a | 3a2d1f | salon goods none |
-Yves Rocher | yves rocher | Q1477321 g:YVES_ROCHER | pharmacy | l 2f5d3a ffffff | 2f5d3a | salon goods none |
+Yves Rocher | yves rocher | - g:YVES_ROCHER | pharmacy | l 2f5d3a ffffff | 2f5d3a | salon goods none |
 Rossmann | rossmann | Q316004 S:ROSSMANN | pharmacy | b ffffff | c3002d | store goods none | cc3002d
 The Body Shop | the body shop | Q837851 g:THE_BODY_SHOP | pharmacy | l 004236 ffffff | 004236 | salon goods none |
 Kiko | =kiko, kiko milano | ? f:KIKO_MILANO | pharmacy | l 0c0c0c ffffff | 0c0c0c | salon goods none |
@@ -126,7 +126,7 @@ Taco Bell | taco bell | Q752941 S:TACO_BELL | restaurant | l 38146b ffffff | 2a2
 Five Guys | five guys | Q1131810 S:FIVE_GUYS | restaurant | l ffffff d4002a | d4002a | rest rest table | cd4002a
 Popeyes | popeyes | Q1330910 R:POPEYES | restaurant | l ff7d00 ffffff | 2a2a2a | rest rest table | kff7d00
 Subway | =subway, subway | Q244457 S:SUBWAY | restaurant | b 008938 ffc600 | 2a2a2a | rest rest table | k008938
-Domino's | dominos | Q839466 S:Domino’s | restaurant | b 006491 ffffff | 2a2a2a | rest rest none | ke31837
+Domino's | dominos | - S:Domino’s | restaurant | b 006491 ffffff | 2a2a2a | rest rest none | ke31837
 Telepizza | telepizza | ? S:telepizza | restaurant | b e3000f ffffff | 2a2a2a | rest rest none | ke3000f
 Papa Johns | papa johns, papa john s | Q2759586 S:PAPA_JOHNS | restaurant | b 00573f ffffff | 2a2a2a | rest rest none |
 Goiko | goiko | ? S:GOIKO | restaurant | l 101010 ffffff | 101010 | rest rest table |
