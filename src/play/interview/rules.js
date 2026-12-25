@@ -77,8 +77,8 @@ export function check(q) {
  * Plays every way through a script, all at once: wave after wave of [where, what is remembered, meters], with how many ways lead there and how likely each is for somebody who chooses blindly.
  * Tasks count as good .35, ok .35, bad .3. Gives { ways, hired (share of blind players), waysHired, seen, longest, shortest, loops, ends }.
  */
-export function explore(script, { dream = false, known = [], limit = 12000 } = {}) {
-  let seed = 4711; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, seen = new Set(), ends = {}, key = t => t.at + '|' + [...t.s.flags].sort().join() + '|' + METERS.map(m => Math.round(t.s[m] / 2)).join() + '|' + (t.stage || 0), fork = t => { const c = Object.create(Talk.prototype); Object.assign(c, t, { s: { ...t.s, flags: new Set(t.s.flags) }, said: [] }); return c; };
+export function explore(script, { dream = false, known = [], limit = 12000, seed = 4711 } = {}) {
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, seen = new Set(), ends = {}, key = t => t.at + '|' + [...t.s.flags].sort().join() + '|' + METERS.map(m => Math.round(t.s[m] / 2)).join() + '|' + (t.stage || 0), fork = t => { const c = Object.create(Talk.prototype); Object.assign(c, t, { s: { ...t.s, flags: new Set(t.s.flags) }, said: [] }); return c; };
   let wave = new Map(), out = { ways: 0, waysHired: 0, hired: 0, lost: 0, longest: 0, shortest: 1e9, sampled: false, loops: false, steps: 0 }; const first = new Talk(script, { dream, known }); wave.set(key(first), { t: first, n: 1, p: 1 });
   for (let step = 0; wave.size && step < 260; step++) { let next = new Map(); const push = (t, n, p) => { const k = key(t), o = next.get(k); if (o) { o.n += n; o.p += p; } else next.set(k, { t, n, p }); };
     for (const { t, n, p } of wave.values()) {
