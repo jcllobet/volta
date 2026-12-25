@@ -13,11 +13,11 @@ export class Sheet {
 /** A flat picture in a shape of the lettered room: middle of its lower edge at x, y, z, w wide, h high, facing yaw (0: towards +z). glow 0..1: lit from behind. */
 export function hang(s, r, x, y, z, w, h, yaw = 0, glow = 0) { const c = Math.cos(yaw) * w / 2, d = -Math.sin(yaw) * w / 2; s.quad([x - c, y, z - d], [x + c, y, z + d], [x + c, y + h, z + d], [x - c, y + h, z - d], 0, { k: glow, uv: [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]] }); }
 
-const text = (g, t, x, y, px, o = {}) => { g.font = `${o.w || 500} ${px}px ${SANS}`; g.fillStyle = o.c || '#fff'; g.textAlign = o.a || 'left'; g.textBaseline = 'middle'; g.fillText(t, x, y, o.max); return g.measureText(t).width; };
+export const text = (g, t, x, y, px, o = {}) => { g.font = `${o.w || 500} ${px}px ${SANS}`; g.fillStyle = o.c || '#fff'; g.textAlign = o.a || 'left'; g.textBaseline = 'middle'; g.fillText(t, x, y, o.max); return g.measureText(t).width; };
 /** The red lozenge with its M. */
 export const lozenge = (g, x, y, r, back = '#d0021b', front = '#fff') => { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = back; const q = r * .74; g.fillRect(-q, -q, 2 * q, 2 * q); g.restore(); text(g, 'M', x, y + r * .05, r * 1.02, { w: 800, a: 'center', c: front }); };
-const arrow = (g, x, y, r, a, c = '#fff') => { g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = c; g.lineWidth = r * .26; g.beginPath(); g.moveTo(-r * .8, 0); g.lineTo(r * .7, 0); g.moveTo(r * .1, -r * .62); g.lineTo(r * .74, 0); g.lineTo(r * .1, r * .62); g.stroke(); g.restore(); };
-const chip = (g, x, y, h, line) => { g.fillStyle = line.color; g.fillRect(x, y, h * 1.25, h); text(g, line.id.replace(/[NS]$/, ''), x + h * .625, y + h * .54, h * .72, { w: 700, a: 'center', c: line.text || '#fff' }); return h * 1.25; };
+export const arrow = (g, x, y, r, a, c = '#fff') => { g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = c; g.lineWidth = r * .26; g.beginPath(); g.moveTo(-r * .8, 0); g.lineTo(r * .7, 0); g.moveTo(r * .1, -r * .62); g.lineTo(r * .74, 0); g.lineTo(r * .1, r * .62); g.stroke(); g.restore(); };
+export const chip = (g, x, y, h, line) => { g.fillStyle = line.color; g.fillRect(x, y, h * 1.25, h); text(g, line.id.replace(/[NS]$/, ''), x + h * .625, y + h * .54, h * .72, { w: 700, a: 'center', c: line.text || '#fff' }); return h * 1.25; };
 
 /** A street as a sign has it: what a surveyor added after a comma or in brackets stays out. */
 export const plainStreet = s => (s || '').split(' / ')[0].split(/[,(;]| - in | near | beside /)[0].trim().slice(0, 34);
