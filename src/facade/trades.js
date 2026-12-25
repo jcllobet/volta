@@ -1,7 +1,7 @@
 // Shops that belong to nobody but their owner, by trade, as Barcelona has them: which trade a name tells, its colours, its room, and what stands before the door.
 import { plain } from './brands.js';
 
-/** The wooden fronts of the "establiments emblematics" that are still in trade; the list of the city, those with a front of carved or painted wood. */
+/** The wooden fronts of the "establiments emblematics" that are still in trade; the list of the city, those with a front of carved or painted wood. A single word is the whole name. */
 const EMBLEM = 'farmacia bolos|farmacia nadal|farmacia del pi|farmacia guinart|farmacia vilardell|farmacia arumi|farmacia padrell|farmacia nordbeck|farmacia palomas|farmacia ferrer argelaguet|farmacia sastre|forn sarret|forn de la concepcio|forn serrat|forn mistral|fleca balmes|pastisseria la colmena|la colmena|pastisseria escriba|pastisseria foix|foix de sarria|casa gispert|casa colomina|planelles donat|cereria subira|la manual alpargatera|herboristeria del rei|granja viader|granja dulcinea|petritxol xocoa|caelum|el indio|filatelia monge|sombrereria obach|sombrereria mil|ganiveteria roca|ganiveteria lloveras|guanteria alonso|la campana|vda de carlos beatle|casa beethoven|musical emporium|bar marsella|london bar|almirall|bar almirall|els quatre gats|el xampanyet|can culleretes|los caracoles|bar muy buenas|muy buenas|cafe de lopera|el glaciar|casa almirall|colmado quilez|queviures murria|murria|colmado murria|mantequerias pirenaicas|charcuteria la pineda|la pineda|camiseria pons|santa eulalia|la casa de les sabatilles|perfumeria prat|joieria bagues|joieria roca|xanco camiseria|camiseria xanco|bodega la palma|quimet & quimet|cal pep|la confiteria|bar la confiteria|bodega manolo|casa rafols|el gravat|la estrella de plata'.split('|');
 /** id: [words that tell it, kinds it may have in the map ('' any), look]. paint: colours of the front; kind: 'old' joinery or 'plain'; sty: lettering (see shops.js); aw: colours of an awning, with how often; out: what stands outside; sells: a kind of names.js */
 const T = [
@@ -32,5 +32,5 @@ const T = [
 const cache = new Map(), wood = { id: 'emblem', paint: [0x5a3520, 0x3b2417, 0x26402f, 0x6b4526, 0x4a1f1c], kind: 'old', sty: [4], stall: .8, wood: true };
 /** The trade a name and a kind of the map tell: { id, paint, kind, ... } or null. */
 export function tradeOf(name, kind) {
-  const k = name + '|' + kind; if (cache.has(k)) return cache.get(k); const s = plain(name); let r = null; if (EMBLEM.some(e => s === e || s.startsWith(e + ' '))) r = wood; else for (const [id, re, kinds, o] of T) if (re.test(s) && (!kinds || kinds.split(',').includes(kind))) { r = { id, ...o }; break; } if (cache.size > 6000) cache.clear(); cache.set(k, r); return r;
+  const k = name + '|' + kind; if (cache.has(k)) return cache.get(k); const s = plain(name); let r = null; if (EMBLEM.some(e => s === e || e.includes(' ') && s.startsWith(e + ' '))) r = wood; else for (const [id, re, kinds, o] of T) if (re.test(s) && (!kinds || kinds.split(',').includes(kind))) { r = { id, ...o }; break; } if (cache.size > 6000) cache.clear(); cache.set(k, r); return r;
 }

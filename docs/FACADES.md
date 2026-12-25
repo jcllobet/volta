@@ -262,7 +262,6 @@ floors[0] = { h: 4.9, openings: [{ x: 1.9, w: 2.3, h: 3.9, head: 'segment', use:
 
 - `x` middle of the opening in metres from the left edge of the front, `w`, `h` (to the top of the head), at most 14, not overlapping. `head`: `flat`, `segment` (rise .16 of the width), `arch` (half), `basket` (.3).
 - `use`: `shop`, `bar`, `door` (the house door: two leaves; give `old: true` for wood and iron in a house of the sixties), `window` (`sill` 1.1 unless given; barred, frosted), `garage`, `blind` (walled up). `recess` .1 to .4, doors to .7. `shut: 1` always closed, `shut: 0` never; else it is decided.
-- `told: true` on the floor: its openings were read from a photograph of this very house. Then none is split or turned into something else, and `shut: 1` holds only where the map knows no business.
 - `base.mat` is a surface (`smooth stone granite tile concrete stucco` ...). Below `plinth` metres stands `plinthMat` in `plinthColor`.
 - Mezzanine: make the openings as high as shop and mezzanine together; the part above the sign becomes glass, a panel or louvres by itself.
 - In `dress()`, `f.open(0)` returns the openings as `{ x, y, w, h, arch, use, door, i }`, for stone frames, keystones, portals. Leave signs, awnings, shutters and doors alone: `lease()` and `outfit()` in `src/facade/chains.js` do them. `f.name()` returns -1 and `f.shopfront()` does nothing now.
