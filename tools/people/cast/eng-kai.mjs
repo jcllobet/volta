@@ -1,7 +1,7 @@
 // FINE. Kai Brandt, Enginy. A friendly likeness drawn from public press pictures that were only looked at (see docs/FACES.md); brown hair in two waves from the middle, tanned, a bright smile.
 import { polo } from '../fine/wardrobe.mjs';
 export default { fine: true, plain: true, as: 'ped_man', seed: 310, tall: 1.86, body: { male: 1, age: 26, muscle: .72, weight: .45, face: { 'head/head-oval': .45, 'head/head-invertedtriangular': .25, 'cheek/cheek-bones-incr': .45, 'cheek/cheek-volume-decr': .35, 'chin/chin-prominent-incr': .2, 'chin/chin-width-incr': .1, 'nose/nose-scale-vert-incr': .15, 'nose/nose-scale-horiz-incr': .1, 'mouth/mouth-scale-horiz-incr': .35, 'mouth/mouth-lowerlip-volume-incr': .15, 'eyebrows/eyebrows-trans-down': .5, 'eyes/l-eye-height2-decr': .08, 'eyes/r-eye-height2-decr': .08 } },
-  skin: { tone: 0xc78f6c, red: .5, age: .06, tired: .2, shave: .18 }, hairC: 0x3e2a1c, hairTip: 0x5a3c26, eyes: 0x4a3424, brows: { h: .052, arch: .03, thick: 1.3, n: 740, y: 7.45 },
-  hair: { n: 580, kids: 6, len: { top: .115, side: .05, back: .08 }, lift: .026, sideLift: .009, part: .03, comb: [0, 0, -1.5], to: -.005, tuck: -.25, hang: 1, hangAt: .05, curl: .18, turns: 9, mess: .4, clump: .8, recede: .1, front: 7.96, burn: 7.0, w: .0013, hairs: 7, steps: 13 },
+  skin: { tone: 0xc78f6c, red: .5, age: .06, tired: .2, shave: .18 }, hairC: 0x3e2a1c, hairTip: 0x6c4a30, eyes: 0x4a3424, brows: { h: .052, arch: .03, thick: 1.3, n: 740, y: 7.45 },
+  hair: { n: 580, kids: 6, len: { top: .115, side: .05, back: .08 }, lift: .026, sideLift: .006, part: .03, comb: [0, 0, -1.5], to: -.005, tuck: -.25, hang: 1, hangAt: .05, curl: .18, turns: 9, mess: .4, clump: .8, recede: .1, front: 7.96, burn: 7.0, w: .0013, hairs: 7, steps: 13 },
   rest: { smile: .28 }, colours: { top: 0x3c382c, bottom: 0x23262e, shoes: 0xe6e4de }, stand: { L: 'table', R: 'table' },
   wear: polo({ fit: .92 }) };

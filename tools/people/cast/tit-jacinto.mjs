@@ -2,6 +2,6 @@
 import { shirt } from '../fine/wardrobe.mjs';
 export default { fine: true, plain: true, as: 'ped_man', seed: 313, tall: 1.77, body: { male: 1, age: 47, muscle: .55, weight: .66, face: { 'head/head-round': .35, 'head/head-oval': .25, 'neck/neck-scale-horiz-incr': .35, 'nose/nose-scale-vert-incr': .25, 'nose/nose-scale-horiz-incr': .3, 'nose/nose-point-width-incr': .3, 'mouth/mouth-scale-horiz-decr': .05, 'mouth/mouth-upperlip-volume-decr': .3, 'chin/chin-width-incr': .15, 'cheek/cheek-volume-incr': .15, 'eyebrows/eyebrows-trans-down': .3 } },
   skin: { tone: 0xcf9a7e, red: .65, age: .45, tired: .5, shave: .35, beardC: 0x4c4642 }, hairC: 0x2e2825, grey: .25, eyes: 0x3a2a1e, brows: { h: .05, arch: .03, thick: 1.3 }, beard: { style: 'short', len: .003, n: 5200, w: .0002, bed: .3, grey: .5 },
-  hair: { n: 60, kids: 1, len: { top: .0025, side: .003, back: .003 }, mess: .3, clump: .1, recede: 1, front: 8.1, thinTop: .8, w: .0003, hairs: 3, steps: 3, roots: .5 }, glasses: { w: .0242, h: .0208, square: .22, top: .2, rim: .0024, depth: .003, color: 0x16110e },
+  hair: { n: 60, kids: 1, len: { top: .0025, side: .003, back: .003 }, mess: .3, clump: .1, recede: 1, front: 8.1, thinTop: .8, w: .0003, hairs: 3, steps: 3, roots: .5 }, glasses: { w: .0242, h: .0208, square: .22, top: .2, rim: .0017, depth: .0024, color: 0x16110e },
   colours: { top: 0x2c2550, bottom: 0x2b3a56, shoes: 0x2a2320 }, stand: { L: 'table', R: 'phone' },
   wear: shirt({ sleeve: 1.5, jeans: 1, gap: .4 }) };
