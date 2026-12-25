@@ -1,12 +1,16 @@
 // Lettering, maps and pictures of a station: one drawn sheet for each. What hangs in the frames is our own art of the city; no real advertisements.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { breath } from './breath.js';
 export const SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 const TAU = Math.PI * 2, rand = s => { let a = s * 7919 + 13; return () => { a = (a * 16807 + 11) % 2147483647; return a / 2147483647; }; };
 
 export class Sheet {
   constructor(w = 2048, h = 2048) { this.c = document.createElement('canvas'); this.c.width = w; this.c.height = h; this.g = this.c.getContext('2d', { willReadFrequently: true }); /* drawn on the processor: from the graphics card's canvas the first upload took half-finished pictures */ this.g.fillStyle = '#222'; this.g.fillRect(0, 0, w, h); this.x = this.y = this.row = 0; this.had = new Map(); const t = this.map = new THREE.CanvasTexture(this.c); t.flipY = false; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; t.userData.own = true; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; }
-  /** All is drawn: the picture is made ready beside the game, so that the graphics card gets it at once, and the drawing board is let go. */
-  async seal() { if (this.done) return; this.done = true; try { const b = await createImageBitmap(this.c, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); this.map.image = b; this.map.needsUpdate = true; this.map.onUpdate = () => { b.close(); this.map.onUpdate = null; }; this.c.width = this.c.height = 1; } catch { this.done = false; } }
+  /** All is drawn: the picture goes to the graphics card strip by strip (in one piece it held up a frame for 100 ms), and the drawing board is let go. */
+  async seal(r) {
+    if (this.done) return; this.done = true; const { c, g, map: t } = this, W = c.width, H = c.height, gl = r.getContext(), N = 96; t.source.dataReady = false; t.needsUpdate = true; r.initTexture(t); const card = r.properties.get(t).__webglTexture;
+    for (let y = 0; y < H; y += N) { await breath(); const h = Math.min(N, H - y), d = g.getImageData(0, y, W, h).data; r.state.bindTexture(gl.TEXTURE_2D, card); r.state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); r.state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); r.state.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, W, h, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(d.buffer)); r.state.unbindTexture(); }
+    await breath(); r.state.bindTexture(gl.TEXTURE_2D, card); gl.generateMipmap(gl.TEXTURE_2D); r.state.unbindTexture(); t.image = { width: W, height: H }; c.width = c.height = 1;
+  }
   /** Draws once under this name and gives its place as [u0, v0, u1, v1]. */
   put(name, w, h, draw) { const had = this.had.get(name); if (had) return had; if (this.x + w + 4 > this.c.width) { this.x = 0; this.y += this.row + 4; this.row = 0; } if (this.y + h > this.c.height) { console.warn('station: the sheet is full', name); return [0, 0, .01, .01]; } const g = this.g; g.save(); g.translate(this.x, this.y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); draw(g, w, h); g.restore(); const W = this.c.width, H = this.c.height, r = [(this.x + .5) / W, (this.y + h - .5) / H, (this.x + w - .5) / W, (this.y + .5) / H]; this.x += w + 4; this.row = Math.max(this.row, h); this.had.set(name, r); this.map.needsUpdate = true; return r; }
 }
