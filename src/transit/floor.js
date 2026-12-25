@@ -59,6 +59,8 @@ export class Floors {
   place(x, z, y) { this.now = null; const q = this.piece(x, z, y); this.now = q?.zone || null; }
   /** Walking height nearest below y + .6; null where there is nothing to stand on. */
   height(x, z, y) { return this.piece(x, z, y) ? this.at : null; }
+  /** For others than her, who know no zones: the floor nearest to a height (or the highest there is). */
+  level(x, z, y = 1e9) { let b = null, bd = 1e12; for (const q of this.P.near(x, z, .05)) { const h = this.on(q, x, z, .06); if (h === null) continue; const d = Math.abs(h - Math.min(y, 1e6)); if (d < bd) { bd = d; b = h; } } return b === null || (y < 1e6 && bd > 1.2) ? null : b; }
   sound(x, z, y) { return this.piece(x, z, y)?.sound || 'stone'; }
   /** Pushes p = { x, z } out of whatever stands between y and her head. skip(wall) lets her through. */
   resolve(p, r, y, skip) { let hit = false; for (let k = 0; k < 2; k++) for (const w of this.W.near(p.x, p.z, r)) { if (w.zone && this.now && w.zone !== this.now) continue; if (w.y1 < y + .12 || w.y0 > y + BODY || (w.gate && w.open > .6) || skip?.(w)) continue; if (shove(p, r, w.ax, w.az, w.bx, w.bz)) hit = true; } return hit; }
