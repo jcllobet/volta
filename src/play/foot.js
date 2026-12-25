@@ -39,7 +39,7 @@ export class Foot {
     const m = this.mode(); if (m !== 'ride') return false; if (this.ask.open && k === 'use') return this.ask.pick(0);
     if (!this.on) { if (k !== 'use') return false; const p = this.pos; if (this.near0(p.x, p.z)) return false; if (Math.abs(this.bike.v) > 2.2) { this.ui.toast('Stop first', 'Then press E to get off.', '', 1800); return true; } this.offer(); return true; }
     if (k === 'view') { this.view = this.view ? 0 : 1; return true; } if (k === 'recover' && this.away) { if (this.last && !this.car) { this.pos.set(this.last[0], 0, this.last[1]); this.y = this.last[2]; } return true; } if (k === 'recover') { const q = this.s.nearest(this.pos.x, this.pos.z, 400, 7); if (q && !this.act) this.pos.set(q.x, 0, q.z); return true; }
-    if (this.act?.name === 'sit' && this.sat && k === 'use') { this.sat = null; this.play('rise'); return true; } if (this.act) return true; if (!this.away && (this.loss.key(k) || this.door?.key(k))) return true; if (this.more.some(q => q.key?.(k))) return true;
+    if (this.act?.name === 'sit' && this.sat && k === 'use') { this.sat = null; this.play('rise'); return true; } if (this.sat && this.more.some(q => q.key?.(k))) return true; if (this.act) return true; if (!this.away && (this.loss.key(k) || this.door?.key(k))) return true; if (this.more.some(q => q.key?.(k))) return true;
     if (k === 'use' && this.car) { const s = this.seatNear(); if (s) this.take(s); return true; } if (this.away) return k === 'use' || k === 'bell';
     if (k === 'use') { if (this.near()) this.mount(); else { const d = this.dockNear(); if (d) this.hire(d); } return true; }
     return k === 'bell'; // no bell without a bike
@@ -89,7 +89,7 @@ export class Foot {
   }
   tick(dt) { const A = this.act; if (!A) return; A.t += dt; A.move?.(A.t, dt); this.draw(A.pose(Math.min(A.t, A.len)), A.bike); this.set(); if (A.t >= A.len) { this.act = null; A.end(); } }
   /** Forwards by d metres, round whatever stands there. How far she really got. */
-  push(d) { if (this.away) return this.pace(Math.sin(this.yaw) * d, -Math.cos(this.yaw) * d); const p = this.pos, ox = p.x, oz = p.z; p.x += Math.sin(this.yaw) * d; p.z -= Math.cos(this.yaw) * d; this.s.resolve(p, .28); this.s.bumpPosts(p, .2); return Math.hypot(p.x - ox, p.z - oz); }
+  push(d) { if (this.away) return this.pace(Math.sin(this.yaw) * d, -Math.cos(this.yaw) * d); const p = this.pos, ox = p.x, oz = p.z; p.x += Math.sin(this.yaw) * d; p.z -= Math.cos(this.yaw) * d; this.s.resolve(p, .28); this.s.bumpPosts(p, .2); const far = Math.hypot(p.x - ox, p.z - oz); if (this.way) this.enter(this.way); return far; }
   update(dt, I) {
     const B = this.bike; this.t += dt; for (const f of this.before) f(dt); this.carry(); this.doorway(); if (this.left) this.left.t += dt; if (this.act) { this.v = 0; this.tick(dt); this.y = damp(this.y, this.ground(), 16, dt); this.keepAt(); if (this.on) { this.tell(); if (this.h) this.ui.hint(this.h = ''); } return; } const still = !!this.shot; if (I.go && this.ask.open && !still) this.ask.close();
     const run = I.sprint && I.go && !still && !this.loss.indoors, tired = this.wind < .02 ? this.puffed = true : this.wind > .35 ? this.puffed = false : this.puffed, top = tired ? PACE.jog : lerp(PACE.jog + .8, PACE.run, clamp(this.wind * 3, 0, 1)), want = still || this.loss.indoors ? 0 : I.go ? run ? top : PACE.walk : I.brake ? -.95 : 0;
@@ -144,7 +144,7 @@ export class Foot {
   /** The nearest free seat of the carrier within reach. */
   seatNear() { const a = this.at, L = this.car?.seats; if (!L) return null; let b = null, bd = 1.3; for (const s of L) { if (s.taken) continue; const d = Math.hypot(s.x - a.x, s.z - a.z); if (d < bd) { bd = d; b = s; } } return b; }
   take(s) { const c = this.car; this.sat = s; this.at.x = s.x; this.at.z = s.z; this.at.yaw = s.yaw; this.carry(); return this.play('sit', { high: s.y }); }
-  room(eye, dx, dz, want) { if (!this.car) return this.floor.room(this.pos.x, eye, this.pos.z, dx, dz, want); const a = this.inside(this.car, this.pos.x, this.pos.z, eye), y = this.carYaw(this.car), c = Math.cos(y), s = Math.sin(y); return this.car.floor.room(a.x, a.y, a.z, dx * c + dz * s, dz * c - dx * s, want); }
+  room(eye, dx, dz, want) { if (!this.car) return this.floor.room(this.pos.x, eye, this.pos.z, dx, dz, want); const a = this.inside(this.car, this.pos.x, this.pos.z, eye), y = this.carYaw(this.car), c = Math.cos(y), s = Math.sin(y); const lx = dx * c + dz * s, lz = dz * c - dx * s; let f = this.car.floor.room(a.x, a.y, a.z, lx, lz, want); for (const d of this.car.doors) { const t = (d.x - a.x) / (lx || 1e-6); if (t > 0 && Math.abs(a.z + lz * t - d.z) < d.w / 2 + .1) f = Math.min(f, Math.max(.15, t - .22)); } /* the eye stays aboard, whether the doors are open or not */ return f; }
   /** The eye stays under the ceiling and over the steps behind her. */
   duck(cam) { const q = cam.position, C = this.car, F = C ? C.floor : this.floor, a = C ? this.inside(C, q.x, q.z, this.y) : { x: q.x, y: this.y, z: q.z }, o = this.y - a.y, p = F.piece(a.x, a.z, a.y + 1.2) || F.piece(C ? this.at.x : this.pos.x, C ? this.at.z : this.pos.z, a.y); if (!p) return; const g = F.at + o; q.y = clamp(q.y, g + .45, g + p.top - .22); }
 

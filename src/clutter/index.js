@@ -46,9 +46,9 @@ export class Clutter {
   }
   /** 0 low, 1 medium, 2 high: how far off it is drawn. Never less than what is close by: a rider can bump into all of it. */
   quality(n) { if (n !== this.level) { this.level = n; this.dirty = true; wear(n > 0); } }
-  update(x, z, high) {
-    if (!this.a) return; if (!this.dirty && Math.hypot(x - this.last[0], z - this.last[1]) < 5 && high === this.high) return; this.dirty = false; this.last = [x, z]; this.high = high;
-    const n = [], f = [], k = [.42, .62, .82][this.level], R = this.farthest * k; if (!high) for (const q of this.grid.near(x, z, R)) { if (q.gone) continue; const P = q.K.place, dx = q.x - x, dz = q.z - z, d = q.d = Math.hypot(dx, dz); if (d > P.far * k || (d > 14 && dx * VIEW.x + dz * VIEW.z < d * .12)) continue; (this.level && d < P.near * (this.level > 1 ? 1.1 : .6) ? n : f).push(q); }
+  update(x, z, rise = 0) {
+    if (!this.a) return; if (!this.dirty && Math.hypot(x - this.last[0], z - this.last[1]) < 5 && Math.abs(this.last[2] - rise) < 4) return; this.dirty = false; this.last = [x, z, rise];
+    const n = [], f = [], k = [.42, .62, .82][this.level], R = this.farthest * k; if (rise < R) for (const q of this.grid.near(x, z, R)) { if (q.gone) continue; const P = q.K.place, dx = q.x - x, dz = q.z - z, d = q.d = Math.hypot(dx, dz, rise); if (d > P.far * k || (d > 14 && !rise && dx * VIEW.x + dz * VIEW.z < d * .12)) continue; (this.level && d < P.near * (this.level > 1 ? 1.1 : .6) ? n : f).push(q); }
     const by = (p, q) => p.d - q.d, A = [40, 70, NEAR][this.level], B = [110, 240, FAR][this.level]; n.sort(by); if (n.length > A) f.push(...n.splice(A)); if (f.length > B) { f.sort(by); f.length = B; }
     this.fill(this.a, n, 'a'); this.fill(this.b, f, 'b'); this.fill(this.c, this.level ? [...n, ...f].filter(q => q.d < q.K.place.near * [0, 1.3, 2.6][this.level] && this.geo.get(q.K.id + q.v).c >= 0) : [], 'c');
   }

@@ -37,5 +37,5 @@ export class Greenery {
   /** The camera, the album and the tests look through world.fleets: give them something that looks like one. */
   show() { for (const [id, L] of this.forest.by) { const items = c => L.flatMap(k => k[c].items || []); this.p.w.fleets.push({ id, list: [], green: true, o: { live: true, near: 36, far: 84 }, size: L[0].geo.userData.h, a: { get items() { return items('near'); }, meshes: L.map(k => k.near.m) }, b: { get items() { return items('mid'); }, meshes: L.map(k => k.mid.m) } }); } }
   bake(renderer) { this.forest.bake(renderer); }
-  update(x, z, t, high) { this.forest.update(x, z, high); this.lawn.update(x, z, high); }
+  update(x, z, t, rise) { this.forest.update(x, z, rise); this.lawn.update(x, z, rise); }
 }

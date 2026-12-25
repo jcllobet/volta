@@ -9,6 +9,10 @@ Pull requests are welcome.
 
 The automatic checks build the game, see that it starts, and test the visitor counter. The built site is attached to each run, to download and try.
 
+## Build another square of the city
+
+The game ends at the city's edge. Walk over it, and a card offers a prompt for a coding agent, made for that very place: which square, which data, which tools in which order. [docs/EXPAND.md](docs/EXPAND.md) says the same for people. One square of about a kilometre is one pull request; say what you compared with photographs and what is still weak.
+
 ## Licence
 
 What you contribute is published under the [MIT licence](LICENSE), like the rest of the code.

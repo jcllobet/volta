@@ -9,7 +9,7 @@ const E = (loop, g, hi, roll, o = {}) => ({ loop, g, hi, roll, ...o });
 const TWO = E('scooter', .62, 3.3, .1, { rev: 11 }), RASP = E('twostroke', .5, 3, .08, { rev: 10 }); // scooters: most hum, one in six rasps
 const KIND = {
   taxi_bcn: E('motorwhine', .16, 2.6, .4, { ev: 1 }), car_electric: E('motorwhine', .1, 2.6, .38, { ev: 1 }), white_van: E('van', .75, 2.7, .4), van_white_bcn: E('van', .75, 2.7, .4), guardia_urbana: E('petrol', .5, 2.9, .36), ambulance_bcn: E('van', .85, 2.6, .45), bin_lorry: E('bus', .95, 2.4, .55, { air: 1 }), moto_scooter: TWO, delivery_moped: E('moped', .5, 3.1, .12, { rev: 9 }), cargo_bike: E('chain', .16, 1.5, .1, { ev: 1 }), hire_cyclist: E('chain', .1, 1.5, .08, { ev: 1 }),
-  tmb_bus: E('bus', .75, 2.5, .55, { air: 1, cut: 1 }), tmb_bus_long: E('bus', .82, 2.4, .62, { air: 1, cut: 1 }), aerobus: E('bus', .78, 2.5, .55, { air: 1 }), bus_turistic: E('bus', .8, 2.6, .5, { air: 1 }),
+  tmb_bus: E('bus', .75, 2.5, .55, { air: 1, cut: 1 }), tmb_bus_long: E('bus', .82, 2.4, .62, { air: 1, cut: 1 }), aerobus: E('bus', .78, 2.5, .55, { air: 1 }), amb_bus: E('bus', .75, 2.5, .55, { air: 1 }), bus_turistic: E('bus', .8, 2.6, .5, { air: 1 }),
 }, CAR = E('petrol', .48, 3, .36, { cut: 1 }), BATTERY = E('motorwhine', .1, 2.6, .38, { ev: 1 });
 const at = (lat, lon) => { const [x, z] = project(lat, lon); return { x, z }; };
 const FOUNTAINS = [at(41.37117, 2.15175), at(41.39008, 2.18653), at(41.38745, 2.16950), at(41.38765, 2.17035), at(41.38007, 2.17511), at(41.38967, 2.16773)];
