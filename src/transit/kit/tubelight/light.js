@@ -53,7 +53,7 @@ vec3 room(vec3 p, vec3 r) {
     vec3 q = p + r * 2.4; float a = ns(q.xz * .9 + vec2(q.y * .35, 0.)), wall = mix(.10, 1., smoothstep(.34, .62, a)), low = mix(.22, 1.35, smoothstep(.30, .70, ns(q.xz * 1.7 + 9.))); vec3 w = uSky * 3.4 * wall; return r.y < 0. ? mix(w, uGround * low * mix(1.0, .10, smoothstep(.10, .62, -r.y)), smoothstep(.0, .22, -r.y)) : mix(w, uSky * .22, smoothstep(.10, .30, r.y)); }
   float side = r.x < 0. ? -1. : 1., tx = (side * uForm.z - p.x) / (abs(r.x) < 1e-4 ? 1e-4 * side : r.x), ty = r.y > 0. ? (uForm.w - p.y) / r.y : 1e3, y = p.y + r.y * tx;
   vec3 c = tx < ty ? (y < -.02 ? vec3(.008) : y < .75 ? vec3(.66, .36, .004) : y < uForm.y - .02 ? vec3(.66, .65, .62) : y < uForm.y + .21 ? vec3(.72, .40, .006) : y < uForm.y + .38 ? vec3(.012) : vec3(.05, .044, .035)) : vec3(.10, .083, .062);
-  return c * (p.y < -.03 ? .22 : 1.) * smoothstep(56., 44., abs(p.z + r.z * min(tx, ty)));
+  return c * (p.y < -.03 ? .22 : 1.) * (1. - smoothstep(44., 56., abs(p.z + r.z * min(tx, ty))));
 }
 void main() {
   int k = int(vK.x + .5); vec3 n = normalize(vN), P = vP, V = normalize(vE - vP); if (!gl_FrontFacing) n = -n; vec3 base = pow(vT.rgb, vec3(2.2)); float gl = vT.a, occ = 1., seed = vK.w, spark = 1., mir = 1.; vec2 u = vU, f = fwidth(vU); vec3 glow = vec3(0.); float bump = 1.; vec3 col = base; float metal = 0.;
@@ -112,10 +112,10 @@ void main() {
   for (int i = 0; i < ${NL}; i++) { if (i >= uN) break; float s = seen(i, P); if (s < .004) continue; vec3 A = uA[i].xyz, B = uB[i].xyz; dif += uC[i].rgb * (s * lit(P, n, A, B));
     // the spot of the line nearest to the mirrored look
     vec3 a = A - P, b = B - P, ab = b - a; float rr = dot(R, ab), t = clamp((dot(R, a) * rr - dot(a, ab)) / max(dot(ab, ab) - rr * rr, 1e-4), 0., 1.); vec3 q = a + ab * t; float d2 = dot(q, q), d = sqrt(d2), len = length(ab); vec3 l = q / d; float nl = dot(n, l); if (nl <= 0.) continue;
-    vec3 h = normalize(l + V); float nh = max(dot(n, h), 0.), wide = clamp(a2 + uA[i].w / (d * 3.), 0., 1.), D = nh * nh * (a2 - 1.) + 1.; D = a2 / (PI * D * D); float norm = a2 / max(wide * wide, 1e-5) * wide * .5; vec3 F = F0 + (1. - F0) * pow(clamp(1. - dot(h, V), 0., 1.), 5.);
+    vec3 h = l + V; h /= max(length(h), 1e-3); float nh = min(max(dot(n, h), 0.), 1.), wide = clamp(a2 + uA[i].w / (d * 3.), 0., 1.), D = nh * nh * (a2 - 1.) + 1.; D = a2 / (PI * D * D); float norm = a2 / max(wide * wide, 1e-5) * wide * .5; vec3 F = F0 + (1. - F0) * pow(clamp(1. - dot(h, V), 0., 1.), 5.);
     float gap = uB[i].w > 0. ? mix(1., .12, ln(t * len / uB[i].w, .045, d * .006 + ro * 2.)) : 1.; float kk = ro * .5; float G = 1. / ((nl * (1. - kk) + kk) * (nv * (1. - kk) + kk) * 4.); spe += uC[i].rgb * F * (D * norm * G * nl * s * gap * min(1., len / d) * 2.2 * (1. - .25 * metal) / max(d, .12)); }
   vec3 amb = mix(uGround, uSky, n.y * .5 + .5); if (uHall > .5) { amb *= P.y < 0. ? .32 * mix(1., .6, smoothstep(0., -1.1, P.y)) : 1.; amb *= smoothstep(66., 47., abs(P.z)) * .85 + .15; }
-  vec3 F = F0 + (max(vec3(gl), F0) - F0) * pow(clamp(1. - nv, 0., 1.), mir > 1. ? 3.6 : 5.); spe *= smoothstep(.0, .32, gl) * spark * mix(1., occ, .6); vec3 c = col * (1. - metal * .84) * (dif + amb) * occ + spe + room(P, R) * F * smoothstep(.25, .8, gl) * (metal > .3 ? 1.5 : min(mir, 1.6)) * occ; { float lum = dot(c, vec3(.3, .59, .11)); c *= .60 + .40 * smoothstep(.0, .11, lum); } c += glow;
+  vec3 F = F0 + (max(vec3(gl), F0) - F0) * pow(clamp(1. - nv, 0., 1.), mir > 1. ? 3.6 : 5.); spe *= smoothstep(.0, .32, gl) * spark * mix(1., occ, .6); vec3 c = col * (1. - metal * .84) * (dif + amb) * occ + spe + room(P, R) * F * smoothstep(.25, .8, gl) * (metal > .3 ? 1.5 : min(mir, 1.6)) * occ; { float lum = dot(c, vec3(.3, .59, .11)); c *= .60 + .40 * smoothstep(.0, .11, lum); } c += glow; if (any(equal(floatBitsToUint(c) & uvec3(0x7f800000u), uvec3(0x7f800000u)))) c = vec3(.02); c = clamp(c, 0., 48.);
   gl_FragColor = vec4(c, k == ${K.PLAIN} && vK.y > .5 ? vK.y / 255. : 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

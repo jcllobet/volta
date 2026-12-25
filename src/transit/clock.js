@@ -6,11 +6,15 @@ const NIGHT = 4 * 3600, ZONE = new Intl.DateTimeFormat('en-GB', { timeZone: 'Eur
 /** The menu's times of day, in seconds since midnight. */
 export const TIMES = { morning: 8.5 * 3600, noon: 12.5 * 3600, night: 22 * 3600 };
 
-let shift = 0, base = null, last = 0; // shift: how far the city's time was moved from the real one, in ms
-function wall() { // finer than Date.now(), which moves trains in steps of a millisecond; anchored anew when the computer has slept
+let shift = 0, base = null, last = 0, still = null; // shift: how far the city's time was moved from the real one, in ms
+function wall() { if (still !== null) return still; // finer than Date.now(), which moves trains in steps of a millisecond; anchored anew when the computer has slept
   const p = performance.now(), d = Date.now(); if (base === null || Math.abs(base + p - d) > 500) base = d - p;
   return base + p;
 }
+
+/** For a camera that needs longer over a picture than the picture lasts: the clock stands and goes on only by step(), until hold(false). Then it runs on from where it is. */
+export function hold(on = true) { if (on) { if (still === null) still = wall(); } else if (still !== null) { const t = still; still = null; shift += t - wall(); } }
+export const step = seconds => { still += seconds * 1000; };
 
 const offsets = new Map();
 /** How many ms Barcelona is ahead of UTC at this moment. */
