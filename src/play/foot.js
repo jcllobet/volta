@@ -37,7 +37,7 @@ export class Foot {
     const m = this.mode(); if (m !== 'ride') return false; if (this.ask.open && k === 'use') return this.ask.pick(0);
     if (!this.on) { if (k !== 'use') return false; const p = this.pos; if (this.near0(p.x, p.z)) return false; if (Math.abs(this.bike.v) > 2.2) { this.ui.toast('Stop first', 'Then press E to get off.', '', 1800); return true; } this.offer(); return true; }
     if (k === 'view') { this.view = this.view ? 0 : 1; return true; } if (k === 'recover') { const q = this.s.nearest(this.pos.x, this.pos.z, 400, 7); if (q && !this.act) this.pos.set(q.x, 0, q.z); return true; }
-    if (this.act) return true; if (this.loss.key(k)) return true;
+    if (this.act) return true; if (this.loss.key(k) || this.door?.key(k)) return true;
     if (k === 'use') { if (this.near()) this.mount(); else { const d = this.dockNear(); if (d) this.hire(d); } return true; }
     return k === 'bell'; // no bell without a bike
   }
@@ -100,7 +100,7 @@ export class Foot {
   /** People ahead of a runner step aside, look, and mind being touched. */
   crowd() { const D = this.street?.bodies; if (!D || this.v < 2.2) return; const f = [Math.sin(this.yaw), -Math.cos(this.yaw)]; for (const p of this.people.p) { if (p.ctl || p.fallen || p.sit) continue; const dx = p.x - this.pos.x, dz = p.z - this.pos.z, a = dx * f[0] + dz * f[1], s = dz * f[0] - dx * f[1]; if (a > .2 && a < 1 + this.v * .5 && Math.abs(s) < .8) { D.look(p, 2.4); if (a < this.v * .5) D.start(p, Math.sign(s) || 1, f); } } }
   hints() { if ((this.tick0 = (this.tick0 || 0) + 1) % 12) return; const h = this.hint(); if (h !== this.h) { if (h || this.h) this.ui.hint(h || ''); this.h = h; } }
-  hint() { if (this.ask.open || this.shot) return ''; const l = this.loss.hint(); if (l) return l; if (this.near()) return `<kbd class="tap">E</kbd> ${this.left.dock ? 'Hire this bike' : 'Get on'}`; const d = !this.left || this.left.dock ? this.dockNear() : null; return d ? `<kbd class="tap">E</kbd> Hire a bike at ${d.name.replace(/[<&]/g, '')}` : ''; }
+  hint() { if (this.ask.open || this.shot) return ''; const l = this.loss.hint() || this.door?.hint(); if (l) return l; if (this.near()) return `<kbd class="tap">E</kbd> ${this.left.dock ? 'Hire this bike' : 'Get on'}`; const d = !this.left || this.left.dock ? this.dockNear() : null; return d ? `<kbd class="tap">E</kbd> Hire a bike at ${d.name.replace(/[<&]/g, '')}` : ''; }
 
   // ---- drawing
   draw(P, atBike) { const H = this.bike.hero, L = this.left, r = H.root; if (atBike) { r.position.set(L.x, L.y, L.z); r.rotation.set(0, -L.yaw, 0); this.pos.set(L.x, 0, L.z); this.yaw = L.yaw; } else { r.position.set(this.pos.x, this.y, this.pos.z); r.rotation.set(0, -this.yaw, 0); } H.film = 'foot'; solve(H.body, P); H.far(); }

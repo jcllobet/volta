@@ -54,8 +54,8 @@ export class Gps {
   learn() { if (this.learnt) return; this.learnt = true; this.tiles.places([...known(this.blips)]); }
   /** The companies of public/data/companies.json; without the file the map has none. */
   async firms() {
-    let L; try { const r = await fetch('./data/companies.json'); L = await r.json(); } catch { return; } L = Array.isArray(L) ? L : L.companies || Object.values(L); this.companies = new Map();
-    for (const c of L) { if (!Number.isFinite(c.x) || !Number.isFinite(c.z)) continue; this.companies.set(c.id, c); this.blips.add({ id: 'company ' + c.id, x: c.x, z: c.z, icon: 'company', label: c.name, vague: c.precise === false, logo: this.logo?.(c) || (typeof c.logo === 'string' && /[./]/.test(c.logo) ? c.logo : undefined), data: c }); }
+    let L; try { const r = await fetch('./data/companies.json'); L = await r.json(); } catch { return; } L = Array.isArray(L) ? L : L.companies || Object.values(L); this.companies = new Map(); const B = this.game?.bounds;
+    for (const c of L) { if (!Number.isFinite(c.x) || !Number.isFinite(c.z) || B && (c.x < B[0] || c.x > B[2] || c.z < B[1] || c.z > B[3])) continue; /* where nobody can ride there is no door to ring at */ this.companies.set(c.id, c); this.blips.add({ id: 'company ' + c.id, x: c.x, z: c.z, icon: 'company', label: c.name, vague: c.precise === false, logo: this.logo?.(c) || (typeof c.logo === 'string' && /[./]/.test(c.logo) ? c.logo : undefined), data: c }); }
   }
   /** Stations stay the same, but their bikes come and go with the streets around the rider: looked up anew each time. */
   docks() { for (const d of this.props?.docks || []) { const id = 'dock ' + d.name, b = this.blips.get(id); if (b) { b.dock = d; continue; } this.blips.add({ id, x: d.x, z: d.z, icon: 'dock', label: d.name, dock: d }).count = undefined; } }

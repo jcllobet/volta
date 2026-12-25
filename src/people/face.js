@@ -95,4 +95,4 @@ const SIZE = new THREE.Vector2(), here = new Map();
 /** The person with this id: always the same one, made on the first call. face('ana', { copy: true }) makes another. */
 export function face(id, o = {}) { if (o.copy) return new Face(id, o); if (!here.has(id)) here.set(id, new Face(id, o)); return here.get(id); }
 /** Lets go of this person, so that the memory comes back when the interview is over. */
-face.forget = id => here.delete(id);
+face.forget = id => { here.delete(id); kept.delete(id); };
