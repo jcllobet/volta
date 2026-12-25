@@ -32,7 +32,7 @@ export function skinAt(s, q, S) {
   // roots of the hair
   const sc = s.hair ? scalp(s.hair, q.c, q.ear) : 0; if (sc > .003) c = mix(c, mul(mix(rgb(s.hairC), t, .1), .6), clamp(sc * (s.hair.roots ?? .85) * (.85 + .5 * (noise(P[0] * 1100, P[1] * 1100, P[2] * 1100) - .5))));
   r = lerp(r, .85, sc);
-  if (s.freckles && front) { const f = noise(P[0] * 820, P[1] * 820, P[2] * 820 + 9) * (.7 + .5 * noise(P[0] * 150, P[1] * 150, P[2] * 150)); c = mix(c, [t[0] * .8, t[1] * .6, t[2] * .47], smooth(.66, .82, f) * s.freckles * clamp(cheek * 1.4 + nose + .25)); }
+  if (s.freckles && s.fleck && front) { /* fine ones: many sizes, thinning out from the nose over the cheeks */ const wide = clamp(1.25 * bell(x - .30, .26) * bell(y - 7.0, .13) + .9 * bell(x, .16) * bell(y - 7.02, .12) + .10), nn = noise(P[0] * 1500, P[1] * 1500, P[2] * 1500 + 9), big = noise(P[0] * 760 + 5, P[1] * 760, P[2] * 760), where = noise(P[0] * 190, P[1] * 190, P[2] * 190 + 4), k = Math.max(smooth(.70, .80, nn) * .7, smooth(.80, .88, big)) * smooth(.12, .62, where * .5 + wide * .62) * wide; c = mix(c, [t[0] * .74, t[1] * .52, t[2] * .38], clamp(k * s.freckles)); } else if (s.freckles && front) { const f = noise(P[0] * 820, P[1] * 820, P[2] * 820 + 9) * (.7 + .5 * noise(P[0] * 150, P[1] * 150, P[2] * 150)); c = mix(c, [t[0] * .8, t[1] * .6, t[2] * .47], smooth(.66, .82, f) * s.freckles * clamp(cheek * 1.4 + nose + .25)); }
   for (const [mx, my, k] of s.moles || []) c = mix(c, [t[0] * .45, t[1] * .3, t[2] * .27], smooth(.02, .011, Math.hypot(cx - mx, y - my)) * k);
   if (y < 6.1) c = mix(c, t, .15);
   return { c, h, r: clamp(r + dark * -.05, .15, .9) };

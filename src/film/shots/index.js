@@ -6,8 +6,8 @@ import offices from './15_offices.js'; import interview from './16_interview.js'
 // Pictures for the first screen of the game: single stills, not in the cut. `node tools/film.mjs still key_bike@1.5` draws them; docs/FILM.md, "Key art".
 import keyBike from './key_bike.js'; import keyPigeon from './key_pigeon.js'; import keyWalk from './key_walk.js'; import keyStreet from './key_street.js';
 // PROTOTYPES of the proposals: single stills, not in the cut.
-import opt2a from './opt_2a.js'; import opt2b from './opt_2b.js'; import opt2c from './opt_2c.js'; import opt9a from './opt_9a.js'; import opt9b from './opt_9b.js'; import { PROTO } from './proto_bells.js';
-export const KEYART = [keyBike, keyPigeon, keyWalk, keyStreet, opt2a, opt2b, opt2c, opt9a, opt9b, ...PROTO]; for (const s of KEYART) s.at = 0;
+import opt2a from './opt_2a.js'; import opt2b from './opt_2b.js'; import opt2c from './opt_2c.js'; import opt9a from './opt_9a.js'; import opt9b from './opt_9b.js'; import { PROTO } from './proto_bells.js'; import PITCH from './pitch_faces.js';
+export const KEYART = [keyBike, keyPigeon, keyWalk, keyStreet, opt2a, opt2b, opt2c, opt9a, opt9b, ...PROTO, ...PITCH]; for (const s of KEYART) s.at = 0;
 export const BPM = 100, BEAT = 60 / BPM, SHOTS = [eyes, sea, sagrada, fall, rambla, arc, macba, way, pigeon, metro, window, panel, phone, stairs, offices, interview, carmel, coat, flight, turn];
 let at = 0; for (const s of SHOTS) { s.at = at * BEAT; at += s.beats; }
 export const LENGTH = at * BEAT;
