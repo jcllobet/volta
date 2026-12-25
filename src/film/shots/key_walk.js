@@ -1,5 +1,5 @@
 // Key art, WALK: the yellow platform of Urquinaona, the red train rushing in, and Rosie about to walk on.
-import metro from './12b_metro.js';
+import metro from './10_metro.js';
 const strap = { to: [.10, .40, -.17], elbow: [.45, -1, .15], grip: { thumb: [.6, .5, .5, 0], index: [1.1, 1.35, .7, 0], middle: [1.15, 1.4, .7, 0], ring: [1.15, 1.4, .7, 0], little: [1.15, 1.4, .7, 0] } };
 const { train } = metro.play;
 export default {

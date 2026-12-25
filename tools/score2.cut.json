@@ -1,34 +1,39 @@
 {
-  "about": "The cut of the second film. beat: seconds. lines: what is said in a shot; at and most in seconds from its start: sound (score2.py), lips (tools/film/mouths.py) and subtitles read them here. Each shot: length in beats, title, and cues in beats from its start (a negative cue counts from its end). tools/score2.py follows every number here. off: true keeps a shot out of the cut until its picture is there (score2.py with=metro plays it all the same); take the word away when the page stands in src/film/shots/index.js.",
+  "about": "The cut of the launch film (125 beats, 75 seconds). beat: seconds. lines: what is said in a shot; at and most in seconds from its start: sound (score2.py), lips (tools/film/mouths.py) and subtitles read them here. Each shot: length in beats, title, and cues in beats from its start (a negative cue counts from its end). tools/score2.py follows every number here. off: true keeps a shot out of the cut until its picture is there (score2.py with=<id> plays it all the same); take the word away when the page stands in src/film/shots/index.js.",
   "beat": 0.6,
   "shots": [
-    { "id": "sea",       "beats": 10, "title": "Dawn over the sea",            "cues": { "gull": 1.3, "grid": 6 } },
-    { "id": "sagrada",   "beats": 4,  "title": "Sagrada Familia",              "cues": { "cross": -1 } },
-    { "id": "batllo",    "beats": 3,  "title": "Casa Batllo",                  "cues": { "zoom": 0 } },
-    { "id": "glories",   "beats": 3,  "title": "Torre Glories, Encants",       "cues": { "scales": 1 } },
-    { "id": "guell",     "beats": 4,  "title": "Park Guell",                   "cues": {} },
-    { "id": "spire",     "beats": 3,  "title": "The spire from above",         "cues": { "spire": 0 } },
-    { "id": "fall",      "beats": 5,  "title": "The fall",                     "cues": { "stop": 3, "lock": 4 } },
-    { "id": "rambla",    "beats": 8,  "title": "La Rambla",                    "cues": { "shout": 0.9, "horn": 3.5, "thief": 4, "down": 6, "meter": 7 },
+    { "id": "eyes",      "beats": 5,  "title": "The girl's eyes",                      "cues": { "blink": 3, "in": 4 } },
+    { "id": "sea",       "beats": 4,  "title": "Over the sea",                         "cues": { "gull": 0.6, "grid": 2.5 } },
+    { "id": "sagrada",   "beats": 6,  "title": "VOLTA behind the Sagrada Familia",     "cues": { "cross": 2, "name": 2, "turn": 3 } },
+    { "id": "fall",      "beats": 5,  "title": "The fall",                             "cues": { "stop": 3, "lock": 4 } },
+    { "id": "rambla",    "beats": 7,  "title": "La Rambla",                            "cues": { "shout": 0.9, "horn": 3.5, "thief": 4, "down": 6 },
       "lines": [
-        { "id": "r1", "who": "Old man on La Rambla", "at": 0.54, "most": 1.4, "words": "Pero on vas, animal?", "english": "Where do you think you're going, you animal?", "how": "Recorded: public/data/voices/walk-ca-04.mp3", "clip": "walk-ca-04" }
+        {"id": "r1", "who": "Old man on La Rambla", "at": 0.54, "most": 1.4, "words": "Pero on vas, animal?", "english": "Where do you think you're going, you animal?", "how": "Recorded: public/data/voices/walk-ca-04.mp3", "clip": "walk-ca-04"}
       ] },
-    { "id": "arc",       "beats": 4,  "title": "Wheelie, Arc de Triomf",       "cues": { "up": 0 } },
-    { "id": "macba",     "beats": 4,  "title": "360 at the MACBA",             "cues": { "slow": 1, "board": 2 } },
-    { "id": "look",      "beats": 3,  "title": "The pigeon looks up",          "cues": { "freeze": 1, "blink": 1.5, "off": 2 } },
-    { "id": "pigeon",    "beats": 10, "title": "Pigeon",                       "cues": { "towers": 2, "eyes": 3, "churro": 5, "drop": 6, "splat": 7, "land": 9 } },
-    { "id": "metro",     "beats": 12, "title": "Metro, the yellow line at Urquinaona", "cues": { "tap": 2, "train": 4, "doors": 7, "ride": 8, "beeps": 10, "close": 11 } },
-    { "id": "interview", "beats": 24, "title": "THE INTERVIEW",                "cues": { "cookie": -6, "bite": -4, "stamp": -2 },
+    { "id": "arc",       "beats": 3,  "title": "Wheelie, Arc de Triomf",               "cues": { "up": 0 } },
+    { "id": "macba",     "beats": 4,  "title": "360 at the MACBA",                     "cues": { "slow": 1, "board": 2 } },
+    { "id": "way",       "beats": 4,  "title": "Walk, ride, fly",                      "cues": { "walk": 0, "ride": 1, "fly": 2 } },
+    { "id": "pigeon",    "beats": 6,  "title": "Pigeon",                               "cues": { "eyes": 0, "churro": 2, "drop": 3, "splat": 4, "land": 5 } },
+    { "id": "metro",     "beats": 4,  "title": "Metro, the yellow line at Urquinaona", "cues": { "tap": 1, "train": 1.5, "doors": 3 } },
+    { "id": "window",    "beats": 5,  "title": "The bike on the fogged window",        "cues": { "draw": 0.5, "drawn": 3, "look": 3.5 } },
+    { "id": "panel",     "beats": 4,  "title": "The golden bells",                     "cues": { "over": 0, "press": 2.5 } },
+    { "id": "phone",     "beats": 5,  "title": "The door phone",                       "cues": { "on": 0, "bird": 2, "open": 4 },
       "lines": [
-        { "id": "i1", "who": "Marta", "at": 0.6, "most": 3.4,  "words": "One night. Two billion deliveries. Alone?", "how": "Reads the first two parts from the CV, dry; looks up; \"Alone?\" straight to the guest." },
-        { "id": "i2", "who": "Voice", "at": 4.4, "most": 1.35,  "words": "I have help.", "how": "Very deep, warm, unhurried, close to the microphone. A smile one hears. No hint of who it is." },
-        { "id": "i3", "who": "Marta", "at": 6.2, "most": 2.2,  "words": "And a gap. Eleven months.", "how": "Politely catching somebody out." },
-        { "id": "i4", "who": "Voice", "at": 8.65, "most": 0.85,  "words": "Every year.", "how": "As if it were the most normal thing." },
-        { "id": "i5", "who": "Oriol", "at": 9.8, "most": 1.0,  "words": "Weaknesses?", "how": "The standard question, tired and kind, pen in hand." }
+        {"id": "d1", "who": "Oriol", "at": 0.55, "most": 0.7, "words": "Qui és?", "english": "Who is it?", "how": "Through a door phone, busy and kind. Half a laugh is allowed after the pigeon."}
       ] },
-    { "id": "carmel",    "beats": 5,  "title": "Bunkers del Carmel",           "cues": { "lamps": 0 } },
-    { "id": "coat",      "beats": 12, "title": "The coat: SANTA",              "cues": { "open": 2.8, "coat": 4, "fling": 5, "lid": 6 } },
-    { "id": "flight",    "beats": 16, "title": "To the Tibidabo",              "cues": { "lift": 4, "wave": 12.5 } },
-    { "id": "bonnadal",  "beats": 14, "title": "Bon Nadal",                    "cues": { "write": 0, "title": 10 } }
+    { "id": "stairs",    "beats": 5,  "title": "Up the stairs",                        "cues": { "door": 0, "light": 4 } },
+    { "id": "offices",   "beats": 3,  "title": "Three offices",                        "cues": { "one": 0, "two": 1, "three": 2 } },
+    { "id": "interview", "beats": 20, "title": "THE INTERVIEW",                        "cues": { "list": 4.2, "pick": 6, "cookie": -5, "bite": -3, "stamp": -1.5 },
+      "lines": [
+        {"id": "i1", "who": "Marta", "at": 0.15, "most": 3.4, "words": "One night. Two billion deliveries. Alone?", "how": "Reads the first two parts from the CV, dry; looks up; \"Alone?\" straight to the guest."},
+        {"id": "i2", "who": "Voice", "at": 3.75, "most": 1.35, "words": "I have help.", "how": "Very deep, warm, unhurried, close to the microphone. A smile one hears. No hint of who it is."},
+        {"id": "i3", "who": "Marta", "at": 5.25, "most": 2.2, "words": "And a gap. Eleven months.", "how": "Politely catching somebody out."},
+        {"id": "i4", "who": "Voice", "at": 7.5, "most": 0.85, "words": "Every year.", "how": "As if it were the most normal thing."},
+        {"id": "i5", "who": "Oriol", "at": 8.4, "most": 0.6, "words": "Weaknesses?", "how": "The standard question, tired and kind, pen in hand."}
+      ] },
+    { "id": "carmel",    "beats": 3,  "title": "Bunkers del Carmel",                   "cues": { "lamps": 0 } },
+    { "id": "coat",      "beats": 11, "title": "The coat: SANTA",                      "cues": { "open": 2.8, "coat": 4, "fling": 5, "lid": 6 } },
+    { "id": "flight",    "beats": 10, "title": "The Catalan string over the city",     "cues": { "lift": 1, "tug": 2, "moon": 6 } },
+    { "id": "turn",      "beats": 11, "title": "Your turn",                            "cues": { "peck": 2, "play": 2.5, "write": 3, "title": 6 } }
   ]
 }

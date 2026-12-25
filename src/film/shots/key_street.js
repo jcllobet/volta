@@ -1,5 +1,5 @@
 // Key art, WALK, the other picture: Rosie on foot on the crest of the Turo de la Rovira at blue hour, the lit city before her.
-import { VIEW } from './14_carmel.js';
+import { VIEW } from './17_carmel.js';
 const Y = 108 * Math.PI / 180, on = d => [-742 + Math.sin(Y) * d, -3551 - Math.cos(Y) * d]; // along the crest, across the view
 const strap = { to: [.10, .40, -.17], elbow: [.45, -1, .15], grip: { thumb: [.6, .5, .5, 0], index: [1.1, 1.35, .7, 0], middle: [1.15, 1.4, .7, 0], ring: [1.15, 1.4, .7, 0], little: [1.15, 1.4, .7, 0] } };
 export default {

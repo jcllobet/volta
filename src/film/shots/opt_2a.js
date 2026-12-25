@@ -1,5 +1,5 @@
 // PROTOTYPE, proposal 2a: seven parcels on a string behind the Bicing. `still opt_2a@4.8`.
-import flight from './16_flight.js';
+import flight from './19_flight.js';
 const T = 4.8;
 export default { ...flight, id: 'opt_2a', file: 'opt_2a', beats: 9, cuts: [], ev: 0,
   build: [...flight.build.filter(b => b[0] !== 'trail'), ['trail', { from: 2.1, to: 5.4, rate: 1500, k: .8, size: .028, way: 1, with: [-30, 5, 12], spread: .34, seen: [3, 6] }],

@@ -6,7 +6,7 @@ const key = (t, p, look, mm, more) => ({ t, p, look, mm, ...more }), GATE = TAP 
 const STOP = -39.5, CAR = [1.595, STOP + 42.45]; // where the front stands, and the middle of the third car
 const car = (x, y, z) => [CAR[0] + x, y, CAR[1] + z]; // in the car: x across (- the girl's side), y above the platform, z along it
 export default {
-  id: 'metro', file: '12b_metro', beats: me.beats, set: 'metro', time: [[0, 'gold']], warmth: .25, ev: [[0, .5], [GATE - .01, .5], [GATE, .25], [HALL - .01, .25], [HALL, -.05], [DOORS - .01, -.05], [DOORS, .15], [RIDE - .01, .15], [RIDE, .35], [CLOSE + .6, .35]],
+  id: 'metro', file: '10_metro', beats: me.beats, set: 'metro', time: [[0, 'gold']], warmth: .25, ev: [[0, .5], [GATE - .01, .5], [GATE, .25], [HALL - .01, .25], [HALL, -.05], [DOORS - .01, -.05], [DOORS, .15], [RIDE - .01, .15], [RIDE, .35], [CLOSE + .6, .35]],
   look: { con: 1.5, sat: 1.02, cool: .3, warm: .15, bloom: .06, key: .36 },
   play: {
     parts: [[0, 'steps'], [GATE, 'gate'], [HALL, 'platform'], [DOORS, 'doors'], [RIDE, 'ride'], [CLOSE, 'leave']], tap: TAP, open: DOORS - .10, shut: CLOSE + .04, wind: TRAIN + .55,

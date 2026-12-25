@@ -5,7 +5,7 @@ import cut from '../../../tools/score2.cut.json' with { type: 'json' };
 const me = cut.shots.find(s => s.id === 'interview'), sec = k => ((me.cues[k] < 0 ? me.beats : 0) + me.cues[k]) * cut.beat, GLOVE = sec('cookie'), BITE = sec('bite'), STAMP = sec('stamp'), [night, help, gap, year, weak] = me.lines.map(l => l.at), GRAB = GLOVE + .52, ALONE = 2.7, END = me.beats * cut.beat;
 const key = (t, p, look, mm) => ({ t, p, look, mm });
 export default {
-  id: 'interview', file: '13_interview', beats: me.beats, set: 'office', time: [[0, 'gold']], ev: 0,
+  id: 'interview', file: '16_interview', beats: me.beats, set: 'office', time: [[0, 'gold']], ev: 0,
   look: { con: 1.62, sat: 1.06, cool: 1.2, warm: .5, bloom: .06, key: .3 },
   play: {
     lines: me.lines, bite: BITE, stamp: STAMP, down: weak - .12,

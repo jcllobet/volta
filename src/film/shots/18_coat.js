@@ -1,12 +1,12 @@
 // Night on the Turo de la Rovira. He stops at the edge, the lit city below him, and takes the dark coat off himself: it slides from his shoulders, he flings it away, the helmet after it. Then we look at Santa Claus for as long as we like: one move without a cut, from the whole figure to his eyes, a wink, the breath in the cold air. Behind him the moon stands over the Tibidabo.
-import { VIEW } from './14_carmel.js';
+import { VIEW } from './17_carmel.js';
 const EDGE = 145 * Math.PI / 180, STOP = [-746, -3549], along = s => [STOP[0] + Math.sin(EDGE) * s, STOP[1] - Math.cos(EDGE) * s]; // he looks down on the Sagrada Familia (bearing 147)
 /** The moon over the Tibidabo, for this shot and the next. */
 export const MOON = { az: 279, el: 10, r: 2.9 };
 export const OVER = { along, STOP };
 const OPEN = 1.7, OFF = 2.4, FRONT = 3.0, LID = 3.6; // seconds: the coat opens, leaves the shoulders (beat 4), the cut to his front, the helmet goes (beat 6)
 export default {
-  id: 'coat', file: '15_coat', beats: 12, time: [[0, 'wish']], sun: { az: MOON.az, el: 24 }, take: 1, traffic: 0, leaves: 0, haze: .5, lights: 1.8, clear: false, centre: STOP, cells: { reach: 3600, max: 130 }, marks: { reach: 5200 },
+  id: 'coat', file: '18_coat', beats: 11, time: [[0, 'wish']], sun: { az: MOON.az, el: 24 }, take: 1, traffic: 0, leaves: 0, haze: .5, lights: 1.8, clear: false, centre: STOP, cells: { reach: 3600, max: 130 }, marks: { reach: 5200 },
   build: [['grade', { con: 1.5, sat: 1.16, cool: .8, warm: .5, bloom: .08, key: .26 }], ['heaven', { low: 0x4d3b4c, band: 0x1f2a50, high: 0x070e26, k: .6, moon: { ...MOON, k: 1.15, halo: .7 }, stars: 2.2 }], ['prune', [...VIEW, [-760, -3548, 16], [-790, -3550, 26]]], ['fairLights'], ['breath', { at: [-.24, 1.49, .25], to: [.7, .05, 1], times: [4.35, 5.45, 6.55] }]],
   lead: { who: 'hidden', undress: 1, off: OFF, lid: LID, ride: { pts: [along(-20), along(-10), along(0), along(10)], speed: [[0, 3], [1.1, 0]], start: 18.35 }, foot: [[.75, 0], [1.15, 1]], cadence: 0, wind: .22, tray: ['parcel', 'pigeon', 'cap'],
     undo: [[OPEN, 0], [OFF - .05, 1]], hands: { L: [[1.2, 'bars'], [1.6, 'lapel'], [1.75, 'lapel'], [2.3, 'wide'], [2.42, 'wide'], [2.8, 'shed'], [2.88, 'shed'], [3.12, 'fling'], [3.3, 'fling'], [4.0, 'bars']], R: [[1.2, 'bars'], [1.6, 'lapel'], [1.75, 'lapel'], [2.3, 'wide'], [2.42, 'wide'], [2.8, 'shed'], [2.95, 'shed'], [3.4, 'helmet'], [LID - .02, 'helmet'], [3.85, 'away'], [4.0, 'away'], [4.6, 'bars']] },

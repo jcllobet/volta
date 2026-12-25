@@ -1,12 +1,12 @@
 // The flight. He pushes off, runs down the slope and leaves the ground on beat 4, right over the lens. We fly beside him over the lit city; then behind him: the Tibidabo with its temple, and over it the moon. He crosses it, looks back once and waves, and is gone towards the mountain, a spark.
-import { VIEW } from './14_carmel.js';
-import { MOON, OVER } from './15_coat.js';
+import { VIEW } from './17_carmel.js';
+import { MOON, OVER } from './18_coat.js';
 const UP = 2.4, BESIDE = 3.0, BEHIND = 5.4; // seconds: the wheels leave the ground (beat 4), the cuts (beats 5 and 9)
 const at = (s, y, side = 0) => { const [x, z] = OVER.along(s), [a, b] = OVER.along(s + 1); return [x - (b - z) * side, y, z + (a - x) * side]; }; // metres down the slope from where he stood, up from the ground, to the right
 /** Our own flight behind him, from the last roofs to the woods under the temple: metres above the sea. `by` puts him [north, up, ahead] of us. */
 const eye = t => { const u = (t - BEHIND) / 4.2; return [-1330 - 720 * u, 322 + 26 * u, -3640 - 60 * u]; }, by = (t, [n, y, a]) => { const e = eye(t); return [e[0] - a * .995, e[1] + y, e[2] - n - a * .09]; };
 export default {
-  id: 'flight', file: '16_flight', beats: 16, sea: 1, time: [[0, 'wish']], ev: [[0, 0], [1.19, 0], [1.2, -.75], [BESIDE - .01, -.75], [BESIDE, 0]], sun: { az: MOON.az, el: 24 }, traffic: 0, leaves: 0, haze: .5, lights: 1.8, clear: false, centre: OVER.STOP, cells: { reach: 3600, max: 150 }, marks: { reach: 5200 },
+  id: 'flight', file: '19_flight', beats: 10, sea: 1, time: [[0, 'wish']], ev: [[0, 0], [1.19, 0], [1.2, -.75], [BESIDE - .01, -.75], [BESIDE, 0]], sun: { az: MOON.az, el: 24 }, traffic: 0, leaves: 0, haze: .5, lights: 1.8, clear: false, centre: OVER.STOP, cells: { reach: 3600, max: 150 }, marks: { reach: 5200 },
   build: [['grade', { con: 1.5, sat: 1.16, cool: .8, warm: .5, bloom: .08, key: .26 }], ['heaven', { low: 0x4d3b4c, band: 0x1f2a50, high: 0x070e26, k: .6, moon: { ...MOON, k: 1.15, halo: .7 }, stars: 2.2 }], ['prune', [...VIEW, [-760, -3548, 16], [-790, -3550, 26]]], ['fairLights'],
     ['trail', { from: UP - .15, to: BESIDE, rate: 1500, k: .9, seen: [0, BESIDE] }], ['trail', { from: BESIDE - .9, to: BEHIND, rate: 1500, k: .9, size: .035, way: 1, with: [-30, 5, 12], seen: [BESIDE, BEHIND] }], ['trail', { from: BEHIND - .5, to: 9.7, rate: 900, k: .8, size: .026, spread: .13, life: .9, weight: .8, far: 22, way: 2, with: eye(BEHIND + 1).map((v, i) => v - eye(BEHIND)[i] + [7, -2, 0][i]), clear: 5, seen: [BEHIND, 99] }]],
   lead: { who: 'santa', foot: [[.1, 1], [.55, 0]], smile: 1, laugh: [[BESIDE + .3, 0], [BESIDE + .6, 1], [BEHIND - .5, 1], [BEHIND, 0]], eye: [[0, .6], [.6, 0], [BESIDE, 0], [BESIDE + .4, .9], [BEHIND - .2, .9], [BEHIND, 0], [7.1, 0], [7.5, 1], [8.4, 1], [8.8, 0]], hands: { R: [[7.0, 'bars'], [7.4, 'high'], [8.4, 'high'], [8.8, 'bars']] }, tray: ['parcel', 'pigeon', 'cap'], wind: .9, cadence: 7.5, stand: [[.5, 0], [1.1, 1], [2.2, 1], [2.7, 0]],
