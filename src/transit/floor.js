@@ -14,7 +14,7 @@ export class Floors {
   /** A point of the frame in the world. yaw turns like a compass, as everywhere in the game. */
   out(x, z) { return [this.fx + x * this.c - z * this.s, this.fz + x * this.s + z * this.c]; }
 
-  // ---- zones: rooms that lie across each other on the plan (corridors of an old station do) do not see each other. What is put in after in(zone) belongs to it, and she passes only between linked ones
+  // ---- zones: rooms that lie across each other on the plan (corridors of an old station do) do not see each other. What is put in after in(zone) belongs to it, and she passes only between linked ones. Walls count only in the zone she is in
   in(zone) { this.zone = zone; if (zone && !this.links.has(zone)) this.links.set(zone, new Set()); return this; }
   link(a, b) { for (const [p, q] of [[a, b], [b, a]]) { if (!this.links.has(p)) this.links.set(p, new Set()); this.links.get(p).add(q); } }
   /** Zones that can be seen from one: those at most n doors away. */
@@ -61,7 +61,7 @@ export class Floors {
   height(x, z, y) { return this.piece(x, z, y) ? this.at : null; }
   sound(x, z, y) { return this.piece(x, z, y)?.sound || 'stone'; }
   /** Pushes p = { x, z } out of whatever stands between y and her head. skip(wall) lets her through. */
-  resolve(p, r, y, skip) { let hit = false; for (let k = 0; k < 2; k++) for (const w of this.W.near(p.x, p.z, r)) { if (!this.open(w.zone)) continue; if (w.y1 < y + .12 || w.y0 > y + BODY || (w.gate && w.open > .6) || skip?.(w)) continue; if (shove(p, r, w.ax, w.az, w.bx, w.bz)) hit = true; } return hit; }
+  resolve(p, r, y, skip) { let hit = false; for (let k = 0; k < 2; k++) for (const w of this.W.near(p.x, p.z, r)) { if (w.zone && this.now && w.zone !== this.now) continue; if (w.y1 < y + .12 || w.y0 > y + BODY || (w.gate && w.open > .6) || skip?.(w)) continue; if (shove(p, r, w.ax, w.az, w.bx, w.bz)) hit = true; } return hit; }
   /** How far one sees from a point along a level direction before a wall, at most far. */
-  room(x, y, z, dx, dz, far) { let f = far; const seen = new Set(); for (let s = 0; s <= far + 4; s += 4) for (const w of this.W.near(x + dx * s, z + dz * s, 4)) { if (seen.has(w) || !this.open(w.zone) || w.y0 > y || w.y1 < y || w.edge) continue; seen.add(w); const ex = w.bx - w.ax, ez = w.bz - w.az, D = dx * ez - dz * ex; if (Math.abs(D) < 1e-6) continue; const t = ((w.ax - x) * ez - (w.az - z) * ex) / D, u = ((w.ax - x) * dz - (w.az - z) * dx) / D; if (t > 0 && u > -.02 && u < 1.02) f = Math.min(f, Math.max(.15, t - .22)); } return f; }
+  room(x, y, z, dx, dz, far) { let f = far; const seen = new Set(); for (let s = 0; s <= far + 4; s += 4) for (const w of this.W.near(x + dx * s, z + dz * s, 4)) { if (seen.has(w) || (w.zone && this.now && w.zone !== this.now) || w.y0 > y || w.y1 < y || w.edge) continue; seen.add(w); const ex = w.bx - w.ax, ez = w.bz - w.az, D = dx * ez - dz * ex; if (Math.abs(D) < 1e-6) continue; const t = ((w.ax - x) * ez - (w.az - z) * ex) / D, u = ((w.ax - x) * dz - (w.az - z) * dx) / D; if (t > 0 && u > -.02 && u < 1.02) f = Math.min(f, Math.max(.15, t - .22)); } return f; }
 }

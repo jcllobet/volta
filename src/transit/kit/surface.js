@@ -2,7 +2,7 @@
 // A room is one mesh in the frame of its station: position, normal, uv in metres along the surface, f (which finish), k (how open the corner is, 0..1).
 import * as THREE from 'three';
 
-export const TUBES = 10, FINISHES = 28;
+export const TUBES = 10, FINISHES = 52;
 /** Kinds of finish, by the number the shader knows them by. */
 export const KIND = { plain: 0, tile: 1, panel: 2, mosaic: 3, concrete: 4, brick: 5, terrazzo: 6, tactile: 7, glow: 8, ribs: 9, stone: 10, metal: 11, ballast: 12, enamel: 2, paint: 0, glass: 13, vault: 4, wood: 14, dark: 15, rail: 16 };
 
@@ -108,5 +108,5 @@ let bare, mapped;
 export function surface(finishes, { box, tubes = [], amb = [.12, .12, .115], room = [[.25, .25, .25], [.4, .4, .38], [.18, .18, .17]], day, map, glow = 2.4, clear } = {}) {
   const u = { ...COMMON, uF: finishes.u, uA: v(four(TUBES)), uB: v(four(TUBES)), uBox: v(four(2)), uDay: v(four(2)), uAmb: v(new THREE.Vector3(...amb)), uRoom: v(room.map(q => new THREE.Vector3(...q))), uSeed: v(Math.abs(box[0] * 7 + box[2] * 3) % 97) }; if (map) { u.map = v(map); u.uGlow = v(glow); }
   tubes.slice(0, TUBES).forEach((t, i) => { u.uA.value[i].set(t[0], t[1], t[2], t[7] || 0); u.uB.value[i].set(t[3], t[4], t[5], t[6] ?? 1); }); u.uBox.value[0].set(box[0], box[1], box[2], 0); u.uBox.value[1].set(box[3], box[4], box[5], 0); if (day) { u.uDay.value[0].set(day.x, day.y, day.z, 0); u.uDay.value[1].set(day.w / 2, day.l / 2, 0, 1); }
-  const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, defines: { ...(map && { MAPPED: '' }), ...(clear && { CLEAR: '' }) }, side: clear || map ? THREE.DoubleSide : THREE.FrontSide }); m.landKind = 3; m.name = 'station'; if (clear) { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; } return m;
+  const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, defines: { ...(map && { MAPPED: '' }), ...(clear && { CLEAR: '' }) }, side: clear ? THREE.DoubleSide : THREE.FrontSide }); m.landKind = 3; m.name = 'station'; if (clear) { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; } return m;
 }
