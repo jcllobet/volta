@@ -48,7 +48,7 @@ export class Town {
     const P = c.pack, own = P.head.own, ring = P.lines('ring'), rings = P.get('rings'), h = P.get('h'), rh = P.get('rh'), mh = P.get('mh'); let m = 0; for (let i = 0; i < own; i++) if (mh[i] < 6 && h[i] > 2) for (let q = rings[i]; q < rings[i + 1]; q++) m += ring.of(q).length / 2; if (m) { const p = new Float32Array(m * 6), ix = new Uint32Array(m * 6); let v = 0, t = 0; for (let i = 0; i < own; i++) if (mh[i] < 6 && h[i] > 2) for (let q = rings[i]; q < rings[i + 1]; q++) { const a = ring.of(q), n = a.length / 2, y = h[i] - rh[i] * .4, b = v; for (let k = 0; k < n; k++) { p.set([a[k * 2], mh[i], a[k * 2 + 1], a[k * 2], y, a[k * 2 + 1]], v * 3); const e = b + (k + 1) % n * 2; ix.set([v, e, v + 1, v + 1, e, e + 1], t); v += 2; t += 6; } }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere(); c.shade = g; } yield; this.cells.set(c.key, c); yield* this.light(c); this.far?.enter(c); c.whole = false;
   }
-  *remove(c) { this.cells.delete(c.key); this.todo = this.todo.filter(q => q !== c); this.far?.leave(c); c.shade?.dispose(); c.shade = null; }
+  *remove(c) { this.cells.delete(c.key); this.todo = this.todo.filter(q => q !== c); if (this.gen && this.at === c) this.gen = null; /* it was being gone over again */ this.far?.leave(c); c.shade?.dispose(); c.shade = null; }
   /** Its neighbours stand now: the light near its rim is worked out again, one cell a frame. */
   shown(c) { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const q = this.cells.get((c.cx + i) + '_' + (c.cz + j)); if (!q || q.whole) continue; let ok = true; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const k = (q.cx + a) + '_' + (q.cz + b); if (this.all.has(k) && this.cells.get(k)?.state !== 'ready') ok = false; } if (ok) { q.whole = true; this.todo.push(q); } } }
   *light(c) {
@@ -71,7 +71,7 @@ export class Town {
   }
   /** The sun moved: work out shade and bounce again. now = all at once (loading), otherwise a slice per tick(). */
   sun(dir, now) { this.sunny = true; const l = Math.hypot(dir.x, dir.z); this.mSun.uniforms.sun.value.set(dir.x / l, dir.y, dir.z / l, dir.y / l); this.job = 0; if (now) while (this.job !== null) this.tick(); }
-  tick() { if (this.gen || this.todo.length) { this.gen ??= this.light(this.todo.shift()); if (this.gen.next().done) this.gen = null; } if (this.job === null) return; const N = 12, j = this.job++, k = j % N, y0 = Math.floor(this.H * k / N), y1 = Math.floor(this.H * (k + 1) / N); this.keep(() => { if (j < N) this.pass(this.mSun, this.b, 0, y0, y1); else if (j < N * 2) this.pass(this.mBounce, this.a, 0, y0, y1); else { this.put(this.a, 2); this.job = null; } }); }
+  tick() { if (this.gen || this.todo.length) { if (!this.gen) this.gen = this.light(this.at = this.todo.shift()); if (this.gen.next().done) this.gen = null; } if (this.job === null) return; const N = 12, j = this.job++, k = j % N, y0 = Math.floor(this.H * k / N), y1 = Math.floor(this.H * (k + 1) / N); this.keep(() => { if (j < N) this.pass(this.mSun, this.b, 0, y0, y1); else if (j < N * 2) this.pass(this.mBounce, this.a, 0, y0, y1); else { this.put(this.a, 2); this.job = null; } }); }
 }
 
 /** Shadows of buildings far from the rider: one wide map, drawn again only after a good stretch of road. */

@@ -76,6 +76,7 @@ export class Forest {
   beyond(x, z, moved, high) {
     const H = this.scene.userData.horizon; if (!H?.done || !pic.tC.value) return; const E = this.edge ??= new Map();
     let made = 0; if (moved) for (const o of H.tiles) { const q = o.userData; if (q.kind !== 'tree' || q.far) continue; const on = !high && Math.max(0, Math.hypot(q.x - x, q.z - z) - q.r) < 500; let m = E.get(o); if (on && !m) { if (made++) { this.wait = 59; continue; } m = this.lumps(o); E.set(o, m); } /* one square a frame, or the ride would hitch */ if (m) m.visible = on; }
+    if (moved) for (const [o, m] of E) if (m && Math.hypot(o.userData.x - x, o.userData.z - z) > 3000) { this.scene.remove(m); m.geometry.dispose(); E.delete(o); } // far behind: made anew when it is wanted
     if (!high) for (const [o, m] of E) if (m.visible) o.visible = false;
   }
   lumps(o) {
