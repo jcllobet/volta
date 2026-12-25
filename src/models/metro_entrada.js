@@ -1,13 +1,15 @@
 // Stairs down to the metro: low granite kerb, glass panels between steel posts, round steel rails, the name of the station and a tall red sign with a white diamond.
 // Steps lead down from -z towards +z. As in tube_entrance.js the stairwell is one flat card whose shader follows each line of sight down to the steps and lit passage.
-import { project } from '../city.js';
+import { project } from '../city.js'; import { Vector4 } from 'three';
+/** x, z, radius, on: the well whose real steps are shown instead of the painted card (src/transit/entrance.js). */
+export const GONE = { value: new Vector4() };
 export const meta = {
   id: 'metro_entrada', name: 'Metro entrance', kind: 'street',
   about: 'The first line of the Barcelona metro opened on 30 December 1924, from Plaça de Catalunya to Lesseps.',
 };
 const RED = 0xc3141b, STEEL = 0xa7acae, DARK = 0x3a3f41, GRANITE = 0xa19c93, GLASS = 0xcfe0dc;
 const X = 1.16, IN = .96, PZ = 1.83;
-const W = { z0: -1.66, z1: 1.74, g: .3, r: .15, n: 20 };     // the flight: first edge, back wall, going, rise, steps
+const W = { z0: -1.66, z1: 3.14, g: .3, r: .165, n: 22 };     // the flight: first edge, back wall, going, rise, steps
 // Name and place of every station near the ride (OpenStreetMap). Each copy finds the nearest and shows its name.
 const STATIONS = [['Hostafrancs', 41.3752, 2.1434], ['Camp de l’Arpa', 41.4147, 2.1810], ['Drassanes', 41.3767, 2.1758], ['Fontana', 41.4021, 2.1530], ['Hospital Clínic', 41.3882, 2.1505], ['Plaça del Centre', 41.3818, 2.1356], ['Tarragona', 41.3784, 2.1454], ['Vallcarca', 41.4119, 2.1445], ['Girona', 41.3950, 2.1710], ['Universitat', 41.3852, 2.1641], ['Sant Antoni', 41.3798, 2.1633], ['Arc de Triomf', 41.3921, 2.1809], ['Verdaguer', 41.3995, 2.1677], ['Diagonal', 41.3952, 2.1594], ['Provença', 41.3929, 2.1580], ['Plaça de Sants', 41.3755, 2.1366], ['Espanya', 41.3753, 2.1505], ['Rocafort', 41.3792, 2.1546], ['Gràcia', 41.3992, 2.1525], ['Sagrada Família', 41.4040, 2.1745], ['Catalunya', 41.3871, 2.1696], ['Liceu', 41.3814, 2.1731], ['Sants Estació', 41.3807, 2.1407], ['Poble Sec', 41.3750, 2.1606], ['Lesseps', 41.4062, 2.1500], ['Monumental', 41.4005, 2.1795], ['Encants', 41.4071, 2.1825], ['Bac de Roda', 41.4149, 2.1951], ['Urquinaona', 41.3889, 2.1739], ['Jaume I', 41.3840, 2.1787], ['Barceloneta', 41.3821, 2.1855], ['Ciutadella | Vila Olímpica', 41.3879, 2.1936], ['Bogatell', 41.3951, 2.1920], ['Llacuna', 41.3994, 2.1976], ['Poblenou', 41.4036, 2.2033], ['Clot', 41.4102, 2.1868], ['Tetuan', 41.3948, 2.1755], ['Sant Pau | Dos de Maig', 41.4107, 2.1760], ['Sant Gervasi', 41.4011, 2.1471], ['Muntaner', 41.3987, 2.1428], ['Joanic', 41.4063, 2.1632], ['Alfons X', 41.4121, 2.1655], ['Urgell', 41.3825, 2.1589], ['Marina', 41.3950, 2.1863], ['Glòries', 41.4022, 2.1875], ['Paral·lel', 41.3749, 2.1693], ['Passeig de Gràcia', 41.3903, 2.1672], ['Entença', 41.3844, 2.1455]];
 
@@ -16,16 +18,16 @@ function wellMaterial(k) {
   if (well) return well; const f = v => v.toFixed(4);
   well = new k.THREE.MeshStandardMaterial({ roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); well.userData.noShadow = true; well.name = 'stairwell';
   well.onBeforeCompile = s => {
-    s.uniforms.uNight = k.U.uNight;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ, vEye;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.uniforms.uNight = k.U.uNight; s.uniforms.uGone = GONE;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ, vEye; varying vec2 vMid;').replace('#include <begin_vertex>', `#include <begin_vertex>
       mat4 mm = modelMatrix;
       #ifdef USE_INSTANCING
       mm = mm * instanceMatrix;
       #endif
-      vQ = position; vEye = (inverse(mm) * vec4(cameraPosition, 1.)).xyz;`);
+      vMid = mm[3].xz; vQ = position; vEye = (inverse(mm) * vec4(cameraPosition, 1.)).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vQ, vEye; uniform float uNight; vec3 lampLit;
-      const float HW = ${f(IN)}, Z0 = ${f(W.z0)}, Z1 = ${f(W.z1)}, G = ${f(W.g)}, R = ${f(W.r)}, DEEP = ${f(W.r * W.n)}, LINT = .36, END = 6.4;
+      const float HW = ${f(IN)}, Z0 = ${f(W.z0)}, Z1 = ${f(W.z1)}, G = ${f(W.g)}, R = ${f(W.r)}, DEEP = ${f(W.r * W.n)}, LINT = .36, END = 7.8; uniform vec4 uGone; varying vec2 vMid;
       float h2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       vec3 tiles(vec2 q, vec3 c, float v) { float row = floor(q.y / .076); vec2 u = vec2(q.x / .152 + mod(row, 2.) * .5, q.y / .076), e = fract(u); float j = min(min(e.x, 1. - e.x) * 2., min(e.y, 1. - e.y)); c *= 1. + (h2(floor(u)) - .5) * .22 * v; return mix(c, c * .45 + .02, (1. - smoothstep(.03, .09, j)) * .5 * v); }
       vec3 look(vec3 P, vec3 D, float away) {
@@ -46,11 +48,11 @@ function wellMaterial(k) {
         else if (kind == 6.) { n = rn; c = vec3(.5, .52, .53); }
         else { n = vec3(0., 0., -1.); c = tiles(H.xy, kind == 5. && abs(H.y + DEEP - 1.56) < .06 ? vec3(.42, .02, .03) : vec3(.66, .66, .63), v); if (kind == 4. && H.y < -LINT + .05) c = vec3(.05); }
         float open = exp(H.y * .62) * (1. - inside) * (kind == 2. ? 1. : .72); open *= .72 + .28 * smoothstep(0., .5, HW + .12 - abs(H.x)) ;
-        vec3 l = vec3(0.); for (float i = 0.; i < 3.; i++) { vec3 q = vec3(0., -LINT - .12, 2.35 + i * 1.5) - H; float d = dot(q, q); l += max(dot(n, q) / sqrt(d), .12) / (d + .35); }
+        vec3 l = vec3(0.); for (float i = 0.; i < 3.; i++) { vec3 q = vec3(0., -LINT - .12, 3.75 + i * 1.5) - H; float d = dot(q, q); l += max(dot(n, q) / sqrt(d), .12) / (d + .35); }
         if (kind == 4.) l *= .15;
         lampLit = c * l * vec3(1., .93, .8) * mix(1.5, .5, uNight) + c * vec3(1., .92, .78) * .16 * uNight * exp(H.y * .2);
         return c * open;
-      }`).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = look(vec3(vQ.x, 0., vQ.z), normalize(vQ - vEye), distance(vQ, vEye));')
+      }`).replace('#include <color_fragment>', '#include <color_fragment>\nif (uGone.w > .5 && distance(vMid, uGone.xy) < uGone.z) discard; diffuseColor.rgb = look(vec3(vQ.x, 0., vQ.z), normalize(vQ - vEye), distance(vQ, vEye));')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance = lampLit;')
       .replace('#include <opaque_fragment>', 'outgoingLight = reflectedLight.indirectDiffuse * 1.5 + totalEmissiveRadiance;\n#include <opaque_fragment>');  // no sun or railing shadows on the card: they would give it away
   };
@@ -79,7 +81,7 @@ function nameMaterial(k) {
 }
 
 export function build(k, detail) {
-  const far = !!detail, { box, rod, put, card, cyl } = k, Q = Math.PI / 2, plain = [], metal = [], clear = [], paint = [], matte = [], signs = [], names = [], H = 1.06, L = 3.6, mid = .04;
+  const far = !!detail, { box, rod, put, card, cyl } = k, Q = Math.PI / 2, plain = [], metal = [], clear = [], paint = [], matte = [], signs = [], names = [], H = 1.06, L = 5, mid = .74;
   const slab = (w, h, d, bev, hex, x, y, z) => put(k.plate([[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]], d, hex, [], bev), { at: [x, y, z] }); // a bevelled box for 60 triangles
   const stone = (w, h, d, x, y, z, i) => { const v = 1 + (k.hash(i, 7) - .5) * .12, c = new k.THREE.Color(GRANITE).multiplyScalar(v); plain.push(far ? box(w, h, d, c, x, y, z) : slab(w, h, d, .01, c, x, y, z)); };
   // ---- granite kerb on three sides, in lengths; threshold with a ribbed strip before the first step
@@ -91,11 +93,11 @@ export function build(k, detail) {
     for (let i = 0; i < m; i++) { const w = len / m - .11, x = ((i + .5) / m - .5) * len; C.push(box(w, .7, .012, GLASS, x, .62, 0)); if (!far) { for (const s of [-1, 1]) for (const y of [.4, .84]) M.push(box(.05, .045, .034, STEEL, x + s * (w / 2 + .012), y, 0)); T.push(box(w, .006, .013, 0x8db3a6, x, .973, 0)); } }
     M.push(rod([-len / 2 - .02, H, 0], [len / 2 + .02, H, 0], .024, 0xb7bcbe, .024, far ? 4 : 12)); metal.push(...put([...M, ...T], { at, rot: [0, ry, 0] })); clear.push(...put(C, { at, rot: [0, ry, 0] }));
   };
-  for (const s of [-1, 1]) side(L - .12, [s * (IN + .1), 0, mid], Q, 4); side(2.1, [0, 0, mid + L / 2 - .06], 0, 2);
+  for (const s of [-1, 1]) side(L - .12, [s * (IN + .1), 0, mid], Q, 5); side(2.1, [0, 0, mid + L / 2 - .06], 0, 2);
   for (const s of [-1, 1]) metal.push(rod([s * .85, .9, W.z0], [s * .85, .02, W.z0 + .88 * W.g / W.r], .024, 0xb7bcbe, .024, far ? 4 : 9), rod([s * .85, .9, -1.8], [s * .85, .9, W.z0 + .01], .024, 0xb7bcbe, .024, far ? 4 : 9), rod([s * .85, .9, -1.79], [s * .85, .03, -1.79], .024, 0xb7bcbe, .024, far ? 4 : 9)); // these run into the card and the shader carries them on down
   // ---- the station's name, outside on both sides and across the back
   const plate = (at, ry, w = 1.9) => { matte.push(put(box(w + .03, .215, .024, 0x202426), { at, rot: [0, ry, 0] })); for (const q of far ? [0] : [0, Math.PI]) names.push(put(card(w, .19, 0, 0, .0135), { rot: [0, q, 0] })); for (const g of names.slice(far ? -1 : -2)) put(g, { at, rot: [0, ry, 0] }); };
-  plate([X - .06, .7, .3], Q); plate([-X + .06, .7, .3], -Q); plate([0, .7, mid + L / 2 - .02], 0, 1.8);
+  plate([X - .06, .7, 1], Q); plate([-X + .06, .7, 1], -Q); plate([0, .7, mid + L / 2 - .02], 0, 1.8);
   // ---- the tall red sign beside the first step: its broad sides look along the street
   const sx = X + .02, sz = -1.98, SH = 3.3, cut = (g, x, w) => { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (x + u.getX(i) * w) / 512, u.getY(i)); return g; }; paint.push(far ? box(.16, SH, .58, RED, sx, SH / 2, sz) : k.rbox(.16, SH - .1, .58, .02, RED, sx, (SH + .1) / 2, sz)); metal.push(box(.19, .1, .62, 0x7d8284, sx, .05, sz)); if (!far) { metal.push(box(.17, .02, .59, 0xb0b5b6, sx, SH + .008, sz)); for (const s of [-1, 1]) for (const z of [-.24, .24]) metal.push(cyl(.011, .011, .006, 0xc5c9ca, 8, sx + s * .081, .24, sz + z, 0, 0, Q)); }
   for (const s of [-1, 1]) signs.push(put(cut(card(.55, SH - .16), 0, 256), { at: [sx + s * .0815, SH / 2 + .05, sz], rot: [0, s * Q, 0] }), put(cut(card(.13, SH - .16), 256, 62), { at: [sx, SH / 2 + .05, sz + s * .2915], rot: [0, s > 0 ? 0 : Math.PI, 0] }));
