@@ -1,6 +1,6 @@
 // Uniqlo, Passeig de Gràcia 18: the ground floor of a white stone corner house with basket arches; behind clear glass walls of folded jumpers in every colour, and the red squares in katakana and Latin letters.
 import { flagship, dummies } from './_flagship.js';
-export const meta = { id: 'uniqlo', name: 'Uniqlo', names: [], at: [[41.389940, 2.168545, 134], [41.389877, 2.168341, 183]], width: [9, 15], floors: 2, source: 'Cadastre photograph of this house, Passeig de Gràcia 18 / Gran Via (white jointed stone, basket arches two metres wide; then to let); the shop itself: general knowledge' };
+export const meta = { id: 'uniqlo', name: 'Uniqlo', names: [], at: [[41.389940, 2.168545, 134], [41.389877, 2.168341, 183]], width: [9, 15], floors: 1, source: 'Cadastre photograph of this house, Passeig de Gràcia 18 / Gran Via (white jointed stone, basket arches two metres wide; then to let); the shop itself: general knowledge' };
 export const build = (k, detail, o) => flagship(k, detail, o, 'uniqlo', {
   wall: 0xd0c9ba, pier: 1.2, bay: 3.3, plinth: .7, plinthHex: 0xa8a294, course: .55, foot: .3, rise: 'segment', max: 5.4, frame: 0xd8d9da, t: .05, signH: .6, rows: [.66], room: { wall: 0xf0f0ee, back: 0xf4f4f2, floor: 0xc9b692, ceil: 0xfafafa }, lamp: 0xeeeeea,
   show: dummies({ n: 3, skin: 0xf4f4f2, colors: [0xb8262a, 0x2a4a7a, 0xe0b83a, 0x3a6a4a, 0xe8e8e4, 0x20242c, 0xd87a3a], plinth: 0xf2f2f0 }),

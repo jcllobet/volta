@@ -6,7 +6,7 @@ import { LOGOS } from './_logos.js';
 export const CLOTHES = [0x20242c, 0x3a4350, 0x7a7468, 0xb9ab92, 0x5b2a2c, 0x2f4a3c, 0xd9d4c8, 0x8a4b2e, 0x4f6a86, 0x15161a], SKIN = [0xc99a78, 0xb98468, 0x8a5a40, 0xd8ae90, 0x6a4430], HAIR = [0x1c1512, 0x33261c, 0x5a3d24, 0x8a6a42, 0x9a948c];
 
 export function shop(k, detail, { W, H, seed = 1 }, id) {
-  const { THREE, box, cyl, ball, rod, body, put, plate, merge, card, wallWith, hash } = k, far = detail > 0, P = {}, inside = [], art = []; let n = 0;
+  const { THREE, box, cyl, ball, rod, body, put, plate, merge, card, wallWith, hash } = k, far = detail > 0, P = {}, inside = [], art = []; let n = 0, crowd = 0;
   const rnd = (salt = 0) => hash(seed * 31 + (++n), 900 + salt), pick = (list, salt) => list[Math.floor(rnd(salt) * list.length) % list.length];
   const add = (slot, ...g) => { (P[slot] ||= []).push(...g.flat(5).filter(Boolean)); }, room = (...g) => { inside.push(...g.flat(5).filter(Boolean)); }, into = (slot, ...g) => slot === 'room' ? room(g) : add(slot, g);
   const s = { W, H, far, k, add, room, rnd, pick };
@@ -61,7 +61,7 @@ export function shop(k, detail, { W, H, seed = 1 }, id) {
 
   // ---------- people and goods
   /** Somebody standing or sitting. slot 'room' behind the glass, 'cloth' outside. arms: down | fwd | up. turn 0 looks at the street. */
-  s.person = (x, z, { tall = 1.62 + rnd() * .2, coat = pick(CLOTHES), legs = pick(CLOTHES), skin = pick(SKIN), hair = pick(HAIR), turn = rnd() * 6.28, arms = rnd() < .5 ? 'down' : 'fwd', sit = 0, y = 0, slot = 'room', bare = 0, skirt = 0, apron = 0, long = rnd() < .4 } = {}) => {
+  s.person = (x, z, { tall = 1.62 + rnd() * .2, coat = pick(CLOTHES), legs = pick(CLOTHES), skin = pick(SKIN), hair = pick(HAIR), turn = rnd() * 6.28, arms = rnd() < .5 ? 'down' : 'fwd', sit = 0, y = 0, slot = 'room', bare = 0, skirt = 0, apron = 0, long = rnd() < .4 } = {}) => { if (++crowd > (far ? 6 : 18)) return; if (far) return into(slot, box(.36, .62, .2, coat, x, y + 1.16 * tall / 1.75, z), box(.26, .84, .18, legs, x, y + .42, z), box(.16, .22, .16, skin, x, y + 1.62 * tall / 1.75, z));
     const u = tall / 1.75, g = [], seat = sit ? sit - .82 : 0, sg = far ? 5 : 8, F = [];
     if (sit) for (const q of [-1, 1]) g.push(rod([q * .09, .84, 0], [q * .11, .82, .42], .075, legs, .06, sg), rod([q * .11, .82, .42], [q * .11, .38, .44], .058, legs, .045, sg), box(.09, .07, .23, 0x1a1a1c, q * .11, .37, .5));
     else for (const q of [-1, 1]) g.push(rod([q * .085, .86, 0], [q * .1, .46, .02], .083, legs, .06, sg), rod([q * .1, .46, .02], [q * .1, .05, 0], .058, legs, .042, sg), box(.09, .08, .25, 0x1a1a1c, q * .1, .04, .04));
@@ -92,6 +92,10 @@ export function shop(k, detail, { W, H, seed = 1 }, id) {
   /** Packs the pictures on one sheet and turns everything to face the engine's street (-z). */
   s.done = () => {
     const back = { rot: [0, Math.PI, 0] }, extra = []; for (const q in P) put(P[q], back);
+    if (far) { // from 84 m on: the smallest pieces go until the store is light enough
+      const all = [...Object.entries(P).flatMap(([q, L]) => L.map(g => [q, g])), ...inside.map(g => ['', g])].map(([q, g]) => { g.computeBoundingBox(); const b = g.boundingBox; return { q, g, t: (g.index ? g.index.count : g.attributes.position.count) / 3, big: (b.max.x - b.min.x) * (b.max.y - b.min.y) + .2 * (b.max.y - b.min.y + b.max.x - b.min.x) + (q === 'signal' || q === 'glow' ? .3 : 0) }; }).sort((a, b) => b.big / Math.sqrt(b.t) - a.big / Math.sqrt(a.t));
+      let sum = art.length * 2; const keep = new Set(); for (const a of all) if (sum + a.t <= 1450) { sum += a.t; keep.add(a.g); } for (const q in P) P[q] = P[q].filter(g => keep.has(g)); inside.splice(0, inside.length, ...inside.filter(g => keep.has(g)));
+    }
     if (inside.length) { const g = merge(inside), p = g.attributes.position, N = g.attributes.normal, c = g.attributes.color; for (let i = 0; i < p.count; i++) { const y = p.getY(i), z = p.getZ(i), f = (.64 + .34 * N.getY(i) + .32 * Math.max(0, N.getZ(i)) + .06 * Math.abs(N.getX(i))) * (.8 + .2 * Math.min(1, y / 2.2)) * (.84 + .16 * Math.min(1, Math.max(0, (z + 2.5) / 2))) + (N.getY(i) < -.9 && y > 2.2 ? .5 : 0); c.setXYZ(i, c.getX(i) * f, c.getY(i) * f, c.getZ(i) * f); } (P.matte ||= []).push(put(g, back)); }
     for (const glow of [...new Set(art.map(a => +a.glow))]) { const L = art.filter(a => +a.glow === glow); // shelves, tallest first
       const half = far ? .5 : 1; for (const a of L) { a.cw = Math.ceil(a.w * half); a.ch = Math.ceil(a.h * half); } const S = Math.max(...L.map(a => a.cw + 4), Math.min(2048, 2 ** Math.ceil(Math.log2(Math.sqrt(L.reduce((t, a) => t + (a.cw + 4) * (a.ch + 4), 0)) * 1.1)))); let x = 2, y = 2, row = 0;
