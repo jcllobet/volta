@@ -52,7 +52,7 @@ void main() {
   if (kind == 1 || kind == 2 || kind == 3 || kind == 5 || kind == 10) { // laid in pieces, with joints
     vec2 s = C.xy, q = vU / s; float row = floor(q.y); if (C.w > .5) q.x += mod(row, 2.) * .5; vec2 id = floor(q), e = fract(q), m = min(e, 1. - e) * s; vec2 jw = smoothstep(vec2(C.z) - w * .7, vec2(C.z) + w * .7, m); float fade = 1. - smoothstep(.25, .8, max(w.x / s.x, w.y / s.y)), j = min(jw.x, jw.y), h = h1(id + uSeed), h2 = h1(id * 1.7 + 9.3); float amp = kind == 3 ? .5 : kind == 5 ? .3 : kind == 2 ? .05 : .13;
     float mean = clamp((s.x - 2. * C.z) * (s.y - 2. * C.z) / (s.x * s.y), 0., 1.); j = mix(mean, j, fade); c *= 1. + (h - .5) * amp * fade; if (kind == 10) c *= .84 + .32 * fb(vU * 7. + h * 40.); c = mix(B.rgb, c, j); gloss *= mix(1., j, .9 * fade);
-    float tilt = (kind == 2 ? .004 : kind == 3 ? .05 : .014) * step(.02, gloss) * fade; n = normalize(n + tx * (h - .5) * tilt + ty * (h2 - .5) * tilt); // no two tiles hang quite straight: that is what breaks the mirrored lamps
+    float tilt = (n.y > .7 ? .12 : 1.) * (kind == 2 ? .004 : kind == 3 ? .05 : .014) * step(.02, gloss) * fade; n = normalize(n + tx * (h - .5) * tilt + ty * (h2 - .5) * tilt); // no two tiles hang quite straight: that is what breaks the mirrored lamps
     if (kind != 2) { vec2 bev = (1. - smoothstep(vec2(C.z), vec2(C.z + .004), m)) * sign(e - .5) * fade * .35 * j; n = normalize(n + tx * bev.x + ty * bev.y); } }
   else if (kind == 4) { float a = fb(vU * vec2(.8, .5) + uSeed), b = fb(vU * 9.); c *= .72 + .36 * a + .16 * b; vec2 e = abs(fract(vU / C.xy + .5) - .5) * C.xy; if (C.x > 0.) c *= mix(1., .78, 1. - smoothstep(.004, .012 + w.x, min(e.x, e.y))); c *= 1. - .28 * smoothstep(.58, .8, fb(vec2(vU.x * 2.2, vU.y * .22) + 11.)); gloss *= .3; }
   else if (kind == 6) { vec2 q = vU / .011; float fade = 1. - smoothstep(.3, .9, w.x / .011), a = h1(floor(q)), b = h1(floor(q * .47 + 5.)); c *= 1. + fade * ((a > .72 ? .32 : a < .2 ? -.3 : 0.) + (b > .86 ? .25 : 0.)) * .8; vec2 e = abs(fract(vU / C.xy + .5) - .5) * C.xy; float j = smoothstep(C.z, C.z + .002 + w.x, min(e.x, e.y)); c *= mix(1. - .4 * (1. - smoothstep(.2, 1., w.x / .02)), 1., j); vec2 id = floor(vU / C.xy + .5); c *= .96 + .08 * h1(id); gloss *= .75 + .5 * fb(vU * 1.3); }
@@ -88,7 +88,7 @@ void main() {
 #endif
   gl_FragColor = vec4(o, glow > .01 ? 0. : 1.);
 #ifdef CLEAR
-  gl_FragColor.a = clamp(.12 + F * .6 + dot(spec * S, vec3(.33)), 0., 1.);
+  if (B.w > .95) { o = c * .035 + spec * (S * .8 + env * .6); gl_FragColor = vec4(o, clamp(.06 + F * .5 + dot(spec * S, vec3(.33)), 0., 1.)); } else gl_FragColor.a = 1.; // the pane itself, or its frame
 #endif
 }`;
 

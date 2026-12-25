@@ -5,7 +5,7 @@ import { Shape, breath } from './shape.js'; import { Finishes, surface, COMMON }
 /** An empty station in its frame: x, z in game metres, y the true height of the platform, yaw the way its tracks run. In the frame -z is that way, +x its right hand, y 0 the platform. */
 export function station(id, frame, facts = {}) {
   const group = new THREE.Group(); group.name = 'station ' + id; group.position.set(frame.x, frame.y, frame.z); group.rotation.y = -(frame.yaw || 0);
-  const S = { id, facts, frame, group, floors: new Floors(frame), finishes: new Finishes(), mouths: [], ticks: [], readers: [], seats: [], lifts: [], spots: [], screens: [], routes: [], zones: new Map(), start: null, live: false,
+  const S = { id, facts, frame, group, floors: new Floors(frame), finishes: new Finishes(), mouths: [], ticks: [], readers: [], seats: [], lifts: [], spots: [], screens: [], cars: null, routes: [], zones: new Map(), start: null, live: false,
     /** One room: fn(shape) puts the shapes in, light says how it is lit (surface.js). Its mesh is added and given back. */
     room(light, fn) { const s = new Shape(); fn(s); const m = s.mesh(S.finishes, light); m.updateMatrix(); m.matrixAutoUpdate = false; const z = light.zone || S.floors.zone; if (z) { m.userData.zone = z; if (!S.zones.has(z)) S.zones.set(z, []); S.zones.get(z).push(m); } group.add(m); return m; },
     /** A place of the frame in the world: { x, z, y, yaw }. */
@@ -30,7 +30,8 @@ export function bare(id, facts = {}) { const S = T.stations.get(id), L = [], at 
 /** A station from its facts: first the platforms of every line, then halls, gates and ways out. */
 async function plan(id, facts, below, file) {
   for (const [i, t] of T.tracks.entries()) if (t.stops.some(s => s.stop.station === id)) { track(i); await breath(); }
-  const parts = (facts.parts || bare(id, facts)).map(p => ({ part: p, V: survey(id, p) })).filter(q => q.V); if (!parts.length) throw new Error('no plan of ' + id);
+  const parts = (facts.parts || bare(id, facts)).map(p => ({ part: p, V: survey(id, p) })).filter(q => q.V).flatMap(q => { const { A, B } = q.V; if (q.part.layout !== 'stacked' || !B || Math.abs(A.rail - B.rail) < 3) return [q]; // two floors, one track each, doors on the right as TRAINS opens them
+    return [A, B].map((t, i) => ({ part: { ...q.part, layout: 'single', side: 1 }, V: { ...q.V, A: { ...t, side: 0, y: t.rail + 1.05 }, B: null, all: q.V.all.filter(o => Math.abs(o.rail - t.rail) < 1.5).map(o => ({ ...o, side: 0 })) } })); }); if (!parts.length) throw new Error('no plan of ' + id);
   const A = parts[0].V.A, S = station(id, { x: A.x, z: A.z, y: A.y, yaw: A.yaw }, facts); S.station = T.stations.get(id); S.sheet = new Sheet(2048, (file?.pictures ? 3072 : 2048) + 1024 * Math.max(0, parts.length - 1)); S.parts = []; S.pictures = file?.pictures || {}; await file?.before?.(K, S);
   for (const [i, { part, V }] of parts.entries()) { S.parts.push(platform(S, part, V, S.sheet, 'p' + i)); await breath(); }
   await halls(S, below); for (const P of S.parts) { S.floors.in(P.zone); await P.finish(P.holes); await breath(); } S.floors.in(null);
