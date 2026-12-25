@@ -30,7 +30,8 @@ export function skinAt(s, q, S) {
   // shaved chin, or the ground under a beard
   const bd = beardMask(s, q.c); if (bd > .005) { const hc = rgb(s.beardC ?? s.hairC), dots = smooth(.0, .3, n4 * .7 + n3 * .6 + .12); const shave = s.shave ?? 0, bed = s.beard?.bed ?? (s.beard ? .5 : 0); c = mix(c, mix(mul(t, .86), hc, .35), clamp(bd * (shave * .45))); c = mix(c, hc, clamp(bd * (shave * dots * .55))); c = mix(c, mix(mul(t, .62), hc, .55), clamp(bd * bed * (.55 + .7 * dots))); h += bd * dots * shave * .00005; r += .06 * bd; }
   // roots of the hair
-  const sc = s.hair ? scalp(s.hair, q.c, q.ear) : 0; if (sc > .003) c = mix(c, mul(mix(rgb(s.hairC), t, .12), .72), clamp(sc * (s.hair.roots ?? .85) * (.85 + .5 * (noise(P[0] * 1100, P[1] * 1100, P[2] * 1100) - .5))));
+  const sc = s.hair ? scalp(s.hair, q.c, q.ear) : 0; if (sc > .003) c = mix(c, mul(mix(rgb(s.hairC), t, .1), .6), clamp(sc * (s.hair.roots ?? .85) * (.85 + .5 * (noise(P[0] * 1100, P[1] * 1100, P[2] * 1100) - .5))));
+  r = lerp(r, .85, sc);
   if (s.freckles && front) { const f = noise(P[0] * 620, P[1] * 620, P[2] * 620 + 9) * (.7 + .5 * noise(P[0] * 150, P[1] * 150, P[2] * 150)); c = mix(c, [t[0] * .8, t[1] * .6, t[2] * .47], smooth(.66, .82, f) * s.freckles * clamp(cheek * 1.4 + nose + .25)); }
   for (const [mx, my, k] of s.moles || []) c = mix(c, [t[0] * .45, t[1] * .3, t[2] * .27], smooth(.02, .011, Math.hypot(cx - mx, y - my)) * k);
   if (y < 6.1) c = mix(c, t, .15);

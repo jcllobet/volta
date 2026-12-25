@@ -1,7 +1,7 @@
 // FINE. Dmytro Voloshyn, Preply. A friendly likeness drawn from public press pictures that were only looked at (see docs/FACES.md); dark blond hair swept to the side, full short beard, ears that stand out.
 import { shirt } from '../fine/wardrobe.mjs';
 export default { fine: true, plain: true, as: 'ped_man', seed: 315, tall: 1.8, body: { male: 1, age: 36, muscle: .48, weight: .42, face: { 'head/head-oval': .45, 'head/head-scale-vert-incr': .1, 'chin/chin-width-incr': .1, 'chin/chin-height-incr': .1, 'nose/nose-scale-vert-incr': .15, 'nose/nose-point-width-incr': .2, 'nose/nose-width1-incr': .15, 'mouth/mouth-scale-horiz-decr': .05, 'mouth/mouth-upperlip-volume-decr': .35, 'ears/ear-wing-incr': .7, 'ears/ear-scale-incr': .2, 'eyebrows/eyebrows-trans-down': .5, 'cheek/cheek-volume-decr': .2 } },
-  skin: { tone: 0xe2ae96, red: .7, age: .2, tired: .3 }, hairC: 0x6a4c32, hairTip: 0xa27c52, eyes: 0x7c8a74, brows: { h: .042, arch: .005, drop: .0, y: 7.44, n: 560 }, browC: 0x7a5a3e, beardC: 0x5a3c28, beard: { style: 'full', len: .011, chin: .6, mous: .45, cheek: -.6, n: 6800, w: .00026, bed: .6, out: .5, curl: .2, neck: 6.16 },
+  skin: { tone: 0xe2ae96, red: .7, age: .2, tired: .3 }, hairC: 0x6a4c32, hairTip: 0x94744e, eyes: 0x7c8a74, brows: { h: .042, arch: .005, drop: .0, y: 7.44, n: 560 }, browC: 0x7a5a3e, beardC: 0x5a3c28, beard: { style: 'full', len: .011, chin: .6, mous: .45, cheek: -.6, n: 6800, w: .00026, bed: .6, out: .5, curl: .2, neck: 6.16 },
   hair: { n: 540, kids: 6, len: { top: .055, side: .02, back: .024 }, lift: .02, sideLift: .005, quiff: .01, comb: [.95, .2, .35], mess: .45, clump: .6, recede: .3, front: 8.02, w: .0011, hairs: 7, steps: 9 },
-  colours: { top: 0xf2f0f4, bottom: 0x3a4458, shoes: 0xdedad2 },
+  rest: { smile: .1 }, colours: { top: 0xf2f0f4, bottom: 0x3a4458, shoes: 0xdedad2 },
   wear: shirt({ jeans: 1, gap: .4 }) };
