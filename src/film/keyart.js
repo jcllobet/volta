@@ -6,12 +6,13 @@ import { Pigeon } from './pigeon.js';
 const E = ([x = 0, y = 0, z = 0]) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, 'YXZ'));
 
 /** Lays a bearing of its own over a pose of Rosie (src/hero/acts.js).
- *  o: { smile, brow, wide, squint, open, blink: her face; lens: 0..1 how far head and eyes turn to `lens`, the camera in her own frame, and at: [x, y, z] another place there; hip: [x, y, z] metres; hips, chest, head: [nod, turn, tilt] radians on top; hands: { L: { by: [x, y, z] }, R } metres on top } */
+ *  o: { smile, brow, wide, squint, open, blink: her face; lens: 0..1 how far head and eyes turn to `lens`, the camera in her own frame, and at: [x, y, z] another place there; hip: [x, y, z] metres; hips, chest, head: [nod, turn, tilt] radians on top; hands: { L: { by: [x, y, z] }, R } metres on top, or to: [outwards, up, back] from her hips, with elbow and grip } */
 export function strike(P, o, lens, look) {
   if (o.hip) P.hip.add(new THREE.Vector3(...o.hip)); if (o.hips) P.hips.multiply(E(o.hips)); if (o.chest) P.chest.multiply(E(o.chest));
   if (o.at) look(P, new THREE.Vector3(...o.at), o.k ?? 1, o.body ?? 0); else if (o.lens && lens) look(P, lens, o.lens, o.body ?? 0);
   if (o.head) P.head.multiply(E(o.head)); if (o.eyes) P.face.look = [P.face.look[0] + o.eyes[0], P.face.look[1] + o.eyes[1]];
   for (const s of ['L', 'R']) if (o.hands?.[s]?.by) P['hand' + s].p.add(new THREE.Vector3(...o.hands[s].by));
+  for (const [s, m] of [['L', -1], ['R', 1]]) { const h = o.hands?.[s]; if (!h?.to) continue; const y = Math.atan2(-new THREE.Vector3(0, 0, -1).applyQuaternion(P.chest).x, -new THREE.Vector3(0, 0, -1).applyQuaternion(P.chest).z), v = a => new THREE.Vector3(a[0] * m, a[1], a[2]).applyAxisAngle(new THREE.Vector3(0, 1, 0), y); P['hand' + s] = { p: P.hip.clone().add(v(h.to)), q: null, pole: v(h.elbow ?? [.5, -1, .3]), grip: h.grip ?? P['hand' + s].grip, lift: h.lift ?? 0 }; }
   for (const k of ['smile', 'brow', 'wide', 'squint', 'open', 'blink', 'crook']) if (o[k] !== undefined) P.face[k] = o[k]; return P;
 }
 
@@ -44,8 +45,10 @@ export function lamp(L, { p, at = [0, 1.2, 0], k = 40, c = 0xffa050, angle = .5,
 }
 
 /** The pigeon's best clothes, for a picture where it is as large as a person: feathers that let the low sun through, and a neck that shines green and purple. sun: towards it, in the world; k: how much comes through, sheen: how much the neck shines. */
-export function plumes(model, { sun = [0, 1, 0], k = 1, sheen = 1, color = 0xff9a50 }) {
+export function plumes(model, { sun = [0, 1, 0], k = 1, sheen = 1, color = 0xffb880, tint = 0xb8ccff }) {
   const u = { sunW: { value: new THREE.Vector3(...sun).normalize() }, thru: { value: new THREE.Color(color).multiplyScalar(k) }, sheenK: { value: sheen } }, patch = (m, key, f) => { if (m.userData.plumes) { Object.assign(m.userData.plumes, u); return; } m.userData.plumes = u; const was = m.onBeforeCompile, id = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { was.call(m, s, r); Object.assign(s.uniforms, m.userData.plumes); s.fragmentShader = f(s.fragmentShader); }; m.customProgramCacheKey = () => id + key; m.needsUpdate = true; };
-  patch(model.mat, '-lit', f => f.replace('#include <common>', '#include <common>\nuniform vec3 sunW, thru;').replace('#include <opaque_fragment>', '{ float t = max(0., dot(-normal, normalize((viewMatrix * vec4(sunW, 0.)).xyz))); outgoingLight += thru * t * (diffuseColor.rgb * 1.6 + .05); }\n#include <opaque_fragment>'));
+  model.mat.color.set(tint); model.skin.material.color.set(tint);
+  patch(model.mat, '-lit', f => f.replace('#include <common>', '#include <common>\nuniform vec3 sunW, thru;').replace('#include <opaque_fragment>', '{ float t = max(0., dot(-normal, normalize((viewMatrix * vec4(sunW, 0.)).xyz))); outgoingLight += thru * t * (diffuseColor.rgb + .10); }\n#include <opaque_fragment>'));
   patch(model.skin.material, '-sheen', f => f.replace('#include <common>', '#include <common>\nuniform float sheenK;').replace('#include <opaque_fragment>', '{ float l = clamp(dot(normal, normalize(vViewPosition)), 0., 1.); vec3 c = mix(vec3(.62, .08, .50), vec3(.05, .62, .34), smoothstep(.35, .8, l + .15 * sin(vF.x * 25. + vF.y * 40.))); outgoingLight += c * gSheen * sheenK * (.25 + .75 * dot(outgoingLight, vec3(.33)) * 4.); }\n#include <opaque_fragment>'));
 }
+export function probe(L, px) { const G = new THREE.Object3D(); let n = 0; G.userData.tick = () => { if (n++ !== 3) return; const c = L.camera, R = new THREE.Raycaster(); R.far = 400; const out = []; L.scene.updateMatrixWorld(true); for (const [x, y] of px) { R.setFromCamera(new THREE.Vector2(x * 2 - 1, 1 - y * 2), c); let h = []; for (const o of L.scene.children) { try { h.push(...R.intersectObject(o, true).filter(q => q.distance > 5)); } catch {} } h.sort((a, b) => a.distance - b.distance); const q = h[0]; out.push(q ? [x, y, q.point.x.toFixed(1), (q.point.y + H(q.point.x, q.point.z)).toFixed(1), q.point.z.toFixed(1), q.distance.toFixed(0), q.object.name].join(' ') : 'none'); } console.error('PROBE ' + out.join(' | ')); }; return G; }
