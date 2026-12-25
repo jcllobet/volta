@@ -51,6 +51,8 @@ Listed in `special/list.js`: `whole` builds everything itself, `more` adds to wh
   - `S.group` for meshes of your own (materials `aloof`), `S.ticks.push(dt => ...)`, `S.readers`, `S.seats`, `S.lifts`, `S.mouths`, `S.spots` (where people stand).
 - For the people and the robot: `S.routes.push({ door, zones, part, side, pts })`, `pts` in the world from the platform to the pavement; `S.spots` and `S.seats` carry the `zone` they are in. `S.mouths`: a hole in the pavement, `{ id, station, door, x, z, yaw, top, zone, S, open, half }`.
 - Zones: `S.floors.in('p0')` before a room and its floors, `S.floors.link(a, b)` for each doorway. Names begin with p (platform), h (hall), e (way to the street); a passage from hall to platform is h0s0. Only rooms at most three doors away are drawn, and walls count only in the zone she is in.
+- `beside(facts)` (only `whole`) gives `{ facts, skip, after }`: the lines the kit should build next to it, the doors that are not theirs, and `after(Q, { passage, flights, Way })` for ways between the two. All stand on one floor (`S.beside` is the kit's part). A hall of the facts with `door: { wall: 'left' | 'right', at, w }` leaves an opening there; its place is in `Q.doors[<hall id>]`.
+- `kit/tubelight/` (first made for Urquinaona, free for all): `light.js` the material for tiles, enamel, steel, slats and mosaic under long tubes (`material`, `K`, `shades`, `GAIN`), `mesh.js` bags of faces with soft shade (`Bag`, `board`), `parts.js` stairs, moving stairs, rails, gates, machines, panels, tubes.
 - See it: `below.enter({ station: '<id>' })`. `kit/testhall.js` is a small one to copy from, `tools/transit/core.mjs` drives her through it.
 
 ## Buses: `src/transit/buses.js`, `busride.js`, `bus/`
