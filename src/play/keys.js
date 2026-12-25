@@ -2,7 +2,14 @@
 export const HOLDS = { Space: 'hop', KeyK: 'wheel', Digit2: 'wheel', KeyL: 'grind', Digit3: 'grind', KeyJ: 'bars', Digit1: 'bars', KeyI: 'hands', Digit4: 'hands', KeyO: 'feet', Digit5: 'feet', KeyU: 'special', Digit6: 'special' };
 export const TAPS = { KeyF: 'finger', Enter: 'enter' };
 export const CAPS = { hop: ['Space', 'A'], wheel: ['K', 'B'], grind: ['L', 'Y'], bars: ['J', 'X'], hands: ['I', 'RB'], feet: ['O', 'LB'], special: ['U', 'LB+RB'], finger: ['F', '◀'], bell: ['B', '▲'], go: ['W', 'RT'], brake: ['S', 'LT'], left: ['A', 'Left stick'], right: ['D', 'Left stick'], skid: ['C', 'L3'], enter: ['Enter', 'Back'], use: ['E', 'R3'] };
-export const LIST = [['Space', 'Hop. Hold it to go higher'], ['A D', 'In the air: spin'], ['K', 'Hold: wheelie. W and S keep the balance'], ['S K', 'Stoppie, on the front wheel'], ['J', 'In the air: bar spin'], ['I', 'In the air: no hands'], ['O', 'In the air: no feet'], ['L', 'Hold: grind a kerb, bench or ledge; tap a wall'], ['U', 'Special trick, when the bar is full'], ['F', 'The finger'], ['1 – 6', 'The same tricks, for riding with the arrows'], ['Enter', 'Start a run']];
+/** Every key of the game by situation, as the menu shows it. docs/KEYS.md says who answers to which. */
+export const PAGES = [
+  ['On the bike', [['W', 'Pedal'], ['A D', 'Steer'], ['S', 'Brake. Standing still: walk back'], ['Shift', 'Stand on the pedals'], ['C', 'Skid'], ['B', 'Bell'], ['F', 'The finger'], ['Q', 'Look behind'], ['E', 'Dock. Away from a dock, standing: get off'], ['R', 'Back to the street'], ['X', 'Drop the errand'], ['Enter', 'Start a run, end the lesson']]],
+  ['Tricks', [['Space', 'Hop. Hold it to go higher'], ['A D', 'In the air: spin'], ['K', 'Hold: wheelie. W and S keep the balance'], ['S K', 'Stoppie, on the front wheel'], ['J', 'In the air: bar spin'], ['I', 'In the air: no hands'], ['O', 'In the air: no feet'], ['L', 'Hold: grind a kerb, bench or ledge; tap a wall'], ['U', 'Special trick, when the bar is full'], ['1 – 6', 'J K L I O U, for riding with the arrows']]],
+  ['On foot', [['W A S D', 'Walk'], ['Shift', 'Run'], ['Space', 'Jump. Behind a thief, when the ring is green: catch them'], ['E', 'The nearest thing: police desk, company door, your bike, a bike at a dock'], ['1 – 4', 'Choose an answer'], ['X', 'Give up the chase']]],
+  ['In an interview', [['W S', 'Up and down the answers'], ['A D', 'Move the slider, swap sides'], ['1 – 9', 'Choose an answer'], ['E', 'Say it, go on. Space and Enter too'], ['Esc', 'Leave']]],
+  ['Always', [['M', 'City map'], ['G', 'Forget the goal'], ['/', 'On the map: search'], ['+ –', 'On the map: closer, farther. Arrows move it'], ['V', 'Change view'], ['Drag', 'Look around'], ['T', 'Next time of day'], ['P', 'Camera'], ['H', 'Hide the display'], ['Esc', 'Menu']]],
+];
 // buttons of the standard gamepad
 const PAD = { 0: 'hop', 1: 'wheel', 2: 'bars', 3: 'grind', 4: 'feet', 5: 'hands' }, PRESS = { 8: 'enter', 9: 'pause', 11: 'use', 12: 'bell', 13: 'back', 14: 'finger', 15: 'view' };
 export class Keys {
