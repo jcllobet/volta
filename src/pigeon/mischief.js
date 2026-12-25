@@ -13,5 +13,5 @@ const place = {
 export const mischief = join({
   get game() { return game; },
   async load(q) { o = q; game = new Mischief({ scene: q.scene, camera: q.camera, street: q.street, streets: q.streets, traffic: q.traffic, life: q.life, props: q.props, sound: q.sound, ui: q.ui, bike: q.bike, bird, place }); for (const k of ['Space', 'KeyE', 'KeyG']) tap(k, () => { game.key(k); }); addEventListener('keydown', e => { if (e.code === 'KeyN' && bird.on && !e.repeat && !e.metaKey && !e.ctrlKey && e.target.tagName !== 'INPUT' && q.mode() === 'ride') game.key('KeyN'); }); await game.load(); },
-  update(dt) { game.update(dt); bird.heavy = Math.max(0, bird.belly - 60) / 40; }, idle(dt) { game.update(dt); }, draw(dt) { game.draw(dt); }, turn(on) { game.turn(on); },
+  update(dt) { const t = performance.now(); game.update(dt); game.cost = (game.cost || 0) * .98 + (performance.now() - t) * .02; /* for tests: milliseconds a frame */ bird.heavy = Math.max(0, bird.belly - 60) / 40; }, idle(dt) { game.update(dt); }, draw(dt) { game.draw(dt); }, turn(on) { game.turn(on); },
 });
