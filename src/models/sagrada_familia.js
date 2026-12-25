@@ -75,9 +75,12 @@ export async function build(k, detail) {
   if (detail) return { joints: { site: { at, rot, extra } } };
   // for each piece a second, empty shape that is filled when the rider comes near
   const pieces = sets.map((p, i) => { const g = new THREE.BufferGeometry(); for (const [n, s] of [['position', 3], ['normal', 3], ['color', 3], ['aS', 4]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(s * 3), s)); edge(THREE, g, p.lo, p.hi); extra.push({ geo: g, mat }); return { name: p.name, mid: extra[i].geo, near: g, box: g.boundingBox, state: 0 }; });
+  if (FILM.on) for (const p of pieces) { fill(THREE, p.near, (await load(p.name))[0]); files.delete(p.name); p.state = 2; }
   const eye = new THREE.Vector3(), here = new THREE.Vector3(); let seen = false, busy = 0; const look = (r, s, cam) => { eye.setFromMatrixPosition(cam.matrixWorld); seen = true; };
   return { joints: { site: { at, rot, extra } }, animate(J) {
     const of = J.site.of ||= new Map(J.site.children.map(m => { m.onBeforeRender = look; return [m.geometry, m]; })); if (seen) here.copy(eye), J.site.worldToLocal(here);
-    for (const p of pieces) { const d = seen ? p.box.distanceToPoint(here) : 1e9; if (d < NEAR + 60 && !p.state && busy < 2) { p.state = 1; busy++; load(p.name).then(([q]) => { files.delete(p.name); fill(THREE, p.near, q); p.state = 2; }).catch(e => { console.error(e.message); p.state = 3; }).finally(() => busy--); } p.on = p.state === 2 && d < (p.on ? NEAR + 15 : NEAR); of.get(p.near).visible = p.on; of.get(p.mid).visible = !p.on; } } };
+    for (const p of pieces) { const d = seen ? p.box.distanceToPoint(here) : 1e9; if (d < NEAR + 60 && !p.state && busy < 2) { p.state = 1; busy++; load(p.name).then(([q]) => { files.delete(p.name); fill(THREE, p.near, q); p.state = 2; }).catch(e => { console.error(e.message); p.state = 3; }).finally(() => busy--); } p.on = p.state === 2 && (FILM.on || d < (p.on ? NEAR + 15 : NEAR)); of.get(p.near).visible = p.on; of.get(p.mid).visible = !p.on; } } };
 }
+/** The film turns this on: all near pieces stand from the first frame on and never change to the coarser ones. */
+export const FILM = { on: false };
 const NEAR = 120; // metres from the rider's eye to the box round a piece

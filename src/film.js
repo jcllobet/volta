@@ -14,13 +14,14 @@ import { Part, Bars, cast, drum } from './film/lead.js';
 import { Cues, Pigeons, Cloud, Lights, dress } from './film/actors.js';
 import { PROPS } from './film/props.js';
 import { H as ground } from './land.js';
+import { FILM as TEMPLE } from './models/sagrada_familia.js';
 /** Stages of their own, away from the city: a shot names one with `set`. */
 const SETS = { office: async (...a) => (await import('./film/office.js')).office(...a) };
 
 export class Film {
   constructor(L) { this.L = L; this.shots = SHOTS; this.beat = BEAT; }
   async load() {
-    const L = this.L; L.hold(true); L.shot(LAT0, LON0, 200, 0); document.getElementById('ui').style.display = 'none'; document.body.style.background = '#000'; L.fly = null; const s = L.sky.sun.shadow, n = Math.min(8192, L.renderer.capabilities.maxTextureSize); s.mapSize.set(n, n); s.map?.dispose(); s.map = null; L.sky.res = n;
+    const L = this.L; TEMPLE.on = true; L.hold(true); L.shot(LAT0, LON0, 200, 0); document.getElementById('ui').style.display = 'none'; document.body.style.background = '#000'; L.fly = null; const s = L.sky.sun.shadow, n = Math.min(8192, L.renderer.capabilities.maxTextureSize); s.mapSize.set(n, n); s.map?.dispose(); s.map = null; L.sky.res = n;
     this.town = new Town(L); this.day = new Day(L.sky, L.renderer); this.print = new Print(L); this.words = new Words(L.renderer); L.film = this; this.between = new Between(L); this.bars = new Bars(L); this.cloud = new Cloud(L.scene); this.lights = new Lights(L); this.stars = {}; this.cam = new THREE.PerspectiveCamera(40, 16 / 9, .1, 12000); this.cam.rotation.order = 'YXZ'; { const p = L.pigeon, m = p?.model, show = m?.show.bind(m); if (m) { m.show = on => show(on && (p.on || !!this.S?.bird)); m.root.visible = false; } } /* the game's own pigeon rides along on the tray only where a shot asks for it: bird: 1 */
     this.lamp = new THREE.SpotLight(0xffffff, 0, 11, .3, 1, 2); L.scene.add(this.lamp, this.lamp.target); return this; // a film lamp for her face: there from the start, only its strength changes, so no shader is built twice
   }
