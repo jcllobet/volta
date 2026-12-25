@@ -8,7 +8,8 @@ import { model, has, Fleet } from './world.js';
 import { CAT } from './models/index.js';
 import { single } from './kit.js';
 import { Modernista } from './modernista.js';
-export const BELLS = 30, FARE = .7, HALF = 1800;
+import { fare, bill, hours } from './play/fare.js'; import { DAY } from './play/day.js';
+export const BELLS = 30;
 const DULL = new Set(['tree_pit', 'gutter_litter', 'steam_vent', 'fallen_leaves', 'window_box', 'shrub']), pictured = m => m && !['treasure', 'food'].includes(m.kind) && !DULL.has(m.id); // nobody photographs a drain
 export const ALBUM = () => Object.values(CAT).map(m => m.meta).filter(pictured);
 const medal = (t, par) => t <= par ? 3 : t <= par * 1.3 ? 2 : t <= par * 1.7 ? 1 : 0;
@@ -29,7 +30,7 @@ export class Game {
   near(x, z) { let b = null, bd = 13; for (const d of this.props.docks) { if (Math.hypot(d.x - x, d.z - z) > 34) continue; for (const q of d.slots) { const r = Math.hypot(q.p.x - x, q.p.z - z); if (r < bd) { bd = r; b = d; } } } return b; }
   dock(d) {
     const p = this.bike.pos; let slot = null, bd = 1e9; for (const q of d.slots) if (q.b.gone) { const r = Math.hypot(q.b.x - p.x, q.b.z - p.z); if (r < bd) { bd = r; slot = q; } } if (!slot) return false; const S = this.ui.saved, T = this.trip, first = !S.docks.includes(d.name); if (first) S.docks.push(d.name); S.trips = (S.trips || 0) + 1;
-    this.docked = { d, slot, t: 0, from: { x: p.x, y: this.bike.y, z: p.z, yaw: this.bike.yaw } }; slot.p.state.light = 2; this.sound.thud(.25); const half = Math.max(1, Math.ceil(T.t / HALF)); this.receipt = { dock: d.name, from: T.from, t: T.t, m: T.m, fare: (half * FARE).toFixed(2), first, docks: S.docks.length, free: d.slots.filter(q => q.b.gone).length - 1, bikes: d.slots.filter(q => !q.b.gone).length + 1 }; this.ui.save(); return true;
+    this.docked = { d, slot, t: 0, from: { x: p.x, y: this.bike.y, z: p.z, yaw: this.bike.yaw } }; slot.p.state.light = 2; this.sound.thud(.25); const min = T.t * DAY.speed / 60; this.receipt = { dock: d.name, from: T.from, t: hours(min) + ' h', m: T.m, fare: fare(min, T.fines).toFixed(2), bill: bill(min, T.fines), first, docks: S.docks.length, free: d.slots.filter(q => q.b.gone).length - 1, bikes: d.slots.filter(q => !q.b.gone).length + 1 }; this.ui.save(); return true;
   }
   undock() { const { d, slot } = this.docked, q = this.streets.nearest(slot.b.x, slot.b.z, 60, 6) || d.road; slot.p.state.light = 0; this.docked = null; this.trip = { from: d.name, t: 0, m: 0 }; this.sound.thud(.35); this.sound.ping(990, .25, .06); return { q, yaw: slot.b.yaw }; }
   dockTick(dt, cam) {
@@ -72,7 +73,7 @@ export class Game {
 
   update(dt, t, riding) {
     const p = this.bike.pos, J = this.job; this.beam.material.uniforms.t.value = t; this.beam.rotation.y = t; for (const b of this.bells || []) b.yaw = t * 1.6 + b.phase; if (this.bellFleet) { this.bellFleet.place(p.x, p.z); this.bellFleet.draw(t); } if (this.tray) this.tray.tick(t, {}); if (!riding) return null;
-    this.trip.t += dt; this.trip.m += Math.abs(this.bike.v) * dt; if (this.trip.t > HALF - 300 && !this.trip.told) { this.trip.told = true; this.ui.toast('Five minutes left', `After half an hour the hire costs another €${FARE.toFixed(2)}. Dock and hire again to start afresh.`, ''); }
+    this.trip.t += dt; this.trip.m += Math.abs(this.bike.v) * dt;
     for (const b of this.bells || []) if (!b.gone && Math.hypot(b.x - p.x, b.z - p.z) < 2.3) { b.gone = true; const S = this.ui.saved; S.bells.push(b.id); this.ui.save(); this.sound.bell(); setTimeout(() => this.sound.bell(), 260); this.unlocks(); return { title: 'A golden bell', text: b.street, note: `${S.bells.length} of ${this.bells.length} bells` }; }
     const O = this.houses.at(p.x, p.z); if (O) { const S = this.ui.saved; S.houses.push(O.name); this.ui.save(); this.ui.marks(); this.sound.found(); const n = S.houses.length, all = this.houses.list.length, on = J?.tour; if (on && J.tour === O && !this.tour(p)) this.stop(); return { title: O.name, text: `${O.address}. ${O.line}`, note: n === all ? `All ${all} houses. The tour is done.` : `${n} of ${all} modernista houses` }; }
     if (J) { if (!J.on && this.bike.v > .8) J.on = true; if (J.on) J.t += dt; const d = Math.hypot(J.x - p.x, J.z - p.z); this.ui.goal(J, d, Math.atan2(J.x - p.x, -(J.z - p.z)) - this.bike.camYaw, this.bike.camYaw, p); if (!J.dock && !J.tour && (d < 5 || d < 9 && this.bike.v < 5)) return this.finish(); if (J.far = (J.far || 0) + dt, J.far > 4) { J.far = 0; const off = this.offRoute(p); if (off > 45) this.route = this.path(p.x, p.z, J.x, J.z) || this.route; } } return null;
