@@ -1,5 +1,6 @@
 // The other point of view: from the pigeon on her tray. Joins bird, flight, camera, model, world and switch to the game; main.js calls it in a few places.
 import * as THREE from 'three';
+import './mischief.js';
 import { bird, held, stick, press, parts, emit, on, FEET } from './bird.js';
 import { PigeonWorld } from './world.js';
 import { Flight } from './flight.js';
