@@ -281,5 +281,97 @@
 "yaw": 0,
 "f": 20
 }
+},
+"zona-universitaria": {
+"1": {
+"photo": "Estaci__Zona_Universit_ria_L9_01_2020.jpg",
+"part": 1,
+"p": [
+-3.7,
+1.6,
+-4
+],
+"yaw": 2,
+"f": 24
+},
+"7": {
+"photo": "P050511012.jpg",
+"part": 0,
+"p": [
+5.6,
+1.6,
+-24
+],
+"yaw": 192,
+"f": 26
+},
+"8": {
+"photo": "P050511014.jpg",
+"part": 0,
+"p": [
+5.0,
+1.6,
+-26
+],
+"yaw": 190,
+"f": 24
+},
+"11": {
+"photo": "P4060048.jpg",
+"part": 0,
+"p": [
+-5.9,
+1.6,
+22
+],
+"yaw": 13,
+"f": 24
+},
+"3": {
+"photo": "P050511002.jpg",
+"hall": "diagonal",
+"p": [
+4.5,
+1.6,
+-9
+],
+"yaw": 215,
+"f": 26
+},
+"13": {
+"photo": "Zona_Universitaria_Vestibul_L9.jpg",
+"p": [
+0,
+1.55,
+-8
+],
+"yaw": 0,
+"f": 20,
+"link": "l1"
+},
+"14": {
+"photo": "Zona_universitaria_pou.jpg",
+"well": 1,
+"landing": 4,
+"p": [
+0,
+-6,
+-4
+],
+"yaw": 180,
+"pitch": 72,
+"f": 24
+},
+"5": {
+"photo": "P050511005.jpg",
+"part": 0,
+"p": [
+4.3,
+1.55,
+24
+],
+"yaw": 3,
+"f": 24
+}
 }
 }
