@@ -10,10 +10,10 @@ const SLOW = PACE.walk, CSS = `
 .touch.strolling .swap { bottom: 20px }`;
 
 export class Walk {
-  /** o: { foot, pigeon, bike, game, streets, people, street, sound, ui, canvas, I, K, play, put(g, yaw), glide(seconds), mode(), busy() } */
+  /** o: { foot, pigeon, bike, game, streets, people, street, sound, ui, canvas, I, K, A, ground, gps(), play, put(g, yaw), glide(seconds), mode(), busy() } */
   constructor(o) {
-    Object.assign(this, o); this.free = false; this.home = 'bike'; this.head = 0; this.brisk = false; this.locked = false; this.seat = null; this.side = 1; this.jam = 0; this.t = 0; this.met = 8; this.step = -1; this.c = {}; this.root = this.ui.root; const s = document.createElement('style'); s.textContent = CSS; document.head.append(s);
-    this.pigeon.swap.go = k => this.go(k); this.pigeon.turn = () => this.turn(); this.hook(); this.hear(); this.mark();
+    Object.assign(this, o); this.free = false; this.home = 'bike'; this.head = 0; this.brisk = false; this.locked = false; this.seat = null; this.side = 1; this.jam = 0; this.t = 0; this.met = 8; this.at = -1; this.c = {}; this.root = this.ui.root; const s = document.createElement('style'); s.textContent = CSS; document.head.append(s);
+    this.pigeon.swap.go = k => this.go(k); this.pigeon.turn = () => this.turn(); this.hook(); this.hear(); this.mark(); this.A.somewhere = () => this.somewhere();
   }
   hook() {
     const F = this.foot, B = this.bike, G = this.game, W = (o, n, f) => { const was = o[n].bind(o); o[n] = (...a) => f(was, ...a); };
@@ -34,15 +34,22 @@ export class Walk {
   /** Tab: to the bird, and back to whatever one was before. */
   turn() { this.go(bird.on ? this.home : 'pigeon'); }
   mark() { this.pigeon.swap.mark(this.way); }
+  /** Down at a place inside the city in whatever way she is about: a walker on that very spot, a bike and a bird's bike on the street beside it. g: the street nearest to it, if there is one. */
+  async land(x, z, yaw, g) { if (!this.free) return this.A.land(g?.x ?? x, g?.z ?? z, yaw * 180 / Math.PI); await this.A.to(x, z, yaw); if (this.free) this.stand(x, z, yaw); }
+  /** Once a step of the world, on whichever way. The edge of the city and the choice of places come once the ride runs. */
+  step(dt) { this.edge?.step(dt); this.trip?.step(dt); if (this.asked || (this.age = (this.age || 0) + dt) < 4) return; this.asked = true; this.rest(); }
+  async rest() { const { Edge } = await import('./edge.js'); this.edge = new Edge({ walk: this, foot: this.foot, bike: this.bike, ground: this.ground, ui: this.ui, A: this.A, mode: this.mode }); }
+  /** The menu's "Start somewhere else". */
+  async somewhere() { const { Spawn } = await import('./spawn.js'); (this.spawner ||= new Spawn(this)).show(null); }
   /** Off the bike at once, wherever that is. The hire ends without a bill: this is a walk, not a bike left in the street. */
   begin(silent) {
     const F = this.foot, B = this.bike, G = this.game; if (this.free) return; if (F.act) { F.act = null; F.shot = null; } if (F.left?.away) return this.ui.toast('Your bike is still out there', 'Catch the thief or tell the police first.', '', 3000); if (G.docked) F.leave('dock');
     F.loss.stop(); F.ask.close(); if (!F.on) { F.glide(); F.on = true; F.v = F.vy = F.air = F.slow = 0; F.wind = 1; F.yaw = B.yaw; const s = Math.sin(B.yaw), c = Math.cos(B.yaw); F.pos.x += c * .5; F.pos.z += s * .5; F.s.resolve(F.pos, .28); B.hands.visible = B.arms.visible = false; B.hero.riding = false; B.hero.lap(false); }
-    F.left = null; F.meter = false; B.root.visible = false; G.trip = { from: 'the street', t: 0, m: 0 }; this.free = true; this.head = F.yaw; this.root.classList.add('strolling'); F.stand(); emit('onfoot', { on: true, free: true }); this.mark();
-    if (!silent && !this.told) { this.told = true; this.ui.toast('On foot', 'The bike finds its own way back to its station.', '', 3200); } if (!this.play.saved.strolled) { this.step = 0; this.c = {}; }
+    F.left = null; F.meter = false; B.root.visible = false; G.trip = { from: 'the street', t: 0, m: 0 }; this.free = true; this.head = F.yaw; this.root.classList.add('strolling'); if (!silent && F.s.surface(F.pos.x, F.pos.z) === 0) { const x = F.pos.x, z = F.pos.z; this.stand(x, z); if (Math.hypot(F.pos.x - x, F.pos.z - z) > 9) F.pos.set(x, 0, z); } F.stand(); emit('onfoot', { on: true, free: true }); this.mark();
+    if (!silent && !this.told) { this.told = true; this.ui.toast('On foot', 'The bike finds its own way back to its station.', '', 3200); } if (!this.play.saved.strolled) this.at = this.kept || 0;
   }
   /** She is no longer on foot: a bike is under her, or the map put her on one. */
-  end() { if (this.seat) this.seat = null; this.free = false; this.step = -1; this.unlock(); this.root.classList.remove('strolling'); this.mark(); }
+  end() { if (this.seat) this.seat = null; this.free = false; this.kept = Math.max(0, Math.min(3, this.at)); this.at = -1; this.unlock(); this.root.classList.remove('strolling'); this.mark(); }
   /** A bike from the station she stands at, else one rolls to the nearest street. at: no time for getting on. */
   ride(at) {
     const F = this.foot, p = F.pos, L = F.left; if (!F.on) return true; if (L?.away) { this.ui.toast('Your bike is still out there', 'Catch the thief or tell the police first.', '', 3000); return false; } if (!at && !F.act) { if (F.near()) return F.mount(); const d = (!L || L.dock) && F.dockNear(); if (d) return F.hire(d); }
@@ -64,11 +71,11 @@ export class Walk {
     const F = this.foot, c = this.canvas, mine = () => this.mode() === 'ride' && F.active && !this.busy(); let down = null;
     addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey || e.repeat || this.mode() !== 'ride') return;
-      if (e.code === 'KeyZ') { e.preventDefault(); return this.go(this.way === 'walk' && this.free ? 'bike' : 'walk'); } if (!mine()) return; if (e.code === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); this.turn(); } if (e.code === 'KeyC') this.pace(!this.brisk); if (e.code === 'Enter' && this.step >= 0) this.learnt();
+      if (e.code === 'KeyZ') { e.preventDefault(); return this.go(this.way === 'walk' && this.free ? 'bike' : 'walk'); } if (!mine()) return; if (e.code === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); this.turn(); } if (e.code === 'KeyC') this.pace(!this.brisk); if (e.code === 'Enter' && this.at >= 0) this.learnt();
     }, true);
     c.addEventListener('pointerdown', e => { down = mine() && !e.button && e.pointerType === 'mouse' && !this.locked ? [e.clientX, e.clientY] : null; }); c.addEventListener('pointerup', e => { if (down && mine() && !F.ask.open && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) try { c.requestPointerLock?.()?.catch?.(() => {}); } catch { /* the browser does not want to: dragging still turns her */ } down = null; });
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === c; if (this.locked) { this.head = this.bike.camYaw + this.bike.look; this.bike.look = 0; } });
-    document.addEventListener('mousemove', e => { if (!this.locked || !mine()) return; this.head += e.movementX * .0024; this.bike.camPitch = clamp(this.bike.camPitch - e.movementY * .0026, -1, 1.1); if (this.step === 2) this.c.look = (this.c.look || 0) + Math.abs(e.movementX) / 500; });
+    document.addEventListener('mousemove', e => { if (!this.locked || !mine()) return; this.head += e.movementX * .0024; this.bike.camPitch = clamp(this.bike.camPitch - e.movementY * .0026, -1, 1.1); if (this.at === 2) this.c.look = (this.c.look || 0) + Math.abs(e.movementX) / 500; });
   }
   unlock() { if (this.locked) document.exitPointerLock?.(); }
   pace(on) { this.brisk = on; PACE.walk = on ? PACE.jog : SLOW; }
@@ -83,7 +90,7 @@ export class Walk {
     if (this.seat) { if (I.go || I.hop) this.rise(); if (this.locked) B.look = 0; was(dt, I); return; }
     let J = I, x = 0; const own = !F.act && !F.shot; if (own && this.locked) { const K = this.K, z = (K.go ? 1 : 0) - (K.brake ? 1 : 0); x = I.steer; J = { ...I, go: !!(x || z), brake: false, steer: 0 }; if (x || z) F.yaw += angleTo(F.yaw, this.head + Math.atan2(x, z)) * (1 - Math.exp(-dt * 13)); else if (!F.view) F.yaw = this.head; }
     else if (own && I.looking && I.go) { const q = B.look * (1 - Math.exp(-dt * 6)); F.yaw += q; B.camYaw += q; B.look -= q; } // whoever drags while she walks steers her
-    const ox = p.x, oz = p.z; was(dt, J); if (own && this.above) { if (J.go) this.round(dt, p, ox, oz); this.meet(dt); } if (this.step >= 0) this.teach(dt, J, Math.hypot(p.x - ox, p.z - oz));
+    const ox = p.x, oz = p.z; was(dt, J); if (own && this.above) { if (J.go) this.round(dt, p, ox, oz); this.meet(dt); } if (this.at >= 0) this.teach(dt, J, Math.hypot(p.x - ox, p.z - oz));
   }
   /** Something small stands in the way (a post, a chair, the corner of a stall): she goes round it instead of marching on the spot. */
   round(dt, p, ox, oz) {
@@ -111,12 +118,12 @@ export class Walk {
   word() { return this.foot.active && !this.seat && this.bench() ? '<kbd class="tap">E</kbd> Sit down' : ''; }
 
   // ---------- the lesson: four small things, each learnt by doing it
-  teach(dt, I, m) { const c = this.c; if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) { this.step++; if (this.step > 4) this.learnt(); else this.c = {}; } return; } if (this.step === 0) { c.m = (c.m || 0) + m; if (this.locked || I.steer) c.turn = (c.turn || 0) + dt; } if (this.step === 1 && I.sprint && m > 0) c.run = (c.run || 0) + dt; if (this.step === 2 && this.I.looking) c.look = (c.look || 0) + dt; if (this.step === 3) c.t = (c.t || 0) + dt; const L = this.steps()[this.step]; if (L && L.k >= .999) { this.sound.ping(784, .16, .05, 'triangle'); this.sound.ping(1047, .3, .05, 'triangle', .1); this.hold = this.step === 3 ? 2.6 : .7; if (this.step === 3) this.step = 4; } }
+  teach(dt, I, m) { const c = this.c; if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) { this.at++; if (this.at > 4) this.learnt(); else this.c = {}; } return; } if (this.at === 0) { c.m = (c.m || 0) + m; if (this.locked || I.steer) c.turn = (c.turn || 0) + dt; } if (this.at === 1 && I.sprint && m > 0) c.run = (c.run || 0) + dt; if (this.at === 2 && this.I.looking) c.look = (c.look || 0) + dt; if (this.at === 3) c.t = (c.t || 0) + dt; const L = this.steps()[this.at]; if (L && L.k >= .999) { this.sound.ping(784, .16, .05, 'triangle'); this.sound.ping(1047, .3, .05, 'triangle', .1); this.hold = this.at === 3 ? 2.6 : .7; if (this.at === 3) this.at = 4; } }
   steps() { const c = this.c, u = (...L) => L.reduce((a, x) => a + Math.min(1, x || 0), 0) / L.length, K = k => `<kbd>${k}</kbd>`; return [
     { title: 'Walk', text: `Hold ${K('W')}, turn with ${K('A')}${K('D')}`, small: 'Or click into the picture and turn with the mouse', k: u(c.m / 6, c.turn / .4) }, { title: 'Run and jump', text: `Hold ${K('Shift')} with ${K('W')}, jump with ${K('Space')}`, small: 'C changes between walking and jogging', k: u(c.run / 1.2, c.jump) },
     { title: 'Look about', text: `Through your own eyes with ${K('V')}. Drag to look round`, k: u(c.view, c.look / .4) }, { title: 'Where to', text: `${K('E')} sits down, takes a bike, opens doors. ${K('M')} is the map`, small: 'It shows every metro entrance and bus stop, and finds the way there', k: u(c.t / 7) }]; }
-  show() { if (this.step < 0 || this.seat) return null; if (this.step > 3) return { title: 'Bon passeig!', text: `<kbd>Z</kbd> brings a bike, <kbd>Tab</kbd> makes you the pigeon`, done: true }; const s = this.steps()[this.step]; return this.hold > 0 ? { ...s, k: 1, done: true } : { ...s, title: `${this.step + 1}/4 ${s.title}`, small: `${s.small ? s.small + '<br>' : ''}Enter ends the lesson` }; }
-  learnt() { this.step = -1; this.hold = 0; this.play.saved.strolled = true; this.ui.save(); }
+  show() { if (this.at < 0 || this.seat) return null; if (this.at > 3) return { title: 'Bon passeig!', text: `<kbd>Z</kbd> brings a bike, <kbd>Tab</kbd> makes you the pigeon`, done: true }; const s = this.steps()[this.at]; return this.hold > 0 ? { ...s, k: 1, done: true } : { ...s, title: `${this.at + 1}/4 ${s.title}`, small: `${s.small ? s.small + '<br>' : ''}Enter ends the lesson` }; }
+  learnt() { this.at = -1; this.hold = 0; this.play.saved.strolled = true; this.ui.save(); }
 }
 /** Does E already mean something else here: her bike, one at a dock, a door, the police? */
 const taken = F => !!(F.near() || F.loss.hint() || F.door?.hint() || (!F.left || F.left.dock) && F.dockNear());

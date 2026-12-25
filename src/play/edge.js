@@ -15,9 +15,9 @@ const el = (t, c, h, p) => { const e = document.createElement(t); if (c) e.class
 const within = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 2; i < R.length; j = i, i += 2) if (R[i + 1] > z !== R[j + 1] > z && x < (R[j] - R[i]) * (z - R[i + 1]) / (R[j + 1] - R[i + 1]) + R[i]) c = !c; return c; };
 
 export class Edge {
-  /** o: { walk, foot, bike, game, ui, A, canvas, mode(), spawn } */
+  /** o: { walk, foot, bike, ground, ui, A, mode() } */
   constructor(o) { Object.assign(this, o); this.trail = []; this.t = 0; this.calm = 0; this.on = false; this.towns = null; const s = document.createElement('style'); s.textContent = CSS; document.head.append(s); this.stop = on('edge', d => this.touch(d)); this.hook(); this.ring = fetch('./data/outline.json').then(r => r.json()).then(d => this.R = d.ring.flat()).catch(() => null); }
-  hook() { const G = this.game.ground ?? this.ground, was = G.keepIn.bind(G); G.keepIn = p => { const x = p.x, z = p.z; was(p); if (Math.hypot(p.x - x, p.z - z) > .012 && !bird.on) this.touch({ x, z, by: this.foot.active ? 'walk' : 'bike' }); }; const A = this.A, res = A.resume; A.resume = () => { this.hide(); res(); }; }
+  hook() { const G = this.ground, was = G.keepIn.bind(G); G.keepIn = p => { const x = p.x, z = p.z; was(p); if (Math.hypot(p.x - x, p.z - z) > .012 && !bird.on) this.touch({ x, z, by: this.foot.active ? 'walk' : 'bike' }); }; const A = this.A, res = A.resume; A.resume = () => { this.hide(); res(); }; }
   /** Metres to the edge, below 0 outside. */
   depth(x, z) { const R = this.R; if (!R) return 1e4; let b = 1e9; for (let i = 0, j = R.length - 2; i < R.length; j = i, i += 2) { const dx = R[i] - R[j], dz = R[i + 1] - R[j + 1], t = Math.max(0, Math.min(1, ((x - R[j]) * dx + (z - R[j + 1]) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(R[j] + dx * t - x, R[j + 1] + dz * t - z); if (d < b) b = d; } return within(R, x, z) ? b : -b; }
   /** Once a frame; it looks twice a second. */
@@ -52,6 +52,6 @@ export class Edge {
   /** Back to where the way was still long, looking the way she came from. */
   back() { const T = this.trail, l = T[Math.max(0, T.length - 4)]; if (!l) return; this.trail = T.slice(0, Math.max(1, T.length - 4)); this.leave(l.x, l.z, l.yaw + Math.PI); }
   /** To a place inside, in whatever way she is about. */
-  leave(x, z, yaw) { this.hide(); if (bird.on) bird.yaw = yaw; this.A.to(x, z, yaw); this.calm = 2; }
+  leave(x, z, yaw) { this.hide(); if (bird.on) bird.yaw = yaw; this.walk.land(x, z, yaw, null); this.calm = 2; }
   async spawn() { const { Spawn } = await import('./spawn.js'); (this.walk.spawner ||= new Spawn(this.walk)).show(this.trail.length ? () => this.back() : null); this.on = false; this.calm = 6; this.box.classList.add('off'); }
 }
