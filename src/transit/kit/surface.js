@@ -2,7 +2,7 @@
 // A room is one mesh in the frame of its station: position, normal, uv in metres along the surface, f (which finish), k (how open the corner is, 0..1).
 import * as THREE from 'three';
 
-export const TUBES = 10, FINISHES = 52;
+export const TUBES = 10, FINISHES = 68;
 /** Kinds of finish, by the number the shader knows them by. */
 export const KIND = { plain: 0, tile: 1, panel: 2, mosaic: 3, concrete: 4, brick: 5, terrazzo: 6, tactile: 7, glow: 8, ribs: 9, stone: 10, metal: 11, ballast: 12, enamel: 2, paint: 0, glass: 13, vault: 4, wood: 14, dark: 15, rail: 16 };
 
@@ -52,7 +52,7 @@ void main() {
   if (kind == 1 || kind == 2 || kind == 3 || kind == 5 || kind == 10) { // laid in pieces, with joints
     vec2 s = C.xy, q = vU / s; float row = floor(q.y); if (C.w > .5) q.x += mod(row, 2.) * .5; vec2 id = floor(q), e = fract(q), m = min(e, 1. - e) * s; vec2 jw = smoothstep(vec2(C.z) - w * .7, vec2(C.z) + w * .7, m); float fade = 1. - smoothstep(.25, .8, max(w.x / s.x, w.y / s.y)), j = min(jw.x, jw.y), h = h1(id + uSeed), h2 = h1(id * 1.7 + 9.3); float amp = kind == 3 ? .5 : kind == 5 ? .3 : kind == 2 ? .05 : .13;
     float mean = clamp((s.x - 2. * C.z) * (s.y - 2. * C.z) / (s.x * s.y), 0., 1.); j = mix(mean, j, fade); c *= 1. + (h - .5) * amp * fade; if (kind == 10) c *= .84 + .32 * fb(vU * 7. + h * 40.); c = mix(B.rgb, c, j); gloss *= mix(1., j, .9 * fade);
-    float tilt = (kind == 2 ? .004 : kind == 3 ? .05 : .014) * step(.02, gloss) * fade; n = normalize(n + tx * (h - .5) * tilt + ty * (h2 - .5) * tilt); // no two tiles hang quite straight: that is what breaks the mirrored lamps
+    float tilt = (n.y > .7 ? .12 : 1.) * (kind == 2 ? .004 : kind == 3 ? .05 : .014) * step(.02, gloss) * fade; n = normalize(n + tx * (h - .5) * tilt + ty * (h2 - .5) * tilt); // no two tiles hang quite straight: that is what breaks the mirrored lamps
     if (kind != 2) { vec2 bev = (1. - smoothstep(vec2(C.z), vec2(C.z + .004), m)) * sign(e - .5) * fade * .35 * j; n = normalize(n + tx * bev.x + ty * bev.y); } }
   else if (kind == 4) { float a = fb(vU * vec2(.8, .5) + uSeed), b = fb(vU * 9.); c *= .72 + .36 * a + .16 * b; vec2 e = abs(fract(vU / C.xy + .5) - .5) * C.xy; if (C.x > 0.) c *= mix(1., .78, 1. - smoothstep(.004, .012 + w.x, min(e.x, e.y))); c *= 1. - .28 * smoothstep(.58, .8, fb(vec2(vU.x * 2.2, vU.y * .22) + 11.)); gloss *= .3; }
   else if (kind == 6) { vec2 q = vU / .011; float fade = 1. - smoothstep(.3, .9, w.x / .011), a = h1(floor(q)), b = h1(floor(q * .47 + 5.)); c *= 1. + fade * ((a > .72 ? .32 : a < .2 ? -.3 : 0.) + (b > .86 ? .25 : 0.)) * .8; vec2 e = abs(fract(vU / C.xy + .5) - .5) * C.xy; float j = smoothstep(C.z, C.z + .002 + w.x, min(e.x, e.y)); c *= mix(1. - .4 * (1. - smoothstep(.2, 1., w.x / .02)), 1., j); vec2 id = floor(vU / C.xy + .5); c *= .96 + .08 * h1(id); gloss *= .75 + .5 * fb(vU * 1.3); }
@@ -75,7 +75,7 @@ void main() {
   gloss *= 1. - .5 * clamp(grime, 0., 1.);
   for (int i = 0; i < 12; i++) if (uBlob[i].w > 0.) { vec3 d = vW - uBlob[i].xyz; if (n.y > .5 && abs(d.y) < .5) nook *= 1. - .62 * exp(-dot(d.xz, d.xz) / (uBlob[i].w * uBlob[i].w)); }
   // the lamps of the room
-  if (n.y > .7) gloss = min(1., gloss * 1.25 + .12 * step(.12, gloss)); /* a floor is polished by all who walk on it */ float rough = mix(.62, .035, gloss), nv = max(dot(n, v), .02), F = 1.; F -= nv; F = F * F * F * F * F; vec3 r = reflect(-v, n), E = vec3(0.), S = vec3(0.);
+  if (n.y > .7) gloss = min(1., gloss * 1.25 + .12 * step(.12, gloss)); /* a floor is polished by all who walk on it */ float rough = mix(.62, n.y > .7 ? .2 : .035, gloss), nv = max(dot(n, v), .02), F = 1.; F -= nv; F = F * F * F * F * F; vec3 r = reflect(-v, n), E = vec3(0.), S = vec3(0.);
   for (int i = 0; i < ${TUBES}; i++) { if (uB[i].w == 0.) break; vec3 a = uA[i].xyz - vP, b = uB[i].xyz - vP; float pw = abs(uB[i].w); if (uB[i].w < 0.) pw *= smoothstep(-.02, .12, max(a.y, b.y)) * smoothstep(-.05, .3, max(a.y, b.y) / (length(cross(a, b)) / max(length(b - a), .01))); /* a lamp in a trough lights what is below it */ vec3 warm = mix(vec3(1., .97, .9), vec3(1., .83, .6), uA[i].w); E += tube(a, b, n) * pw * warm;
     if (gloss > .02 || metal > .5) { vec3 ld = b - a; float rl = dot(r, ld), t = clamp((dot(r, a) * rl - dot(a, ld)) / max(dot(ld, ld) - rl * rl, 1e-4), 0., 1.); vec3 q = a + ld * t; float z = dot(q, r); if (z > 0.) { float d = length(q), off = length(q - r * z) / z, th = .03 / d, wd = th + rough * rough * .9 + length(fwidth(r)) * .3; S += warm * pw * 7. * (th / wd) * exp(-off * off / (wd * wd)); } } }
   vec3 tm = mix((uBox[0].xyz - vP) / r, (uBox[1].xyz - vP) / r, step(0., r)); float hit = min(tm.x, min(tm.y, tm.z)); vec3 hp = vP + r * hit; vec3 env = hit == tm.y ? (r.y > 0. ? uRoom[0] : uRoom[2]) : uRoom[1] * mix(.6, 1., smoothstep(uBox[0].y, uBox[0].y + 1.2, hp.y));
@@ -88,7 +88,7 @@ void main() {
 #endif
   gl_FragColor = vec4(o, glow > .01 ? 0. : 1.);
 #ifdef CLEAR
-  gl_FragColor.a = clamp(.12 + F * .6 + dot(spec * S, vec3(.33)), 0., 1.);
+  if (B.w > .95) { o = c * .035 + spec * (S * .8 + env * .6); gl_FragColor = vec4(o, clamp(.06 + F * .5 + dot(spec * S, vec3(.33)), 0., 1.)); } else gl_FragColor.a = 1.; // the pane itself, or its frame
 #endif
 }`;
 

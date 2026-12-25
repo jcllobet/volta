@@ -19,6 +19,8 @@ export const lozenge = (g, x, y, r, back = '#d0021b', front = '#fff') => { g.sav
 const arrow = (g, x, y, r, a, c = '#fff') => { g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = c; g.lineWidth = r * .26; g.beginPath(); g.moveTo(-r * .8, 0); g.lineTo(r * .7, 0); g.moveTo(r * .1, -r * .62); g.lineTo(r * .74, 0); g.lineTo(r * .1, r * .62); g.stroke(); g.restore(); };
 const chip = (g, x, y, h, line) => { g.fillStyle = line.color; g.fillRect(x, y, h * 1.25, h); text(g, line.id.replace(/[NS]$/, ''), x + h * .625, y + h * .54, h * .72, { w: 700, a: 'center', c: line.text || '#fff' }); return h * 1.25; };
 
+/** A street as a sign has it: what a surveyor added after a comma or in brackets stays out. */
+export const plainStreet = s => (s || '').split(' / ')[0].split(/[,(;]| - in | near | beside /)[0].trim().slice(0, 34);
 export const signs = {
   /** The coloured band with the name, 6 m long. */
   band: (S, line, name, color, text2 = '#fff') => S.put('band' + line.id, 1024, 60, (g, w, h) => { g.fillStyle = color; g.fillRect(0, 0, w, h); const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, 'rgba(255,255,255,.14)'); k.addColorStop(.3, 'rgba(255,255,255,0)'); k.addColorStop(1, 'rgba(0,0,0,.12)'); g.fillStyle = k; g.fillRect(0, 0, w, h); text(g, name, 120, h * .53, h * .62, { c: text2 }); lozenge(g, 820, h / 2, h * .36, '#fff', color); g.fillStyle = 'rgba(0,0,0,.35)'; for (const x of [0, 511, 1022]) g.fillRect(x, 0, 2, h); }),

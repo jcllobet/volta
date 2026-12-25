@@ -4,7 +4,7 @@ import { ICONS } from './blips.js';
 import { metres } from './gps.js';
 import { PLACES } from './spawn-places.js';
 const CSS = `
-.spawn { position: absolute; inset: 0; pointer-events: auto; overflow: auto; background: #0b0d10c9; display: grid; justify-items: center; align-items: start; padding: 4vh 20px 30px; transition: opacity .3s, visibility .3s } .spawn > div { width: min(1080px, 100%) }
+.spawn { position: absolute; inset: 0; pointer-events: auto; overflow: auto; background: #0b0d10c9; display: grid; justify-items: center; align-items: start; padding: 4vh 20px 30px; transition: opacity .3s, visibility .3s } #ui > .spawn:not(.off) { transition: opacity .3s /* seen at once when it comes, or the field takes no focus */ } .spawn > div { width: min(1080px, 100%) }
 .spawn header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap } .spawn h2 { margin: 0; flex: 1 1 260px; font: 700 40px/1 'Archivo Narrow', 'Arial Narrow', sans-serif }
 .spawn button { background: #14161ad9; color: #fff; font-weight: 600; min-height: 44px; padding: 0 18px; border-radius: 22px } .spawn header button:hover { background: #2a2d33 }
 .spawn .find { position: relative; margin: 20px 0 18px } .spawn input { width: 100%; height: 50px; box-sizing: border-box; border: 2px solid #101010; outline: 3px solid var(--paper); border-radius: 0; background: var(--paper); color: #101010; font: 600 18px/1 Cabin, sans-serif; padding: 0 16px; -webkit-user-select: text; user-select: text } .spawn input:focus-visible { outline: 3px solid #ffd23a }

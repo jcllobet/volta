@@ -1,6 +1,6 @@
 // The two platforms with everything that hangs, stands and lies there: the vault of 1926, the lower ceiling of 1972, walls, bands, lamps, tracks and the mouths of the tunnels.
 import { K } from './light.js';
-import { EDGE, TRACK, RAIL, BED, SEA, JOIN, HILL, WALL, WIDE, BAND72, STEP, PLAIN, WHITEWALL, BAND, LIP, BANDTOP, TUBE, BEND, bend, vault, low, track } from './plan.js';
+import { EDGE, TRACK, RAIL, BED, SEA, JOIN, HILL, WALL, WIDE, BAND72, STEP, PLAIN, WHITEWALL, BAND, LIP, BANDTOP, TUBE, BEND, bend, vault, low, track, FAR, OUT } from './plan.js';
 
 const STEEL = { c: 0xb4b3ae, gl: .78, k: K.STEEL }, DARK = { c: 0x2a2724, gl: .45 }, IRON = { c: 0x2b211b, gl: .5 }, WHITE = { c: 0xdcd9d0, gl: .55 }, RIBST = { c: 0x55534e, gl: .6, k: K.STEEL }, DULL_ = { c: 0x7d7b76, gl: .6, k: K.STEEL };
 const PITCH = 2.4, HEIGHTS = { 1: [6, 4, 5, 6, 5, 7, 7, 6, 4, 4], '-1': [8, 6, 2, 5, 5, 6, 5, 8, 3, 6], new: { 1: [3, 4, 3], '-1': [4, 3, 4, 7] } }; // where the yellow begins, in boards of 15.2 cm: it jumps from one panel to the next
@@ -77,7 +77,6 @@ export function platforms(B, at, S) {
 
 /** A bar of rectangular section along the tracks, following track i. */
 function bar(B, i, [x0, y0, x1, y1], z0, z1, o, along = 0) { const move = i === null ? null : (x, y, z) => [x + track(i, z), y, z], m = { smooth: false, move, along: along || z1 - z0 }, X = (x0 + x1) / 2, Y = (y0 + y1) / 2; B.sweep([[x0, y1], [x1, y1]], z0, z1, [X, 99], o.top || o, m); B.sweep([[x0, y0], [x0, y1]], z0, z1, [-99, Y], o, m); B.sweep([[x1, y0], [x1, y1]], z0, z1, [99, Y], o, m); if (!o.sunk) B.sweep([[x0, y0], [x1, y0]], z0, z1, [X, -99], o, m); }
-export const FAR = -112, OUT = SEA + 60;
 function tracks(B, runs) { const from = runs[0][1] === HILL ? HILL : runs[0][0], to = runs[runs.length - 1][1], last = Math.min(to, SEA + 30);
   const rust = { c: 0x3b2c24, gl: .25, k: K.GRIME, y: 40, seed: 5, sunk: true, top: { c: 0x5a544d, gl: .5, k: K.STEEL } }, foot = { c: 0x40301f, gl: .2, sunk: true };
   for (const i of [0, 1]) for (const g of [-.7535, .7535]) for (const [a, b, d] of runs) { bar(B, i, [g - .036, RAIL - .045, g + .036, RAIL], a, b, rust, d); bar(B, i, [g - .010, RAIL - .12, g + .010, RAIL - .045], a, b, { ...rust, top: null }, d); bar(B, i, [g - .065, RAIL - .15, g + .065, RAIL - .12], a, b, foot, d);
@@ -114,7 +113,7 @@ const arch = Array.from({ length: 25 }, (_, i) => { const t = Math.PI * i / 24; 
 /** The old tunnel towards Jaume I: its lining, its lamps low on the side of track 1, cables, coils and the cupboard in the niche. */
 export const deep = Array.from({ length: 10 }, (_, i) => { const z = SEA + 6 + i * 5.4; return { a: [3.2, -.35, z - .3], b: [3.2, -.35, z + .3], color: [1, .97, 1], power: 14, width: .03 }; });
 export function tunnel(B) {
-  tracks(B, [[SEA, OUT, 0]]); B.sweep([[3.36, BED], ...arch, [-3.36, BED]], SEA, OUT, [0, 1], { k: K.OLD, c: 0x221d1b, seed: 90 }, { along: 1.5, move: (x, y, z) => [x, z > SEA + .8 ? Math.min(y, 3.55) : y, z], uv: (p, i, z) => [i ? 1.7 + i * .4 : 0, z] });
+  tracks(B, [[SEA, OUT, 0]]); B.sweep([[3.36, BED], ...arch, [-3.36, BED]], SEA, OUT, [0, 1], { k: K.OLD, c: 0x221d1b, seed: 90 }, { along: 1.5, move: (x, y, z) => [x, z > SEA + .8 ? Math.min(y, 3.55) : y, z], uv: (p, i, z) => [i ? 1.7 + i * .4 : 0, z] }); collar(B, [[3.36, BED], ...arch.map(([x, y]) => [x, Math.min(y, 3.55)]), [-3.36, BED]], OUT, 1);
   const wallX = y => y < .85 ? 3.36 : 3.36 * Math.sqrt(Math.max(0, 1 - ((y - .85) / 3.02) ** 2)), on = (y, z, d = .05) => [wallX(y) - d, y, z], CAB = { c: 0x0e0c0c, gl: .3 }, YEL = { c: 0xf0c83a, gl: .4 };
   for (const [y, w, r, c] of [[2.62, .10, .016, 0x0e0c0c], [1.62, .12, .02, 0x0e0c0c], [1.48, .16, .024, 0x120f10], [1.30, .14, .02, 0x0e0c0c], [1.12, .18, .026, 0x120f10], [.62, .2, .03, 0x0e0c0c], [.40, .22, .026, 0x17120f], [-.62, .08, .035, 0x1b1213], [-.74, .06, .03, 0x2a1420], [-.86, .05, .035, 0x14100f]]) for (const s of [1, -1]) B.tube(range(SEA + .2, SEA + 40, 1.6).map((z, i) => { const p = on(y + w * Math.sin(i * 1.3 + y * 7) * .5 - w * .6 * Math.abs(Math.sin(i * 1.57)), z); return [p[0] * s, p[1], p[2]]; }), r, { c, gl: .3 }, 5);
   for (const [z, k] of [[SEA + .35, 0], [SEA + .55, 1], [SEA + .8, 2], [SEA + 3.9, 3]]) B.tube([-1.1, -.4, .3, 1.0, 1.7, 2.3 - k * .2].map((y, i) => on(y, z + .10 * Math.sin(i * 2.1 + k))), .028, CAB, 6);
@@ -141,8 +140,11 @@ function ends(B, at) {
   for (let k = 0; k + 1 < zs.length; k++) { const [a, b] = [zs[k], zs[k + 1]], l = z => Math.min(track(0, z) - 1.95, -3.34 + Math.max(0, HILL - 6 - z) * .0 + 0), q = z => Math.max(track(1, z) + 1.95, z > HILL - 12 ? 3.34 : -99); B.quad([[l(a), BED, a], [l(b), BED, b], [l(b), top, b], [l(a), top, a]], [1, 0, 0], soot, [[0, a], [0, b], [4.6, b], [4.6, a]]); B.quad([[q(a), BED, a], [q(b), BED, b], [q(b), top, b], [q(a), top, a]], [-1, 0, 0], soot, [[0, a], [0, b], [4.6, b], [4.6, a]]); B.quad([[l(a), top, a], [q(a), top, a], [q(b), top, b], [l(b), top, b]], [0, -1, 0], { ...soot, z: 0 }); }
   for (const z of range(HILL - 14, HILL - 1.3, 1.25)) B.box([-3.4, top - .22, z], [3.4, top, z + .3], { c: 0x0f0d0c, gl: .1 }); B.box([-4.2, top - .1, HILL - 1.66], [4.2, 4.0, HILL - 1.56], { c: 0x0f0d0c, gl: .1 });
   for (let k = 0; k + 1 < zs.length; k++) { const a = zs[k], b = zs[k + 1]; if (b > -60) break; const m = z => (track(0, z) + track(1, z)) / 2; for (const e of [-.22, .22]) B.quad([[m(a) + e, BED, a], [m(b) + e, BED, b], [m(b) + e, top, b], [m(a) + e, top, a]], [e, 0, 0], soot, [[0, a], [0, b], [4.6, b], [4.6, a]]); if (b + 2 > -60) B.quad([[m(b) - .22, BED, b], [m(b) + .22, BED, b], [m(b) + .22, top, b], [m(b) - .22, top, b]], [0, 0, 1], soot); }
+  collar(B, [[track(1, FAR) + 1.95, BED], [track(1, FAR) + 1.95, top], [track(0, FAR) - 1.95, top], [track(0, FAR) - 1.95, BED]], FAR, -1);
   for (const s of [1, -1]) { mirror(s * 3.40, s > 0 ? 2.30 : 1.45, HILL + .1, s); board(B, at, 'view', [s * 3.60, 1.66, HILL - .02], .40, .27, [0, 0, 1], [1, 0, 0], { z: 40 }); B.box([s * 3.60 - .2, 1.52, HILL - .12], [s * 3.60 + .2, 1.80, HILL - .03], { c: 0x2a2f38 });
     for (const [z0, z1] of [[HILL - .8, HILL + .6]]) { const x = s * (EDGE + .10); for (const y of [.12, 1.05]) B.box([x - .02, y - .02, z0], [x + .02, y + .02, z1], { c: 0xd4d1c8, gl: .5 }); for (const z of range(z0, z1 + .01, .13)) B.box([x - .012, .02, z - .012], [x + .012, 1.05, z + .012], { c: 0xd4d1c8, gl: .5 }); } }
 }
+/** The rough face round an opening, seen from the tunnel that goes on behind it (src/transit/tunnel.js). */
+function collar(B, L, z, to) { const mid = (Math.min(...L.map(p => p[0])) + Math.max(...L.map(p => p[0]))) / 2, o = L.map(([x, y]) => [mid + (x - mid) * 1.7, y > 2 ? y + 2 : y]), c = { c: 0x1d1917, gl: .15 }; for (let i = 0; i + 1 < L.length; i++) { const q = [L[i], L[i + 1], o[i + 1], o[i]].map(([x, y]) => [x, y, z]); B.quad(q, [0, 0, to], c); B.quad(q.reverse(), [0, 0, to], c); } }
 export const GLIM = []; // the small lamps of the tunnels, [x, y, z, along x, along z]
-for (const z of range(SEA + 6, OUT - 4, 5.4)) GLIM.push([3.24, -.35, z, 0, 1]); for (const z of range(-100, HILL - 8, 5.6)) { GLIM.push([track(0, z) - 1.86, -.35, z]); GLIM.push([track(1, z) + 1.86, -.1, z]); }
+for (const z of range(SEA + 6, OUT - 4, 5.4)) GLIM.push([3.24, -.35, z, 0, 1]); for (const z of range(FAR + 4, HILL - 8, 5.6)) { GLIM.push([track(0, z) - 1.86, -.35, z]); GLIM.push([track(1, z) + 1.86, -.1, z]); }

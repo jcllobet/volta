@@ -16,7 +16,7 @@ const RUNS = {
 try {
   if (!fs.existsSync(path.join(ROOT, 'src/transit/special/urquinaona.js'))) await p.route('**/transit/special/list.js*', r => r.fulfill({ contentType: 'text/javascript', body: 'export const OWN = {};' })); // until its own file is there, the kit builds it from the facts
   await p.goto(`http://127.0.0.1:${s.port}/index.html`); await p.waitForFunction(() => window.LDN?.below || document.querySelector('.err')?.textContent, null, { timeout: 200000 }); console.log(sec(), 'ready'); await say(() => { document.getElementById('ui').style.display = 'none'; });
-  try { const m = await import('./ride-more.mjs'); Object.assign(RUNS, m.runs({ say, live, show, pic, keys, wait, state })); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }
+  try { const m = await import('./ride-more.mjs'); Object.assign(RUNS, m.runs({ say, live, show, pic, keys, wait, state, shot: f => p.screenshot({ path: f, type: 'jpeg', quality: 80 }) })); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }
   for (const n of want.length ? want : ['arrive', 'tunnel']) { try { console.log(sec(), n, JSON.stringify(await RUNS[n]())); } catch (e) { console.log(n, 'FAILED', e.message.slice(0, 900)); code = 1; } }
 } catch (e) { console.log('FAILED', e.message.slice(0, 900)); code = 1; }
 console.log('errors', JSON.stringify([...new Set(g.errors)].slice(0, 5)).slice(0, 2500)); await Promise.race([g.close(), new Promise(r => setTimeout(r, 3000))]); s.close(); process.exit(code);

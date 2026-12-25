@@ -75,7 +75,12 @@ export class Foot {
   /** Into the saddle at once. */
   back() { const B = this.bike; this.floor = this.car = this.at = this.sat = null; this.unhold(); this.loss.stop(); this.ask.close(); this.ask.wind(null); this.on = false; this.act = this.shot = this.left = null; this.meter = true; this.wind = 1; B.root.visible = true; B.hero.riding = true; B.hands.visible = true; B.hero.film = null; B.setView(B.view); this.ui.hint(''); this.h = ''; }
   /** Another bike, out of the station she stands at. */
-  hire(d) { const p = this.pos; let s = null, bd = 9; for (const q of d.slots) { const r = Math.hypot(q.b.x - p.x, q.b.z - p.z); if (!q.b.gone && r < bd) { bd = r; s = q; } } if (!s) return false; if (this.left && !this.left.dock) return this.ui.toast('One hire at a time', 'Your bike is still out there, and the meter runs.', '', 3200), false; s.b.gone = true; if (this.props.dockPosts) this.props.dockPosts.dirty = true; this.bike.root.visible = true; this.left = { x: s.b.x, z: s.b.z, yaw: s.b.yaw, y: KERB, roll: 0, how: 'dock', dock: d, slot: s, t: 0 }; this.set(); return this.mount(); }
+  hire(d) { const p = this.pos; let s = null, bd = 9; for (const q of d.slots) { const r = Math.hypot(q.b.x - p.x, q.b.z - p.z); if (!q.b.gone && r < bd) { bd = r; s = q; } } if (!s) return false; if (this.left && !this.left.dock) return this.ui.toast('One hire at a time', 'Your bike is still out there, and the meter runs.', '', 3200), false; s.b.gone = true; if (this.props.dockPosts) this.props.dockPosts.dirty = true; this.bike.root.visible = true; this.left = { x: s.b.x, z: s.b.z, yaw: s.b.yaw, y: KERB, roll: 0, how: 'dock', dock: d, slot: s, t: 0 }; this.set(); return this.near() ? this.mount() : this.reach(); }
+  /** The last steps to a bike of the station that is a little out of reach. */
+  reach() {
+    const p = this.pos, x = p.x, z = p.z, y = this.yaw; this.beside(); const u = p.x, w = p.z, d = Math.hypot(u - x, w - z), to = Math.atan2(u - x, z - w), len = d / PACE.walk; p.set(x, 0, z); this.yaw = y;
+    this.start('reach', len, { move: (t, dt) => { const k = clamp(t / len, 0, 1); p.set(lerp(x, u, k), 0, lerp(z, w, k)); this.yaw += angleTo(this.yaw, to) * (1 - Math.exp(-dt * 9)); this.far += PACE.walk * dt / strideOf(PACE.walk); }, pose: () => gait({ t: this.t, cycle: this.far, v: PACE.walk, turn: 0, air: 0, vy: 0, slow: 0, puff: 0 }), end: () => this.mount() }); return true;
+  }
 
   // ---- doing things
   start(name, len, { pose, move, end, bike }) { this.v = this.turning = 0; return new Promise(ok => { this.act = { name, len, t: 0, pose, move, bike, end: () => { end?.(); ok(name); } }; this.tick(0); }); }
