@@ -1,6 +1,6 @@
 // Does traffic keep to its side of the road (SIDE in src/city.js), and do the signs tell the truth?
 //   node tools/right.mjs [traffic] [parked] [signs]     all three if nothing is named
-// traffic: 60 s at six places, every moving vehicle five times a second. parked: which way every parked car faces. signs: public/data/signs.json against the street graph.
+// traffic: 60 s at six places, every moving vehicle five times a second. parked: which way every parked car faces. signs: public/data/signs.json against the street graph (MAP=folder with streets, ground and buildings .json if public/data holds cells).
 import { play } from './game.mjs'; import { SIDE } from '../src/city.js';
 const want = process.argv.slice(2), on = k => !want.length || want.includes(k); let failed = 0;
 const say = (name, bad, note) => { if (bad) failed++; console.log(`${bad ? 'FAIL' : 'ok  '} ${name}: ${note}`); };
@@ -21,5 +21,5 @@ if (on('traffic') || on('parked')) {
   if (on('parked')) { const r = await g.p.evaluate(SIDE => { const S = LDN.streets; let n = 0, back = 0; const where = {}; for (const L of S.parking.cars) for (const q of L) { const g = S.nearest(q.x, q.z, 12, 7); if (!g) continue; const f = Math.sin(q.yaw) * g.dx - Math.cos(q.yaw) * g.dz; if (Math.abs(f) < .7) continue; /* the nearest street is another one */ n++; const right = (q.z - g.z) * g.dx - (q.x - g.x) * g.dz > 0, way = S.one[g.e] || right === SIDE > 0 ? 1 : -1; if (f * way < 0) { back++; const k = S.names[S.name[g.e] - 1] || 'street ' + g.e; where[k] = (where[k] || 0) + 1; } } return { n, back, where }; }, SIDE); say('Parked cars', r.back > r.n * .002, `${r.back} of ${r.n} stand backwards ${r.back ? JSON.stringify(r.where).slice(0, 300) : ''}`); }
   if (g.errors.length) console.log('  errors:', [...new Set(g.errors)].slice(0, 4)); await g.close();
 }
-if (on('signs')) for (const [name, bad, note] of (await import('./signs.mjs')).check()) say(name, bad, note);
+if (on('signs')) for (const [name, bad, note] of (await import('./signs.mjs')).check(process.env.MAP)) say(name, bad, note);
 process.exit(failed ? 1 : 0);

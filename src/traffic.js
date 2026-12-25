@@ -27,8 +27,8 @@ export class Traffic {
   }
   get p() { return this.people.p; } get np() { return this.people.np; } get walkers() { return this.people.walkers; } get touch() { return this.people.touch; }
   async load(say) { const f = (id, o) => new Fleet(this.scene, id, [], { live: true, ...o }).load().then(r => { say?.(); return r; }), P = this.people.load(say); for (const t of this.types) { const big = t.L > 6; t.fleet = await f(t.id, { near: big ? 42 : 30, far: 300, maxNear: big ? 6 : 8, maxFar: 26 }); } await P; this.lines = await fetch('./data/buslines.json').then(r => r.json()).then(o => o.n === this.s.n ? new Set(o.ways) : null).catch(() => null); }
-  /** Bus stops: every stop belongs to the lane that comes past it. */
-  stops(L) { const S = this.s; this.halts.clear(); for (const o of L) { if (o.gone) continue; const g = S.nearest(o.x, o.z, 30, 6); if (!g) continue; const right = (o.z - g.z) * g.dx - (o.x - g.x) * g.dz > 0, d = S.one[g.e] || right === SIDE > 0 ? 1 : -1; if (!this.halts.has(g.e)) this.halts.set(g.e, []); this.halts.get(g.e).push({ s: g.s, d }); } }
+  /** Bus stops, all at once or as the cells come and go (gone: these are taken away): every stop belongs to the lane that comes past it. */
+  stops(L, gone) { const S = this.s; for (const o of L) { if (o.gone) continue; const g = S.nearest(o.x, o.z, 30, 6); if (!g) continue; const right = (o.z - g.z) * g.dx - (o.x - g.x) * g.dz > 0, d = S.one[g.e] || right === SIDE > 0 ? 1 : -1, A = (this.halts.get(g.e) || []).filter(q => q.o !== o); if (!gone) A.push({ o, s: g.s, d }); this.halts.set(g.e, A); } }
   rnd() { return hash(this.k++, 991); }
   clear() { this.v.length = 0; this.people.clear(); for (const t of this.types) t.n = 0; }
   spawnCar(x, z, near) {
