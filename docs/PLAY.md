@@ -1,0 +1,24 @@
+# The game on top of the ride
+
+Everything is in `src/play/`. `src/main.js` makes one `Play` (index.js), calls `before()` ahead of the bike, `step(dt, clock)` after it and `frame(dt, seen)` once a picture. Nothing in `src/bike.js` is changed: `tricks.js` wraps `bike.update`, `bike.camera`, `bike.place`, `feel.frame` and `traffic.hit`, and hands the ride back whenever both wheels are down.
+
+| File | What |
+|---|---|
+| `tricks.js` | The bike on one wheel, in the air, on an edge, on its side. One method for each: ground, air, wheelie, stoppie, grind, castell, down |
+| `poses.js` | The body in each trick, from outside (`poser`, called by `hero.js`) and through her own eyes (`Own`) |
+| `course.js`, `spots.js` | Kerbs, benches, and what was set down by hand: 22 ramps, ledges and steps, 14 gaps, 6 runs. `streets.height` knows them |
+| `score.js`, `fare.js` | Sums without pictures. `node tools/play/check.mjs` tests them |
+| `deeds.js`, `heat.js` | Points of the city, and the Guardia Urbana |
+| `runs.js`, `dares.js`, `lesson.js`, `gaps.js` | Goals. All of them count through `Play.count(what, n, max)` |
+| `day.js` | `DAY.speed`: 1 second is 30 of the city. The sun, the meter and the hire go by it |
+| `bus.js` | Events between this and the street (react, honk, thieves). Not ours: see the list at its top |
+
+## Rules of the points
+Value of a chain = sum of its tricks x how many. Banked .42 s after both wheels are down and nothing else has begun; lost in a fall. The same trick again gives three quarters, never under a fifth. 5,000 points fill the special bar.
+
+## Tariff
+Bicing, electric bike, flat rate since 16 January 2026 (bicing.barcelona/tarifes, seen 25 December 2026). Read as: 0.40 for the first half hour as a whole, 1.04 for each further half hour that has begun up to two hours, 5.75 for each hour that has begun after that. So 29 min 0.40, 31 min 1.44, 95 min 3.52, 130 min 9.27.
+
+## Tests
+`node tools/play/check.mjs` does the sums without a browser. `node tools/play/robot.mjs <script>` plays the real game with key events and saves pictures and films under `work/tricks/`:
+`lesson.mjs` the six steps with keys alone, `tricks.mjs` every trick, `body.mjs` through her own eyes, falls into walls, walking back, `ramps.mjs` all that was set down, `run.mjs` two minutes at the MACBA, `reach.mjs` can everything in a run be ridden to, `hire.mjs` bill, police, the day, `pad.mjs` a gamepad, a dare, milliseconds.
