@@ -8,6 +8,7 @@ export async function start(G) {
   const below = G.below = new Below(G);
   below.card = below.use(new Card(below)); below.lifts = below.use(new Lifts(below)); below.trains = below.use(new Trains(below)); below.trains.start().catch(e => console.error('trains', e)); // the trains first: their doors are where people go
   below.riders = below.use(new Riders(below)); below.echo = below.use(new Echo(below));
+  import('./special/urquinaona/street.js').then(m => m.stand(below.street)).catch(e => console.error('street of Urquinaona', e));
   await buses(G);
   below.use(below.air = await new Air(G).start());
   return below;
