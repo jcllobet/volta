@@ -7,7 +7,7 @@ const LEAD = { metro: 40, rail: 60, funicular: 60, bus: 30 }, TAIL = { metro: 25
 const WINDOW = 40, clamp = (v, a, b) => v < a ? a : v > b ? b : v, sum = d => { let a = 0; return d.map(v => a += v); };
 const breath = () => new Promise(r => setTimeout(r));
 
-export const T = { ready: false, pieces: [], kinds: [], lines: [], stops: [], stations: new Map(), entrances: [], feeds: [], tracks: [], patterns: [], profiles: [], ground: () => 0 };
+export const T = { ready: false, pieces: [], kinds: [], lines: [], stops: [], stations: new Map(), entrances: [], feeds: [], tracks: [], patterns: [], profiles: [], /** The height of the street, for buses; nought until the game gives it. */ ground: null };
 let loading = null;
 
 /** Loads the whole net, once, in small steps beside the game. `read(name)` gives the parsed file. */
@@ -183,7 +183,7 @@ export function point(W, m, o = {}) {
   if (W.y) { // on rails: a smooth curve
     const a = t * t, b = a * t, h0 = 2 * b - 3 * a + 1, h1 = (b - 2 * a + t) * L, h2 = 3 * a - 2 * b, h3 = (b - a) * L; o.x = h0 * W.x[lo] + h1 * W.tx[lo] + h2 * W.x[hi] + h3 * W.tx[hi]; o.z = h0 * W.z[lo] + h1 * W.tz[lo] + h2 * W.z[hi] + h3 * W.tz[hi]; o.y = W.y[lo] + (W.y[hi] - W.y[lo]) * t;
     o.yaw = Math.atan2(W.tx[lo] + (W.tx[hi] - W.tx[lo]) * t, -(W.tz[lo] + (W.tz[hi] - W.tz[lo]) * t)); o.pitch = Math.atan(W.ty[lo] + (W.ty[hi] - W.ty[lo]) * t);
-  } else { o.x = W.x[lo] + (W.x[hi] - W.x[lo]) * t; o.z = W.z[lo] + (W.z[hi] - W.z[lo]) * t; o.y = T.ground(o.x, o.z); o.yaw = Math.atan2(W.x[hi] - W.x[lo], W.z[lo] - W.z[hi]); o.pitch = 0; }
+  } else { o.x = W.x[lo] + (W.x[hi] - W.x[lo]) * t; o.z = W.z[lo] + (W.z[hi] - W.z[lo]) * t; o.y = T.ground ? T.ground(o.x, o.z) : 0; o.yaw = Math.atan2(W.x[hi] - W.x[lo], W.z[lo] - W.z[hi]); o.pitch = 0; }
   return o;
 }
 const A = {}, B = {};
