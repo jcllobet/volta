@@ -1,7 +1,7 @@
-// The film's ride frame by frame: she waits at Urquinaona, the train comes in, she walks in, rides over Jaume I to Barceloneta and gets off. node tools/transit/stage.mjs [9000|2100] [seconds between pictures]; pictures in work/film/stage-<series>
+// The film's ride frame by frame: she waits at Urquinaona, the train comes in, she walks in, rides over Jaume I to Barceloneta and gets off. node tools/transit/stage.mjs [9000|2100] [seconds between pictures]; pictures in work/film/stage-<series>; DIST=work/dist: in the built game
 import fs from 'node:fs'; import path from 'node:path'; import { open } from '../chrome.mjs'; import { serve } from '../serve.mjs';
 const series = process.argv[2] || '9000', gap = +(process.argv[3] || 2), D = path.join('work/film', 'stage-' + series); fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D, { recursive: true });
-const s = await serve(), g = await open('about:blank', { w: 1280, h: 720 }), p = g.p, say = (f, a) => p.evaluate(f, a), t0 = Date.now(); let k = 0, code = 0; p.setDefaultTimeout(170000);
+const s = await serve(...(process.env.DIST ? [path.resolve(process.env.DIST)] : [])), g = await open('about:blank', { w: 1280, h: 720 }), p = g.p, say = (f, a) => p.evaluate(f, a), t0 = Date.now(); let k = 0, code = 0; p.setDefaultTimeout(170000);
 const pic = async n => { const u = await say(() => STAGE.draw()); fs.writeFileSync(path.join(D, `${String(k++).padStart(3, '0')}-${n}.jpg`), Buffer.from(u.split(',')[1], 'base64')); }, log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', ...a);
 const info = () => say(() => { const F = LDN.foot, r = STAGE.run; return { left: +STAGE.left.toFixed(2), open: +r.open.toFixed(2), v: +r.v.toFixed(1), stop: r.stop?.station || '', aboard: STAGE.aboard, at: F.at ? [F.at.x, F.at.z].map(v => +v.toFixed(2)) : null, y: +F.y.toFixed(2) }; });
 try {
