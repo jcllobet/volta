@@ -2,7 +2,7 @@
 //   hint(), key(name)   what E does at a door; src/play/foot.js asks both while she walks
 //   step(dt)            once a step of the world: puts up the signs round her
 //   jump(id)            sets her down in front of a door
-import { on } from '../bus.js'; import { isReady } from '../../outline.js'; import { progress, dreamOpen } from './progress.js'; import { PLAYS } from './plays.js'; import { Bells } from './bells.js'; import { AS } from './families.js';
+import { on } from '../bus.js'; import { isReady } from '../../outline.js'; import { progress, dreamOpen } from './progress.js'; import { PLAYS } from './plays.js'; import { Bells } from './bells.js'; import { AS } from './families.js'; import { placeOf } from './place.js';
 const SCRIPTS = new Set(PLAYS), REACH = 3.2, SEEN = 150, GONE = 210, clean = s => s.replace(/[<&]/g, ''), many = n => n === 1 ? 'One open role' : `${n} open roles`;
 /** Is there an interview written by hand for this company? Only those can be the dream startup. */
 export const plays = id => SCRIPTS.has(id);
@@ -10,7 +10,7 @@ export const plays = id => SCRIPTS.has(id);
 function wall(S, x, z, ux, uz, most) { for (let k = 0; k < most; k += .3) { const p = { x: x + ux * k, z: z + uz * k }, h = S.resolve({ ...p }, .4); if (!h || h.loose) continue; const tx = -h.nz, tz = h.nx; if ([-1.1, 1.1].every(s => { const q = S.resolve({ x: p.x + tx * s, z: p.z + tz * s }, .7); return q && !q.loose && q.nx * h.nx + q.nz * h.nz > .8; })) return { x: p.x + h.nx * h.hit - h.nx * .4, z: p.z + h.nz * h.hit - h.nz * .4, nx: h.nx, nz: h.nz, far: k }; } return null; }
 
 export class Door {
-  /** o: foot, bike, streets, scene, ui, sound, firsts, gps() the map or null, night(), jumpTo(x, z, yaw), play(id, { dream, job, rang }) the interview itself */
+  /** o: foot, bike, streets, scene, ui, sound, firsts, entries(x, z, r) the front doors of the houses about a place, gps() the map or null, night(), jumpTo(x, z, yaw), play(id, { dream, job, rang, place }) the interview itself */
   constructor(o) { Object.assign(this, o); this.at = null; this.inside = false; this.all = new Map(); this.t = 0; this.told = new Set(); this.quiet = 25; this.bells = new Bells(o); on('wantinterview', e => this.lead(e.company)); on('arrived', e => { if (e.kind === 'interview') this.lead(e.id); }); on('goal', e => { if (this.at && e.kind !== 'door' && e.kind !== 'police') this.forget(); }); on('onfoot', e => { if (e.on) this.sign(); }); }
   get firms() { return this.gps()?.companies; }
   /** The door of a company: the wall nearest to its place that can be reached from the street. `wx, wz` on the wall, `nx, nz` out of it, x, z where one stands to ring. Without a wall it is a post beside the street (free). */
@@ -19,10 +19,17 @@ export class Door {
     for (const [i, [ux, uz]] of L.entries()) { const w = wall(S, q.x, q.z, ux, uz, i || d < 1.5 ? 34 : d + 30); if (!w) continue; const e = Math.hypot(w.x - c.x, w.z - c.z); if (e < bd) { bd = e; b = w; } }
     if (!b) { const o = (S.w[q.e] || 4) / 2 + 2.2, x = q.x - q.dz * o, z = q.z + q.dx * o, nx = q.dz, nz = -q.dx; return { x: x + nx, z: z + nz, yaw: Math.atan2(-nx, nz), wx: x, wz: z, nx, nz, free: true }; } return { x: b.x + b.nx, z: b.z + b.nz, yaw: Math.atan2(-b.nx, b.nz), wx: b.x, wz: b.z, nx: b.nx, nz: b.nz };
   }
-  /** The door of c as it is known now; looked up again once its house stands, and moved along the wall when another company's bell is there already. */
+  /** Room for sign and bell beside a real front door: to its left, to its right, then further out, where no other company has them already. Null when there is no wall for it. */
+  beside(c, E) {
+    const S = this.streets, rx = E.nz, rz = -E.nx, taken = [...this.all.values()].filter(D => D.entry === E).map(D => D.slot), solid = o => { const q = S.resolve({ x: E.x + rx * o + E.nx * .25, z: E.z + rz * o + E.nz * .25 }, .4); return q && !q.loose && q.nx * E.nx + q.nz * E.nz > .8; };
+    for (let j = 0; j < 12; j++) { const s = j & 1 ? 1 : -1, p = s * (E.w / 2 + .5 + (j >> 1) * 1.35), a = p + s * .62; if (taken.includes(j) || !solid(p) || !solid(a)) continue; return { id: c.id, c, name: c.name, sure: true, entry: E, slot: j, side: -s, wx: E.x + rx * a, wz: E.z + rz * a, nx: E.nx, nz: E.nz, x: E.x + rx * p * .7 + E.nx * 1.1, z: E.z + rz * p * .7 + E.nz * 1.1, yaw: Math.atan2(-E.nx, E.nz) }; } return null;
+  }
+  /** The door of c as it is known now; looked up again once its house stands: the nearest real front door, and only without one a wall, moved along when another company's bell is there already. */
   door(c) {
-    let D = this.all.get(c.id); if (D?.sure || D && !isReady(c.x, c.z)) return D; D = { id: c.id, c, name: c.name, ...Door.of(this.streets, c), sure: isReady(c.x, c.z) };
+    let D = this.all.get(c.id); if (D?.sure || D && !isReady(c.x, c.z)) return D; if (isReady(c.x, c.z)) for (const [, E] of this.entries(c.x, c.z, 34).map(E => [Math.hypot(E.x - c.x, E.z - c.z), E]).sort((a, b) => a[0] - b[0]).slice(0, 4)) if (D = this.beside(c, E)) { this.all.set(c.id, D); return D; }
+    D = { id: c.id, c, name: c.name, ...Door.of(this.streets, c), sure: isReady(c.x, c.z) };
     if (!D.free) for (const s of [0, 1.7, -1.7, 3.4, -3.4, 5.1, -5.1]) { const x = D.wx - D.nz * s, z = D.wz + D.nx * s; if ([...this.all.values()].some(o => o.id !== c.id && o.nx !== undefined && Math.hypot(o.wx - x, o.wz - z) < 1.5)) continue; const w = s ? wall(this.streets, x + D.nx * 1.5, z + D.nz * 1.5, -D.nx, -D.nz, 3) : { x, z, nx: D.nx, nz: D.nz }; if (!w) continue; Object.assign(D, { wx: w.x, wz: w.z, nx: w.nx, nz: w.nz, x: w.x + w.nx, z: w.z + w.nz, yaw: Math.atan2(-w.nx, w.nz) }); break; }
+    if (!D.free && isReady(c.x, c.z)) for (const s of [1, -1]) if ([1.15, 1.9, 2.65].every(o => { const x = D.wx + D.nz * o * s, z = D.wz - D.nx * o * s, q = this.streets.resolve({ x: x + D.nx * .25, z: z + D.nz * .25 }, .4); return q && !q.loose && q.nx * D.nx + q.nz * D.nz > .8; })) { D.side = s; D.leaf = true; break; } // a house without a door gets one
     this.all.set(c.id, D); return D;
   }
   lead(id) {
@@ -34,7 +41,7 @@ export class Door {
   forget() { this.at = null; this.gps()?.remove('door'); }
   async jump(id) { const c = this.firms?.get(id); if (!c) return; let D = this.door(c); await this.jumpTo(D.x, D.z, D.yaw); for (let i = 0; i < 100 && !isReady(c.x, c.z); i++) await new Promise(r => setTimeout(r, 100)); D = this.door(c); const v = this.view(D); await this.jumpTo(v.x, v.z, v.yaw); }
   /** Beside the bell and looking along the wall: then its sign and the panel are in the picture and she does not stand before them. The bell hangs to one side of the sign, that side is tried first. */
-  view(D) { const S = this.streets; for (const [k, n, to] of [[-2.3, 1.7, .3], [-1.9, 1.4, .3], [2, 1.7, -1.4], [-2.3, 2.3, .3], [1.6, 1.4, -1.4]]) { const x = D.wx - D.nz * k + D.nx * n, z = D.wz + D.nx * k + D.nz * n, free = (a, b) => { const q = { x: a, z: b }; return !S.resolve(q, .35) && !S.bumpPosts(q, .35); }, dx = D.wx - D.nz * to + D.nx * .6 - x, dz = D.wz + D.nx * to + D.nz * .6 - z, l = Math.hypot(dx, dz); if (free(x, z) && free(x - dx / l, z - dz / l) && S.clear(D.x, D.z, x, z)) return { x, z, yaw: Math.atan2(dx, -dz) }; } return { x: D.x + D.nx * .8, z: D.z + D.nz * .8, yaw: D.yaw }; }
+  view(D) { const S = this.streets; const f = D.side || 1; for (const [k0, n, t0] of [[-2.3, 1.7, .3], [-1.9, 1.4, .3], [2, 1.7, -1.4], [-2.3, 2.3, .3], [1.6, 1.4, -1.4]]) { const k = k0 * f, to = t0 * f; const x = D.wx - D.nz * k + D.nx * n, z = D.wz + D.nx * k + D.nz * n, free = (a, b) => { const q = { x: a, z: b }; return !S.resolve(q, .35) && !S.bumpPosts(q, .35); }, dx = D.wx - D.nz * to + D.nx * .6 - x, dz = D.wz + D.nx * to + D.nz * .6 - z, l = Math.hypot(dx, dz); if (free(x, z) && free(x - dx / l, z - dz / l) && S.clear(D.x, D.z, x, z)) return { x, z, yaw: Math.atan2(dx, -dz) }; } return { x: D.x + D.nx * .8, z: D.z + D.nz * .8, yaw: D.yaw }; }
 
   // ---- signs and bells round her
   step(dt) {
@@ -60,7 +67,7 @@ export class Door {
   }
   async enter(D, job) {
     const { id, name } = D, dream = !job && progress.get().chosen === id; this.at = D; this.inside = true; this.bells.press(id); [784, 622].forEach((f, i) => this.sound?.ping?.(f, .9, .07, 'triangle', i * .34)); this.foot.glide(); this.ui.hint(''); const stop = e => e.stopPropagation(); document.addEventListener('keydown', stop); let r;
-    try { r = await this.play(id, { dream, job, rang: true }); } catch (e) { console.error('interview', id, e); this.ui.toast('Nobody opens', 'This interview could not be loaded. Ring again in a moment.', '', 4000); return; } finally { document.removeEventListener('keydown', stop); this.inside = false; }
+    try { r = await this.play(id, { dream, job, rang: true, place: placeOf(D.c) }); } catch (e) { console.error('interview', id, e); this.ui.toast('Nobody opens', 'This interview could not be loaded. Ring again in a moment.', '', 4000); return; } finally { document.removeEventListener('keydown', stop); this.inside = false; }
     if (r.hired) { this.forget(); if (dream) { const p = progress.get(); delete p.chosen; progress.set(p); } else if (dreamOpen() && !progress.get().dream) await this.dream(); } else if (!r.left) this.ui.toast('Not this time', `${name}: ring again whenever you like. They will ask you something else.`, '', 4500);
   }
   /** The last challenge: after three interviews passed she picks the startup she dreams of. */
