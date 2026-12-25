@@ -227,6 +227,7 @@ AIR.put(C.cloth(.35, .5), T(i, opens - .5), .8, .1); AIR.put(C.cloth((coat - ope
 i = 'flight'; lift = cue(i, 'lift')
 for k in range(int(lift * 4)): sp(i, k / 4, 52 + (0, 5, 4, 5)[k % 4] if k < 8 else SCALE[min(20, k - 1)], .6, .2); sp(i, k / 4, 64 + (0, 5, 4, 5)[k % 4] if k < 8 else SCALE[min(21, k + 5)], .6, -.2)
 [bass(i, q, m, .8, .7 + .06 * q) for q, m in enumerate((33, 36, 38, 40)) if q < lift]; DRM.put(roll(lift * B - .03, .75), T(i)); FX.put(plate(.1, .9, swell=(lift - 1) * B), T(i, 1), .9); [hp_(i, lift - 1 + k / 12, m, .6) for k, m in enumerate((57, 59, 60, 62, 64, 65, 68, 69, 71, 72, 74, 76))]; jingle(i, 0, lift, .6, 1)
+[bow(i, 1, m, lift - 1.04, .85, p, 1.1, attack=.9, release=.05, tremolo=11, swell=lambda u: .25 + 1.3 * u * u) for m, p in ((40, .2), (52, .2), (59, .1), (62, -.1), (68, -.2), (76, -.3))]; horns(i, lift - 2, [(0, 52, .95, .7), (1, 56, .5, .85), (1.5, 59, .45, 1)], 1.0)
 q = .8
 while q < lift - .02: AIR.put(C.plank(.6, R.uniform(150, 200)), T(i, 0) + q * B, .3 + .12 * q, R.uniform(-.2, .2)); q += .34 * .84 ** q
 AIR.put(C.freewheel(lift * B, lambda u: 6 + 50 * u, .8), T(i), .7); AIR.put(C.tyres(lift * B, .8), T(i), .6); AIR.put(C.wind(lift * B, lambda u: .3 + .8 * u, 1), T(i), .9)

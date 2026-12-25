@@ -1,13 +1,13 @@
 # The launch film
 
-"Who is riding?" A film of 75 seconds shot inside the real game, in 3840 x 2160 at 60 frames a second. A commuter in a long navy overcoat, scarf and helmet goes through Barcelona; nobody shows us the face until the moon does. Everything is written down as data and drawn frame by frame, so the same files always give the same film.
+"Who is riding?" A film of 86 seconds shot inside the real game, in 3840 x 2160 at 60 frames a second. A commuter in a long navy overcoat, scarf and helmet goes through Barcelona; nobody shows us the face until the coat falls. Everything is written down as data and drawn frame by frame, so the same files always give the same film.
 
-The shots: 1 `sea`, 2 `sagrada`, 3 `batllo`, 4 `glories`, 5 `guell`, 6 `spire`, 7 `fall`, 8 `rambla`, 9 `arc`, 10 `macba`, 11 `look`, 12 `pigeon`, 12b `metro`, 13 `interview`, 14 `carmel`, 15 `leap`, 16 `moon`, 17 `wish`.
+The shots: 1 `sea`, 2 `sagrada`, 3 `batllo`, 4 `glories`, 5 `guell`, 6 `spire`, 7 `fall`, 8 `rambla`, 9 `arc`, 10 `macba`, 11 `look`, 12 `pigeon`, 12b `metro`, 13 `interview`, 14 `carmel`, 15 `coat`, 16 `flight`, 17 `wish`.
 
 ## Make it again
 
     node tools/film.mjs final [ids]      3840x2160, 60 fps, 12 slivers of time a frame -> work/film/film.mp4 (--hd: 1920x1080)
-    node tools/film.mjs preview [ids]    960x540, 15 fps, fast -> work/film/preview.mp4; with ids only those, e.g. preview-leap-wish.mp4
+    node tools/film.mjs preview [ids]    960x540, 15 fps, fast -> work/film/preview.mp4; with ids only those, e.g. preview-coat-wish.mp4
     node tools/film.mjs still "wish@7.8" [--final]      large single pictures in work/film/stills
 
 Finished shots are kept in `work/film/final` (or `preview`). If the job stops, run it again: only missing or changed shots are drawn. Any change to the game (code or data files) counts, so after a merge every shot is drawn again. `node tools/film.mjs plan` lists what is still to do; naming a shot always films it again.
@@ -46,14 +46,16 @@ A page in `src/film/shots`, named in `index.js`. The music runs at 100 beats a m
 | `lead.who` | `'hidden'` (when left out): navy overcoat with its collar up, grey scarf over the chin, wool cap, bike helmet, gloves, face in the shade; `'santa'`; `'rosie'`, the rider of the game |
 | `lead.ride: { pts, speed, start }`, `lead.wheelie` | road and speed; the angle of the front wheel, `[[t, degrees], ...]` |
 | `lead.air: [[t, [x, y, z]], ...]` or `'pen'` | in the air; `nose`, `tilt`, `along` steer the bike: see `Part.fly` in `lead.js` |
+| `lead.ways: [{ air, nose, tilt, lean, road }, ...]` | several flights in one shot, each from the second of its first key. `road: 1`: heights over the ground, and the bike tips with the slope: a run-up and a leap |
 | `lead.off` | the second at which overcoat, scarf and helmet fly off and the red cap springs up. They are gone 1.6 s later, about 5 m behind him. `veil: 1`: the wool cap stays on and nothing on his head gives him away |
+| `lead.undress: 1`, `undo`, `lid`, `hands`, `foot` | he takes the coat off **with his own hands**: `undo` (0 to 1) opens it, at `off` it leaves the shoulders, half a second later he flings it away, at `lid` the helmet goes. `hands: { L: [[t, place], ...], R }`: places are `bars` and those of `HANDS` in `santa.js` (`lapel`, `wide`, `shed`, `fling`, `helmet`, `away`, `high`, which waves). `foot`: his left foot on the ground |
 | `lead.smile`, `laugh`, `wink`, `brow`, `open`, `blink` | 0 to 1.2; 0 to 1 ("ho, ho, ho": jaw, belly and shoulders, 2.6 a second); 0 to 1 (his right eye); brows up; mouth open; the seconds at which he blinks |
 | `lead.cuff`, `eye`, `look`, `wave`, `stand`, `wind`, `tray` | a white cuff peeps out; how much he looks into the lens; `[right, up]`; ...; `tray: ['parcel', 'pigeon', 'cap']`. Tracks: a number or `[[t, value], ...]` |
-| `key: { p, at, k, c, angle, reach }` | the film lamp, held beside the bike; `off: [east, up, south]` instead of `p` keeps it on one side of the world, however he turns |
+| `key: { p, at, k, c, angle, reach }` | the film lamp, held beside the bike; `off: [east, up, south]` instead of `p` keeps it on one side of the world, however he turns. `p` and `at` may be tracks |
 | `free: [x, z]`, `lock` | the nearest hire bike leaves its dock, the lead has it; at second `lock` the lamp of that dock turns from red to green |
 | `bird: 1`, `leaves: 0` | the game's own pigeon on the tray; no leaves in the wind |
 | `wish: { at, yaw, width, size, drop, times, rider }` | the letters: see `src/film/wish.js` |
-| `build` | `heaven` (sky, moon, stars), `flare` (the star with rays), `trail` (sparks behind the bike), `ramp`, `folk`, `grade` and more: `props.js`, `heaven.js` |
+| `build` | `heaven` (sky, moon, stars), `flare` (the star with rays), `trail` (sparks behind the bike; `way`, `with` and `clear` for a camera that flies along), `breath` (in the cold), `fairLights` (wheel and tower on the Tibidabo), `ramp`, `folk`, `grade` and more: `props.js`, `heaven.js` |
 | `cues`, `crowd`, `pigeons`, `traffic`, `gap`, `empty`, `dress`, `free`, `cloud`, `lights` | vehicles on cue, people in a square, birds and when they rise, how busy, clear road ahead, places kept free, any game model, the dock that is emptied, cloud to fall through, city lights from the air |
 
 ## Santa, and the coat that hides him
@@ -119,7 +121,7 @@ Invented faces: `film-marta`, `film-oriol`, `film-calb`, `film-avi`, `film-lladr
 writes `work/film/score.wav`, `score.png` (spectrogram, loudness) and `score-scratch.mp4` (a card for each shot, on the beat). `tools/score2.cut.json` is the only table: length of each shot in beats, and cues such as `lock`, `splat`, `stamp` in beats from its start (negative: from its end). Change a number and music, noises and places for voices follow. `interview=34 out=other` tries another length without touching the table.
 
 - `score2_band.py`: instruments and rooms. `score2_city.py`: noises. `score2.py`: the score, the places for voices, the mix.
-- The carol is "Fum, fum, fum" as printed in *Segona serie de cançons populars catalanes* (1909). At 100 beats a minute its first line falls in shot 14, the three "fum" on beats 1 to 3 of shot 15, silence on beat 5, the second half on the cut to the moon, and the last three "fum" on beats 8 to 10 of shot 17, together with "Ho, ho, ho".
+- The carol is "Fum, fum, fum" as printed in *Segona serie de cançons populars catalanes* (1909). Its first line is heard far away in shot 14 and gets no answer. When the coat leaves his shoulders (beat 4 of shot 15, after half a beat of silence) it begins again, whole, and he winks on the third "fum" (beat 10). The second half, with the whole band, starts when the wheels leave the ground (`lift`, beat 4 of shot 16); "n'és nat en una establia" is sung twice, and the last three "fum" fall on beats 7 to 9 of shot 17, counted from 0, together with "Ho, ho, ho".
 - The lines and their times go to `work/film2/voices.json`. Put recordings at `work/film2/voices/<id>.wav` and run it again: the interview then takes the real length of each line.
 
 ## Credits
