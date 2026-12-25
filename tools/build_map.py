@@ -699,15 +699,17 @@ def main(osm, cad, open_data, stations, outdir):
             k = [f'{a:.0f},{b:.0f}' for a, b in zip(x, z)]; x = x + [rnd(q, 1) * step * .8 for q in k]; z = z + [rnd(q, 2) * step * .8 for q in k]
             for a, b, q, ok in zip(x, z, k, shapely.contains_xy(g, x, z)):
                 if ok: yield a, b, q
+    trodden = [(l, e[5] / 20 + (1 if e[3] > 8 else 2.5)) for l, e in zip(dl, edges)] + [(LineString(PL(w[2])), 2) for w in d['ways'] if w[1].get('highway') in ('footway', 'path', 'track', 'steps', 'cycleway', 'pedestrian', 'service') and not tunnel(w[1]) and len(w[2]) > 1]
+    ways_tree = STRtree([l for l, _ in trodden]); free = lambda q: all(trodden[i][0].distance(q) > trodden[i][1] for i in ways_tree.query(q, 'dwithin', 14))   # no trunk on a path or against a kerb
     is_wood = lambda t: t.get('natural') in ('wood', 'forest') or t.get('landuse') == 'forest'
     for x, z, k in scatter([g for a in d['areas'] if is_wood(a[2]) for g in [area_poly(a)] if g.area > 400], 12):   # dense where one rides past, half as dense deep in the wood
         q = Point(x, z)
-        if rnd(k, 5) > .45 and not len(ridden.query(q, 'dwithin', 25)) or len(ttree.query(q, 'dwithin', 8)): continue
+        if rnd(k, 5) > .45 and not len(ridden.query(q, 'dwithin', 25)) or len(ttree.query(q, 'dwithin', 8)) or not free(q): continue
         add('tree', round(x, 2), round(z, 2), round(rnd(k) * 6.28, 2), None, (7 if rnd(k, 3) < .7 else 14) * 10 + 2); wild_trees += 1
     # scrub on the slopes has a pine here and there, and so have the parks on the hills the inventory knows little about
     bushy = [area_poly(a) for a in d['areas'] if a[2].get('natural') in ('scrub', 'heath') or a[2].get('leisure') == 'park' and a[2].get('name') in HILLS]
     for x, z, k in scatter([g for g in bushy if g.area > 1000], 11):
-        if rnd(k, 6) > .5 or len(ttree.query(Point(x, z), 'dwithin', 14)): continue
+        if rnd(k, 6) > .5 or len(ttree.query(Point(x, z), 'dwithin', 14)) or not free(Point(x, z)): continue
         add('tree', round(x, 2), round(z, 2), round(rnd(k) * 6.28, 2), None, (7 if rnd(k, 3) < .8 else 14) * 10 + 1 + (rnd(k, 4) < .5)); wild_trees += 1
     # the gardens of the villas: the ground round each house up to the pavement. Pines, cypresses, olives, fruit trees and palms
     kerbside = STRtree([l.buffer(e[5] / 20 + (.4 if f or e[3] > 6 else 2.6), cap_style=2) for l, e, f in zip(dl, edges, flush)])
