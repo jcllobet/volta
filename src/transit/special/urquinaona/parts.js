@@ -6,9 +6,9 @@ export const STEEL = { c: 0xb9b8b3, gl: .80, k: K.STEEL }, DULL = { c: 0x8f8d87,
 const range = (a, b, d) => { const r = []; for (let v = a; v < b - 1e-6; v += d) r.push(v); return r; };
 
 /** Fixed steps, x0 to x1, up by `rise` in n steps of depth d, with landings of 1.2 m after the steps named in `rest`. Gives how far they reach. kind: what tread and riser are made of. */
-export function steps(B, x0, x1, rise, n, d, rest = [], tread = { c: 0x4a4a4d, gl: .42, k: K.STONE }, riser = { c: 0x232326, gl: .4, k: K.STONE }, nose = null) {
+export function steps(B, x0, x1, rise, n, d, rest = [], tread = { c: 0x4a4a4d, gl: .42, k: K.STONE }, riser = { c: 0x232326, gl: .4, k: K.STONE }, nose = null, narrow = null) {
   const h = rise / n; let z = 0, y = 0;
-  for (let i = 0; i < n; i++) { B.quad([[x0, y, -z], [x1, y, -z], [x1, y + h, -z], [x0, y + h, -z]], [0, 0, 1], riser); y += h; const w = d + (rest.includes(i + 1) ? 1.2 : 0); B.quad([[x0, y, -z + .015], [x1, y, -z + .015], [x1, y, -z - w], [x0, y, -z - w]], [0, 1, 0], tread); if (nose) B.box([x0, y - .012, -z], [x1, y + .003, -z + .04], nose, 'x-x+z-'); z += w; }
+  for (let i = 0; i < n; i++) { B.quad([[x0, y, -z], [x1, y, -z], [x1, y + h, -z], [x0, y + h, -z]], [0, 0, 1], riser); y += h; const w = d + (rest.includes(i + 1) ? 1.2 : 0); B.quad([[x0, y, -z + .015], [x1, y, -z + .015], [x1, y, -z - w], [x0, y, -z - w]], [0, 1, 0], tread); if (nose) B.box([x0, y - .012, -z], [x1, y + .003, -z + .04], nose, 'x-x+z-'); z += w; if (narrow && rest.includes(i + 1)) { const [a, b] = narrow; for (const [p, q, s] of [[x0, a, 1], [b, x1, -1]]) if (q - p > .02) { B.quad([[p, y, -z], [q, y, -z], [q, rise + 2.3, -z], [p, rise + 2.3, -z]], [0, 0, 1], { c: 0xdedbd2, gl: .55 }); const w = s > 0 ? q : p; B.quad([[w, y, -z], [w, y, -z - (n - i - 1) * d], [w, rise + 2.3, -z - (n - i - 1) * d], [w, rise + 2.3, -z]], [s, 0, 0], { c: 0xdedbd2, gl: .55 }); } [x0, x1] = narrow; } }
   return z;
 }
 /** Where the steps lie at each step, for rails and walls: [[z, y], ...] of the slope. */

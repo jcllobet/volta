@@ -48,7 +48,7 @@ float seen(int i, vec3 p) {
 }
 // what a mirror would see in a platform hall: the two walls with their bands, the vault, the dark over the tracks
 vec3 room(vec3 p, vec3 r) {
-  if (uHall < .5) return mix(uGround, uSky, r.y * .5 + .5) * .8;
+  if (uHall < .5) return mix(uGround * .7, uSky * 1.5, smoothstep(-.5, .7, r.y));
   float side = r.x < 0. ? -1. : 1., tx = (side * 5.95 - p.x) / (abs(r.x) < 1e-4 ? 1e-4 * side : r.x), ty = r.y > 0. ? (3.95 - p.y) / r.y : 1e3, y = p.y + r.y * tx;
   vec3 c = tx < ty ? (y < -.02 ? vec3(.012) : y < .75 ? vec3(.62, .38, .02) : y < 1.9 ? vec3(.66, .65, .62) : y < 2.13 ? vec3(.7, .42, .02) : y < 2.3 ? vec3(.02) : vec3(.08, .075, .065)) : vec3(.17, .155, .13);
   return c * (p.y < -.03 ? .22 : 1.) * smoothstep(56., 44., abs(p.z + r.z * min(tx, ty)));
@@ -78,8 +78,8 @@ void main() {
     if (vK.y > .5) { float stripe = step2(.5, fract(u.y / .5), f.y / .5), z = 1. - step2(.30, x, f.x), chip = smoothstep(.60, .66, fb(u * 9.)); col = mix(col, mix(mix(vec3(.60, .045, .04), vec3(.70, .68, .65), stripe), vec3(.30, .27, .24), chip * .8), z); }
     gl = mix(.80, .3, max(max(j, dj), rib * .6)) - .10 * w; n = normalize(n + vec3(h.y - .5, 0., h.z - .5) * .012 + vec3(rib * (fract(x / .021) - .5) * .5 * (1. - smoothstep(.1, .5, f.x / .021)), 0., 0.));
   } else if (k == ${K.TILES}) { // floors of the halls: size in cm in kind.y, joint in kind.z
-    float T = vK.y * .01; vec2 g = u / T, fg = f / T, c = floor(g); vec3 h = h3(c + seed); float j = max(ln(g.x, .012, fg.x), ln(g.y, .012, fg.y)); float w = fb(u * 1.3); col = base * (.90 + .13 * h.x) * (.84 + .28 * w); col = mix(col, base * .16, j * .85); gl = gl * mix(1., .4, j) - .08 * w; n = normalize(n + vec3(h.y - .5, 0., h.z - .5) * .010);
-    col = mix(col, vec3(.03), step(.9985, h1(floor(u * 38.))) * .7);
+    float T = vK.y * .01; vec2 g = u / T, fg = f / T, c = floor(g); vec3 h = h3(c + seed); float j = max(ln(g.x, .012, fg.x), ln(g.y, .012, fg.y)); float w = fb(u * 1.3); col = base * (.90 + .13 * h.x) * (.84 + .28 * w); col = mix(col, base * .16, j * (vK.z > .5 ? vK.z / 255. : .85)); gl = gl * mix(1., .4, j) - .08 * w; n = normalize(n + vec3(h.y - .5, 0., h.z - .5) * .010);
+    { vec2 q = u / .9, i = floor(q); vec3 r = h3(i + seed + 50.); float d = length((q - i - .15 - .7 * r.xy) * .9); col = mix(col, vec3(.05, .045, .04), step(.72, r.z) * (1. - smoothstep(.011, .017, d + .004 * ns(u * 160.))) * .75); }
   } else if (k == ${K.RUBBER}) { float l = ln(u.x / .04, .24, f.x / .04), j = ln(u.y / .34, .012, f.y / .34); col = mix(base, base * .22, max(l, j)) * (.85 + .3 * fb(u * 2.)); gl = mix(gl, .2, l); }
   else if (k == ${K.STRIPS}) { // 1972: strips across the station, u.y along the station
     float w = .20, g = u.y / w, c = floor(g), j = ln(g, .035, f.y / w), h = h1(vec2(c, seed)); float d = fb(vec2(u.x * .35, u.y * .5) + 20.); col = base * (.90 + .13 * h) * (.66 + .56 * d); col = mix(col, vec3(.045, .036, .028), j * .9); gl = .35; float e = fract(g) - .5; n = normalize(n + vec3(0., 0., e * e * e * 1.1));

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Finish, LOOK } from '../../../light/finish.js'; import { build } from '../../kit/index.js';
 
 const cv = document.getElementById('view'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, preserveDrawingBuffer: true }); R.autoClear = false; R.info.autoReset = false; R.setPixelRatio(1);
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(48, 1.5, .05, 400), fin = new Finish(R); let S = null; scene.add(new THREE.HemisphereLight(0xfff6ea, 0x77736a, 2.2));
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(48, 1.5, .05, 400), fin = new Finish(R); let S = null; scene.background = new THREE.Color(.75, .85, 1.0); scene.add(new THREE.HemisphereLight(0xfff6ea, 0x77736a, 2.2));
 Object.assign(LOOK, { con: 1.6, sat: 1.08, cool: .35, warm: .12, bloom: .05, key: .33 }); // as src/transit/below.js sets it
 const size = (w, h) => { R.setSize(w, h, false); fin.resize(w, h, 4); cam.aspect = w / h; };
 window.URQ = {

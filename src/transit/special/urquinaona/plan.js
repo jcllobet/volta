@@ -6,7 +6,7 @@ export const SEA = 46.5, JOIN = -23.5, HILL = -40.5; // the wall with the tunnel
 export const WALL = 6.0, WALL72 = 6.35, BAND = 4.6, LIP = 1.92, BANDTOP = 2.30, TUBE = [4.40, 2.32];
 /** Beside the part of 1972: how far its wall and its band stand out, and where along the platform the old wall begins. The side of track 2 is a metre wider. */
 export const WIDE = { 1: 6.35, '-1': 7.35 }, BAND72 = { 1: 4.95, '-1': 5.85 }, STEP = { 1: -24.6, '-1': -20.6 };
-export const UP = 3.75, HALL2 = 3.6, HALL1 = 9.7; // the level above the platforms at the mountain end, the hall of Jonqueres, the main hall
+export const UP = 4.23, HALL2 = 3.6, HALL1 = 9.7; // the level above the platforms at the mountain end, the hall of Jonqueres, the main hall
 
 /** The vault of 1926: a flat arch that turns down behind the bands. */
 export const vault = x => { x = Math.abs(x); return x < 4.4 ? -2.56 + Math.sqrt(48.5 - x * x) : 2.84 - (x - 4.4) * .8 - (x - 4.4) ** 2 * .42; };
