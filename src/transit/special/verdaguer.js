@@ -1,7 +1,11 @@
 // Verdaguer, brown and gold as the seventies left it: four single tubes, a sooty wall between the tracks of both lines. L4: fluted clay in cream, orange and brown over fields of cream and terracotta. L5: golden upright tiles between piers of travertine, a floor like polished ivory with a red-brown hem.
-import { usual, close, LETTERS } from './clones/usual.js'; import { tidy } from './clones/hall.js';
+import { usual, close, LETTERS } from './clones/usual.js'; import { tidy } from './clones/hall.js'; import { corridor } from './clones/corridor.js';
 
 export function facts(f) { tidy(f, { ceiling: { kind: 'panel', color: '#a3977c', joint: '#3f3829', size: [500, 9], gloss: .4 }, floor: { kind: 'terrazzo', color: '#3f5148', size: [60, 60], joint: '#28352f', gloss: .8 } }); for (const h of f.halls) h.note = h.line; }
+
+/** The long corridor from the hall of Passeig de Sant Joan (L4) to that of Bailen (L5). */
+export const passages = [{ from: 'sant-joan', to: 'bailen', half: 1 }];
+export async function add(K, S) { await corridor(S, passages[0], { w: 1.55, high: 2.6, wall: [[0, 9, { kind: 'tile', color: '#a98c5c', joint: '#6b5632', size: [8, 25], gap: .25, gloss: .7 }]], floor: { kind: 'terrazzo', color: '#a8926a', size: [60, 60], joint: '#7d6b49', gap: .2, gloss: 1.3 }, roof: { kind: 'panel', color: '#8d8065', joint: '#38301f', size: [500, 9], gloss: .4 }, lamps: [[-.7, 2.46, 1.1, .1], [.7, 2.46, 1.1, .1]], amb: [.06, .058, .053], room: [[.1, .09, .07], [.22, .19, .13], [.08, .075, .06]] }); }
 
 export async function stage(K, S, P, cut) {
   const four = P.V.line.id === 'L4', sheet = S.sheet, { half } = P, mat = (kind, color, o) => S.finishes.add({ kind, color, ...o }), soot = mat('concrete', '#2b2a2c', { size: [0, 0] }), sheetF = mat('ribs', '#8b8c86', { size: [7, 7], gloss: .4 }), out = s => LETTERS.out(sheet, s, 0), split = { finish: soot };
