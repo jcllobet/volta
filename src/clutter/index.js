@@ -26,15 +26,15 @@ class Sheet {
 }
 const col = new THREE.Color(), white = new THREE.Color(1, 1, 1), M = new THREE.Matrix4();
 export class Clutter {
-  constructor(scene) { this.scene = scene; this.grid = new Grid(24); this.lists = new Map(); this.level = 2; this.last = [1e9, 1e9]; this.dirty = true; this.farthest = 0; }
+  constructor(scene) { this.scene = scene; this.grid = new Grid(24); this.level = 2; this.last = [1e9, 1e9]; this.dirty = true; this.farthest = 0; }
   /** Copies of one kind: [{x, y, z, yaw}]. */
-  add(id, list) {
-    const K = KINDS[id], P = K.place; let s = 0; for (const c of id) s = s * 31 + c.charCodeAt(0) & 65535; this.lists.set(id, list); this.farthest = Math.max(this.farthest, P.far);
+  add(id, list, c) {
+    if (!list.length) return; (c.clutter ??= []).push(list); this.dirty = true; const K = KINDS[id], P = K.place; let s = 0; for (const c of id) s = s * 31 + c.charCodeAt(0) & 65535; this.farthest = Math.max(this.farthest, P.far);
     list.forEach((q, i) => { q.K = K; q.v = Math.floor((P.same ? hash(Math.floor(q.x / 14) + s, Math.floor(q.z / 14)) : hash(i, s)) * K.n) % K.n; if (P.rare?.[q.v] !== undefined && hash(i, s + 9) > P.rare[q.v]) q.v = (q.v + 1 + Math.floor(hash(i, s + 10) * (K.n - 1))) % K.n; if (P.colors) q.color = P.colors[Math.floor(hash(i, s + 1) * P.colors.length)];
       const g = (a, b) => (hash(i, s + a) + hash(i, s + b) - 1), l = P.up > .01 || Array.isArray(P.up) || P.flat ? 0 : P.maxLean ?? .014; q.lx = g(2, 3) * l; q.lz = g(4, 5) * l; this.grid.add(q, q.x, q.z, q.x, q.z); });
   }
-  /** Takes one kind out again (tools only). */
-  drop(id) { const L = this.lists.get(id); if (!L) return; for (const q of L) q.gone = true; this.lists.delete(id); this.dirty = true; }
+  /** A cell goes. */
+  *remove(c) { let n = 0; for (const L of c.clutter || []) for (const q of L) { this.grid.take(q, q.x, q.z, q.x, q.z); if (++n % 400 === 0) yield; } c.clutter = null; this.dirty = true; }
   async load(pause) {
     const sheet = this.sheet = new Sheet(), G = [], used = new Set(Object.keys(KINDS)), t0 = performance.now(); let a = 0, b = 0, c = 0;
     for (const id of used) for (let v = 0; v < KINDS[id].n; v++) { const K = KINDS[id], mod = far => ({ meta: { id, kind: 'street' }, build: k => K.build(k, far, v) }), near = await compile(mod(false), 0), far = await compile(mod(true), 1), ink = near.list.filter(p => p.slot === 'extra'), r = { id, v, a: pack(near), b: pack(far), c: ink.length ? sheet.geo(ink) : null }; a += r.a.attributes.position.count; b += r.b.attributes.position.count; c += r.c?.attributes.position.count || 0; G.push(r); if (pause && v % 3 === 0) await pause(); }

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { project } from './data.js';
 import { KERB } from './ground.js';
+import { cellOf } from './pack.js';
 export const HOUSES = [ // name, lat, lon, address, line
   ['Palau Güell', 41.37877, 2.17424, 'Carrer Nou de la Rambla, 3', 'Gaudí, 1888. Twenty chimneys on the roof, and no two the same.'],
   ['Casa Martí', 41.38581, 2.17351, 'Carrer de Montsió, 3', 'Puig i Cadafalch, 1896. Downstairs is Els Quatre Gats, where the young Picasso hung his first show.'],
@@ -31,10 +32,12 @@ function plate() {
 }
 export class Modernista {
   constructor(scene, props, streets) {
-    this.list = HOUSES.map(([name, lat, lon, address, line], i) => { const [x, z] = project(lat, lon), stop = streets.nearest(x, z, 160, 6) || { x, z }; return { i, name, address, line, x, z, stop, at: this.pavement(streets, stop, x, z) }; });
+    this.list = HOUSES.map(([name, lat, lon, address, line], i) => { const [x, z] = project(lat, lon), stop = streets.nearest(x, z, 160, 6) || { x, z }; return { i, name, address, line, x, z, stop }; }); this.s = streets;
     const g = new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2); this.mat = new THREE.MeshStandardMaterial({ map: plate(), roughness: .85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); this.mesh = new THREE.InstancedMesh(g, this.mat, this.list.length); this.mesh.name = 'modernista-plates'; this.mesh.receiveShadow = true;
-    const M = new THREE.Matrix4(), Y = new THREE.Vector3(0, 1, 0); for (const o of this.list) { const a = Math.atan2(o.x - o.at.x, o.z - o.at.z); M.makeRotationAxis(Y, a + Math.PI).setPosition(o.at.x, KERB + .012, o.at.z); this.mesh.setMatrixAt(o.i, M); } this.mesh.computeBoundingSphere(); scene.add(this.mesh);
+    this.mesh.frustumCulled = false; const M = new THREE.Matrix4().setPosition(0, -900, 0); for (const o of this.list) this.mesh.setMatrixAt(o.i, M); scene.add(this.mesh);
   }
+  /** A plate is laid when its cell comes: only then is it known where the pavement runs. */
+  *add(c) { const M = new THREE.Matrix4(), Y = new THREE.Vector3(0, 1, 0); for (const o of this.list) { if (cellOf(o.x) !== c.cx || cellOf(o.z) !== c.cz) continue; o.at = this.pavement(this.s, o.stop, o.x, o.z); M.makeRotationAxis(Y, Math.atan2(o.x - o.at.x, o.z - o.at.z) + Math.PI).setPosition(o.at.x, KERB + .012, o.at.z); this.mesh.setMatrixAt(o.i, M); this.mesh.instanceMatrix.needsUpdate = true; } }
   /** Where the plate lies: on the pavement between the road and the house, a step in from the kerb. */
   pavement(S, r, x, z) { const dx = x - r.x, dz = z - r.z, l = Math.hypot(dx, dz) || 1, w = r.e === undefined ? 0 : S.w[r.e] / 2; let q = { x: r.x + dx / l * (w + 1.4), z: r.z + dz / l * (w + 1.4) }; for (let d = w + .8; d < l - .5; d += .4) { const p = { x: r.x + dx / l * d, z: r.z + dz / l * d }; if (S.surface(p.x, p.z) >= 1 && !S.resolve({ ...p }, .45)) { q = p; if (d > w + 1.3) break; } } return q; }
   /** The house the rider has just reached, if any. */

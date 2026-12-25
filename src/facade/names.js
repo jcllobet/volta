@@ -20,10 +20,9 @@ const made = (s, t) => { const [n, kind] = MADE[Math.floor(hash(s, 6 + t * 97) *
 
 // ---------- the businesses of the map
 const BIZ = 32, biz = { ready: true, n: 0, grid: new Map(), used: null, X: null, Z: null, K: null, name: null };
-/** Fetches the businesses. The game asks only when the map is Barcelona's, so that nothing is missed when the file is not there. */
-export async function loadNames(url = './data/shopnames.json') { biz.ready = false; try { const r = await fetch(url); if (!r.ok) throw new Error(r.status); useNames(await r.json()); } catch (e) { console.warn('Shops keep made-up names:', e.message); } biz.ready = true; }
-export function useNames(d) { const n = biz.n = d.name.length; biz.X = Float32Array.from(d.x, v => v / 10); biz.Z = Float32Array.from(d.z, v => v / 10); biz.K = d.kind.map(k => d.kinds?.[k] ?? 'other'); biz.name = d.name; biz.used = new Uint8Array(n); biz.grid.clear(); for (let i = 0; i < n; i++) { const k = Math.floor(biz.X[i] / BIZ) * 8192 + Math.floor(biz.Z[i] / BIZ); if (!biz.grid.has(k)) biz.grid.set(k, []); biz.grid.get(k).push(i); } }
-export const namesReady = () => biz.ready;
+/** The businesses of the cell that is built next; its shops are remembered under `owner`. d: { x, z, kind, name }, places in decimetres. */
+let own = null;
+export function useNames(d, owner) { own = owner; const n = biz.n = d.name.length; biz.X = Float32Array.from(d.x, v => v / 10); biz.Z = Float32Array.from(d.z, v => v / 10); biz.K = d.kind; biz.name = d.name; biz.used = new Uint8Array(n); biz.grid.clear(); for (let i = 0; i < n; i++) { const k = Math.floor(biz.X[i] / BIZ) * 8192 + Math.floor(biz.Z[i] / BIZ); if (!biz.grid.has(k)) biz.grid.set(k, []); biz.grid.get(k).push(i); } }
 const round = (x, z, r, fn) => { if (!biz.n) return; for (let i = Math.floor((x - r) / BIZ); i <= Math.floor((x + r) / BIZ); i++) for (let j = Math.floor((z - r) / BIZ); j <= Math.floor((z + r) / BIZ); j++) for (const b of biz.grid.get(i * 8192 + j) || []) fn(b); };
 /** Does a business stand inside this footprint (n corners), or on its doorstep? */
 export function hasBusiness(P, n) {
@@ -34,20 +33,24 @@ export function hasBusiness(P, n) {
 const O = {}, real = (f, X) => { let best = -1, bs = 1e9; const deep = Math.min(30, (f.plot.D ?? 12) + 1); f.at(X, O); const { x, z, tx, tz, nx, nz } = O; round(x, z, Math.max(f.W, deep), b => { if (biz.used[b]) return; const dx = biz.X[b] - x, dz = biz.Z[b] - z, t = dx * tx + dz * tz, out = dx * nx + dz * nz; if (X + t < -1 || X + t > f.W + 1 || out > 4 || out < (f.plot.corner ? -Math.min(deep, 10) : -deep)) return; const s = Math.abs(t) + .4 * Math.abs(out); if (s < bs) { bs = s; best = b; } }); if (best >= 0) biz.used[best] = 1; return best; };
 
 // ---------- which place on the sheet a shop gets
-const CELL = 256, users = Array.from({ length: N }, () => []), cells = new Map(), called = new Map(), near = new Float32Array(N), UNITS = new WeakMap(); let turn = 0; export const stats = { shops: 0, real: 0, closest: 1e9, painted: 0, worstMs: 0 };
+const CELL = 256, users = Array.from({ length: N }, () => []), cells = new Map(), called = new Map(), near = new Float32Array(N), same = new Float32Array(N), first = Array(N).fill(null), UNITS = new WeakMap(); let turn = 0; export const stats = { shops: 0, real: 0, closest: 1e9, painted: 0, worstMs: 0 };
 const around = (x, z, fn) => { const a = Math.floor(x / CELL), b = Math.floor(z / CELL); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const u of cells.get((a + i) * 8192 + b + j) || []) fn(u); };
 function place(u) { // a shop of the same name shares its place; else the place whose nearest other shop is farthest away
   const far = (s, skip) => { let d = 1e9; for (const v of users[s]) if (v.name !== skip) d = Math.min(d, Math.hypot(v.x - u.x, v.z - u.z)); return d; }; let best = -1, bd = 0; for (const v of called.get(u.name) || []) { const d = far(v.slot, u.name); if (d > 260 && d > bd) { bd = d; best = v.slot; } }
   if (best < 0) { near.fill(1e9); around(u.x, u.z, v => { const d = Math.hypot(v.x - u.x, v.z - u.z); if (d < near[v.slot]) near[v.slot] = d; }); for (let i = 0; i < N; i++) { const s = (turn + i) % N; if (near[s] > bd) { bd = near[s]; best = s; } } turn = (best + 1) % N; stats.closest = Math.min(stats.closest, bd); }
-  u.slot = best; users[best].push(u); const k = Math.floor(u.x / CELL) * 8192 + Math.floor(u.z / CELL); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(u); if (!called.has(u.name)) called.set(u.name, []); called.get(u.name).push(u); stats.shops++; last = null; return u;
+  u.own = own; own?.shops.push(u); u.slot = best; users[best].push(u); const k = Math.floor(u.x / CELL) * 8192 + Math.floor(u.z / CELL); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(u); if (!called.has(u.name)) called.set(u.name, []); called.get(u.name).push(u); stats.shops++; last = null; return u;
 }
 /** The name over shop i of a front, as its number on the sheet. Asked once per front while loading, then remembered, so near and far agree. p.named: what the map calls the house itself. */
 export function sign(f, i = 0) {
   let m = UNITS.get(f.plot); if (!m) UNITS.set(f.plot, m = new Map()); const key = `${i} ${f.pts[0].toFixed(1)} ${f.pts[1].toFixed(1)}`; if (m.has(key)) return m.get(key).slot; const X = clamp((i + .5) * 6, Math.min(1, f.W / 2), Math.max(f.W - 1, f.W / 2)); let u;
   if (f.plot.named && !i && !m.size) u = { name: f.plot.named, kind: f.plot.use === 'pub' ? 'bar' : 'other' }; else { const b = real(f, X); if (b >= 0) { u = { name: biz.name[b], kind: biz.K[b] }; stats.real++; } }
-  f.at(X, O); const { x, z } = O; if (!u) for (let t = 0; t < 12; t++) { u = made(f.seed + i * 131, t); const r = / /.test(u.name) ? 300 : 90; if (!(called.get(u.name) || []).some(v => Math.hypot(v.x - x, v.z - z) < r)) break; } // no made-up name comes twice within sight
+  f.at(X, O); const { x, z } = O; if (!u) for (let t = 0; t < 12; t++) { u = made(f.seed + i * 131, t); const r = / /.test(u.name) ? 300 : 90; if (!(called.get(u.name) || []).some(v => v.own === own && Math.hypot(v.x - x, v.z - z) < r)) break; } // no made-up name comes twice within sight
   u.x = x; u.z = z; m.set(key, place(u)); return u.slot;
 }
+/** Runs f with new shops booked to `owner`: fronts are dressed long after their cell was built, while another one may be under way. */
+export function forOwner(owner, f) { const was = own; own = owner; try { return f(); } finally { own = was; } }
+/** A cell goes: its shops give their places on the sheet back. */
+export function forgetNames(owner) { const off = (L, u) => { const i = L ? L.indexOf(u) : -1; if (i >= 0) { L[i] = L[L.length - 1]; L.pop(); } }; for (const u of owner.shops) { off(users[u.slot], u); off(cells.get(Math.floor(u.x / CELL) * 8192 + Math.floor(u.z / CELL)), u); const L = called.get(u.name); off(L, u); if (!L?.length) called.delete(u.name); } owner.shops = []; stats.shops = 0; last = null; }
 /** What the shop with this number on this plot sells and shows: { sells, rooms } or undefined if the style may choose. */
 export function trade(p, slot) { for (const u of UNITS.get(p)?.values() || []) if (u.slot === slot) { const k = KIND[u.kind]; return k && { sells: k[0], rooms: k[1] }; } }
 /** The names a plot carries, for tests. */
@@ -70,7 +73,8 @@ export function startNames(t) { tex = t; shown = Array.from({ length: N }, () =>
 /** Where the rider is: finds the places whose nearest shop has another name than the one they show. */
 export function followNames(x, z) {
   if (!tex || last && Math.hypot(last[0] - x, last[1] - z) < 5) return; hurry = !last || hurry && queue.length > 0 || Math.hypot(last[0] - x, last[1] - z) > 60; last = [x, z]; queue = [];
-  for (let s = 0; s < N; s++) { let b = null, d = 1e9, e = 1e9; const now = shown[s].name; for (const u of users[s]) { const q = Math.hypot(u.x - x, u.z - z); if (q < d) { d = q; b = u; } if (u.name === now && q < e) e = q; } if (b && b.name !== now && d < e - 12) queue.push([d, s, b.name]); } queue.sort((a, b) => b[0] - a[0]);
+  near.fill(1e9); same.fill(1e9); first.fill(null); around(x, z, u => { const s = u.slot, q = Math.hypot(u.x - x, u.z - z); if (q < near[s]) { near[s] = q; first[s] = u; } if (u.name === shown[s].name && q < same[s]) same[s] = q; }); // nobody reads a name from farther away
+  for (let s = 0; s < N; s++) { const b = first[s]; if (b && b.name !== shown[s].name && near[s] < same[s] - 12) queue.push([near[s], s, b.name]); } queue.sort((a, b) => b[0] - a[0]);
 }
 /** Called while a frame is drawn. Riding along, two names and half a millisecond at most; after a jump to another place it may take three milliseconds, nearest first. all: everything at once, for pictures. */
 export function paintNames(renderer, all = false) {

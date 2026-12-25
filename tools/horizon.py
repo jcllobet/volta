@@ -1,8 +1,10 @@
-"""Barcelona beyond the ride area, out to about 13 km, and the land to 60 km, as three small files for src/horizon-worker.js.
+"""All of Barcelona as boxes, out to about 13 km, and the land to 60 km, as three small files for src/horizon-worker.js. The game hides what stands in the cells it has built itself (src/cells.js).
    python horizon_extract.py heights heights.npz                (once: the ICGC's heights)
    python horizon_extract.py cataluna.osm.pbf cache.pkl         (once, some minutes)
    python horizon_extract.py extras cadastre.zip trees/ extras.pkl   (once: storeys from the Cadastre, the city's list of trees)
-   python horizon.py cache.pkl public/data heights.npz extras.pkl    (about two minutes; add map | boxes | trees for one part only)
+   python horizon.py cache.pkl public/data heights.npz extras.pkl <folder of the map's packs>    (about two minutes; add map | boxes | trees for one part only)
+<folder of the map's packs> holds buildings.json and, for the whole city, outline.json: every box is told which cell the map's own house stands in, so that it goes in the same frame in which that house comes.
+The heights are the true ones; inside the city horizon-worker.js lays the game's own land over them. With the word flat at the end the ride area lies flat at 0, for a game without slopes.
 Every building becomes one or more turned boxes (centre, bearing, length, width, base, height, kind); rows of like houses join into one long box.
 Files: hz-near (boxes within 3 km, trees), hz-far (boxes beyond), hz-map (roads, rails, parks, sea, heights). Each is JSON: a header and base64 of a deflated binary."""
 import sys, os, json, math, pickle, time, zlib, base64
@@ -18,7 +20,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from city import LAT0, LON0, KX, KZ, SOUTH, WEST, NORTH, EAST, project as P
 RIDE = (*P(NORTH, WEST), *P(SOUTH, EAST))           # the ride area of src/city.js
 SHARED = 100                                         # the map builder's ground and buildings reach this far past it, flat
-FINE = (-6000, -6200, 7000, 4200)                    # the detailed ring: Tibidabo, Montjuic, the chimneys of the Besos
+FINE = (-10400, -9700, 7000, 8300)                   # the detailed part: the whole municipality, Tibidabo, the chimneys of the Besos. The same numbers stand in src/horizon.js
+CELL, NONE = 512, -9999                              # metres of a cell; the cell of a house that the map does not have
 BOX = (-14000, -13000, 12000, 11000)                 # everything built
 FAR = (-64000, -64000, 64000, 64000)                 # bare land
 def out_of(r, x, z): return np.maximum(np.maximum(np.maximum(r[0] - x, x - r[2]), np.maximum(r[1] - z, z - r[3])), 0)
@@ -31,7 +34,8 @@ PADS = [(41.36440, 2.15250, 215, 30), (41.36340, 2.16600, 95, None), (41.42215, 
 CELLS = (25, 100, 500)
 smooth = lambda t: (lambda k: k * k * (3 - 2 * k))(np.clip(t, 0, 1))
 class Land:
-    def __init__(s, f):
+    def __init__(s, f, table):                       # table: the ride area lies flat at 0, as in a game without slopes
+        s.table = table
         from scipy.ndimage import map_coordinates, gaussian_filter
         D = np.load(f); s.near, s.nb, s.nc = D['near'], D['near_box'], float(D['near_cell']); s.far, s.fb, s.fc = D['far'], D['far_box'], float(D['far_cell']); s.near = np.maximum(s.near, 0); s.far = np.maximum(s.far, 0); s.soft = gaussian_filter(s.near, 9); s.mc = map_coordinates
         s.pads = []
@@ -42,6 +46,7 @@ class Land:
         m = smooth((z - RIDE[3] + 200) / 200) * smooth((x + 2700) / 500) * smooth((900 - x) / 400)      # Montjuic starts at the very rim: it must gain its height at once, or the castle would sink into it
         return np.maximum(h - base * (1 - smooth(d / (1100 * (1 - m) + 360 * m))), 0) * smooth((d - SHARED) / (320 * (1 - m) + 235 * m))
     def flat(s, x, z):
+        if not s.table: return np.maximum(s.read(s.near, s.nb, s.nc, x, z), 0) # inside the city the worker lays the game's own land over it
         h = s.true(x, z)
         for px, pz, r, q in s.pads: h = h + (q - h) * (1 - smooth((np.hypot(x - px, z - pz) - r) / (r * .5 + 25)))
         return h * smooth((out_of(RIDE, x, z) - 10) / 110)
@@ -74,9 +79,13 @@ def cut(job): # a crooked footprint as a few boxes along its main wall
         if a * st * st < 18: break
         g[y0:y1, x0:x1] = False; u, v = lo[0] + (x0 + x1) / 2 * st, lo[1] + (y0 + y1) / 2 * st; out.append((u * c - v * s, u * s + v * c, ang, (x1 - x0) * st, (y1 - y0) * st))
     return out
-def boxes(D, X):
+def houses_of(folder): # the map's own houses: outlines, and the cell of each one's middle
+    h, get = pack(os.path.join(folder, 'buildings.json')); at, xy, rings = get('ring.at'), get('ring.xy').reshape(-1, 2).astype(float), get('rings'); first = rings[:-1]; a, b = at[first].astype(int), at[first + 1].astype(int); n = b - a; ix = np.repeat(np.arange(len(a)), n + 1); co = np.concatenate([np.vstack([xy[i:j], xy[i:i + 1]]) for i, j in zip(a, b)]); P = shapely.polygons(shapely.linearrings(co, indices=ix)); mid = np.column_stack([np.add.reduceat(xy[:, 0], at[:-1].astype(int))[first] / n, np.add.reduceat(xy[:, 1], at[:-1].astype(int))[first] / n]); return P, np.floor(mid / CELL).astype(int)
+def cells_of(C, ok, folder): # which cell of the game each building goes with: that of the map's house in the same place, or its own cell inside the city, or none
+    P, cell = houses_of(folder); own = np.full((len(C), 2), NONE); i = np.where(ok)[0]; pt = shapely.points(C[i]); t = STRtree(P); a, b = t.query(pt, predicate='dwithin', distance=4.0); own[i[a]] = cell[b]; f = os.path.join(folder, 'outline.json'); town = Polygon(json.load(open(f))['ring']).buffer(0) if os.path.exists(f) else box(*RIDE); bare = own[i, 0] == NONE; inn = shapely.contains_xy(town, C[i, 0], C[i, 1]); q = i[bare & inn]; own[q] = np.floor(C[q] / CELL).astype(int); log('in the map', len(np.unique(a)), 'only here, inside the city', len(q), 'outside', (bare & ~inn).sum()); return own
+def boxes(D, X, folder):
     B = D['b'] + [(*p[:3], 'part', p[4], p[5], p[6], p[7]) for p in D['parts']]; n0 = len(D['b']); poly = shapely.polygons([shapely.linearrings(b[6]) for b in B]); poly = np.where(shapely.is_valid(poly), poly, shapely.buffer(poly, 0)); A = shapely.area(poly); C = shapely.get_coordinates(shapely.centroid(poly)) if not shapely.is_empty(poly).any() else np.array([shapely.get_coordinates(shapely.centroid(p))[0] if not p.is_empty else (1e6, 1e6) for p in poly])
-    ok = (A > 30) & (out_of(BOX, *C.T) == 0); cen = shapely.points(C); hit = shapely.intersects(poly, box(*RIDE).buffer(SHARED, join_style=2)); ok &= ~hit; log('buildings', len(B), 'the map builder has', hit.sum()); df = out_of(FINE, *C.T); ok &= ~((df > 0) & (A < 45))
+    ok = (A > 30) & (out_of(BOX, *C.T) == 0); cen = shapely.points(C); log('buildings', len(B)); df = out_of(FINE, *C.T); ok &= ~((df > 0) & (A < 45))
     kind = [b[3] for b in B]; ok &= ~np.array([k in SMALL for k in kind]); hh = np.array([b[0] or (b[1] or 0) * 3.15 + (1.5 if b[1] else 0) for b in B], float); base = np.array([b[2] or 0 for b in B], float)
     # where parts are drawn, the whole outline is left out
     isp = np.arange(len(B)) >= n0; ok &= ~(isp & (hh < 12)); pi = np.where(isp & ok)[0]; oi = np.where(~isp & ok & (A > 150))[0]; to = STRtree(poly[oi]); a, b = to.query(cen[pi], predicate='within'); cov = np.zeros(len(oi)); np.add.at(cov, b, A[pi][a]); mh = np.zeros(len(oi)); np.maximum.at(mh, b, hh[pi][a]); gone = (cov > .55 * A[oi]); ok[oi[gone]] = False; keep = np.zeros(len(pi), bool); keep[a[gone[b]]] = True; ok[pi[~keep]] = False; log('outlines replaced by parts', gone.sum())
@@ -102,8 +111,8 @@ def boxes(D, X):
         if k in ('office', 'commercial', 'hospital', 'university', 'hotel', 'school', 'college') or a > 1500: return 3
         if k == 'apartments' or h > 11 or a > 500: return 2      # flats with a flat roof of red tiles
         return 1 if k in ('house', 'detached', 'semidetached_house') and a > 90 else 0
-    K = np.array([kd(i, w) for i, w in zip(src, R[:, 4])]); return R, hh[src], base[src], K, A[src]
-def rows_of(R, h, b, K, A, slack): # like houses side by side become one long box
+    K = np.array([kd(i, w) for i, w in zip(src, R[:, 4])]); own = cells_of(C, ok, folder); return R, hh[src], base[src], K, A[src], own[src]
+def rows_of(R, h, b, K, A, own, slack): # like houses side by side, of the same cell, become one long box
     lowish = (K < 2) & (R[:, 3] < 40); i0 = np.where(lowish)[0]; g = np.arange(len(R))
     def find(a):
         while g[a] != a: g[a] = g[g[a]]; a = g[a]
@@ -111,13 +120,13 @@ def rows_of(R, h, b, K, A, slack): # like houses side by side become one long bo
     pts = shapely.points(R[i0, 0], R[i0, 1]); t = STRtree(pts); a, c = t.query(pts, predicate='dwithin', distance=17.0); m = a < c; a, c = i0[a[m]], i0[c[m]]
     # houses are deeper than wide as often as not: try both ways of lying side by side
     da = np.abs((R[a, 2] - R[c, 2] + math.pi / 4) % (math.pi / 2) - math.pi / 4); v = R[c, :2] - R[a, :2]; ca, sa = np.cos(R[a, 2]), np.sin(R[a, 2]); u, w = np.abs(v[:, 0] * ca + v[:, 1] * sa), np.abs(-v[:, 0] * sa + v[:, 1] * ca); turn = np.abs((R[a, 2] - R[c, 2] + math.pi / 2) % math.pi - math.pi / 2) > math.pi / 4; Lc, Wc = np.where(turn, R[c, 4], R[c, 3]), np.where(turn, R[c, 3], R[c, 4])
-    side = (np.abs(w - (R[a, 4] + Wc) / 2) < slack) & (u < 2 + slack) & (np.abs(R[a, 3] - Lc) < 2.5 + slack); end = (np.abs(u - (R[a, 3] + Lc) / 2) < slack) & (w < 1.5 + slack) & (np.abs(R[a, 4] - Wc) < 2.5 + slack); good = (da < .14) & (np.abs(h[a] - h[c]) < 2.6) & (side | end) & (K[a] == K[c])
+    side = (np.abs(w - (R[a, 4] + Wc) / 2) < slack) & (u < 2 + slack) & (np.abs(R[a, 3] - Lc) < 2.5 + slack); end = (np.abs(u - (R[a, 3] + Lc) / 2) < slack) & (w < 1.5 + slack) & (np.abs(R[a, 4] - Wc) < 2.5 + slack); good = (da < .14) & (np.abs(h[a] - h[c]) < 2.6) & (side | end) & (K[a] == K[c]) & (own[a] == own[c]).all(1)
     for x, y in zip(a[good], c[good]): x, y = find(x), find(y); g[y] = x
     root = np.array([find(i) for i in range(len(g))]); o = np.argsort(root, kind='stable'); _, st, n = np.unique(root[o], return_index=True, return_counts=True); out = []
     co = lambda r: np.array([(r[0] + sx * r[3] / 2 * math.cos(r[2]) - sy * r[4] / 2 * math.sin(r[2]), r[1] + sx * r[3] / 2 * math.sin(r[2]) + sy * r[4] / 2 * math.cos(r[2])) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     for s, m in zip(st, n):
         I = o[s:s + m]
-        if m == 1: out.append((*R[I[0]], h[I[0]], b[I[0]], K[I[0]])); continue
+        if m == 1: out.append((*R[I[0]], h[I[0]], b[I[0]], K[I[0]], *own[I[0]])); continue
         # split where the row bends
         def join(I, depth=0):
             p = np.vstack([co(R[i]) for i in I]); a0 = R[I[0], 2]; best = None
@@ -128,7 +137,7 @@ def rows_of(R, h, b, K, A, slack): # like houses side by side become one long bo
             if full < (.86 if slack < 1 else .74) * ar and len(I) > 1 or L > 130:
                 c, s = math.cos(t), math.sin(t); q = R[I, 0] * c + R[I, 1] * s; k = np.argsort(q); I = np.array(I)[k]; h2 = len(I) // 2; join(I[:h2], depth + 1); join(I[h2:], depth + 1); return
             if W > L: t, x, y, L, W = t + math.pi / 2, y, -x, W, L
-            c, s = math.cos(t), math.sin(t); out.append((x * c - y * s, x * s + y * c, t % math.pi, L, W, h[I].mean(), 0, K[I[0]]))
+            c, s = math.cos(t), math.sin(t); out.append((x * c - y * s, x * s + y * c, t % math.pi, L, W, h[I].mean(), 0, K[I[0]], *own[I[0]]))
         join(I)
     return np.array(out)
 # ---- writing
@@ -141,7 +150,8 @@ split = lambda a: np.concatenate([(a & 255).astype(np.uint8), (a >> 8).astype(np
 def put_boxes(O, Q, tile, unit, extent): # tile by tile, sorted by x so that steps are small; big ones are found by the worker
     tx, tz = np.floor((Q[:, 0] - BOX[0]) / tile).astype(int), np.floor((Q[:, 1] - BOX[1]) / tile).astype(int); x = np.round((Q[:, 0] - BOX[0] - tx * tile) / unit).astype(int); z = np.round((Q[:, 1] - BOX[1] - tz * tile) / unit).astype(int); key = tz * 1000 + tx; o = np.lexsort((x, key)); Q, x, z, key = Q[o], x[o], z[o], key[o]; u, st, n = np.unique(key, return_index=True, return_counts=True); dx = np.diff(x, prepend=0); dx[st] = x[st]
     O.put('tile', np.column_stack([u % 1000, u // 1000, n]).astype(np.uint16)); O.put('x', split(dx) if unit < 1 else np.minimum(dx, 255).astype(np.uint8)); O.put('z', split(z)); O.put('a', (np.round(Q[:, 2] / math.pi * 180).astype(int) % 180).astype(np.uint8)); lu = .5 if unit < 1 else 1
-    O.put('l', np.clip(np.round(Q[:, 3] / lu), 1, 65535).astype(np.uint16).view(np.uint8).reshape(-1, 2).T.copy()); O.put('w', np.clip(np.round(Q[:, 4] / lu), 1, 65535).astype(np.uint16).view(np.uint8).reshape(-1, 2).T.copy()); O.put('h', np.clip(np.where(Q[:, 5] < 40, np.round(Q[:, 5] * 2), 80 + np.round((Q[:, 5] - 40) / 1.25)), 4, 255).astype(np.uint8)); O.put('b', np.clip(np.round(Q[:, 6] / 2), 0, 255).astype(np.uint8)); O.put('k', Q[:, 7].astype(np.uint8)); return dict(tile=tile, unit=unit, lu=lu, n=len(Q))
+    O.put('l', np.clip(np.round(Q[:, 3] / lu), 1, 65535).astype(np.uint16).view(np.uint8).reshape(-1, 2).T.copy()); O.put('w', np.clip(np.round(Q[:, 4] / lu), 1, 65535).astype(np.uint16).view(np.uint8).reshape(-1, 2).T.copy()); O.put('h', np.clip(np.where(Q[:, 5] < 40, np.round(Q[:, 5] * 2), 80 + np.round((Q[:, 5] - 40) / 1.25)), 4, 255).astype(np.uint8)); O.put('b', np.clip(np.round(Q[:, 6] / 2), 0, 255).astype(np.uint8)); px, pz = BOX[0] + (key % 1000) * tile + x * unit, BOX[1] + (key // 1000) * tile + z * unit; dc, dr = Q[:, 8] - np.floor(px / CELL), Q[:, 9] - np.floor(pz / CELL); near1 = (np.abs(dc) < 1.5) & (np.abs(dr) < 1.5); log('boxes too far from their cell', ((Q[:, 8] != NONE) & ~near1).sum()); code = np.where(near1, dc + 1 + 3 * (dr + 1), np.where(Q[:, 8] == NONE, 9, 4)); O.put('k', (Q[:, 7].astype(int) | code.astype(int) << 4).astype(np.uint8)); # the kind, and above it which of the nine cells round the box its house belongs to; 9: none
+    return dict(tile=tile, unit=unit, lu=lu, n=len(Q))
 def zig(L): # polylines in whole metres: first point in 16 bits, then steps as 7 bit groups
     s, f, n = bytearray(), [], []
     for l in L:
@@ -203,14 +213,14 @@ def the_map(D, G):
     put_lines(O, 'area', L, cls); O.save('hz-map', box=BOX, fine=FINE, ride=RIDE, far=FAR, cells=CELLS)
 def put_trees(O, D, X): # on a 2 m grid, west to east, the ride area included: from the air the game's own trees end too soon
     from scipy.spatial import cKDTree; t, c = np.array(D['t']), X['trees']; t = np.vstack([c, t[cKDTree(c).query(t)[0] > 4]]);   # the city's list first, then what else is mapped
-    t = t[out_of(FINE, *t.T) == 0]; q = np.round((t - np.array(FINE[:2])) / 2).astype(int); q = np.unique(q[:, 0] * 8192 + q[:, 1]); O.put('tree.d', split(np.minimum(np.diff(q // 8192, prepend=0), 65535))); O.put('tree.z', split(q % 8192)); log('trees', len(q))
+    t = t[out_of(FINE, *t.T) == 0]; q = np.round((t - np.array(FINE[:2])) / 2).astype(int); q = np.unique(q[:, 0] * 65536 + q[:, 1]); O.put('tree.d', split(np.minimum(np.diff(q // 65536, prepend=0), 65535))); O.put('tree.z', split(q % 65536)); log('trees', len(q))
 if __name__ == '__main__':
-    OUT = sys.argv[2]; D = pickle.load(open(sys.argv[1], 'rb')); X = pickle.load(open(sys.argv[4], 'rb')); log('loaded'); want = sys.argv[5:] or ['map', 'boxes']
-    if 'map' in want: the_map(D, Land(sys.argv[3]).grids())
+    OUT = sys.argv[2]; D = pickle.load(open(sys.argv[1], 'rb')); X = pickle.load(open(sys.argv[4], 'rb')); log('loaded'); folder = sys.argv[5]; want = sys.argv[6:]; want += [] if set(want) - {'flat'} else ['map', 'boxes']
+    if 'map' in want: the_map(D, Land(sys.argv[3], 'flat' in want).grids())
     if 'boxes' in want:
-        R, h, b, K, A = boxes(D, X); f = out_of(FINE, R[:, 0], R[:, 1]) == 0
+        R, h, b, K, A, own = boxes(D, X, folder); f = out_of(FINE, R[:, 0], R[:, 1]) == 0
         for name, m, sl, tile, unit in (('hz-near', f, .8, 1024, .5), ('hz-far', ~f, 2.5, 512, 2)):
-            Q = rows_of(R[m], h[m], b[m], K[m], A[m], sl); log(name, m.sum(), '->', len(Q), 'boxes', 'kinds', np.bincount(Q[:, 7].astype(int)))
+            Q = rows_of(R[m], h[m], b[m], K[m], A[m], own[m], sl); log(name, m.sum(), '->', len(Q), 'boxes', 'kinds', np.bincount(Q[:, 7].astype(int)))
             if name == 'hz-far': Q = Q[Q[:, 3] * Q[:, 4] > 55]
             O = Out(); more = put_boxes(O, Q, tile, unit, BOX)
             if name == 'hz-near':

@@ -1,5 +1,6 @@
 // Birds, dogs, cats, buskers, dancers and boats: everyone in Barcelona who is not in a hurry.
 import { hash, project, damp, angleTo, clamp } from './data.js';
+import { cellOf } from './pack.js';
 import { KERB } from './ground.js';
 import { WATER } from './road/water.js';
 import { Fleet, has } from './world.js';
@@ -38,16 +39,15 @@ const MANNERS = { pigeon: { near: 4.2, stay: 5, more: 3.5, high: 4.5, wide: 13, 
 const DOGS = { dog_podenco: collarOf({ h: .5, neck: .13, l: .5 }), dog_terrier: collarOf({ h: .27, neck: .05, l: .3 }) }, LEASH = 1.5;
 
 export class Life {
-  constructor(scene, streets, world, props) { this.s = streets; this.w = world; this.scene = scene; this.props = props; this.live = []; this.birds = []; this.parrots = []; this.k = 1; this.route = ROUTE; this.along = along; this.squawk = null; }
+  constructor(scene, streets, world, props) { this.s = streets; this.w = world; this.scene = scene; this.props = props; this.live = []; this.birds = []; this.parrots = []; this.k = 1; this.posts = {}; this.route = ROUTE; this.along = along; this.squawk = null; }
   async fleet(id, list, o) { if (!has(id)) return null; const f = await new Fleet(this.scene, id, list, { live: true, maxFar: 0, ...o }).load(); if (f) this.live.push(f); return f; }
   /** Puts n birds of flock number f on the pavement round x, z, wide metres across or a little more where there is not much of it. */
-  settle(list, x, z, n, f, wide) { const hop = { x, z }; for (let i = 0, left = n; i < n * 5 && left; i++) { const a = hash(f, i) * 6.283, r = Math.sqrt(hash(i, f + 50)) * wide * (1 + i / n * .3), q = { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r }; if (this.s.surface(q.x, q.z) < 1 || this.s.resolve({ ...q }, .3)) continue; /* not on the road, not in a wall */ left--; list.push({ hop, x: q.x, y: KERB, z: q.z, yaw: hash(i, f) * 6.283, phase: hash(i, 9) * 8, state: { fly: 0 }, f: 0, i, fl: f, home: [q.x, q.z] }); } }
+  settle(list, x, z, n, f, wide) { const hop = { x, z }; for (let i = 0, left = n; i < n * 5 && left; i++) { const a = hash(f, i) * 6.283, r = Math.sqrt(hash(i, f + 50)) * wide * (1 + i / n * .3), q = { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r }; const c = this.s.own; if (c && (cellOf(q.x) !== c.cx || cellOf(q.z) !== c.cz) || this.s.surface(q.x, q.z) < 1 || this.s.resolve({ ...q }, .3)) continue; /* not on the road, not in a wall */ left--; list.push({ hop, x: q.x, y: KERB, z: q.z, yaw: hash(i, f) * 6.283, phase: hash(i, 9) * 8, state: { fly: 0 }, f: 0, i, fl: f, home: [q.x, q.z] }); } }
   /** Two to six pigeons beside a thing that promises food. */
   scavenge(q, i, seed, n) { for (let j = 0; j < n; j++) { const a = q.yaw + 1.4 + hash(i, j + seed) * 3.4, r = 1 + hash(j, i + seed) * 1.2, x = q.x + Math.sin(a) * r, z = q.z - Math.cos(a) * r, k = this.s.nearest(x, z, 16, 6); if (k && k.d < this.s.w[k.e] / 2 + .15) continue; this.birds.push({ hop: q, x, y: KERB, z, yaw: hash(i, j) * 6.283, phase: hash(j, i) * 8, state: { fly: 0 }, f: 0, i: i * 5 + j, fl: seed + i, home: [x, z] }); } }
   async build(say) {
-    const S = this.s; for (const [id, L] of Object.entries(POSTS)) { const list = L.map(q => P(...q)); if (has(id)) for (const o of list) { if (id === 'sardana_ring') { for (let i = 0; i < 10; i++) S.post(o.x + Math.sin(i * .628) * 1.8, o.z + Math.cos(i * .628) * 1.8, .4); } else { S.resolve(o, .75); /* clear of a kiosk or a wall */ S.post(o.x, o.z, .45); } } await this.w.add(id, list, { near: 60, far: 170, maxNear: id === 'sardana_ring' ? 1 : 3, maxFar: 3 }); say?.(); }
-    FLOCKS.forEach(([lat, lon, n], f) => this.settle(this.birds, ...project(lat, lon), n, f, 3 + Math.sqrt(n) * .75)); PARROTS.forEach(([lat, lon, n], f) => this.settle(this.parrots, ...project(lat, lon), n, f + 300, 4));
-    const T = S.g.tile, tiled = L => L.map((q, i) => [q, i, Math.floor(q.x / T) * 1e4 + Math.floor(q.z / T)]).sort((a, b) => a[2] - b[2] || a[1] - b[1]); /* tile by tile, or the ground map is drawn anew for every one */ for (const [id, share, seed] of [['bin_bags', .16, 61], ['waste', .02, 300], ['bistro', .026, 500], ['cafe_set', .03, 700]]) for (const [q, i] of tiled(this.props.L.things?.[id] || this.props.L[id] || [])) if (hash(i, seed) < share) this.scavenge(q, i, seed, 2 + Math.floor(hash(i, seed + 1) * 4));
+    for (const id in POSTS) { const f = await this.w.add(id, [], { near: 60, far: 170, maxNear: id === 'sardana_ring' ? 1 : 3, maxFar: 3 }); if (f) this.posts[id] = f; say?.(); }
+    const S = this.s;
     await this.fleet('pigeon', this.birds, { near: 34, far: 110, maxNear: 60, maxFar: 110, farShadow: false }); await this.fleet('monk_parakeet', this.parrots, { near: 40, far: 120, maxNear: 14, maxFar: 28, farShadow: false }); say?.();
     this.gulls = GULLS.map((q, i) => { const [x, z] = project(...q); return { cx: x, cz: z, x, y: 9, z, yaw: 0, phase: i * 1.7, state: { fly: 1 }, r: 16 + hash(i, 1) * 24, h: 6 + hash(i, 2) * 12, w: (.16 + hash(i, 3) * .1) * (i & 1 ? 1 : -1) }; }); await this.fleet('yellow_legged_gull', this.gulls, { near: 110, far: 110, maxNear: 8 }); say?.();
     this.boats = [0, 1].map(i => ({ s: i * total(ROUTE) * 1.05, v: 3.4, x: 0, y: WATER, z: 0, yaw: 0, state: { speed: 1 }, phase: i * 3 })); await this.fleet('harbour_boat', this.boats, { near: 240, far: 1500, maxNear: 2, maxFar: 2 });
@@ -55,6 +55,14 @@ export class Life {
     this.cats = CATS.map((q, i) => { const o = P(...q, hash(i, 3) * 360), g = S.nearest(o.x, o.z, 40, 6); if (!g) return null; const side = i & 1 ? 1 : -1, w = S.w[g.e] / 2 + .35; return { e: g.e, s: g.s, dir: 1, sd: side, w, sp: 1.1, x: g.x - g.dz * w * side, y: KERB, z: g.z + g.dx * w * side, yaw: Math.atan2(-g.dz * -side, g.dx * -side) + Math.PI, phase: i * 1.9, state: { speed: 0 } }; }).filter(Boolean); await this.fleet('old_town_cat', this.cats, { near: 45, far: 46, maxNear: 4 });
     this.dogs = { dog_podenco: [], dog_terrier: [] }; for (const id in this.dogs) await this.fleet(id, this.dogs[id], { near: 60, far: 61, maxNear: 4 }); this.leads = this.scene.add && this.leash(); this.air = new Air(this.scene, this.props); return this;
   }
+  /** What lives in a cell: buskers and the like at their pitch, flocks, and pigeons beside what promises food. */
+  *add(c) {
+    const S = this.s, here = q => cellOf(q.x) === c.cx && cellOf(q.z) === c.cz, spot = ([lat, lon]) => { const [x, z] = project(lat, lon); return { x, z }; }; c.life = []; yield; for (const [id, L] of Object.entries(POSTS)) { const list = L.map(q => P(...q)).filter(here); if (list.length && this.posts[id]) { c.life.push([this.posts[id], list]); for (const o of list) { if (id === 'sardana_ring') { for (let i = 0; i < 10; i++) S.post(o.x + Math.sin(i * .628) * 1.8, o.z + Math.cos(i * .628) * 1.8, .4); } else { S.resolve(o, .75); /* clear of a kiosk or a wall */ S.post(o.x, o.z, .45); } } this.posts[id].join(list); } }
+    const n0 = this.birds.length, m0 = this.parrots.length; FLOCKS.forEach((q, f) => { const o = spot(q); if (here(o)) this.settle(this.birds, o.x, o.z, q[2], f, 3 + Math.sqrt(q[2]) * .75); }); PARROTS.forEach((q, f) => { const o = spot(q); if (here(o)) this.settle(this.parrots, o.x, o.z, q[2], f + 300, 4); });
+    for (const [id, share, seed] of [['bin_bags', .16, 61], ['waste', .02, 300], ['bistro', .026, 500], ['cafe_set', .03, 700]]) for (const [i, q] of (c.L.things?.[id] || c.L[id] || []).entries()) if (hash(i, seed) < share) this.scavenge(q, i, seed, 2 + Math.floor(hash(i, seed + 1) * 4));
+    c.birds = this.birds.slice(n0); c.parrots = this.parrots.slice(m0);
+  }
+  *remove(c) { for (const [f, list] of c.life || []) f.leave(list); for (const k of ['birds', 'parrots']) if (c[k]?.length) { const S = new Set(c[k]), L = this[k]; let n = 0; for (const b of L) if (!S.has(b)) L[n++] = b; L.length = n; } /* the fleets hold these very lists */ c.life = c.birds = c.parrots = null; }
   /** One thin cord for each dog, drawn together. */
   leash() { const m = new THREE.InstancedMesh(new THREE.CylinderGeometry(.0045, .0045, 1, 5).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x24252a, roughness: .7 }), 8); m.name = 'dog-leads'; m.frustumCulled = false; m.castShadow = true; m.count = 0; m.visible = false; this.scene.add(m); return m; }
   /** Dogs belong to people of the crowd (this.people, set by the game): one lone walker in five who has the left hand free holds a lead, and the dog trots a step ahead at that side. */

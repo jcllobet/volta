@@ -1,13 +1,17 @@
-# London to the horizon
+# Barcelona to the horizon
 
-Everything outside the ride area: Greater London to about 16 km, then open country and low hills to 60 km. Seen from the air, from the map view (M), and at the ends of streets near the rim.
+The whole city as boxes, its surroundings to about 13 km, then bare land and hills to 60 km. Seen from the air, from the map view (M), and at the ends of streets near the rim.
 
 **Files.** `src/horizon.js` draws. `src/horizon-worker.js` lays everything out beside the game. `src/horizon-marks.js` holds landmarks that boxes cannot say (Battersea, the dome, Wembley, stadiums, masts, suspension bridges) and the red lights on towers. Data: `public/data/hz-near.json` (buildings and trees to 3 km, and east to Greenwich), `hz-far.json` (buildings beyond), `hz-map.json` (roads, railways, parks, water, hills).
 
-**Make the data again** (needs an OpenStreetMap extract of London; the second step takes 5 minutes, more on a busy machine):
+**Make the data again** (needs the OpenStreetMap extract of Catalonia, the Cadastre and the city's lists of trees; the first step takes three minutes, the last one twenty seconds):
 
-    python -I tools/horizon_extract.py london.osm.pbf cache.pkl
-    python -I tools/horizon.py cache.pkl public/data        # add: map | boxes | trees, for one part only
+    python -I tools/horizon_extract.py heights heights.npz
+    python -I tools/horizon_extract.py cataluna-latest.osm.pbf cache.pkl
+    python -I tools/horizon_extract.py extras cadastre_bu_08900.zip trees/ extras.pkl
+    python -I tools/horizon.py cache.pkl public/data heights.npz extras.pkl <folder of the map's packs>        # add: map | boxes | trees, for one part only; flat for a game without slopes
+
+**The city itself is in it too.** The game builds cells round the rider (`docs/WINDOW.md`) and hides what the horizon has there. Two small pictures say where: `tReady` (one dot a cell, `inTown()` in the shaders) for boxes, trees, lamps and cars, and `tGround` (one dot every 32 m, `onGround()`) for the ground, because a cell at the edge of the city is not full. `horizon.py` looks up the map's own house for every box and stores which cell that house goes with, so a box leaves in the very frame in which its house appears. Run it again after a new map.
 
 Buildings become turned boxes with a height and a kind; rows of like houses join. Missing heights are guessed from neighbours and kind. Hill heights are set by hand (SPOTS in horizon.py) on a 400 m grid. Side streets in suburbs with no mapped houses get invented rows in the worker.
 

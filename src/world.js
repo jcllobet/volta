@@ -46,6 +46,9 @@ export const replaced = pack => Object.assign(new Set([...HIDDEN, ...landmarks()
 /** Copies of one model, standing at fixed places (list) or moved every frame (live). Items: {x, y, z, yaw (compass, radians), scale, color, state, phase, gone}. */
 export class Fleet {
   constructor(scene, id, list, o = {}) { this.id = id; this.o = { near: 40, far: 320, maxNear: 40, maxFar: 600, ...o }; this.scene = scene; this.list = list; if (!this.o.live) this.regrid(); }
+  /** Copies that stand still come and go with their cell. */
+  join(L) { for (const q of L) this.grid.add(q, q.x, q.z, q.x, q.z); this.dirty = true; }
+  leave(L) { for (const q of L) this.grid.take(q, q.x, q.z, q.x, q.z); this.dirty = true; }
   regrid() { this.grid = new Grid(48); for (const q of this.list) this.grid.add(q, q.x, q.z, q.x, q.z); }
   async load() { const [a, b] = await Promise.all([model(this.id, 0), model(this.id, 1)]); if (!a || a === 'later') return null; this.a = new Crowd(this.scene, a, this.o.maxNear); this.b = this.o.maxFar ? new Crowd(this.scene, b && b !== 'later' ? b : a, this.o.maxFar) : null; if (this.o.shadow === false) for (const m of this.a.meshes) m.castShadow = false; if (this.b && this.o.farShadow === false) for (const m of this.b.meshes) m.castShadow = false; this.moving = !!a.animate; this.moves = !!b?.animate; return this; }
   place(x, z, high = false) {

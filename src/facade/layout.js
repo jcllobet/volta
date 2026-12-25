@@ -51,7 +51,7 @@ export function openings(L, f, q) {
 
 /** The records of all fronts, four numbers to a texel, 2048 texels to a row. */
 export class Records {
-  constructor() { this.a = new Float32Array(1 << 20); this.n = 0; }
+  constructor() { this.a = new Float32Array(1 << 17); this.n = 0; }
   need(k) { if ((this.n + k) * 4 > this.a.length) { const b = new Float32Array(this.a.length * 2); b.set(this.a); this.a = b; } }
   put(x, y, z, w) { const i = this.n++ * 4, a = this.a; a[i] = x; a[i + 1] = y; a[i + 2] = z; a[i + 3] = w; }
   /** Writes a finished layout and returns where it starts. */

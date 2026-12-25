@@ -1,6 +1,15 @@
-// The outline of the ride area: the rectangle of src/city.js, with room for corners that are cut out of it (none in Barcelona). Used by the ground, the forest, the horizon and its worker, so no three.js and no page here.
+// Which cells of 512 m stand built round the rider. The horizon hides what it has there, and draws everything else. No three.js and no page here.
 import { project, SOUTH, WEST, NORTH, EAST } from './city.js';
-/** x0, z0, x1, z1. Each cut reaches from its corner of the rectangle: the first from the north-west, the second from the south-east. */
-export const RIDE = [...project(NORTH, WEST), ...project(SOUTH, EAST)], CUTS = [];
-/** Metres to the rim, below 0 outside. */
-export const rimAt = (x, z) => { let d = Math.min(x - RIDE[0], RIDE[2] - x, z - RIDE[1], RIDE[3] - z); const [a, b] = CUTS; if (a) d = Math.min(d, Math.max(x - a[2], z - a[3])); if (b) d = Math.min(d, Math.max(b[0] - x, b[1] - z)); return d; };
+import { CELL, cellOf } from './pack.js';
+/** x0, z0, x1, z1 of the city. */
+export const RIDE = [...project(NORTH, WEST), ...project(SOUTH, EAST)];
+/** The part of the horizon that is drawn in detail, x0, z0, x1, z1, and how many dots its map is wide. FINE in tools/horizon.py must say the same. */
+export const FINE = [-10400, -9700, 7000, 8300], FINE_W = 5120;
+/** One byte for each cell from -32 to 31 both ways: 255 where it stands. The shaders of the horizon read the same bytes. */
+export const SPAN = 64, READY = new Uint8Array(SPAN * SPAN), slot = (cx, cz) => (cz + SPAN / 2) * SPAN + cx + SPAN / 2;
+export const isReady = (x, z) => { const cx = cellOf(x), cz = cellOf(z); return cx >= -SPAN / 2 && cz >= -SPAN / 2 && cx < SPAN / 2 && cz < SPAN / 2 && READY[slot(cx, cz)] > 0; };
+/** The same in squares of 32 m, for the ground alone: 255 where the game's own ground or water fills the whole square. Where it does not, at the edge of the city, the horizon's ground goes on below it. */
+export const PATCH = 16, COVER = new Uint8Array((SPAN * PATCH) ** 2);
+export function cover(cx, cz, a) { const w = SPAN * PATCH, x = (cx + SPAN / 2) * PATCH, y = (cz + SPAN / 2) * PATCH; for (let j = 0; j < PATCH; j++) if (a) COVER.set(a.subarray(j * PATCH, (j + 1) * PATCH), (y + j) * w + x); else COVER.fill(0, (y + j) * w + x, (y + j) * w + x + PATCH); }
+/** Metres to the nearest ground that does not stand, up to 1100; below 0 outside. */
+export const rimAt = (x, z) => { if (!isReady(x, z)) return -1; let d = 1100; const a = cellOf(x), b = cellOf(z); for (let i = a - 2; i <= a + 2; i++) for (let j = b - 2; j <= b + 2; j++) if (!READY[slot(i, j)]) d = Math.min(d, Math.hypot(Math.max(i * CELL - x, 0, x - (i + 1) * CELL), Math.max(j * CELL - z, 0, z - (j + 1) * CELL))); return d; };

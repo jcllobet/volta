@@ -1,10 +1,7 @@
 // The data files the first ride asks for, in order. Written by tools/first.mjs.
 export default [
- "ground.json",
- "buildings.json",
  "streets.json",
- "extras.json",
- "layout.json",
+ "parked.json",
  "tx-asphalt.webp",
  "tx-asphalt-h.webp",
  "tx-paving.webp",
@@ -17,7 +14,6 @@ export default [
  "tx-gravel-h.webp",
  "tx-bark.webp",
  "tx-bark-h.webp",
- "open.json",
  "wall-brick.webp",
  "wall-stone.webp",
  "wall-wear.webp",
@@ -46,7 +42,6 @@ export default [
  "m/camel_bench_mid.json",
  "m/camel_bench_base.json",
  "m/camel_bench_far.json",
- "green.json",
  "green-leaf.webp",
  "green-tilt.webp",
  "green-bark.webp",
