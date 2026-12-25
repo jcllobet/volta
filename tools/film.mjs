@@ -1,14 +1,14 @@
 // Films the shots in src/film/shots inside the real game, frame by frame, always the same.
 //   node tools/film.mjs all                         soundtrack and final film in one go
 //   node tools/film.mjs preview [ids] [--jobs 3]     960x540, 15 fps, no motion blur, with sound -> work/film/preview.mp4 and work/film/sheet.png
-//   node tools/film.mjs final [ids] [--subs 12]      1920x1080, 60 fps, motion blur, with sound   -> work/film/film.mp4 (finished shots are kept; --force does them again)
+//   node tools/film.mjs final [ids] [--subs 12]      3840x2160 (--hd: 1920x1080), 60 fps, motion blur, with sound   -> work/film/film.mp4 (finished shots are kept; --force does them again)
 //   node tools/film.mjs still "id@1.5" ... [--final] one picture each -> work/film/stills/ (--set '{"ev":.4}' tries other values)      node tools/film.mjs look name "x,y,z>x,y,z@mm" ... [--time gold] [--rain]   scouting
 //   node tools/film.mjs check [ids]                  walls, near misses, empty streets            node tools/film.mjs join [final]   put finished shots and sound together again
 //   node tools/film.mjs plan [final|preview]        which shots would be filmed now; a shot named by hand is always filmed again
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import crypto from 'node:crypto'; import { spawn, execFileSync } from 'node:child_process'; import { open } from './chrome.mjs'; import { serve, ROOT } from './serve.mjs'; import sharp from 'sharp';
 const A = process.argv.slice(2), cmd = A.shift() || 'preview', opt = (k, d) => { const i = A.indexOf('--' + k); if (i < 0) return d; const v = A[i + 1]; if (v === undefined || v.startsWith('--')) { A.splice(i, 1); return true; } A.splice(i, 2); return v; }, DIR = path.join(ROOT, 'work/film'); fs.mkdirSync(DIR, { recursive: true });
-const flag = k => { const i = A.indexOf('--' + k); if (i >= 0) A.splice(i, 1); return i >= 0; }, force = flag('force'), hq = flag('final'), rain = flag('rain'), standin = flag('standin'), jobs = +opt('jobs', 3), subs = +opt('subs', 0), ss = +opt('ss', 0), fpsO = +opt('fps', 0), timeO = opt('time', 'gold'), take = +opt('take', 0), size = opt('size', ''), over = JSON.parse(opt('set', '{}'));
-const FINAL = { w: 1920, h: 1080, fps: fpsO || 60, subs: subs || 12, ss: ss || 1.25, msaa: 4 }, DRAFT = { w: 960, h: 540, fps: fpsO || 15, subs: subs || 1, ss: ss || 1.5, msaa: 4, dof: false }; if (size) [FINAL.w, FINAL.h] = [DRAFT.w, DRAFT.h] = size.split('x').map(Number);
+const flag = k => { const i = A.indexOf('--' + k); if (i >= 0) A.splice(i, 1); return i >= 0; }, force = flag('force'), hq = flag('final'), rain = flag('rain'), standin = flag('standin'), hd = flag('hd'), jobs = +opt('jobs', 3), subs = +opt('subs', 0), ss = +opt('ss', 0), fpsO = +opt('fps', 0), timeO = opt('time', 'gold'), take = +opt('take', 0), size = opt('size', ''), over = JSON.parse(opt('set', '{}'));
+const FINAL = { w: hd ? 1920 : 3840, h: hd ? 1080 : 2160, fps: fpsO || 60, subs: subs || 12, ss: ss || (hd ? 1.25 : 1), msaa: 4 }, DRAFT = { w: 960, h: 540, fps: fpsO || 15, subs: subs || 1, ss: ss || 1.5, msaa: 4, dof: false }; if (size) [FINAL.w, FINAL.h] = [DRAFT.w, DRAFT.h] = size.split('x').map(Number);
 const { SHOTS, BEAT, LENGTH } = await import(path.join(ROOT, 'src/film/shots/index.js'));
 
 // Several frames are on their way at once and may overtake each other, so each carries its number and they are written strictly in turn.

@@ -26,7 +26,7 @@ export async function heaven(L, o = {}) {
     const u = { dir: v(dir), r: v((M.r ?? 3) * RAD), map: v(moonMap), k: v(1) }; ticks.push(t => { u.k.value = kT(t); });
     const halo = sky(new THREE.PlaneGeometry(1, 1), { dir: u.dir, r: v((M.r ?? 3) * RAD * 4), k: u.k, h: v(M.halo ?? 1) }, FARAWAY, 'varying vec2 q; uniform float k, h; void main() { float d = length(q) * 4.; if (d > 4.) discard; float a = exp(-max(d - 1., 0.) * 2.1) * smoothstep(4., 2.2, d); gl_FragColor = vec4(vec3(.42, .53, .85) * a * .16 * k * h, 1.); }', { transparent: true, blending: THREE.AdditiveBlending }); halo.renderOrder = -57;
     const disc = sky(new THREE.PlaneGeometry(1, 1), u, FARAWAY, `varying vec2 q; uniform sampler2D map; uniform float k; void main() { vec2 p = q; float d = length(p), e = fwidth(d) * .75 + 1e-5, a = smoothstep(.985 + e, .985 - e, d); if (a <= 0.) discard; vec3 c = texture2D(map, p * .5 + .5).rgb; float l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, .5) * vec3(1.03, 1., .94); c = c * .86 + .035; c *= 1. - .16 * pow(min(d, 1.), 7.); gl_FragColor = vec4(c * 1.35 * k, a); }`, { transparent: true }); disc.renderOrder = -56; G.add(halo, disc); }
-  G.userData.tick = t => { for (const f of ticks) f(t); }; G.userData.tick(0); return G;
+  const old = L.sky.dome, was = old?.visible; G.userData.tick = t => { if (old) old.visible = false; for (const f of ticks) f(t); }; G.dispose = () => { if (old) old.visible = was; }; G.userData.tick(0); return G; // the game's own sky, with its clouds, waits behind
 }
 
 /** A star with long thin rays at a place in the town (the lit star of the Sagrada Familia). k: its strength, a number or [[t, value], ...]; size in metres. */

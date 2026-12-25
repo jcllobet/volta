@@ -305,7 +305,7 @@ def torso_weights(p):
 def limb(p, side, trunk_d, sleeve_d):
     q = p * [side, 1, 1]
     s = "L" if side > 0 else "R"
-    mask = ss(-3, 2.5, trunk_d - sleeve_d) * (q[:, 0] > 5)
+    mask = ss(-7, 4.5, trunk_d - sleeve_d) * (q[:, 0] > 5)
     a = mask * ss(-3.5, 7, (q - ARM) @ UP)
     e, g = ss(-5, 5, (q - FORE) @ unit(UP + LOW)), ss(8, 23, (q - FORE) @ LOW)
     k = 1 - np.abs(2 * e - 1)
@@ -625,7 +625,7 @@ def paint(P, F, uv, folder):
         where[Y[k], X[k]] = (u[k, None] * P[f[0]] + v[k, None] * P[f[1]] + (1 - u - v)[k, None] * P[f[2]])
     x, y, z = np.abs(where[..., 0]), where[..., 1] - EYES[1], where[..., 2]
     skin = (z > 3) & (y > -8.5) & (where[..., 1] > 0) & (np.arange(S)[:, None] < S * .72)
-    warm = np.maximum.reduce([.62 * np.exp(-(((x - 4.7) / 2.1) ** 2 + ((y + 3.6) / 1.7) ** 2)), .55 * np.exp(-((x / 1.5) ** 2 + ((y + 3.0) / 1.4) ** 2)) * (z > 9.5)]) * skin
+    warm = np.maximum.reduce([.40 * np.exp(-(((x - 4.7) / 2.1) ** 2 + ((y + 3.6) / 1.7) ** 2)), .42 * np.exp(-((x / 1.5) ** 2 + ((y + 3.0) / 1.4) ** 2)) * (z > 9.5)]) * skin
     col = col * (1 - warm[..., None] * (1 - np.array([1.0, .52, .46])))
     # lines: each a curve y(x) with a depth, a width and an extent, in cm from the middle of the eyes
     h = np.zeros((S, S), np.float32)
@@ -652,7 +652,7 @@ def paint(P, F, uv, folder):
     r = np.hypot(yy - cy, xx - cx) / S
     k = ss(.0185, .0150, r) * ss(.0045, .0062, r)
     g = e.mean(-1, keepdims=True)
-    e[:] = e * (1 - k[..., None]) + k[..., None] * (g * 1.25 + .03) * np.array([.62, .92, 1.22])
+    e[:] = e * (1 - k[..., None]) + k[..., None] * (g * 1.2 + .03) * np.array([.80, .95, 1.10])
     Image.fromarray((col.clip(0, 1) * 255 + .5).astype(np.uint8)).save(ROOT / "public/data/film-santa-face.webp", quality=92, method=6)
     Image.fromarray(((n * .5 + .5).clip(0, 1) * 255 + .5).astype(np.uint8)).save(ROOT / "public/data/film-santa-face-n.webp", quality=92, method=6)
 
@@ -694,7 +694,7 @@ def main():
     def fur(name, on, count, length, weights, **o):
         keep = o.pop("keep", None)
         at, n = roots(*(meshes[on][i] for i in (0, 1, 2)), count, rng, keep)
-        o = {"fall": .35, "thick": .034, "clump": .75, "tangle": .7, "gather": .35} | {k: (v(at) if k in ("sway", "comb") and callable(v) else v) for k, v in o.items()}
+        o = {"fall": .42, "thick": .04, "clump": .8, "tangle": 1.0, "gather": .3} | {k: (v(at) if k in ("sway", "comb") and callable(v) else v) for k, v in o.items()}
         strands(name, at, n, np.interp(at[:, 1], *length) if isinstance(length, tuple) else length, o.pop("fall"), pack(weights(at), count), rng, o.pop("thick"), o.pop("clump"), o.pop("tangle"), light=open_sky(at, n, SOLID), **o)
 
     out_of_trunk = lambda m, n: ((n * slope(trunk, m, .5)).sum(1) > .15) * 1.
@@ -703,13 +703,13 @@ def main():
     fur("collar", "collar", 15000, 1.9, only("chest"))
     fur("cuff", "cuff", 18000, 1.7, lambda p: {"foreL": (p[:, 0] > 0) * .3, "twistL": (p[:, 0] > 0) * .7, "foreR": (p[:, 0] <= 0) * .3, "twistR": (p[:, 0] <= 0) * .7})
     fur("boottop", "boottop", 18000, 1.7, sided("shin"))
-    fur("band", "band", 26000, 1.8, only("head"))
+    fur("band", "band", 34000, 1.8, only("head"))
     fur("bobble", "bobble", 10000, 2.2, only("head"), sway=lambda v: np.ones(len(v)), fall=.2)
     y = lambda z: (z - 1.62) * 100 * HEAD + EYES[1]
     side = lambda v, k, down, back: np.stack([np.sign(v[:, 0]) * k, np.full(len(v), down), np.full(len(v), back)], 1)
     fur("beard", "beard", 34000, ([y(1.40), y(1.48), y(1.56), y(1.63)], [9.5, 8.6, 4.4, 2.4]), only("head"), fall=.88, comb=(0, -.98, .12), curl=.55, clump=1.15, tangle=.2, gather=.55, thick=.026, sway=lambda v: ss(y(1.52), y(1.36), v[:, 1]))
     fur("hair", "hair", 26000, ([y(1.48), y(1.56), y(1.68)], [3.6, 7., 11.]), only("head"), fall=.92, comb=(0, -.99, -.12), curl=.7, clump=1.2, tangle=.2, gather=.5, thick=.026, keep=lambda m, n: ((m[:, 1] < y(1.69)) & (n[:, 1] > -.6)) * 1.)
-    fur("moustache", "moustache", 11000, 3.4, only("head"), fall=.92, comb=lambda v: side(v, .92, -.22, -.12), curl=.2, clump=.75, tangle=.12, gather=.45, thick=.022)
+    fur("moustache", "moustache", 11000, 3.4, only("head"), fall=.92, comb=lambda v: side(v, .88, -.40, -.10), curl=.2, clump=.75, tangle=.12, gather=.45, thick=.022)
     fur("brows", "brows", 4200, 1.05, sided("brow"), fall=.93, comb=lambda v: side(v, .93, .02, .05), clump=.45, tangle=.16, gather=.2, thick=.02, keep=lambda m, n: (n[:, 2] > .2) * 1.)
     front = np.arange(10, 48, .02)
     line = np.stack([np.zeros_like(front), 105 - .13 * front, front], -1)

@@ -26,6 +26,8 @@ export const PROPS = {
   gulls(L, list) { return gulls(L, list); },
   /** The night sky of the end of the film, a star with rays, and a trail of sparks: see heaven.js. */
   heaven, flare, trail,
+  /** A ramp of planks from one place to another: from, to: [x, y, z] of its middle line, wide in metres. */
+  ramp(L, { from, to, wide = 2.4 }) { const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), l = a.distanceTo(b), n = Math.round(l / .19), p = []; for (let i = 0; i < n; i++) p.push(box(wide + (hash(i, 3) - .5) * .06, .04, .18, [0x6d5238, 0x7a5e41, 0x5f4832, 0x806648][Math.floor(hash(i, 1) * 4)], (hash(i, 2) - .5) * .03, -.02 + (hash(i, 4) - .5) * .004, l / 2 - (i + .5) * .19)); for (const s of [-1, 0, 1]) p.push(box(.09, .16, l, 0x4d3a28, s * wide * .42, -.12, 0)); const m = solid(p); m.position.copy(a).add(b).multiplyScalar(.5); m.lookAt(a); return m; },
   /** The film stock of a shot: con, sat, cool, warm, bloom, key as in `look` of TIMES in sky.js. Also lets the eye settle at once in every frame, so that no shot depends on how fast this machine draws. */
   grade(L, look) { const o = new THREE.Object3D(), F = L.finish, was = { ...F.look }; o.userData.tick = () => { Object.assign(F.look, look); F.fresh = true; }; o.dispose = () => Object.assign(F.look, was); return o; },
   /** Takes street trees and their pits out of the way of a camera for one shot: [[x, z, radius], ...]. */
