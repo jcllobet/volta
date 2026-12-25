@@ -44,11 +44,11 @@ export class BigMap {
 
   legend() {
     const G = this.gps, n = {}; for (const b of G.blips.all.values()) n[b.kind] = (n[b.kind] || 0) + 1; this.kinds.innerHTML = ''; for (const k in ICONS) { if (!n[k] || k === 'goal') continue; const b = el('button', '', `${svg(k)}<span>${ICONS[k].name}</span><i>${n[k]}</i>`, this.kinds), say = () => b.setAttribute('aria-pressed', !G.saved.hide.includes(k)); say(); b.onclick = () => { const H = G.saved.hide; H.includes(k) ? H.splice(H.indexOf(k), 1) : H.push(k); G.save(); say(); this.dirty = true; }; }
-    el('p', '', '<s class="lane"></s>bike lane <s class="way"></s>your way <s class="ring"></s>no bikes', this.kinds);
+    el('p', '', '<s class="lane"></s>bike lane <s class="way"></s>your way <s class="barred"></s>no bikes', this.kinds);
   }
   async seek() {
     const q = this.input.value, no = ++this.query; if (!q.trim()) { this.list.innerHTML = ''; return; } const L = await this.gps.tiles.ask('search', { text: q, x: this.gps.p.x, z: this.gps.p.z }); if (no !== this.query) return; this.list.innerHTML = ''; if (!L.length) { el('li', 'none', '', this.list).textContent = 'Nothing of that name'; return; }
-    L.forEach((r, i) => { const li = el('li', '', ICONS[r.kind] ? svg(r.kind, 20) : svg('place', 20), this.list); li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === 0); const t = el('span', '', '', li); t.textContent = r.name; const s = el('i', '', '', li); s.textContent = `${KIND[r.kind] || 'Place'}, ${metres(Math.hypot(r.x - this.gps.p.x, r.z - this.gps.p.z))}`; li.onclick = () => { this.list.innerHTML = ''; this.input.value = r.name; this.glide(r.x, r.z, r.kind === 'street' ? 1.1 : 2); this.pick(this.gps.blips.get(r.id) || { label: r.name, x: r.x, z: r.z, kind: r.kind === 'shop' ? 'shop' : 'place', note: r.kind === 'shop' ? r.note : 'Street', found: true }); this.c.focus({ preventScroll: true }); }; });
+    L.forEach((r, i) => { const li = el('li', '', ICONS[r.kind] ? svg(r.kind, 20) : svg('place', 20), this.list); li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === 0); const t = el('span', '', '', li); t.textContent = r.name; const s = el('i', '', '', li); s.textContent = `${KIND[r.kind] || 'Place'}, ${metres(Math.hypot(r.x - this.gps.p.x, r.z - this.gps.p.z))}`; li.onclick = () => { this.list.innerHTML = ''; this.input.value = r.name; this.glide(r.x, r.z, r.kind === 'street' ? 1.1 : 2); this.pick(this.gps.blips.get(r.id) || { label: r.name, x: r.x, z: r.z, kind: r.kind === 'shop' ? 'shop' : 'place', note: r.kind === 'shop' ? r.note : r.kind === 'street' ? 'Street' : 'Sight', found: true }); this.c.focus({ preventScroll: true }); }; });
   }
 
   /** The card of a sign, of a place found, or of the goal ({ goal: true }); null closes it. */

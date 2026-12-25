@@ -4,6 +4,9 @@
 import { emit, on } from './bus.js';
 import { Blips, ICONS } from './blips.js';
 import { at, onWay, wrap } from './ways.js';
+import { plain } from './map-search.js';
+import { landmarks } from '../world.js';
+import { project } from '../city.js';
 const KEY = 'barcelona-by-bike-gps', GO = '#1a7bff', WALK = '#12a5a0', THERE = { bike: 16, foot: 7 };
 const el = (t, c, h, p) => { const e = document.createElement(t); if (c) e.className = c; if (h) e.innerHTML = h; p?.append(e); return e; };
 /** The looks: a plain link, so that it works with and without a bundler. */
@@ -88,5 +91,5 @@ export class Gps {
   arrive(G) { this.drop(); this.ui?.toast?.(G.name, 'You are there.', '', 2600); [659, 880, 1319].forEach((f, i) => this.sound?.ping?.(f, .5, .06, 'triangle', i * .1)); emit('arrived', { name: G.name, kind: G.kind, id: G.id }); }
 }
 /** What the search knows beside streets and shops. */
-function* known(blips) { for (const b of blips.all.values()) if (['sight', 'house', 'dock', 'company', 'police'].includes(b.kind)) yield { id: b.id, name: b.label, x: b.x, z: b.z, kind: b.kind, note: b.data?.industry ? [].concat(b.data.industry).join(', ') : '' }; }
+function* known(blips) { for (const b of blips.all.values()) if (['sight', 'house', 'dock', 'company', 'police'].includes(b.kind)) yield { id: b.id, name: b.label, x: b.x, z: b.z, kind: b.kind, note: b.data?.industry ? [].concat(b.data.industry).join(', ') : '' }; const had = new Set([...blips.all.values()].map(b => plain(b.label || ''))); for (const m of landmarks()) if (!had.has(plain(m.meta.name))) { const [x, z] = project(...m.meta.at); yield { id: 'l' + m.meta.id, name: m.meta.name, x, z, kind: 'sight', note: '' }; } /* great buildings without a sign of their own */ }
 
