@@ -21,7 +21,7 @@ export class Copies { // one InstancedMesh with a tint, a reach and a wind phase
 
 /** The trees of the woods (woods.js) in copies of their own, because they are many: whole ones close by, and a few large cards of each to WOOD.b. */
 class Stand {
-  constructor(scene, k) { const g = k.geo, R = g.userData; this.near = new Copies(scene, g, R.a, 90, k.id + k.v + ':wood'); this.mid = new Copies(scene, g, R.w, 520, k.id + k.v + ':wood mid'); for (const [q, a] of [[this.near, R.a], [this.mid, R.w]]) { q.m.onBeforeShadow = () => q.g.setDrawRange(R.w[0], R.w[1]); q.m.onBeforeRender = () => q.g.setDrawRange(a[0], a[1]); } }
+  constructor(scene, k) { const g = k.geo, R = g.userData; this.near = new Copies(scene, g, R.a, 90, k.id + k.v + ':wood'); this.mid = new Copies(scene, g, R.w, 520, k.id + k.v + ':wood mid'); this.mid.m.renderOrder = 2.2; /* from near to far, so that what is hidden is not worked out */ for (const [q, a] of [[this.near, R.a], [this.mid, R.w]]) { q.m.onBeforeShadow = () => q.g.setDrawRange(R.c[0], R.c[1]); q.m.onBeforeRender = () => q.g.setDrawRange(a[0], a[1]); } }
 }
 /** One kind of tree or plant: near copies, thinned copies, and shapes that only throw a shadow. */
 class Kind {
@@ -99,9 +99,9 @@ export class Forest {
   /** The woods round the rider. The pictures are laid out anew every 12 m, the rest every 3 m. */
   wood(x, z, high) {
     const W = this.woods; if (!W?.by) return; for (const k of this.stands) { k.near.begin(); k.mid.begin(); }
-    if (!high) { for (const o of W.near(x, z, WOOD.b + 11)) { const k = o.kind.stand; if (!(o.d < WOOD.a + 3 && k.near.add(o, 2, 0))) k.mid.add(o, 2, 0); } for (const o of W.bushes(x, z, 36)) { const k = o.kind; if (!(o.d < 15 && k.near.add(o, 0, k.o.see))) k.mid.add(o, 0, k.o.see); } }
+    if (!high) { for (const o of W.near(x, z, WOOD.b + 11)) { const k = o.kind.stand; if (!(o.d < WOOD.a + 3 && k.near.add(o, 2, 0))) k.mid.add(o, 2, 0); } for (const o of W.bushes(x, z, 29)) { const k = o.kind; if (!(o.d < 9 && k.near.add(o, 0, k.o.see))) k.mid.add(o, 0, k.o.see); } }
     for (const k of this.stands) { k.near.end(); k.mid.end(); }
-    const p = this.stood ??= (() => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 0; const m = new THREE.Mesh(g, woodMat); m.name = 'green:wood pictures'; m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 1; this.scene.add(m); return m; })();
+    const p = this.stood ??= (() => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 0; const m = new THREE.Mesh(g, woodMat); m.name = 'green:wood pictures'; m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 2.5; this.scene.add(m); return m; })();
     for (const [k, L] of [...Object.entries(W.by), [7, W.scrub]]) for (let v = 0; v < 2; v++) { const K = L[v % L.length], u = K.geo.userData; uKinds.value[k * 2 + v].set(u.h, u.crown?.r ?? 3, K.size ?? 20, K.row); }
   }
   /** Where the pictures of the wood stand: round the rider, or from the air round the spot looked at. Called once a frame with the camera. */
