@@ -10,7 +10,7 @@ export const KIND = { plain: 0, tile: 1, panel: 2, mosaic: 3, concrete: 4, brick
 
 const VERT = /* glsl */`
 uniform vec4 uBox[2]; attribute float f, k, turn; attribute vec3 tint, straight; varying vec3 vP, vN, vE, vT, vW; // straight, turn: where the point would lie if its room ran straight on. All light is worked out there
- varying vec2 vU; varying float vK; flat varying int vF;
+ varying vec2 vU; varying float vK, vY; flat varying int vF;
 #ifdef MAPPED
 varying vec2 vM;
 #endif
@@ -28,11 +28,11 @@ void main() { vec4 p = vec4(position, 1.); vec3 n = normal;
 #ifdef MAPPED
   vM = uv;
 #endif
-  gl_Position = projectionMatrix * modelViewMatrix * p; if (modelMatrix[1].y < 0. && cameraPosition.y < modelMatrix[3].y - uBox[0].y) gl_Position = vec4(0., 0., 2., 1.); /* a mirrored copy (special/l9.js) is seen from above its floor only */ }`;
+  gl_Position = projectionMatrix * modelViewMatrix * p; vY = (modelMatrix * p).y; if (modelMatrix[1].y < 0. && cameraPosition.y < modelMatrix[3].y - uBox[0].y) gl_Position = vec4(0., 0., 2., 1.); /* a mirrored copy (special/l9.js) is seen from above its floor only */ }`;
 
 const FRAG = /* glsl */`
 precision highp float; precision highp int;
-varying vec3 vP, vN, vE, vT, vW; varying vec2 vU; varying float vK; flat varying int vF;
+varying vec3 vP, vN, vE, vT, vW; varying vec2 vU; varying float vK, vY; flat varying int vF; uniform sampler2D uMirror; uniform vec4 uMir; // mirror.js: 1 / width, 1 / height, height of its floor, how much of it
 uniform vec4 uF[${FINISHES * 3}], uA[${TUBES}], uB[${TUBES}], uBox[2], uDay[2], uBlob[12]; uniform vec3 uAmb, uSky, uRoom[3]; uniform float uTime, uSeed;
 #ifdef MAPPED
 varying vec2 vM; uniform sampler2D map; uniform float uGlow;
@@ -91,11 +91,12 @@ void main() {
   gloss *= 1. - .5 * clamp(grime, 0., 1.);
   for (int i = 0; i < 12; i++) if (uBlob[i].w > 0.) { vec3 d = vW - uBlob[i].xyz; if (n.y > .5 && abs(d.y) < .5) nook *= 1. - .62 * exp(-dot(d.xz, d.xz) / (uBlob[i].w * uBlob[i].w)); }
   // the lamps of the room
-  if (n.y > .7) gloss = min(1., gloss * 1.25 + .12 * step(.12, gloss)); /* a floor is polished by all who walk on it; above 1 it mirrors */ if (n.y > .7 && gloss > .3) { float near = 1. - smoothstep(6., 26., far); if (kind == 23) near *= .3; float sway = kind == 23 ? .4 : 1.; n = normalize(n + vec3(ns(vU * 2.7) - .5, 0., ns(vU * 2.7 + 31.) - .5) * .022 * sway * (1. - smoothstep(9., 40., far)) + vec3(ns(vU * 19.) - .5, 0., ns(vU * 19. + 9.) - .5) * .016 * near); } /* slabs never lie quite level: that frays the mirrored lamps */
+  if (n.y > .7) gloss = min(1., gloss * 1.25 + .12 * step(.12, gloss)); /* a floor is polished by all who walk on it; above 1 it mirrors */ if (n.y > .7 && gloss > .3) { float near = 1. - smoothstep(2.5, 11., far); if (kind == 23) near *= .3; float sway = kind == 23 ? .4 : 1.; n = normalize(n + vec3(ns(vU * 2.7) - .5, 0., ns(vU * 2.7 + 31.) - .5) * .022 * sway * (1. - smoothstep(9., 40., far)) + vec3(ns(vU * 19.) - .5, 0., ns(vU * 19. + 9.) - .5) * .006 * near); } /* slabs never lie quite level: that frays the mirrored lamps */
   float rough = mix(.62, n.y > .7 ? (kind == 23 ? .12 : mix(.2, .1, shine)) : .035, gloss), nv = max(dot(n, v), .02), F = 1.; F -= nv; F = F * F * F * F * F; vec3 r = reflect(-v, n), E = vec3(0.), S = vec3(0.);
   for (int i = 0; i < ${TUBES}; i++) { if (uB[i].w == 0.) break; vec3 a = uA[i].xyz - vP, b = uB[i].xyz - vP; float pw = abs(uB[i].w); if (uB[i].w < 0.) pw *= smoothstep(-.02, .12, max(a.y, b.y)) * smoothstep(-.05, .3, max(a.y, b.y) / (length(cross(a, b)) / max(length(b - a), .01))); /* a lamp in a trough lights what is below it */ vec3 warm = mix(vec3(1., .97, .9), vec3(1., .83, .6), uA[i].w); E += tube(a, b, n) * pw * warm;
+    if (metal > .5 && sheet < .5 && abs(n.y) < .5) { vec2 R = normalize(r.xz + 1e-5), D = b.xz - a.xz; float cr = D.x * R.y - D.y * R.x, t = abs(cr) < 1e-4 ? .5 : clamp(-(a.x * R.y - a.z * R.x) / cr, 0., 1.); vec2 q = a.xz + D * t; float s = dot(q, R); if (s > 0.) { float o = abs(q.x * R.y - q.y * R.x) / s, up = mix(a.y, b.y, t) / s; S += warm * pw * .085 * exp(-o * o / .02) * exp(-max(up - .2, 0.) * .9); } } /* brushed steel draws a lamp out into an upright gleam */
     if (sheet > .5) { // brushed: the mirrored lamp runs out across the grain, along the cone of directions that lie at the same angle to it
-      vec3 ld = b - a; float cr = dot(r, grain), ag = dot(a, grain), lg = dot(ld, grain), c2 = cr * cr, A2 = lg * lg - c2 * dot(ld, ld), B2 = ag * lg - c2 * dot(a, ld), C2 = ag * ag - c2 * dot(a, a), D2 = B2 * B2 - A2 * C2, t = -B2 / (abs(A2) < 1e-5 ? 1e-5 : A2); if (D2 > 0.) { float sq = sqrt(D2) / (abs(A2) < 1e-5 ? 1e-5 : A2), t0 = clamp(t - sq, 0., 1.), t1 = clamp(t + sq, 0., 1.); vec3 q0 = a + ld * t0, q1 = a + ld * t1; t = abs(dot(q0, grain) / length(q0) - cr) < abs(dot(q1, grain) / length(q1) - cr) ? t0 : t1; } t = clamp(t, 0., 1.);
+      vec3 ld = b - a; float cr = dot(r, grain), ag = dot(a, grain), lg = dot(ld, grain), c2 = cr * cr, A2 = lg * lg - c2 * dot(ld, ld), B2 = ag * lg - c2 * dot(a, ld), C2 = ag * ag - c2 * dot(a, a), D2 = B2 * B2 - A2 * C2, t = -B2 / (abs(A2) < 1e-5 ? 1e-5 : A2); if (D2 > 0.) { float sq = sqrt(D2) / (abs(A2) < 1e-5 ? 1e-5 : A2), t0 = clamp(t - sq, 0., 1.), t1 = clamp(t + sq, 0., 1.); vec3 q0 = a + ld * t0, q1 = a + ld * t1; q0 /= length(q0); q1 /= length(q1); t = dot(q0, r) - 6. * abs(dot(q0, grain) - cr) > dot(q1, r) - 6. * abs(dot(q1, grain) - cr) ? t0 : t1; /* of two places on the cone the one nearer to the mirrored look: else grain flips from one to the other and it speckles */ } t = clamp(t, 0., 1.);
       vec3 q = a + ld * t; float d = length(q); q /= d; float off = abs(dot(q, grain) - cr), th = .035 / d, wd = th + .035, co = dot(normalize(q - grain * dot(q, grain)), normalize(r - grain * cr)); S += warm * pw * step(0., dot(q, n)) * exp(-off * off / (wd * wd)) * (.5 * exp((co - 1.) * 260.) + .3 * exp((co - 1.) * 24.) + .1 * exp((co - 1.) * 4.)) * min(1., 1.6 / sqrt(d)); }
     else
     if (gloss > .02 || metal > .5) { vec3 ld = b - a; float rl = dot(r, ld), t = clamp((dot(r, a) * rl - dot(a, ld)) / max(dot(ld, ld) - rl * rl, 1e-4), 0., 1.); vec3 q = a + ld * t; float z = dot(q, r); if (z > 0.) { float d = length(q), off = length(q - r * z) / z, th = .03 / d, wd = th + rough * rough * .9 + length(fwidth(r)) * .3; float wh = th + .11, up = n.y > .7 ? gloss : 0.; S += warm * pw * ((7. + 9. * shine) * (th / wd) * exp(-off * off / (wd * wd)) + up * 15. * (th / wh) * exp(-off * off / (wh * wh))); } } }
@@ -106,7 +107,11 @@ void main() {
   vec3 day = vec3(0.); if (uDay[1].w > 0.) { vec3 d = uDay[0].xyz - vP; d.xz -= clamp(d.xz, -uDay[1].xy, uDay[1].xy) * .7; float l2 = dot(d, d), l = sqrt(l2), ar = 4. * uDay[1].x * uDay[1].y, up = clamp(d.y / l, 0., 1.); day = uSky * ar * up * max(dot(n, d / l) * .8 + .2, 0.) / (3.14159 * l2 + ar * .8); }
   E += uAmb * (.75 - .25 * n.y); vec3 lit = c * (E + day) * nook;
   vec3 f0 = metal > .5 ? c * .85 : vec3(.04), spec = f0 + (1. - f0) * F * mix(.25, n.y > .7 ? .6 : .9, gloss); if (kind == 23) spec *= 2.15; vec3 o = metal > .5 ? c * (E + day) * (sheet > .5 ? .13 : .22) * nook : lit * (1. - spec);
-  o += spec * (S + (env + day * .5) * mix(.35, 1., gloss)) * mix(nook, 1., .4) * (metal > .5 ? 1. : smoothstep(.0, .25, gloss));
+  vec3 seen = S + (env + day * .5) * mix(.35, 1., gloss);
+  if (kind != 23 && n.y > .7 && uMir.w > 0. && gloss > .06 && abs(vY - uMir.z) < .05) { // the true picture of the room: sharp close under things, broken where slabs tilt, drawn out towards the eye where the polish has gone
+    vec2 at = gl_FragCoord.xy * uMir.xy; at.y = 1. - at.y; at += vec2(dot(n, normalize(cross(v, vec3(0., 1., 0.)))), dot(n, normalize(vec3(v.x, 0., v.z)))) * vec2(.26, .55) * (.35 + .65 * nv); float dull = 1. - clamp(gloss * .62 + shine * .38, 0., 1.), lod = 1.5 + 3.3 * dull, st = .009 + .05 * dull; vec3 m = vec3(0.); for (int i = -2; i < 3; i++) { float g = float(i); m += min(textureLod(uMirror, at + vec2(0., g * st), lod).rgb, vec3(9.)) * (i == 0 ? .34 : abs(g) < 1.5 ? .22 : .11); }
+    seen = mix(seen, m * mix(.55, 1.15, gloss) + S * .10, uMir.w); }
+  o += spec * seen * mix(nook, 1., .4) * (metal > .5 ? 1. : smoothstep(.0, .25, gloss));
 #ifdef MAPPED
   o = mix(o, c * glow, step(.01, glow));
 #endif
@@ -118,7 +123,8 @@ void main() {
 
 const v = x => ({ value: x }), four = n => Array.from({ length: n }, () => new THREE.Vector4());
 /** What all rooms share: the time, the light of the sky at a stairway, and where people stand. */
-export const COMMON = { uTime: v(0), uSky: v(new THREE.Vector3(1, 1.05, 1.15)), uBlob: v(four(12)) };
+const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
+export const COMMON = { uMirror: v(blank), uMir: v(new THREE.Vector4()), uTime: v(0), uSky: v(new THREE.Vector3(1, 1.05, 1.15)), uBlob: v(four(12)) };
 /** The table of finishes of one station. add(o) -> number; o: { kind, color, joint, gloss, size: [cm, cm], gap (cm), bond, glow }. */
 export class Finishes {
   constructor() { this.u = v(four(FINISHES * 3)); this.m = new Map(); this.n = 0; }

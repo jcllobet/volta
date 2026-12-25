@@ -1,5 +1,5 @@
 // Catalunya: L3 under a white vault with black counters and steel benches, L1 between brown glazed tiles and a black arcade through which one sees the railway, and the terminus of FGC whose vaults carry painted arches like the borders of a carpet.
-import { clone } from './clones/platform.js'; import { toward } from './clones/tools.js'; import { dressing, DIM } from './clones/halls.js'; import { rhomb } from './clones/signs.js';
+import { clone } from './clones/platform.js'; import { toward } from './clones/tools.js'; import { dressing, DIM } from './clones/halls.js'; import { corridor, toLine } from './clones/corridor.js'; import { rhomb } from './clones/signs.js';
 
 export function facts(f) {
   const [l3, l1] = f.parts; l3.high = 4.8; l1.high = 4.3; // the tracks of the timetable lie S1 | 5.4 m | L6 and, 20 m on, L7: a nave with an island and one for itself
@@ -65,4 +65,10 @@ export const platform = clone((b, part) => ({ L3: l3, L1: l1, 'L6/S1': nave, L7:
 const scatter = (k, d, fin) => { const w = fin({ kind: 'stone', color: '#cfc9bb', joint: '#cfc9bb', gloss: 1.2, size: [400, 400] }), s = fin({ kind: 'slats', color: '#b8ad93', gloss: .3, size: [16, 8] }); k.ceil(d.x0, -d.Lh, d.x1, 0, d.y + d.hh - .015, s); let a = 9; const r = () => (a = (a * 16807 + 11) % 2147483647) / 2147483647; for (let z = -.8; z > -d.Lh + .8; z -= 1.15) for (let x = d.x0 + .5 + r(); x < d.x1 - 1; x += 1.5 + r() * 1.3) k.floor(x, z - .19, x + .85, z + .19, d.y + .004, w); };
 const yellow = { f: { kind: 'paint', color: '#d9bd7c', gloss: .8 }, r: .24, collar: { kind: 'paint', color: '#cfae66', gloss: .7 }, at: [[.2, .56], [.265, .56], [.735, .56], [.8, .56]] };
 export const dress = dressing({ rambla: { more: scatter }, universitat: { columns: { f: 'steelcol', r: .24, at: [[.15, .75], [.85, .75]] } }, urquinaona: { columns: { f: 'steelcol', r: .24, at: [[.15, .75], [.85, .75]] } }, 'fgc-bergara': { columns: yellow }, 'fgc-rambla': { spots: 4 } });
-export const sheet = 3648; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece
+export const sheet = 4416; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece
+
+/** From L1 to L3: straight, grey enamel, a ribbed metal ceiling. The way from L3 to the railways is missing: as the halls lie here it would cut through the platform of L7. */
+export const passages = [{ from: 'universitat', to: 'rambla', half: 1.3, sides: ['left', 'right'] }];
+export async function add(k, S) {
+  await corridor(S, passages[0], { w: 2.1, high: 2.55, floor: { kind: 'stone', color: '#3a3b3e', joint: '#232427', gloss: 1.4, size: [60, 30], gap: .2, bond: true }, roof: { kind: 'slats', color: '#a5a6a4', gloss: .4, size: [10, 10] }, wall: [[0, .12, { kind: 'metal', color: '#7d7f80', gloss: .6 }], [.12, 2.55, { kind: 'panel', color: '#a9abaa', joint: '#4a4b4c', gloss: .7, size: [120, 260], gap: .5 }]], lamps: [[0, 2.45, 1.5, .08]], glow: [[0, 2.5, .13, 1.5, .5, { kind: 'paint', color: '#8b8c8b', gloss: .3 }]], room: [[.1, .1, .1], [.26, .26, .25], [.06, .06, .06]], signs: S => [toLine(S, 'L1', 'Fondo'), toLine(S, 'L3', 'Zona Universitària')] });
+}

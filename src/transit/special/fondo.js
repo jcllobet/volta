@@ -12,7 +12,7 @@ const l1 = sides({ floor: GRANITE, path: [1.5, .5, '#d5cdb9'], edge: { kind: 'gr
   pictures: (s, { S, W, d, y, yw, runs }) => { let i = d > 0 ? 2 : 0; for (const [a, b] of runs) for (let z = a + 7.6; z < b - 2; z += 14.8) hang(s, shade(S, i++ % 5), W - d * .055, y + .15, z, 1.55, 2.07, yw, 0); } });
 const l9 = look({ wall: [['shell', 60]], fascia: '#8d9192', kinds: { shell: shell('#f1efe9', { size: [260, 400] }) }, ceiling: { arcs: 1.62, swap: false, f: { kind: 'panel', color: '#a3a6a6', joint: '#7f8383', gloss: .3, size: [7, 7], gap: 1.6 }, rib: { kind: 'paint', color: '#eef0ef', gloss: .4 }, prof: round([[2.7, 3.22], [2.15, 3.26], [1.6, 3.2], [1.1, 3.04], [.75, 2.84], [.5, 2.6]]) }, slab: '#26282a' });
 export function facts(f) { f.lit = true; const [a, b] = f.parts; Object.assign(a, { high: 4.6, bare: true, look: async (P, cut, g) => { await l1(P, cut, g); await boards(P, [-.35, .4], () => new Led('#b9ff3a', P.S.facts.name)); } }); b.sides = [1, -1]; b.look = l9; }
-export async function joins(k, S) {
+export async function annex(k, S) {
   const [A, lo, up] = S.parts, r = 12.5, C = [-21.6, 7.7], f = S.finishes, F = S.floors, zone = 'w0', y0 = (lo.y + up.y) / 2, y1 = A.y, hood = 4.4, at = (g, q = r) => [C[0] + Math.cos(g) * q, C[1] + Math.sin(g) * q];
   // where the two platforms of L9 come nearest: the way to them leaves the well there
   const P0 = lo.way.at(-23.6), n = [-Math.cos(P0.yaw), -Math.sin(P0.yaw)], g0 = Math.atan2(n[1], n[0]), near = (P, Q) => { const q = P.strips[0], W = q.wall > 0 ? q.x1 : q.x0; let b = 0, bd = 1e9; for (let z = -P.half + 3; z < P.half - 3; z += .1) { const p = P.way.out(W, z), e = Math.hypot(p[0] - Q[0], p[1] - Q[1]); if (e < bd) { bd = e; b = z; } } return { z: b, W, d: q.wall, p: P.way.out(W, b) }; };
