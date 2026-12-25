@@ -9,7 +9,7 @@ import { solve, stride, HOLD } from '../people/pose.js';
 import { things } from '../people/things.js';
 import { CAST, palette } from '../people/cast.js';
 const RAD = Math.PI / 180, SLOT = ['fix', 'skin', 'hair', 'top', 'jacket', 'bottom', 'shoes', 'acc', 'acc2', 'held', 'held2'], C = new THREE.Color();
-const WHO = ['office_man', 'suit_man', 'office_woman', 'trench_woman', 'student_f', 'student_m', 'old_man', 'old_woman', 'tourist_man', 'tourist_woman', 'dad', 'shopper_woman', 'chore_man', 'hijab_woman', 'biker_woman', 'gilet_man', 'teen', 'sweeper'];
+const WHO = ['office_man', 'suit_man', 'office_woman', 'student_f', 'student_m', 'old_man', 'old_woman', 'tourist_man', 'tourist_woman', 'dad', 'shopper_woman', 'chore_man', 'hijab_woman', 'biker_woman', 'teen', 'sweeper', 'skater', 'waiter', 'linen_woman', 'polo_man'];
 let made = null;
 /** Fetches the bodies once; the town asks for this while it raises the landmarks, so they are there before the first frame. */
 export const casting = () => made ??= Promise.all([Promise.all(WHO.map(loadBody)), model('gull', 0, true).then(g => { gull = g && g !== 'later' ? g : null; }, () => {})]).then(r => r[0]).catch(e => { console.warn('film: no people ' + e.message); return null; }).then(b => { bodies = b; });

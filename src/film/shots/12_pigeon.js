@@ -3,11 +3,12 @@
 // The street is Consell de Cent, bearing 225, straight into the low sun. s: metres down it, o: to the right.
 const st = (s, o = 0) => [-352 - .7071 * s - .7071 * o, -461 + .7071 * s - .7071 * o], up = (s, o, y) => { const [x, z] = st(s, o); return [x, y, z]; }, B = .6, HEAD = [649.69, 57.02, 1242.56];
 const EATER = st(32.4, -.05), BALD = st(96, .2), SPLAT = 7 * B, SNAP = 5 * B, LAND = 9 * B, E0 = 8.4 * B;
+// people on both sides of the street, out for the evening
+const WHO = ['tourist_woman', 'office_man', 'student_f', 'dad', 'shopper_woman', 'old_man', 'student_m', 'hijab_woman', 'suit_man', 'office_woman'], walkers = Array.from({ length: 34 }, (_, i) => { const back = i % 3 === 0, s = 4 + i * 3.9 + (i * 7 % 5) * .6, side = i % 2 ? 1 : -1; return { who: WHO[i * 7 % 10], pal: i, at: st(s, side * (3.1 + (i * 11 % 7) * .42)), yaw: back ? 45 : 225, v: .9 + (i * 3 % 5) * .1 }; });
 export default {
-  id: 'pigeon', file: '12_pigeon', beats: 10, time: [[0, 'gold']], sun: { az: 226, el: 9 }, take: 3, clear: false, centre: st(50), traffic: .5, dogs: 0, haze: .9,
+  id: 'pigeon', file: '12_pigeon', beats: 10, time: [[0, 'gold']], sun: { az: 226, el: 11 }, ev: [[0, 0], [1.79, 0], [1.8, .5], [5.03, .5], [5.04, 0], [6, 0]], take: 3, clear: false, centre: st(50), traffic: .5, dogs: 0, haze: .9,
   empty: [[...st(33), 5, 'people', 1], [...st(96), 7, 'people', 1]],
-  crowd: [{ at: st(20, 5), r: 5, n: 5 }, { at: st(48, 4.5), r: 6, n: 7 }, { at: st(50, -4.5), r: 6, n: 7 }, { at: st(108, 0), r: 7, n: 6 }, { at: st(80, 4.5), r: 5, n: 4 }],
-  build: [['grade', { con: 1.68, sat: 1.16, cool: 1.4, warm: .9, bloom: .05, key: .34 }], ['players', [
+  build: [['grade', { con: 1.68, sat: 1.16, cool: 1.4, warm: .9, bloom: .05, key: .34 }], ['folk', walkers], ['prune', Array.from({ length: 16 }, (_, i) => [...st(-14 + i * 11), 9])], ['players', [
     { id: 'eng-pol', seed: 6, at: EATER, yaw: 45, look: [[0, up(28, -.6, 1.35)], [SNAP + .1, up(32, .4, 1.55)], [SNAP + .34, up(44, 1.5, 6)]], R: [[0, 'bite'], [SNAP + .02, 'empty']], L: [[0, 'hang'], [SNAP + .3, 'open']], holds: { thing: 'churros', side: 'R', to: SNAP }, brow: [[SNAP, .1], [SNAP + .12, 1.1]], smile: [[0, .4], [SNAP, .4], [SNAP + .15, 0]], squint: 0, blink: [SNAP + .16], jaw: [[0, .1], [SNAP - .02, .55], [SNAP + .12, .75], [SNAP + .6, .3]] },
     { id: 'film-calb', seed: 9, at: BALD, yaw: 225, look: [[0, up(140, 3, 2.2)], [SPLAT + .16, up(97.2, .3, 2.6)], [SPLAT + .62, up(100, 1.2, 1.5)]], R: [[0, 'hang'], [SPLAT + .42, 'crown']], L: [[0, 'hang']], smile: [[0, .75], [SPLAT, .75], [SPLAT + .1, -.2]], brow: [[0, .3], [SPLAT + .02, .3], [SPLAT + .12, 1.1]], squint: [[0, .25], [SPLAT, .3], [SPLAT + .05, 1], [SPLAT + .2, 0]], press: [[SPLAT, 0], [SPLAT + .3, .8]], blink: [SPLAT + .02, SPLAT + .5], nod: [[0, -.04], [SPLAT, -.04], [SPLAT + .05, .16], [SPLAT + .2, 0]], splash: SPLAT }]],
     ['drop', { from: t => [...up(80.6, .1, 0)].map((v, i) => i === 1 ? 15.7 + 26.6 : v), to: [BALD[0], 1.86 + 26.3, BALD[1]], t0: 6 * B + .06, t1: SPLAT }]],

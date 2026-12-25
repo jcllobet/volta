@@ -17,6 +17,8 @@ export class Pigeon {
     const m = this.m = new Model(scene), lidM = new THREE.MeshStandardMaterial({ color: 0x8d8480, roughness: .6, side: THREE.DoubleSide }); this.scene = scene;
     // lids: two half shells round each eye that turn about the line from beak to nape
     this.lids = [1, -1].flatMap(s => [1, -1].map(k => { const g = new THREE.Mesh(new THREE.SphereGeometry(.0058, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), lidM); g.position.set(.0153 * s, .0146, -.0197); g.userData = { s, k }; g.castShadow = false; m.bones[2].add(g); return g; }));
+    // the model's pupils look straight out to the side; close up, and from in front, one wants to see where it looks
+    const amber = new THREE.MeshStandardMaterial({ color: 0xc2560c, roughness: .25 }), jet = new THREE.MeshPhysicalMaterial({ color: 0x040303, roughness: .05, clearcoat: 1 }); for (const s of [1, -1]) for (const [r, d, mat] of [[.0043, .0002, amber], [.0031, .00205, jet]]) { const e = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), mat); e.position.set((.0168 + d * .80) * s, .0147 + d * .1, -.0198 - d * .60); m.bones[2].add(e); }
     this.food = churro(); this.food.position.set(0, .0015, -.052); m.bones[2].add(this.food); m.own.removeFromParent(); this.eyes = new THREE.Group(); this.eyes.add(m.own); scene.add(this.eyes);
     for (const r of [m.root, this.eyes]) r.traverse(q => { if (q.material && q !== m.own) { based(q.material); q.customDepthMaterial = baseDepth(); q.frustumCulled = false; } q.userData.film = 1; });
     m.own.matrixAutoUpdate = false; const at = new THREE.Matrix4().compose(m.own.position, m.own.quaternion, m.own.scale); m.own.onBeforeRender = (r, s, c) => { m.own.matrixWorld.multiplyMatrices(c.matrixWorld, at); }; this.role({});
