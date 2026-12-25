@@ -24,6 +24,8 @@ def trimmed(x):
 
 
 def spoken(line, folder):
+    if 'clip' in line:  # one of the game's own voices
+        return trimmed(samples(os.path.join(ROOT, 'public', 'data', 'voices', line['clip'] + '.mp3'))), 'recording'
     for end in ('.wav', '.mp3'):
         path = os.path.join(VOICES, line['id'] + end)
         if os.path.exists(path):
