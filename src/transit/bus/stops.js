@@ -6,7 +6,7 @@ import { Grid } from '../../grid.js';
 import { AW, AH, draw, sheets, panel } from '../../models/parada_bus.js';
 import { T as NET, departures } from '../timetable.js';
 import { now, text } from '../clock.js';
-const POOL = 4, SEEN = 48, LW = 384, LH = 136, tidy = s => s.replace(/<M>/g, 'M').trim(), code = id => { const q = id.slice(id.indexOf(':') + 1).split('.'); return String(+(q[1] || q[0]) || ''); };
+const POOL = 6, SEEN = 48, LW = 384, LH = 136, tidy = s => s.replace(/<M>/g, 'M').trim(), code = id => { const q = id.slice(id.indexOf(':') + 1).split('.'); return String(+(q[1] || q[0]) || ''); };
 
 export class Stops {
   /** G: window.LDN */
@@ -19,7 +19,7 @@ export class Stops {
     // the shelters of the map take the stop beside them
     const w = this.G.world; this.posts = await w.add('parada_pal', [], { near: 30, far: 170, maxNear: 8, maxFar: 60, farShadow: false }); this.G.cells.use('stops', { add: c => this.add(c), remove: c => this.remove(c) }); for (const c of this.G.cells.live.values()) if (c.L) for (const _ of this.add(c));
     const post = { shelter: [...sheets(K).name, ...sheets(K).post], post: sheets(K, 0, 0).post }, geo = { shelter: K.merge(post.shelter), post: K.merge(post.post) }, led = panel(K);
-    for (let i = 0; i < POOL; i++) { const mk = (W, H, o) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const m = K.sign(c, o); m.polygonOffsetFactor = m.polygonOffsetUnits = -4; return [c.getContext('2d'), m]; }, [c, m] = mk(AW, AH, { rough: .4, glow: .25 }), [lc, lm] = mk(LW, LH, { rough: .4, glow: 2 }), a = new THREE.Mesh(geo.shelter, m), b = new THREE.Mesh(led, lm); a.visible = b.visible = false; a.receiveShadow = true; this.G.scene.add(a, b); this.pool.push({ c, lc, a, b, p: null, said: '' }); } this.geo = geo; return this;
+    for (let i = 0; i < POOL; i++) { const mk = (W, H, o) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const m = K.sign(c, o); m.polygonOffsetFactor = m.polygonOffsetUnits = -4; m.transparent = true; m.depthWrite = false; m.opacity = 0; return [c.getContext('2d'), m]; }, [c, m] = mk(AW, AH, { rough: .4, glow: .25 }), [lc, lm] = mk(LW, LH, { rough: .4, glow: 2 }), a = new THREE.Mesh(geo.shelter, m), b = new THREE.Mesh(led, lm); a.visible = b.visible = false; a.receiveShadow = true; this.G.scene.add(a, b); this.pool.push({ c, lc, a, b, p: null, said: '', on: false, seen: 0 }); } this.geo = geo; return this;
   }
   /** The posts of one cell: places without a shelter within a few steps. */
   *add(c) {
@@ -37,9 +37,10 @@ export class Stops {
     return p.facts = { day, name: tidy(p.stops[0].name), code: code(p.stops[0].id), lines };
   }
   update(dt, x, z) {
+    if (this.geo) for (const q of this.pool) { if (!q.p) continue; q.seen = Math.min(1, Math.max(0, q.seen + (q.on ? dt : -dt) / .9)); q.a.material.opacity = q.b.material.opacity = q.seen; if (!q.seen && !q.on) { q.a.visible = q.b.visible = false; q.p = null; } }
     if (!this.geo || (this.t -= dt) > 0) return; this.t = .25; const L = []; for (const p of this.grid.near(x, z, SEEN)) { const o = p.at || (p.pal ? p : null); if (!o) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < SEEN) L.push([d, p, o]); } L.sort((a, b) => a[0] - b[0]); L.length = Math.min(L.length, POOL); const now1 = new Set(L.map(q => q[1]));
-    for (const q of this.pool) if (q.p && !now1.has(q.p)) { q.a.visible = q.b.visible = false; q.p = null; } let fresh = 0;
-    for (const [, p, o] of L) { let q = this.pool.find(q => q.p === p); if (!q) { if (fresh++) continue; /* one picture at a time */ q = this.pool.find(q => !q.p); if (!q) break; q.p = p; const F = this.facts(p); draw(q.c, K.FONT, K, F); q.a.material.map.needsUpdate = true; q.a.geometry = p.at ? this.geo.shelter : this.geo.post; q.a.visible = true; q.b.visible = !!p.at; for (const m of [q.a, q.b]) { m.position.set(o.x, o.y, o.z); m.rotation.set(o.pitch || 0, -o.yaw, o.roll || 0); } q.said = ''; }
+    for (const q of this.pool) if (q.p) q.on = now1.has(q.p); let fresh = 0;
+    for (const [, p, o] of L) { let q = this.pool.find(q => q.p === p); if (!q) { if (fresh++) continue; /* one picture at a time */ q = this.pool.find(q => !q.p); if (!q) break; q.p = p; q.on = true; q.seen = 0; q.a.material.opacity = q.b.material.opacity = 0; const F = this.facts(p); draw(q.c, K.FONT, K, F); q.a.material.map.needsUpdate = true; q.a.geometry = p.at ? this.geo.shelter : this.geo.post; q.a.visible = true; q.b.visible = !!p.at; for (const m of [q.a, q.b]) { m.position.set(o.x, o.y, o.z); m.rotation.set(o.pitch || 0, -o.yaw, o.roll || 0); } q.said = ''; }
       if (p.at && (q.age = (q.age || 0) - .25) <= 0 || !q.said) { q.age = 3; this.minutes(q, p); } }
   }
   /** The next three buses, by the timetable and by how late the one in the street is. */
