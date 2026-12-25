@@ -4,7 +4,8 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { hash } from '../data.js';
 import { box, cyl, lathe, ball, merge, rod } from '../shapes.js';
 import { decal, card, put, FONT } from '../kit.js';
-import { folk, gulls } from './folk.js';
+import { folk, gulls, slip } from './folk.js';
+import { macba } from './macba.js';
 import { heaven, flare, trail } from './heaven.js';
 import { tray, drop } from './pigeon.js';
 import { players } from './player.js';
@@ -29,6 +30,8 @@ export const PROPS = {
   gulls(L, list) { return gulls(L, list); },
   /** Finely made people for close shots (player.js); the pigeon in the tray, and what it drops (pigeon.js). */
   players, tray, drop,
+  /** Something that slips out of a hand (folk.js), and the white front of the MACBA (macba.js). */
+  slip, macba,
   /** The night sky of the end of the film, a star with rays, and a trail of sparks: see heaven.js. */
   heaven, flare, trail,
   /** A ramp of planks from one place to another: from, to: [x, y, z] of its middle line, wide in metres. */

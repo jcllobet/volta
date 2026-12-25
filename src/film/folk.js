@@ -45,10 +45,15 @@ export function folk(L, list) {
   G.userData.tick = t => {
     c.begin(); for (const p of P) { const v = p.v || 0, a = p.yaw * RAD, x = p.at[0] + Math.sin(a) * v * t, z = p.at[1] - Math.cos(a) * v * t, s = p.s0, T = t + p.i * 3.1, to = p.see; s.t = T; s.v = v; s.go = v > .1 ? 1 : 0; s.run = v > 2.1 ? 1 : 0; s.ph = (p.i * .37 + v * t / stride(v || 1, p.b.H, 1)) % 1; s.L = arm(p.L, 'filmL', T, p.i); s.R = arm(p.R, 'filmR', T, p.i); s.lean = p.lean || 0; s.nod = p.nod || 0; s.twist = p.twist || 0; s.look = p.look || 0;
       if (to) { const q = typeof to === 'function' ? to(t) : to; let d = a - Math.atan2(q[0] - x, z - q[1]); d = Math.atan2(Math.sin(d), Math.cos(d)); s.look = Math.max(-1.1, Math.min(1.1, d)) * .85; s.twist += s.look * .25; }
-      solve(p.b, s, c.bonesOf(p.i)); c.place(p.i, x, p.y ?? .12, z, a, p.scale || 1, p.wide || 1, p.b.layer); c.add(c.main, p.b.lods[0], p.i); c.add(c.dark, p.b.lods[1], p.i); for (const h of p.has || []) if (c.items[h]) { c.add(c.main, c.items[h], p.i); c.add(c.dark, c.items[h], p.i); } }
+      solve(p.b, s, c.bonesOf(p.i)); c.place(p.i, x, p.y ?? .12, z, a, p.scale || 1, p.wide || 1, p.b.layer); c.add(c.main, p.b.lods[0], p.i); c.add(c.dark, p.b.lods[1], p.i); for (const h of (typeof p.has === 'function' ? p.has(t) : p.has) || []) if (c.items[h]) { c.add(c.main, c.items[h], p.i); c.add(c.dark, c.items[h], p.i); } }
     c.end(); balls.forEach((m, i) => { const u = (t * 1.15 + i / 4) % 1, k = Math.floor(t * 1.15 + i / 4) % 2 ? 1 : -1, a = J.yaw * RAD, side = k * (-.3 + .6 * u), up = 1.35 + 5.6 * u * (1 - u) * .95; m.position.set(J.at[0] + Math.cos(a) * side + Math.sin(a) * .38, (J.y ?? .12) + up, J.at[1] + Math.sin(a) * side - Math.cos(a) * .38); });
   };
   G.userData.tick(0); return G;
+}
+/** Something that slips out of a hand: { thing: one of things.js, from: [x, y over the paving, z], t: when, way: bearing it rolls off to, roll: metres a second }. It falls, bounces, lies flat and rolls on. */
+export function slip(L, { thing = 'skateboard', from, t: t0, way = 0, roll = 1.2, y = .12 }) {
+  const m = new THREE.Mesh(held().find(h => h.id === thing).geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 })), G = new THREE.Group(); m.castShadow = true; m.rotation.z = Math.PI / 2; m.position.y = .072; G.add(m); G.rotation.order = 'YXZ'; G.position.set(from[0], 0, from[2]); const fall = Math.sqrt(2 * (from[1] - .1) / 9.81), a = way * RAD;
+  G.userData.tick = t => { const u = t - t0; G.visible = u >= 0; if (u < 0) return; const v = u - fall, hop = v < 0 ? from[1] - 4.905 * u * u : v < .3 ? 2.4 * v * (1 - v / .3) * .5 : v < .46 ? .5 * (v - .3) * (1 - (v - .3) / .16) * .5 : 0, k = v < 0 ? 0 : Math.min(1, v / .32), s = v < 0 ? 0 : roll * (1 - Math.exp(-v * 1.3)) / 1.3; G.position.set(from[0] + Math.sin(a) * s, y + Math.max(0, hop), from[2] - Math.cos(a) * s); G.rotation.set((1 - k) * 1.35 + (v > .3 && v < .46 ? .1 : 0), -a, (1 - k) * .5); }; G.userData.tick(0); return G;
 }
 /** Gulls on the wing: [[x, y, z, heading in degrees, metres a second, bank], ...], where each is at the start of the shot. */
 export function gulls(L, list) {
