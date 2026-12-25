@@ -11,7 +11,6 @@ export const meta = {
   covers: [PLOT],
   solid: [PLOT],
 };
-const own = ([x, z]) => [(x - OX) * Math.cos(RY) - (z - OZ) * Math.sin(RY), (x - OX) * Math.sin(RY) + (z - OZ) * Math.cos(RY)];
 
 export async function build(k, detail) {
   await M.figures();
@@ -48,7 +47,9 @@ export async function build(k, detail) {
   // ---------- the middle: portal, carved pilasters, and trophies of arms beside the upper window
   add(put(M.moulding('jamb', M.over(M.arch('flat', 3.0, 4.85)), { on: 'wall', out: .5, h: .24 }), { at: [0, 0, 0] })); for (const s of [-1, 1]) { const x = s * 1.68; add(at(M.block(.62, 4.55, .34), x, 6.55, .17), at(M.block(.78, .3, .5), x, 6.42, .22), at(M.block(.84, .24, .56), x, 11.35, .24)); if (far) continue; add(M.tint(at(put(soft(() => M.leaves({ w: 3.6, h: .42, kind: 'vine', s: .26 })), { rot: [0, 0, PI / 2] }), x + .21, 7.05, .35), D), at(soft(() => M.leaves({ w: .62, h: .5, kind: 'row', s: .32 })), x, 10.8, .34), at(soft(() => M.shield(.5, .62)), x, 10.15, .36)); add(at(M.block(1.05, .5, .55, { bevel: .03 }), s * 1.62, 12.62, .3), M.tint(at(M.figure('youth', 'hold', { level: far ? 1 : 2, h: 1.55, turn: -s * .5 }), s * 1.62, 13.12, .32), D), at(soft(() => M.shield(.62, .75)), s * 1.9, 13.15, .5), at(soft(() => M.leaf(.6, .8, { curl: .7 })), s * 1.95, 14.0, .3)); if (near) add(M.rod([[s * 1.2, 13.1, .42], [s * 2.1, 14.7, .3]], .03, { n: 5 }), M.rod([[s * 2.1, 13.1, .42], [s * 1.25, 14.75, .3]], .03, { n: 5 })); }
   add(M.moulding('cornice', [[-2.35, 0], [-2.35, .4], [2.35, .4], [2.35, 0]], { y: 11.85, out: .4, h: .7 }), M.prism([[-2.35, 0], [-2.35, .4], [2.35, .4], [2.35, 0]], 11.6, 12.55)); if (!far) add(at(soft(() => M.shield(.95, 1.1, { crown: true })), 0, 10.25, .1), ...both(s => put(soft(() => M.volute(.34, .24, { side: s })), { at: [s * .78, 10.75, .1] })), M.tint(at(soft(() => M.leaves({ w: 2.3, h: .9, kind: 'scatter', s: .34 })), 0, 10.3, .04), D));
-  // ---------- the house behind: front wing with its terrace, lower wings round the court
-  add(M.fine(at(M.block(30.0, 19.6, 11, { blocks: 1 }), 0, 0, -6.62), 4), at(M.block(20, 2.3, 7), 5, 19.6, -8.2)); const R = PLOT.map(own).map(([x, z]) => [x, Math.min(z, -1.12)]); add(M.fine(M.prism(R, 0, 14.9, { bottom: false }), 5));
+  // ---------- the house behind, as the scan has it: front wing under a pitched roof, two square towers, wings round an open court
+  const tile = M.stone('tile', { flood: false }), body = (x0, x1, z0, z1, h, y = 0) => M.fine(at(M.block(x1 - x0, h - y, z0 - z1, { blocks: 1 }), (x0 + x1) / 2, y, (z0 + z1) / 2), 6), slope = (y0, z0, y1, z1) => { const f = z0 > z1, A = f ? -14.6 : 14.6, n = far ? 1 : 8; return M.surface([0, 1].map(t => Array.from({ length: n + 1 }, (_, i) => [A - 2 * A * i / n, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t]))); };
+  add(body(-15, 15, -1.12, -16, 19.6), body(-15.6, -5.6, -16, -42, 20.5), body(4.2, 11.5, -16, -33, 15.5), body(-5.6, 10, -33, -42, 20.8)); m.add(tile, slope(19.9, -2.4, 23.8, -8.6), slope(19.9, -15, 23.8, -8.6)); add(...[-14.6, 14.6].map(x => put(M.slab([[-6.3, 19.5], [6.3, 19.5], [0, 23.75]], .3, { back: true }), { at: [x, 0, -8.7], rot: [0, x < 0 ? -PI / 2 : PI / 2, 0] })));
+  for (const x of [-12.9, 13.2]) { add(M.fine(at(M.block(4.6, 8.4, 5.0, { blocks: 1 }), x, 19.6, -15.6), 3), put(M.moulding('cornice', M.plan(4.6, 5.0), { closed: true, y: 27.6, out: .4, h: .5 }), { at: [x, 0, -15.6] })); m.add(tile, at(M.turned([[3.6, 28.05], [.2, 29.1], [0, 29.12]], { n: 4, flat: true }), x, 0, -15.6)); for (const r of [0, PI / 2, PI, -PI / 2]) m.add(glass, put(M.slab(M.arch('round', 1.2, 2.3), .03), { at: [x + Math.sin(r) * 2.33, 24.2, -15.6 + Math.cos(r) * 2.53], rot: [0, r, 0] })); }
   return m.done({ at: [OX, 0, OZ], rot: RY });
 }

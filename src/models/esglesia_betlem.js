@@ -2,7 +2,7 @@
 // Measures: ICGC, LiDAR Territorial 2021-23 (CC BY 4.0); parts from photographs. Own frame: 0,0 on the pavement before the great door, x to the right, z out into Carrer del Carme; the Rambla is on the right.
 import * as M from '../monument.js';
 const OX = 17.89, OZ = 20.81, RY = 30.4 * Math.PI / 180, PI = Math.PI;
-const PLOT = [[2.9, 29.4], [30.6, 13.4], [9.7, -22.1], [1.7, -24.1], [-4.8, -28.6], [-14, -21.8], [-19, -12.5], [-9.6, 14], [-9.4, 21.3]];
+const PLOT = [[2.9, 29.4], [30.6, 13.4], [9.7, -22.1], [6.9, -27.3], [1.6, -24.3], [-4.8, -28.6], [-14, -21.8], [-19, -12.5], [-9.6, 14], [-9.4, 21.3]];
 export const meta = {
   id: 'esglesia_betlem', name: 'Església de Betlem',
   about: 'The walls are cut like cushions of diamonds; the rich inside behind them burned out in July 1936.',
