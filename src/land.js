@@ -22,6 +22,9 @@ export function set(g) {
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = (j * nx + i) * 2; a[k] = Math.round((h[j * nx + i] + 20) * 64); a[k + 1] = byte((at(i + 1, j) - at(i - 1, j)) / (2 * STEP)) << 8 | byte((at(i, j + 1) - at(i, j - 1)) / (2 * STEP)); }
   landUniforms.lLand.value.dispose(); landUniforms.lLand.value = picture(nx, nz, a); landUniforms.lLandG.value.set(g.x0, g.z0, 1 / STEP, 0);
 }
+/** A stage of its own (an interview, a studio) has no hills: while the city sleeps, the land is flat at nought for everything. asleep(false) brings it back as it was. */
+let kept = null; const bare = picture(3, 3, new Uint16Array(18).map((_, i) => i & 1 ? 0x8080 : 1280));
+export function asleep(on) { const U = landUniforms; if (on && !kept) { kept = [G, U.lLand.value, U.lLandG.value.clone()]; G = none(); U.lLand.value = bare; U.lLandG.value.set(-16, -16, 1 / 16, 0); } else if (!on && kept) { [G, U.lLand.value] = kept; U.lLandG.value.copy(kept[2]); kept = null; } }
 /** Height of the ground in metres at world x, z. */
 export const H = (x, z) => heightOf(G, x, z);
 /** How steeply the ground rises along a unit direction, measured over `reach` metres to either side: .1 is ten in a hundred. */

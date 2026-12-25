@@ -37,6 +37,8 @@ Rules:
 
 Landmarks are not in the cells: all stand from the start (`src/world.js`), the near version of one is built when the rider comes close and handed to the graphics card piece by piece (`ship`). `src/footing.js` says how high each stands and builds the stone under it where the hill falls away.
 
+What the game sets down by hand (runs, ramps, police stations, company doors) asks `isReady(x, z)` of `src/outline.js` before it looks for walls and paving, and looks again when the cell has come back. A docked bike finds its slot again by its place (`keep()` in `src/play/foot.js`).
+
 ## Maps that wrap round
 The light map (`src/light/town.js`) and the ears' height map are as wide as the window and wrap round: a cell always lies on the same dots and overwrites the one five cells away. Nothing moves when the window does.
 

@@ -6,6 +6,10 @@ The game itself is flat: every x, y, z keeps y = 0 for the road and .12 for the 
 
 `python tools/land.py tiles/ streets.json` makes it (numpy, scipy, pillow; 15 s): the ICGC's 5 m terrain (CC BY 4.0), then a least-squares fit that gives every street the profile of the real one, level from kerb to kerb. The slope along a street comes before the level across it. Quays and beaches stand at 0. Run it again when the street graph changes. `python tools/land_check.py tiles/ streets.json` holds every street against the raw heights and ends with 1 while a goal is missed.
 
+`node tools/land-level.mjs` once after it: landmarks are level, so a level place is cut into the land under each, running out over 15 m, never more than 8 m deep; streets keep their profile. What is left under a wall gets a stone footing (`src/footing.js`).
+
+A stage of its own (an interview) calls `asleep(true)`: flat ground for everything until `asleep(false)`.
+
 **In the shaders** (`src/land.js`, through three.js' ShaderChunk: every built-in material has it). A material says which height its corners take:
 
 | | height | for |
