@@ -35,7 +35,7 @@ Rules:
 - Crowds (`Fleet`, `Still`, `Clutter`, `Forest`) are made once, empty; cells `join` and `leave`.
 - The graph answers everywhere (`streets.nearest`, `where`, `game.path`). What lies underfoot and what is solid is known only in the window: `streets.surface` says -1 outside.
 
-Landmarks are not in the cells: all stand from the start (`src/world.js`), the near version of one is built when the rider comes close and handed to the graphics card piece by piece (`ship`). `src/footing.js` says how high each stands and builds the stone under it where the hill falls away.
+Landmarks are not in the cells: all stand from the start (`src/world.js`), the near version of one is built when the rider comes close built in a worker where that can be (`src/mason.js`: the materials it uses near by must be those of its far version, and nothing on it may move) and handed to the graphics card piece by piece (`ship`). `src/footing.js` says how high each stands and builds the stone under it where the hill falls away.
 
 What the game sets down by hand (runs, ramps, police stations, company doors) asks `isReady(x, z)` of `src/outline.js` before it looks for walls and paving, and looks again when the cell has come back. A docked bike finds its slot again by its place (`keep()` in `src/play/foot.js`).
 

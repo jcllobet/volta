@@ -8,6 +8,7 @@ import { Grid } from './streets.js';
 import { HIDDEN } from './hidden.js';
 import { shedAll } from './lean.js';
 import { whole } from './land.js';
+import * as masons from './mason.js';
 
 // ---- smaller vertices, because hundreds of models stay in memory
 function slim(g) {
@@ -25,7 +26,7 @@ function pack(c) { // merge what can be merged, joint by joint
 
 const cache = new Map();
 /** A finished model, near (0) or far (1). `small` merges it for crowds. */
-export function model(id, detail = 0, small = true) { const k = id + detail + small; if (!cache.has(k)) cache.set(k, !CAT[id] ? Promise.resolve(null) : compile(CAT[id], detail, !small && !detail ? rest : null).then(async c => { if (small) return pack(c); for (const p of c.list) { if (p.slot !== 'extra') slim(p.geo); else p.geo.boundingSphere ?? p.geo.computeBoundingSphere(); if (!detail && p.geo.attributes.position.count > 20000) await rest(); } return c; }).catch(e => { if (e.message === 'later') { cache.delete(k); return 'later'; } console.error('model ' + id + ': ' + e.message); return null; })); return cache.get(k); }
+export function model(id, detail = 0, small = true) { const k = id + detail + small; if (!cache.has(k)) cache.set(k, !CAT[id] ? Promise.resolve(null) : (!small && !detail && CAT[id].meta?.kind === 'landmark' ? masons.near(id, CAT[id].meta, materials()).then(c => c || compile(CAT[id], detail, rest)) : compile(CAT[id], detail, !small && !detail ? rest : null)).then(async c => { if (detail === 1 && !small) masons.far(id, c); if (small) return pack(c); for (const p of c.list) { if (p.slot !== 'extra') slim(p.geo); else p.geo.boundingSphere ?? p.geo.computeBoundingSphere(); if (!detail && p.geo.attributes.position.count > 20000) await rest(); } return c; }).catch(e => { if (e.message === 'later') { cache.delete(k); return 'later'; } console.error('model ' + id + ': ' + e.message); return null; })); return cache.get(k); }
 /** Starts on the skyline before the map has arrived; World.build then finds the shapes ready made. */
 export async function early() { LAZY.on = true; for (const m of landmarks()) { await model(m.meta.id, 1, false); await new Promise(r => setTimeout(r)); } }
 /** After loading: the crowds have what they need, and what is asked for later is built afresh. */
