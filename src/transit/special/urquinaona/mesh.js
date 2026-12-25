@@ -9,9 +9,12 @@ const UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
 
 /** Options of a face: c colour as seen (hex), gl how glossy (0 to 1), k what it is (K in light.js), y and z two numbers of that kind, seed. */
 export class Bag {
-  constructor() { this.p = []; this.n = []; this.t = []; this.u = []; this.k = []; this.i = []; this.count = 0; }
-  vertex(p, n, u, o) { const c = rgb(o.c ?? 0xffffff); this.p.push(p[0], p[1], p[2]); this.n.push(n[0] * 127, n[1] * 127, n[2] * 127); this.u.push(u[0], u[1]); this.t.push(c[0], c[1], c[2], (o.gl ?? .3) * 255); this.k.push(o.k ?? K.PLAIN, o.y ?? 0, o.z ?? 0, (o.seed ?? 0) & 255); return this.count++; }
-  tri(a, b, c, away) { const P = i => [this.p[i * 3], this.p[i * 3 + 1], this.p[i * 3 + 2]], A = P(a), f = cross(sub(P(b), A), sub(P(c), A)); if (dot(f, away) < 0) this.i.push(a, c, b); else this.i.push(a, b, c); }
+  constructor() { this.p = []; this.n = []; this.t = []; this.u = []; this.k = []; this.i = []; this.count = 0; this.f = null; }
+  /** All that fn puts in stands in a frame of its own: moved to [x, y, z] and turned like CORE's frames (z runs along the second axis after a turn by yaw). */
+  frame([x, y, z], yaw, fn) { const old = this.f, base = old ? old.yaw : 0, c = Math.cos(yaw + base), s = Math.sin(yaw + base); if (old) [x, y, z] = [old.x + x * old.c - z * old.s, old.y + y, old.z + x * old.s + z * old.c]; this.f = { x, y, z, c, s, yaw: yaw + base }; fn(this); this.f = old; }
+  vertex(p, n, u, o) { const F = this.f; if (F) { p = [F.x + p[0] * F.c - p[2] * F.s, F.y + p[1], F.z + p[0] * F.s + p[2] * F.c]; n = [n[0] * F.c - n[2] * F.s, n[1], n[0] * F.s + n[2] * F.c]; } const c = rgb(o.c ?? 0xffffff); this.p.push(p[0], p[1], p[2]); this.n.push(n[0] * 127, n[1] * 127, n[2] * 127); this.u.push(u[0], u[1]); this.t.push(c[0], c[1], c[2], (o.gl ?? .3) * 255); this.k.push(o.k ?? K.PLAIN, o.y ?? 0, o.z ?? 0, (o.seed ?? 0) & 255); return this.count++; }
+  tri(a, b, c, away) { const F = this.f; if (F) away = [away[0] * F.c - away[2] * F.s, away[1], away[0] * F.s + away[2] * F.c]; const P = i => [this.p[i * 3], this.p[i * 3 + 1], this.p[i * 3 + 2]], A = P(a), f = cross(sub(P(b), A), sub(P(c), A)); if (dot(f, away) < 0) this.i.push(a, c, b); else this.i.push(a, b, c); }
+  back(q) { const F = this.f, x = this.p[q * 3], y = this.p[q * 3 + 1], z = this.p[q * 3 + 2]; if (!F) return [x, y, z]; const a = x - F.x, b = z - F.z; return [a * F.c + b * F.s, y - F.y, b * F.c - a * F.s]; }
   /** Four corners in turn; `to` the side it faces; uv in metres (or in the sheet of signs), four pairs. */
   quad(q, to, o = {}, uv = null) {
     let n = norm(cross(sub(q[1], q[0]), sub(q[3], q[0]))); if (Math.hypot(...sub(q[1], q[0])) < 1e-6) n = norm(cross(sub(q[2], q[1]), sub(q[3], q[1]))); if (dot(n, to) < 0) n = n.map(v => -v);
@@ -47,7 +50,7 @@ export class Bag {
     pts.forEach((p, i) => { const d = norm(sub(pts[Math.min(pts.length - 1, i + 1)], pts[Math.max(0, i - 1)])); let a = R ? norm(sub(R, d.map(v => v * dot(R, d)))) : norm(cross(d, Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0])); R = a; const b = cross(d, a); if (i) along += Math.hypot(...sub(p, pts[i - 1]));
       ring.push(Array.from({ length: sides + 1 }, (_, k) => { const t = k / sides * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), n = [a[0] * c + b[0] * s, a[1] * c + b[1] * s, a[2] * c + b[2] * s]; return [this.vertex([p[0] + n[0] * r, p[1] + n[1] * r, p[2] + n[2] * r], n, [along, t * r], o), n]; })); });
     for (let i = 0; i + 1 < ring.length; i++) for (let k = 0; k < sides; k++) { const n = ring[i][k][1]; this.tri(ring[i][k][0], ring[i][k + 1][0], ring[i + 1][k + 1][0], n); this.tri(ring[i][k][0], ring[i + 1][k + 1][0], ring[i + 1][k][0], n); }
-    if (ends) for (const [i, j] of [[0, 1], [pts.length - 1, pts.length - 2]]) { const n = norm(sub(pts[i], pts[j])), c = this.vertex(pts[i], n, [0, 0], o), v = ring[i].map(([q]) => this.vertex([this.p[q * 3], this.p[q * 3 + 1], this.p[q * 3 + 2]], n, [0, 0], o)); for (let k = 0; k < sides; k++) this.tri(c, v[k], v[k + 1], n); }
+    if (ends) for (const [i, j] of [[0, 1], [pts.length - 1, pts.length - 2]]) { const n = norm(sub(pts[i], pts[j])), c = this.vertex(pts[i], n, [0, 0], o), v = ring[i].map(([q]) => this.vertex(this.back(q), n, [0, 0], o)); for (let k = 0; k < sides; k++) this.tri(c, v[k], v[k + 1], n); }
   }
   /** A flat shape [[a, b], ...] with holes, put into the world by at(a, b) and facing `to`. */
   shape(ring, holes, at, to, o = {}) {
