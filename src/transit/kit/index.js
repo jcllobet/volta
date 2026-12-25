@@ -1,6 +1,6 @@
 // Builds a station: await build(id, below) -> S. What S is, and how a station with a file of its own joins in, stands in docs/TRANSIT.md ("A special station").
 import * as THREE from 'three';
-import { Shape, breath } from './shape.js'; import { Finishes, surface, COMMON } from './surface.js'; import { Floors } from '../floor.js'; import { OWN } from '../special/list.js'; import { net, T, departures, track } from '../timetable.js'; import { now } from '../clock.js'; import { Sheet } from './signs.js'; import { survey, platform } from './platform.js'; import { halls } from './halls.js';
+import { Shape, breath } from './shape.js'; import { Finishes, surface, COMMON } from './surface.js'; import { Floors } from '../floor.js'; import { OWN } from '../special/list.js'; import { net, T, departures, track } from '../timetable.js'; import { now } from '../clock.js'; import { Sheet } from './signs.js'; import { survey, platform } from './platform.js'; import { halls, ownLinks } from './halls.js';
 
 /** An empty station in its frame: x, z in game metres, y the true height of the platform, yaw the way its tracks run. In the frame -z is that way, +x its right hand, y 0 the platform. */
 export function station(id, frame, facts = {}) {
@@ -14,7 +14,7 @@ export function station(id, frame, facts = {}) {
   return S;
 }
 /** Handed to every special station. */
-export const K = { THREE, Shape, Finishes, surface, COMMON, Floors, station };
+export const K = { THREE, Shape, Finishes, surface, COMMON, Floors, station, halls, T };
 
 export async function build(id, below) {
   if (id === 'test') return (await import('./testhall.js')).build(K, below);
@@ -22,7 +22,7 @@ export async function build(id, below) {
   await net(); const facts = await fetch(`./data/transit/stations/${id}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   if (own === 'whole') S = station(id, file.frame(facts, below), facts); else { file?.facts?.(facts, K); S = await plan(id, facts, below, file); }
   S.station = T.stations.get(id);
-  await file?.add?.(K, S); if (file?.beside) await beside(S, below, file.beside(facts)); S.start ??= S.world(0, 0, 0); return S;
+  await file?.add?.(K, S); ownLinks(S); if (file?.beside) await beside(S, below, file.beside(facts)); S.start ??= S.world(0, 0, 0); return S;
 }
 
 /** The other lines of a station that builds one of them itself: made by the kit from their facts, and joined to it, so that one floor carries both. `skip`: the doors that are not theirs. */
@@ -38,9 +38,9 @@ async function plan(id, facts, below, file) {
   for (const [i, t] of T.tracks.entries()) if (t.stops.some(s => s.stop.station === id)) { track(i); await breath(); }
   const parts = (facts.parts || bare(id, facts)).map(p => ({ part: p, V: survey(id, p) })).filter(q => q.V).flatMap(q => { const { A, B } = q.V; if (q.part.layout !== 'stacked' || !B || Math.abs(A.rail - B.rail) < 3) return [q]; // two floors, one track each, doors on the right as TRAINS opens them
     return [A, B].map((t, i) => ({ part: { ...q.part, layout: 'single', side: 1 }, V: { ...q.V, A: { ...t, side: 0, y: t.rail + 1.05 }, B: null, all: q.V.all.filter(o => Math.abs(o.rail - t.rail) < 1.5).map(o => ({ ...o, side: 0 })) } })); }); if (!parts.length) throw new Error('no plan of ' + id);
-  const A = parts[0].V.A, S = station(id, { x: A.x, z: A.z, y: A.y, yaw: A.yaw }, facts); S.station = T.stations.get(id); S.sheet = new Sheet(2048, file?.sheet || (file?.pictures ? 3072 : 2048) + 1024 * Math.max(0, parts.length - 1)); S.parts = []; S.pictures = file?.pictures || {}; S.dress = file?.dress; await file?.before?.(K, S);
+  const A = parts[0].V.A, S = station(id, { x: A.x, z: A.z, y: A.y, yaw: A.yaw }, facts); S.station = T.stations.get(id); S.sheet = new Sheet(2048, file?.sheet || (file?.pictures || file?.stage ? 3072 : 2048) + 1024 * Math.max(0, parts.length - 1)); S.parts = []; S.pictures = file?.pictures || {}; S.dress = file?.dress; S.passages = file?.passages; await file?.before?.(K, S);
   for (const [i, { part, V }] of parts.entries()) { S.parts.push((file?.platform || platform)(S, part, V, S.sheet, 'p' + i)); await breath(); }
-  await halls(S, below); for (const P of S.parts) { S.floors.in(P.zone); await P.finish(P.holes); await breath(); } S.floors.in(null);
+  await (file?.halls || ((K, S, b) => halls(S, b)))(K, S, below); for (const P of S.parts) { S.floors.in(P.zone); await (file?.stage ? file.stage(K, S, P, P.holes) : P.finish(P.holes)); await breath(); } S.floors.in(null);
   const P = S.parts[0], q = P.strips.find(q => q.wall > 0) || P.strips[0], x = q.wall ? (q.x0 + q.x1) / 2 : q.x0 + 1.2, [px, pz] = P.way.out(x, P.half * .6); S.start = S.world(px, P.y, pz, P.way.at(-P.half * .6).yaw); S.sheet.map.needsUpdate = true;
   let t = 9; S.ticks.push(dt => { if ((t += dt) < .5 || !T.ready) return; t = 0; const c = now(); for (const q of S.screens) { const L = departures(q.stops, c, 2, P => q.ways.has(P.way)); q.wait = L[0]?.wait ?? 1e9; q.scr.draw(L[0]?.line || q.line, L[0]?.to || q.to, L.length ? L.map(d => time(d, c)) : ['Fora de servei']); } });
   return S;
