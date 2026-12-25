@@ -165,7 +165,7 @@ Intimissimi | intimissimi | Q3154079 f:intimissimi | clothes | l 3a2d2b ffffff |
 Tezenis | tezenis | Q3524446 f:TEZENIS | clothes | l 101010 ffffff | 101010 | clothes shop dress |
 Women'secret | womensecret, women secret, women s secret | ? f:women’secret | clothes | l f7f4f0 111111 | f1efeb | clothes shop dress |
 Cortefiel | cortefiel | ? f:CORTEFIEL | clothes | l 1d2430 ffffff | 1d2430 | clothes cloth cloth |
-Springfield | springfield | ? S:SPRINGFIELD | clothes | l 1d2a3a ffffff | 1d2a3a | clothes cloth cloth |
+Springfield | springfield | - S:SPRINGFIELD | clothes | l 1d2a3a ffffff | 1d2a3a | clothes cloth cloth |
 Benetton | united colors of benetton, benetton | Q817139 g:UNITED_COLORS_OF_BENETTON. | clothes | b 00a13a ffffff | d9dcde | clothes cloth cloth |
 Celio | =celio | ? S:celio* | clothes | l 101010 ffffff | 101010 | clothes cloth cloth |
 Guess | =guess | Q2470307 f:GUESS | clothes | l 101010 ffffff | 101010 | clothes shop bags |
