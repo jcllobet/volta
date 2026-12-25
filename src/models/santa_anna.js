@@ -59,5 +59,6 @@ export async function build(k, detail) {
       // the well in the middle
       C.add('stone', [put(paint(new THREE.CylinderGeometry(.95, 1, .9, 8, 1), S0), { at: [0, .45, 0] }), put(paint(new THREE.CylinderGeometry(1.05, 1.05, .14, 8), S1), { at: [0, .95, 0] })]); C.add('timber', paint(new THREE.CylinderGeometry(.8, .8, .04, 8), 0x14110d, 0, 1.03, 0)); C.add('paint', [k.rod([-.85, 1, 0], [-.75, 2.5, 0], .035, IRON, .035, 6), k.rod([.85, 1, 0], [.75, 2.5, 0], .035, IRON, .035, 6), put(paint(new THREE.TorusGeometry(.75, .035, 5, 14, PI), IRON), { at: [0, 2.5, 0] }), put(paint(new THREE.TorusGeometry(.14, .03, 5, 12), IRON), { at: [0, 2.95, 0] })]); } }
   hall([-17, -16.3, -8, -8], B0, 8.6, 10, 'x', S0, CLAY, { skip: 'front', ops: { back: [slit(-2.5, 4, .7, 2.2), slit(2.5, 4, .7, 2.2)] } });
-  const [mx, mz] = toMap(CLO); return { parts: {}, joints: { church: { at: [0, 0, 0], rot: [0, TURN, 0], ...B.done() }, cloister: { at: [mx, 0, mz], rot: [0, TURN + SKEW, 0], ...C.done() } } };
+  for (const slot in C.P) (B.P[slot] ??= []).push(...put(C.P[slot], { at: [CLO[0], 0, CLO[1]], rot: [0, SKEW, 0] })); // the cloister, built square to itself, takes its place
+  return { parts: {}, joints: { church: { at: [0, 0, 0], rot: [0, TURN, 0], ...B.done() } } };
 }

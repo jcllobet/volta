@@ -11,7 +11,7 @@ export const meta = {
   about: 'The Virgin of Mercy on the dome is the patron of Barcelona; every September the city holds its biggest festival in her name.',
   kind: 'landmark',
   at: [41.37961, 2.17969],
-  covers: [PLOT],
+  covers: [PLOT, [[11.6, -16.2], [16.2, -16.2], [16.2, -11.2], [11.6, -11.2]].map(toMap)], // the church and its bridge over the lane
   solid: [PLOT],
 };
 
