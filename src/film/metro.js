@@ -13,6 +13,9 @@ import { walk } from '../hero/acts.js';
 import { sole } from '../play/moves.js';
 import { alone } from './office.js';
 import { Santa } from './santa.js';
+import { Hero } from '../hero.js';
+import { solve, lookTo } from '../hero/acts.js';
+import { strike } from './keyart.js';
 import { Player } from './player.js';
 import { gate, card } from './gate.js';
 import { track, smooth } from './track.js';
@@ -73,7 +76,7 @@ export async function metro(L, S) {
   T.tell({ stops: ['Jaume I', 'Urquinaona', 'Passeig de Gràcia', 'Girona', 'Verdaguer', 'Joanic', 'Alfons X', 'Guinardó', 'Maragall', 'Llucmajor', 'Via Júlia', 'Trinitat Nova'], i: 1, at: true, to: 'Trinitat Nova', number: '416', clock: '18:24', side: 1 });
   const front = t => { const u = t - q.train.in, v = q.train.v, far = SEA - q.train.stop, a = v * v / 2 / far, e = v / a; return u < 0 ? SEA - v * u : u > e ? q.train.stop : SEA - v * u + a * u * u / 2; };
   const guest = new Guest(); await guest.load(scene); guest.role({ who: 'hidden', wind: 0, tray: [], cuff: q.cuff ?? 0 }); const shoes = [blob(), blob()]; scene.add(...shoes);
-  const ticket = card(), hand = guest.body.bones[INDEX.handR]; hand.add(ticket); { const H = SIDE.R; ticket.position.copy(H.pt(...q.gate.held)).sub(H.pt(0, 0, 0)); ticket.quaternion.copy(turn(V(1, 0, 0), V(0, 1, 0), H.d, H.n.clone().negate())); }
+  const rosie = q.rosie ? await new Hero(scene).load('film') : null; /* the key art: she stands in his place */ const ticket = card(), hand = guest.body.bones[INDEX.handR]; hand.add(ticket); { const H = SIDE.R; ticket.position.copy(H.pt(...q.gate.held)).sub(H.pt(0, 0, 0)); ticket.quaternion.copy(turn(V(1, 0, 0), V(0, 1, 0), H.d, H.n.clone().negate())); }
   // light for people and cloth: the station's own shaders do not need it
   const env = shine(L.renderer); scene.environment = env.texture; scene.environmentIntensity = .75; neta.face.traverse(o => { if (o.material?.name === 'faceEye') { o.material.envMap = env.texture; o.material.envMapIntensity = 1.4; } }); /* the lamps of the car stand in her eyes */ const sky = new THREE.HemisphereLight(0xfff4e2, 0x6d6252, .6), key = new THREE.DirectionalLight(0xfff2dc, 1.6), sh = key.shadow; key.castShadow = true; sh.mapSize.set(2048, 2048); sh.camera.left = sh.camera.bottom = -2.2; sh.camera.right = sh.camera.top = 2.2; sh.camera.near = .5; sh.camera.far = 14; sh.bias = -.0005; sh.normalBias = .012; sh.camera.updateProjectionMatrix(); const sweep = [0, 1].map(() => new THREE.PointLight(0xffc98a, 0, 7, 1.6)); scene.add(sky, key, key.target, ...sweep);
   const lamps = St.group.children.flatMap(o => o.isMesh && o.material.uniforms?.uHall?.value === 1 ? [o.material.uniforms] : []), SLOT = 4, lent = lamps.map(u => ['uA', 'uB', 'uC'].map(k => u[k].value[SLOT].clone())); let last = null; // all ten lines of the hall are taken: the one over the white wall at the mountain end, sixty metres behind the lens, is lent to the train
@@ -93,11 +96,12 @@ export async function metro(L, S) {
       if (name === 'gate') { const G = q.gate, k = smooth((t - t0 + .12) / (q.tap - t0 + .08)), up = smooth((t - q.tap - .30) / .5), H = SIDE.R, P = walk(0, () => [0, 0, 0], .5), mix = (a, b) => V(...a).lerp(V(...b), k); P.handR = { p: mix(G.from, G.hand).add(V(0, .06 * up, .09 * up)), q: turn(H.d, H.n, mix(...G.fingers).normalize(), mix(...G.palm)), pole: V(.6, -.7, .5), grip: PINCH, lift: 0 }; guest.place(P, G.x, HALL, G.z, Math.PI, t, .05); const on = t >= q.tap; machine.set(on, on ? 1 + 1.6 * Math.exp(-(t - q.tap) * 9) : 1); aim(G.x - .4, HALL + 1.05, G.z + .6, G.light, G.k, 0xffe0b4); }
       if (name === 'platform') { const wind = smooth((t - q.wind) / .5); beam(f, q.train.lamps * smooth((u + .2) / .9)); guest.place(walk(0, () => [0, 0, 0], .5), ...q.wait, t, wind * 1.1); aim(q.wait[0], .8, q.wait[2], [1.2, 5, -.8], 1.8); }
       if (name === 'doors') { const w = q.enter, a = Math.max(0, t - w.at); guest.place(walk(a + w.from, s => [0, -Math.min(s, 3) * w.v, 0], w.T), w.x, FLOOR * smooth((t - w.at) / .3), w.z, -Math.PI / 2, t, .15); aim(w.x - .6, .8, w.z, [1.6, 5, .6], 2.0); }
+      if (rosie) { const R = q.rosie, r = rosie.root; rosie.show(name === 'platform'); guest.root.visible = false; for (const b of shoes) b.visible = false; r.position.set(R.at[0], 0, R.at[2]); r.rotation.set(0, -R.yaw * RAD, 0); r.updateMatrixWorld(true); rosie.wind(t, 11 * (R.wind ?? .6)); solve(rosie.body, strike(walk(R.step ?? 0, a => [0, -a * (R.v ?? 0), 0], .52, { face: {} }), R.pose || {}, r.worldToLocal(cam.position.clone()), lookTo)); aim(R.at[0], 1.1, R.at[2], ...(R.light || [[1.2, 5, -.8], 1.8])); }
       for (const o of others) if (o.face.visible = /platform|doors/.test(name)) o.set(t, spot);
       if (name === 'ride') { way.userData.go(q.speed * u); const G = q.seat, P = walk(0, () => [0, 0, 0], .5), sway = .006 * Math.sin(t * 7.3) + .004 * Math.sin(t * 11.9); P.hip = V(sway, .575, .10); P.hips = E(0, 0, 0); P.chest = E(-.04, 0, sway); P.head = E(-.10, 0, 0); for (const [s, m] of [['L', -1], ['R', 1]]) { P['foot' + s] = { p: V(m * .15, .096, -.36), q: E(0, -m * .12, 0), toe: 0, pole: V(m * .25, .4, -1) }; P['hand' + s] = { p: V(m * .16, .70, -.30), q: turn(SIDE[s].d, SIDE[s].n, V(-m * .35, -.2, -.9).normalize(), V(-m * .1, -1, 0)), pole: V(m * .8, -.6, .5), grip: RELAX, lift: 0 }; } guest.place(P, car.position.x + G[0], FLOOR, car.position.z + G[1], -Math.PI / 2, t, 0);
         aim(car.position.x - .75, 1.0, car.position.z - .1, [1.5, 1.35, 1.15], 1.85, 0xfff0da); sweep.forEach((l, i) => { const z = ((q.speed * u + i * LAMP) % (2 * LAMP)) - LAMP; l.position.set(car.position.x + 1.25, 1.62, car.position.z + z); l.intensity = 24 * Math.exp(-z * z / 2.0); }); }
       if (name === 'leave') { guest.place(walk(u + .1, a => [0, -a * 1.35, 0], .5), ...q.off, t, .2); aim(car.position.x - .6, 1.0, car.position.z, [1.9, 1.3, .4], 1.5, 0xfffaf0); }
       if (inside) { neta.set(t, spot); iaia.set(t, spot); }
-      seen(t); if (L.film.eye.cam(t).alone) { guest.root.visible = false; for (const b of shoes) b.visible = false; }
+      if (!rosie) seen(t); if (L.film.eye.cam(t).alone) { guest.root.visible = false; for (const b of shoes) b.visible = false; }
     } };
 }
