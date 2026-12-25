@@ -5,6 +5,7 @@ import { hash } from '../data.js';
 import { box, cyl, lathe, ball, merge, rod } from '../shapes.js';
 import { decal, card, put, FONT } from '../kit.js';
 import { folk, gulls } from './folk.js';
+import { heaven, flare, trail } from './heaven.js';
 const COL = [0xb3202c, 0xf1ead8, 0x1f4b8f, 0xe0a83a, 0x2e7d5b, 0xd8697a], RAD = Math.PI / 180;
 const paintM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 }), solid = L => { const m = new THREE.Mesh(merge(L), paintM); m.castShadow = m.receiveShadow = true; return m; };
 /** The first wall from a point in a compass direction, so that strings and signs meet the house fronts wherever those stand. */
@@ -23,6 +24,8 @@ export const PROPS = {
   /** People with a part to play: see folk.js. */
   folk(L, list) { return folk(L, list); },
   gulls(L, list) { return gulls(L, list); },
+  /** The night sky of the end of the film, a star with rays, and a trail of sparks: see heaven.js. */
+  heaven, flare, trail,
   /** The film stock of a shot: con, sat, cool, warm, bloom, key as in `look` of TIMES in sky.js. Also lets the eye settle at once in every frame, so that no shot depends on how fast this machine draws. */
   grade(L, look) { const o = new THREE.Object3D(), F = L.finish, was = { ...F.look }; o.userData.tick = () => { Object.assign(F.look, look); F.fresh = true; }; o.dispose = () => Object.assign(F.look, was); return o; },
   /** Takes street trees and their pits out of the way of a camera for one shot: [[x, z, radius], ...]. */

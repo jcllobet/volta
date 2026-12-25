@@ -7,12 +7,17 @@ import { Ride, track, smooth, ramp } from './track.js';
 
 /** Where the lead is at any time of the shot, from the shot's `lead`: { ride: { pts, speed, start, side }, from, walk: { pts, speed }, bike: [[t, [x, z, yaw degrees]], ...], acts: [[t, 'action'], ...], wheelie: [[t, degrees], ...], look } */
 export class Part {
-  constructor(o, height, star) { this.o = o; this.star = star && o.hero ? star : null; this.height = height; const R = r => new Ride(r.pts, r.speed, height, r); if (o.ride) this.ride = R(o.ride); if (o.walk) this.walk = R(o.walk); this.tip = track(o.wheelie ?? 0); this.from = o.from ?? 0; this.acts = o.acts || [[0, 'ride']]; this.bikeAt = o.bike ? track(o.bike.map(([t, p]) => [t, p])) : null; }
+  constructor(o, height, star, wish) { this.o = o; this.star = star && o.hero ? star : null; this.wish = wish; if (o.air) { const f = o.air === 'pen' ? t => wish.at(t) : track(o.air, [1, 1]); this.air = f; this.nose = o.nose ? track(o.nose) : null; this.tilt = o.tilt ? track(o.tilt) : null; } this.height = height; const R = r => new Ride(r.pts, r.speed, height, r); if (o.ride) this.ride = R(o.ride); if (o.walk) this.walk = R(o.walk); this.tip = track(o.wheelie ?? 0); this.from = o.from ?? 0; this.acts = o.acts || [[0, 'ride']]; this.bikeAt = o.bike ? track(o.bike.map(([t, p]) => [t, p])) : null; }
   act(t) { let i = 0; while (i + 1 < this.acts.length && this.acts[i + 1][0] <= t) i++; const [a, name, more] = this.acts[i]; return { name, k: t - a, len: (this.acts[i + 1]?.[0] ?? 99) - a, prev: this.acts[i - 1]?.[1], ...(more || {}) }; }
-  /** Nia's own film actions: hero: [[t, 'hire', { rate, k0, dock: [x, z, yaw degrees], ... }], ...]. */
+  /** Rosie's own film actions: hero: [[t, 'hire', { rate, k0, dock: [x, z, yaw degrees], ... }], ...]. */
   play(t) { const L = this.o.hero; let i = 0; while (i + 1 < L.length && L[i + 1][0] <= t) i++; const [a, name, m = {}] = L[i], d = m.dock || this.o.dock, o = { ...this.o.how, ...m, frame: { x: d[0], z: d[1], yaw: d[2] * Math.PI / 180 } }, k = (t - a) * (m.rate ?? 1) + (m.k0 ?? 0), w = this.star.where(name, k, o), foot = name === 'hire', q = { ...w, bump: 0, pedal: 1, act: { name }, riding: !foot, t, s: w.roll * .31, star: { name, k, o } }; if (foot) { q.x = w.hx; q.z = w.hz; } q.y = this.height(q.x, q.z); return outOf(q); }
+  /** In the air: air: [[t, [x, y, z]], ...] or 'pen' (the writer of S.wish). The nose follows the way; `along: [bearing, metres a second]` leans it towards one bearing, so that a small loop is not a pirouette. nose: [[t, bearing], ...] and tilt: [[t, degrees up], ...] take over altogether. */
+  fly(t) {
+    const h = .05, f = this.air, way = t => { const a = f(t - h), b = f(t + h), v = [0, 1, 2].map(i => (b[i] - a[i]) / h / 2), [y, k] = this.o.along || [0, 0]; return { v, x: v[0] + Math.sin(y * Math.PI / 180) * k, z: v[2] - Math.cos(y * Math.PI / 180) * k }; }, w = way(t), p = f(t), l = Math.hypot(w.x, w.z), yaw = this.nose ? this.nose(t) * Math.PI / 180 : Math.atan2(w.x, -w.z), n = way(t + .12), m = way(t - .12), dy = Math.atan2(n.x, -n.z) - Math.atan2(m.x, -m.z), turn = Math.atan2(Math.sin(dy), Math.cos(dy)) / .24, v = Math.hypot(...w.v), o = this.o;
+    return outOf({ x: p[0], y: p[1], z: p[2], yaw, pitch: this.tilt ? this.tilt(t) * Math.PI / 180 : clamp(Math.atan2(w.v[1], Math.max(l, 2)) * .85, -.6, .75), lean: this.nose ? track(o.lean ?? 0)(t) : clamp(turn * .22, -.45, .45), steer: clamp(turn * .1, -.3, .3), v, s: t * 7, roll: t * 21, crank: t * (o.cadence ?? 7.4), pedal: .8, riding: true, act: this.act(t), t, air: 1, bump: 0, hidden: !!this.wish && o.air === 'pen' && t > this.wish.end });
+  }
   at(t) {
-    if (this.star) return this.play(t);
+    if (this.star) return this.play(t); if (this.air) return this.fly(t);
     const A = this.act(t), riding = !this.walk || t >= this.from, q = riding ? this.ride.at(t - (this.walk ? this.from : 0), this.o.ride.side || 0) : this.walk.at(t), p = this.tip(t) * Math.PI / 180; q.pitch = p; q.act = A; q.riding = riding; q.t = t; q.roll = q.s / .31; q.pedal = this.o.coast ? track(this.o.coast)(t) : 1; q.crank = q.s * .62 * 1.05;
     if (!riding) { q.lean = 0; if (this.bikeAt) { const [x, z, a] = this.bikeAt(t); q.bike = { x, z, yaw: a * Math.PI / 180, y: q.y }; } }
     return outOf(q);
@@ -22,7 +27,7 @@ export class Part {
 function outOf(q) { q.out = (v, lean) => { const c = Math.cos(q.yaw), s = Math.sin(q.yaw), l = lean ? q.lean : 0, rx = v[0] * Math.cos(l) + v[1] * Math.sin(l), uy = v[1] * Math.cos(l) - v[0] * Math.sin(l); let y = uy, a = v[2]; if (lean && q.pitch) { const zz = a + .55, yy = y - .33; a = zz * Math.cos(q.pitch) - yy * Math.sin(q.pitch) - .55; y = yy * Math.cos(q.pitch) + zz * Math.sin(q.pitch) + .33; } return [q.x + c * rx + s * a, q.y + y, q.z + s * rx - c * a]; }; return q; }
 
 /** A wheelie turns the bike about its back axle. */
-function seat(o, q) { const p = q.pitch || 0, c = Math.cos(p), s = Math.sin(p), a = -.55 + .55 * c + .33 * s, y = .33 - .33 * c + .55 * s, f = [Math.sin(q.yaw), -Math.cos(q.yaw)]; o.rotation.order = 'YXZ'; o.position.set(q.x + f[0] * a, q.y + y + (q.bump || 0), q.z + f[1] * a); o.rotation.set(p, -q.yaw, -q.lean || 0); o.updateMatrixWorld(true); }
+export function seat(o, q) { const p = q.pitch || 0, c = Math.cos(p), s = Math.sin(p), a = -.55 + .55 * c + .33 * s, y = .33 - .33 * c + .55 * s, f = [Math.sin(q.yaw), -Math.cos(q.yaw)]; o.rotation.order = 'YXZ'; o.position.set(q.x + f[0] * a, q.y + y + (q.bump || 0), q.z + f[1] * a); o.rotation.set(p, -q.yaw, -q.lean || 0); o.updateMatrixWorld(true); }
 
 /** The stand-in: a walker from the crowd and a hire bike rider. */
 class StandIn {
@@ -31,7 +36,7 @@ class StandIn {
   hide() { this.foot.visible = this.up.visible = this.bike.visible = false; }
 }
 
-/** Nia, the Hero of src/hero.js, on a hire bike of her own. Only her public calls are used: load, play, update, put, ACTS. */
+/** Rosie, the Hero of src/hero.js, on a hire bike of her own. Only her public calls are used: load, play, update, put, ACTS. */
 export const SEAT = { y: -.22, z: .12, lean: -.12, out: 1.2, pole: -.5, back: .2 }; // how she sits when we look through her eyes
 class Star {
   constructor(M) { this.M = M; }
@@ -51,7 +56,9 @@ class Star {
   hide() { for (const m of this.mine || []) m.visible = false; this.h.show(false); this.bike.visible = false; this.last = null; }
 }
 
-export async function cast(L) { // the real lead when there is one
+/** Who rides: 'rosie' (src/hero.js), or the man of the second film (santa.js), 'hidden' in a dark coat with a hood until he throws it off, or as himself, 'santa'. */
+export async function cast(L, who) {
+  if (who && who !== 'rosie') { const { Santa } = await import('./santa.js'), s = await new Santa().load(L.scene); s.hide(); return s; }
   let H = null; if (!/[?&]standin/.test(location.search)) try { const r = await fetch('./src/hero.js', { method: 'HEAD' }); if (r.ok) H = await import(/* @vite-ignore */ new URL('./src/hero.js', document.baseURI).href); if (H) { H = { ...H }; try { const u = n => new URL('./src/hero/' + n, document.baseURI).href, [a, r] = await Promise.all([import(/* @vite-ignore */ u('acts.js')), import(/* @vite-ignore */ u('rig.js'))]); H.see = { ride: a.ride, solve: a.solve, keep: new Set(r.BONES.map((b, i) => /^(clav|arm|elbow|fore|twist|hand|thumb|index|middle|ring|little|knee|thigh|shin|foot|toe)/.test(b[0]) ? i : -1)) }; } catch (e) { console.warn('her own hands are not there: ' + e.message); } } } catch (e) { console.warn('no hero yet: ' + e.message); }
   const lead = H ? new Star(H) : new StandIn(); lead.star = !!H; await lead.load(L.scene, L); lead.hide(); return lead;
 }
