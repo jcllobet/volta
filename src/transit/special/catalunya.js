@@ -65,7 +65,7 @@ export const platform = clone((b, part) => ({ L3: l3, L1: l1, 'L6/S1': nave, L7:
 const scatter = (k, d, fin) => { const w = fin({ kind: 'stone', color: '#cfc9bb', joint: '#cfc9bb', gloss: 1.2, size: [400, 400] }), s = fin({ kind: 'slats', color: '#b8ad93', gloss: .3, size: [16, 8] }); k.ceil(d.x0, -d.Lh, d.x1, 0, d.y + d.hh - .015, s); let a = 9; const r = () => (a = (a * 16807 + 11) % 2147483647) / 2147483647; for (let z = -.8; z > -d.Lh + .8; z -= 1.15) for (let x = d.x0 + .5 + r(); x < d.x1 - 1; x += 1.5 + r() * 1.3) k.floor(x, z - .19, x + .85, z + .19, d.y + .004, w); };
 const yellow = { f: { kind: 'paint', color: '#d9bd7c', gloss: .8 }, r: .24, collar: { kind: 'paint', color: '#cfae66', gloss: .7 }, at: [[.2, .56], [.265, .56], [.735, .56], [.8, .56]] };
 export const dress = dressing({ rambla: { more: scatter }, universitat: { columns: { f: 'steelcol', r: .24, at: [[.15, .75], [.85, .75]] } }, urquinaona: { columns: { f: 'steelcol', r: .24, at: [[.15, .75], [.85, .75]] } }, 'fgc-bergara': { columns: yellow }, 'fgc-rambla': { spots: 4 } });
-export const sheet = 3904; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece
+export const sheet = 4416; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece
 
 /** From L1 to L3: straight, grey enamel, a ribbed metal ceiling. The way from L3 to the railways is missing: as the halls lie here it would cut through the platform of L7. */
 export const passages = [{ from: 'universitat', to: 'rambla', half: 1.3, sides: ['left', 'right'] }];

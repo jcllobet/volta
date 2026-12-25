@@ -2,7 +2,7 @@
 import { clone } from './clones/platform.js'; import { toward } from './clones/tools.js'; import { dressing, DIM } from './clones/halls.js'; import { corridor, toLine } from './clones/corridor.js'; import { band, rhomb } from './clones/signs.js';
 const SLATE = { kind: 'stone', color: '#26282b', joint: '#101113', gloss: 1.45, size: [60, 60], gap: .2 }, WHITE = { kind: 'concrete', color: '#d3d2cb', size: [0, 0] }, GREYC = { kind: 'concrete', color: '#8d8d88', size: [0, 0] }, GUIDE = { kind: 'stone', color: '#d6cfbf', joint: '#4b473f', gloss: .6, size: [6.6, 40], gap: 1 }, TRAV = { kind: 'stone', color: '#62523f', joint: '#33291d', gloss: .75, size: [90, 45], gap: .15, bond: true }, CREAM = { kind: 'tile', color: '#d9c08c', joint: '#a08a5d', gloss: .85, size: [10, 10], gap: .2 }, SMALL = { kind: 'tile', color: '#55575a', joint: '#2d2e30', gloss: .85, size: [10, 10], gap: .9 };
 export function facts(f) { const [l1, l3, s, r] = f.parts; l1.high = 7; l3.high = 3.9; s.high = 4.6; r.high = 4.6;
-  for (const h of f.halls) { const fgc = /^fgc/.test(h.id); Object.assign(h, { light: DIM, ceiling: { kind: 'paint', color: '#141416', gloss: .3 }, floor: fgc ? SMALL : SLATE, wall: fgc ? [{ from: 0, to: 3, ...CREAM }] : [{ from: 0, to: 3, kind: 'stone', color: '#7b5836', joint: '#46301b', gloss: .8, size: [60, 150], gap: .15 }] }); } }
+  for (const h of f.halls) { if (h.id === 'l1-oest') Object.assign(h, { gates: 8, wide: 14.5, gateAt: 1, office: 'no', things: ['advert', 'info', 'advert', 'drinks', 'plan', 'bin'] }); const fgc = /^fgc/.test(h.id); Object.assign(h, { light: DIM, ceiling: { kind: 'paint', color: '#141416', gloss: .3 }, floor: fgc ? SMALL : SLATE, wall: fgc ? [{ from: 0, to: 3, ...CREAM }] : [{ from: 0, to: 3, kind: 'stone', color: '#7b5836', joint: '#46301b', gloss: .8, size: [60, 150], gap: .15 }] }); } }
 
 async function l1(b) {
   const S = b.sides, H = b.half, V = { x0: b.P.X0 - .1, x1: b.P.X1 + .1, spring: 3.25, top: 6.9, pow: 2.05 }, lamp = S.map(q => b.at(q, { w: 1.15 })); b.light([...lamp.map(x => [x, 2.98, -1.5, .06]), ...S.map(q => [b.at(q, { w: .2 }), 3.35, 1.35, .02]), ...S.map(q => [b.at(q, { r: 2 }), 3.1, -.75, .06])], { amb: [.095, .098, .1], room: [.22, .1, .04], high: 6.9 });
@@ -30,8 +30,8 @@ async function fgc(b, part) {
   await b.pipes(isl ? [[(isl.x0 + isl.x1) / 2 - .9, 3.85, .28, 'dull', 2.4], [(isl.x0 + isl.x1) / 2 + .9, 4.0, .12, 'tray']] : S.flatMap(q => [[b.at(q, { w: 2.6 }), 3.85, .3, 'dull', 2.4], [b.at(q, { r: 1.5 }), 4.0, .1, 'tray']])); await b.lamps(rows.map(([x, y]) => [x, y, .11]), { tray: 'zinc', posts: 3 }); await b.wire({ y: 3.85, arm: .4, r: .05, every: 10 }); await b.ends({ f: CREAM, top: 4.7, mouth: 3.8 }); await b.signs({ y: 2.6, x: 2 });
 }
 export const platform = clone((b, part) => (part.line === 'L1' ? l1 : part.line === 'L3' ? l3 : fgc)(b, part));
-export const dress = dressing({ '*': { beams: { f: { kind: 'paint', color: '#0d0d0e', gloss: .3 }, every: 1.3, h: .08, w: .1 } }, 'l1-oest': { columns: { f: { kind: 'stone', color: '#8a4a22', joint: '#5a2f16', gloss: .8, size: [60, 150] }, r: .4, at: [[.15, .6], [.85, .6]] } } });
-export const sheet = 3488; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece
+export const dress = dressing({ '*': { beams: { f: { kind: 'paint', color: '#0d0d0e', gloss: .3 }, every: 1.3, h: .08, w: .1 } }, 'l1-oest': { columns: { f: { kind: 'stone', color: '#8a4a22', joint: '#5a2f16', gloss: .8, size: [60, 150] }, r: .4, at: [[.07, .74]] } } });
+export const sheet = 4000; // height of the drawn sheet: what the lettering needs, for it goes to the graphics card in one piece
 
 /** From the hall of the trains for Montserrat on to L3: brown stone; from L1 to those trains: a barrel of yellow tiles. */
 export const passages = [{ from: 'l1-exposicio', to: 'l3', half: 1.3, sides: ['right', 'left'] }, { from: 'l1-oest', to: 'l1-exposicio', half: 1.3, sides: ['left', 'left'] }];
