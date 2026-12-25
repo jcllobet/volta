@@ -1,59 +1,434 @@
 {
- "id": "service-club", "name": "Service Club", "seen": "2026-12-25", "site": "https://serviceclub.com/", "room": "factory", "gift": "cap",
- "facts": ["Finds, trains and rewards drivers for delivery fleets (serviceclub.com)", "Checks licences and other papers, in many countries and languages, by machine and by people (serviceclub.com)", "Plans shifts and fills a gap when somebody does not turn up (serviceclub.com)", "According to the site 65 % of new drivers leave within the first six weeks (serviceclub.com)"],
- "slots": { "product": "the training for new drivers", "customer": "a depot manager in Martorell", "customers": "fleets", "mishap": "the route begins at the last house" },
+ "id": "service-club",
+ "name": "Service Club",
+ "seen": "2026-12-25",
+ "site": "https://serviceclub.com/",
+ "room": "factory",
+ "gift": "cap",
+ "facts": [
+  "Finds, trains and rewards drivers for delivery fleets (serviceclub.com)",
+  "Checks licences and other papers, in many countries and languages, by machine and by people (serviceclub.com)",
+  "Plans shifts and fills a gap when somebody does not turn up (serviceclub.com)",
+  "According to the site 65 % of new drivers leave within the first six weeks (serviceclub.com)"
+ ],
+ "slots": {
+  "product": "the training for new drivers",
+  "customer": "a depot manager in Martorell",
+  "customers": "fleets",
+  "mishap": "the route begins at the last house"
+ },
  "people": {
-  "a": { "cast": "eng_man", "name": "Víctor Mendoza", "title": "Runs the first six weeks", "voice": { "gender": "m", "age": 45, "accent": "Mexican", "mood": "steady, fatherly in a gruff way, once drove a van" } },
-  "b": { "cast": "hs-lena", "name": "Hanna Meier", "title": "Rides along", "voice": { "gender": "f", "age": 33, "accent": "German", "mood": "direct, observant, collects parking spaces" } } },
- "receptionist": { "cast": "recep_woman", "name": "Pepa" },
- "posters": ["Week six", "Bell is on the left", "Two minutes, really"], "board": "What nobody told him",
+  "a": {
+   "cast": "eng_man",
+   "name": "Víctor Mendoza",
+   "title": "Runs the first six weeks",
+   "voice": {
+    "gender": "m",
+    "age": 45,
+    "accent": "Mexican",
+    "mood": "steady, fatherly in a gruff way, once drove a van"
+   }
+  },
+  "b": {
+   "cast": "hs-lena",
+   "name": "Hanna Meier",
+   "title": "Rides along",
+   "voice": {
+    "gender": "f",
+    "age": 33,
+    "accent": "German",
+    "mood": "direct, observant, collects parking spaces"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "recep_woman",
+  "name": "Pepa"
+ },
+ "posters": [
+  "Week six",
+  "Bell is on the left",
+  "Two minutes, really"
+ ],
+ "board": "What nobody told him",
  "goals": [],
  "hints": [
-  { "id": "h_bell", "where": "poster", "text": "\"Bell is on the left.\" Notes from drivers for the next one: \"4th floor, lift lies\", \"dog is nice, owner not\", \"Carrer Verdi 40: ring at the bakery\". Some of them are ten years old and still true." },
-  { "id": "h_load", "where": "demo", "text": "A van from above on the screen, with numbers on the boxes. The first address is right at the back. Someone has typed: \"He unloaded everything on the pavement. TWICE. In the sun. And told nobody.\"" },
-  { "id": "h_sandwich", "where": "desk", "text": "Pepa at the desk: \"On his first day Víctor gives every new driver a sandwich and a number. Not the hotline. His own. Hardly anybody rings. But they all still have it.\"" },
-  { "id": "h_gracia", "where": "bar", "text": "At the bar: \"Hanna has a map with every legal parking space in Gràcia. There are nine. She would tell you her salary before she would show you the map.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Hello. You have a van, seventy parcels, and this is Carrer Verdi. It is five past nine, the bakery is being supplied, and behind you somebody has begun to hoot. In which order do you do this?", "do": "point", "shot": "wide", "task": { "kind": "order", "ask": "What comes first, what comes last?", "items": ["Take the parcels for the next three doors in one go", "Raise a hand to the person who is hooting", "Look where the van may stand", "Lock the van"], "right": [1, 2, 0, 3], "good": { "add": { "craft": 7, "fit": 3 }, "then": "yes" }, "ok": { "add": { "craft": 2, "fit": 1 }, "then": "ok" }, "bad": { "add": { "craft": -4, "fit": -1 }, "then": "no" } } },
-  "yes": { "who": "b", "say": "First the hand! It costs nothing, and he stops at once, because he feels a bit stupid. I have timed it. Four seconds.", "do": "nod", "shot": "close" },
-  "ok": { "who": "a", "say": "It would work. You would sweat more. In the first week everybody sweats more.", "do": "nod", "shot": "close" },
-  "no": { "who": "a", "say": "By now there is a taxi, a baker and a lady with a pushchair standing around you. All three have advice.", "do": "think", "shot": "close" } } },
- "case": { "goal": { "text": "Find out what is wrong with the second week", "flag": "second" }, "nodes": {
-  "q": { "who": "a", "say": "A new driver, second week. He needs three hours longer than the others for the same route. I ask him, he says: \"Everything is fine.\" The depot wants to replace him. You have one morning. What do you do?", "do": "lean", "shot": "over", "seconds": 22, "options": [
-   { "text": "Show him the figures of the others, so that he knows where he stands.", "tone": "bluff", "add": { "craft": -6 }, "then": "figures" },
-   { "text": "Ride along and say nothing until noon. \"Fine\" means that he does not know whom to tell.", "tone": "honest", "add": { "craft": 9, "fit": 3 }, "sets": "second", "then": "ride" },
-   { "text": "Send him to the training again.", "tone": "safe", "add": { "craft": -4, "fit": -1 }, "then": "again" },
-   { "text": "Open the back of the van. I bet that his first address is behind the other sixty-nine.", "tone": "bold", "secret": "h_load", "add": { "craft": 10, "fit": 2 }, "sets": ["second", "homework"], "then": "back" }] },
-  "figures": { "who": "b", "say": "He knows where he stands. On the pavement, with sixty-nine parcels around him.", "do": "frown", "shot": "close" },
-  "ride": { "who": "b", "say": "That is my job, with exactly that sentence. At eleven he said: \"Can I ask something stupid?\" It was not stupid. It is never stupid, and it is always around eleven.", "do": "nod", "shot": "close" },
-  "again": { "who": "a", "say": "He was the best in the training. In the training the van was empty.", "do": "think", "shot": "close" },
-  "back": { "who": "a", "say": "Somebody else had loaded it, and quite wrong. He thought it had to be like that. It took twenty minutes to repair, and today he teaches others to load.", "do": "nod", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "It says on our own page: two thirds are gone after six weeks. I train them, I like them, and then I wave to them. Some evenings I ask myself whether I am filling a bath without a plug. What do you think?", "do": "coffee", "shot": "close", "options": [
-   { "text": "Then stop looking at the tap. Go to the depots and tell them what people leave because of.", "tone": "bold", "add": { "nerve": 8, "craft": 2 }, "then": "depots" },
-   { "text": "I left a job after five weeks. Nobody asked why. I would have told them, and it was a small thing.", "tone": "honest", "add": { "craft": 4, "fit": 6 }, "then": "five" },
-   { "text": "High turnover is simply normal in this industry.", "tone": "safe", "add": { "fit": -3, "nerve": -4 }, "then": "normal" },
-   { "text": "You could also hide the van keys in week five.", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "keys" }] },
-  "depots": { "who": "b", "say": "He did that. With a list. Point one was a toilet. Three depots have one now. That is more than any app of ours has managed.", "do": "nod", "shot": "close" },
-  "five": { "who": "a", "say": "It is always a small thing. A locker without a key. A name that nobody can pronounce, so nobody says it. I practise the names in the car.", "do": "nod", "shot": "close" },
-  "normal": { "who": "b", "say": "It is frequent. That is a different word. In German we have two for it, and I use the unfriendly one.", "do": "frown", "shot": "close" },
-  "keys": { "who": "a", "say": "We had one who did not give the van back. He lived in it. He was our most punctual driver.", "do": "laugh", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Your questions. I shall answer straight, and Víctor will then say it again in a nice way.", "do": "sit", "shot": "two", "options": [
-   { "text": "Where are the nine parking spaces?", "tone": "funny", "secret": "h_gracia", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "nine" },
-   { "text": "Whom do you tell that driving is not for them, and how?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "not" },
-   { "text": "What do they want when they do ring your own number?", "tone": "honest", "secret": "h_sandwich", "add": { "fit": 7, "craft": 3 }, "sets": ["asked", "homework"], "then": "number" },
-   { "text": "Who keeps the notes from the drivers up to date?", "tone": "honest", "secret": "h_bell", "add": { "craft": 8, "fit": 1 }, "sets": ["asked", "homework"], "then": "notes" },
-   { "text": "Is there a company car?", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "car" }] },
-  "nine": { "who": "b", "say": "No.", "do": "frown", "shot": "two" },
-  "not": { "who": "b", "say": "\"You drive as if somebody were chasing you. Nobody is.\" One cried from relief. He is a gardener now, and he sends us tomatoes.", "do": "nod", "shot": "close" },
-  "number": { "who": "a", "say": "Nothing. \"Víctor, I am standing in front of a door that is not there.\" You talk for a bit, and then the door is there. In twelve years nobody has rung without a reason.", "do": "nod", "shot": "close" },
-  "notes": { "who": "b", "say": "Nobody! They do it by themselves. A driver from 2015 rang from Cádiz: \"The dog in number 12 has died, please cross it out.\" We crossed it out. We were all quiet for a bit.", "do": "nod", "shot": "close" },
-  "car": { "who": "a", "say": "Seventy of them. All white, all with parcels in them. You can have one at half past six tomorrow.", "do": "laugh", "shot": "close" } } },
- "hired": [ { "who": "b", "say": "Yes. That was the straight version." }, { "who": "a", "say": "And the nice one: we would be glad, and you are getting a sandwich. And a number. Mine. You will not need it, but keep it." } ],
+  {
+   "id": "h_bell",
+   "where": "poster",
+   "text": "\"Bell is on the left.\" Notes from drivers for the next one: \"4th floor, lift lies\", \"dog is nice, owner not\", \"Carrer Verdi 40: ring at the bakery\". Some of them are ten years old and still true."
+  },
+  {
+   "id": "h_load",
+   "where": "demo",
+   "text": "A van from above on the screen, with numbers on the boxes. The first address is right at the back. Someone has typed: \"He unloaded everything on the pavement. TWICE. In the sun. And told nobody.\""
+  },
+  {
+   "id": "h_sandwich",
+   "where": "desk",
+   "text": "Pepa at the desk: \"On his first day Víctor gives every new driver a sandwich and a number. Not the hotline. His own. Hardly anybody rings. But they all still have it.\""
+  },
+  {
+   "id": "h_gracia",
+   "where": "bar",
+   "text": "At the bar: \"Hanna has a map with every legal parking space in Gràcia. There are nine. She would tell you her salary before she would show you the map.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Hello. You have a van, seventy parcels, and this is Carrer Verdi. It is five past nine, the bakery is being supplied, and behind you somebody has begun to hoot. In which order do you do this?",
+    "do": "point",
+    "shot": "wide",
+    "task": {
+     "kind": "order",
+     "ask": "What comes first, what comes last?",
+     "items": [
+      "Take the parcels for the next three doors in one go",
+      "Raise a hand to the person who is hooting",
+      "Look where the van may stand",
+      "Lock the van"
+     ],
+     "right": [
+      1,
+      2,
+      0,
+      3
+     ],
+     "good": {
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "then": "yes"
+     },
+     "ok": {
+      "add": {
+       "craft": 2,
+       "fit": 1
+      },
+      "then": "ok"
+     },
+     "bad": {
+      "add": {
+       "craft": -4,
+       "fit": -1
+      },
+      "then": "no"
+     }
+    }
+   },
+   "yes": {
+    "who": "b",
+    "say": "First the hand! It costs nothing, and he stops at once, because he feels a bit stupid. I have timed it. Four seconds.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ok": {
+    "who": "a",
+    "say": "It would work. You would sweat more. In the first week everybody sweats more.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "no": {
+    "who": "a",
+    "say": "By now there is a taxi, a baker and a lady with a pushchair standing around you. All three have advice.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out what is wrong with the second week",
+   "flag": "second"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A new driver, second week. He needs three hours longer than the others for the same route. I ask him, he says: \"Everything is fine.\" The depot wants to replace him. You have one morning. What do you do?",
+    "do": "lean",
+    "shot": "over",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "Show him the figures of the others, so that he knows where he stands.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "figures"
+     },
+     {
+      "text": "Ride along and say nothing until noon. \"Fine\" means that he does not know whom to tell.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "second",
+      "then": "ride"
+     },
+     {
+      "text": "Send him to the training again.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -1
+      },
+      "then": "again"
+     },
+     {
+      "text": "Open the back of the van. I bet that his first address is behind the other sixty-nine.",
+      "tone": "bold",
+      "secret": "h_load",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": [
+       "second",
+       "homework"
+      ],
+      "then": "back"
+     }
+    ]
+   },
+   "figures": {
+    "who": "b",
+    "say": "He knows where he stands. On the pavement, with sixty-nine parcels around him.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "ride": {
+    "who": "b",
+    "say": "That is my job, with exactly that sentence. At eleven he said: \"Can I ask something stupid?\" It was not stupid. It is never stupid, and it is always around eleven.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "again": {
+    "who": "a",
+    "say": "He was the best in the training. In the training the van was empty.",
+    "do": "think",
+    "shot": "close"
+   },
+   "back": {
+    "who": "a",
+    "say": "Somebody else had loaded it, and quite wrong. He thought it had to be like that. It took twenty minutes to repair, and today he teaches others to load.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "It says on our own page: two thirds are gone after six weeks. I train them, I like them, and then I wave to them. Some evenings I ask myself whether I am filling a bath without a plug. What do you think?",
+    "do": "coffee",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Then stop looking at the tap. Go to the depots and tell them what people leave because of.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 2
+      },
+      "then": "depots"
+     },
+     {
+      "text": "I left a job after five weeks. Nobody asked why. I would have told them, and it was a small thing.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 6
+      },
+      "then": "five"
+     },
+     {
+      "text": "High turnover is simply normal in this industry.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -4
+      },
+      "then": "normal"
+     },
+     {
+      "text": "You could also hide the van keys in week five.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "keys"
+     }
+    ]
+   },
+   "depots": {
+    "who": "b",
+    "say": "He did that. With a list. Point one was a toilet. Three depots have one now. That is more than any app of ours has managed.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "five": {
+    "who": "a",
+    "say": "It is always a small thing. A locker without a key. A name that nobody can pronounce, so nobody says it. I practise the names in the car.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "normal": {
+    "who": "b",
+    "say": "It is frequent. That is a different word. In German we have two for it, and I use the unfriendly one.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "keys": {
+    "who": "a",
+    "say": "We had one who did not give the van back. He lived in it. He was our most punctual driver.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your questions. I shall answer straight, and Víctor will then say it again in a nice way.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Where are the nine parking spaces?",
+      "tone": "funny",
+      "secret": "h_gracia",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "nine"
+     },
+     {
+      "text": "Whom do you tell that driving is not for them, and how?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "not"
+     },
+     {
+      "text": "What do they want when they do ring your own number?",
+      "tone": "honest",
+      "secret": "h_sandwich",
+      "add": {
+       "fit": 7,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "number"
+     },
+     {
+      "text": "Who keeps the notes from the drivers up to date?",
+      "tone": "honest",
+      "secret": "h_bell",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "notes"
+     },
+     {
+      "text": "Is there a company car?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "car"
+     }
+    ]
+   },
+   "nine": {
+    "who": "b",
+    "say": "No.",
+    "do": "frown",
+    "shot": "two"
+   },
+   "not": {
+    "who": "b",
+    "say": "\"You drive as if somebody were chasing you. Nobody is.\" One cried from relief. He is a gardener now, and he sends us tomatoes.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "number": {
+    "who": "a",
+    "say": "Nothing. \"Víctor, I am standing in front of a door that is not there.\" You talk for a bit, and then the door is there. In twelve years nobody has rung without a reason.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "notes": {
+    "who": "b",
+    "say": "Nobody! They do it by themselves. A driver from 2015 rang from Cádiz: \"The dog in number 12 has died, please cross it out.\" We crossed it out. We were all quiet for a bit.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "car": {
+    "who": "a",
+    "say": "Seventy of them. All white, all with parcels in them. You can have one at half past six tomorrow.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Yes. That was the straight version."
+  },
+  {
+   "who": "a",
+   "say": "And the nice one: we would be glad, and you are getting a sandwich. And a number. Mine. You will not need it, but keep it."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "No. You wanted to solve it from here. Nothing on this job can be seen from here. Ride along with somebody for a morning, a baker, a postman, it does not matter. And do not talk before eleven.", "why": "You looked for the answer in the office. It was in the back of the van." },
-  "fit": { "who": "a", "say": "I do not think so, my friend. You said \"drivers\" eleven times and never \"he\" or \"she\" or a name. They leave because of that. Not because of the parcels.", "why": "You spoke about drivers as a number. They leave because of that." },
-  "nerve": { "who": "b", "say": "The straight version: no. The depot said \"replace him\", and you began looking for a new one. You could have said: \"Give me one morning.\" It is four words, and people keep their job because of it.", "why": "You did as the depot wanted, instead of asking for one morning." } },
- "jobs": [], "open": ["operations", "people", "hands"]
+  "craft": {
+   "who": "b",
+   "say": "No. You wanted to solve it from here. Nothing on this job can be seen from here. Ride along with somebody for a morning, a baker, a postman, it does not matter. And do not talk before eleven.",
+   "why": "You looked for the answer in the office. It was in the back of the van."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I do not think so, my friend. You said \"drivers\" eleven times and never \"he\" or \"she\" or a name. They leave because of that. Not because of the parcels.",
+   "why": "You spoke about drivers as a number. They leave because of that."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "The straight version: no. The depot said \"replace him\", and you began looking for a new one. You could have said: \"Give me one morning.\" It is four words, and people keep their job because of it.",
+   "why": "You did as the depot wanted, instead of asking for one morning."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "operations",
+  "people",
+  "hands"
+ ],
+ "color": "#f94b4b"
 }

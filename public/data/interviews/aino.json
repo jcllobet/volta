@@ -1,65 +1,435 @@
 {
- "id": "aino", "name": "Aino", "seen": "2026-12-25", "site": "https://www.aino.world/", "room": "glass", "gift": "bag",
- "facts": [ "AI agents that study a building site: zoning, transport, environment, population (aino.world)", "You ask in plain English and get maps and reports in minutes, with their sources", "1,973 official datasets, 128 cities and counties (site)", "Every analysis stays in a shared workspace and can be used again" ],
- "slots": { "product": "the site map", "customer": "an architect with a corner plot", "customers": "planning offices", "mishap": "the bus stop is drawn inside the bakery" },
+ "id": "aino",
+ "name": "Aino",
+ "seen": "2026-12-25",
+ "site": "https://www.aino.world/",
+ "room": "glass",
+ "gift": "bag",
+ "facts": [
+  "AI agents that study a building site: zoning, transport, environment, population (aino.world)",
+  "You ask in plain English and get maps and reports in minutes, with their sources",
+  "1,973 official datasets, 128 cities and counties (site)",
+  "Every analysis stays in a shared workspace and can be used again"
+ ],
+ "slots": {
+  "product": "the site map",
+  "customer": "an architect with a corner plot",
+  "customers": "planning offices",
+  "mishap": "the bus stop is drawn inside the bakery"
+ },
  "people": {
-  "a": { "cast": "chore_man", "name": "Martí Julià", "title": "Runs the map room", "voice": { "gender": "m", "age": 33, "accent": "Reus", "mood": "curious, slow to answer, walks everywhere" } },
-  "b": { "cast": "recep_woman", "name": "Petra Horvat", "title": "Teaches the agent zoning", "voice": { "gender": "f", "age": 32, "accent": "Zagreb", "mood": "exact, playful, loves footnotes" } } },
- "receptionist": { "cast": "student_m", "name": "Unai" },
- "posters": [ "Says who?", "Where is north?", "Map is not terrain" ], "board": "Five floors or four?",
+  "a": {
+   "cast": "chore_man",
+   "name": "Martí Julià",
+   "title": "Runs the map room",
+   "voice": {
+    "gender": "m",
+    "age": 33,
+    "accent": "Reus",
+    "mood": "curious, slow to answer, walks everywhere"
+   }
+  },
+  "b": {
+   "cast": "recep_woman",
+   "name": "Petra Horvat",
+   "title": "Teaches the agent zoning",
+   "voice": {
+    "gender": "f",
+    "age": 32,
+    "accent": "Zagreb",
+    "mood": "exact, playful, loves footnotes"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Unai"
+ },
+ "posters": [
+  "Says who?",
+  "Where is north?",
+  "Map is not terrain"
+ ],
+ "board": "Five floors or four?",
  "goals": [],
  "hints": [
-  { "id": "h_source", "where": "poster", "text": "\"Says who?\" It hangs above every desk. Below it, in biro: \"A number without a source is a rumour with a comma. P.\"" },
-  { "id": "h_date", "where": "demo", "text": "The agent answers a question about a plot. Under its answer stand two links and two dates. The newer one blinks. Beside it: \"They do not agree. I am showing you both.\"" },
-  { "id": "h_walk", "where": "desk", "text": "Unai at the desk: \"At lunch Martí walks to a plot that somebody has just asked the agent about. If it is in another country, he does it on the screen, but he does put on his jacket.\"" },
-  { "id": "h_bakery", "where": "bar", "text": "At the bar: \"Once the map showed a bus stop inside a bakery. Petra rang them up. And imagine, it was true! They had put the bench inside, because of the rain.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Do not sit down yet. On this sheet there is a city, only the houses, in black. No names, no river. Everybody who comes in may guess once. Which one is it?", "do": "point stand", "shot": "board", "options": [
-   { "text": "I do not know it. But whoever built this had flat ground and a ruler.", "tone": "honest", "add": { "craft": 6, "fit": 3 }, "then": "ruler" },
-   { "text": "First turn it round. North is not at the top on this one, the narrow streets are looking for shade.", "tone": "bold", "add": { "craft": 5, "nerve": 5 }, "then": "north" },
-   { "text": "My kitchen, after moving in.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "kitchen" },
-   { "text": "Paris. Quite obviously.", "tone": "bluff", "add": { "craft": -5, "fit": -1 }, "then": "paris" }] },
-  "ruler": { "who": "a", "say": "That is already more than most people see. The rest is only a name. Names one can look up.", "do": "nod", "shot": "close" },
-  "north": { "who": "b", "say": "... It is hanging upside down. Martí! For how long has it been hanging upside down?", "do": "laugh", "shot": "two" },
-  "kitchen": { "who": "a", "say": "Then you have a very fine ring road round your fridge.", "do": "laugh", "shot": "close" },
-  "paris": { "who": "b", "say": "It is Vic. But I will tell Vic. They will be delighted.", "do": "coffee", "shot": "close" } } },
- "case": { "goal": { "text": "Show where a number comes from", "flag": "source" }, "nodes": {
-  "q": { "who": "b", "say": "An architect asks our agent: \"How high may I build here?\" One official plan says five floors. Another one, also official, says four. She wants to have her drawing ready tonight. What does the agent answer?", "do": "point", "shot": "screen", "seconds": 22, "options": [
-   { "text": "Both, each with its source and its date. And the name of the office that can decide it.", "tone": "honest", "add": { "craft": 9, "fit": 2 }, "sets": "source", "then": "office" },
-   { "text": "\"They do not agree. Draw four tonight, and ring at nine tomorrow.\" She needs an answer that she can work with.", "tone": "bold", "add": { "craft": 8, "nerve": 5 }, "sets": "source", "then": "four" },
-   { "text": "Five. She will be pleased.", "tone": "safe", "add": { "craft": -8 }, "then": "five" },
-   { "text": "Four and a half, as an average.", "tone": "bluff", "add": { "craft": -6 }, "then": "half" }] },
-  "office": { "who": "a", "say": "The name of the office. We used to forget that. People do not want the truth from a machine, they want to know which door to knock on.", "do": "nod", "shot": "close" },
-  "four": { "who": "b", "say": "She did that. At ten past nine she wrote: \"It is five.\" With a drawing of a fifth floor. It had a cat in the window.", "do": "laugh", "shot": "close" },
-  "five": { "who": "b", "say": "Until somebody takes a floor off the finished house. It has been known to happen. It is very loud.", "do": "frown", "shot": "close" },
-  "half": { "who": "a", "say": "For very short people. There is a film about that.", "do": "laugh", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "My old professor said: \"You have to have stood on a plot in the rain.\" We deliver a report in fifteen minutes, and nobody gets wet. Are we helping people to look, or helping them not to go there?", "do": "lean", "shot": "close", "options": [
-   { "text": "Both. So the report should end with three questions that only somebody on the spot can answer.", "tone": "honest", "add": { "craft": 7, "fit": 3 }, "then": "three" },
-   { "text": "Helping them not to go. Admit it, and then make it part of the product that they do.", "tone": "bold", "add": { "nerve": 9 }, "then": "admit" },
-   { "text": "You walk there at lunch, with your jacket on. Why does nobody outside know about that?", "tone": "honest", "secret": "h_walk", "add": { "fit": 7, "nerve": 2 }, "sets": "homework", "then": "jacket" },
-   { "text": "We save architects valuable time.", "tone": "safe", "add": { "nerve": -3, "fit": -4 }, "then": "time" }] },
-  "three": { "who": "a", "say": "What does it smell of. Who is sitting there. Where does the water go. ... Petra, are you writing?", "do": "write", "shot": "two" },
-  "admit": { "who": "b", "say": "He will not sleep tonight. Do not worry, he never sleeps before a good idea.", "do": "laugh", "shot": "close" },
-  "jacket": { "who": "a", "say": "Because in Helsinki I froze on my own chair. ... I will tell them. Unai has told everybody else already.", "do": "laugh", "shot": "close" },
-  "time": { "who": "b", "say": "Yes. And what do they do with it? I asked. More projects. Not one of them said: a walk.", "do": "coffee", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Your questions, please. With the source, if you have one.", "do": "sit", "shot": "two", "options": [
-   { "text": "When two plans disagree, how often is the newer one wrong?", "tone": "honest", "secret": "h_date", "add": { "craft": 8 }, "sets": [ "asked", "homework" ], "then": "newer" },
-   { "text": "\"Good pastries inside the bus stop.\" Source: your bar. Is that enough?", "tone": "funny", "secret": "h_bakery", "add": { "fit": 8 }, "sets": [ "laughed", "asked", "homework" ], "then": "bakery" },
-   { "text": "Says who? You have told me that this is a good place to work.", "tone": "bold", "secret": "h_source", "add": { "nerve": 8, "fit": 2 }, "sets": [ "asked", "homework" ], "then": "says" },
-   { "text": "What does the agent still not understand about a city?", "tone": "honest", "add": { "craft": 6, "fit": 2 }, "sets": "asked", "then": "not" },
-   { "text": "Are there plans to grow?", "tone": "safe", "add": { "nerve": -3, "fit": -3 }, "then": "grow" }] },
-  "newer": { "who": "b", "say": "One time in nine. I counted. Somebody typed it in on a Friday. That is why both are there, and not just the pretty one.", "do": "nod", "shot": "close" },
-  "bakery": { "who": "b", "say": "It is a primary source. They keep a chair free for me, and the driver honks when the croissants are ready.", "do": "laugh", "shot": "close" },
-  "says": { "who": "a", "say": "Me. Date: today. Reliability: medium, I am very fond of these people. ... Ask Unai. He is independent.", "do": "laugh", "shot": "two" },
-  "not": { "who": "a", "say": "A square where nobody sits. All the numbers are good: shade, benches, bus. And nobody sits there. I would like it to say one day: \"I do not know why, either.\"", "do": "think", "shot": "close" },
-  "grow": { "who": "b", "say": "The rubber plant, yes. It has been up against the ceiling since June.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "b", "say": "Yes. Source: Petra Horvat. Date: today. No contradicting plan found." }, { "who": "a", "say": "Come at noon tomorrow, with good shoes. We are walking to a plot." } ],
+  {
+   "id": "h_source",
+   "where": "poster",
+   "text": "\"Says who?\" It hangs above every desk. Below it, in biro: \"A number without a source is a rumour with a comma. P.\""
+  },
+  {
+   "id": "h_date",
+   "where": "demo",
+   "text": "The agent answers a question about a plot. Under its answer stand two links and two dates. The newer one blinks. Beside it: \"They do not agree. I am showing you both.\""
+  },
+  {
+   "id": "h_walk",
+   "where": "desk",
+   "text": "Unai at the desk: \"At lunch Martí walks to a plot that somebody has just asked the agent about. If it is in another country, he does it on the screen, but he does put on his jacket.\""
+  },
+  {
+   "id": "h_bakery",
+   "where": "bar",
+   "text": "At the bar: \"Once the map showed a bus stop inside a bakery. Petra rang them up. And imagine, it was true! They had put the bench inside, because of the rain.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Do not sit down yet. On this sheet there is a city, only the houses, in black. No names, no river. Everybody who comes in may guess once. Which one is it?",
+    "do": "point stand",
+    "shot": "board",
+    "options": [
+     {
+      "text": "I do not know it. But whoever built this had flat ground and a ruler.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "ruler"
+     },
+     {
+      "text": "First turn it round. North is not at the top on this one, the narrow streets are looking for shade.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 5
+      },
+      "then": "north"
+     },
+     {
+      "text": "My kitchen, after moving in.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "kitchen"
+     },
+     {
+      "text": "Paris. Quite obviously.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "fit": -1
+      },
+      "then": "paris"
+     }
+    ]
+   },
+   "ruler": {
+    "who": "a",
+    "say": "That is already more than most people see. The rest is only a name. Names one can look up.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "north": {
+    "who": "b",
+    "say": "... It is hanging upside down. Martí! For how long has it been hanging upside down?",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "kitchen": {
+    "who": "a",
+    "say": "Then you have a very fine ring road round your fridge.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "paris": {
+    "who": "b",
+    "say": "It is Vic. But I will tell Vic. They will be delighted.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Show where a number comes from",
+   "flag": "source"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "An architect asks our agent: \"How high may I build here?\" One official plan says five floors. Another one, also official, says four. She wants to have her drawing ready tonight. What does the agent answer?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "Both, each with its source and its date. And the name of the office that can decide it.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "source",
+      "then": "office"
+     },
+     {
+      "text": "\"They do not agree. Draw four tonight, and ring at nine tomorrow.\" She needs an answer that she can work with.",
+      "tone": "bold",
+      "add": {
+       "craft": 8,
+       "nerve": 5
+      },
+      "sets": "source",
+      "then": "four"
+     },
+     {
+      "text": "Five. She will be pleased.",
+      "tone": "safe",
+      "add": {
+       "craft": -8
+      },
+      "then": "five"
+     },
+     {
+      "text": "Four and a half, as an average.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "half"
+     }
+    ]
+   },
+   "office": {
+    "who": "a",
+    "say": "The name of the office. We used to forget that. People do not want the truth from a machine, they want to know which door to knock on.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "four": {
+    "who": "b",
+    "say": "She did that. At ten past nine she wrote: \"It is five.\" With a drawing of a fifth floor. It had a cat in the window.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "five": {
+    "who": "b",
+    "say": "Until somebody takes a floor off the finished house. It has been known to happen. It is very loud.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "half": {
+    "who": "a",
+    "say": "For very short people. There is a film about that.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "My old professor said: \"You have to have stood on a plot in the rain.\" We deliver a report in fifteen minutes, and nobody gets wet. Are we helping people to look, or helping them not to go there?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Both. So the report should end with three questions that only somebody on the spot can answer.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "then": "three"
+     },
+     {
+      "text": "Helping them not to go. Admit it, and then make it part of the product that they do.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "admit"
+     },
+     {
+      "text": "You walk there at lunch, with your jacket on. Why does nobody outside know about that?",
+      "tone": "honest",
+      "secret": "h_walk",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": "homework",
+      "then": "jacket"
+     },
+     {
+      "text": "We save architects valuable time.",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "fit": -4
+      },
+      "then": "time"
+     }
+    ]
+   },
+   "three": {
+    "who": "a",
+    "say": "What does it smell of. Who is sitting there. Where does the water go. ... Petra, are you writing?",
+    "do": "write",
+    "shot": "two"
+   },
+   "admit": {
+    "who": "b",
+    "say": "He will not sleep tonight. Do not worry, he never sleeps before a good idea.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "jacket": {
+    "who": "a",
+    "say": "Because in Helsinki I froze on my own chair. ... I will tell them. Unai has told everybody else already.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "time": {
+    "who": "b",
+    "say": "Yes. And what do they do with it? I asked. More projects. Not one of them said: a walk.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your questions, please. With the source, if you have one.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "When two plans disagree, how often is the newer one wrong?",
+      "tone": "honest",
+      "secret": "h_date",
+      "add": {
+       "craft": 8
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "newer"
+     },
+     {
+      "text": "\"Good pastries inside the bus stop.\" Source: your bar. Is that enough?",
+      "tone": "funny",
+      "secret": "h_bakery",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "laughed",
+       "asked",
+       "homework"
+      ],
+      "then": "bakery"
+     },
+     {
+      "text": "Says who? You have told me that this is a good place to work.",
+      "tone": "bold",
+      "secret": "h_source",
+      "add": {
+       "nerve": 8,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "says"
+     },
+     {
+      "text": "What does the agent still not understand about a city?",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "sets": "asked",
+      "then": "not"
+     },
+     {
+      "text": "Are there plans to grow?",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "fit": -3
+      },
+      "then": "grow"
+     }
+    ]
+   },
+   "newer": {
+    "who": "b",
+    "say": "One time in nine. I counted. Somebody typed it in on a Friday. That is why both are there, and not just the pretty one.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bakery": {
+    "who": "b",
+    "say": "It is a primary source. They keep a chair free for me, and the driver honks when the croissants are ready.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "says": {
+    "who": "a",
+    "say": "Me. Date: today. Reliability: medium, I am very fond of these people. ... Ask Unai. He is independent.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "not": {
+    "who": "a",
+    "say": "A square where nobody sits. All the numbers are good: shade, benches, bus. And nobody sits there. I would like it to say one day: \"I do not know why, either.\"",
+    "do": "think",
+    "shot": "close"
+   },
+   "grow": {
+    "who": "b",
+    "say": "The rubber plant, yes. It has been up against the ceiling since June.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Yes. Source: Petra Horvat. Date: today. No contradicting plan found."
+  },
+  {
+   "who": "a",
+   "say": "Come at noon tomorrow, with good shoes. We are walking to a plot."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "Not yet. You gave her a number, and she could not have checked it. Take one fact about your own street and find out who wrote it down first. Then come back.", "why": "They liked you, but your answers came without a source." },
-  "fit": { "who": "a", "say": "You know your way around, and you never once looked out of the window. I noticed because I do it all the time. It would not work with us. A pity.", "why": "They believe that you can read maps. They missed your curiosity about what lies outside." },
-  "nerve": { "who": "b", "say": "Two official papers contradicted each other, and you waited for me to decide. One has to be able to write: \"They do not agree.\" Next year, perhaps.", "why": "They wanted you to stand by a contradiction and not to wait for somebody to solve it." } },
- "open": [ "software", "data", "design" ],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "Not yet. You gave her a number, and she could not have checked it. Take one fact about your own street and find out who wrote it down first. Then come back.",
+   "why": "They liked you, but your answers came without a source."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You know your way around, and you never once looked out of the window. I noticed because I do it all the time. It would not work with us. A pity.",
+   "why": "They believe that you can read maps. They missed your curiosity about what lies outside."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "Two official papers contradicted each other, and you waited for me to decide. One has to be able to write: \"They do not agree.\" Next year, perhaps.",
+   "why": "They wanted you to stand by a contradiction and not to wait for somebody to solve it."
+  }
+ },
+ "open": [
+  "software",
+  "data",
+  "design"
+ ],
+ "jobs": [],
+ "color": "#eb5143"
 }

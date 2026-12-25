@@ -1,67 +1,456 @@
 {
- "id": "heura-foods", "name": "Heura Foods", "seen": "2026-12-25", "site": "https://heurafoods.com/", "room": "factory", "gift": "bag",
- "facts": ["Food made of plants that is meant to replace meat: chunks, burgers, nuggets, York ham style (heurafoods.com)","It calls itself Mediterranean (heurafoods.com)","Cooks its own recipes, from Caesar salad to lasagne (heurafoods.com)"],
- "slots": {"product":"the plant-based burger","customer":"a school canteen in Granollers","customers":"cooks","mishap":"somebody fries it like a steak and serves the sole of a shoe"},
+ "id": "heura-foods",
+ "name": "Heura Foods",
+ "seen": "2026-12-25",
+ "site": "https://heurafoods.com/",
+ "room": "factory",
+ "gift": "bag",
+ "facts": [
+  "Food made of plants that is meant to replace meat: chunks, burgers, nuggets, York ham style (heurafoods.com)",
+  "It calls itself Mediterranean (heurafoods.com)",
+  "Cooks its own recipes, from Caesar salad to lasagne (heurafoods.com)"
+ ],
+ "slots": {
+  "product": "the plant-based burger",
+  "customer": "a school canteen in Granollers",
+  "customers": "cooks",
+  "mishap": "somebody fries it like a steak and serves the sole of a shoe"
+ },
  "people": {
-  "a": {"cast":"eng-pol","name":"Roger Terrades","title":"Runs the test kitchen","voice":{"gender":"m","age":34,"accent":"Valls","mood":"fast, hungry, bad at waiting"}},
-  "b": {"cast":"recep_woman","name":"Aitana Vives","title":"Works on the bite","voice":{"gender":"f","age":39,"accent":"Alicante","mood":"scientific, blunt, loves olive oil"}} },
- "receptionist": {"cast":"student_m","name":"Unai"},
- "posters": ["Olive oil first","Bite, do not talk","Would you ask again?"], "board": "Dry, or only cold?",
+  "a": {
+   "cast": "eng-pol",
+   "name": "Roger Terrades",
+   "title": "Runs the test kitchen",
+   "voice": {
+    "gender": "m",
+    "age": 34,
+    "accent": "Valls",
+    "mood": "fast, hungry, bad at waiting"
+   }
+  },
+  "b": {
+   "cast": "recep_woman",
+   "name": "Aitana Vives",
+   "title": "Works on the bite",
+   "voice": {
+    "gender": "f",
+    "age": 39,
+    "accent": "Alicante",
+    "mood": "scientific, blunt, loves olive oil"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Unai"
+ },
+ "posters": [
+  "Olive oil first",
+  "Bite, do not talk",
+  "Would you ask again?"
+ ],
+ "board": "Dry, or only cold?",
  "goals": [],
  "hints": [
-  {"id":"h_ask","where":"poster","text":"\"Would you ask again?\" Under it a tally: \"Finished the plate: 78. Said it was good: 60. Asked for more: 12. ONLY THE 12 COUNT.\""},
-  {"id":"h_bite","where":"demo","text":"On the screen a machine is biting. Its curve is called \"Aitana's jaw, Thursday\". Next to it another one: \"chicken, real, sorry\"."},
-  {"id":"h_nugget","where":"desk","text":"Unai at the desk: \"Aitana once ate forty-one nuggets for one single decision. The decision was: no.\""},
-  {"id":"h_fridge","where":"bar","text":"At the bar somebody is eating a cold piece out of a box: \"In the kitchen everybody tests it hot. At half past eleven at night, in front of the fridge, nobody tests it. That is where I come in.\""} ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Take a fork. Do not speak yet. Three plates, no names. One of them is yesterday's attempt, and it was a failure. ... Which one?", "do": "stand point", "shot": "wide", "options": [
-   {"text":"The middle one. It begins well and then gives way too early.","tone":"honest","add":{"craft":7,"fit":2},"then":"middle"},
-   {"text":"All three are delicious!","tone":"safe","add":{"craft":-6,"fit":-1},"then":"all"},
-   {"text":"I could tell you more if you let me have some real bread with it. Who eats that with a plastic fork?","tone":"bold","add":{"nerve":5,"craft":3},"then":"bread"},
-   {"text":"The one I have finished. I was hungry, I am sorry.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"finished"}] },
-  "middle": {"who":"b","say":"\"Gives way too early.\" Three weeks, two laboratories, and I had no word for it. Write that down, Roger!","do":"nod","shot":"close"},
-  "all": {"who":"b","say":"The left one is cardboard. From the packaging. I always put one in.","do":"laugh","shot":"close"},
-  "bread": {"who":"a","say":"Thank you! I have been saying it for a year. Nobody in this country chews anything without bread.","do":"laugh","shot":"close"},
-  "finished": {"who":"a","say":"That was the failure! ... Aitana, somebody has finished the failure. We must look at that again.","do":"laugh","shot":"close"} } },
- "case": { "goal": {"text":"Save three hundred dry portions","flag":"warm"}, "nodes": {
-  "q": { "who": "a", "say": "A canteen rings, three hundred children. In our kitchen the chunks are perfect after six minutes. At the canteen they are dry. The cook swears that she did everything as it says on the pack. What do you ask her?", "do": "phone", "shot": "over", "seconds": 20, "options": [
-   {"text":"\"How long do they stand in the warm tray before the first child gets some?\"","tone":"honest","add":{"craft":9,"fit":2},"sets":"warm","then":"tray"},
-   {"text":"\"Are you sure that you have read the instructions?\"","tone":"safe","add":{"craft":-4,"fit":-6},"then":"sure"},
-   {"text":"\"May I come tomorrow at eleven and stand beside you?\"","tone":"bold","add":{"nerve":4,"craft":5},"sets":"warm","then":"stand"},
-   {"text":"\"Which children asked for more, the first ones or the last ones?\"","tone":"bold","secret":"h_ask","add":{"craft":7,"nerve":3},"sets":["homework","warm"],"then":"first"},
-   {"text":"\"Have you tried more sauce?\"","tone":"bluff","add":{"craft":-5},"then":"sauce"}] },
-  "tray": {"who":"a","say":"Fifty minutes! Under a lamp! After that even a grandmother's meatball is a stone. We had tested the food and not the lamp.","do":"nod","shot":"close"},
-  "sure": {"who":"b","say":"She has been cooking for three hundred people since before you could hold a spoon. She has hung up.","do":"frown","shot":"close"},
-  "stand": {"who":"b","say":"I went. She taught me that children count to four and then stop chewing. It was not in any paper. It is now.","do":"nod","shot":"close"},
-  "first": {"who":"b","say":"The first ones! So it is time and not taste. That is a proper experiment, with three hundred volunteers and one ladle.","do":"nod","shot":"close"},
-  "sauce": {"who":"a","say":"The answer of all cooks since the Romans. It helps, and one learns nothing.","do":"laugh","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "The butcher in my street is a nice man. He says: \"If your thing is so good, why must it look like mine? Be proud of your beans.\" I went home without an answer. Have you got one?", "do": "think", "shot": "close", "options": [
-   {"text":"Because people do not cook ingredients, they cook what they know. The shape is the bridge, not the aim.","tone":"honest","add":{"craft":6,"fit":3},"then":"bridge"},
-   {"text":"Because it is good for the planet.","tone":"safe","add":{"fit":-4,"nerve":-3},"then":"planet"},
-   {"text":"He is right in part. Make one thing that imitates nothing, and put it beside the burger.","tone":"bold","add":{"nerve":7,"craft":2},"then":"nothing"},
-   {"text":"Because a bean in the shape of a bean has never been invited to a barbecue.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"bean"}] },
-  "bridge": {"who":"a","say":"The bridge. ... My grandmother makes fricandó with it. She would never have started with a powder.","do":"nod","shot":"close"},
-  "planet": {"who":"b","say":"Nobody has ever asked for a second helping because of the planet.","do":"coffee","shot":"close"},
-  "nothing": {"who":"b","say":"I have one! In the cold room, third shelf. It looks like nothing at all. It tastes wonderful. Nobody knows what to call it.","do":"laugh","shot":"close"},
-  "bean": {"who":"a","say":"I am going to tell him that. Tomorrow. And then I will buy a chop for my father, so that we stay friends.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "And you? Ask. With your mouth full, if need be.", "do": "sit", "shot": "two", "options": [
-   {"text":"After which nugget did you know that it was a no?","tone":"funny","secret":"h_nugget","add":{"fit":7,"craft":2},"sets":["asked","laughed","homework"],"then":"nugget"},
-   {"text":"Who tests it cold, at half past eleven, in front of the fridge?","tone":"honest","secret":"h_fridge","add":{"craft":6,"fit":3},"sets":["asked","homework"],"then":"fridge"},
-   {"text":"If your jaw and the machine disagree: who wins?","tone":"bold","secret":"h_bite","add":{"nerve":5,"craft":3},"sets":["asked","homework"],"then":"jaw"},
-   {"text":"What do you eat at home, both of you? Honestly.","tone":"bold","add":{"nerve":5,"fit":3},"sets":"asked","then":"home"},
-   {"text":"Nothing. It tasted great.","tone":"safe","add":{"nerve":-4,"fit":-4},"then":"none"}] },
-  "nugget": {"who":"b","say":"The third. The other thirty-eight were politeness towards the engineer. He had tears in his eyes. From the onions, he says.","do":"laugh","shot":"close"},
-  "fridge": {"who":"b","say":"Until now, one person, unpaid. It is the most honest test there is. Nobody pretends anything at half past eleven at night.","do":"nod","shot":"close"},
-  "jaw": {"who":"b","say":"I do. The machine has never burnt its tongue. But I write down each time why, otherwise it is only temper.","do":"nod","shot":"close"},
-  "home": {"who":"a","say":"Lentils. Pasta. This here, on Wednesdays. And at my father's I eat what is on the table, he is eighty and has a grill.","do":"laugh","shot":"close"},
-  "none": {"who":"b","say":"\"Great\" is on the tally sixty times. Look at the wall.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"b","say":"I would ask again. That is the highest mark there is here. Yes!"},{"who":"a","say":"Can you start before lunch? No, seriously. There are three plates in there, and I cannot see any more nuggets."}],
+  {
+   "id": "h_ask",
+   "where": "poster",
+   "text": "\"Would you ask again?\" Under it a tally: \"Finished the plate: 78. Said it was good: 60. Asked for more: 12. ONLY THE 12 COUNT.\""
+  },
+  {
+   "id": "h_bite",
+   "where": "demo",
+   "text": "On the screen a machine is biting. Its curve is called \"Aitana's jaw, Thursday\". Next to it another one: \"chicken, real, sorry\"."
+  },
+  {
+   "id": "h_nugget",
+   "where": "desk",
+   "text": "Unai at the desk: \"Aitana once ate forty-one nuggets for one single decision. The decision was: no.\""
+  },
+  {
+   "id": "h_fridge",
+   "where": "bar",
+   "text": "At the bar somebody is eating a cold piece out of a box: \"In the kitchen everybody tests it hot. At half past eleven at night, in front of the fridge, nobody tests it. That is where I come in.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Take a fork. Do not speak yet. Three plates, no names. One of them is yesterday's attempt, and it was a failure. ... Which one?",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "The middle one. It begins well and then gives way too early.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "then": "middle"
+     },
+     {
+      "text": "All three are delicious!",
+      "tone": "safe",
+      "add": {
+       "craft": -6,
+       "fit": -1
+      },
+      "then": "all"
+     },
+     {
+      "text": "I could tell you more if you let me have some real bread with it. Who eats that with a plastic fork?",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "then": "bread"
+     },
+     {
+      "text": "The one I have finished. I was hungry, I am sorry.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "finished"
+     }
+    ]
+   },
+   "middle": {
+    "who": "b",
+    "say": "\"Gives way too early.\" Three weeks, two laboratories, and I had no word for it. Write that down, Roger!",
+    "do": "nod",
+    "shot": "close"
+   },
+   "all": {
+    "who": "b",
+    "say": "The left one is cardboard. From the packaging. I always put one in.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bread": {
+    "who": "a",
+    "say": "Thank you! I have been saying it for a year. Nobody in this country chews anything without bread.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "finished": {
+    "who": "a",
+    "say": "That was the failure! ... Aitana, somebody has finished the failure. We must look at that again.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Save three hundred dry portions",
+   "flag": "warm"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A canteen rings, three hundred children. In our kitchen the chunks are perfect after six minutes. At the canteen they are dry. The cook swears that she did everything as it says on the pack. What do you ask her?",
+    "do": "phone",
+    "shot": "over",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "\"How long do they stand in the warm tray before the first child gets some?\"",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "warm",
+      "then": "tray"
+     },
+     {
+      "text": "\"Are you sure that you have read the instructions?\"",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -6
+      },
+      "then": "sure"
+     },
+     {
+      "text": "\"May I come tomorrow at eleven and stand beside you?\"",
+      "tone": "bold",
+      "add": {
+       "nerve": 4,
+       "craft": 5
+      },
+      "sets": "warm",
+      "then": "stand"
+     },
+     {
+      "text": "\"Which children asked for more, the first ones or the last ones?\"",
+      "tone": "bold",
+      "secret": "h_ask",
+      "add": {
+       "craft": 7,
+       "nerve": 3
+      },
+      "sets": [
+       "homework",
+       "warm"
+      ],
+      "then": "first"
+     },
+     {
+      "text": "\"Have you tried more sauce?\"",
+      "tone": "bluff",
+      "add": {
+       "craft": -5
+      },
+      "then": "sauce"
+     }
+    ]
+   },
+   "tray": {
+    "who": "a",
+    "say": "Fifty minutes! Under a lamp! After that even a grandmother's meatball is a stone. We had tested the food and not the lamp.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sure": {
+    "who": "b",
+    "say": "She has been cooking for three hundred people since before you could hold a spoon. She has hung up.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "stand": {
+    "who": "b",
+    "say": "I went. She taught me that children count to four and then stop chewing. It was not in any paper. It is now.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "first": {
+    "who": "b",
+    "say": "The first ones! So it is time and not taste. That is a proper experiment, with three hundred volunteers and one ladle.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sauce": {
+    "who": "a",
+    "say": "The answer of all cooks since the Romans. It helps, and one learns nothing.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The butcher in my street is a nice man. He says: \"If your thing is so good, why must it look like mine? Be proud of your beans.\" I went home without an answer. Have you got one?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Because people do not cook ingredients, they cook what they know. The shape is the bridge, not the aim.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "bridge"
+     },
+     {
+      "text": "Because it is good for the planet.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "planet"
+     },
+     {
+      "text": "He is right in part. Make one thing that imitates nothing, and put it beside the burger.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "nothing"
+     },
+     {
+      "text": "Because a bean in the shape of a bean has never been invited to a barbecue.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "bean"
+     }
+    ]
+   },
+   "bridge": {
+    "who": "a",
+    "say": "The bridge. ... My grandmother makes fricandó with it. She would never have started with a powder.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "planet": {
+    "who": "b",
+    "say": "Nobody has ever asked for a second helping because of the planet.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "nothing": {
+    "who": "b",
+    "say": "I have one! In the cold room, third shelf. It looks like nothing at all. It tastes wonderful. Nobody knows what to call it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bean": {
+    "who": "a",
+    "say": "I am going to tell him that. Tomorrow. And then I will buy a chop for my father, so that we stay friends.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "And you? Ask. With your mouth full, if need be.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "After which nugget did you know that it was a no?",
+      "tone": "funny",
+      "secret": "h_nugget",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "nugget"
+     },
+     {
+      "text": "Who tests it cold, at half past eleven, in front of the fridge?",
+      "tone": "honest",
+      "secret": "h_fridge",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "fridge"
+     },
+     {
+      "text": "If your jaw and the machine disagree: who wins?",
+      "tone": "bold",
+      "secret": "h_bite",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "jaw"
+     },
+     {
+      "text": "What do you eat at home, both of you? Honestly.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 3
+      },
+      "sets": "asked",
+      "then": "home"
+     },
+     {
+      "text": "Nothing. It tasted great.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -4
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "nugget": {
+    "who": "b",
+    "say": "The third. The other thirty-eight were politeness towards the engineer. He had tears in his eyes. From the onions, he says.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "fridge": {
+    "who": "b",
+    "say": "Until now, one person, unpaid. It is the most honest test there is. Nobody pretends anything at half past eleven at night.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "jaw": {
+    "who": "b",
+    "say": "I do. The machine has never burnt its tongue. But I write down each time why, otherwise it is only temper.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "home": {
+    "who": "a",
+    "say": "Lentils. Pasta. This here, on Wednesdays. And at my father's I eat what is on the table, he is eighty and has a grill.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "\"Great\" is on the tally sixty times. Look at the wall.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "I would ask again. That is the highest mark there is here. Yes!"
+  },
+  {
+   "who": "a",
+   "say": "Can you start before lunch? No, seriously. There are three plates in there, and I cannot see any more nuggets."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"No, not this time. You found everything good, and with \"good\" I cannot build anything. Cook the same dish ten times, change one thing each time, write it down. Then taste with us again.","why":"\"Good\" was all they learnt from you, and nothing can be built with that."},
-  "fit": {"who":"a","say":"You know a great deal. But in this kitchen we eat out of the same pan, and you kept your plate in front of you all the time. That is a no, I am sorry.","why":"At a table where all eat from one pan you guarded your plate."},
-  "nerve": {"who":"b","say":"I put cardboard in front of you, so to speak, and you nodded. I need somebody who spits it out. In a friendly way. Practise that. Then come and eat again.","why":"You tasted the cardboard, and swallowed it."} },
- "open": ["science","sales","marketing"],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "No, not this time. You found everything good, and with \"good\" I cannot build anything. Cook the same dish ten times, change one thing each time, write it down. Then taste with us again.",
+   "why": "\"Good\" was all they learnt from you, and nothing can be built with that."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You know a great deal. But in this kitchen we eat out of the same pan, and you kept your plate in front of you all the time. That is a no, I am sorry.",
+   "why": "At a table where all eat from one pan you guarded your plate."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "I put cardboard in front of you, so to speak, and you nodded. I need somebody who spits it out. In a friendly way. Practise that. Then come and eat again.",
+   "why": "You tasted the cardboard, and swallowed it."
+  }
+ },
+ "open": [
+  "science",
+  "sales",
+  "marketing"
+ ],
+ "jobs": [],
+ "color": "#24364f"
 }

@@ -1,65 +1,438 @@
 {
- "id": "inari-31a4", "name": "Inari", "seen": "2026-12-25", "site": "https://inari.com/", "room": "lab", "gift": "cap",
- "facts": ["The SEEDesign company: uses AI and gene editing to design better-performing seeds (inari.com)", "Works with models first, then early evaluation, then field tests (inari.com, locations)", "Sites in Cambridge (Massachusetts), West Lafayette and Ghent, more than 200 people (inari.com)"],
- "slots": {"product": "the seed design", "customer": "a seed grower in Indiana", "customers": "seed companies", "mishap": "a pigeon eats plot nine"},
+ "id": "inari-31a4",
+ "name": "Inari",
+ "seen": "2026-12-25",
+ "site": "https://inari.com/",
+ "room": "lab",
+ "gift": "cap",
+ "facts": [
+  "The SEEDesign company: uses AI and gene editing to design better-performing seeds (inari.com)",
+  "Works with models first, then early evaluation, then field tests (inari.com, locations)",
+  "Sites in Cambridge (Massachusetts), West Lafayette and Ghent, more than 200 people (inari.com)"
+ ],
+ "slots": {
+  "product": "the seed design",
+  "customer": "a seed grower in Indiana",
+  "customers": "seed companies",
+  "mishap": "a pigeon eats plot nine"
+ },
  "people": {
-  "a": {"cast": "eng_man", "name": "Arnau Brugués", "title": "Runs the trial programme", "voice": {"gender": "m", "age": 41, "accent": "Lleida", "mood": "patient, weather-beaten, thinks in harvests"}},
-  "b": {"cast": "office_woman", "name": "Isabel Aranda", "title": "Models what a gene does", "voice": {"gender": "f", "age": 36, "accent": "Sevillian, long in Barcelona", "mood": "fast, sceptical, in love with a good control"}} },
- "receptionist": {"cast": "beach_woman", "name": "Txell"},
- "posters": ["One year, one answer", "Ask the weeds", "Label it now"], "board": "Why is plot 14 so good?",
+  "a": {
+   "cast": "eng_man",
+   "name": "Arnau Brugués",
+   "title": "Runs the trial programme",
+   "voice": {
+    "gender": "m",
+    "age": 41,
+    "accent": "Lleida",
+    "mood": "patient, weather-beaten, thinks in harvests"
+   }
+  },
+  "b": {
+   "cast": "office_woman",
+   "name": "Isabel Aranda",
+   "title": "Models what a gene does",
+   "voice": {
+    "gender": "f",
+    "age": 36,
+    "accent": "Sevillian, long in Barcelona",
+    "mood": "fast, sceptical, in love with a good control"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "beach_woman",
+  "name": "Txell"
+ },
+ "posters": [
+  "One year, one answer",
+  "Ask the weeds",
+  "Label it now"
+ ],
+ "board": "Why is plot 14 so good?",
  "goals": [],
  "hints": [
-  {"id": "h_year", "where": "poster", "text": "\"One year, one answer.\" Below it in pencil: \"Too dry. / Too wet. / Hail. / Good year, somebody lost the labels. / This one, please.\""},
-  {"id": "h_ditch", "where": "demo", "text": "An aerial photo of a field with numbered plots. Along plot 14 runs a thin blue line. Somebody has circled it and written: \"Ha.\""},
-  {"id": "h_beans", "where": "desk", "text": "Txell at the desk: \"They will show you two beans. Everybody looks for a difference. Isabel once mixed them up herself and did not tell anybody until lunch.\""},
-  {"id": "h_pigeon", "where": "bar", "text": "At the bar somebody in rubber boots: \"We put up a scarecrow with a lab coat. The pigeons sit on it. Arnau says that at least they respect science.\""} ],
- "hello": { "nodes": {
-  "q": {"who": "b", "say": "Hold out your hand. Here is a bean, and here is another one. One of them comes from the shop on the corner. In the other one there are years of work. Which is which?", "do": "sit", "shot": "over", "options": [
-   {"text": "I cannot see it. I would sow both and ask you again in four months.", "tone": "honest", "add": {"craft": 7, "fit": 3}, "then": "sow"},
-   {"text": "Are you sure yourself? I have heard that they got mixed up once, before lunch.", "tone": "bold", "secret": "h_beans", "add": {"nerve": 5, "fit": 4}, "sets": "homework", "then": "mixed"},
-   {"text": "The one that looks so tired is the one with the years of work.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "soup"},
-   {"text": "This one. It is shinier.", "tone": "safe", "add": {"craft": -4, "nerve": -2}, "then": "shiny"}] },
-  "sow": {"who": "a", "say": "Four months. That is the correct answer, and it is why nobody invites us to quiz shows.", "do": "nod", "shot": "close"},
-  "mixed": {"who": "b", "say": "Txell! ... It was a Wednesday, and I ate my lentils very quietly.", "do": "laugh", "shot": "close"},
-  "soup": {"who": "a", "say": "That is how I look in October, too. Then I am worth the most.", "do": "laugh", "shot": "close"},
-  "shiny": {"who": "b", "say": "That one is from the shop. They polish them, I believe. Eat it if you like.", "do": "think", "shot": "close"} } },
- "case": { "goal": {"text": "Find out why plot 14 is better", "flag": "water"}, "nodes": {
-  "q": {"who": "a", "say": "Our trial field. Forty plots. Number 14 has eight per cent more yield than all the others. The room is cheering, somebody is already making a slide. You are standing in front of the photo. What do you say?", "do": "point", "shot": "screen", "seconds": 20, "options": [
-   {"text": "Where else was the same seed sown? If it is good, it must be good in the other corners of the field, too.", "tone": "honest", "add": {"craft": 10, "fit": 1}, "sets": "water", "then": "again"},
-   {"text": "What is that blue line? Fourteen has its feet in the water. We are measuring a ditch.", "tone": "bold", "secret": "h_ditch", "add": {"craft": 11, "nerve": 3}, "sets": ["water", "homework"], "then": "ditch"},
-   {"text": "Eight per cent is a great result. We should tell the customer.", "tone": "safe", "add": {"craft": -4, "nerve": -1}, "then": "slide"},
-   {"text": "Then we only show fourteen, and leave out the others.", "tone": "bluff", "add": {"craft": -6}, "then": "remove"}] },
-  "again": {"who": "b", "say": "In three other corners: nothing. Plus nought point two. I was the one with the slide, by the way. It was beautiful. It had an arrow.", "do": "nod", "shot": "close"},
-  "ditch": {"who": "a", "say": "A drain that leaks since the time of my predecessor. The best thing that grows on our field is a hole in a pipe.", "do": "laugh", "shot": "close"},
-  "slide": {"who": "b", "say": "And next year he sows it, without a ditch. Then he rings, and he does not ask for me. He asks for Arnau.", "do": "frown", "shot": "close"},
-  "remove": {"who": "a", "say": "That has a name. It is not a nice one.", "do": "think", "shot": "close"} } },
- "doubt": { "nodes": {
-  "q": {"who": "b", "say": "On the train a woman saw my badge. \"Gene editing,\" she said, and moved her sandwich a little further away from me. There were still forty minutes to go. What would you have done?", "do": "lean", "shot": "close", "options": [
-   {"text": "Ask her what worries her. And then answer that question and not the one that I like best.", "tone": "honest", "add": {"fit": 6, "craft": 4}, "then": "ask"},
-   {"text": "Tell her what you know, and also what you do not know yet. The second part takes longer, you had forty minutes.", "tone": "bold", "add": {"nerve": 9}, "then": "unknown"},
-   {"text": "Explain to her that science has settled that.", "tone": "safe", "add": {"fit": -5, "nerve": -2}, "then": "science"},
-   {"text": "Offer her half of mine.", "tone": "funny", "add": {"fit": 5, "nerve": 1}, "sets": "laughed", "then": "sandwich"}] },
-  "ask": {"who": "b", "say": "It was not the gene at all. She asked who owns the seed afterwards. We got as far as Tarragona with that, and she had a point or two.", "do": "nod", "shot": "close"},
-  "unknown": {"who": "a", "say": "I say \"we do not know that yet\" once a day. People sit up when they hear it. They are not used to it.", "do": "nod", "shot": "close"},
-  "science": {"who": "b", "say": "She was a chemistry teacher. She would have got out in Reus.", "do": "think", "shot": "close"},
-  "sandwich": {"who": "a", "say": "From her own bakery, with old wheat. She would have won.", "do": "laugh", "shot": "close"} } },
- "yours": { "nodes": {
-  "q": {"who": "a", "say": "Now you ask. I have time. In my profession one has either a great deal of it or none at all, and that is only in July.", "do": "sit", "shot": "two", "options": [
-   {"text": "Do the pigeons at least cite you?", "tone": "funny", "secret": "h_pigeon", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "pigeon"},
-   {"text": "How do you keep going when one answer takes a whole year?", "tone": "honest", "secret": "h_year", "add": {"craft": 7, "fit": 2}, "sets": ["asked", "homework"], "then": "year"},
-   {"text": "Which design did you love, and had to throw away?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "stop"},
-   {"text": "Who wins when the model says one thing and the field another?", "tone": "honest", "add": {"craft": 6, "fit": 3}, "sets": "asked", "then": "model"},
-   {"text": "How many days of holiday are there in summer?", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "holidays"}] },
-  "pigeon": {"who": "a", "say": "They have eaten the data of three years. In a way they know our work better than any customer.", "do": "laugh", "shot": "close"},
-  "year": {"who": "b", "say": "I bake bread on Saturdays. In four hours I know whether I was wrong. Without the bread I would have become very strange.", "do": "nod", "shot": "close"},
-  "stop": {"who": "b", "say": "A maize with leaves like a cathedral. It let in the light, it was perfect. It fell over in the first wind. I have a photo of it on the inside of my cupboard.", "do": "think", "shot": "close"},
-  "model": {"who": "a", "say": "The field. But then Isabel asks what the field had that day, and unfortunately that is often a good question.", "do": "coffee", "shot": "close"},
-  "holidays": {"who": "a", "say": "In summer? In July the maize flowers. You may have a holiday with me, in boots, at five in the morning.", "do": "laugh", "shot": "close"} } },
- "hired": [{"who": "a", "say": "I would like to see you in the field. In boots, in July, with a pencil behind your ear. Yes. It takes a while with us, but then it grows."}, {"who": "b", "say": "Take the bean with you. If it comes up, tell us which one it was. We honestly do not know any more."}],
+  {
+   "id": "h_year",
+   "where": "poster",
+   "text": "\"One year, one answer.\" Below it in pencil: \"Too dry. / Too wet. / Hail. / Good year, somebody lost the labels. / This one, please.\""
+  },
+  {
+   "id": "h_ditch",
+   "where": "demo",
+   "text": "An aerial photo of a field with numbered plots. Along plot 14 runs a thin blue line. Somebody has circled it and written: \"Ha.\""
+  },
+  {
+   "id": "h_beans",
+   "where": "desk",
+   "text": "Txell at the desk: \"They will show you two beans. Everybody looks for a difference. Isabel once mixed them up herself and did not tell anybody until lunch.\""
+  },
+  {
+   "id": "h_pigeon",
+   "where": "bar",
+   "text": "At the bar somebody in rubber boots: \"We put up a scarecrow with a lab coat. The pigeons sit on it. Arnau says that at least they respect science.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Hold out your hand. Here is a bean, and here is another one. One of them comes from the shop on the corner. In the other one there are years of work. Which is which?",
+    "do": "sit",
+    "shot": "over",
+    "options": [
+     {
+      "text": "I cannot see it. I would sow both and ask you again in four months.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "then": "sow"
+     },
+     {
+      "text": "Are you sure yourself? I have heard that they got mixed up once, before lunch.",
+      "tone": "bold",
+      "secret": "h_beans",
+      "add": {
+       "nerve": 5,
+       "fit": 4
+      },
+      "sets": "homework",
+      "then": "mixed"
+     },
+     {
+      "text": "The one that looks so tired is the one with the years of work.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "soup"
+     },
+     {
+      "text": "This one. It is shinier.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "nerve": -2
+      },
+      "then": "shiny"
+     }
+    ]
+   },
+   "sow": {
+    "who": "a",
+    "say": "Four months. That is the correct answer, and it is why nobody invites us to quiz shows.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "mixed": {
+    "who": "b",
+    "say": "Txell! ... It was a Wednesday, and I ate my lentils very quietly.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "soup": {
+    "who": "a",
+    "say": "That is how I look in October, too. Then I am worth the most.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "shiny": {
+    "who": "b",
+    "say": "That one is from the shop. They polish them, I believe. Eat it if you like.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out why plot 14 is better",
+   "flag": "water"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Our trial field. Forty plots. Number 14 has eight per cent more yield than all the others. The room is cheering, somebody is already making a slide. You are standing in front of the photo. What do you say?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Where else was the same seed sown? If it is good, it must be good in the other corners of the field, too.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 1
+      },
+      "sets": "water",
+      "then": "again"
+     },
+     {
+      "text": "What is that blue line? Fourteen has its feet in the water. We are measuring a ditch.",
+      "tone": "bold",
+      "secret": "h_ditch",
+      "add": {
+       "craft": 11,
+       "nerve": 3
+      },
+      "sets": [
+       "water",
+       "homework"
+      ],
+      "then": "ditch"
+     },
+     {
+      "text": "Eight per cent is a great result. We should tell the customer.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "nerve": -1
+      },
+      "then": "slide"
+     },
+     {
+      "text": "Then we only show fourteen, and leave out the others.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "remove"
+     }
+    ]
+   },
+   "again": {
+    "who": "b",
+    "say": "In three other corners: nothing. Plus nought point two. I was the one with the slide, by the way. It was beautiful. It had an arrow.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ditch": {
+    "who": "a",
+    "say": "A drain that leaks since the time of my predecessor. The best thing that grows on our field is a hole in a pipe.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "slide": {
+    "who": "b",
+    "say": "And next year he sows it, without a ditch. Then he rings, and he does not ask for me. He asks for Arnau.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "remove": {
+    "who": "a",
+    "say": "That has a name. It is not a nice one.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "On the train a woman saw my badge. \"Gene editing,\" she said, and moved her sandwich a little further away from me. There were still forty minutes to go. What would you have done?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Ask her what worries her. And then answer that question and not the one that I like best.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "ask"
+     },
+     {
+      "text": "Tell her what you know, and also what you do not know yet. The second part takes longer, you had forty minutes.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "unknown"
+     },
+     {
+      "text": "Explain to her that science has settled that.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "science"
+     },
+     {
+      "text": "Offer her half of mine.",
+      "tone": "funny",
+      "add": {
+       "fit": 5,
+       "nerve": 1
+      },
+      "sets": "laughed",
+      "then": "sandwich"
+     }
+    ]
+   },
+   "ask": {
+    "who": "b",
+    "say": "It was not the gene at all. She asked who owns the seed afterwards. We got as far as Tarragona with that, and she had a point or two.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "unknown": {
+    "who": "a",
+    "say": "I say \"we do not know that yet\" once a day. People sit up when they hear it. They are not used to it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "science": {
+    "who": "b",
+    "say": "She was a chemistry teacher. She would have got out in Reus.",
+    "do": "think",
+    "shot": "close"
+   },
+   "sandwich": {
+    "who": "a",
+    "say": "From her own bakery, with old wheat. She would have won.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now you ask. I have time. In my profession one has either a great deal of it or none at all, and that is only in July.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Do the pigeons at least cite you?",
+      "tone": "funny",
+      "secret": "h_pigeon",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "pigeon"
+     },
+     {
+      "text": "How do you keep going when one answer takes a whole year?",
+      "tone": "honest",
+      "secret": "h_year",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "year"
+     },
+     {
+      "text": "Which design did you love, and had to throw away?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "stop"
+     },
+     {
+      "text": "Who wins when the model says one thing and the field another?",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "sets": "asked",
+      "then": "model"
+     },
+     {
+      "text": "How many days of holiday are there in summer?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "holidays"
+     }
+    ]
+   },
+   "pigeon": {
+    "who": "a",
+    "say": "They have eaten the data of three years. In a way they know our work better than any customer.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "year": {
+    "who": "b",
+    "say": "I bake bread on Saturdays. In four hours I know whether I was wrong. Without the bread I would have become very strange.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "stop": {
+    "who": "b",
+    "say": "A maize with leaves like a cathedral. It let in the light, it was perfect. It fell over in the first wind. I have a photo of it on the inside of my cupboard.",
+    "do": "think",
+    "shot": "close"
+   },
+   "model": {
+    "who": "a",
+    "say": "The field. But then Isabel asks what the field had that day, and unfortunately that is often a good question.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "holidays": {
+    "who": "a",
+    "say": "In summer? In July the maize flowers. You may have a holiday with me, in boots, at five in the morning.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "I would like to see you in the field. In boots, in July, with a pencil behind your ear. Yes. It takes a while with us, but then it grows."
+  },
+  {
+   "who": "b",
+   "say": "Take the bean with you. If it comes up, tell us which one it was. We honestly do not know any more."
+  }
+ ],
  "failed": {
-  "craft": {"who": "b", "say": "Today I have to say no. You like good results, and here one has to distrust them for longer than is fun. Plant beans in two pots and treat one of them better by mistake. Then find out which mistake.", "why": "They liked your enthusiasm, but you did not distrust the results for long enough."},
-  "fit": {"who": "a", "say": "You know a lot, and you know it fast. A year in the field is long, and people have to be able to stand each other in the rain. I could not see that yet. It is a no, a quiet one.", "why": "They believe that you can do the work. They could not picture a wet October with you."},
-  "nerve": {"who": "b", "say": "When a whole room is cheering, I need one person who stands there and says \"Hm\". It is lonely, I know. I could not hear it from you yet. Do practise the \"Hm\".", "why": "They liked you, but they were not sure that you would spoil a party that needs spoiling."} },
- "open": ["science", "data", "hands"],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "Today I have to say no. You like good results, and here one has to distrust them for longer than is fun. Plant beans in two pots and treat one of them better by mistake. Then find out which mistake.",
+   "why": "They liked your enthusiasm, but you did not distrust the results for long enough."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You know a lot, and you know it fast. A year in the field is long, and people have to be able to stand each other in the rain. I could not see that yet. It is a no, a quiet one.",
+   "why": "They believe that you can do the work. They could not picture a wet October with you."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "When a whole room is cheering, I need one person who stands there and says \"Hm\". It is lonely, I know. I could not hear it from you yet. Do practise the \"Hm\".",
+   "why": "They liked you, but they were not sure that you would spoil a party that needs spoiling."
+  }
+ },
+ "open": [
+  "science",
+  "data",
+  "hands"
+ ],
+ "jobs": [],
+ "color": "#c45e30"
 }

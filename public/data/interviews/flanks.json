@@ -1,65 +1,455 @@
 {
- "id": "flanks", "name": "Flanks", "seen": "2026-12-25", "site": "https://www.flanks.io/", "room": "glass", "gift": "mug",
- "facts": ["Flanks collects the holdings of wealthy clients from many banks and puts them on one page (flanks.io)", "More than 700 custodians, by interface, file, PDF or by hand (flanks.io)", "Every entry is cleaned, checked and brought into one format (flanks.io)", "One of the values is \"Think Twice, Act Once\" (advert)"],
- "slots": { "product": "the page with all the accounts on it", "customer": "a family office in Geneva", "customers": "wealth managers", "mishap": "the same share turns up under three different names" },
+ "id": "flanks",
+ "name": "Flanks",
+ "seen": "2026-12-25",
+ "site": "https://www.flanks.io/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Flanks collects the holdings of wealthy clients from many banks and puts them on one page (flanks.io)",
+  "More than 700 custodians, by interface, file, PDF or by hand (flanks.io)",
+  "Every entry is cleaned, checked and brought into one format (flanks.io)",
+  "One of the values is \"Think Twice, Act Once\" (advert)"
+ ],
+ "slots": {
+  "product": "the page with all the accounts on it",
+  "customer": "a family office in Geneva",
+  "customers": "wealth managers",
+  "mishap": "the same share turns up under three different names"
+ },
  "people": {
-  "a": { "cast": "eng_man", "name": "Gerard Mir", "title": "Runs the data floor", "voice": { "gender": "m", "age": 40, "accent": "Lleida", "mood": "thoughtful, soft voice, hates round numbers" } },
-  "b": { "cast": "qid-rosa", "name": "Elvira Montoliu", "title": "Reconciles the banks", "voice": { "gender": "f", "age": 52, "accent": "Valencia", "mood": "cheerful, stubborn, a detective by nature" } } },
- "receptionist": { "cast": "suit_man", "name": "Bernat" },
- "posters": ["Think twice", "Page 38 of a PDF", "3 names, 1 share"], "board": "Whose Friday is it?",
+  "a": {
+   "cast": "eng_man",
+   "name": "Gerard Mir",
+   "title": "Runs the data floor",
+   "voice": {
+    "gender": "m",
+    "age": 40,
+    "accent": "Lleida",
+    "mood": "thoughtful, soft voice, hates round numbers"
+   }
+  },
+  "b": {
+   "cast": "qid-rosa",
+   "name": "Elvira Montoliu",
+   "title": "Reconciles the banks",
+   "voice": {
+    "gender": "f",
+    "age": 52,
+    "accent": "Valencia",
+    "mood": "cheerful, stubborn, a detective by nature"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Bernat"
+ },
+ "posters": [
+  "Think twice",
+  "Page 38 of a PDF",
+  "3 names, 1 share"
+ ],
+ "board": "Whose Friday is it?",
  "goals": [],
  "hints": [
-  { "id": "h_pdf", "where": "poster", "text": "\"Page 38 of a PDF.\" It is a real one, turned by ninety degrees, with a coffee ring on the total. Elvira has signed it: \"Found you.\"" },
-  { "id": "h_friday", "where": "demo", "text": "Two columns on the screen, two banks, the same fund. The difference blinks. A note says: \"One of them has Thursday's price. Banks go home at different times.\"" },
-  { "id": "h_round", "where": "desk", "text": "Bernat at the desk: \"If a sum comes out as a round number, Gerard gets up and shuts the window. He thinks somebody has helped it along.\"" },
-  { "id": "h_transfer", "where": "bar", "text": "At the bar: \"When something is on its way from one bank to the other, it belongs to nobody for three days. Elvira calls it the metro transfer at Passeig de Gràcia.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "You come as if we had ordered you. Three banks, three lines: \"NESTLE SA REG\", \"Nestlé N\", and \"CH0038863350\". Gerard wants to add them up. May he?", "do": "stand point", "shot": "wide", "options": [
-   { "text": "It is one and the same share. The number is its passport, the other two are nicknames. Then yes.", "tone": "honest", "add": { "craft": 7, "fit": 1 }, "then": "passport" },
-   { "text": "Only if they agree on who brings the chocolate.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "choc" },
-   { "text": "Three different investments. Very well diversified.", "tone": "bluff", "add": { "craft": -5, "nerve": -1 }, "then": "three" },
-   { "text": "Not before I have seen how many there are of each. One of them may be counting in hundreds.", "tone": "bold", "add": { "nerve": 5, "craft": 3 }, "then": "count" }] },
-  "passport": { "who": "a", "say": "A passport. I explain that to clients with a diagram and four arrows. From now on I will say \"passport\".", "do": "nod", "shot": "close" },
-  "choc": { "who": "b", "say": "A Swiss bank did send chocolate once. With a delivery note. The note had the wrong number on it.", "do": "laugh", "shot": "close" },
-  "three": { "who": "b", "say": "Dear, that is how you get rich on paper. Three times as rich.", "do": "laugh", "shot": "close" },
-  "count": { "who": "b", "say": "Gerard, take this chair away from me and give it to this person.", "do": "laugh", "shot": "two" } } },
- "case": { "goal": { "text": "Find the missing 400,000", "flag": "found" }, "nodes": {
-  "q": { "who": "a", "say": "A family moves a fund from one bank to another. Today the page shows 400,000 less than yesterday. The family is sitting in front of the adviser, and he rings us. Both banks say their list is correct. Where is it?", "do": "point", "shot": "screen", "seconds": 24, "options": [
-   { "text": "If both banks confirm their lists, it must be a mistake in our software.", "tone": "safe", "add": { "craft": -4, "nerve": -1 }, "then": "ours" },
-   { "text": "Between them. One has let go of it, the other one has not caught it yet. I would show it as \"on its way\".", "tone": "honest", "add": { "craft": 9, "fit": 2 }, "sets": "found", "then": "way" },
-   { "text": "Changing trains at Passeig de Gràcia. It is walking through that long corridor, and on Friday it comes up on the other side.", "tone": "bold", "secret": "h_transfer", "add": { "craft": 10, "fit": 3 }, "sets": ["found", "homework", "laughed"], "then": "corridor" },
-   { "text": "I would enter the 400,000 by hand for now, so that the family calms down.", "tone": "bluff", "add": { "craft": -7 }, "then": "hand" }] },
-  "ours": { "who": "a", "say": "That is modest, and it is wrong. Two people can both tell the truth and still lose something between them.", "do": "think", "shot": "close" },
-  "way": { "who": "b", "say": "\"On its way\". Three words, and a family can go to lunch. Without them they ring the lawyer.", "do": "nod", "shot": "close" },
-  "corridor": { "who": "a", "say": "The adviser used exactly that sentence. The grandmother laughed. She knows the corridor, she has complained about it since 1970.", "do": "laugh", "shot": "close" },
-  "hand": { "who": "a", "say": "And on Friday it arrives, and there are 800,000. I would like to be there when you explain that. No, I would not.", "do": "frown", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "We put a whole fortune on one page. Houses, shares, a vineyard, everything. I am proud of that page. And sometimes I think: should there be such a page at all? What do you say?", "do": "lean", "shot": "close", "options": [
-   { "text": "It exists anyway, in a drawer, in Excel, with mistakes. Better a good one, and a list of who has looked at it.", "tone": "honest", "add": { "craft": 5, "fit": 4 }, "then": "drawer" },
-   { "text": "Only as long as you can say on any day who is allowed to open it. Can you?", "tone": "bold", "add": { "nerve": 8, "craft": 1 }, "then": "open" },
-   { "text": "Transparency is always a good thing.", "tone": "safe", "add": { "fit": -3, "nerve": -4 }, "then": "transparent" },
-   { "text": "As long as there is one line for \"things I would rather not explain to my children\".", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "children" }] },
-  "drawer": { "who": "b", "say": "I have seen the drawer. In Geneva. There was a sandwich in it as well. The sandwich was not on the list.", "do": "laugh", "shot": "close" },
-  "open": { "who": "a", "say": "Yes. ... I was glad that I could say yes just now. I look it up myself every Monday.", "do": "nod", "shot": "close" },
-  "transparent": { "who": "b", "say": "Then turn your telephone round and put it on the table.", "do": "coffee", "shot": "close" },
-  "children": { "who": "b", "say": "We call it \"other assets\". There was a horse in it once.", "do": "laugh", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Now you. And please ask properly. If you ask me something vague, I will ask back until it is not vague.", "do": "sit", "shot": "two", "options": [
-   { "text": "When two banks have different prices for the same Friday, who is right?", "tone": "honest", "secret": "h_friday", "add": { "craft": 8, "fit": 1 }, "sets": ["asked", "homework"], "then": "friday" },
-   { "text": "How long do you look for a difference of twelve cents, and who tells you to stop?", "tone": "bold", "add": { "nerve": 7, "craft": 2 }, "sets": "asked", "then": "cents" },
-   { "text": "What was under the coffee ring on page 38?", "tone": "funny", "secret": "h_pdf", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "ring" },
-   { "text": "My salary is a round number. Would you have to open the window?", "tone": "funny", "secret": "h_round", "add": { "fit": 7, "craft": 1 }, "sets": ["asked", "laughed", "homework"], "then": "window" },
-   { "text": "Could you tell me a bit about the company?", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "company" }] },
-  "friday": { "who": "b", "say": "Both. One of them went home at five. So we do not write \"the price\", we write \"the price of Friday, six o'clock\". It is longer, and nobody shouts any more.", "do": "nod", "shot": "close" },
-  "cents": { "who": "a", "say": "She does not stop. In May it was four cents. It was a stamp duty in Portugal, and it affected two thousand accounts.", "do": "laugh", "shot": "two" },
-  "ring": { "who": "b", "say": "A seven. The whole portfolio hung on whether it was a seven. I rang the lady who had printed it. She remembered the cup.", "do": "laugh", "shot": "close" },
-  "window": { "who": "a", "say": "Shut it. I shut it. ... I would offer you eleven euros more, for my own peace of mind.", "do": "laugh", "shot": "close" },
-  "company": { "who": "b", "say": "Vague! What about it? Which day? Which floor?", "do": "think", "shot": "close" } } },
- "hired": [ { "who": "b", "say": "I have checked you against three sources, and you are the same person in all of them. Yes." }, { "who": "a", "say": "I had thought twice before you sat down again. We would like you here. The window stays open for you." } ],
+  {
+   "id": "h_pdf",
+   "where": "poster",
+   "text": "\"Page 38 of a PDF.\" It is a real one, turned by ninety degrees, with a coffee ring on the total. Elvira has signed it: \"Found you.\""
+  },
+  {
+   "id": "h_friday",
+   "where": "demo",
+   "text": "Two columns on the screen, two banks, the same fund. The difference blinks. A note says: \"One of them has Thursday's price. Banks go home at different times.\""
+  },
+  {
+   "id": "h_round",
+   "where": "desk",
+   "text": "Bernat at the desk: \"If a sum comes out as a round number, Gerard gets up and shuts the window. He thinks somebody has helped it along.\""
+  },
+  {
+   "id": "h_transfer",
+   "where": "bar",
+   "text": "At the bar: \"When something is on its way from one bank to the other, it belongs to nobody for three days. Elvira calls it the metro transfer at Passeig de Gràcia.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "You come as if we had ordered you. Three banks, three lines: \"NESTLE SA REG\", \"Nestlé N\", and \"CH0038863350\". Gerard wants to add them up. May he?",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "It is one and the same share. The number is its passport, the other two are nicknames. Then yes.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 1
+      },
+      "then": "passport"
+     },
+     {
+      "text": "Only if they agree on who brings the chocolate.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "choc"
+     },
+     {
+      "text": "Three different investments. Very well diversified.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "nerve": -1
+      },
+      "then": "three"
+     },
+     {
+      "text": "Not before I have seen how many there are of each. One of them may be counting in hundreds.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "then": "count"
+     }
+    ]
+   },
+   "passport": {
+    "who": "a",
+    "say": "A passport. I explain that to clients with a diagram and four arrows. From now on I will say \"passport\".",
+    "do": "nod",
+    "shot": "close"
+   },
+   "choc": {
+    "who": "b",
+    "say": "A Swiss bank did send chocolate once. With a delivery note. The note had the wrong number on it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "three": {
+    "who": "b",
+    "say": "Dear, that is how you get rich on paper. Three times as rich.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "count": {
+    "who": "b",
+    "say": "Gerard, take this chair away from me and give it to this person.",
+    "do": "laugh",
+    "shot": "two"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find the missing 400,000",
+   "flag": "found"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A family moves a fund from one bank to another. Today the page shows 400,000 less than yesterday. The family is sitting in front of the adviser, and he rings us. Both banks say their list is correct. Where is it?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 24,
+    "options": [
+     {
+      "text": "If both banks confirm their lists, it must be a mistake in our software.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "nerve": -1
+      },
+      "then": "ours"
+     },
+     {
+      "text": "Between them. One has let go of it, the other one has not caught it yet. I would show it as \"on its way\".",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "found",
+      "then": "way"
+     },
+     {
+      "text": "Changing trains at Passeig de Gràcia. It is walking through that long corridor, and on Friday it comes up on the other side.",
+      "tone": "bold",
+      "secret": "h_transfer",
+      "add": {
+       "craft": 10,
+       "fit": 3
+      },
+      "sets": [
+       "found",
+       "homework",
+       "laughed"
+      ],
+      "then": "corridor"
+     },
+     {
+      "text": "I would enter the 400,000 by hand for now, so that the family calms down.",
+      "tone": "bluff",
+      "add": {
+       "craft": -7
+      },
+      "then": "hand"
+     }
+    ]
+   },
+   "ours": {
+    "who": "a",
+    "say": "That is modest, and it is wrong. Two people can both tell the truth and still lose something between them.",
+    "do": "think",
+    "shot": "close"
+   },
+   "way": {
+    "who": "b",
+    "say": "\"On its way\". Three words, and a family can go to lunch. Without them they ring the lawyer.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "corridor": {
+    "who": "a",
+    "say": "The adviser used exactly that sentence. The grandmother laughed. She knows the corridor, she has complained about it since 1970.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hand": {
+    "who": "a",
+    "say": "And on Friday it arrives, and there are 800,000. I would like to be there when you explain that. No, I would not.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "We put a whole fortune on one page. Houses, shares, a vineyard, everything. I am proud of that page. And sometimes I think: should there be such a page at all? What do you say?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "It exists anyway, in a drawer, in Excel, with mistakes. Better a good one, and a list of who has looked at it.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "then": "drawer"
+     },
+     {
+      "text": "Only as long as you can say on any day who is allowed to open it. Can you?",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "open"
+     },
+     {
+      "text": "Transparency is always a good thing.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -4
+      },
+      "then": "transparent"
+     },
+     {
+      "text": "As long as there is one line for \"things I would rather not explain to my children\".",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "children"
+     }
+    ]
+   },
+   "drawer": {
+    "who": "b",
+    "say": "I have seen the drawer. In Geneva. There was a sandwich in it as well. The sandwich was not on the list.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "open": {
+    "who": "a",
+    "say": "Yes. ... I was glad that I could say yes just now. I look it up myself every Monday.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "transparent": {
+    "who": "b",
+    "say": "Then turn your telephone round and put it on the table.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "children": {
+    "who": "b",
+    "say": "We call it \"other assets\". There was a horse in it once.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you. And please ask properly. If you ask me something vague, I will ask back until it is not vague.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "When two banks have different prices for the same Friday, who is right?",
+      "tone": "honest",
+      "secret": "h_friday",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "friday"
+     },
+     {
+      "text": "How long do you look for a difference of twelve cents, and who tells you to stop?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "cents"
+     },
+     {
+      "text": "What was under the coffee ring on page 38?",
+      "tone": "funny",
+      "secret": "h_pdf",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "ring"
+     },
+     {
+      "text": "My salary is a round number. Would you have to open the window?",
+      "tone": "funny",
+      "secret": "h_round",
+      "add": {
+       "fit": 7,
+       "craft": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "window"
+     },
+     {
+      "text": "Could you tell me a bit about the company?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "company"
+     }
+    ]
+   },
+   "friday": {
+    "who": "b",
+    "say": "Both. One of them went home at five. So we do not write \"the price\", we write \"the price of Friday, six o'clock\". It is longer, and nobody shouts any more.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cents": {
+    "who": "a",
+    "say": "She does not stop. In May it was four cents. It was a stamp duty in Portugal, and it affected two thousand accounts.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "ring": {
+    "who": "b",
+    "say": "A seven. The whole portfolio hung on whether it was a seven. I rang the lady who had printed it. She remembered the cup.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "window": {
+    "who": "a",
+    "say": "Shut it. I shut it. ... I would offer you eleven euros more, for my own peace of mind.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "company": {
+    "who": "b",
+    "say": "Vague! What about it? Which day? Which floor?",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "I have checked you against three sources, and you are the same person in all of them. Yes."
+  },
+  {
+   "who": "a",
+   "say": "I had thought twice before you sat down again. We would like you here. The window stays open for you."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "My dear, it does not add up yet. You wanted to repair the total. You never repair the total, you find the line. Add up a restaurant bill with eight friends again. A good exercise, and it costs friends.", "why": "You corrected the result instead of looking for the cause." },
-  "fit": { "who": "a", "say": "I am afraid not. You found things and did not say how. Here the next person has to be able to follow your path, at night, without you. I did not see that path.", "why": "They could not follow how you got there. Others have to go on from your work." },
-  "nerve": { "who": "b", "say": "No, not today. \"Both banks say so\", and you were satisfied. I ring banks and tell them they are wrong, and I am usually right. You need a bit of cheek for that.", "why": "You believed the big names too quickly." } },
+  "craft": {
+   "who": "b",
+   "say": "My dear, it does not add up yet. You wanted to repair the total. You never repair the total, you find the line. Add up a restaurant bill with eight friends again. A good exercise, and it costs friends.",
+   "why": "You corrected the result instead of looking for the cause."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I am afraid not. You found things and did not say how. Here the next person has to be able to follow your path, at night, without you. I did not see that path.",
+   "why": "They could not follow how you got there. Others have to go on from your work."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "No, not today. \"Both banks say so\", and you were satisfied. I ring banks and tell them they are wrong, and I am usually right. You need a bit of cheek for that.",
+   "why": "You believed the big names too quickly."
+  }
+ },
  "jobs": [
-  { "title": "FP&A Specialist", "url": "https://flanks.teamtailor.com/jobs/8332278-fp-a-specialist", "seen": "2026-12-25", "team": "Finance, hybrid in Barcelona", "family": "finance", "must": ["Spanish accounting rules in your sleep", "closing a month from start to finish", "filing VAT and the other taxes"], "duties": ["Run the monthly closing", "Lay the ground for the first real forecasts"] } ]
+  {
+   "title": "FP&A Specialist",
+   "url": "https://flanks.teamtailor.com/jobs/8332278-fp-a-specialist",
+   "seen": "2026-12-25",
+   "team": "Finance, hybrid in Barcelona",
+   "family": "finance",
+   "must": [
+    "Spanish accounting rules in your sleep",
+    "closing a month from start to finish",
+    "filing VAT and the other taxes"
+   ],
+   "duties": [
+    "Run the monthly closing",
+    "Lay the ground for the first real forecasts"
+   ]
+  }
+ ],
+ "color": "#376cee"
 }

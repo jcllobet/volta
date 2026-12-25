@@ -73,7 +73,7 @@ The engine sets flags too: `lift` or `stairs` (how the player came up), `again` 
 | `order` | `items`, `right: [1, 2, 3, 0]` (first thing first), done at the whiteboard |
 | `spot` | `lines` (code or a contract), `right: 8`, `near: [2]` |
 | `pick` | `items`, `right: [0, 3]`, `count: 2` (what to cut from the release) |
-| `match` | `left`, `right`, `pairs: [2, 0, 1]` (for each left its right) |
+| `match` | `left`, `right`, `pairs: [2, 0, 1]` (for each left its right). With three answers for three, one right counts as ok |
 | `slider` | `min max step start unit`, `best: [50, 62]`, `fair: [42, 70]`, `faces: [{ to: 38, do: 'frown', say: 'Pol looks worried.' }]` while you move it |
 
 ### Endings

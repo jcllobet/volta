@@ -13,16 +13,16 @@ export class Door {
   /** o: foot, bike, streets, scene, ui, sound, firsts, gps() the map or null, night(), jumpTo(x, z, yaw), play(id, { dream, job, rang }) the interview itself */
   constructor(o) { Object.assign(this, o); this.at = null; this.inside = false; this.all = new Map(); this.t = 0; this.told = new Set(); this.quiet = 25; this.bells = new Bells(o); on('wantinterview', e => this.lead(e.company)); on('arrived', e => { if (e.kind === 'interview') this.lead(e.id); }); on('goal', e => { if (this.at && e.kind !== 'door' && e.kind !== 'police') this.forget(); }); on('onfoot', e => { if (e.on) this.sign(); }); }
   get firms() { return this.gps()?.companies; }
-  /** The door of a company: the wall nearest to its place that can be reached from the street. `wx, wz` on the wall, `nx, nz` out of it, x, z where one stands to ring. Without a wall there is only a place beside the street. */
+  /** The door of a company: the wall nearest to its place that can be reached from the street. `wx, wz` on the wall, `nx, nz` out of it, x, z where one stands to ring. Without a wall it is a post beside the street (free). */
   static of(S, c) {
     const q = S.nearest(c.x, c.z, 140, 7) || { x: c.x, z: c.z, dx: 1, dz: 0 }, d = Math.hypot(c.x - q.x, c.z - q.z), L = [[-q.dz, q.dx], [q.dz, -q.dx]]; if (d > 1.5) L.unshift([(c.x - q.x) / d, (c.z - q.z) / d]); let b = null, bd = 1e9;
     for (const [i, [ux, uz]] of L.entries()) { const w = wall(S, q.x, q.z, ux, uz, i || d < 1.5 ? 34 : d + 30); if (!w) continue; const e = Math.hypot(w.x - c.x, w.z - c.z); if (e < bd) { bd = e; b = w; } }
-    if (!b) return { x: q.x - q.dz * 3, z: q.z + q.dx * 3, yaw: Math.atan2(-q.dz, -q.dx), free: true }; return { x: b.x + b.nx, z: b.z + b.nz, yaw: Math.atan2(-b.nx, b.nz), wx: b.x, wz: b.z, nx: b.nx, nz: b.nz };
+    if (!b) { const o = (S.w[q.e] || 4) / 2 + 2.2, x = q.x - q.dz * o, z = q.z + q.dx * o, nx = q.dz, nz = -q.dx; return { x: x + nx, z: z + nz, yaw: Math.atan2(-nx, nz), wx: x, wz: z, nx, nz, free: true }; } return { x: b.x + b.nx, z: b.z + b.nz, yaw: Math.atan2(-b.nx, b.nz), wx: b.x, wz: b.z, nx: b.nx, nz: b.nz };
   }
   /** The door of c as it is known now; looked up again once its house stands, and moved along the wall when another company's bell is there already. */
   door(c) {
     let D = this.all.get(c.id); if (D?.sure || D && !isReady(c.x, c.z)) return D; D = { id: c.id, c, name: c.name, ...Door.of(this.streets, c), sure: isReady(c.x, c.z) };
-    if (D.nx !== undefined) for (const s of [0, 1.7, -1.7, 3.4, -3.4, 5.1, -5.1]) { const x = D.wx - D.nz * s, z = D.wz + D.nx * s; if ([...this.all.values()].some(o => o.id !== c.id && o.nx !== undefined && Math.hypot(o.wx - x, o.wz - z) < 1.5)) continue; const w = s ? wall(this.streets, x + D.nx * 1.5, z + D.nz * 1.5, -D.nx, -D.nz, 3) : { x, z, nx: D.nx, nz: D.nz }; if (!w) continue; Object.assign(D, { wx: w.x, wz: w.z, nx: w.nx, nz: w.nz, x: w.x + w.nx, z: w.z + w.nz, yaw: Math.atan2(-w.nx, w.nz) }); break; }
+    if (!D.free) for (const s of [0, 1.7, -1.7, 3.4, -3.4, 5.1, -5.1]) { const x = D.wx - D.nz * s, z = D.wz + D.nx * s; if ([...this.all.values()].some(o => o.id !== c.id && o.nx !== undefined && Math.hypot(o.wx - x, o.wz - z) < 1.5)) continue; const w = s ? wall(this.streets, x + D.nx * 1.5, z + D.nz * 1.5, -D.nx, -D.nz, 3) : { x, z, nx: D.nx, nz: D.nz }; if (!w) continue; Object.assign(D, { wx: w.x, wz: w.z, nx: w.nx, nz: w.nz, x: w.x + w.nx, z: w.z + w.nz, yaw: Math.atan2(-w.nx, w.nz) }); break; }
     this.all.set(c.id, D); return D;
   }
   lead(id) {
@@ -32,7 +32,9 @@ export class Door {
   /** On foot the map leads to the door itself. */
   sign() { if (this.at) this.gps()?.set({ x: this.at.x, z: this.at.z, name: this.at.name, icon: 'company', kind: 'door', r: REACH - .5 }); }
   forget() { this.at = null; this.gps()?.remove('door'); }
-  async jump(id) { const c = this.firms?.get(id); if (!c) return; let D = this.door(c); await this.jumpTo(D.x, D.z, D.yaw); for (let i = 0; i < 100 && !isReady(c.x, c.z); i++) await new Promise(r => setTimeout(r, 100)); D = this.door(c); await this.jumpTo(D.x + (D.nx || 0) * .8, D.z + (D.nz || 0) * .8, D.yaw); }
+  async jump(id) { const c = this.firms?.get(id); if (!c) return; let D = this.door(c); await this.jumpTo(D.x, D.z, D.yaw); for (let i = 0; i < 100 && !isReady(c.x, c.z); i++) await new Promise(r => setTimeout(r, 100)); D = this.door(c); const v = this.view(D); await this.jumpTo(v.x, v.z, v.yaw); }
+  /** Beside the bell and looking along the wall: then its sign and the panel are in the picture and she does not stand before them. The bell hangs to one side of the sign, that side is tried first. */
+  view(D) { const S = this.streets; for (const [k, n, to] of [[-2.3, 1.7, .3], [-1.9, 1.4, .3], [2, 1.7, -1.4], [-2.3, 2.3, .3], [1.6, 1.4, -1.4]]) { const x = D.wx - D.nz * k + D.nx * n, z = D.wz + D.nx * k + D.nz * n, free = (a, b) => { const q = { x: a, z: b }; return !S.resolve(q, .35) && !S.bumpPosts(q, .35); }, dx = D.wx - D.nz * to + D.nx * .6 - x, dz = D.wz + D.nx * to + D.nz * .6 - z, l = Math.hypot(dx, dz); if (free(x, z) && free(x - dx / l, z - dz / l) && S.clear(D.x, D.z, x, z)) return { x, z, yaw: Math.atan2(dx, -dz) }; } return { x: D.x + D.nx * .8, z: D.z + D.nz * .8, yaw: D.yaw }; }
 
   // ---- signs and bells round her
   step(dt) {

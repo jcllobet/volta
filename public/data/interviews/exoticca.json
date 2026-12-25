@@ -1,72 +1,564 @@
 {
- "id": "exoticca", "name": "Exoticca", "seen": "2026-12-25", "site": "https://www.exoticca.com/es", "room": "loft", "gift": "bag",
- "facts": [ "Package tours with flights, hotels, transfers and guided visits included, plus free time (exoticca.com)", "38 trips to Africa, 64 to Asia, 51 to America on the site in December 2026", "Travel specialists build the trips in a system of their own, out of flights, hotels and services (engineer advert)", "Travel agents in the USA, Canada, Mexico and the UK sell the trips too (B2B advert)", "The call centre works with Salesforce and Sprinklr (product manager advert)" ],
- "slots": { "product": "the trip page", "customer": "a retired couple in Terrassa", "customers": "travellers", "mishap": "the transfer waits at the wrong terminal" },
+ "id": "exoticca",
+ "name": "Exoticca",
+ "seen": "2026-12-25",
+ "site": "https://www.exoticca.com/es",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "Package tours with flights, hotels, transfers and guided visits included, plus free time (exoticca.com)",
+  "38 trips to Africa, 64 to Asia, 51 to America on the site in December 2026",
+  "Travel specialists build the trips in a system of their own, out of flights, hotels and services (engineer advert)",
+  "Travel agents in the USA, Canada, Mexico and the UK sell the trips too (B2B advert)",
+  "The call centre works with Salesforce and Sprinklr (product manager advert)"
+ ],
+ "slots": {
+  "product": "the trip page",
+  "customer": "a retired couple in Terrassa",
+  "customers": "travellers",
+  "mishap": "the transfer waits at the wrong terminal"
+ },
  "people": {
-  "a": { "cast": "gilet_man", "name": "Ferran Jover", "title": "Runs the trip factory", "voice": { "gender": "m", "age": 43, "accent": "Barcelona", "mood": "cheerful, always between two time zones" } },
-  "b": { "cast": "tit-marta", "name": "Imma Linares", "title": "Builds itineraries", "voice": { "gender": "f", "age": 44, "accent": "Lleida", "mood": "exact, gentle, merciless with timetables" } } },
- "receptionist": { "cast": "student_m", "name": "Teo" },
- "posters": [ "Day 6: at leisure", "Bring the other plug", "Lima is not Cusco" ], "board": "Who wakes them at 4:30?",
+  "a": {
+   "cast": "perk-tom",
+   "name": "Ferran Jover",
+   "title": "Runs the trip factory",
+   "voice": {
+    "gender": "m",
+    "age": 43,
+    "accent": "Barcelona",
+    "mood": "cheerful, always between two time zones"
+   }
+  },
+  "b": {
+   "cast": "tit-marta",
+   "name": "Imma Linares",
+   "title": "Builds itineraries",
+   "voice": {
+    "gender": "f",
+    "age": 44,
+    "accent": "Lleida",
+    "mood": "exact, gentle, merciless with timetables"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Teo"
+ },
+ "posters": [
+  "Day 6: at leisure",
+  "Bring the other plug",
+  "Lima is not Cusco"
+ ],
+ "board": "Who wakes them at 4:30?",
  "goals": [],
  "hints": [
-  { "id": "h_leisure", "where": "poster", "text": "\"Day 6: at leisure.\" Under it, in pencil: \"Leisure is the only part nobody complains about. Never sell them the afternoon back. Imma\"" },
-  { "id": "h_night", "where": "demo", "text": "The screen shows a tour as a long ribbon, day by day. One night is red. The note says: \"Arrives 23:50, leaves 04:30. That is not a night, that is a shower.\"" },
-  { "id": "h_plug", "where": "desk", "text": "Teo at the desk: \"Before they fly, people ring about visas, weather and vaccinations. But what do they really ask? The plug. Always the plug.\"" },
-  { "id": "h_sick", "where": "bar", "text": "At the bar somebody whispers over a cortado: \"Ferran sells the whole world, and he is seasick on the Golondrinas. In the harbour. While it is tied up.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "Sit, sit. You can settle something. Day six in Vietnam: Imma has written \"free afternoon\". I want a cooking class in there, a boat and a market. She has not spoken to me since ten.", "do": "stand shake", "shot": "wide", "options": [
-   { "text": "Leave it free. On day six I want to sit on a small plastic chair and look at a street.", "tone": "honest", "add": { "craft": 5, "fit": 4 }, "then": "chair" },
-   { "text": "Never sell them the afternoon back. It is the only part nobody complains about.", "tone": "bold", "secret": "h_leisure", "add": { "craft": 7, "nerve": 4 }, "sets": "homework", "then": "pencil" },
-   { "text": "Boat, market, class. And on day seven an ambulance.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "ambulance" },
-   { "text": "Both are great ideas. Perhaps a mixture?", "tone": "safe", "add": { "nerve": -5, "craft": -1 }, "then": "mix" }] },
-  "chair": { "who": "b", "say": "A plastic chair. Ferran, write that down. Fourteen years, and nobody has ever described the product so well.", "do": "nod", "shot": "close" },
-  "pencil": { "who": "b", "say": "... That is my handwriting you are quoting. In front of him. Oh, this is a good morning.", "do": "laugh", "shot": "two" },
-  "ambulance": { "who": "a", "say": "We include transfers. All transfers. I would have to check that one.", "do": "laugh", "shot": "close" },
-  "mix": { "who": "b", "say": "Half a boat. Yes. We tried that with a museum once. People stood in front of it.", "do": "coffee", "shot": "close" } } },
- "case": { "goal": { "text": "Look for what hangs on the flight", "flag": "chain" }, "nodes": {
-  "q": { "who": "b", "say": "Twenty-two people fly to Hanoi on Saturday. This morning the airline moves their domestic flight on day five: not at noon any more, at six in the morning. You are the first to see the mail. And now?", "do": "point", "shot": "screen", "seconds": 22, "options": [
-   { "text": "Look at what hangs on it: the transfer, the breakfast, the hotel at the other end. Repair that, then write to them once.", "tone": "honest", "add": { "craft": 10, "fit": 2 }, "sets": "chain", "then": "chain" },
-   { "text": "Count the night. If they land late on day four, that is a shower and not a night. Then I want another flight.", "tone": "bold", "secret": "h_night", "add": { "craft": 9, "nerve": 5 }, "sets": [ "chain", "homework" ], "then": "shower" },
-   { "text": "Forward the mail to all twenty-two at once, so that they have been informed.", "tone": "safe", "add": { "craft": -5, "fit": -3 }, "then": "forward" },
-   { "text": "It is only a few hours. The guide will mention it.", "tone": "bluff", "add": { "craft": -8 }, "then": "guide" }] },
-  "chain": { "who": "b", "say": "A flight is never only a flight. It has a bus, a boiled egg and a man with a sign on a string behind it. You pulled the string first. Good.", "do": "nod", "shot": "close" },
-  "shower": { "who": "a", "say": "She has you standing on her side already, and you have been here for ten minutes. ... You are right. We ask for the one at eleven.", "do": "think", "shot": "close" },
-  "forward": { "who": "b", "say": "Then twenty-two people ring, and each of them asks about the bus. And you do not know about the bus.", "do": "frown", "shot": "close" },
-  "guide": { "who": "a", "say": "The guide is asleep. He thinks that he has the morning off. I know him, he has bought a fishing rod for it.", "do": "think", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "My daughter is sixteen and counts what flying costs the planet. She asked me: \"Papa, does everybody have to see everything?\" I sell sixty-four trips to Asia. What do I tell her?", "do": "lean", "shot": "close", "options": [
-   { "text": "That she is right about the flying. But who goes that far should stay longer and go less often. Can one buy that here?", "tone": "honest", "add": { "fit": 5, "nerve": 5, "craft": 2 }, "then": "longer" },
-   { "text": "Nothing. You ask her to sit with Imma for a day and take out every flight that is not needed.", "tone": "bold", "add": { "nerve": 7, "craft": 4 }, "then": "daughter" },
-   { "text": "That you yourself stay at home for the sake of the planet, and because of the Golondrinas.", "tone": "funny", "secret": "h_sick", "add": { "fit": 8, "nerve": 2 }, "sets": [ "laughed", "homework" ], "then": "boat" },
-   { "text": "That tourism creates understanding between cultures.", "tone": "safe", "add": { "fit": -5, "nerve": -3 }, "then": "culture" }] },
-  "longer": { "who": "a", "say": "Longer, one can. Less often, nobody has ever put that on my table. ... I will put it on my table.", "do": "write", "shot": "close" },
-  "daughter": { "who": "b", "say": "Please. I would give her my chair. There is a flight in Peru that has annoyed me since the spring.", "do": "laugh", "shot": "close" },
-  "boat": { "who": "a", "say": "Who? ... Teo. No. The bar. It was windy! There was a wind!", "do": "laugh", "shot": "two" },
-  "culture": { "who": "b", "say": "She has heard that one. She asked which culture he understood at the buffet.", "do": "coffee", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Now you. Ask us something that is not on the website. Ferran is at his best when he has to think, he gets very quiet.", "do": "sit", "shot": "two", "options": [
-   { "text": "Which trip would you two not book yourselves?", "tone": "bold", "add": { "nerve": 7, "craft": 2 }, "sets": "asked", "then": "not" },
-   { "text": "Who hears it first when something goes wrong at three in the morning in Cusco?", "tone": "honest", "add": { "craft": 7, "fit": 2 }, "sets": "asked", "then": "night" },
-   { "text": "How many plugs are there in this building? I hear they are the real product.", "tone": "funny", "secret": "h_plug", "add": { "fit": 8, "craft": 2 }, "sets": [ "laughed", "asked", "homework" ], "then": "plug" },
-   { "text": "What do you like best about working here?", "tone": "safe", "add": { "nerve": -3, "fit": -2 }, "then": "best" },
-   { "text": "Do staff fly business class?", "tone": "bluff", "add": { "fit": -6 }, "then": "business" }] },
-  "not": { "who": "a", "say": "... The one with nine hotels in eleven days. I built it. People love it, they send me photos. In the photos they are all asleep.", "do": "think", "shot": "close" },
-  "night": { "who": "b", "say": "A person. Not me, but I read it at eight, before my coffee. A trip that nobody is awake for should not be sold.", "do": "nod", "shot": "close" },
-  "plug": { "who": "b", "say": "One hundred and four. Every colleague who travels brings one back. The Italian one is on its third life.", "do": "laugh", "shot": "close" },
-  "best": { "who": "a", "say": "The people. Everybody says \"the people\". It is even true, and you have learnt nothing.", "do": "laugh", "shot": "close" },
-  "business": { "who": "b", "say": "Row thirty-eight. In the middle. So that we know what we sell.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "b", "say": "Yes. I would let you wake twenty-two people at half past four, and I believe that they would forgive you." }, { "who": "a", "say": "Welcome! Monday, nine o'clock. Local time. I always have to add that." } ],
+  {
+   "id": "h_leisure",
+   "where": "poster",
+   "text": "\"Day 6: at leisure.\" Under it, in pencil: \"Leisure is the only part nobody complains about. Never sell them the afternoon back. Imma\""
+  },
+  {
+   "id": "h_night",
+   "where": "demo",
+   "text": "The screen shows a tour as a long ribbon, day by day. One night is red. The note says: \"Arrives 23:50, leaves 04:30. That is not a night, that is a shower.\""
+  },
+  {
+   "id": "h_plug",
+   "where": "desk",
+   "text": "Teo at the desk: \"Before they fly, people ring about visas, weather and vaccinations. But what do they really ask? The plug. Always the plug.\""
+  },
+  {
+   "id": "h_sick",
+   "where": "bar",
+   "text": "At the bar somebody whispers over a cortado: \"Ferran sells the whole world, and he is seasick on the Golondrinas. In the harbour. While it is tied up.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Sit, sit. You can settle something. Day six in Vietnam: Imma has written \"free afternoon\". I want a cooking class in there, a boat and a market. She has not spoken to me since ten.",
+    "do": "stand shake",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Leave it free. On day six I want to sit on a small plastic chair and look at a street.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "then": "chair"
+     },
+     {
+      "text": "Never sell them the afternoon back. It is the only part nobody complains about.",
+      "tone": "bold",
+      "secret": "h_leisure",
+      "add": {
+       "craft": 7,
+       "nerve": 4
+      },
+      "sets": "homework",
+      "then": "pencil"
+     },
+     {
+      "text": "Boat, market, class. And on day seven an ambulance.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "ambulance"
+     },
+     {
+      "text": "Both are great ideas. Perhaps a mixture?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "craft": -1
+      },
+      "then": "mix"
+     }
+    ]
+   },
+   "chair": {
+    "who": "b",
+    "say": "A plastic chair. Ferran, write that down. Fourteen years, and nobody has ever described the product so well.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "pencil": {
+    "who": "b",
+    "say": "... That is my handwriting you are quoting. In front of him. Oh, this is a good morning.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "ambulance": {
+    "who": "a",
+    "say": "We include transfers. All transfers. I would have to check that one.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "mix": {
+    "who": "b",
+    "say": "Half a boat. Yes. We tried that with a museum once. People stood in front of it.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Look for what hangs on the flight",
+   "flag": "chain"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Twenty-two people fly to Hanoi on Saturday. This morning the airline moves their domestic flight on day five: not at noon any more, at six in the morning. You are the first to see the mail. And now?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "Look at what hangs on it: the transfer, the breakfast, the hotel at the other end. Repair that, then write to them once.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": "chain",
+      "then": "chain"
+     },
+     {
+      "text": "Count the night. If they land late on day four, that is a shower and not a night. Then I want another flight.",
+      "tone": "bold",
+      "secret": "h_night",
+      "add": {
+       "craft": 9,
+       "nerve": 5
+      },
+      "sets": [
+       "chain",
+       "homework"
+      ],
+      "then": "shower"
+     },
+     {
+      "text": "Forward the mail to all twenty-two at once, so that they have been informed.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -3
+      },
+      "then": "forward"
+     },
+     {
+      "text": "It is only a few hours. The guide will mention it.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8
+      },
+      "then": "guide"
+     }
+    ]
+   },
+   "chain": {
+    "who": "b",
+    "say": "A flight is never only a flight. It has a bus, a boiled egg and a man with a sign on a string behind it. You pulled the string first. Good.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "shower": {
+    "who": "a",
+    "say": "She has you standing on her side already, and you have been here for ten minutes. ... You are right. We ask for the one at eleven.",
+    "do": "think",
+    "shot": "close"
+   },
+   "forward": {
+    "who": "b",
+    "say": "Then twenty-two people ring, and each of them asks about the bus. And you do not know about the bus.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "guide": {
+    "who": "a",
+    "say": "The guide is asleep. He thinks that he has the morning off. I know him, he has bought a fishing rod for it.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "My daughter is sixteen and counts what flying costs the planet. She asked me: \"Papa, does everybody have to see everything?\" I sell sixty-four trips to Asia. What do I tell her?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That she is right about the flying. But who goes that far should stay longer and go less often. Can one buy that here?",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "nerve": 5,
+       "craft": 2
+      },
+      "then": "longer"
+     },
+     {
+      "text": "Nothing. You ask her to sit with Imma for a day and take out every flight that is not needed.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 4
+      },
+      "then": "daughter"
+     },
+     {
+      "text": "That you yourself stay at home for the sake of the planet, and because of the Golondrinas.",
+      "tone": "funny",
+      "secret": "h_sick",
+      "add": {
+       "fit": 8,
+       "nerve": 2
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "boat"
+     },
+     {
+      "text": "That tourism creates understanding between cultures.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "culture"
+     }
+    ]
+   },
+   "longer": {
+    "who": "a",
+    "say": "Longer, one can. Less often, nobody has ever put that on my table. ... I will put it on my table.",
+    "do": "write",
+    "shot": "close"
+   },
+   "daughter": {
+    "who": "b",
+    "say": "Please. I would give her my chair. There is a flight in Peru that has annoyed me since the spring.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "boat": {
+    "who": "a",
+    "say": "Who? ... Teo. No. The bar. It was windy! There was a wind!",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "culture": {
+    "who": "b",
+    "say": "She has heard that one. She asked which culture he understood at the buffet.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you. Ask us something that is not on the website. Ferran is at his best when he has to think, he gets very quiet.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Which trip would you two not book yourselves?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "not"
+     },
+     {
+      "text": "Who hears it first when something goes wrong at three in the morning in Cusco?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": "asked",
+      "then": "night"
+     },
+     {
+      "text": "How many plugs are there in this building? I hear they are the real product.",
+      "tone": "funny",
+      "secret": "h_plug",
+      "add": {
+       "fit": 8,
+       "craft": 2
+      },
+      "sets": [
+       "laughed",
+       "asked",
+       "homework"
+      ],
+      "then": "plug"
+     },
+     {
+      "text": "What do you like best about working here?",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "fit": -2
+      },
+      "then": "best"
+     },
+     {
+      "text": "Do staff fly business class?",
+      "tone": "bluff",
+      "add": {
+       "fit": -6
+      },
+      "then": "business"
+     }
+    ]
+   },
+   "not": {
+    "who": "a",
+    "say": "... The one with nine hotels in eleven days. I built it. People love it, they send me photos. In the photos they are all asleep.",
+    "do": "think",
+    "shot": "close"
+   },
+   "night": {
+    "who": "b",
+    "say": "A person. Not me, but I read it at eight, before my coffee. A trip that nobody is awake for should not be sold.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "plug": {
+    "who": "b",
+    "say": "One hundred and four. Every colleague who travels brings one back. The Italian one is on its third life.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "best": {
+    "who": "a",
+    "say": "The people. Everybody says \"the people\". It is even true, and you have learnt nothing.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "business": {
+    "who": "b",
+    "say": "Row thirty-eight. In the middle. So that we know what we sell.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Yes. I would let you wake twenty-two people at half past four, and I believe that they would forgive you."
+  },
+  {
+   "who": "a",
+   "say": "Welcome! Monday, nine o'clock. Local time. I always have to add that."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "Not this time. You saw the flight, but not the bus behind it. Plan a weekend for eight friends, with trains, and let one of them be late. Then come back.", "why": "They liked you, but you repaired the first thing you saw and not what hung on it." },
-  "fit": { "who": "a", "say": "I would trust you with a timetable, and I would not want to sit in row thirty-eight beside you. Sorry. That is my whole test. It is a no.", "why": "They believe you can plan. They did not find out what it is like to travel with you." },
-  "nerve": { "who": "b", "say": "You are kind, and you gave way every time Ferran waved his arms. He always waves them. Somebody has to protect day six. Not yet.", "why": "They wanted somebody who defends a free afternoon, and you let it go." } },
+  "craft": {
+   "who": "b",
+   "say": "Not this time. You saw the flight, but not the bus behind it. Plan a weekend for eight friends, with trains, and let one of them be late. Then come back.",
+   "why": "They liked you, but you repaired the first thing you saw and not what hung on it."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I would trust you with a timetable, and I would not want to sit in row thirty-eight beside you. Sorry. That is my whole test. It is a no.",
+   "why": "They believe you can plan. They did not find out what it is like to travel with you."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "You are kind, and you gave way every time Ferran waved his arms. He always waves them. Somebody has to protect day six. Not yet.",
+   "why": "They wanted somebody who defends a free afternoon, and you let it go."
+  }
+ },
  "jobs": [
-  { "title": "Paid Social & Creative Strategist Specialist", "url": "https://apply.workable.com/j/2437B1F524/", "seen": "2026-12-25", "team": "Performance marketing, Barcelona", "family": "marketing", "must": [ "running paid campaigns on Meta and TikTok", "turning numbers into a clear creative brief", "testing ads with a plan" ], "duties": [ "Run paid social campaigns in several markets", "Brief the designer on which ad is tired and why" ] },
-  { "title": "SEM Specialist", "url": "https://apply.workable.com/j/D34BD0BF9F/", "seen": "2026-12-25", "team": "Performance marketing, Barcelona", "family": "marketing", "must": [ "running large search campaigns in many countries", "bidding with automation and good data", "designing honest A/B tests" ], "duties": [ "Run search campaigns on Google and Microsoft Ads", "Feed real booking values back into the bids" ] },
-  { "title": "Copywriter (English)", "url": "https://apply.workable.com/j/B5BD3F1DA1/", "seen": "2026-12-25", "team": "Content, Barcelona", "family": "marketing", "must": [ "turning a brief into one clear message", "writing short copy that sells", "catching the mistakes of an AI copy agent" ], "duties": [ "Write everything from web heroes to last calls", "Polish itineraries, titles and trip summaries" ] },
-  { "title": "Accounting Specialist", "url": "https://apply.workable.com/j/3C35D18DA3/", "seen": "2026-12-25", "team": "Finance, Barcelona", "family": "finance", "must": [ "care with a high volume of invoices", "reconciling accounts and closing the month", "a wish to improve how things are done" ], "duties": [ "Check and book invoices and payments every day", "Help to automate the work in NetSuite" ] },
-  { "title": "Product Manager, Agent Experience & Customer Operations", "url": "https://apply.workable.com/j/FC8E670CCA/", "seen": "2026-12-25", "team": "Operations, Barcelona", "family": "product", "must": [ "owning a roadmap for Salesforce and Sprinklr", "finding what slows a call centre down", "talking to operations and engineers alike" ], "duties": [ "Decide what gets better first for the call agents", "Turn a complaint of the call centre into a feature" ] },
-  { "title": "Senior Fullstack Engineer (Trip Management)", "url": "https://apply.workable.com/j/6E70C84EE2/", "seen": "2026-12-25", "team": "Technology, Barcelona", "family": "software", "must": [ "solving problems before choosing a tool", "working across PHP and Node.js", "using modern AI tooling with judgement" ], "duties": [ "Build the system in which trips are put together", "Turn flights, hotels and prices into one product" ] },
-  { "title": "B2B Partner Onboarding & Enablement Specialist", "url": "https://apply.workable.com/j/96157058C7/", "seen": "2026-12-25", "team": "Growth (B2B), Barcelona", "family": "deploy", "must": [ "giving live trainings in English and Spanish", "explaining a product without a script", "following up with every partner" ], "duties": [ "Give about five online trainings a day", "Ring travel agents and get them to join" ] },
-  { "title": "B2B Operations Manager, Customer Experience", "url": "https://apply.workable.com/j/8C4F0AC81F/", "seen": "2026-12-25", "team": "Operations, Barcelona", "family": "customers", "must": [ "leading team leaders and agents", "deciding by data and not by noise", "building processes that hold when it gets busy" ], "duties": [ "Own service levels, backlog and response times", "Plan who answers what when demand peaks" ] } ]
+  {
+   "title": "Paid Social & Creative Strategist Specialist",
+   "url": "https://apply.workable.com/j/2437B1F524/",
+   "seen": "2026-12-25",
+   "team": "Performance marketing, Barcelona",
+   "family": "marketing",
+   "must": [
+    "running paid campaigns on Meta and TikTok",
+    "turning numbers into a clear creative brief",
+    "testing ads with a plan"
+   ],
+   "duties": [
+    "Run paid social campaigns in several markets",
+    "Brief the designer on which ad is tired and why"
+   ]
+  },
+  {
+   "title": "SEM Specialist",
+   "url": "https://apply.workable.com/j/D34BD0BF9F/",
+   "seen": "2026-12-25",
+   "team": "Performance marketing, Barcelona",
+   "family": "marketing",
+   "must": [
+    "running large search campaigns in many countries",
+    "bidding with automation and good data",
+    "designing honest A/B tests"
+   ],
+   "duties": [
+    "Run search campaigns on Google and Microsoft Ads",
+    "Feed real booking values back into the bids"
+   ]
+  },
+  {
+   "title": "Copywriter (English)",
+   "url": "https://apply.workable.com/j/B5BD3F1DA1/",
+   "seen": "2026-12-25",
+   "team": "Content, Barcelona",
+   "family": "marketing",
+   "must": [
+    "turning a brief into one clear message",
+    "writing short copy that sells",
+    "catching the mistakes of an AI copy agent"
+   ],
+   "duties": [
+    "Write everything from web heroes to last calls",
+    "Polish itineraries, titles and trip summaries"
+   ]
+  },
+  {
+   "title": "Accounting Specialist",
+   "url": "https://apply.workable.com/j/3C35D18DA3/",
+   "seen": "2026-12-25",
+   "team": "Finance, Barcelona",
+   "family": "finance",
+   "must": [
+    "care with a high volume of invoices",
+    "reconciling accounts and closing the month",
+    "a wish to improve how things are done"
+   ],
+   "duties": [
+    "Check and book invoices and payments every day",
+    "Help to automate the work in NetSuite"
+   ]
+  },
+  {
+   "title": "Product Manager, Agent Experience & Customer Operations",
+   "url": "https://apply.workable.com/j/FC8E670CCA/",
+   "seen": "2026-12-25",
+   "team": "Operations, Barcelona",
+   "family": "product",
+   "must": [
+    "owning a roadmap for Salesforce and Sprinklr",
+    "finding what slows a call centre down",
+    "talking to operations and engineers alike"
+   ],
+   "duties": [
+    "Decide what gets better first for the call agents",
+    "Turn a complaint of the call centre into a feature"
+   ]
+  },
+  {
+   "title": "Senior Fullstack Engineer (Trip Management)",
+   "url": "https://apply.workable.com/j/6E70C84EE2/",
+   "seen": "2026-12-25",
+   "team": "Technology, Barcelona",
+   "family": "software",
+   "must": [
+    "solving problems before choosing a tool",
+    "working across PHP and Node.js",
+    "using modern AI tooling with judgement"
+   ],
+   "duties": [
+    "Build the system in which trips are put together",
+    "Turn flights, hotels and prices into one product"
+   ]
+  },
+  {
+   "title": "B2B Partner Onboarding & Enablement Specialist",
+   "url": "https://apply.workable.com/j/96157058C7/",
+   "seen": "2026-12-25",
+   "team": "Growth (B2B), Barcelona",
+   "family": "deploy",
+   "must": [
+    "giving live trainings in English and Spanish",
+    "explaining a product without a script",
+    "following up with every partner"
+   ],
+   "duties": [
+    "Give about five online trainings a day",
+    "Ring travel agents and get them to join"
+   ]
+  },
+  {
+   "title": "B2B Operations Manager, Customer Experience",
+   "url": "https://apply.workable.com/j/8C4F0AC81F/",
+   "seen": "2026-12-25",
+   "team": "Operations, Barcelona",
+   "family": "customers",
+   "must": [
+    "leading team leaders and agents",
+    "deciding by data and not by noise",
+    "building processes that hold when it gets busy"
+   ],
+   "duties": [
+    "Own service levels, backlog and response times",
+    "Plan who answers what when demand peaks"
+   ]
+  }
+ ],
+ "color": "#24364f"
 }

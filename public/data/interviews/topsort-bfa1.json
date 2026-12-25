@@ -1,65 +1,441 @@
 {
- "id": "topsort-bfa1", "name": "Topsort", "seen": "2026-12-25", "site": "https://www.topsort.com/", "room": "loft", "gift": "mug",
- "facts": ["Runs the advertising inside online marketplaces and shops: auctions, ranking, search (topsort.com)","Has an \"AI ad-ops agent\" called Tomi (topsort.com)","Works for retail and grocery, marketplaces, delivery and travel (topsort.com)"],
- "slots": {"product":"the auction for the first place","customer":"an online supermarket","customers":"marketplaces","mishap":"an advert for umbrellas wins every search for soup"},
+ "id": "topsort-bfa1",
+ "name": "Topsort",
+ "seen": "2026-12-25",
+ "site": "https://www.topsort.com/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "Runs the advertising inside online marketplaces and shops: auctions, ranking, search (topsort.com)",
+  "Has an \"AI ad-ops agent\" called Tomi (topsort.com)",
+  "Works for retail and grocery, marketplaces, delivery and travel (topsort.com)"
+ ],
+ "slots": {
+  "product": "the auction for the first place",
+  "customer": "an online supermarket",
+  "customers": "marketplaces",
+  "mishap": "an advert for umbrellas wins every search for soup"
+ },
  "people": {
-  "a": {"cast":"tit-marta","name":"Judit Oms","title":"Runs the auctions","voice":{"gender":"f","age":36,"accent":"Sitges","mood":"competitive, exact, bids on everything"}},
-  "b": {"cast":"perk-tom","name":"Kerim Parés","title":"Defends the shopper","voice":{"gender":"m","age":33,"accent":"Istanbul, in Barcelona","mood":"mild, obstinate, always hungry"}} },
- "receptionist": {"cast":"student_f","name":"Aloma"},
- "posters": ["Sold! To relevance","Second price, please","Would she click?"], "board": "Milk is not dog food",
+  "a": {
+   "cast": "tit-marta",
+   "name": "Judit Oms",
+   "title": "Runs the auctions",
+   "voice": {
+    "gender": "f",
+    "age": 36,
+    "accent": "Sitges",
+    "mood": "competitive, exact, bids on everything"
+   }
+  },
+  "b": {
+   "cast": "perk-tom",
+   "name": "Kerim Parés",
+   "title": "Defends the shopper",
+   "voice": {
+    "gender": "m",
+    "age": 33,
+    "accent": "Istanbul, in Barcelona",
+    "mood": "mild, obstinate, always hungry"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Aloma"
+ },
+ "posters": [
+  "Sold! To relevance",
+  "Second price, please",
+  "Would she click?"
+ ],
+ "board": "Milk is not dog food",
  "goals": [],
  "hints": [
-  {"id":"h_second","where":"demo","text":"A replay of an auction in a tenth of a second. The highest bid is 90 cents, the winner pays 41. A note: \"Why 41? Ask Judit. Have you got an hour?\""},
-  {"id":"h_milk","where":"poster","text":"\"Would she click?\" A hand-drawn lady with a shopping basket, looking at an advert for dog food. She has no dog. She has a cat, drawn in afterwards, looking offended."},
-  {"id":"h_window","where":"desk","text":"Aloma: \"The desks here are auctioned every quarter. The one by the window went for two weeks of watering the plants. The one beside the toilet: nobody bid. That is Kerim's.\""},
-  {"id":"h_croissant","where":"bar","text":"\"They auctioned off the last croissant again this morning,\" sighs the barman. \"Nine bids. By the time they had finished, I had eaten it.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"a","say":"Three, two ... bids, please! The last croissant! Kerim offers one coffee. You are new, so you may bid as well. Whoever wins pays what the second one has offered. Well?","do":"point","shot":"wide","seconds":18, "options": [
-   {"text":"What it is worth to me: two coffees. If I only pay the second price, there is no need to be clever.","tone":"bold","add":{"craft":7,"nerve":2},"then":"worth"},
-   {"text":"Nothing. He looks hungrier than I am.","tone":"honest","add":{"fit":5,"craft":2},"then":"hungry"},
-   {"text":"I bid Kerim's coffee.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"his"},
-   {"text":"A hundred coffees!","tone":"bluff","add":{"craft":-4,"nerve":-1},"then":"hundred"}] },
-  "worth": {"who":"a","say":"Two coffees, and you pay one. And you told the truth right away! That is the whole beauty of it, in one croissant!","do":"laugh","shot":"close"},
-  "hungry": {"who":"b","say":"I ... thank you. This is not provided for in the theory. I am very moved, and I am eating it now.","do":"laugh","shot":"close"},
-  "his": {"who":"b","say":"You cannot bid that! Judit, can one bid that? ... She is thinking about it. That is dangerous.","do":"laugh","shot":"close"},
-  "hundred": {"who":"b","say":"Then I say ninety-nine. And now you owe Judit ninety-nine coffees. You see, that is how people learn it.","do":"think","shot":"close"} } },
- "case": { "goal": {"text":"Say who gets the first place","flag":"first"}, "nodes": {
-  "q": {"who":"b","say":"An online supermarket. Somebody types \"milk\". At the very top: dog food, because it bid the most, 90 cents. The milk bid 40. Judit says: the highest bid wins. I say: over my dead body. And you?","do":"point","shot":"screen","seconds":22, "options": [
-   {"text":"How often does somebody who wants milk click on dog food? Bid times that. Then milk wins.","tone":"honest","add":{"craft":9,"fit":2},"sets":"first","then":"times"},
-   {"text":"The lady has a cat. Dog food should not be allowed into the auction for milk at all.","tone":"bold","secret":"h_milk","add":{"craft":11,"nerve":2},"sets":["first","homework"],"then":"cat"},
-   {"text":"The highest bid. Those are the rules.","tone":"safe","add":{"craft":-5,"nerve":-2},"then":"rules"},
-   {"text":"Both. One on top, and the other one on top of that.","tone":"bluff","add":{"craft":-3,"fit":-3},"then":"both"}] },
-  "times": {"who":"a","say":"Ninety cents times almost never is almost nothing. And forty times often is dinner. I knew that. I only wanted him to have to say it himself.","do":"laugh","shot":"close"},
-  "cat": {"who":"b","say":"She HAS a cat! Somebody looks at posters! First sort out what belongs here, and only then hold the auction. Thank you!","do":"nod","shot":"close"},
-  "rules": {"who":"b","say":"For a week. Then nobody types \"milk\" there any more, they go down to the shop on the corner. And whom do you auction then?","do":"think","shot":"close"},
-  "both": {"who":"a","say":"We have seen shops where the first six places are adverts. One scrolls for the milk as if one were digging for it.","do":"coffee","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"b","say":"I search for something, and there is something at the top. Is it there because it is the best, or because somebody paid? I build it, and at home I ask myself the same. Do you want to live in a shop like that?","do":"lean","shot":"close", "options": [
-   {"text":"If it says \"advert\" on it, large enough, and it is also what I was looking for: yes.","tone":"honest","add":{"fit":5,"craft":5},"then":"label"},
-   {"text":"In the corner shop the best shelf has been paid for since forever. Only there nobody tells you.","tone":"bold","add":{"nerve":8,"craft":1},"then":"shelf"},
-   {"text":"Personalised advertising is a service for the customer.","tone":"safe","add":{"nerve":-4,"fit":-4},"then":"service"},
-   {"text":"Only if the desk by the window is still free.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"desk"}] },
-  "label": {"who":"b","say":"\"Large enough.\" We talked about that word for one whole afternoon. In pixels. I won by two.","do":"nod","shot":"close"},
-  "shelf": {"who":"a","say":"Eye level is buy level. My grandfather sold olives, and he had to bring somebody a ham every year for the good shelf.","do":"nod","shot":"close"},
-  "service": {"who":"b","say":"Say that to somebody who bought a refrigerator and has been shown refrigerators for a month since then.","do":"coffee","shot":"close"},
-  "desk": {"who":"a","say":"It is up again on the first of January. Start saving.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"a","say":"Your questions! The first one is free. For the second one we take bids.","do":"sit","shot":"two", "options": [
-   {"text":"When did you last tell a shop to show fewer adverts?","tone":"bold","add":{"craft":5,"nerve":5},"sets":"asked","then":"fewer"},
-   {"text":"Ninety was bid and 41 was paid. I have got an hour. Why?","tone":"honest","secret":"h_second","add":{"craft":9},"sets":["asked","homework"],"then":"why"},
-   {"text":"What would it cost to swap desks with Kerim?","tone":"funny","secret":"h_window","add":{"fit":8},"sets":["asked","homework","laughed"],"then":"swap"},
-   {"text":"Do you know who really ate the croissant this morning?","tone":"funny","secret":"h_croissant","add":{"fit":7,"nerve":1},"sets":["asked","homework","laughed"],"then":"barman"},
-   {"text":"How do you see the market developing?","tone":"safe","add":{"nerve":-5,"fit":-2},"then":"market"}] },
-  "fewer": {"who":"b","say":"In the autumn. One place less at the top. They were cross for three weeks. Then the people came back, and with them the money.","do":"nod","shot":"close"},
-  "why": {"who":"a","say":"Because the next one was worth 40, plus one cent! So nobody has to guess, nobody has to bluff. Sit closer. Kerim, cancel my lunch.","do":"laugh","shot":"close"},
-  "swap": {"who":"b","say":"I would pay you. Seriously. Nobody ever knocks at my desk, they only knock beside it.","do":"laugh","shot":"close"},
-  "barman": {"who":"a","say":"The BARMAN? We had nine bids! That is ... that is a completely different kind of auction.","do":"laugh","shot":"close"},
-  "market": {"who":"a","say":"Upwards, sideways, and at the end of the month hectic.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"Going once, going twice ... sold! To us! We would have offered more, but I am not going to tell you that, second price."},{"who":"b","say":"I am glad. And there is a croissant with your name on it tomorrow, not up for auction. I will hide it."}],
+  {
+   "id": "h_second",
+   "where": "demo",
+   "text": "A replay of an auction in a tenth of a second. The highest bid is 90 cents, the winner pays 41. A note: \"Why 41? Ask Judit. Have you got an hour?\""
+  },
+  {
+   "id": "h_milk",
+   "where": "poster",
+   "text": "\"Would she click?\" A hand-drawn lady with a shopping basket, looking at an advert for dog food. She has no dog. She has a cat, drawn in afterwards, looking offended."
+  },
+  {
+   "id": "h_window",
+   "where": "desk",
+   "text": "Aloma: \"The desks here are auctioned every quarter. The one by the window went for two weeks of watering the plants. The one beside the toilet: nobody bid. That is Kerim's.\""
+  },
+  {
+   "id": "h_croissant",
+   "where": "bar",
+   "text": "\"They auctioned off the last croissant again this morning,\" sighs the barman. \"Nine bids. By the time they had finished, I had eaten it.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Three, two ... bids, please! The last croissant! Kerim offers one coffee. You are new, so you may bid as well. Whoever wins pays what the second one has offered. Well?",
+    "do": "point",
+    "shot": "wide",
+    "seconds": 18,
+    "options": [
+     {
+      "text": "What it is worth to me: two coffees. If I only pay the second price, there is no need to be clever.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "nerve": 2
+      },
+      "then": "worth"
+     },
+     {
+      "text": "Nothing. He looks hungrier than I am.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 2
+      },
+      "then": "hungry"
+     },
+     {
+      "text": "I bid Kerim's coffee.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "his"
+     },
+     {
+      "text": "A hundred coffees!",
+      "tone": "bluff",
+      "add": {
+       "craft": -4,
+       "nerve": -1
+      },
+      "then": "hundred"
+     }
+    ]
+   },
+   "worth": {
+    "who": "a",
+    "say": "Two coffees, and you pay one. And you told the truth right away! That is the whole beauty of it, in one croissant!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hungry": {
+    "who": "b",
+    "say": "I ... thank you. This is not provided for in the theory. I am very moved, and I am eating it now.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "his": {
+    "who": "b",
+    "say": "You cannot bid that! Judit, can one bid that? ... She is thinking about it. That is dangerous.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hundred": {
+    "who": "b",
+    "say": "Then I say ninety-nine. And now you owe Judit ninety-nine coffees. You see, that is how people learn it.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Say who gets the first place",
+   "flag": "first"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "An online supermarket. Somebody types \"milk\". At the very top: dog food, because it bid the most, 90 cents. The milk bid 40. Judit says: the highest bid wins. I say: over my dead body. And you?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "How often does somebody who wants milk click on dog food? Bid times that. Then milk wins.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "first",
+      "then": "times"
+     },
+     {
+      "text": "The lady has a cat. Dog food should not be allowed into the auction for milk at all.",
+      "tone": "bold",
+      "secret": "h_milk",
+      "add": {
+       "craft": 11,
+       "nerve": 2
+      },
+      "sets": [
+       "first",
+       "homework"
+      ],
+      "then": "cat"
+     },
+     {
+      "text": "The highest bid. Those are the rules.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "nerve": -2
+      },
+      "then": "rules"
+     },
+     {
+      "text": "Both. One on top, and the other one on top of that.",
+      "tone": "bluff",
+      "add": {
+       "craft": -3,
+       "fit": -3
+      },
+      "then": "both"
+     }
+    ]
+   },
+   "times": {
+    "who": "a",
+    "say": "Ninety cents times almost never is almost nothing. And forty times often is dinner. I knew that. I only wanted him to have to say it himself.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "cat": {
+    "who": "b",
+    "say": "She HAS a cat! Somebody looks at posters! First sort out what belongs here, and only then hold the auction. Thank you!",
+    "do": "nod",
+    "shot": "close"
+   },
+   "rules": {
+    "who": "b",
+    "say": "For a week. Then nobody types \"milk\" there any more, they go down to the shop on the corner. And whom do you auction then?",
+    "do": "think",
+    "shot": "close"
+   },
+   "both": {
+    "who": "a",
+    "say": "We have seen shops where the first six places are adverts. One scrolls for the milk as if one were digging for it.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "I search for something, and there is something at the top. Is it there because it is the best, or because somebody paid? I build it, and at home I ask myself the same. Do you want to live in a shop like that?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "If it says \"advert\" on it, large enough, and it is also what I was looking for: yes.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 5
+      },
+      "then": "label"
+     },
+     {
+      "text": "In the corner shop the best shelf has been paid for since forever. Only there nobody tells you.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "shelf"
+     },
+     {
+      "text": "Personalised advertising is a service for the customer.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -4
+      },
+      "then": "service"
+     },
+     {
+      "text": "Only if the desk by the window is still free.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "desk"
+     }
+    ]
+   },
+   "label": {
+    "who": "b",
+    "say": "\"Large enough.\" We talked about that word for one whole afternoon. In pixels. I won by two.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "shelf": {
+    "who": "a",
+    "say": "Eye level is buy level. My grandfather sold olives, and he had to bring somebody a ham every year for the good shelf.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "service": {
+    "who": "b",
+    "say": "Say that to somebody who bought a refrigerator and has been shown refrigerators for a month since then.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "desk": {
+    "who": "a",
+    "say": "It is up again on the first of January. Start saving.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your questions! The first one is free. For the second one we take bids.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "When did you last tell a shop to show fewer adverts?",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 5
+      },
+      "sets": "asked",
+      "then": "fewer"
+     },
+     {
+      "text": "Ninety was bid and 41 was paid. I have got an hour. Why?",
+      "tone": "honest",
+      "secret": "h_second",
+      "add": {
+       "craft": 9
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "why"
+     },
+     {
+      "text": "What would it cost to swap desks with Kerim?",
+      "tone": "funny",
+      "secret": "h_window",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "swap"
+     },
+     {
+      "text": "Do you know who really ate the croissant this morning?",
+      "tone": "funny",
+      "secret": "h_croissant",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "barman"
+     },
+     {
+      "text": "How do you see the market developing?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "market"
+     }
+    ]
+   },
+   "fewer": {
+    "who": "b",
+    "say": "In the autumn. One place less at the top. They were cross for three weeks. Then the people came back, and with them the money.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "why": {
+    "who": "a",
+    "say": "Because the next one was worth 40, plus one cent! So nobody has to guess, nobody has to bluff. Sit closer. Kerim, cancel my lunch.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "swap": {
+    "who": "b",
+    "say": "I would pay you. Seriously. Nobody ever knocks at my desk, they only knock beside it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "barman": {
+    "who": "a",
+    "say": "The BARMAN? We had nine bids! That is ... that is a completely different kind of auction.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "market": {
+    "who": "a",
+    "say": "Upwards, sideways, and at the end of the month hectic.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Going once, going twice ... sold! To us! We would have offered more, but I am not going to tell you that, second price."
+  },
+  {
+   "who": "b",
+   "say": "I am glad. And there is a croissant with your name on it tomorrow, not up for auction. I will hide it."
+  }
+ ],
  "failed": {
-  "craft": {"who":"a","say":"No, not this round. You looked at the bid and forgot the person who was looking for milk. Search for ten things in ten shops tonight and write down what is at the top, and why. It ruins shopping. It helps.","why":"They liked you, but you saw the bid and not the shopper."},
-  "fit": {"who":"b","say":"It is a no, I am sorry. Judit and I quarrel all day long because we both want the lady to find her milk. With you I had the feeling that you wanted to win the quarrel.","why":"They believe that you can do the work. They quarrel here for the milk, not for the point."},
-  "nerve": {"who":"a","say":"I said \"highest bid wins\" with great conviction, and it was nonsense, on purpose! And you nodded! Next time you shout \"dog food!\" at me. Loudly. I look forward to it.","why":"You noticed that it was nonsense, and you nodded all the same."} },
- "open": ["software","data","sales"],
- "jobs": []
+  "craft": {
+   "who": "a",
+   "say": "No, not this round. You looked at the bid and forgot the person who was looking for milk. Search for ten things in ten shops tonight and write down what is at the top, and why. It ruins shopping. It helps.",
+   "why": "They liked you, but you saw the bid and not the shopper."
+  },
+  "fit": {
+   "who": "b",
+   "say": "It is a no, I am sorry. Judit and I quarrel all day long because we both want the lady to find her milk. With you I had the feeling that you wanted to win the quarrel.",
+   "why": "They believe that you can do the work. They quarrel here for the milk, not for the point."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "I said \"highest bid wins\" with great conviction, and it was nonsense, on purpose! And you nodded! Next time you shout \"dog food!\" at me. Loudly. I look forward to it.",
+   "why": "You noticed that it was nonsense, and you nodded all the same."
+  }
+ },
+ "open": [
+  "software",
+  "data",
+  "sales"
+ ],
+ "jobs": [],
+ "color": "#4f4af7"
 }

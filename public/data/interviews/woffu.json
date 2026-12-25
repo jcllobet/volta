@@ -1,65 +1,446 @@
 {
- "id": "woffu", "name": "Woffu", "seen": "2026-12-25", "site": "https://woffu.com/es/", "room": "loft", "gift": "mug",
- "facts": ["Holidays, absences, shifts and working hours for teams, on the telephone, too (woffu.com)","More than 4,500 firms use it (woffu.com)","For logistics, industry and schools with changing shifts (woffu.com)","Helps firms to keep the rules on recording working hours (woffu.com)","Office in Carrer de Mèxic (address)"],
- "slots": { "product":"the holiday calendar","customer":"a printing works in Mataró","customers":"HR teams","mishap":"the whole kitchen has the same week off" },
+ "id": "woffu",
+ "name": "Woffu",
+ "seen": "2026-12-25",
+ "site": "https://woffu.com/es/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "Holidays, absences, shifts and working hours for teams, on the telephone, too (woffu.com)",
+  "More than 4,500 firms use it (woffu.com)",
+  "For logistics, industry and schools with changing shifts (woffu.com)",
+  "Helps firms to keep the rules on recording working hours (woffu.com)",
+  "Office in Carrer de Mèxic (address)"
+ ],
+ "slots": {
+  "product": "the holiday calendar",
+  "customer": "a printing works in Mataró",
+  "customers": "HR teams",
+  "mishap": "the whole kitchen has the same week off"
+ },
  "people": {
-  "a": { "cast":"office_man","name":"Domènec Giner","title":"Runs the calendar","voice":{"gender":"m","age":49,"accent":"Mataró","mood":"organised, mild, never takes the bridge days"} },
-  "b": { "cast":"hs-lena","name":"Lena Eriksen","title":"Settles August","voice":{"gender":"f","age":38,"accent":"Aarhus, twelve years in Barcelona","mood":"straightforward, amused by local customs"} } },
- "receptionist": { "cast":"suit_man","name":"Isidre" },
- "posters": ["August is full. Hello?","It is 17:59. Go home.","Bridge day? Me first!"], "board": "Who goes when, and who asks?",
+  "a": {
+   "cast": "office_man",
+   "name": "Domènec Giner",
+   "title": "Runs the calendar",
+   "voice": {
+    "gender": "m",
+    "age": 49,
+    "accent": "Mataró",
+    "mood": "organised, mild, never takes the bridge days"
+   }
+  },
+  "b": {
+   "cast": "hs-lena",
+   "name": "Lena Eriksen",
+   "title": "Settles August",
+   "voice": {
+    "gender": "f",
+    "age": 38,
+    "accent": "Aarhus, twelve years in Barcelona",
+    "mood": "straightforward, amused by local customs"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Isidre"
+ },
+ "posters": [
+  "August is full. Hello?",
+  "It is 17:59. Go home.",
+  "Bridge day? Me first!"
+ ],
+ "board": "Who goes when, and who asks?",
  "goals": [],
  "hints": [
-  { "id":"h_bridge","where":"desk","text":"Isidre at the desk: \"On the second of January at 00:01 they all want the same Friday in December. Lena stays up for that. With popcorn.\"" },
-  { "id":"h_aunt","where":"bar","text":"A colleague: \"The most honest reason for a day off that we ever had was: 'I am not ill. The sea is flat.' It was approved. It hangs over the coffee.\"" },
-  { "id":"h_dom","where":"demo","text":"A calendar with coloured bars for everybody. One line is empty, from January to December: D. Giner. Somebody has put a parasol on it and three question marks." },
-  { "id":"h_exit","where":"poster","text":"\"It is 17:59. Go home.\" Somebody has written below it: \"And the one who hung this up at 21:40?\" Below that: \"I know. D.\"" } ],
- "hello": { "nodes": {
-  "q": { "who":"a","say":"Good morning! You are four minutes early. Now I have a professional question: does this conversation count as working time? For you, for us, for everybody? And from when? From the bell, or from the chair?","do":"stand shake","shot":"over", "options": [
-   { "text":"For you, yes. For me, I hope, retroactively.","tone":"honest","add":{"craft":2,"fit":6,"nerve":1},"then":"retro" },
-   { "text":"From the moment one has to be there. So from the bell. And the stairs count as well.","tone":"bold","add":{"craft":6,"nerve":5},"then":"bell" },
-   { "text":"From the coffee. Before that nobody here is legally awake.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"coffee" },
-   { "text":"I do not look at the clock when I work.","tone":"safe","add":{"craft":-1,"fit":-4,"nerve":-4},"then":"clock" }] },
-  "retro": { "who":"b","say":"I would approve that. There is a button for it. Nobody has ever pressed it with so much charm.","do":"laugh","shot":"close" },
-  "bell": { "who":"a","say":"The stairs! With us it is forty-two steps. There was a warehouse that argued for two years about the way from the gate to the locker. It was six minutes. Six minutes, times three hundred people.","do":"nod","shot":"close" },
-  "coffee": { "who":"b","say":"In Denmark one starts at eight. Here one also starts at eight. But here \"start\" is a much more beautiful word.","do":"laugh","shot":"close" },
-  "clock": { "who":"a","say":"Then somebody else has to do it for you. Usually it is a person at home with the dinner.","do":"think","shot":"close" } } },
- "case": { "goal": { "text":"Give out the August weeks fairly","flag":"why" }, "nodes": {
-  "q": { "who":"b","say":"A printing works. Three people, one machine that must not stand still. All three want the second and third week of August. One was first, one has been there the longest, one has children who are off school. Who gets it?","do":"point","shot":"board","seconds":22, "options": [
-   { "text":"First ask what each of them really needs. Perhaps for one of them it is only three days, and a wedding.","tone":"honest","add":{"craft":9,"fit":3},"sets":"why","then":"ask" },
-   { "text":"A rule that is known before anybody asks: whoever had it last year is last in the queue this year.","tone":"bold","add":{"craft":8,"nerve":4},"sets":"why","then":"rule" },
-   { "text":"Whoever asked first gets it. That is fair.","tone":"safe","add":{"craft":-5,"fit":-2,"nerve":-1},"then":"first" },
-   { "text":"The machine. It has not had a day off for nine years.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"machine" }] },
-  "ask": { "who":"b","say":"One wanted to go to his village festival. Two days! He had written down two weeks because he thought that one had to. After that it took us four minutes.","do":"nod","shot":"close" },
-  "rule": { "who":"a","say":"And written down in January, when it is cold and everybody is reasonable. In June nobody is reasonable any more. In June they have already paid for the flat.","do":"nod","shot":"close" },
-  "first": { "who":"b","say":"Then the one with the fastest thumb always wins. For six years it has been a certain Òscar. He does not even like the beach.","do":"laugh","shot":"close" },
-  "machine": { "who":"a","say":"It did take one. In the middle of August, all by itself. After that we had the discussion again, with other feelings.","do":"laugh","shot":"close" } } },
- "doubt": { "nodes": {
-  "q": { "who":"a","say":"Some people hear \"recording working hours\" and think of a man with a whistle. Others think: at last somebody sees that I am still here at eight. It is the same button. What are we, control or protection?","do":"think","shot":"close", "options": [
-   { "text":"That depends on who gets to see the hours first. If it is the person themselves, then it is protection.","tone":"honest","add":{"craft":5,"fit":4,"nerve":1},"then":"self" },
-   { "text":"Control, as long as nothing happens with the eight o'clocks. Somebody has to go there and say: go home.","tone":"bold","add":{"craft":2,"fit":1,"nerve":7},"then":"eight" },
-   { "text":"Who hung up the sign at 21:40? I would begin with him.","tone":"honest","secret":"h_exit","add":{"craft":1,"fit":6,"nerve":3},"sets":"homework","then":"sign" },
-   { "text":"Transparency is good for everybody.","tone":"safe","add":{"fit":-6,"nerve":-3},"then":"trans" }] },
-  "self": { "who":"b","say":"That is the first page. Your own week, before anybody else sees it. A lady wrote to us: \"I did not know that I worked on Sundays.\" She had thought that it was only e-mail.","do":"nod","shot":"close" },
-  "eight": { "who":"a","say":"A good customer does that. He gets a list of late lamps, and he does not write an e-mail. He goes there with somebody's coat over his arm.","do":"nod","shot":"close" },
-  "sign": { "who":"a","say":"... Yes. Isidre asked me about that as well. I said that I had been in the middle of something. That is what they all say. I have read four thousand of those reasons.","do":"think","shot":"close" },
-  "trans": { "who":"b","say":"A window is transparent, too. It depends on who is standing outside.","do":"coffee","shot":"close" } } },
- "yours": { "nodes": {
-  "q": { "who":"b","say":"Your questions. We finish on the dot. That is the only luxury in this house, and I insist on it.","do":"sit","shot":"two", "options": [
-   { "text":"Domènec, when are you going on holiday?","tone":"bold","secret":"h_dom","add":{"fit":5,"nerve":6},"sets":["asked","homework"],"then":"dom" },
-   { "text":"Is the sea flat today?","tone":"funny","secret":"h_aunt","add":{"fit":8},"sets":["asked","laughed","homework"],"then":"sea" },
-   { "text":"What does one see on the second of January at 00:01?","tone":"honest","secret":"h_bridge","add":{"craft":5,"fit":5},"sets":["asked","homework"],"then":"jan" },
-   { "text":"What is the hardest shift plan you have ever seen?","tone":"honest","add":{"craft":6,"fit":2},"sets":"asked","then":"plan" },
-   { "text":"How many days of holiday are there?","tone":"safe","add":{"fit":1,"nerve":-6},"then":"days" }] },
-  "dom": { "who":"b","say":"Thank you. THANK YOU. I have been asking that since spring. Say a date, Domènec. We have a witness.","do":"laugh","shot":"close" },
-  "sea": { "who":"a","say":"Wait. ... Isidre? ... Like a mirror, he says. I am afraid we have to hurry up a little.","do":"laugh","shot":"close" },
-  "jan": { "who":"b","say":"Hope. Four and a half thousand firms, and in every one of them somebody is sitting in the dark with a telephone, pressing. I find that the most human thing in our data.","do":"nod","shot":"close" },
-  "plan": { "who":"a","say":"A bakery with twins. One works nights, the other one early, and once a month they swap without telling anybody. The hours were always right. The names never were.","do":"laugh","shot":"close" },
-  "days": { "who":"b","say":"Enough, and you have to take them. Look at him. I am having to learn that this is the difficult half.","do":"coffee","shot":"close" } } },
- "hired": [ { "who":"b","say":"Approved. No conflict in the calendar, no overlap. You begin on the first, and in August you are last in the queue." }, { "who":"a","say":"And if I am not here on that day: I am on holiday. I have just pressed the button. Your fault." } ],
+  {
+   "id": "h_bridge",
+   "where": "desk",
+   "text": "Isidre at the desk: \"On the second of January at 00:01 they all want the same Friday in December. Lena stays up for that. With popcorn.\""
+  },
+  {
+   "id": "h_aunt",
+   "where": "bar",
+   "text": "A colleague: \"The most honest reason for a day off that we ever had was: 'I am not ill. The sea is flat.' It was approved. It hangs over the coffee.\""
+  },
+  {
+   "id": "h_dom",
+   "where": "demo",
+   "text": "A calendar with coloured bars for everybody. One line is empty, from January to December: D. Giner. Somebody has put a parasol on it and three question marks."
+  },
+  {
+   "id": "h_exit",
+   "where": "poster",
+   "text": "\"It is 17:59. Go home.\" Somebody has written below it: \"And the one who hung this up at 21:40?\" Below that: \"I know. D.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Good morning! You are four minutes early. Now I have a professional question: does this conversation count as working time? For you, for us, for everybody? And from when? From the bell, or from the chair?",
+    "do": "stand shake",
+    "shot": "over",
+    "options": [
+     {
+      "text": "For you, yes. For me, I hope, retroactively.",
+      "tone": "honest",
+      "add": {
+       "craft": 2,
+       "fit": 6,
+       "nerve": 1
+      },
+      "then": "retro"
+     },
+     {
+      "text": "From the moment one has to be there. So from the bell. And the stairs count as well.",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 5
+      },
+      "then": "bell"
+     },
+     {
+      "text": "From the coffee. Before that nobody here is legally awake.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "coffee"
+     },
+     {
+      "text": "I do not look at the clock when I work.",
+      "tone": "safe",
+      "add": {
+       "craft": -1,
+       "fit": -4,
+       "nerve": -4
+      },
+      "then": "clock"
+     }
+    ]
+   },
+   "retro": {
+    "who": "b",
+    "say": "I would approve that. There is a button for it. Nobody has ever pressed it with so much charm.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bell": {
+    "who": "a",
+    "say": "The stairs! With us it is forty-two steps. There was a warehouse that argued for two years about the way from the gate to the locker. It was six minutes. Six minutes, times three hundred people.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "coffee": {
+    "who": "b",
+    "say": "In Denmark one starts at eight. Here one also starts at eight. But here \"start\" is a much more beautiful word.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "clock": {
+    "who": "a",
+    "say": "Then somebody else has to do it for you. Usually it is a person at home with the dinner.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Give out the August weeks fairly",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A printing works. Three people, one machine that must not stand still. All three want the second and third week of August. One was first, one has been there the longest, one has children who are off school. Who gets it?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "First ask what each of them really needs. Perhaps for one of them it is only three days, and a wedding.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "why",
+      "then": "ask"
+     },
+     {
+      "text": "A rule that is known before anybody asks: whoever had it last year is last in the queue this year.",
+      "tone": "bold",
+      "add": {
+       "craft": 8,
+       "nerve": 4
+      },
+      "sets": "why",
+      "then": "rule"
+     },
+     {
+      "text": "Whoever asked first gets it. That is fair.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -2,
+       "nerve": -1
+      },
+      "then": "first"
+     },
+     {
+      "text": "The machine. It has not had a day off for nine years.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "machine"
+     }
+    ]
+   },
+   "ask": {
+    "who": "b",
+    "say": "One wanted to go to his village festival. Two days! He had written down two weeks because he thought that one had to. After that it took us four minutes.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "rule": {
+    "who": "a",
+    "say": "And written down in January, when it is cold and everybody is reasonable. In June nobody is reasonable any more. In June they have already paid for the flat.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "first": {
+    "who": "b",
+    "say": "Then the one with the fastest thumb always wins. For six years it has been a certain Òscar. He does not even like the beach.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "machine": {
+    "who": "a",
+    "say": "It did take one. In the middle of August, all by itself. After that we had the discussion again, with other feelings.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Some people hear \"recording working hours\" and think of a man with a whistle. Others think: at last somebody sees that I am still here at eight. It is the same button. What are we, control or protection?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That depends on who gets to see the hours first. If it is the person themselves, then it is protection.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 4,
+       "nerve": 1
+      },
+      "then": "self"
+     },
+     {
+      "text": "Control, as long as nothing happens with the eight o'clocks. Somebody has to go there and say: go home.",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "fit": 1,
+       "nerve": 7
+      },
+      "then": "eight"
+     },
+     {
+      "text": "Who hung up the sign at 21:40? I would begin with him.",
+      "tone": "honest",
+      "secret": "h_exit",
+      "add": {
+       "craft": 1,
+       "fit": 6,
+       "nerve": 3
+      },
+      "sets": "homework",
+      "then": "sign"
+     },
+     {
+      "text": "Transparency is good for everybody.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -3
+      },
+      "then": "trans"
+     }
+    ]
+   },
+   "self": {
+    "who": "b",
+    "say": "That is the first page. Your own week, before anybody else sees it. A lady wrote to us: \"I did not know that I worked on Sundays.\" She had thought that it was only e-mail.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "eight": {
+    "who": "a",
+    "say": "A good customer does that. He gets a list of late lamps, and he does not write an e-mail. He goes there with somebody's coat over his arm.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sign": {
+    "who": "a",
+    "say": "... Yes. Isidre asked me about that as well. I said that I had been in the middle of something. That is what they all say. I have read four thousand of those reasons.",
+    "do": "think",
+    "shot": "close"
+   },
+   "trans": {
+    "who": "b",
+    "say": "A window is transparent, too. It depends on who is standing outside.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your questions. We finish on the dot. That is the only luxury in this house, and I insist on it.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Domènec, when are you going on holiday?",
+      "tone": "bold",
+      "secret": "h_dom",
+      "add": {
+       "fit": 5,
+       "nerve": 6
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "dom"
+     },
+     {
+      "text": "Is the sea flat today?",
+      "tone": "funny",
+      "secret": "h_aunt",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "sea"
+     },
+     {
+      "text": "What does one see on the second of January at 00:01?",
+      "tone": "honest",
+      "secret": "h_bridge",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "jan"
+     },
+     {
+      "text": "What is the hardest shift plan you have ever seen?",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "sets": "asked",
+      "then": "plan"
+     },
+     {
+      "text": "How many days of holiday are there?",
+      "tone": "safe",
+      "add": {
+       "fit": 1,
+       "nerve": -6
+      },
+      "then": "days"
+     }
+    ]
+   },
+   "dom": {
+    "who": "b",
+    "say": "Thank you. THANK YOU. I have been asking that since spring. Say a date, Domènec. We have a witness.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sea": {
+    "who": "a",
+    "say": "Wait. ... Isidre? ... Like a mirror, he says. I am afraid we have to hurry up a little.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "jan": {
+    "who": "b",
+    "say": "Hope. Four and a half thousand firms, and in every one of them somebody is sitting in the dark with a telephone, pressing. I find that the most human thing in our data.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "plan": {
+    "who": "a",
+    "say": "A bakery with twins. One works nights, the other one early, and once a month they swap without telling anybody. The hours were always right. The names never were.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "days": {
+    "who": "b",
+    "say": "Enough, and you have to take them. Look at him. I am having to learn that this is the difficult half.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Approved. No conflict in the calendar, no overlap. You begin on the first, and in August you are last in the queue."
+  },
+  {
+   "who": "a",
+   "say": "And if I am not here on that day: I am on holiday. I have just pressed the button. Your fault."
+  }
+ ],
  "failed": {
-  "craft": { "who":"b","say":"Not approved. You gave out the weeks before you had asked who needed what. It is nearly always less than they write down. Plan a dinner for seven friends once. Then submit it again.","why":"They liked you, but you decided before you knew what people needed." },
-  "fit": { "who":"a","say":"You were on time and complete. But behind every line in our calendar there is a wedding, a village or a flat sea, and you never asked about one. It is a no, with regret.","why":"They saw your order. They missed the interest in the reasons." },
-  "nerve": { "who":"b","say":"I wanted to give you all the bridge days of the team, just like that, and you said: \"Super.\" The other six are standing behind the door. One has to be able to say that something is not fair. Not yet.","why":"You accepted something that was unfair to the others." } },
+  "craft": {
+   "who": "b",
+   "say": "Not approved. You gave out the weeks before you had asked who needed what. It is nearly always less than they write down. Plan a dinner for seven friends once. Then submit it again.",
+   "why": "They liked you, but you decided before you knew what people needed."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You were on time and complete. But behind every line in our calendar there is a wedding, a village or a flat sea, and you never asked about one. It is a no, with regret.",
+   "why": "They saw your order. They missed the interest in the reasons."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "I wanted to give you all the bridge days of the team, just like that, and you said: \"Super.\" The other six are standing behind the door. One has to be able to say that something is not fair. Not yet.",
+   "why": "You accepted something that was unfair to the others."
+  }
+ },
  "jobs": [],
- "open": ["customers","sales","people"]
+ "open": [
+  "customers",
+  "sales",
+  "people"
+ ],
+ "color": "#1b34cc"
 }

@@ -1,65 +1,441 @@
 {
- "id": "trioteca", "name": "TRIOTECA", "seen": "2026-12-25", "site": "https://trioteca.com/", "room": "glass", "gift": "mug",
- "facts": ["Finds and negotiates mortgages; the service is free for the customer (trioteca.com)", "More than 12,000 families; works with the banks and is not one itself (trioteca.com)", "Helps with new mortgages and with improving old ones (trioteca.com)", "Has an express service for people who have already paid a deposit (trioteca.com)"],
- "slots": {"product": "the search for a mortgage", "customer": "a cook who is buying a flat in Sants", "customers": "home buyers", "mishap": "the bank asks for the same payslip a third time"},
+ "id": "trioteca",
+ "name": "TRIOTECA",
+ "seen": "2026-12-25",
+ "site": "https://trioteca.com/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Finds and negotiates mortgages; the service is free for the customer (trioteca.com)",
+  "More than 12,000 families; works with the banks and is not one itself (trioteca.com)",
+  "Helps with new mortgages and with improving old ones (trioteca.com)",
+  "Has an express service for people who have already paid a deposit (trioteca.com)"
+ ],
+ "slots": {
+  "product": "the search for a mortgage",
+  "customer": "a cook who is buying a flat in Sants",
+  "customers": "home buyers",
+  "mishap": "the bank asks for the same payslip a third time"
+ },
  "people": {
-  "a": {"cast": "fac-nuria", "name": "Sílvia Blasco", "title": "Runs the advisers", "voice": {"gender": "f", "age": 40, "accent": "Barcelona", "mood": "composed, warm, translates bank into human"}},
-  "b": {"cast": "hoodie_man", "name": "Adrià Zapata", "title": "Negotiates with the banks", "voice": {"gender": "m", "age": 31, "accent": "Badalona", "mood": "charming, tenacious, on hold half of his life"}} },
- "receptionist": {"cast": "linen_woman", "name": "Remei"},
- "posters": ["Read the insurance", "Euribor is not a dog", "Keys before curtains"], "board": "Signed? Then breathe",
+  "a": {
+   "cast": "fac-nuria",
+   "name": "Sílvia Blasco",
+   "title": "Runs the advisers",
+   "voice": {
+    "gender": "f",
+    "age": 40,
+    "accent": "Barcelona",
+    "mood": "composed, warm, translates bank into human"
+   }
+  },
+  "b": {
+   "cast": "student_m",
+   "name": "Adrià Zapata",
+   "title": "Negotiates with the banks",
+   "voice": {
+    "gender": "m",
+    "age": 31,
+    "accent": "Badalona",
+    "mood": "charming, tenacious, on hold half of his life"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Remei"
+ },
+ "posters": [
+  "Read the insurance",
+  "Euribor is not a dog",
+  "Keys before curtains"
+ ],
+ "board": "Signed? Then breathe",
  "goals": [],
  "hints": [
-  {"id": "h_insurance", "where": "poster", "text": "\"Read the insurance.\" An offer hangs under glass. The interest is printed very big. In red pencil somebody has added five little lines together: home, life, card, alarm, pension. The sum is underlined three times."},
-  {"id": "h_hold", "where": "demo", "text": "On the screen a list of banks, and beside each of them the hold music: \"Bank 1: Vivaldi. Bank 2: Vivaldi, faster. Bank 3: silence, do not trust it.\""},
-  {"id": "h_keys", "where": "desk", "text": "Remei at the desk: \"There is a bowl of old keys upstairs. Whoever gets their flat brings us the key of the old one. Nobody ever told them to. It just began.\""},
-  {"id": "h_curtains", "where": "bar", "text": "A voice from the kitchen: \"They had bought the curtains before the bank had said yes. Eleven metres of velvet. Adrià got the mortgage because he could not bear the thought of the curtains.\""} ],
- "hello": { "nodes": {
-  "q": {"who": "b", "say": "Pst! Come in, sit down. I have been on hold for twenty-six minutes. If you hear somebody say \"good morning\", shout. What did you do the last time somebody kept you waiting?", "do": "phone", "shot": "wide", "options": [
-   {"text": "I wrote down the three things that I had to ask, so that I did not forget them from joy when somebody picked up.", "tone": "honest", "add": {"fit": 6, "craft": 2}, "then": "list"},
-   {"text": "I rang the branch with my other phone and asked for the person by name.", "tone": "bold", "add": {"nerve": 6, "craft": 2}, "then": "other"},
-   {"text": "I learnt the second voice. By the end it was quite nice.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "sing"},
-   {"text": "I hung up and wrote an e-mail.", "tone": "safe", "add": {"fit": -2, "nerve": -4}, "then": "hang"}] },
-  "list": {"who": "a", "say": "From joy, yes. When they finally pick up, half of the people say \"Oh, sorry, I did not want to disturb you\".", "do": "nod", "shot": "close"},
-  "other": {"who": "b", "say": "... With the other phone. Sílvia. For four years I have been sitting here with one phone.", "do": "laugh", "shot": "close"},
-  "sing": {"who": "b", "say": "... Second movement? Me, too! There is a place where the oboe comes in, and it always cuts you off just before. It is torture.", "do": "laugh", "shot": "close"},
-  "hang": {"who": "a", "say": "It is still lying there, the e-mail. Beside the ones from 2019. They keep each other company.", "do": "think", "shot": "close"} } },
- "case": { "goal": {"text": "Compare what the two offers really cost", "flag": "total"}, "nodes": {
-  "q": {"who": "a", "say": "A couple. Deposit paid, three weeks left. Two offers. Bank A: 2.1 per cent, with home insurance, life insurance, an alarm and a credit card. Bank B: 2.4 per cent, with nothing. They are beaming: \"A, of course!\" And you?", "do": "point", "shot": "screen", "seconds": 25, "options": [
-   {"text": "We add it up over the whole year, with the insurance. What does the loan cost, and what does everything together cost?", "tone": "honest", "add": {"craft": 10, "fit": 2}, "sets": "total", "then": "sum"},
-   {"text": "Get the red pencil. Five little lines, and then we look at that 2.1 again. And do they need an alarm at all?", "tone": "bold", "secret": "h_insurance", "add": {"craft": 10, "nerve": 4}, "sets": ["total", "homework"], "then": "red"},
-   {"text": "A is lower. In the end it is their decision.", "tone": "safe", "add": {"craft": -4, "nerve": -1}, "then": "lower"},
-   {"text": "Take whichever answers faster. Three weeks are nothing.", "tone": "bluff", "add": {"craft": -6, "fit": -1}, "then": "fast"}] },
-  "sum": {"who": "b", "say": "B was cheaper. By six hundred euros a year. She looked at him and said: \"That is the holiday.\" He looked at the alarm for a bit longer.", "do": "nod", "shot": "close"},
-  "red": {"who": "a", "say": "On the fourth floor! Without a lift! Any burglar who gets up there first needs a glass of water. They took B.", "do": "laugh", "shot": "close"},
-  "lower": {"who": "b", "say": "It is their decision. But they came to us, so that they do not decide on the basis of the big number.", "do": "think", "shot": "close"},
-  "fast": {"who": "b", "say": "Three weeks are enough if somebody makes phone calls. That is me. That is what the twenty-six minutes are for.", "do": "frown", "shot": "close"} } },
- "doubt": { "nodes": {
-  "q": {"who": "a", "say": "On our door it says that the service is free. And the clever ones look at me and ask: \"Then who is paying you?\" They are right to ask. How would you answer?", "do": "lean", "shot": "close", "options": [
-   {"text": "Before they ask. Who pays us, how much, and that they may compare it. In the first minute and not in the last one.", "tone": "honest", "add": {"fit": 5, "craft": 5}, "then": "first"},
-   {"text": "Exactly as it is. And show them an offer as well that we do not earn anything from, if it is better.", "tone": "bold", "add": {"nerve": 9}, "then": "both"},
-   {"text": "That they need not worry about that.", "tone": "safe", "add": {"fit": -5, "nerve": -3}, "then": "worry"},
-   {"text": "Vivaldi.", "tone": "funny", "add": {"fit": 5, "nerve": 1}, "sets": "laughed", "then": "vivaldi"}] },
-  "first": {"who": "a", "say": "In the first minute. It costs you two customers out of a hundred. The other ninety-eight then hand you their payslips without a stomach ache.", "do": "nod", "shot": "close"},
-  "both": {"who": "b", "say": "I did that once. He went to that bank, signed there, and sent us his sister, two cousins and a priest.", "do": "think", "shot": "close"},
-  "worry": {"who": "a", "say": "It is the biggest signature of their lives. They worry when I say good morning. They are supposed to.", "do": "frown", "shot": "close"},
-  "vivaldi": {"who": "b", "say": "If only he did! I would be rich! I would buy the bank and change the music.", "do": "laugh", "shot": "close"} } },
- "yours": { "nodes": {
-  "q": {"who": "a", "say": "And now you may put us on hold for once. Ask in peace. We have nowhere to go, he is still in the queue.", "do": "sit", "shot": "two", "options": [
-   {"text": "Did the velvet fit?", "tone": "funny", "secret": "h_curtains", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "velvet"},
-   {"text": "What is wrong with Bank 3?", "tone": "honest", "secret": "h_hold", "add": {"craft": 7, "fit": 3}, "sets": ["asked", "homework"], "then": "silence"},
-   {"text": "When do you tell people that they should not buy the flat?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "nope"},
-   {"text": "What are you going to do with all the keys?", "tone": "honest", "secret": "h_keys", "add": {"fit": 6}, "sets": ["asked", "homework"], "then": "keys"},
-   {"text": "What will the Euribor do next year?", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "rate"}] },
-  "velvet": {"who": "b", "say": "Forty centimetres too long. They have been lying on the floor like a bride since then. I was at the housewarming. I was not allowed to say anything.", "do": "laugh", "shot": "close"},
-  "silence": {"who": "b", "say": "You do not know whether you are still there. Once I spoke to nobody for eleven minutes. I had told nobody everything about my weekend.", "do": "think", "shot": "close"},
-  "nope": {"who": "a", "say": "When they stop talking about the flat and only talk about the instalment. Then I put the pen away and make coffee. Three of them wrote to me later. All three of them say thank you.", "do": "nod", "shot": "close"},
-  "keys": {"who": "a", "say": "I do not know. Adrià wants to make a lamp out of them. I would like to leave them lying there. Sometimes somebody comes who is afraid, and I push the bowl over to them.", "do": "think", "shot": "close"},
-  "rate": {"who": "b", "say": "If I knew that, I would be on a boat. But I would still be on hold.", "do": "laugh", "shot": "close"} } },
- "hired": [{"who": "a", "say": "Approved. Without an alarm, without a card, no insurance required. Read it in peace, and then sign. Then breathe."}, {"who": "b", "say": "You have ... good morning! Yes! No, do not hang up! ... Sorry. Yes to you, too! To both of you! What a day!"}],
+  {
+   "id": "h_insurance",
+   "where": "poster",
+   "text": "\"Read the insurance.\" An offer hangs under glass. The interest is printed very big. In red pencil somebody has added five little lines together: home, life, card, alarm, pension. The sum is underlined three times."
+  },
+  {
+   "id": "h_hold",
+   "where": "demo",
+   "text": "On the screen a list of banks, and beside each of them the hold music: \"Bank 1: Vivaldi. Bank 2: Vivaldi, faster. Bank 3: silence, do not trust it.\""
+  },
+  {
+   "id": "h_keys",
+   "where": "desk",
+   "text": "Remei at the desk: \"There is a bowl of old keys upstairs. Whoever gets their flat brings us the key of the old one. Nobody ever told them to. It just began.\""
+  },
+  {
+   "id": "h_curtains",
+   "where": "bar",
+   "text": "A voice from the kitchen: \"They had bought the curtains before the bank had said yes. Eleven metres of velvet. Adrià got the mortgage because he could not bear the thought of the curtains.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Pst! Come in, sit down. I have been on hold for twenty-six minutes. If you hear somebody say \"good morning\", shout. What did you do the last time somebody kept you waiting?",
+    "do": "phone",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "I wrote down the three things that I had to ask, so that I did not forget them from joy when somebody picked up.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 2
+      },
+      "then": "list"
+     },
+     {
+      "text": "I rang the branch with my other phone and asked for the person by name.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "then": "other"
+     },
+     {
+      "text": "I learnt the second voice. By the end it was quite nice.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "sing"
+     },
+     {
+      "text": "I hung up and wrote an e-mail.",
+      "tone": "safe",
+      "add": {
+       "fit": -2,
+       "nerve": -4
+      },
+      "then": "hang"
+     }
+    ]
+   },
+   "list": {
+    "who": "a",
+    "say": "From joy, yes. When they finally pick up, half of the people say \"Oh, sorry, I did not want to disturb you\".",
+    "do": "nod",
+    "shot": "close"
+   },
+   "other": {
+    "who": "b",
+    "say": "... With the other phone. Sílvia. For four years I have been sitting here with one phone.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sing": {
+    "who": "b",
+    "say": "... Second movement? Me, too! There is a place where the oboe comes in, and it always cuts you off just before. It is torture.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hang": {
+    "who": "a",
+    "say": "It is still lying there, the e-mail. Beside the ones from 2019. They keep each other company.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Compare what the two offers really cost",
+   "flag": "total"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A couple. Deposit paid, three weeks left. Two offers. Bank A: 2.1 per cent, with home insurance, life insurance, an alarm and a credit card. Bank B: 2.4 per cent, with nothing. They are beaming: \"A, of course!\" And you?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 25,
+    "options": [
+     {
+      "text": "We add it up over the whole year, with the insurance. What does the loan cost, and what does everything together cost?",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": "total",
+      "then": "sum"
+     },
+     {
+      "text": "Get the red pencil. Five little lines, and then we look at that 2.1 again. And do they need an alarm at all?",
+      "tone": "bold",
+      "secret": "h_insurance",
+      "add": {
+       "craft": 10,
+       "nerve": 4
+      },
+      "sets": [
+       "total",
+       "homework"
+      ],
+      "then": "red"
+     },
+     {
+      "text": "A is lower. In the end it is their decision.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "nerve": -1
+      },
+      "then": "lower"
+     },
+     {
+      "text": "Take whichever answers faster. Three weeks are nothing.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "fit": -1
+      },
+      "then": "fast"
+     }
+    ]
+   },
+   "sum": {
+    "who": "b",
+    "say": "B was cheaper. By six hundred euros a year. She looked at him and said: \"That is the holiday.\" He looked at the alarm for a bit longer.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "red": {
+    "who": "a",
+    "say": "On the fourth floor! Without a lift! Any burglar who gets up there first needs a glass of water. They took B.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "lower": {
+    "who": "b",
+    "say": "It is their decision. But they came to us, so that they do not decide on the basis of the big number.",
+    "do": "think",
+    "shot": "close"
+   },
+   "fast": {
+    "who": "b",
+    "say": "Three weeks are enough if somebody makes phone calls. That is me. That is what the twenty-six minutes are for.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "On our door it says that the service is free. And the clever ones look at me and ask: \"Then who is paying you?\" They are right to ask. How would you answer?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Before they ask. Who pays us, how much, and that they may compare it. In the first minute and not in the last one.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 5
+      },
+      "then": "first"
+     },
+     {
+      "text": "Exactly as it is. And show them an offer as well that we do not earn anything from, if it is better.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "both"
+     },
+     {
+      "text": "That they need not worry about that.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "worry"
+     },
+     {
+      "text": "Vivaldi.",
+      "tone": "funny",
+      "add": {
+       "fit": 5,
+       "nerve": 1
+      },
+      "sets": "laughed",
+      "then": "vivaldi"
+     }
+    ]
+   },
+   "first": {
+    "who": "a",
+    "say": "In the first minute. It costs you two customers out of a hundred. The other ninety-eight then hand you their payslips without a stomach ache.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "both": {
+    "who": "b",
+    "say": "I did that once. He went to that bank, signed there, and sent us his sister, two cousins and a priest.",
+    "do": "think",
+    "shot": "close"
+   },
+   "worry": {
+    "who": "a",
+    "say": "It is the biggest signature of their lives. They worry when I say good morning. They are supposed to.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "vivaldi": {
+    "who": "b",
+    "say": "If only he did! I would be rich! I would buy the bank and change the music.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "And now you may put us on hold for once. Ask in peace. We have nowhere to go, he is still in the queue.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Did the velvet fit?",
+      "tone": "funny",
+      "secret": "h_curtains",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "velvet"
+     },
+     {
+      "text": "What is wrong with Bank 3?",
+      "tone": "honest",
+      "secret": "h_hold",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "silence"
+     },
+     {
+      "text": "When do you tell people that they should not buy the flat?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "nope"
+     },
+     {
+      "text": "What are you going to do with all the keys?",
+      "tone": "honest",
+      "secret": "h_keys",
+      "add": {
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "keys"
+     },
+     {
+      "text": "What will the Euribor do next year?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "rate"
+     }
+    ]
+   },
+   "velvet": {
+    "who": "b",
+    "say": "Forty centimetres too long. They have been lying on the floor like a bride since then. I was at the housewarming. I was not allowed to say anything.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "silence": {
+    "who": "b",
+    "say": "You do not know whether you are still there. Once I spoke to nobody for eleven minutes. I had told nobody everything about my weekend.",
+    "do": "think",
+    "shot": "close"
+   },
+   "nope": {
+    "who": "a",
+    "say": "When they stop talking about the flat and only talk about the instalment. Then I put the pen away and make coffee. Three of them wrote to me later. All three of them say thank you.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "keys": {
+    "who": "a",
+    "say": "I do not know. Adrià wants to make a lamp out of them. I would like to leave them lying there. Sometimes somebody comes who is afraid, and I push the bowl over to them.",
+    "do": "think",
+    "shot": "close"
+   },
+   "rate": {
+    "who": "b",
+    "say": "If I knew that, I would be on a boat. But I would still be on hold.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Approved. Without an alarm, without a card, no insurance required. Read it in peace, and then sign. Then breathe."
+  },
+  {
+   "who": "b",
+   "say": "You have ... good morning! Yes! No, do not hang up! ... Sorry. Yes to you, too! To both of you! What a day!"
+  }
+ ],
  "failed": {
-  "craft": {"who": "a", "say": "We cannot give you an approval today. You read quickly, and the important thing is in the small print. Take any contract that you have at home, and look for what is not in the big print. Bring it with you next time.", "why": "They liked you, but you went past the small print."},
-  "fit": {"who": "b", "say": "You know what you are doing, and you are quick. But the people who sit here hold hands under the table, and I heard little about that from you. We need somebody who sees the hands.", "why": "They believe that you can do the work. They were not sure that you would notice how nervous people are."},
-  "nerve": {"who": "a", "say": "The bank says \"that is our last offer\", and it never is. On the third call there is always something else. I believe that you would have stopped after the first one. Not yet.", "why": "They liked you, but they believe that you would accept the first \"last offer\"."} },
- "open": ["sales", "customers", "finance"],
- "jobs": []
+  "craft": {
+   "who": "a",
+   "say": "We cannot give you an approval today. You read quickly, and the important thing is in the small print. Take any contract that you have at home, and look for what is not in the big print. Bring it with you next time.",
+   "why": "They liked you, but you went past the small print."
+  },
+  "fit": {
+   "who": "b",
+   "say": "You know what you are doing, and you are quick. But the people who sit here hold hands under the table, and I heard little about that from you. We need somebody who sees the hands.",
+   "why": "They believe that you can do the work. They were not sure that you would notice how nervous people are."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "The bank says \"that is our last offer\", and it never is. On the third call there is always something else. I believe that you would have stopped after the first one. Not yet.",
+   "why": "They liked you, but they believe that you would accept the first \"last offer\"."
+  }
+ },
+ "open": [
+  "sales",
+  "customers",
+  "finance"
+ ],
+ "jobs": [],
+ "color": "#976f0a"
 }

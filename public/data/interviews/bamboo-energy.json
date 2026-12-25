@@ -1,65 +1,441 @@
 {
- "id": "bamboo-energy", "name": "bamboo energy", "seen": "2026-12-25", "site": "https://bambooenergy.tech/", "room": "garden", "gift": "bag",
- "facts": ["Software that forecasts, optimises and controls the flexible use of electricity (bambooenergy.tech)","More than 10 energy retailers work with it (bambooenergy.tech)","Among the published projects is a frozen-dough company (bambooenergy.tech)","Has a glossary of its own trade called Flexipedia (bambooenergy.tech)"],
- "slots": {"product":"the plan for when a factory uses power","customer":"a cold store in Vilafranca","customers":"energy retailers","mishap":"the plan counts the lunch break twice"},
+ "id": "bamboo-energy",
+ "name": "bamboo energy",
+ "seen": "2026-12-25",
+ "site": "https://bambooenergy.tech/",
+ "room": "garden",
+ "gift": "bag",
+ "facts": [
+  "Software that forecasts, optimises and controls the flexible use of electricity (bambooenergy.tech)",
+  "More than 10 energy retailers work with it (bambooenergy.tech)",
+  "Among the published projects is a frozen-dough company (bambooenergy.tech)",
+  "Has a glossary of its own trade called Flexipedia (bambooenergy.tech)"
+ ],
+ "slots": {
+  "product": "the plan for when a factory uses power",
+  "customer": "a cold store in Vilafranca",
+  "customers": "energy retailers",
+  "mishap": "the plan counts the lunch break twice"
+ },
  "people": {
-  "a": {"cast":"chore_man","name":"Isidre Palau","title":"Runs the quarter hours","voice":{"gender":"m","age":52,"accent":"Olot","mood":"weathered, thrifty, enjoys a windy day"}},
-  "b": {"cast":"puffer_woman","name":"Adaeze Okafor","title":"Forecasts tomorrow","voice":{"gender":"f","age":34,"accent":"Lagos and Castelldefels","mood":"bright, exact, always a little cold"}} },
- "receptionist": {"cast":"student_m","name":"Roc"},
- "posters": ["Later is also a plan","Wind at four!","Who needs it now?"], "board": "Tomorrow, by the quarter",
+  "a": {
+   "cast": "chore_man",
+   "name": "Isidre Palau",
+   "title": "Runs the quarter hours",
+   "voice": {
+    "gender": "m",
+    "age": 52,
+    "accent": "Olot",
+    "mood": "weathered, thrifty, enjoys a windy day"
+   }
+  },
+  "b": {
+   "cast": "office_woman",
+   "name": "Adaeze Okafor",
+   "title": "Forecasts tomorrow",
+   "voice": {
+    "gender": "f",
+    "age": 34,
+    "accent": "Lagos and Castelldefels",
+    "mood": "bright, exact, always a little cold"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Roc"
+ },
+ "posters": [
+  "Later is also a plan",
+  "Wind at four!",
+  "Who needs it now?"
+ ],
+ "board": "Tomorrow, by the quarter",
  "goals": [],
  "hints": [
-  {"id":"h_dough","where":"demo","text":"A curve on the screen like a camel's back. In the valley between the humps it says: \"Freeze a bit more HERE.\" On the hump: \"and do nothing here. The dough does not notice.\""},
-  {"id":"h_wash","where":"poster","text":"\"Later is also a plan.\" There is a photograph of a washing machine, taken at night. It is Isidre's. It is signed."},
-  {"id":"h_flexi","where":"desk","text":"Roc hands you a dictionary he made himself: \"In case they start with the abbreviations. Aggregator is on page one. I have been here a year, I am on page nine.\""},
-  {"id":"h_jacket","where":"bar","text":"\"She keeps her jacket on indoors because he turns the heating down at six,\" says somebody. \"Nobody asked him to. He says that he is a power station.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"a","say":"Leave your coat on, please. It is ten to seven, expensive electricity, so the heating is off until eight. Adaeze is of a different opinion. What do you say: him or her? I mean: me or her?","do":"stand","shot":"wide", "options": [
-   {"text":"Both. Heat a bit more at five, then nobody notices at seven.","tone":"honest","add":{"craft":6,"fit":2},"then":"five"},
-   {"text":"Her. If it hurts, nobody will do it twice.","tone":"bold","add":{"nerve":6,"fit":1},"then":"hurts"},
-   {"text":"I am with the plant in the corner. It has given up.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"plant"},
-   {"text":"I can see both sides.","tone":"safe","add":{"fit":-3,"nerve":-3},"then":"sides"}] },
-  "five": {"who":"b","say":"At FIVE! Thank you! I have a forecast that says it, a chart that says it, and now a guest who says it!","do":"laugh","shot":"close"},
-  "hurts": {"who":"a","say":"... That is in fact the first sentence in our sales training. I wrote it. Give me a moment, I will turn it on.","do":"think","shot":"close"},
-  "plant": {"who":"b","say":"It was a palm. Now it is a warning.","do":"laugh","shot":"close"},
-  "sides": {"who":"b","say":"So can I. From both sides it is seventeen degrees.","do":"coffee","shot":"close"} } },
- "case": { "goal": {"text":"Find an hour that nobody misses","flag":"hour"}, "nodes": {
-  "q": {"who":"b","say":"A cold store, minus twenty. At eight in the evening power is dearest, and the grid would pay if they paused for an hour. The manager says: \"You want to switch off my cold? Good day.\" How do you go on?","do":"point","shot":"board","seconds":22, "options": [
-   {"text":"I ask at which temperature he gets nervous. That number, not mine. Up to there we have room.","tone":"honest","add":{"craft":9,"fit":3},"sets":"hour","then":"nervous"},
-   {"text":"Not off: earlier. Go down to minus twenty-three in the afternoon, when it is cheap, and rest at eight.","tone":"bold","secret":"h_dough","add":{"craft":11,"nerve":2},"sets":["hour","homework"],"then":"earlier"},
-   {"text":"I show him how much money he is throwing away.","tone":"bluff","add":{"craft":-6,"fit":-2},"then":"money"},
-   {"text":"I respect that and look for another customer.","tone":"safe","add":{"craft":-3,"nerve":-2},"then":"other"}] },
-  "nervous": {"who":"a","say":"Minus eighteen. He had never said that aloud. Two degrees, and in those two degrees there was a whole hour.","do":"nod","shot":"close"},
-  "earlier": {"who":"b","say":"The cold is the battery! They have owned one for twenty years, and it is full of croissants!","do":"laugh","shot":"close"},
-  "money": {"who":"a","say":"He knows what electricity costs. He also knows what a lorry full of peas costs. You were talking about the wrong lorry.","do":"think","shot":"close"},
-  "other": {"who":"a","say":"The next one says the same. It is a sentence they learn together, at some school.","do":"coffee","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"a","say":"An invoice line from last month: \"For not using electricity, one hour.\" The bookkeeper of the factory rang me. She has never in her life booked a nothing. She asks if that is decent. Is it?","do":"lean","shot":"close", "options": [
-   {"text":"Yes. A full road does not need another lane, it needs ten lorries that leave an hour later.","tone":"honest","add":{"fit":5,"craft":5},"then":"road"},
-   {"text":"Yes. She should try doing nothing at exactly eight o'clock, when somebody asks. It is hard work.","tone":"bold","add":{"nerve":7,"craft":2},"then":"eight"},
-   {"text":"Very. I know people who do it all day and never send an invoice.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"reliably"},
-   {"text":"It is about sustainability, so yes.","tone":"safe","add":{"nerve":-4,"fit":-3},"then":"sustain"}] },
-  "road": {"who":"a","say":"Lorries she understands, forty of them leave from under her window. I will ring her back. No, I will go there.","do":"nod","shot":"close"},
-  "eight": {"who":"b","say":"On time, to the minute, and proven by a meter. I have not one friend who could do nothing like that.","do":"laugh","shot":"close"},
-  "reliably": {"who":"a","say":"My cousin will send you an application. He has references.","do":"laugh","shot":"close"},
-  "sustain": {"who":"a","say":"I told her that first. She asked me under which account she should book it.","do":"coffee","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"b","say":"And now you ask. Slowly, I can take off a glove in the meantime.","do":"sit","shot":"two", "options": [
-   {"text":"How wrong was your forecast yesterday, and what did it cost?","tone":"bold","add":{"craft":6,"nerve":4},"sets":"asked","then":"wrong"},
-   {"text":"At what time does Isidre do his washing?","tone":"funny","secret":"h_wash","add":{"fit":8},"sets":["asked","homework","laughed"],"then":"wash"},
-   {"text":"Which word in Roc's dictionary do you wish did not exist?","tone":"honest","secret":"h_flexi","add":{"fit":6,"craft":3},"sets":["asked","homework"],"then":"word"},
-   {"text":"Isidre, may she have the heating on if I join her side?","tone":"bold","secret":"h_jacket","add":{"fit":4,"nerve":6},"sets":["asked","homework"],"then":"heating"},
-   {"text":"Is there a bonus?","tone":"safe","add":{"nerve":-5,"fit":-2},"then":"bonus"}] },
-  "wrong": {"who":"b","say":"Four per cent. A cloud over Lleida, it was not invited. We look at it every morning, before coffee, so that it hurts properly.","do":"nod","shot":"close"},
-  "wash": {"who":"a","say":"At four in the morning, when the wind is up. My neighbours think I have a secret. I have clean shirts.","do":"laugh","shot":"close"},
-  "word": {"who":"b","say":"\"Prosumer\". It sounds like something you take for a cough.","do":"laugh","shot":"close"},
-  "heating": {"who":"a","say":"Two against one. In a grid that would be a clear signal. ... All right. Nineteen degrees. Until eight.","do":"laugh","shot":"close"},
-  "bonus": {"who":"a","say":"There is wind at four. That is not what you meant.","do":"think","shot":"close"} } },
- "hired": [{"who":"b","say":"Yes! Come tomorrow, and bring a jumper, no, bring two, no: I will change the plan. Come at five, then it is warm."},{"who":"a","say":"I am very glad. I am going to switch on the big light for one minute. That is champagne, in this house."}],
+  {
+   "id": "h_dough",
+   "where": "demo",
+   "text": "A curve on the screen like a camel's back. In the valley between the humps it says: \"Freeze a bit more HERE.\" On the hump: \"and do nothing here. The dough does not notice.\""
+  },
+  {
+   "id": "h_wash",
+   "where": "poster",
+   "text": "\"Later is also a plan.\" There is a photograph of a washing machine, taken at night. It is Isidre's. It is signed."
+  },
+  {
+   "id": "h_flexi",
+   "where": "desk",
+   "text": "Roc hands you a dictionary he made himself: \"In case they start with the abbreviations. Aggregator is on page one. I have been here a year, I am on page nine.\""
+  },
+  {
+   "id": "h_jacket",
+   "where": "bar",
+   "text": "\"She keeps her jacket on indoors because he turns the heating down at six,\" says somebody. \"Nobody asked him to. He says that he is a power station.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Leave your coat on, please. It is ten to seven, expensive electricity, so the heating is off until eight. Adaeze is of a different opinion. What do you say: him or her? I mean: me or her?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Both. Heat a bit more at five, then nobody notices at seven.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "then": "five"
+     },
+     {
+      "text": "Her. If it hurts, nobody will do it twice.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "fit": 1
+      },
+      "then": "hurts"
+     },
+     {
+      "text": "I am with the plant in the corner. It has given up.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "plant"
+     },
+     {
+      "text": "I can see both sides.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -3
+      },
+      "then": "sides"
+     }
+    ]
+   },
+   "five": {
+    "who": "b",
+    "say": "At FIVE! Thank you! I have a forecast that says it, a chart that says it, and now a guest who says it!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hurts": {
+    "who": "a",
+    "say": "... That is in fact the first sentence in our sales training. I wrote it. Give me a moment, I will turn it on.",
+    "do": "think",
+    "shot": "close"
+   },
+   "plant": {
+    "who": "b",
+    "say": "It was a palm. Now it is a warning.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sides": {
+    "who": "b",
+    "say": "So can I. From both sides it is seventeen degrees.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find an hour that nobody misses",
+   "flag": "hour"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A cold store, minus twenty. At eight in the evening power is dearest, and the grid would pay if they paused for an hour. The manager says: \"You want to switch off my cold? Good day.\" How do you go on?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "I ask at which temperature he gets nervous. That number, not mine. Up to there we have room.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "hour",
+      "then": "nervous"
+     },
+     {
+      "text": "Not off: earlier. Go down to minus twenty-three in the afternoon, when it is cheap, and rest at eight.",
+      "tone": "bold",
+      "secret": "h_dough",
+      "add": {
+       "craft": 11,
+       "nerve": 2
+      },
+      "sets": [
+       "hour",
+       "homework"
+      ],
+      "then": "earlier"
+     },
+     {
+      "text": "I show him how much money he is throwing away.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "fit": -2
+      },
+      "then": "money"
+     },
+     {
+      "text": "I respect that and look for another customer.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "nerve": -2
+      },
+      "then": "other"
+     }
+    ]
+   },
+   "nervous": {
+    "who": "a",
+    "say": "Minus eighteen. He had never said that aloud. Two degrees, and in those two degrees there was a whole hour.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "earlier": {
+    "who": "b",
+    "say": "The cold is the battery! They have owned one for twenty years, and it is full of croissants!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "money": {
+    "who": "a",
+    "say": "He knows what electricity costs. He also knows what a lorry full of peas costs. You were talking about the wrong lorry.",
+    "do": "think",
+    "shot": "close"
+   },
+   "other": {
+    "who": "a",
+    "say": "The next one says the same. It is a sentence they learn together, at some school.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "An invoice line from last month: \"For not using electricity, one hour.\" The bookkeeper of the factory rang me. She has never in her life booked a nothing. She asks if that is decent. Is it?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Yes. A full road does not need another lane, it needs ten lorries that leave an hour later.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 5
+      },
+      "then": "road"
+     },
+     {
+      "text": "Yes. She should try doing nothing at exactly eight o'clock, when somebody asks. It is hard work.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "eight"
+     },
+     {
+      "text": "Very. I know people who do it all day and never send an invoice.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "reliably"
+     },
+     {
+      "text": "It is about sustainability, so yes.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "sustain"
+     }
+    ]
+   },
+   "road": {
+    "who": "a",
+    "say": "Lorries she understands, forty of them leave from under her window. I will ring her back. No, I will go there.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "eight": {
+    "who": "b",
+    "say": "On time, to the minute, and proven by a meter. I have not one friend who could do nothing like that.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "reliably": {
+    "who": "a",
+    "say": "My cousin will send you an application. He has references.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sustain": {
+    "who": "a",
+    "say": "I told her that first. She asked me under which account she should book it.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "And now you ask. Slowly, I can take off a glove in the meantime.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "How wrong was your forecast yesterday, and what did it cost?",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "wrong"
+     },
+     {
+      "text": "At what time does Isidre do his washing?",
+      "tone": "funny",
+      "secret": "h_wash",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "wash"
+     },
+     {
+      "text": "Which word in Roc's dictionary do you wish did not exist?",
+      "tone": "honest",
+      "secret": "h_flexi",
+      "add": {
+       "fit": 6,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "word"
+     },
+     {
+      "text": "Isidre, may she have the heating on if I join her side?",
+      "tone": "bold",
+      "secret": "h_jacket",
+      "add": {
+       "fit": 4,
+       "nerve": 6
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "heating"
+     },
+     {
+      "text": "Is there a bonus?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "bonus"
+     }
+    ]
+   },
+   "wrong": {
+    "who": "b",
+    "say": "Four per cent. A cloud over Lleida, it was not invited. We look at it every morning, before coffee, so that it hurts properly.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "wash": {
+    "who": "a",
+    "say": "At four in the morning, when the wind is up. My neighbours think I have a secret. I have clean shirts.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "word": {
+    "who": "b",
+    "say": "\"Prosumer\". It sounds like something you take for a cough.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "heating": {
+    "who": "a",
+    "say": "Two against one. In a grid that would be a clear signal. ... All right. Nineteen degrees. Until eight.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bonus": {
+    "who": "a",
+    "say": "There is wind at four. That is not what you meant.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Yes! Come tomorrow, and bring a jumper, no, bring two, no: I will change the plan. Come at five, then it is warm."
+  },
+  {
+   "who": "a",
+   "say": "I am very glad. I am going to switch on the big light for one minute. That is champagne, in this house."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"Not now. You wanted to switch something off, and it is nearly always about moving it. Look at your own bill for a month by the hour. There are two humps in it. Bring me the valley.","why":"They liked you, but you were saving instead of shifting."},
-  "fit": {"who":"a","say":"You would get the sums right. But the manager of that cold store has to like you before he gives you an hour of his night, and I would have had to send you back to him with cake. It is a no.","why":"They trust your sums. They were not sure that a cold store manager would."},
-  "nerve": {"who":"b","say":"He said \"good day\", and you went. They all say it! It means: explain it again, better. I am sorry. I would have liked to see your second try.","why":"The first refusal was enough to make you leave."} },
- "open": ["data","sales","software"],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "Not now. You wanted to switch something off, and it is nearly always about moving it. Look at your own bill for a month by the hour. There are two humps in it. Bring me the valley.",
+   "why": "They liked you, but you were saving instead of shifting."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You would get the sums right. But the manager of that cold store has to like you before he gives you an hour of his night, and I would have had to send you back to him with cake. It is a no.",
+   "why": "They trust your sums. They were not sure that a cold store manager would."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "He said \"good day\", and you went. They all say it! It means: explain it again, better. I am sorry. I would have liked to see your second try.",
+   "why": "The first refusal was enough to make you leave."
+  }
+ },
+ "open": [
+  "data",
+  "sales",
+  "software"
+ ],
+ "jobs": [],
+ "color": "#f2499c"
 }

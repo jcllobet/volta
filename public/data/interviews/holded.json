@@ -1,74 +1,578 @@
 {
- "id": "holded", "name": "Holded", "seen": "2026-12-25", "site": "https://www.holded.com/", "room": "loft", "gift": "mug",
- "facts": ["Invoices, accounts, stock, projects and staff of small companies in one program (holded.com)","Receipts can be scanned, as many as one likes (home page)","Accounting offices are one of its biggest ways to grow (Account Executive advert)","Office in front of the sea, free lunch, short Fridays (adverts)"],
- "slots": {"product":"the invoicing program","customer":"a plumber in Badalona","customers":"small business owners","mishap":"the same receipt gets booked twice"},
+ "id": "holded",
+ "name": "Holded",
+ "seen": "2026-12-25",
+ "site": "https://www.holded.com/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "Invoices, accounts, stock, projects and staff of small companies in one program (holded.com)",
+  "Receipts can be scanned, as many as one likes (home page)",
+  "Accounting offices are one of its biggest ways to grow (Account Executive advert)",
+  "Office in front of the sea, free lunch, short Fridays (adverts)"
+ ],
+ "slots": {
+  "product": "the invoicing program",
+  "customer": "a plumber in Badalona",
+  "customers": "small business owners",
+  "mishap": "the same receipt gets booked twice"
+ },
  "people": {
-  "a": {"cast":"chore_man","name":"Quim Sabater","title":"Runs the small-business floor","voice":{"gender":"m","age":44,"accent":"Barcelona","mood":"calm, amused, allergic to big words"}},
-  "b": {"cast":"seq-ines","name":"Mariona Tarragó","title":"Answers for the invoices","voice":{"gender":"f","age":37,"accent":"Tarragona","mood":"exact, quick, kind to shoeboxes"}} },
- "receptionist": {"cast":"student_m","name":"Pol"},
- "posters": ["A gap is a question","Paid is a lovely word","The 20th always comes"], "board": "Who has not been paid yet?",
+  "a": {
+   "cast": "chore_man",
+   "name": "Quim Sabater",
+   "title": "Runs the small-business floor",
+   "voice": {
+    "gender": "m",
+    "age": 44,
+    "accent": "Barcelona",
+    "mood": "calm, amused, allergic to big words"
+   }
+  },
+  "b": {
+   "cast": "seq-ines",
+   "name": "Mariona Tarragó",
+   "title": "Answers for the invoices",
+   "voice": {
+    "gender": "f",
+    "age": 37,
+    "accent": "Tarragona",
+    "mood": "exact, quick, kind to shoeboxes"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Pol"
+ },
+ "posters": [
+  "A gap is a question",
+  "Paid is a lovely word",
+  "The 20th always comes"
+ ],
+ "board": "Who has not been paid yet?",
  "goals": [],
  "hints": [
-  {"id":"h_47","where":"demo","text":"On the screen a list of invoices: 44, 45, 46, 48. The 48 is red. On the edge of the screen a yellow note: \"And where is 47? The tax office will ask, so I am asking first.\""},
-  {"id":"h_frame","where":"poster","text":"\"Paid is a lovely word.\" Under it, in a golden frame, a real invoice for two euros and forty cents."},
-  {"id":"h_cent","where":"desk","text":"Pol at the desk: \"If it gets quiet, ask Mariona about the cent. One cent. Eleven days. We all know that cent by now.\""},
-  {"id":"h_sea","where":"bar","text":"At the bar somebody looks out of the window: \"You see the sea? Until the nineteenth we all look at it. On the twentieth nobody here knows that there is one.\""} ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Careful, do not sit on that! It is a shoebox with a whole year of receipts. A customer sent it by post. We make a scanner. He knows. He says the shoebox is safer.", "do": "stand point", "shot": "wide", "options": [
-   {"text":"Then the scanner has lost against a shoebox. I would like to know why.","tone":"bold","add":{"nerve":5,"craft":2},"then":"lost"},
-   {"text":"May I look inside? The way somebody sorts receipts tells you how they run the business.","tone":"honest","add":{"craft":5,"fit":2},"then":"look"},
-   {"text":"Paper is the past. He will have to adapt.","tone":"safe","add":{"fit":-5,"craft":-2},"then":"past"},
-   {"text":"What size were the shoes?","tone":"funny","add":{"fit":6},"sets":"laughed","then":"size"}] },
-  "lost": {"who":"a","say":"Because nobody has ever lost the password of a shoebox. That is his sentence. We printed it out.","do":"laugh","shot":"close"},
-  "look": {"who":"b","say":"By restaurant. He is an electrician in Olot. He remembers every job by what he had for lunch. It works, that is the annoying part.","do":"nod","shot":"close"},
-  "past": {"who":"a","say":"He has paid his suppliers on time for thirty years. I would be careful with that word near him.","do":"think","shot":"close"},
-  "size": {"who":"b","say":"Forty-three. Climbing shoes. He has claimed those as well.","do":"laugh","shot":"close"} } },
- "case": { "goal": {"text":"Do not make invoice 47 disappear","flag":"gap"}, "nodes": {
-  "q": { "who": "b", "say": "Real call, this morning. A florist sent invoice 47 to the wrong client. She says: \"Just delete it, please.\" The program does not let her. She is getting loud. What do you tell her?", "do": "phone", "shot": "over", "seconds": 20, "options": [
-   {"text":"That it is not possible, for legal reasons.","tone":"safe","add":{"fit":-6,"craft":-1},"then":"legal"},
-   {"text":"That a missing number looks worse than a mistake. We send a corrective invoice, both stay, and I show her where.","tone":"honest","add":{"craft":7,"fit":3},"sets":"gap","then":"both"},
-   {"text":"\"Who should find the hole after 46 first: you, your accountant or the tax office?\"","tone":"bold","secret":"h_47","add":{"craft":8,"nerve":3},"sets":["homework","gap"],"then":"hole"},
-   {"text":"I delete it in the database. Just this once.","tone":"bluff","add":{"craft":-8},"then":"once"},
-   {"text":"First I ask whether the wrong client has already paid it. People do pay.","tone":"bold","add":{"craft":6,"nerve":3},"then":"paid"}] },
-  "legal": {"who":"b","say":"True, every word. She hung up. Now she has a mistake and a grudge.","do":"think","shot":"close"},
-  "both": {"who":"b","say":"She calmed down at \"both stay\". People do not want to delete it, they want nobody to laugh at them.","do":"nod","shot":"close"},
-  "hole": {"who":"b","say":"... You have read my yellow note. I wrote it for a man in Vic who had three holes and a very good memory.","do":"laugh","shot":"close"},
-  "once": {"who":"a","say":"Every accountant in the building has just felt a draught.","do":"frown","shot":"close"},
-  "paid": {"who":"b","say":"He had. Four hundred euros, for a wedding that was not his. He said he had wondered about the peonies.","do":"laugh","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "My brother-in-law has a gestoría in Berga. At Christmas dinner he asks me when my program will have finished him off. And I sell to offices like his. What do I tell him?", "do": "lean", "shot": "close", "options": [
-   {"text":"That typing in invoices is dying, and nobody will cry. Being rung at eight in the evening by a worried baker is still his.","tone":"honest","add":{"fit":5,"craft":3},"then":"baker"},
-   {"text":"That nobody needs to fear progress.","tone":"safe","add":{"fit":-5,"nerve":-3},"then":"fear"},
-   {"text":"Ask what he sells. If it is typing, he should worry, and you should say so before the torrons.","tone":"bold","add":{"nerve":7},"then":"torrons"},
-   {"text":"That his clients can always go back to shoeboxes.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"boxes"}] },
-  "baker": {"who":"a","say":"He said almost the same, after the second glass. Then he asked for a discount.","do":"laugh","shot":"close"},
-  "fear": {"who":"b","say":"Quim said that last year. They did not pass him the prawns.","do":"coffee","shot":"close"},
-  "torrons": {"who":"a","say":"... Before the torrons. That is brave. I have seen him with the nutcracker.","do":"think","shot":"close"},
-  "boxes": {"who":"a","say":"They never stopped. He has a whole cellar. He calls it the cloud.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": { "who": "a", "say": "Now you. Ask what you like. Mariona will answer to two decimal places.", "do": "sit", "shot": "two", "options": [
-   {"text":"Where was the cent?","tone":"funny","secret":"h_cent","add":{"fit":6,"craft":2},"sets":["asked","laughed","homework"],"then":"cent"},
-   {"text":"Whose invoice is that in the golden frame?","tone":"honest","secret":"h_frame","add":{"fit":6},"sets":["asked","homework"],"then":"frame"},
-   {"text":"What happens here on the twentieth, when nobody looks at the sea?","tone":"honest","secret":"h_sea","add":{"craft":6,"fit":2},"sets":["asked","homework"],"then":"sea"},
-   {"text":"What do customers beg you for that you will never build?","tone":"bold","add":{"nerve":6,"craft":2},"sets":"asked","then":"never"},
-   {"text":"No, thank you, you have explained everything very well.","tone":"safe","add":{"nerve":-5,"fit":-4},"then":"none"}] },
-  "cent": {"who":"b","say":"In the rounding. You can round every line and add, or add and round once. We did the first, the bank did the second. Eleven days. I would do it again.","do":"write","shot":"close"},
-  "frame": {"who":"a","say":"A girl in Reus who sharpens knives. Her first invoice. She rang us to ask whether it was real, now that it had a number.","do":"nod","shot":"close"},
-  "sea": {"who":"b","say":"The VAT return. Half the country remembers it at the same minute. We eat standing up, and somebody always sings.","do":"laugh","shot":"close"},
-  "never": {"who":"a","say":"A button that says \"Make it look better\". They ask every quarter. They are not joking.","do":"laugh","shot":"close"},
-  "none": {"who":"b","say":"I have explained nothing. I have complained about a cent.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"It adds up. I like it when it adds up. We would like you to come, and Friday afternoons belong to you, that is in writing."},{"who":"b","say":"And take the shoebox with you to your desk. That is not a joke. He has sent a second one."}],
+  {
+   "id": "h_47",
+   "where": "demo",
+   "text": "On the screen a list of invoices: 44, 45, 46, 48. The 48 is red. On the edge of the screen a yellow note: \"And where is 47? The tax office will ask, so I am asking first.\""
+  },
+  {
+   "id": "h_frame",
+   "where": "poster",
+   "text": "\"Paid is a lovely word.\" Under it, in a golden frame, a real invoice for two euros and forty cents."
+  },
+  {
+   "id": "h_cent",
+   "where": "desk",
+   "text": "Pol at the desk: \"If it gets quiet, ask Mariona about the cent. One cent. Eleven days. We all know that cent by now.\""
+  },
+  {
+   "id": "h_sea",
+   "where": "bar",
+   "text": "At the bar somebody looks out of the window: \"You see the sea? Until the nineteenth we all look at it. On the twentieth nobody here knows that there is one.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Careful, do not sit on that! It is a shoebox with a whole year of receipts. A customer sent it by post. We make a scanner. He knows. He says the shoebox is safer.",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Then the scanner has lost against a shoebox. I would like to know why.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 2
+      },
+      "then": "lost"
+     },
+     {
+      "text": "May I look inside? The way somebody sorts receipts tells you how they run the business.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 2
+      },
+      "then": "look"
+     },
+     {
+      "text": "Paper is the past. He will have to adapt.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "craft": -2
+      },
+      "then": "past"
+     },
+     {
+      "text": "What size were the shoes?",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "size"
+     }
+    ]
+   },
+   "lost": {
+    "who": "a",
+    "say": "Because nobody has ever lost the password of a shoebox. That is his sentence. We printed it out.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "look": {
+    "who": "b",
+    "say": "By restaurant. He is an electrician in Olot. He remembers every job by what he had for lunch. It works, that is the annoying part.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "past": {
+    "who": "a",
+    "say": "He has paid his suppliers on time for thirty years. I would be careful with that word near him.",
+    "do": "think",
+    "shot": "close"
+   },
+   "size": {
+    "who": "b",
+    "say": "Forty-three. Climbing shoes. He has claimed those as well.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Do not make invoice 47 disappear",
+   "flag": "gap"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Real call, this morning. A florist sent invoice 47 to the wrong client. She says: \"Just delete it, please.\" The program does not let her. She is getting loud. What do you tell her?",
+    "do": "phone",
+    "shot": "over",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "That it is not possible, for legal reasons.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "craft": -1
+      },
+      "then": "legal"
+     },
+     {
+      "text": "That a missing number looks worse than a mistake. We send a corrective invoice, both stay, and I show her where.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": "gap",
+      "then": "both"
+     },
+     {
+      "text": "\"Who should find the hole after 46 first: you, your accountant or the tax office?\"",
+      "tone": "bold",
+      "secret": "h_47",
+      "add": {
+       "craft": 8,
+       "nerve": 3
+      },
+      "sets": [
+       "homework",
+       "gap"
+      ],
+      "then": "hole"
+     },
+     {
+      "text": "I delete it in the database. Just this once.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8
+      },
+      "then": "once"
+     },
+     {
+      "text": "First I ask whether the wrong client has already paid it. People do pay.",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 3
+      },
+      "then": "paid"
+     }
+    ]
+   },
+   "legal": {
+    "who": "b",
+    "say": "True, every word. She hung up. Now she has a mistake and a grudge.",
+    "do": "think",
+    "shot": "close"
+   },
+   "both": {
+    "who": "b",
+    "say": "She calmed down at \"both stay\". People do not want to delete it, they want nobody to laugh at them.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "hole": {
+    "who": "b",
+    "say": "... You have read my yellow note. I wrote it for a man in Vic who had three holes and a very good memory.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "once": {
+    "who": "a",
+    "say": "Every accountant in the building has just felt a draught.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "paid": {
+    "who": "b",
+    "say": "He had. Four hundred euros, for a wedding that was not his. He said he had wondered about the peonies.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "My brother-in-law has a gestoría in Berga. At Christmas dinner he asks me when my program will have finished him off. And I sell to offices like his. What do I tell him?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That typing in invoices is dying, and nobody will cry. Being rung at eight in the evening by a worried baker is still his.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "then": "baker"
+     },
+     {
+      "text": "That nobody needs to fear progress.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "fear"
+     },
+     {
+      "text": "Ask what he sells. If it is typing, he should worry, and you should say so before the torrons.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7
+      },
+      "then": "torrons"
+     },
+     {
+      "text": "That his clients can always go back to shoeboxes.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "boxes"
+     }
+    ]
+   },
+   "baker": {
+    "who": "a",
+    "say": "He said almost the same, after the second glass. Then he asked for a discount.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "fear": {
+    "who": "b",
+    "say": "Quim said that last year. They did not pass him the prawns.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "torrons": {
+    "who": "a",
+    "say": "... Before the torrons. That is brave. I have seen him with the nutcracker.",
+    "do": "think",
+    "shot": "close"
+   },
+   "boxes": {
+    "who": "a",
+    "say": "They never stopped. He has a whole cellar. He calls it the cloud.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now you. Ask what you like. Mariona will answer to two decimal places.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Where was the cent?",
+      "tone": "funny",
+      "secret": "h_cent",
+      "add": {
+       "fit": 6,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "cent"
+     },
+     {
+      "text": "Whose invoice is that in the golden frame?",
+      "tone": "honest",
+      "secret": "h_frame",
+      "add": {
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "frame"
+     },
+     {
+      "text": "What happens here on the twentieth, when nobody looks at the sea?",
+      "tone": "honest",
+      "secret": "h_sea",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "sea"
+     },
+     {
+      "text": "What do customers beg you for that you will never build?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "never"
+     },
+     {
+      "text": "No, thank you, you have explained everything very well.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -4
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "cent": {
+    "who": "b",
+    "say": "In the rounding. You can round every line and add, or add and round once. We did the first, the bank did the second. Eleven days. I would do it again.",
+    "do": "write",
+    "shot": "close"
+   },
+   "frame": {
+    "who": "a",
+    "say": "A girl in Reus who sharpens knives. Her first invoice. She rang us to ask whether it was real, now that it had a number.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sea": {
+    "who": "b",
+    "say": "The VAT return. Half the country remembers it at the same minute. We eat standing up, and somebody always sings.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "never": {
+    "who": "a",
+    "say": "A button that says \"Make it look better\". They ask every quarter. They are not joking.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "I have explained nothing. I have complained about a cent.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "It adds up. I like it when it adds up. We would like you to come, and Friday afternoons belong to you, that is in writing."
+  },
+  {
+   "who": "b",
+   "say": "And take the shoebox with you to your desk. That is not a joke. He has sent a second one."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"Not this time. You wanted to be nice to the customer, and the numbers had to pay for it. Keep the books of one small club for a year. Then come and tell me about it.","why":"You were kind to the customer and let the numbers pay for it."},
-  "fit": {"who":"a","say":"You know your trade, I can hear it. But our customers ring because they are ashamed of a shoebox, and I would not have let you open it. It is a no.","why":"They doubt that anybody would have dared to show you the shoebox."},
-  "nerve": {"who":"a","say":"You agreed with everybody, even when we did not agree with each other. Somebody here has to say \"that is not deductible\". Try us again.","why":"Your ideas were good. You gave them away at the first frown."} },
+  "craft": {
+   "who": "b",
+   "say": "Not this time. You wanted to be nice to the customer, and the numbers had to pay for it. Keep the books of one small club for a year. Then come and tell me about it.",
+   "why": "You were kind to the customer and let the numbers pay for it."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You know your trade, I can hear it. But our customers ring because they are ashamed of a shoebox, and I would not have let you open it. It is a no.",
+   "why": "They doubt that anybody would have dared to show you the shoebox."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "You agreed with everybody, even when we did not agree with each other. Somebody here has to say \"that is not deductible\". Try us again.",
+   "why": "Your ideas were good. You gave them away at the first frown."
+  }
+ },
  "jobs": [
-  {"title":"Sales Data Analyst","url":"https://jobs.holded.com/o/sales-data-analyst","seen":"2026-12-25","team":"Data, Barcelona","family":"data","must":["strong SQL","hands-on work with dbt and data models","real experience with untidy CRM data"],"duties":["Own the metrics and targets the sales teams run on","Keep the HubSpot data honest and complete"]},
-  {"title":"RevOps Specialist","url":"https://jobs.holded.com/o/revops-specialist-1","seen":"2026-12-25","team":"Revenue Operations, Barcelona","family":"operations","must":["hands-on work with Intercom","being at ease with reports and dashboards","native Spanish and fluent English"],"duties":["Tune the AI agent that answers support questions","Find out where customer support gets stuck"]},
-  {"title":"Sales Development Representative (Accounting Offices)","url":"https://jobs.holded.com/o/ao-sdr","seen":"2026-12-25","team":"Sales, hybrid in Barcelona","family":"sales","must":["a liking for the phone","a second question before you accept a no","order among a great many follow-ups"],"duties":["Ring accounting offices and ask how they work today","Book demos for the Account Executives"]},
-  {"title":"Accounting Customer Support Specialist","url":"https://jobs.holded.com/o/accounting-customer-support-specialist","seen":"2026-12-25","team":"Customer Success, hybrid in Barcelona","family":"customers","must":["a strong knowledge of accounting","native Spanish and fluent English","learning new topics quickly"],"duties":["Solve the accounting questions of small companies","Pass on to Product what customers ask for"]},
-  {"title":"Onboarding Support Specialist","url":"https://jobs.holded.com/o/onboarding-specialist","seen":"2026-12-25","team":"Onboarding, Barcelona","family":"deploy","must":["solid accounting principles","experience with accounting software or an ERP","explaining accounting in plain words"],"duties":["Train new customers until the program fits their day","Write guides and give webinars"]},
-  {"title":"Senior Backend Developer (Projects / CRM)","url":"https://jobs.holded.com/o/senior-backend-developer-projects","seen":"2026-12-25","team":"Engineering, hybrid in Barcelona","family":"software","must":["a bias towards simplicity","mastery of a language such as PHP or Go","experience with NoSQL databases"],"duties":["Design, build and run services for one area of the product","Deploy to production what you have written yourself"]},
-  {"title":"Account Executive (Accounting Offices)","url":"https://jobs.holded.com/o/ae-ao","seen":"2026-12-25","team":"Sales, hybrid in Barcelona","family":"sales","must":["two to four years of selling B2B software","a pipeline you have built yourself","demos in the customer's own words"],"duties":["Run a sale from first contact to signed contract","Show accounting offices the portal made for them"]},
-  {"title":"Product Data Analyst","url":"https://jobs.holded.com/o/product-data-analyst","seen":"2026-12-25","team":"Data, Barcelona","family":"data","must":["good SQL","a knowledge of data modelling","one to three years with data"],"duties":["Build dashboards that product teams rely on","Check the tracking when something new is launched"]} ]
+  {
+   "title": "Sales Data Analyst",
+   "url": "https://jobs.holded.com/o/sales-data-analyst",
+   "seen": "2026-12-25",
+   "team": "Data, Barcelona",
+   "family": "data",
+   "must": [
+    "strong SQL",
+    "hands-on work with dbt and data models",
+    "real experience with untidy CRM data"
+   ],
+   "duties": [
+    "Own the metrics and targets the sales teams run on",
+    "Keep the HubSpot data honest and complete"
+   ]
+  },
+  {
+   "title": "RevOps Specialist",
+   "url": "https://jobs.holded.com/o/revops-specialist-1",
+   "seen": "2026-12-25",
+   "team": "Revenue Operations, Barcelona",
+   "family": "operations",
+   "must": [
+    "hands-on work with Intercom",
+    "being at ease with reports and dashboards",
+    "native Spanish and fluent English"
+   ],
+   "duties": [
+    "Tune the AI agent that answers support questions",
+    "Find out where customer support gets stuck"
+   ]
+  },
+  {
+   "title": "Sales Development Representative (Accounting Offices)",
+   "url": "https://jobs.holded.com/o/ao-sdr",
+   "seen": "2026-12-25",
+   "team": "Sales, hybrid in Barcelona",
+   "family": "sales",
+   "must": [
+    "a liking for the phone",
+    "a second question before you accept a no",
+    "order among a great many follow-ups"
+   ],
+   "duties": [
+    "Ring accounting offices and ask how they work today",
+    "Book demos for the Account Executives"
+   ]
+  },
+  {
+   "title": "Accounting Customer Support Specialist",
+   "url": "https://jobs.holded.com/o/accounting-customer-support-specialist",
+   "seen": "2026-12-25",
+   "team": "Customer Success, hybrid in Barcelona",
+   "family": "customers",
+   "must": [
+    "a strong knowledge of accounting",
+    "native Spanish and fluent English",
+    "learning new topics quickly"
+   ],
+   "duties": [
+    "Solve the accounting questions of small companies",
+    "Pass on to Product what customers ask for"
+   ]
+  },
+  {
+   "title": "Onboarding Support Specialist",
+   "url": "https://jobs.holded.com/o/onboarding-specialist",
+   "seen": "2026-12-25",
+   "team": "Onboarding, Barcelona",
+   "family": "deploy",
+   "must": [
+    "solid accounting principles",
+    "experience with accounting software or an ERP",
+    "explaining accounting in plain words"
+   ],
+   "duties": [
+    "Train new customers until the program fits their day",
+    "Write guides and give webinars"
+   ]
+  },
+  {
+   "title": "Senior Backend Developer (Projects / CRM)",
+   "url": "https://jobs.holded.com/o/senior-backend-developer-projects",
+   "seen": "2026-12-25",
+   "team": "Engineering, hybrid in Barcelona",
+   "family": "software",
+   "must": [
+    "a bias towards simplicity",
+    "mastery of a language such as PHP or Go",
+    "experience with NoSQL databases"
+   ],
+   "duties": [
+    "Design, build and run services for one area of the product",
+    "Deploy to production what you have written yourself"
+   ]
+  },
+  {
+   "title": "Account Executive (Accounting Offices)",
+   "url": "https://jobs.holded.com/o/ae-ao",
+   "seen": "2026-12-25",
+   "team": "Sales, hybrid in Barcelona",
+   "family": "sales",
+   "must": [
+    "two to four years of selling B2B software",
+    "a pipeline you have built yourself",
+    "demos in the customer's own words"
+   ],
+   "duties": [
+    "Run a sale from first contact to signed contract",
+    "Show accounting offices the portal made for them"
+   ]
+  },
+  {
+   "title": "Product Data Analyst",
+   "url": "https://jobs.holded.com/o/product-data-analyst",
+   "seen": "2026-12-25",
+   "team": "Data, Barcelona",
+   "family": "data",
+   "must": [
+    "good SQL",
+    "a knowledge of data modelling",
+    "one to three years with data"
+   ],
+   "duties": [
+    "Build dashboards that product teams rely on",
+    "Check the tracking when something new is launched"
+   ]
+  }
+ ],
+ "color": "#fc454c"
 }

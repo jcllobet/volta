@@ -1,65 +1,438 @@
 {
- "id": "mlcode", "name": "mlcode", "seen": "2026-12-25", "site": "https://mlcode.io/", "room": "glass", "gift": "mug",
- "facts": [ "Two products: AgentKube for building AI agents, HexaKube for watching over them (mlcode.io)", "Runs in the cloud, hybrid, or on site without any connection to the outside", "Agents are built with visual tools or, by developers, with an SDK", "Shows quality, safety, privacy, performance and cost in one cockpit", "Offices in Carrer Numància in Barcelona and in Madrid" ],
- "slots": { "product": "the agent cockpit", "customer": "a head of purchasing in Rubí", "customers": "companies", "mishap": "the mail assistant thanks itself for its own mail" },
+ "id": "mlcode",
+ "name": "mlcode",
+ "seen": "2026-12-25",
+ "site": "https://mlcode.io/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Two products: AgentKube for building AI agents, HexaKube for watching over them (mlcode.io)",
+  "Runs in the cloud, hybrid, or on site without any connection to the outside",
+  "Agents are built with visual tools or, by developers, with an SDK",
+  "Shows quality, safety, privacy, performance and cost in one cockpit",
+  "Offices in Carrer Numància in Barcelona and in Madrid"
+ ],
+ "slots": {
+  "product": "the agent cockpit",
+  "customer": "a head of purchasing in Rubí",
+  "customers": "companies",
+  "mishap": "the mail assistant thanks itself for its own mail"
+ },
  "people": {
-  "a": { "cast": "qid-rosa", "name": "Pilar Izquierdo", "title": "Runs the control room", "voice": { "gender": "f", "age": 60, "accent": "Zaragoza", "mood": "unshakeable, motherly, keeps a log of everything" } },
-  "b": { "cast": "polo_man", "name": "Samir Haddad", "title": "Builds the agents", "voice": { "gender": "m", "age": 33, "accent": "Barcelona, Poble-sec", "mood": "inventive, impatient, a gambler with rules" } } },
- "receptionist": { "cast": "office_woman", "name": "Mercè" },
- "posters": [ "Who said it could?", "Air gap: no wifi here", "Log it, then laugh" ], "board": "May it, or must it ask?",
+  "a": {
+   "cast": "qid-rosa",
+   "name": "Pilar Izquierdo",
+   "title": "Runs the control room",
+   "voice": {
+    "gender": "f",
+    "age": 60,
+    "accent": "Zaragoza",
+    "mood": "unshakeable, motherly, keeps a log of everything"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Samir Haddad",
+   "title": "Builds the agents",
+   "voice": {
+    "gender": "m",
+    "age": 33,
+    "accent": "Barcelona, Poble-sec",
+    "mood": "inventive, impatient, a gambler with rules"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Mercè"
+ },
+ "posters": [
+  "Who said it could?",
+  "Air gap: no wifi here",
+  "Log it, then laugh"
+ ],
+ "board": "May it, or must it ask?",
  "goals": [],
  "hints": [
-  { "id": "h_croissant", "where": "poster", "text": "\"Log it, then laugh.\" Below it hangs a real page of Pilar's log: \"09:12, last croissant taken. By: Samir. Permission: none. Traces: yes, on the keyboard.\"" },
-  { "id": "h_limit", "where": "demo", "text": "The cockpit shows an agent that writes mails. Green: answering. Yellow: promising a date. Red: \"Anything with a price in it goes to a human. Since the affair with the pallets.\"" },
-  { "id": "h_tower", "where": "desk", "text": "Mercè at the desk: \"Pilar used to be an air traffic controller. She has never raised her voice in her life. If she says 'interesting', leave the building.\"" },
-  { "id": "h_cable", "where": "bar", "text": "At the bar: \"One customer has a room without any network. Samir has to go in with a disk and without a phone. After two hours he came out and said that he had thought. He was quite shaken.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "Good morning. I have entered you: arrived 10:58, two minutes early, straight to the window. Everything that happens here leaves a trace. Would you like to add something to your entry?", "do": "write", "shot": "wide", "options": [
-   { "text": "Yes: \"was nervous, looked at the trams\". Then it is at least complete.", "tone": "honest", "add": { "fit": 6, "craft": 2 }, "then": "trams" },
-   { "text": "Who is allowed to read that, and when is it deleted?", "tone": "bold", "add": { "nerve": 6, "craft": 5 }, "then": "who" },
-   { "text": "\"Did not touch the croissants.\" I would like to have that in writing.", "tone": "funny", "secret": "h_croissant", "add": { "fit": 9 }, "sets": [ "laughed", "homework" ], "then": "croissant" },
-   { "text": "No, no, that is all fine.", "tone": "safe", "add": { "nerve": -6 }, "then": "fine" }] },
-  "trams": { "who": "a", "say": "Complete. That is a rare word. Most logs say what happened. Hardly any of them say why.", "do": "write", "shot": "close" },
-  "who": { "who": "b", "say": "She has been waiting for that question since 2021. Look at her. That is what she looks like when she is happy.", "do": "laugh", "shot": "two" },
-  "croissant": { "who": "b", "say": "That was ONE croissant. And there were no rules for it then. There are now. Four pages.", "do": "laugh", "shot": "close" },
-  "fine": { "who": "a", "say": "I have written that you owe Samir forty euros. You did say that it was fine.", "do": "coffee", "shot": "close" } } },
- "case": { "goal": { "text": "Draw the line for the agent", "flag": "line" }, "nodes": {
-  "q": { "who": "b", "say": "A purchasing department, three hundred mails a day. Our agent answers them. On Thursday a supplier writes: \"Pallets are now 14 euros instead of 11, all right?\" The agent answers: \"Perfect, thank you!\" What now?", "do": "point", "shot": "screen", "seconds": 24, "options": [
-   { "text": "Do not switch it off. It may answer, but not agree. Anything that costs money goes to a human first.", "tone": "honest", "add": { "craft": 9, "fit": 1 }, "sets": "line", "then": "agree" },
-   { "text": "Ring the supplier before he sends the pallets. Then find out who gave the agent that permission. Somebody did.", "tone": "bold", "add": { "craft": 7, "nerve": 4 }, "sets": "line", "then": "ring" },
-   { "text": "Prices are red, dates are yellow, and small talk is green. And I test it with that same mail tomorrow.", "tone": "honest", "secret": "h_limit", "add": { "craft": 10, "nerve": 1 }, "sets": [ "line", "homework" ], "then": "red" },
-   { "text": "A human checks all three hundred mails again.", "tone": "safe", "add": { "craft": -6 }, "then": "all" },
-   { "text": "I tell it that it should be less polite.", "tone": "bluff", "add": { "craft": -5 }, "then": "polite" }] },
-  "agree": { "who": "a", "say": "Answer, but not agree. I had a trainee like that once. He is a judge now.", "do": "nod", "shot": "close" },
-  "ring": { "who": "b", "say": "He laughed. He said that he had asked for 14 so that somebody would say 12. Nobody had ever thanked him before.", "do": "laugh", "shot": "close" },
-  "red": { "who": "a", "say": "And with the same mail again. If you do not try out a barrier, you have only painted one.", "do": "nod", "shot": "close" },
-  "all": { "who": "b", "say": "Then they have one agent, three hundred mails and one person who gives notice on Friday.", "do": "frown", "shot": "close" },
-  "polite": { "who": "b", "say": "Then it writes: \"Fine.\" And the pallets still cost 14.", "do": "laugh", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "Samir builds the engine, and everybody claps. I build the brake. When everything goes well, I have not been there. Who pays for something that one only sees when it is missing?", "do": "lean", "shot": "close", "options": [
-   { "text": "Whoever wants to drive faster. Without a brake nobody dares to go above thirty.", "tone": "honest", "add": { "craft": 6, "fit": 3 }, "then": "thirty" },
-   { "text": "Show them once a month what did not happen. \"Eleven times it wanted to agree. Eleven times it asked.\"", "tone": "bold", "add": { "nerve": 5, "craft": 5 }, "then": "eleven" },
-   { "text": "Say \"interesting\" at the customer's. I hear that then everybody pays.", "tone": "funny", "secret": "h_tower", "add": { "fit": 8, "nerve": 1 }, "sets": [ "laughed", "homework" ], "then": "tower" },
-   { "text": "Security is always worth it.", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "worth" }] },
-  "thirty": { "who": "b", "say": "She has told me that for three years, in many words. You needed two sentences. And I shall get to hear that now, all afternoon.", "do": "laugh", "shot": "close" },
-  "eleven": { "who": "a", "say": "A list of the things that did not happen. In the tower we used to call that a good night. Yes. We will send that to them.", "do": "write", "shot": "close" },
-  "tower": { "who": "b", "say": "It is true. I have seen a man of two metres put down his cup. Very slowly.", "do": "laugh", "shot": "two" },
-  "worth": { "who": "a", "say": "Interesting.", "do": "write", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Your turn. She will write it down, but do not let that put you off. She writes down the weather as well.", "do": "sit", "shot": "two", "options": [
-   { "text": "What did you think about, for two hours, in the room without a network?", "tone": "honest", "secret": "h_cable", "add": { "fit": 8 }, "sets": [ "asked", "homework" ], "then": "room" },
-   { "text": "Which agent did you switch off again, although it worked?", "tone": "bold", "add": { "nerve": 8 }, "sets": "asked", "then": "off" },
-   { "text": "Who looks at the cockpit at three in the morning?", "tone": "honest", "add": { "craft": 7, "nerve": 1 }, "sets": "asked", "then": "three" },
-   { "text": "Which certificates do you have?", "tone": "safe", "add": { "nerve": -2, "fit": -4 }, "then": "cert" }] },
-  "room": { "who": "b", "say": "That I have not called my sister since May. I came out, I got my phone back, and I called her. She thought that something had happened.", "do": "nod", "shot": "close" },
-  "off": { "who": "b", "say": "One that wrote praise to the staff. It was good. Then somebody thanked the boss for her kind words, and the boss knew nothing about it. Off.", "do": "think", "shot": "close" },
-  "three": { "who": "a", "say": "Nobody should have to. If a system needs a person at three, then it has not been finished. If it rings all the same, it rings at my place.", "do": "nod", "shot": "close" },
-  "cert": { "who": "a", "say": "They hang in the corridor, on the left. I have dusted them.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "11:41, decision: yes. By: both. Reason: asked who is allowed to read it." }, { "who": "b", "say": "She has put a small sun beside it. That is not in the format! Pilar, that is not in the format!" } ],
+  {
+   "id": "h_croissant",
+   "where": "poster",
+   "text": "\"Log it, then laugh.\" Below it hangs a real page of Pilar's log: \"09:12, last croissant taken. By: Samir. Permission: none. Traces: yes, on the keyboard.\""
+  },
+  {
+   "id": "h_limit",
+   "where": "demo",
+   "text": "The cockpit shows an agent that writes mails. Green: answering. Yellow: promising a date. Red: \"Anything with a price in it goes to a human. Since the affair with the pallets.\""
+  },
+  {
+   "id": "h_tower",
+   "where": "desk",
+   "text": "Mercè at the desk: \"Pilar used to be an air traffic controller. She has never raised her voice in her life. If she says 'interesting', leave the building.\""
+  },
+  {
+   "id": "h_cable",
+   "where": "bar",
+   "text": "At the bar: \"One customer has a room without any network. Samir has to go in with a disk and without a phone. After two hours he came out and said that he had thought. He was quite shaken.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Good morning. I have entered you: arrived 10:58, two minutes early, straight to the window. Everything that happens here leaves a trace. Would you like to add something to your entry?",
+    "do": "write",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Yes: \"was nervous, looked at the trams\". Then it is at least complete.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 2
+      },
+      "then": "trams"
+     },
+     {
+      "text": "Who is allowed to read that, and when is it deleted?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 5
+      },
+      "then": "who"
+     },
+     {
+      "text": "\"Did not touch the croissants.\" I would like to have that in writing.",
+      "tone": "funny",
+      "secret": "h_croissant",
+      "add": {
+       "fit": 9
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "croissant"
+     },
+     {
+      "text": "No, no, that is all fine.",
+      "tone": "safe",
+      "add": {
+       "nerve": -6
+      },
+      "then": "fine"
+     }
+    ]
+   },
+   "trams": {
+    "who": "a",
+    "say": "Complete. That is a rare word. Most logs say what happened. Hardly any of them say why.",
+    "do": "write",
+    "shot": "close"
+   },
+   "who": {
+    "who": "b",
+    "say": "She has been waiting for that question since 2021. Look at her. That is what she looks like when she is happy.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "croissant": {
+    "who": "b",
+    "say": "That was ONE croissant. And there were no rules for it then. There are now. Four pages.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "fine": {
+    "who": "a",
+    "say": "I have written that you owe Samir forty euros. You did say that it was fine.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Draw the line for the agent",
+   "flag": "line"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A purchasing department, three hundred mails a day. Our agent answers them. On Thursday a supplier writes: \"Pallets are now 14 euros instead of 11, all right?\" The agent answers: \"Perfect, thank you!\" What now?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 24,
+    "options": [
+     {
+      "text": "Do not switch it off. It may answer, but not agree. Anything that costs money goes to a human first.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 1
+      },
+      "sets": "line",
+      "then": "agree"
+     },
+     {
+      "text": "Ring the supplier before he sends the pallets. Then find out who gave the agent that permission. Somebody did.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "nerve": 4
+      },
+      "sets": "line",
+      "then": "ring"
+     },
+     {
+      "text": "Prices are red, dates are yellow, and small talk is green. And I test it with that same mail tomorrow.",
+      "tone": "honest",
+      "secret": "h_limit",
+      "add": {
+       "craft": 10,
+       "nerve": 1
+      },
+      "sets": [
+       "line",
+       "homework"
+      ],
+      "then": "red"
+     },
+     {
+      "text": "A human checks all three hundred mails again.",
+      "tone": "safe",
+      "add": {
+       "craft": -6
+      },
+      "then": "all"
+     },
+     {
+      "text": "I tell it that it should be less polite.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5
+      },
+      "then": "polite"
+     }
+    ]
+   },
+   "agree": {
+    "who": "a",
+    "say": "Answer, but not agree. I had a trainee like that once. He is a judge now.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ring": {
+    "who": "b",
+    "say": "He laughed. He said that he had asked for 14 so that somebody would say 12. Nobody had ever thanked him before.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "red": {
+    "who": "a",
+    "say": "And with the same mail again. If you do not try out a barrier, you have only painted one.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "all": {
+    "who": "b",
+    "say": "Then they have one agent, three hundred mails and one person who gives notice on Friday.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "polite": {
+    "who": "b",
+    "say": "Then it writes: \"Fine.\" And the pallets still cost 14.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Samir builds the engine, and everybody claps. I build the brake. When everything goes well, I have not been there. Who pays for something that one only sees when it is missing?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Whoever wants to drive faster. Without a brake nobody dares to go above thirty.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "thirty"
+     },
+     {
+      "text": "Show them once a month what did not happen. \"Eleven times it wanted to agree. Eleven times it asked.\"",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 5
+      },
+      "then": "eleven"
+     },
+     {
+      "text": "Say \"interesting\" at the customer's. I hear that then everybody pays.",
+      "tone": "funny",
+      "secret": "h_tower",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "tower"
+     },
+     {
+      "text": "Security is always worth it.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "worth"
+     }
+    ]
+   },
+   "thirty": {
+    "who": "b",
+    "say": "She has told me that for three years, in many words. You needed two sentences. And I shall get to hear that now, all afternoon.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "eleven": {
+    "who": "a",
+    "say": "A list of the things that did not happen. In the tower we used to call that a good night. Yes. We will send that to them.",
+    "do": "write",
+    "shot": "close"
+   },
+   "tower": {
+    "who": "b",
+    "say": "It is true. I have seen a man of two metres put down his cup. Very slowly.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "worth": {
+    "who": "a",
+    "say": "Interesting.",
+    "do": "write",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your turn. She will write it down, but do not let that put you off. She writes down the weather as well.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What did you think about, for two hours, in the room without a network?",
+      "tone": "honest",
+      "secret": "h_cable",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "room"
+     },
+     {
+      "text": "Which agent did you switch off again, although it worked?",
+      "tone": "bold",
+      "add": {
+       "nerve": 8
+      },
+      "sets": "asked",
+      "then": "off"
+     },
+     {
+      "text": "Who looks at the cockpit at three in the morning?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "nerve": 1
+      },
+      "sets": "asked",
+      "then": "three"
+     },
+     {
+      "text": "Which certificates do you have?",
+      "tone": "safe",
+      "add": {
+       "nerve": -2,
+       "fit": -4
+      },
+      "then": "cert"
+     }
+    ]
+   },
+   "room": {
+    "who": "b",
+    "say": "That I have not called my sister since May. I came out, I got my phone back, and I called her. She thought that something had happened.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "off": {
+    "who": "b",
+    "say": "One that wrote praise to the staff. It was good. Then somebody thanked the boss for her kind words, and the boss knew nothing about it. Off.",
+    "do": "think",
+    "shot": "close"
+   },
+   "three": {
+    "who": "a",
+    "say": "Nobody should have to. If a system needs a person at three, then it has not been finished. If it rings all the same, it rings at my place.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cert": {
+    "who": "a",
+    "say": "They hang in the corridor, on the left. I have dusted them.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "11:41, decision: yes. By: both. Reason: asked who is allowed to read it."
+  },
+  {
+   "who": "b",
+   "say": "She has put a small sun beside it. That is not in the format! Pilar, that is not in the format!"
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "Not today. You either let it do everything, or you let it do nothing. The whole trade lies in between. Give a friend your shopping list with a limit on it, and see what they ask you.", "why": "They liked you, but you did not draw the line between answering and agreeing." },
-  "fit": { "who": "a", "say": "I have noted: competent, punctual, was not curious about anybody. In a control room one has to like the people one is watching over. I am sorry. That stays in the log.", "why": "They believe that you can do it. They wrote that you were not curious about anybody." },
-  "nerve": { "who": "a", "say": "Samir will come to you at six in the evening and say: \"Just this once, without a check.\" He is charming. You would let him. I saw it.", "why": "They needed somebody who does not let a charming colleague past the check." } },
- "open": [ "software", "sales", "deploy" ],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "Not today. You either let it do everything, or you let it do nothing. The whole trade lies in between. Give a friend your shopping list with a limit on it, and see what they ask you.",
+   "why": "They liked you, but you did not draw the line between answering and agreeing."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I have noted: competent, punctual, was not curious about anybody. In a control room one has to like the people one is watching over. I am sorry. That stays in the log.",
+   "why": "They believe that you can do it. They wrote that you were not curious about anybody."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Samir will come to you at six in the evening and say: \"Just this once, without a check.\" He is charming. You would let him. I saw it.",
+   "why": "They needed somebody who does not let a charming colleague past the check."
+  }
+ },
+ "open": [
+  "software",
+  "sales",
+  "deploy"
+ ],
+ "jobs": [],
+ "color": "#24364f"
 }

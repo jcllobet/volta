@@ -2,7 +2,7 @@
 //   the firm    public/data/interviews/<id>.json: what it does, for whom, two invented people, its own scenes, its open jobs
 //   the kit     src/play/interview/kit/<family>.js: questions, tasks and pressure for one kind of work
 //   the common  src/play/interview/kit/common.js: the advert, an application without one, pay
-// The same firm, job and number of tries always give the same interview; another try gives other questions. Runs without a picture; tools/interviews.mjs checks every one. Format: docs/INTERVIEW-KIT.md
+// The same firm, job, number of tries and memory always give the same interview; another try gives other questions, and scenes the player has not had yet come first. Runs without a picture; tools/interviews.mjs checks every one. Format: docs/INTERVIEW-KIT.md
 import { COMMON } from './kit/common.js'; import { FAMILIES } from './families.js';
 export { FAMILIES };
 export const kitOf = async family => (await import(`./kit/${family}.js`)).default;
@@ -25,20 +25,20 @@ function decoys(job, n, seed) { const L = COMMON.decoys.filter(d => d.of !== job
  * The script (docs/INTERVIEW.md) for one job at one firm.
  * job: { title, url, seen, team, family, must: [3 things the advert asks for], duties: [2 or 3 things one does there] }; without `url` it is an application nobody asked for, and must and duties may be missing.
  */
-export function make(firm, job, kit, tries = 0) {
-  const seed = hash(firm.id + '|' + job.title) + tries, pick = (L, k = 0) => L[(seed + k + (tries ? tries * 3 : 0)) % L.length], real = !!job.url && job.must?.length >= 3 && job.duties?.length >= 2, D = real ? job.duties.slice(0, 2) : [], dec = real ? decoys(job, 3, seed) : [], shift = seed % 5, L = [...D, ...dec], five = L.map((_, i) => L[(i + shift) % L.length]);
+export function make(firm, job, kit, tries = 0, seen = {}) {
+  const seed = hash(firm.id + '|' + job.title) + tries, used = [], pick = (name, L, not) => { const at = i => (i - seed % L.length + L.length) % L.length, i = L.map((_, i) => i).filter(i => i !== not).sort((a, b) => (seen[`${name}.${a}`] || 0) - (seen[`${name}.${b}`] || 0) || at(a) - at(b))[0]; used.push(`${name}.${i}`); return i; }, /* the scene of this list the player has had least often */ real = !!job.url && job.must?.length >= 3 && job.duties?.length >= 2, D = real ? job.duties.slice(0, 2) : [], dec = real ? decoys(job, 3, seed) : [], shift = seed % 5, L = [...D, ...dec], five = L.map((_, i) => L[(i + shift) % L.length]);
   const slots = { ...firm.slots, firm: firm.name, role: job.title, trade: kit.trade, a: firm.people.a.name.split(' ')[0], b: firm.people.b.name.split(' ')[0], ...pronouns(firm.people), ...(real ? { must1: job.must[0], must2: job.must[1], must3: job.must[2], duty1: D[0], duty2: D[1], line0: five[0], line1: five[1], line2: five[2], line3: five[3], line4: five[4] } : {}) };
-  const ask = pick(kit.ask), second = pick(kit.ask.filter(q => q !== ask), 1), order = [['hello', firm.hello], real ? ['advert', pick(COMMON.advert)] : ['why', pick(COMMON.uninvited)], ['case', firm.case], ['ask', ask], ['task', pick(kit.task)], ['push', seed % 3 ? pick(kit.push) : second], ['doubt', firm.doubt], ['pay', pick(COMMON.pay)], ['yours', firm.yours]], nodes = {}, goals = []; let next = 'end', start;
+  const F0 = job.family, ask = pick(F0 + '.ask', kit.ask), push = seed % 3 ? kit.push[pick(F0 + '.push', kit.push)] : kit.ask[pick(F0 + '.ask', kit.ask, ask)], order = [['hello', firm.hello], real ? ['advert', COMMON.advert[pick('advert', COMMON.advert)]] : ['why', COMMON.uninvited[pick('why', COMMON.uninvited)]], ['case', firm.case], ['ask', kit.ask[ask]], ['task', kit.task[pick(F0 + '.task', kit.task)]], ['push', push], ['doubt', firm.doubt], ['pay', COMMON.pay[pick('pay', COMMON.pay)]], ['yours', firm.yours]], nodes = {}, goals = []; let next = 'end', start;
   for (const [tag, piece] of order.reverse()) { const p = lay(piece, tag, next); Object.assign(nodes, p.nodes); next = start = p.first; if (piece.goal) goals.unshift(piece.goal); }
   if (real) for (const n of Object.values(nodes)) if (n.task?.right === 'advert') n.task = { ...n.task, right: [0, 1].map(i => five.indexOf(D[i])), count: 2 };
   const F = firm.failed; Object.assign(nodes, { hired: { do: 'laugh stand shake', shot: 'two', ...firm.hired[0], then: 'hired2' }, hired2: { do: 'shake', shot: 'close', ...firm.hired[1] } }); for (const k of ['craft', 'fit', 'nerve']) nodes['no_' + k] = { who: F[k].who, say: F[k].say, do: 'stand shake', shot: 'close' };
-  const used = new Set(JSON.stringify(nodes).match(/"secret":"\w+"/g) || []), people = Object.fromEntries(['a', 'b'].map(k => [k, { ...firm.people[k], title: k === 'a' ? firm.people.a.title : firm.people.b.title, invented: true }]));
-  return fill({ made: true, company: firm.id, name: firm.name, color: firm.color, gift: firm.gift, role: { title: job.title, team: job.team || FAMILIES[job.family], url: job.url || firm.site || 'https://', seen: job.seen || firm.seen }, room: firm.room, people, ...(firm.receptionist ? { receptionist: firm.receptionist } : {}), posters: firm.posters, boardTitle: firm.board,
-    goals: goals.slice(0, 3), hints: firm.hints.filter(h => used.has(`"secret":"${h.id}"`)), start, pass: { total: 62, floor: 36 }, nodes,
+  const opened = new Set(JSON.stringify(nodes).match(/"secret":"\w+"/g) || []), people = Object.fromEntries(['a', 'b'].map(k => [k, { ...firm.people[k], title: k === 'a' ? firm.people.a.title : firm.people.b.title, invented: true }]));
+  return fill({ made: true, scenes: used, company: firm.id, name: firm.name, color: firm.color, gift: firm.gift, role: { title: job.title, team: job.team || FAMILIES[job.family], url: job.url || firm.site || 'https://', seen: job.seen || firm.seen }, room: firm.room, people, ...(firm.receptionist ? { receptionist: firm.receptionist } : {}), posters: firm.posters, boardTitle: firm.board,
+    goals: goals.slice(0, 3), hints: firm.hints.filter(h => opened.has(`"secret":"${h.id}"`)), start, pass: { total: 62, floor: 36 }, nodes,
     ends: { hired: [{ then: 'hired' }], failed: ['craft', 'fit', 'nerve'].map(k => ({ low: k, then: 'no_' + k, why: F[k].why })) } }, slots);
 }
 const files = new Map(), pronouns = P => Object.fromEntries(['a', 'b'].flatMap(k => { const f = /^f/i.test(P[k].voice?.gender || ''); return [[k + 'He', f ? 'she' : 'he'], [k + 'His', f ? 'her' : 'his'], [k + 'Him', f ? 'her' : 'him']]; })); // {aHe} {bHis} {AHe}: a line may speak about the other one
 /** What a firm needs for its interviews, or null when there is no file for it. */
 export const firmOf = id => { if (!files.has(id)) files.set(id, fetch(`./data/interviews/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => { files.delete(id); return null; })); return files.get(id); };
 /** Fetches all and makes the script. */
-export async function script(id, job, tries) { const f = await firmOf(id); if (!f) throw new Error('no interview file for ' + id); const J = f.jobs.find(j => j.title === job.title) || job; return make(f, J, await kitOf(J.family), tries); }
+export async function script(id, job, tries, seen) { const f = await firmOf(id); if (!f) throw new Error('no interview file for ' + id); const J = f.jobs.find(j => j.title === job.title) || job; return make(f, J, await kitOf(J.family), tries, seen); }

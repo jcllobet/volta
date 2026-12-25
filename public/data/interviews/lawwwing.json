@@ -1,65 +1,439 @@
 {
- "id": "lawwwing", "name": "lawwwing", "seen": "2026-12-25", "site": "https://lawwwing.com/", "room": "loft", "gift": "mug",
- "facts": [ "Writes legal texts for websites and keeps them up to date (lawwwing.com)", "Makes cookie banners and plugins for WordPress and Shopify", "Scans a website for legal risks", "Cookies stay off until somebody has agreed (site)", "The banner should also be usable for people with disabilities (site)" ],
- "slots": { "product": "the cookie banner", "customer": "a cheese shop in Vic with a website", "customers": "online shops", "mishap": "the banner covers the button that closes the banner" },
+ "id": "lawwwing",
+ "name": "lawwwing",
+ "seen": "2026-12-25",
+ "site": "https://lawwwing.com/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "Writes legal texts for websites and keeps them up to date (lawwwing.com)",
+  "Makes cookie banners and plugins for WordPress and Shopify",
+  "Scans a website for legal risks",
+  "Cookies stay off until somebody has agreed (site)",
+  "The banner should also be usable for people with disabilities (site)"
+ ],
+ "slots": {
+  "product": "the cookie banner",
+  "customer": "a cheese shop in Vic with a website",
+  "customers": "online shops",
+  "mishap": "the banner covers the button that closes the banner"
+ },
  "people": {
-  "a": { "cast": "student_f", "name": "Ariadna Jorba", "title": "Runs product and law", "voice": { "gender": "f", "age": 28, "accent": "Barcelona", "mood": "quick, cheeky, reads contracts for pleasure" } },
-  "b": { "cast": "polo_man", "name": "Rafael Lima", "title": "Builds the banners", "voice": { "gender": "m", "age": 34, "accent": "Porto Alegre", "mood": "cosy, exact, hates grey buttons" } } },
- "receptionist": { "cast": "recep_woman", "name": "Txell" },
- "posters": [ "Reject is a button", "Nobody reads this", "We value your what?" ], "board": "Whose name is in there?",
+  "a": {
+   "cast": "student_f",
+   "name": "Ariadna Jorba",
+   "title": "Runs product and law",
+   "voice": {
+    "gender": "f",
+    "age": 28,
+    "accent": "Barcelona",
+    "mood": "quick, cheeky, reads contracts for pleasure"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Rafael Lima",
+   "title": "Builds the banners",
+   "voice": {
+    "gender": "m",
+    "age": 34,
+    "accent": "Porto Alegre",
+    "mood": "cosy, exact, hates grey buttons"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "recep_woman",
+  "name": "Txell"
+ },
+ "posters": [
+  "Reject is a button",
+  "Nobody reads this",
+  "We value your what?"
+ ],
+ "board": "Whose name is in there?",
  "goals": [],
  "hints": [
-  { "id": "h_grey", "where": "poster", "text": "\"Reject is a button.\" Below hang twelve banners from the wild. On all of them Rafael has circled \"Reject\" in red. On the last one the circle is empty: \"Still looking. R.\"" },
-  { "id": "h_llama", "where": "demo", "text": "On the screen, a privacy policy of nine pages. In the middle of page six: \"If you have read this far, write to us, and we will send you a llama.\" Requests so far: 2." },
-  { "id": "h_sister", "where": "desk", "text": "Txell at the desk: \"Ariadna reads the terms before she ticks. Everywhere. At the climbing hall there was a queue out to the street. In the end they changed paragraph four.\"" },
-  { "id": "h_cheese", "where": "bar", "text": "At the bar: \"Our favourite customer has a cheese shop. For three years his website said that he was a physiotherapist in Alicante. He had copied the text. Nobody noticed, not even the physiotherapist.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "Welcome! We would like to offer you a coffee. For this we need your consent. You may accept all, reject all, or configure your coffee. Take your time, we have to wait.", "do": "stand", "shot": "wide", "options": [
-   { "text": "Configure. Only what is strictly necessary: coffee. No sugar, no newsletter.", "tone": "honest", "add": { "fit": 5, "craft": 3 }, "then": "config" },
-   { "text": "Reject. I would like to see if I am still allowed to come in.", "tone": "bold", "add": { "nerve": 7 }, "then": "reject" },
-   { "text": "Is a legitimate interest in biscottini covered as well?", "tone": "funny", "add": { "fit": 5, "craft": 1 }, "sets": "laughed", "then": "interest" },
-   { "text": "Accept all.", "tone": "safe", "add": { "nerve": -6 }, "then": "accept" }] },
-  "config": { "who": "b", "say": "No newsletter. That is the first person in a month who has asked what else is in the coffee.", "do": "nod", "shot": "close" },
-  "reject": { "who": "a", "say": "You are! With full access, and the same chair. Rafael, that is how it is meant to be. That is what I always say.", "do": "laugh", "shot": "two" },
-  "interest": { "who": "a", "say": "Legitimate interest! One can hear that you have already suffered. Yes. They are in the tin.", "do": "laugh", "shot": "close" },
-  "accept": { "who": "b", "say": "You have just accepted decaf, a survey and forty-one partners. One of them is a ferry.", "do": "laugh", "shot": "close" } } },
- "case": { "goal": { "text": "Protect the person who wants to say no", "flag": "no" }, "nodes": {
-  "q": { "who": "b", "say": "A customer writes. Since our banner has been running, he sees fewer visitors in his statistics. He wants \"Reject\" a little smaller, in light grey. \"Only a little.\" He pays well. What do you answer?", "do": "point", "shot": "screen", "seconds": 22, "options": [
-   { "text": "The visitors are still there. He just does not see them any more. That is what I would explain to him first.", "tone": "honest", "add": { "craft": 9 }, "then": "there" },
-   { "text": "No. Both buttons the same size. If he makes \"no\" hard to find, that yes is worth nothing, not to him either.", "tone": "bold", "add": { "nerve": 5, "craft": 5 }, "sets": "no", "then": "same" },
-   { "text": "I send him your wall. Twelve banners, and nobody can find the exit. And then: \"Would you like to be number thirteen?\"", "tone": "honest", "secret": "h_grey", "add": { "fit": 5, "craft": 5 }, "sets": [ "no", "homework" ], "then": "thirteen" },
-   { "text": "Light grey, but in a legally safe light grey.", "tone": "safe", "add": { "nerve": -6, "craft": -4 }, "then": "grey" }] },
-  "there": { "who": "a", "say": "That is it! They still buy, they only do it unobserved. He then counted the parcels. There were more parcels than before.", "do": "laugh", "shot": "close" },
-  "same": { "who": "b", "say": "I wrote that to somebody once. He left. He came back in the spring with a letter that had a stamp on it, and he was very polite.", "do": "nod", "shot": "close" },
-  "thirteen": { "who": "b", "say": "Number thirteen! I will send that. Exactly like that. Txell, we need a new frame.", "do": "laugh", "shot": "close" },
-  "grey": { "who": "a", "say": "That colour exists. I see it in my dreams. Lawyers are standing in front of it, and they cannot find it.", "do": "think", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "At parties I say that I am a lawyer. If I say that I make cookie banners, people put down their glass. They hate them. Everybody. Are we the solution, or are we what one clicks away?", "do": "lean", "shot": "close", "options": [
-   { "text": "Both, as long as it takes a person longer than one second. A good one asks once, understands, and then remembers it.", "tone": "honest", "add": { "craft": 5, "fit": 4 }, "then": "once" },
-   { "text": "Tell shops the best banner is none at all. If you do not collect anything, you need not ask anything.", "tone": "bold", "add": { "nerve": 6, "craft": 4 }, "then": "none" },
-   { "text": "Give them the llama. After that nobody puts down a glass.", "tone": "funny", "secret": "h_llama", "add": { "fit": 7, "nerve": 1 }, "sets": [ "laughed", "homework" ], "then": "llama" },
-   { "text": "It is required by law, after all.", "tone": "safe", "add": { "fit": -6, "nerve": -3 }, "then": "law" }] },
-  "once": { "who": "b", "say": "\"And then remembers it.\" I would like to have that as a tattoo. There are banners out there that have asked my mother four hundred times.", "do": "laugh", "shot": "close" },
-  "none": { "who": "a", "say": "... Two customers did that. They switched everything off. They pay us only for the texts now. I was proud, and accounting was quiet.", "do": "think", "shot": "close" },
-  "llama": { "who": "a", "say": "Two people got in touch! We had to draw it up properly, with a delivery clause. They each got a woollen one.", "do": "laugh", "shot": "close" },
-  "law": { "who": "a", "say": "That is what I said, too. Then I was alone with the olives.", "do": "coffee", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Your rights as a visitor: you may ask, object and have yourself deleted. Which would you like?", "do": "sit", "shot": "two", "options": [
-   { "text": "How did the cheese man find out that he was a physiotherapist?", "tone": "honest", "secret": "h_cheese", "add": { "fit": 7 }, "sets": [ "asked", "homework" ], "then": "cheese" },
-   { "text": "What do you collect about me on your own website?", "tone": "bold", "add": { "nerve": 7, "craft": 2 }, "sets": "asked", "then": "own" },
-   { "text": "How do you notice that a law has changed, and how quickly do ten thousand texts know about it?", "tone": "honest", "add": { "craft": 7 }, "sets": "asked", "then": "law" },
-   { "text": "Ariadna, what was in paragraph four?", "tone": "funny", "secret": "h_sister", "add": { "fit": 8 }, "sets": [ "laughed", "asked", "homework" ], "then": "four" },
-   { "text": "I agree with everything.", "tone": "safe", "add": { "nerve": -6, "fit": -1 }, "then": "agree" }] },
-  "cheese": { "who": "b", "say": "Somebody rang him about a stiff neck. He sold her a manchego. Then he rang us. The man in Alicante now gets a cheese every Christmas.", "do": "laugh", "shot": "close" },
-  "own": { "who": "a", "say": "Look it up! No, really, I would like you to look it up. It takes eight seconds. I had it timed.", "do": "nod", "shot": "close" },
-  "law": { "who": "a", "say": "I read the official gazette over breakfast. Other people have a radio. And then one paragraph changes, and overnight the texts change with it.", "do": "nod", "shot": "close" },
-  "four": { "who": "a", "say": "They were allowed to use my face, for ever, \"in all media known or yet to be invented\". For climbing! On a plastic rock!", "do": "laugh", "shot": "close" },
-  "agree": { "who": "b", "say": "Too late, Ariadna has just drawn up a form about it.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "We hereby consent. Both of us, freely, and informed. You can withdraw at any time, but please do not." }, { "who": "b", "say": "The button for \"yes\" was exactly as big as the one for \"no\". I paid attention to that." } ],
+  {
+   "id": "h_grey",
+   "where": "poster",
+   "text": "\"Reject is a button.\" Below hang twelve banners from the wild. On all of them Rafael has circled \"Reject\" in red. On the last one the circle is empty: \"Still looking. R.\""
+  },
+  {
+   "id": "h_llama",
+   "where": "demo",
+   "text": "On the screen, a privacy policy of nine pages. In the middle of page six: \"If you have read this far, write to us, and we will send you a llama.\" Requests so far: 2."
+  },
+  {
+   "id": "h_sister",
+   "where": "desk",
+   "text": "Txell at the desk: \"Ariadna reads the terms before she ticks. Everywhere. At the climbing hall there was a queue out to the street. In the end they changed paragraph four.\""
+  },
+  {
+   "id": "h_cheese",
+   "where": "bar",
+   "text": "At the bar: \"Our favourite customer has a cheese shop. For three years his website said that he was a physiotherapist in Alicante. He had copied the text. Nobody noticed, not even the physiotherapist.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Welcome! We would like to offer you a coffee. For this we need your consent. You may accept all, reject all, or configure your coffee. Take your time, we have to wait.",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Configure. Only what is strictly necessary: coffee. No sugar, no newsletter.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "then": "config"
+     },
+     {
+      "text": "Reject. I would like to see if I am still allowed to come in.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7
+      },
+      "then": "reject"
+     },
+     {
+      "text": "Is a legitimate interest in biscottini covered as well?",
+      "tone": "funny",
+      "add": {
+       "fit": 5,
+       "craft": 1
+      },
+      "sets": "laughed",
+      "then": "interest"
+     },
+     {
+      "text": "Accept all.",
+      "tone": "safe",
+      "add": {
+       "nerve": -6
+      },
+      "then": "accept"
+     }
+    ]
+   },
+   "config": {
+    "who": "b",
+    "say": "No newsletter. That is the first person in a month who has asked what else is in the coffee.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "reject": {
+    "who": "a",
+    "say": "You are! With full access, and the same chair. Rafael, that is how it is meant to be. That is what I always say.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "interest": {
+    "who": "a",
+    "say": "Legitimate interest! One can hear that you have already suffered. Yes. They are in the tin.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "accept": {
+    "who": "b",
+    "say": "You have just accepted decaf, a survey and forty-one partners. One of them is a ferry.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Protect the person who wants to say no",
+   "flag": "no"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A customer writes. Since our banner has been running, he sees fewer visitors in his statistics. He wants \"Reject\" a little smaller, in light grey. \"Only a little.\" He pays well. What do you answer?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "The visitors are still there. He just does not see them any more. That is what I would explain to him first.",
+      "tone": "honest",
+      "add": {
+       "craft": 9
+      },
+      "then": "there"
+     },
+     {
+      "text": "No. Both buttons the same size. If he makes \"no\" hard to find, that yes is worth nothing, not to him either.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 5
+      },
+      "sets": "no",
+      "then": "same"
+     },
+     {
+      "text": "I send him your wall. Twelve banners, and nobody can find the exit. And then: \"Would you like to be number thirteen?\"",
+      "tone": "honest",
+      "secret": "h_grey",
+      "add": {
+       "fit": 5,
+       "craft": 5
+      },
+      "sets": [
+       "no",
+       "homework"
+      ],
+      "then": "thirteen"
+     },
+     {
+      "text": "Light grey, but in a legally safe light grey.",
+      "tone": "safe",
+      "add": {
+       "nerve": -6,
+       "craft": -4
+      },
+      "then": "grey"
+     }
+    ]
+   },
+   "there": {
+    "who": "a",
+    "say": "That is it! They still buy, they only do it unobserved. He then counted the parcels. There were more parcels than before.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "same": {
+    "who": "b",
+    "say": "I wrote that to somebody once. He left. He came back in the spring with a letter that had a stamp on it, and he was very polite.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "thirteen": {
+    "who": "b",
+    "say": "Number thirteen! I will send that. Exactly like that. Txell, we need a new frame.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "grey": {
+    "who": "a",
+    "say": "That colour exists. I see it in my dreams. Lawyers are standing in front of it, and they cannot find it.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "At parties I say that I am a lawyer. If I say that I make cookie banners, people put down their glass. They hate them. Everybody. Are we the solution, or are we what one clicks away?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Both, as long as it takes a person longer than one second. A good one asks once, understands, and then remembers it.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "then": "once"
+     },
+     {
+      "text": "Tell shops the best banner is none at all. If you do not collect anything, you need not ask anything.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 4
+      },
+      "then": "none"
+     },
+     {
+      "text": "Give them the llama. After that nobody puts down a glass.",
+      "tone": "funny",
+      "secret": "h_llama",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "llama"
+     },
+     {
+      "text": "It is required by law, after all.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -3
+      },
+      "then": "law"
+     }
+    ]
+   },
+   "once": {
+    "who": "b",
+    "say": "\"And then remembers it.\" I would like to have that as a tattoo. There are banners out there that have asked my mother four hundred times.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "... Two customers did that. They switched everything off. They pay us only for the texts now. I was proud, and accounting was quiet.",
+    "do": "think",
+    "shot": "close"
+   },
+   "llama": {
+    "who": "a",
+    "say": "Two people got in touch! We had to draw it up properly, with a delivery clause. They each got a woollen one.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "law": {
+    "who": "a",
+    "say": "That is what I said, too. Then I was alone with the olives.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your rights as a visitor: you may ask, object and have yourself deleted. Which would you like?",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "How did the cheese man find out that he was a physiotherapist?",
+      "tone": "honest",
+      "secret": "h_cheese",
+      "add": {
+       "fit": 7
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "cheese"
+     },
+     {
+      "text": "What do you collect about me on your own website?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "own"
+     },
+     {
+      "text": "How do you notice that a law has changed, and how quickly do ten thousand texts know about it?",
+      "tone": "honest",
+      "add": {
+       "craft": 7
+      },
+      "sets": "asked",
+      "then": "law"
+     },
+     {
+      "text": "Ariadna, what was in paragraph four?",
+      "tone": "funny",
+      "secret": "h_sister",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "laughed",
+       "asked",
+       "homework"
+      ],
+      "then": "four"
+     },
+     {
+      "text": "I agree with everything.",
+      "tone": "safe",
+      "add": {
+       "nerve": -6,
+       "fit": -1
+      },
+      "then": "agree"
+     }
+    ]
+   },
+   "cheese": {
+    "who": "b",
+    "say": "Somebody rang him about a stiff neck. He sold her a manchego. Then he rang us. The man in Alicante now gets a cheese every Christmas.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "own": {
+    "who": "a",
+    "say": "Look it up! No, really, I would like you to look it up. It takes eight seconds. I had it timed.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "law": {
+    "who": "a",
+    "say": "I read the official gazette over breakfast. Other people have a radio. And then one paragraph changes, and overnight the texts change with it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "four": {
+    "who": "a",
+    "say": "They were allowed to use my face, for ever, \"in all media known or yet to be invented\". For climbing! On a plastic rock!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "agree": {
+    "who": "b",
+    "say": "Too late, Ariadna has just drawn up a form about it.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "We hereby consent. Both of us, freely, and informed. You can withdraw at any time, but please do not."
+  },
+  {
+   "who": "b",
+   "say": "The button for \"yes\" was exactly as big as the one for \"no\". I paid attention to that."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "No, I am afraid. You looked for a nicer grey. Go to ten websites tonight, try to say no, and stop the time. After the tenth you will come back angry. Angry is good.", "why": "They liked you, but you made the wrong button prettier." },
-  "fit": { "who": "a", "say": "Law is dry, and we have to make it wet ourselves, every day. You were correct. I would have liked to laugh once more. Rejected, with full access to the tin.", "why": "They believe that you are precise. They missed the fun one needs with it." },
-  "nerve": { "who": "a", "say": "The customer pays well, and he wants it a little grey. It always begins with \"a little\". You would have said yes at the third mail. Not yet.", "why": "They wanted a clear no to a customer who pays well." } },
- "open": [ "software", "customers", "finance" ],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "No, I am afraid. You looked for a nicer grey. Go to ten websites tonight, try to say no, and stop the time. After the tenth you will come back angry. Angry is good.",
+   "why": "They liked you, but you made the wrong button prettier."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Law is dry, and we have to make it wet ourselves, every day. You were correct. I would have liked to laugh once more. Rejected, with full access to the tin.",
+   "why": "They believe that you are precise. They missed the fun one needs with it."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "The customer pays well, and he wants it a little grey. It always begins with \"a little\". You would have said yes at the third mail. Not yet.",
+   "why": "They wanted a clear no to a customer who pays well."
+  }
+ },
+ "open": [
+  "software",
+  "customers",
+  "finance"
+ ],
+ "jobs": [],
+ "color": "#5730fd"
 }

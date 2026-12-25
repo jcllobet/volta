@@ -1,65 +1,439 @@
 {
- "id": "dribo", "name": "dribo", "seen": "2026-12-25", "site": "https://dribo.es/", "room": "glass", "gift": "cap",
- "facts": [ "A driving school in an app: theory, paperwork and bookings of driving lessons (dribo.es)", "In more than 50 cities in Spain", "More than 200,000 students and 300,000 practical lessons (site)", "Exercises that adapt to how one is learning, with official DGT tests", "Teachers help inside the app" ],
- "slots": { "product": "the theory app", "customer": "a waiter who learns between two shifts", "customers": "learners", "mishap": "the exam is booked for a public holiday" },
+ "id": "dribo",
+ "name": "dribo",
+ "seen": "2026-12-25",
+ "site": "https://dribo.es/",
+ "room": "glass",
+ "gift": "cap",
+ "facts": [
+  "A driving school in an app: theory, paperwork and bookings of driving lessons (dribo.es)",
+  "In more than 50 cities in Spain",
+  "More than 200,000 students and 300,000 practical lessons (site)",
+  "Exercises that adapt to how one is learning, with official DGT tests",
+  "Teachers help inside the app"
+ ],
+ "slots": {
+  "product": "the theory app",
+  "customer": "a waiter who learns between two shifts",
+  "customers": "learners",
+  "mishap": "the exam is booked for a public holiday"
+ },
  "people": {
-  "a": { "cast": "eng_man", "name": "Óscar Jiménez", "title": "Runs the school", "voice": { "gender": "m", "age": 36, "accent": "Hospitalet", "mood": "warm, ironic, brakes with his right foot" } },
-  "b": { "cast": "student_f", "name": "Paula Iriarte", "title": "Looks after the learners", "voice": { "gender": "f", "age": 25, "accent": "Pamplona", "mood": "fresh, fast, failed three times herself" } } },
- "receptionist": { "cast": "suit_man", "name": "Benet" },
- "posters": [ "Mirror. Then talk.", "You may stall", "Yield is a verb" ], "board": "The same roundabout again",
+  "a": {
+   "cast": "eng_man",
+   "name": "Óscar Jiménez",
+   "title": "Runs the school",
+   "voice": {
+    "gender": "m",
+    "age": 36,
+    "accent": "Hospitalet",
+    "mood": "warm, ironic, brakes with his right foot"
+   }
+  },
+  "b": {
+   "cast": "student_f",
+   "name": "Paula Iriarte",
+   "title": "Looks after the learners",
+   "voice": {
+    "gender": "f",
+    "age": 25,
+    "accent": "Pamplona",
+    "mood": "fresh, fast, failed three times herself"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Benet"
+ },
+ "posters": [
+  "Mirror. Then talk.",
+  "You may stall",
+  "Yield is a verb"
+ ],
+ "board": "The same roundabout again",
  "goals": [],
  "hints": [
-  { "id": "h_stall", "where": "poster", "text": "\"You may stall.\" Beside it is a list of names, the whole team. Behind each one is how often. Óscar: 4. Paula: 11, \"in one lesson, uphill, in the rain, in front of a wedding\"." },
-  { "id": "h_blue", "where": "demo", "text": "The screen shows the mistakes of all learners on one map. There is one roundabout that glows. The note: \"It is not the learners. The sign is behind a tree.\"" },
-  { "id": "h_foot", "where": "desk", "text": "Benet at the desk: \"Watch Óscar's right foot when somebody talks too fast. He was a driving teacher for nine years. He brakes. He does it in the cinema, too.\"" },
-  { "id": "h_third", "where": "bar", "text": "At the bar: \"Paula passed at the fourth attempt. She has the three fail slips on her wall. When a learner cries, she sends a photo of them. It helps more than any video.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "Stop! Before you sit down. You have just come into a room with two people, a swivel chair and an open drawer. What did you forget?", "do": "point", "shot": "wide", "options": [
-   { "text": "To look over my shoulder. There is somebody behind me with a coffee, isn't there?", "tone": "honest", "add": { "craft": 5, "fit": 4 }, "then": "coffee" },
-   { "text": "Nothing. I had right of way.", "tone": "bold", "add": { "nerve": 7 }, "then": "way" },
-   { "text": "To indicate.", "tone": "funny", "add": { "fit": 7 }, "sets": "laughed", "then": "blink" },
-   { "text": "Oh, sorry, sorry! I am a bit nervous.", "tone": "safe", "add": { "nerve": -5 }, "then": "sorry" }] },
-  "coffee": { "who": "b", "say": "Me! And it is hot! Thank you. The last one turned round with his rucksack on, and I have been wearing black ever since.", "do": "laugh", "shot": "two" },
-  "way": { "who": "a", "say": "... You came from the right. That is true. Paula, that is actually true.", "do": "laugh", "shot": "two" },
-  "blink": { "who": "b", "say": "He taught me, and I indicate on staircases. Nobody understands it. It has saved me twice.", "do": "laugh", "shot": "close" },
-  "sorry": { "who": "a", "say": "One \"sorry\" is enough. After the second one people drive into the kerb. Breathe. Seat, mirror, belt.", "do": "nod", "shot": "close" } } },
- "case": { "goal": { "text": "Ask what happens at the roundabout", "flag": "round" }, "nodes": {
-  "q": { "who": "b", "say": "Nil, nineteen. In our app he gets thirty out of thirty, every time. He has failed the practical test three times, and always at the same roundabout. His mother writes: \"Your app does not work.\" And now?", "do": "point", "shot": "screen", "seconds": 24, "options": [
-   { "text": "I ask him to tell me the roundabout, second by second. Theory he can do. Something happens there.", "tone": "honest", "add": { "craft": 9, "fit": 3 }, "sets": "round", "then": "tell" },
-   { "text": "First I look at whether the others fail there, too. Then it is not Nil. Then it is a tree in front of a sign.", "tone": "bold", "secret": "h_blue", "add": { "craft": 10, "nerve": 3 }, "sets": [ "round", "homework" ], "then": "tree" },
-   { "text": "I send him the photo with the three slips on the wall. And after that we talk about the roundabout.", "tone": "honest", "secret": "h_third", "add": { "fit": 8, "craft": 4 }, "sets": [ "round", "homework" ], "then": "slips" },
-   { "text": "I unlock some more theory tests for him.", "tone": "safe", "add": { "craft": -7 }, "then": "more" },
-   { "text": "I write to the mother that three attempts are quite normal.", "tone": "bluff", "add": { "fit": -3, "craft": -3 }, "then": "normal" }] },
-  "tell": { "who": "a", "say": "He said: \"Then the examiner breathes in.\" That was it. He waited for the breath and not for the gap. We drove round it for an hour, with me snorting.", "do": "laugh", "shot": "close" },
-  "tree": { "who": "a", "say": "We wrote to the town hall. They sent a man with a saw. A year later we got a card from him: his daughter had passed.", "do": "nod", "shot": "close" },
-  "slips": { "who": "b", "say": "He sent me back a photo. A fourth slip, and a frame. It said \"passed\". I was on the train, and I howled.", "do": "laugh", "shot": "close" },
-  "more": { "who": "b", "say": "Thirty out of thirty. What is he supposed to get, thirty-one?", "do": "frown", "shot": "close" },
-  "normal": { "who": "a", "say": "It is true. And a mother has never once been calmed by the word \"normal\".", "do": "coffee", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "Every day I teach people on a telephone that they must never touch a telephone. In the car. My wife laughs about it at every dinner. Is that funny or is it a problem?", "do": "lean", "shot": "close", "options": [
-   { "text": "Both. Then use the place: the very last lesson in the app shows them where to put it before they drive off.", "tone": "honest", "add": { "craft": 6, "fit": 4 }, "then": "last" },
-   { "text": "It is a problem as long as you send them messages. Do you send any while they are in a driving lesson?", "tone": "bold", "add": { "nerve": 8, "craft": 2 }, "then": "send" },
-   { "text": "Your right foot is braking again. So you already know.", "tone": "funny", "secret": "h_foot", "add": { "fit": 8, "nerve": 1 }, "sets": [ "laughed", "homework" ], "then": "foot" },
-   { "text": "Digital learning is simply the future.", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "future" }] },
-  "last": { "who": "b", "say": "\"Now put me away.\" The app says that itself. Óscar! It says that itself, and then it goes dark!", "do": "laugh", "shot": "two" },
-  "send": { "who": "b", "say": "... \"Do not forget your lesson today!\" At five past four. The lesson begins at four. I am going to switch that off. Now. Excuse me.", "do": "phone", "shot": "close" },
-  "foot": { "who": "a", "say": "It does that by itself. Nine years. I have worn a hole in the carpet at home, in front of the television.", "do": "laugh", "shot": "close" },
-  "future": { "who": "a", "say": "She said that you would say that. She has a list.", "do": "coffee", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Your turn at the wheel. Ask. We have dual controls, nothing can happen.", "do": "sit", "shot": "two", "options": [
-   { "text": "What do learners write at night, when no teacher is awake any more?", "tone": "honest", "add": { "fit": 5, "craft": 4 }, "sets": "asked", "then": "night" },
-   { "text": "Who should not get a licence, and do you tell them?", "tone": "bold", "add": { "nerve": 9 }, "sets": "asked", "then": "not" },
-   { "text": "Eleven times, uphill. What did the wedding do?", "tone": "funny", "secret": "h_stall", "add": { "fit": 9 }, "sets": [ "laughed", "asked", "homework" ], "then": "wedding" },
-   { "text": "Will I get driving lessons for free?", "tone": "safe", "add": { "fit": -4, "nerve": -2 }, "then": "free" }] },
-  "night": { "who": "b", "say": "\"Is a tractor a vehicle?\" At ten to three. Behind that there is always another question. Usually it is: \"Am I too stupid for this?\" The answer is no, and yes, it is.", "do": "nod", "shot": "close" },
-  "not": { "who": "a", "say": "Somebody who is never afraid. I tell them: \"Come back when you have been frightened once.\" One of them came back. Very pale, and an excellent driver.", "do": "think", "shot": "close" },
-  "wedding": { "who": "b", "say": "At number seven they began to clap. At eleven the bride pushed. In her dress. I got an invitation to the christening.", "do": "laugh", "shot": "close" },
-  "free": { "who": "a", "say": "If you already have a licence, then you will get something better: somebody who tells you what you have been doing wrong since.", "do": "laugh", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "Passed. At the first attempt. Paula, do not look like that, it does happen." }, { "who": "b", "say": "Monday! And look over your shoulder at the door. I shall be standing there with a coffee." } ],
+  {
+   "id": "h_stall",
+   "where": "poster",
+   "text": "\"You may stall.\" Beside it is a list of names, the whole team. Behind each one is how often. Óscar: 4. Paula: 11, \"in one lesson, uphill, in the rain, in front of a wedding\"."
+  },
+  {
+   "id": "h_blue",
+   "where": "demo",
+   "text": "The screen shows the mistakes of all learners on one map. There is one roundabout that glows. The note: \"It is not the learners. The sign is behind a tree.\""
+  },
+  {
+   "id": "h_foot",
+   "where": "desk",
+   "text": "Benet at the desk: \"Watch Óscar's right foot when somebody talks too fast. He was a driving teacher for nine years. He brakes. He does it in the cinema, too.\""
+  },
+  {
+   "id": "h_third",
+   "where": "bar",
+   "text": "At the bar: \"Paula passed at the fourth attempt. She has the three fail slips on her wall. When a learner cries, she sends a photo of them. It helps more than any video.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Stop! Before you sit down. You have just come into a room with two people, a swivel chair and an open drawer. What did you forget?",
+    "do": "point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "To look over my shoulder. There is somebody behind me with a coffee, isn't there?",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "then": "coffee"
+     },
+     {
+      "text": "Nothing. I had right of way.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7
+      },
+      "then": "way"
+     },
+     {
+      "text": "To indicate.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "blink"
+     },
+     {
+      "text": "Oh, sorry, sorry! I am a bit nervous.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5
+      },
+      "then": "sorry"
+     }
+    ]
+   },
+   "coffee": {
+    "who": "b",
+    "say": "Me! And it is hot! Thank you. The last one turned round with his rucksack on, and I have been wearing black ever since.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "way": {
+    "who": "a",
+    "say": "... You came from the right. That is true. Paula, that is actually true.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "blink": {
+    "who": "b",
+    "say": "He taught me, and I indicate on staircases. Nobody understands it. It has saved me twice.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sorry": {
+    "who": "a",
+    "say": "One \"sorry\" is enough. After the second one people drive into the kerb. Breathe. Seat, mirror, belt.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Ask what happens at the roundabout",
+   "flag": "round"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Nil, nineteen. In our app he gets thirty out of thirty, every time. He has failed the practical test three times, and always at the same roundabout. His mother writes: \"Your app does not work.\" And now?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 24,
+    "options": [
+     {
+      "text": "I ask him to tell me the roundabout, second by second. Theory he can do. Something happens there.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "round",
+      "then": "tell"
+     },
+     {
+      "text": "First I look at whether the others fail there, too. Then it is not Nil. Then it is a tree in front of a sign.",
+      "tone": "bold",
+      "secret": "h_blue",
+      "add": {
+       "craft": 10,
+       "nerve": 3
+      },
+      "sets": [
+       "round",
+       "homework"
+      ],
+      "then": "tree"
+     },
+     {
+      "text": "I send him the photo with the three slips on the wall. And after that we talk about the roundabout.",
+      "tone": "honest",
+      "secret": "h_third",
+      "add": {
+       "fit": 8,
+       "craft": 4
+      },
+      "sets": [
+       "round",
+       "homework"
+      ],
+      "then": "slips"
+     },
+     {
+      "text": "I unlock some more theory tests for him.",
+      "tone": "safe",
+      "add": {
+       "craft": -7
+      },
+      "then": "more"
+     },
+     {
+      "text": "I write to the mother that three attempts are quite normal.",
+      "tone": "bluff",
+      "add": {
+       "fit": -3,
+       "craft": -3
+      },
+      "then": "normal"
+     }
+    ]
+   },
+   "tell": {
+    "who": "a",
+    "say": "He said: \"Then the examiner breathes in.\" That was it. He waited for the breath and not for the gap. We drove round it for an hour, with me snorting.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "tree": {
+    "who": "a",
+    "say": "We wrote to the town hall. They sent a man with a saw. A year later we got a card from him: his daughter had passed.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "slips": {
+    "who": "b",
+    "say": "He sent me back a photo. A fourth slip, and a frame. It said \"passed\". I was on the train, and I howled.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "more": {
+    "who": "b",
+    "say": "Thirty out of thirty. What is he supposed to get, thirty-one?",
+    "do": "frown",
+    "shot": "close"
+   },
+   "normal": {
+    "who": "a",
+    "say": "It is true. And a mother has never once been calmed by the word \"normal\".",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Every day I teach people on a telephone that they must never touch a telephone. In the car. My wife laughs about it at every dinner. Is that funny or is it a problem?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Both. Then use the place: the very last lesson in the app shows them where to put it before they drive off.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 4
+      },
+      "then": "last"
+     },
+     {
+      "text": "It is a problem as long as you send them messages. Do you send any while they are in a driving lesson?",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 2
+      },
+      "then": "send"
+     },
+     {
+      "text": "Your right foot is braking again. So you already know.",
+      "tone": "funny",
+      "secret": "h_foot",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "foot"
+     },
+     {
+      "text": "Digital learning is simply the future.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "future"
+     }
+    ]
+   },
+   "last": {
+    "who": "b",
+    "say": "\"Now put me away.\" The app says that itself. Óscar! It says that itself, and then it goes dark!",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "send": {
+    "who": "b",
+    "say": "... \"Do not forget your lesson today!\" At five past four. The lesson begins at four. I am going to switch that off. Now. Excuse me.",
+    "do": "phone",
+    "shot": "close"
+   },
+   "foot": {
+    "who": "a",
+    "say": "It does that by itself. Nine years. I have worn a hole in the carpet at home, in front of the television.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "future": {
+    "who": "a",
+    "say": "She said that you would say that. She has a list.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your turn at the wheel. Ask. We have dual controls, nothing can happen.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What do learners write at night, when no teacher is awake any more?",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 4
+      },
+      "sets": "asked",
+      "then": "night"
+     },
+     {
+      "text": "Who should not get a licence, and do you tell them?",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "sets": "asked",
+      "then": "not"
+     },
+     {
+      "text": "Eleven times, uphill. What did the wedding do?",
+      "tone": "funny",
+      "secret": "h_stall",
+      "add": {
+       "fit": 9
+      },
+      "sets": [
+       "laughed",
+       "asked",
+       "homework"
+      ],
+      "then": "wedding"
+     },
+     {
+      "text": "Will I get driving lessons for free?",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -2
+      },
+      "then": "free"
+     }
+    ]
+   },
+   "night": {
+    "who": "b",
+    "say": "\"Is a tractor a vehicle?\" At ten to three. Behind that there is always another question. Usually it is: \"Am I too stupid for this?\" The answer is no, and yes, it is.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "not": {
+    "who": "a",
+    "say": "Somebody who is never afraid. I tell them: \"Come back when you have been frightened once.\" One of them came back. Very pale, and an excellent driver.",
+    "do": "think",
+    "shot": "close"
+   },
+   "wedding": {
+    "who": "b",
+    "say": "At number seven they began to clap. At eleven the bride pushed. In her dress. I got an invitation to the christening.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "free": {
+    "who": "a",
+    "say": "If you already have a licence, then you will get something better: somebody who tells you what you have been doing wrong since.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Passed. At the first attempt. Paula, do not look like that, it does happen."
+  },
+  {
+   "who": "b",
+   "say": "Monday! And look over your shoulder at the door. I shall be standing there with a coffee."
+  }
+ ],
  "failed": {
-  "craft": { "who": "a", "say": "Not passed, not today. You gave him more of what he could already do. Teach a friend something with your hands, parking, a knot, and see where they stop. Then come back.", "why": "They liked you, but you practised with him what he could already do." },
-  "fit": { "who": "b", "say": "Somebody sits beside you, sweating and stalling, and you must not sigh. I thought that I heard you sigh. Inside. It is a no, I am really sorry.", "why": "They believe that you know the rules. They were not sure about your patience when somebody stalls." },
-  "nerve": { "who": "a", "say": "Sometimes one has to reach over and brake. For a friendly person as well. You would have said \"perhaps a little slower\". By then we are in the fountain.", "why": "They needed somebody who brakes in time and says why." } },
- "open": [ "customers", "software", "operations" ],
- "jobs": []
+  "craft": {
+   "who": "a",
+   "say": "Not passed, not today. You gave him more of what he could already do. Teach a friend something with your hands, parking, a knot, and see where they stop. Then come back.",
+   "why": "They liked you, but you practised with him what he could already do."
+  },
+  "fit": {
+   "who": "b",
+   "say": "Somebody sits beside you, sweating and stalling, and you must not sigh. I thought that I heard you sigh. Inside. It is a no, I am really sorry.",
+   "why": "They believe that you know the rules. They were not sure about your patience when somebody stalls."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Sometimes one has to reach over and brake. For a friendly person as well. You would have said \"perhaps a little slower\". By then we are in the fountain.",
+   "why": "They needed somebody who brakes in time and says why."
+  }
+ },
+ "open": [
+  "customers",
+  "software",
+  "operations"
+ ],
+ "jobs": [],
+ "color": "#28857a"
 }

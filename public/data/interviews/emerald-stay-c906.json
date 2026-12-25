@@ -1,67 +1,455 @@
 {
- "id": "emerald-stay-c906", "name": "Emerald Stay", "seen": "2026-12-25", "site": "https://emeraldstay.com/", "room": "loft", "gift": "bag",
- "facts": ["Holiday chalets, villas and apartments with service, more than 800 in the group (adverts)","Chalets in the Alps and the Pyrenees, houses on the Costa Brava and Mallorca (emeraldstay.com)","Luderna in Vielha belongs to the group and looks after more than 200 apartments (adverts)","The cleaning is ticked off stage by stage in an app (adverts)","\"We hold the key to your next iconic holiday\" (emeraldstay.com)"],
- "slots": { "product":"the arrival guide for the chalet","customer":"a family of nine in Chamonix","customers":"chalet guests","mishap":"the key is in the other chalet" },
+ "id": "emerald-stay-c906",
+ "name": "Emerald Stay",
+ "seen": "2026-12-25",
+ "site": "https://emeraldstay.com/",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "Holiday chalets, villas and apartments with service, more than 800 in the group (adverts)",
+  "Chalets in the Alps and the Pyrenees, houses on the Costa Brava and Mallorca (emeraldstay.com)",
+  "Luderna in Vielha belongs to the group and looks after more than 200 apartments (adverts)",
+  "The cleaning is ticked off stage by stage in an app (adverts)",
+  "\"We hold the key to your next iconic holiday\" (emeraldstay.com)"
+ ],
+ "slots": {
+  "product": "the arrival guide for the chalet",
+  "customer": "a family of nine in Chamonix",
+  "customers": "chalet guests",
+  "mishap": "the key is in the other chalet"
+ },
  "people": {
-  "a": { "cast":"student_m","name":"Martí Weber","title":"Runs the head office in Barcelona","voice":{"gender":"m","age":31,"accent":"Barcelona, with a Swiss father","mood":"polite, precise, secretly nervous on Saturdays"} },
-  "b": { "cast":"puffer_woman","name":"Neus Espot","title":"Gets the chalets ready","voice":{"gender":"f","age":39,"accent":"Vall d'Aran","mood":"direct, warm, always a little out of breath"} } },
- "receptionist": { "cast":"suit_man","name":"Gerard" },
- "posters": ["Saturday is coming","Who has the key?","Count the spoons"], "board": "Out at ten, in at four",
+  "a": {
+   "cast": "student_m",
+   "name": "Martí Weber",
+   "title": "Runs the head office in Barcelona",
+   "voice": {
+    "gender": "m",
+    "age": 31,
+    "accent": "Barcelona, with a Swiss father",
+    "mood": "polite, precise, secretly nervous on Saturdays"
+   }
+  },
+  "b": {
+   "cast": "mum",
+   "name": "Neus Espot",
+   "title": "Gets the chalets ready",
+   "voice": {
+    "gender": "f",
+    "age": 39,
+    "accent": "Vall d'Aran",
+    "mood": "direct, warm, always a little out of breath"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Gerard"
+ },
+ "posters": [
+  "Saturday is coming",
+  "Who has the key?",
+  "Count the spoons"
+ ],
+ "board": "Out at ten, in at four",
  "goals": [],
  "hints": [
-  { "id":"h_beds","where":"bar","text":"A colleague with snow on the shoes: \"Neus has a law. Beds, bathrooms, kitchen, in that order. She says nobody has ever asked for the attic at five o'clock.\"" },
-  { "id":"h_spoons","where":"poster","text":"\"Count the spoons.\" Somebody has added: \"Chalet 212 has had 11 teaspoons since 2023. We know. Let it go, Martí.\"" },
-  { "id":"h_tag","where":"demo","text":"A photo on the screen: a big ring of keys, with coloured nail varnish on every key. \"System Neus. Red is snow, blue is sea, gold is trouble.\"" },
-  { "id":"h_november","where":"desk","text":"Gerard at the desk: \"In November Martí drives to an empty chalet, lights the fire and sits there for an hour. He calls it quality control.\"" } ],
- "hello": { "nodes": {
-  "q": { "who":"b","say":"Please do not lean on the table! Sixty-one keys. Sixty chalets. We have been standing here for half an hour. What would you do with the last one?","do":"point","shot":"board", "options": [
-   { "text":"Not guess. Hang it on its own hook and ring the last person who had it.","tone":"honest","add":{"craft":5,"fit":3},"then":"hook" },
-   { "text":"It is the gold one, isn't it? Then it belongs to the house that nobody wants to talk about.","tone":"bold","secret":"h_tag","add":{"craft":4,"fit":3,"nerve":4},"sets":"homework","then":"gold" },
-   { "text":"Look for the sixty-first chalet. Perhaps you own one more than you thought.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"more" },
-   { "text":"I would optimise the key process.","tone":"safe","add":{"craft":-2,"fit":-6},"then":"optimise" }] },
-  "hook": { "who":"a","say":"We have such a hook. There are four keys on it already. It is slowly becoming a department.","do":"laugh","shot":"close" },
-  "gold": { "who":"b","say":"You have understood my nail varnish! Six people work with it, and he still asks me every Friday what gold means.","do":"laugh","shot":"close" },
-  "more": { "who":"a","say":"I have to say that for three seconds I was very happy.","do":"laugh","shot":"close" },
-  "optimise": { "who":"b","say":"Good. It is lying there. Optimise.","do":"frown","shot":"close" } } },
- "case": { "goal": { "text":"Save the Saturday","flag":"why" }, "nodes": {
-  "q": { "who":"b","say":"Saturday in Baqueira. New guests at four. It has snowed, the road was closed, my team gets there at three and needs four hours. The guests write: \"Almost there!!\" With two exclamation marks. And now?","do":"stand","shot":"close","seconds":20, "options": [
-   { "text":"Ring them now, with a time that is true. And a place where it is warm, there is soup, and somebody takes the skis.","tone":"honest","add":{"craft":7,"fit":5},"sets":"why","then":"soup" },
-   { "text":"Beds, bathrooms, kitchen. At five the house is ready as far as the stairs, and the rest is done while they are at dinner.","tone":"bold","secret":"h_beds","add":{"craft":8,"fit":2,"nerve":2},"sets":["why","homework"],"then":"stairs" },
-   { "text":"Say nothing yet. Perhaps the team is faster today.","tone":"safe","add":{"craft":-7,"fit":-2},"then":"hope" },
-   { "text":"Hand out shovels and call it an experience.","tone":"funny","add":{"craft":-2,"fit":6},"sets":"laughed","then":"shovel" }] },
-  "soup": { "who":"a","say":"A true time is worth more than an early one. Last winter one family stayed in the place with the soup until eight. They came back for it this year.","do":"nod","shot":"close" },
-  "stairs": { "who":"b","say":"That is my law! Who ... it was somebody at the bar. Yes. As far as the stairs. Upstairs there is a door, and doors can be closed.","do":"laugh","shot":"close" },
-  "hope": { "who":"b","say":"I drive that road. It does not become faster because somebody in Barcelona hopes.","do":"think","shot":"close" },
-  "shovel": { "who":"b","say":"Do not laugh, Martí. In Verbier people would pay extra for that.","do":"coffee","shot":"close" } } },
- "doubt": { "nodes": {
-  "q": { "who":"b","say":"My cousin cooks up in the valley and has been looking for a flat since summer. We look after houses that stand there for months with the shutters down. At Christmas she sits opposite me. What do you say at that table?","do":"sit","shot":"close", "options": [
-   { "text":"That she is right, and that I will ask which owners would let to somebody who works there, outside the season.","tone":"honest","add":{"craft":5,"fit":6,"nerve":1},"then":"owners" },
-   { "text":"That this is a real problem and we are a part of it. And I would say it here, too, not only at Christmas.","tone":"bold","add":{"fit":2,"nerve":7},"then":"part" },
-   { "text":"That somebody lights the fire in November and sits there alone. He is thinking about it, too.","tone":"honest","secret":"h_november","add":{"craft":1,"fit":7,"nerve":2},"sets":"homework","then":"fire" },
-   { "text":"That tourism creates jobs.","tone":"safe","add":{"fit":-6,"nerve":-3},"then":"jobs" }] },
-  "owners": { "who":"a","say":"Two of them did say yes once, when we asked. We asked only two. ... I can hear it myself.","do":"think","shot":"close" },
-  "part": { "who":"b","say":"Good. At the table everybody becomes very interested in the turkey at that point.","do":"nod","shot":"close" },
-  "fire": { "who":"a","say":"Gerard. ... It is quiet there. One notices what a house is for when nobody is in it. I have never found a good answer, but I bring my own wood.","do":"think","shot":"close" },
-  "jobs": { "who":"b","say":"She has a job. She would like a door to go with it.","do":"frown","shot":"close" } } },
- "yours": { "nodes": {
-  "q": { "who":"a","say":"Now you may ask. Neus has to answer before her telephone rings, so about ninety seconds.","do":"sit","shot":"two", "options": [
-   { "text":"Do we know anything about the twelfth teaspoon?","tone":"funny","secret":"h_spoons","add":{"fit":8,"nerve":3},"sets":["asked","laughed","homework"],"then":"spoon" },
-   { "text":"How do you see that a house is really ready, and not only clean?","tone":"honest","add":{"craft":7,"fit":3},"sets":"asked","then":"ready" },
-   { "text":"What do you do when a guest is simply wrong?","tone":"bold","add":{"craft":1,"nerve":7},"sets":"asked","then":"wrong" },
-   { "text":"Which chalet is the nicest one?","tone":"safe","add":{"nerve":-6},"then":"nice" }] },
-  "spoon": { "who":"a","say":"I have a theory. I also have a spreadsheet. Neus has forbidden me both of them during working hours.","do":"laugh","shot":"close" },
-  "ready": { "who":"b","say":"I sit down on the sofa, with my coat on, and wait. If something disturbs me, it is not ready. Usually it is a lamp.","do":"nod","shot":"close" },
-  "wrong": { "who":"b","say":"I say: \"Let us look at it together.\" By the time we stand in front of it, they mostly know. Then I look at something else for a moment, so that they can turn round.","do":"nod","shot":"close" },
-  "nice": { "who":"b","say":"The one where the boiler works.","do":"coffee","shot":"close" } } },
- "hired": [ { "who":"b","say":"Yes. You have a coat, you can count, and you do not say optimise. We start early on Saturdays, and I bring the thermos." }, { "who":"a","say":"Key number sixty-one. It does not open anything. We should like you to have it all the same." } ],
+  {
+   "id": "h_beds",
+   "where": "bar",
+   "text": "A colleague with snow on the shoes: \"Neus has a law. Beds, bathrooms, kitchen, in that order. She says nobody has ever asked for the attic at five o'clock.\""
+  },
+  {
+   "id": "h_spoons",
+   "where": "poster",
+   "text": "\"Count the spoons.\" Somebody has added: \"Chalet 212 has had 11 teaspoons since 2023. We know. Let it go, Martí.\""
+  },
+  {
+   "id": "h_tag",
+   "where": "demo",
+   "text": "A photo on the screen: a big ring of keys, with coloured nail varnish on every key. \"System Neus. Red is snow, blue is sea, gold is trouble.\""
+  },
+  {
+   "id": "h_november",
+   "where": "desk",
+   "text": "Gerard at the desk: \"In November Martí drives to an empty chalet, lights the fire and sits there for an hour. He calls it quality control.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Please do not lean on the table! Sixty-one keys. Sixty chalets. We have been standing here for half an hour. What would you do with the last one?",
+    "do": "point",
+    "shot": "board",
+    "options": [
+     {
+      "text": "Not guess. Hang it on its own hook and ring the last person who had it.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "then": "hook"
+     },
+     {
+      "text": "It is the gold one, isn't it? Then it belongs to the house that nobody wants to talk about.",
+      "tone": "bold",
+      "secret": "h_tag",
+      "add": {
+       "craft": 4,
+       "fit": 3,
+       "nerve": 4
+      },
+      "sets": "homework",
+      "then": "gold"
+     },
+     {
+      "text": "Look for the sixty-first chalet. Perhaps you own one more than you thought.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "more"
+     },
+     {
+      "text": "I would optimise the key process.",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -6
+      },
+      "then": "optimise"
+     }
+    ]
+   },
+   "hook": {
+    "who": "a",
+    "say": "We have such a hook. There are four keys on it already. It is slowly becoming a department.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "gold": {
+    "who": "b",
+    "say": "You have understood my nail varnish! Six people work with it, and he still asks me every Friday what gold means.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "more": {
+    "who": "a",
+    "say": "I have to say that for three seconds I was very happy.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "optimise": {
+    "who": "b",
+    "say": "Good. It is lying there. Optimise.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Save the Saturday",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Saturday in Baqueira. New guests at four. It has snowed, the road was closed, my team gets there at three and needs four hours. The guests write: \"Almost there!!\" With two exclamation marks. And now?",
+    "do": "stand",
+    "shot": "close",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Ring them now, with a time that is true. And a place where it is warm, there is soup, and somebody takes the skis.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 5
+      },
+      "sets": "why",
+      "then": "soup"
+     },
+     {
+      "text": "Beds, bathrooms, kitchen. At five the house is ready as far as the stairs, and the rest is done while they are at dinner.",
+      "tone": "bold",
+      "secret": "h_beds",
+      "add": {
+       "craft": 8,
+       "fit": 2,
+       "nerve": 2
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "stairs"
+     },
+     {
+      "text": "Say nothing yet. Perhaps the team is faster today.",
+      "tone": "safe",
+      "add": {
+       "craft": -7,
+       "fit": -2
+      },
+      "then": "hope"
+     },
+     {
+      "text": "Hand out shovels and call it an experience.",
+      "tone": "funny",
+      "add": {
+       "craft": -2,
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "shovel"
+     }
+    ]
+   },
+   "soup": {
+    "who": "a",
+    "say": "A true time is worth more than an early one. Last winter one family stayed in the place with the soup until eight. They came back for it this year.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "stairs": {
+    "who": "b",
+    "say": "That is my law! Who ... it was somebody at the bar. Yes. As far as the stairs. Upstairs there is a door, and doors can be closed.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hope": {
+    "who": "b",
+    "say": "I drive that road. It does not become faster because somebody in Barcelona hopes.",
+    "do": "think",
+    "shot": "close"
+   },
+   "shovel": {
+    "who": "b",
+    "say": "Do not laugh, Martí. In Verbier people would pay extra for that.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "My cousin cooks up in the valley and has been looking for a flat since summer. We look after houses that stand there for months with the shutters down. At Christmas she sits opposite me. What do you say at that table?",
+    "do": "sit",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That she is right, and that I will ask which owners would let to somebody who works there, outside the season.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 6,
+       "nerve": 1
+      },
+      "then": "owners"
+     },
+     {
+      "text": "That this is a real problem and we are a part of it. And I would say it here, too, not only at Christmas.",
+      "tone": "bold",
+      "add": {
+       "fit": 2,
+       "nerve": 7
+      },
+      "then": "part"
+     },
+     {
+      "text": "That somebody lights the fire in November and sits there alone. He is thinking about it, too.",
+      "tone": "honest",
+      "secret": "h_november",
+      "add": {
+       "craft": 1,
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": "homework",
+      "then": "fire"
+     },
+     {
+      "text": "That tourism creates jobs.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -3
+      },
+      "then": "jobs"
+     }
+    ]
+   },
+   "owners": {
+    "who": "a",
+    "say": "Two of them did say yes once, when we asked. We asked only two. ... I can hear it myself.",
+    "do": "think",
+    "shot": "close"
+   },
+   "part": {
+    "who": "b",
+    "say": "Good. At the table everybody becomes very interested in the turkey at that point.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "fire": {
+    "who": "a",
+    "say": "Gerard. ... It is quiet there. One notices what a house is for when nobody is in it. I have never found a good answer, but I bring my own wood.",
+    "do": "think",
+    "shot": "close"
+   },
+   "jobs": {
+    "who": "b",
+    "say": "She has a job. She would like a door to go with it.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now you may ask. Neus has to answer before her telephone rings, so about ninety seconds.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Do we know anything about the twelfth teaspoon?",
+      "tone": "funny",
+      "secret": "h_spoons",
+      "add": {
+       "fit": 8,
+       "nerve": 3
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "spoon"
+     },
+     {
+      "text": "How do you see that a house is really ready, and not only clean?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": "asked",
+      "then": "ready"
+     },
+     {
+      "text": "What do you do when a guest is simply wrong?",
+      "tone": "bold",
+      "add": {
+       "craft": 1,
+       "nerve": 7
+      },
+      "sets": "asked",
+      "then": "wrong"
+     },
+     {
+      "text": "Which chalet is the nicest one?",
+      "tone": "safe",
+      "add": {
+       "nerve": -6
+      },
+      "then": "nice"
+     }
+    ]
+   },
+   "spoon": {
+    "who": "a",
+    "say": "I have a theory. I also have a spreadsheet. Neus has forbidden me both of them during working hours.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ready": {
+    "who": "b",
+    "say": "I sit down on the sofa, with my coat on, and wait. If something disturbs me, it is not ready. Usually it is a lamp.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "wrong": {
+    "who": "b",
+    "say": "I say: \"Let us look at it together.\" By the time we stand in front of it, they mostly know. Then I look at something else for a moment, so that they can turn round.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "nice": {
+    "who": "b",
+    "say": "The one where the boiler works.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Yes. You have a coat, you can count, and you do not say optimise. We start early on Saturdays, and I bring the thermos."
+  },
+  {
+   "who": "a",
+   "say": "Key number sixty-one. It does not open anything. We should like you to have it all the same."
+  }
+ ],
  "failed": {
-  "craft": { "who":"b","say":"It is a no. You had fine sentences, and at four o'clock the guests stand in the snow. Get a flat ready for somebody else once, against the clock. Then come and tell me.","why":"They liked you, but on a Saturday they need a plan with a time in it." },
-  "fit": { "who":"a","say":"You would do it all correctly, I am sure of that. But we are guests in other people's houses all day long, and I did not feel that you like people arriving. Not this time.","why":"They believe in your work. They missed the joy of opening a door to somebody." },
-  "nerve": { "who":"b","say":"You agreed with me four times, and twice I was talking nonsense, on purpose. When there is a metre of snow I need somebody who says \"Neus, no.\" Come back when you can.","why":"You were kind, but you did not contradict where it was needed." } },
+  "craft": {
+   "who": "b",
+   "say": "It is a no. You had fine sentences, and at four o'clock the guests stand in the snow. Get a flat ready for somebody else once, against the clock. Then come and tell me.",
+   "why": "They liked you, but on a Saturday they need a plan with a time in it."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You would do it all correctly, I am sure of that. But we are guests in other people's houses all day long, and I did not feel that you like people arriving. Not this time.",
+   "why": "They believe in your work. They missed the joy of opening a door to somebody."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "You agreed with me four times, and twice I was talking nonsense, on purpose. When there is a metre of snow I need somebody who says \"Neus, no.\" Come back when you can.",
+   "why": "You were kind, but you did not contradict where it was needed."
+  }
+ },
  "jobs": [
-  { "title":"Data Engineer","url":"https://emeraldstay.applytojob.com/apply/u9zCJUavwd/Data-Engineer","seen":"2026-12-25","team":"Data, hybrid in Barcelona","family":"data","must":["three years of data engineering","MongoDB","a BI tool, ideally Metabase"],"duties":["Build the pipelines that gather all our data","Keep the dashboards fast and easy to understand"] },
-  { "title":"Digital Marketing Intern (SEO & Paid Media)","url":"https://emeraldstay.applytojob.com/apply/pSD29AVHse/Digital-Marketing-Intern-SEO-Paid-Media","seen":"2026-12-25","team":"Marketing, internship in Barcelona","family":"marketing","must":["a first campaign on Google or Meta","formulas and pivot tables","an eye for details"],"duties":["Watch the campaigns and say when something is odd","Repair titles, descriptions and broken links"] },
-  { "title":"Camarero/a de pisos, Luderna","url":"https://emeraldstay.applytojob.com/apply/Sh1l5A7okv/Camareroa-De-Pisos-Luderna","seen":"2026-12-25","team":"Operations, Vielha","family":"hands","must":["a driving licence","wanting to do things properly","initiative"],"duties":["Clean apartments in the Val d'Aran from top to bottom","Tick off each stage of the cleaning in the app"] },
-  { "title":"Técnico/a de mantenimiento, Luderna","url":"https://emeraldstay.applytojob.com/apply/LAVF6BiE59/Tcnico-Mantenimiento-Luderna","seen":"2026-12-25","team":"Maintenance, Vielha","family":"hands","must":["two years of experience","the basics of plumbing, electricity and carpentry","a driving licence"],"duties":["Repair whatever has gone wrong in an apartment","Look after the installations before they break"] },
-  { "title":"Housekeeper, Luderna","url":"https://emeraldstay.applytojob.com/apply/uEP5eQaqQV/Housekeeper-Luderna","seen":"2026-12-25","team":"Operations, Val d'Aran, for the season","family":"hands","must":["a driving licence","an eye for how a room should look","working at weekends"],"duties":["Clean the apartments and refill what is missing","Tell maintenance at once when something is broken"] } ]
+  {
+   "title": "Data Engineer",
+   "url": "https://emeraldstay.applytojob.com/apply/u9zCJUavwd/Data-Engineer",
+   "seen": "2026-12-25",
+   "team": "Data, hybrid in Barcelona",
+   "family": "data",
+   "must": [
+    "three years of data engineering",
+    "MongoDB",
+    "a BI tool, ideally Metabase"
+   ],
+   "duties": [
+    "Build the pipelines that gather all our data",
+    "Keep the dashboards fast and easy to understand"
+   ]
+  },
+  {
+   "title": "Digital Marketing Intern (SEO & Paid Media)",
+   "url": "https://emeraldstay.applytojob.com/apply/pSD29AVHse/Digital-Marketing-Intern-SEO-Paid-Media",
+   "seen": "2026-12-25",
+   "team": "Marketing, internship in Barcelona",
+   "family": "marketing",
+   "must": [
+    "a first campaign on Google or Meta",
+    "formulas and pivot tables",
+    "an eye for details"
+   ],
+   "duties": [
+    "Watch the campaigns and say when something is odd",
+    "Repair titles, descriptions and broken links"
+   ]
+  }
+ ],
+ "color": "#01985d"
 }

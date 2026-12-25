@@ -1,65 +1,435 @@
 {
- "id": "bluetile-games", "name": "bluetile games", "seen": "2026-12-25", "site": "https://www.bluetile.com/", "room": "garden", "gift": "mug",
- "facts": [ "Calm games for many years of play: solitaire, mahjong, word search, sorting water (bluetile.com)", "More than 25 million players a month, 15 games live", "Founded in Barcelona by people from the mobile games trade", "\"Relaxing games designed to last, not just to trend\" (site)" ],
- "slots": { "product": "the undo button", "customer": "a solitaire player on a night train", "customers": "players", "mishap": "the undo button moves by a thumb" },
+ "id": "bluetile-games",
+ "name": "bluetile games",
+ "seen": "2026-12-25",
+ "site": "https://www.bluetile.com/",
+ "room": "garden",
+ "gift": "mug",
+ "facts": [
+  "Calm games for many years of play: solitaire, mahjong, word search, sorting water (bluetile.com)",
+  "More than 25 million players a month, 15 games live",
+  "Founded in Barcelona by people from the mobile games trade",
+  "\"Relaxing games designed to last, not just to trend\" (site)"
+ ],
+ "slots": {
+  "product": "the undo button",
+  "customer": "a solitaire player on a night train",
+  "customers": "players",
+  "mishap": "the undo button moves by a thumb"
+ },
  "people": {
-  "a": { "cast": "eng_man", "name": "Roger Llopis", "title": "Runs the games", "voice": { "gender": "m", "age": 38, "accent": "Sabadell", "mood": "very calm, dangerous at cards" } },
-  "b": { "cast": "fac-nuria", "name": "Silvia Herrera", "title": "Listens to the players", "voice": { "gender": "f", "age": 39, "accent": "Bilbao", "mood": "merry, blunt, reads every letter" } } },
- "receptionist": { "cast": "linen_woman", "name": "Amara" },
- "posters": [ "Move nothing", "No hurry", "Red ten, black nine" ], "board": "What did we break?",
+  "a": {
+   "cast": "eng_man",
+   "name": "Roger Llopis",
+   "title": "Runs the games",
+   "voice": {
+    "gender": "m",
+    "age": 38,
+    "accent": "Sabadell",
+    "mood": "very calm, dangerous at cards"
+   }
+  },
+  "b": {
+   "cast": "fac-nuria",
+   "name": "Silvia Herrera",
+   "title": "Listens to the players",
+   "voice": {
+    "gender": "f",
+    "age": 39,
+    "accent": "Bilbao",
+    "mood": "merry, blunt, reads every letter"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Amara"
+ },
+ "posters": [
+  "Move nothing",
+  "No hurry",
+  "Red ten, black nine"
+ ],
+ "board": "What did we break?",
  "goals": [],
  "hints": [
-  { "id": "h_centimetre", "where": "poster", "text": "\"Move nothing.\" Below it is a photo of a thumb. The caption: \"This thumb has known for four years where Undo is. You are a guest in its house.\"" },
-  { "id": "h_end", "where": "demo", "text": "The screen shows when players close the game. Not after losing. After winning, and most often after exactly one more. Somebody has written: \"Goodnight round. Leave it alone!\"" },
-  { "id": "h_letters", "where": "desk", "text": "Amara at the desk: \"A lady from Oslo writes to Silvia every month. About the cards, and lately about her garden. Silvia has planted the same roses. Hers are dead.\"" },
-  { "id": "h_roger", "where": "bar", "text": "At the bar: \"Roger makes the calmest games in Europe, and he cannot lose. After a lost game of dominoes he went for a walk. We found him in Badalona.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Ssh. One moment. He has four cards left, and he has been at it since the lift. ... Look at that. What would you play?", "do": "point", "shot": "screen", "options": [
-   { "text": "The black nine. But I would wait a moment before, he looks so happy.", "tone": "honest", "add": { "fit": 7 }, "then": "nine" },
-   { "text": "Nothing. It is his game. One does not help a person who is playing solitaire.", "tone": "bold", "add": { "nerve": 5, "fit": 4 }, "then": "nothing" },
-   { "text": "I would let him win. We have seen what happens otherwise. Badalona.", "tone": "funny", "secret": "h_roger", "add": { "fit": 8, "nerve": 1 }, "sets": [ "laughed", "homework" ], "then": "badalona" },
-   { "text": "Oh, I am sure that he can do it by himself!", "tone": "safe", "add": { "fit": -3, "nerve": -3 }, "then": "sure" }] },
-  "nine": { "who": "a", "say": "... Done. Thank you for waiting. Most people say the nine. Very few wait.", "do": "nod", "shot": "close" },
-  "nothing": { "who": "a", "say": "Silvia, did you hear that? Six years! Six years she has been standing behind me saying \"the nine\".", "do": "laugh", "shot": "two" },
-  "badalona": { "who": "a", "say": "It is a nice town. It has a promenade. I wanted to see the promenade.", "do": "laugh", "shot": "close" },
-  "sure": { "who": "b", "say": "He can. That is not what I asked, but he can.", "do": "coffee", "shot": "close" } } },
- "case": { "goal": { "text": "Protect what the hand has learnt", "flag": "thumb" }, "nodes": {
-  "q": { "who": "a", "say": "Update on Monday. A new colour, a new sound, and the undo button one centimetre to the left, because it looks better. On Wednesday there are three thousand angry letters. What about?", "do": "point", "shot": "board", "seconds": 22, "options": [
-   { "text": "About the centimetre. The thumb goes where it has always gone, and there is nothing there any more.", "tone": "honest", "add": { "craft": 10, "fit": 1 }, "sets": "thumb", "then": "centi" },
-   { "text": "About the button, and it goes back today. I am a guest in that thumb's house.", "tone": "bold", "secret": "h_centimetre", "add": { "craft": 10, "nerve": 4 }, "sets": [ "thumb", "homework" ], "then": "guest" },
-   { "text": "I read fifty of them before I say anything. And I ring up two.", "tone": "honest", "add": { "craft": 7, "fit": 3 }, "then": "fifty" },
-   { "text": "They will get used to it. People never like change.", "tone": "safe", "add": { "craft": -5, "fit": -3 }, "then": "used" },
-   { "text": "About the colour. It is always the colour.", "tone": "bluff", "add": { "craft": -5 }, "then": "colour" }] },
-  "centi": { "who": "b", "say": "\"Who has been in my living room?\" somebody wrote. I have never forgotten that. She was so right.", "do": "nod", "shot": "close" },
-  "guest": { "who": "a", "say": "We put it back at noon. At one o'clock a man wrote only: \"Thank you.\" In this trade that is an Oscar.", "do": "nod", "shot": "close" },
-  "fifty": { "who": "b", "say": "I ring up two every week. One of them always has something on the stove. You learn a lot about soup.", "do": "laugh", "shot": "close" },
-  "used": { "who": "b", "say": "They got used to us over four years. They can get used to somebody else in one evening.", "do": "frown", "shot": "close" },
-  "colour": { "who": "a", "say": "Eleven were about the colour. They liked it.", "do": "coffee", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "b", "say": "Somebody writes: \"I play every night, I cannot sleep without your game.\" Marketing would print that on a poster. I had to put the phone down for a moment. How does that sentence sound to you?", "do": "lean", "shot": "close", "options": [
-   { "text": "Two ways. So I would write back and ask her how she is. Not how she likes the game.", "tone": "honest", "add": { "fit": 7, "craft": 3 }, "then": "how" },
-   { "text": "If she stops after the goodnight round, all is well. Then never put anything after it that calls her back.", "tone": "honest", "secret": "h_end", "add": { "craft": 8, "fit": 4 }, "sets": "homework", "then": "round" },
-   { "text": "I would build in a game that ends. Really ends. \"That was it for today.\"", "tone": "bold", "add": { "nerve": 8, "craft": 2 }, "then": "ends" },
-   { "text": "That sounds like a very loyal customer.", "tone": "safe", "add": { "fit": -5, "nerve": -3 }, "then": "loyal" }] },
-  "how": { "who": "b", "say": "I did. She works nights in a bakery, and for her it is the evening at eight in the morning. She was glad that somebody asked.", "do": "nod", "shot": "close" },
-  "round": { "who": "a", "say": "There was an idea for that spot once. With fireworks. I said no, quite loudly. People came out of the lift to look.", "do": "nod", "shot": "close" },
-  "ends": { "who": "a", "say": "Every investor would faint. ... I would play it. Dear me, I would play it every night.", "do": "think", "shot": "close" },
-  "loyal": { "who": "b", "say": "Yes. That is what was on the poster.", "do": "think", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "a", "say": "No hurry. Ask when you want. We are the only company in the building in which nobody runs.", "do": "sit", "shot": "two", "options": [
-   { "text": "How are the roses in Oslo?", "tone": "honest", "secret": "h_letters", "add": { "fit": 9 }, "sets": [ "asked", "homework" ], "then": "roses" },
-   { "text": "Which of your fifteen games would you switch off, if you were honest?", "tone": "bold", "add": { "nerve": 8, "craft": 1 }, "sets": "asked", "then": "off" },
-   { "text": "What makes a game last ten years, when everybody else is making something new?", "tone": "honest", "add": { "craft": 8 }, "sets": "asked", "then": "ten" },
-   { "text": "Is the team fun and dynamic?", "tone": "safe", "add": { "fit": -5, "nerve": -1 }, "then": "dynamic" }] },
-  "roses": { "who": "b", "say": "In flower! In Norway! And mine, in the best sun of Europe ... She has sent me earth. In the post. Customs rang.", "do": "laugh", "shot": "close" },
-  "off": { "who": "a", "say": "I know which one. It has nine thousand players, and one of them is my father. So it stays on.", "do": "laugh", "shot": "close" },
-  "ten": { "who": "a", "say": "That one can put it down. Sounds wrong, does it not? What does not let you go, you throw out one day. What lets you go, you take along.", "do": "nod", "shot": "close" },
-  "dynamic": { "who": "b", "say": "We are calm and well rested. Write to me if you find that in another advert.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "Red ten, black nine. It fits. No hurry, but would you like to start on Monday?" }, { "who": "b", "say": "He has never asked anybody that quickly. That was nearly a scene." } ],
+  {
+   "id": "h_centimetre",
+   "where": "poster",
+   "text": "\"Move nothing.\" Below it is a photo of a thumb. The caption: \"This thumb has known for four years where Undo is. You are a guest in its house.\""
+  },
+  {
+   "id": "h_end",
+   "where": "demo",
+   "text": "The screen shows when players close the game. Not after losing. After winning, and most often after exactly one more. Somebody has written: \"Goodnight round. Leave it alone!\""
+  },
+  {
+   "id": "h_letters",
+   "where": "desk",
+   "text": "Amara at the desk: \"A lady from Oslo writes to Silvia every month. About the cards, and lately about her garden. Silvia has planted the same roses. Hers are dead.\""
+  },
+  {
+   "id": "h_roger",
+   "where": "bar",
+   "text": "At the bar: \"Roger makes the calmest games in Europe, and he cannot lose. After a lost game of dominoes he went for a walk. We found him in Badalona.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Ssh. One moment. He has four cards left, and he has been at it since the lift. ... Look at that. What would you play?",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "The black nine. But I would wait a moment before, he looks so happy.",
+      "tone": "honest",
+      "add": {
+       "fit": 7
+      },
+      "then": "nine"
+     },
+     {
+      "text": "Nothing. It is his game. One does not help a person who is playing solitaire.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 4
+      },
+      "then": "nothing"
+     },
+     {
+      "text": "I would let him win. We have seen what happens otherwise. Badalona.",
+      "tone": "funny",
+      "secret": "h_roger",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "badalona"
+     },
+     {
+      "text": "Oh, I am sure that he can do it by himself!",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -3
+      },
+      "then": "sure"
+     }
+    ]
+   },
+   "nine": {
+    "who": "a",
+    "say": "... Done. Thank you for waiting. Most people say the nine. Very few wait.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "nothing": {
+    "who": "a",
+    "say": "Silvia, did you hear that? Six years! Six years she has been standing behind me saying \"the nine\".",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "badalona": {
+    "who": "a",
+    "say": "It is a nice town. It has a promenade. I wanted to see the promenade.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sure": {
+    "who": "b",
+    "say": "He can. That is not what I asked, but he can.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Protect what the hand has learnt",
+   "flag": "thumb"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Update on Monday. A new colour, a new sound, and the undo button one centimetre to the left, because it looks better. On Wednesday there are three thousand angry letters. What about?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "About the centimetre. The thumb goes where it has always gone, and there is nothing there any more.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 1
+      },
+      "sets": "thumb",
+      "then": "centi"
+     },
+     {
+      "text": "About the button, and it goes back today. I am a guest in that thumb's house.",
+      "tone": "bold",
+      "secret": "h_centimetre",
+      "add": {
+       "craft": 10,
+       "nerve": 4
+      },
+      "sets": [
+       "thumb",
+       "homework"
+      ],
+      "then": "guest"
+     },
+     {
+      "text": "I read fifty of them before I say anything. And I ring up two.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "then": "fifty"
+     },
+     {
+      "text": "They will get used to it. People never like change.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -3
+      },
+      "then": "used"
+     },
+     {
+      "text": "About the colour. It is always the colour.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5
+      },
+      "then": "colour"
+     }
+    ]
+   },
+   "centi": {
+    "who": "b",
+    "say": "\"Who has been in my living room?\" somebody wrote. I have never forgotten that. She was so right.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "guest": {
+    "who": "a",
+    "say": "We put it back at noon. At one o'clock a man wrote only: \"Thank you.\" In this trade that is an Oscar.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "fifty": {
+    "who": "b",
+    "say": "I ring up two every week. One of them always has something on the stove. You learn a lot about soup.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "used": {
+    "who": "b",
+    "say": "They got used to us over four years. They can get used to somebody else in one evening.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "colour": {
+    "who": "a",
+    "say": "Eleven were about the colour. They liked it.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Somebody writes: \"I play every night, I cannot sleep without your game.\" Marketing would print that on a poster. I had to put the phone down for a moment. How does that sentence sound to you?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Two ways. So I would write back and ask her how she is. Not how she likes the game.",
+      "tone": "honest",
+      "add": {
+       "fit": 7,
+       "craft": 3
+      },
+      "then": "how"
+     },
+     {
+      "text": "If she stops after the goodnight round, all is well. Then never put anything after it that calls her back.",
+      "tone": "honest",
+      "secret": "h_end",
+      "add": {
+       "craft": 8,
+       "fit": 4
+      },
+      "sets": "homework",
+      "then": "round"
+     },
+     {
+      "text": "I would build in a game that ends. Really ends. \"That was it for today.\"",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 2
+      },
+      "then": "ends"
+     },
+     {
+      "text": "That sounds like a very loyal customer.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "loyal"
+     }
+    ]
+   },
+   "how": {
+    "who": "b",
+    "say": "I did. She works nights in a bakery, and for her it is the evening at eight in the morning. She was glad that somebody asked.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "round": {
+    "who": "a",
+    "say": "There was an idea for that spot once. With fireworks. I said no, quite loudly. People came out of the lift to look.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ends": {
+    "who": "a",
+    "say": "Every investor would faint. ... I would play it. Dear me, I would play it every night.",
+    "do": "think",
+    "shot": "close"
+   },
+   "loyal": {
+    "who": "b",
+    "say": "Yes. That is what was on the poster.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "No hurry. Ask when you want. We are the only company in the building in which nobody runs.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "How are the roses in Oslo?",
+      "tone": "honest",
+      "secret": "h_letters",
+      "add": {
+       "fit": 9
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "roses"
+     },
+     {
+      "text": "Which of your fifteen games would you switch off, if you were honest?",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "sets": "asked",
+      "then": "off"
+     },
+     {
+      "text": "What makes a game last ten years, when everybody else is making something new?",
+      "tone": "honest",
+      "add": {
+       "craft": 8
+      },
+      "sets": "asked",
+      "then": "ten"
+     },
+     {
+      "text": "Is the team fun and dynamic?",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -1
+      },
+      "then": "dynamic"
+     }
+    ]
+   },
+   "roses": {
+    "who": "b",
+    "say": "In flower! In Norway! And mine, in the best sun of Europe ... She has sent me earth. In the post. Customs rang.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "off": {
+    "who": "a",
+    "say": "I know which one. It has nine thousand players, and one of them is my father. So it stays on.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ten": {
+    "who": "a",
+    "say": "That one can put it down. Sounds wrong, does it not? What does not let you go, you throw out one day. What lets you go, you take along.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "dynamic": {
+    "who": "b",
+    "say": "We are calm and well rested. Write to me if you find that in another advert.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Red ten, black nine. It fits. No hurry, but would you like to start on Monday?"
+  },
+  {
+   "who": "b",
+   "say": "He has never asked anybody that quickly. That was nearly a scene."
+  }
+ ],
  "failed": {
-  "craft": { "who": "a", "say": "Not this time. You wanted to make it nicer, and somebody was at home in there. Watch a person play a game they have known for years. Look only at the hands. Then come back.", "why": "They liked you, but you would have moved the button." },
-  "fit": { "who": "b", "say": "You were in such a hurry to be good. I kept wanting to bring you a tea. Here you sit on one small thing for weeks. You would run up the walls. No.", "why": "They believe you can do it. They think that the calm here would drive you mad." },
-  "nerve": { "who": "a", "say": "Everybody who comes in wants to add fireworks. Somebody has to say no, even when the fireworks are pretty. I did not hear it today.", "why": "They looked for somebody who leaves things out, against everybody." } },
- "open": [ "design", "software", "data" ],
- "jobs": []
+  "craft": {
+   "who": "a",
+   "say": "Not this time. You wanted to make it nicer, and somebody was at home in there. Watch a person play a game they have known for years. Look only at the hands. Then come back.",
+   "why": "They liked you, but you would have moved the button."
+  },
+  "fit": {
+   "who": "b",
+   "say": "You were in such a hurry to be good. I kept wanting to bring you a tea. Here you sit on one small thing for weeks. You would run up the walls. No.",
+   "why": "They believe you can do it. They think that the calm here would drive you mad."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Everybody who comes in wants to add fireworks. Somebody has to say no, even when the fireworks are pretty. I did not hear it today.",
+   "why": "They looked for somebody who leaves things out, against everybody."
+  }
+ },
+ "open": [
+  "design",
+  "software",
+  "data"
+ ],
+ "jobs": [],
+ "color": "#0169cd"
 }

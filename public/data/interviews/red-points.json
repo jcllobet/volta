@@ -1,64 +1,494 @@
 {
- "id": "red-points", "name": "Red Points", "seen": "2026-12-25", "site": "https://www.redpoints.com/", "room": "glass", "gift": "cap",
- "facts": ["Finds and removes counterfeits, fake shops and false profiles for more than 1.400 brands (redpoints.com)","Services include test purchases, investigations and network mapping (redpoints.com)","A specialist sets up detection rules and checks the hits before anything goes to enforcement (Service Implementation advert)","Interns ask platforms and domains to take content down (Brand Protection advert)"],
- "slots": {"product":"the radar for fakes","customer":"a sneaker brand from Elche","customers":"brands","mishap":"a genuine shoe is taken for a fake one"},
+ "id": "red-points",
+ "name": "Red Points",
+ "seen": "2026-12-25",
+ "site": "https://www.redpoints.com/",
+ "room": "glass",
+ "gift": "cap",
+ "facts": [
+  "Finds and removes counterfeits, fake shops and false profiles for more than 1.400 brands (redpoints.com)",
+  "Services include test purchases, investigations and network mapping (redpoints.com)",
+  "A specialist sets up detection rules and checks the hits before anything goes to enforcement (Service Implementation advert)",
+  "Interns ask platforms and domains to take content down (Brand Protection advert)"
+ ],
+ "slots": {
+  "product": "the radar for fakes",
+  "customer": "a sneaker brand from Elche",
+  "customers": "brands",
+  "mishap": "a genuine shoe is taken for a fake one"
+ },
  "people": {
-  "a": {"cast":"qid-rosa","name":"Montse Pagès","title":"Runs the takedowns","voice":{"gender":"f","age":47,"accent":"Badalona","mood":"friendly, unshakeable, loves a bargain that is not one"}},
-  "b": {"cast":"shopper_woman","name":"Farah Rahmani","title":"Buys fakes for a living","voice":{"gender":"f","age":32,"accent":"Barcelona","mood":"quick eyes, elegant, enjoys the hunt"}} },
- "receptionist": {"cast":"student_m","name":"Oriol"},
- "posters": ["Too cheap is a clue","Look at the stitching","Gone by lunchtime"], "board": "Real, fake or cousin's?",
+  "a": {
+   "cast": "qid-rosa",
+   "name": "Montse Pagès",
+   "title": "Runs the takedowns",
+   "voice": {
+    "gender": "f",
+    "age": 47,
+    "accent": "Badalona",
+    "mood": "friendly, unshakeable, loves a bargain that is not one"
+   }
+  },
+  "b": {
+   "cast": "shopper_woman",
+   "name": "Farah Rahmani",
+   "title": "Buys fakes for a living",
+   "voice": {
+    "gender": "f",
+    "age": 32,
+    "accent": "Barcelona",
+    "mood": "quick eyes, elegant, enjoys the hunt"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Oriol"
+ },
+ "posters": [
+  "Too cheap is a clue",
+  "Look at the stitching",
+  "Gone by lunchtime"
+ ],
+ "board": "Real, fake or cousin's?",
  "goals": [],
  "hints": [
-  {"id":"h_zip","where":"demo","text":"Two identical handbags in a glass case. A card says: \"One cost 40 times as much. Hint: do not look at the logo. They always practise the logo. Nobody practises the lining.\""},
-  {"id":"h_photo","where":"poster","text":"\"Too cheap is a clue.\" Somebody has written under it: \"So is the same sofa in eleven shops.\""},
-  {"id":"h_parcel","where":"desk","text":"Oriol is carrying nine parcels: \"All for Farah. The courier thinks she has a problem. She lets him think so.\""},
-  {"id":"h_bell","where":"bar","text":"Somebody rings a small bell on the counter, everybody claps. \"One shop fewer,\" says the barman. \"They used to do it for every one. We could not hear the football.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"b","say":"Hello! Hold these. Two bags, one is real, one came yesterday from a shop that no longer exists. You have as long as it takes me to open this parcel. Which is the real one?","do":"point","shot":"two", "options": [
-   {"text":"The left one. The seam goes all the way round, the other one gives up at the corner.","tone":"bold","add":{"craft":5,"nerve":4},"then":"seam"},
-   {"text":"I open both. The logo is perfect twice, but only one has a lining somebody was proud of.","tone":"bold","secret":"h_zip","add":{"craft":9,"fit":2},"sets":"homework","then":"lining"},
-   {"text":"I do not know. And that frightens me a little, for my own cupboard.","tone":"honest","add":{"fit":5,"craft":1},"then":"cupboard"},
-   {"text":"The one you are holding more gently.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"gently"},
-   {"text":"This one. One can feel quality.","tone":"bluff","add":{"craft":-6},"then":"feel"}] },
-  "seam": {"who":"b","say":"At the corner! That is where they get tired. Somebody sews three hundred of these a day.","do":"nod","shot":"close"},
-  "lining": {"who":"a","say":"Farah, we can go home, somebody else can do it.","do":"laugh","shot":"close"},
-  "cupboard": {"who":"a","say":"Everybody goes home and looks. I found a belt. Fourteen years. It was a present, I say nothing.","do":"laugh","shot":"close"},
-  "gently": {"who":"b","say":"Oh, that is good. You looked at me and not at the bag. Sellers do that.","do":"nod","shot":"close"},
-  "feel": {"who":"b","say":"That is the fake. It feels wonderful. It is the smell that gives up after a week.","do":"coffee","shot":"close"} } },
- "case": { "goal": {"text":"Find the listing that is really a fake","flag":"listing"}, "nodes": {
-  "q": {"who":"b","say":"Four offers for the same running shoe, found last night by one rule. I can send off one straight away. Which one, without making an innocent person cry?","do":"point","shot":"screen","task":{"kind":"spot","ask":"Which one do you report first?","lines":["Worn twice, one lace missing, photo on a balcony, 35 euros","Official outlet, last season, sizes 38 and 45 only, 79 euros","All sizes, 400 in stock, the brand's own photo, 24 euros","New, wrong size, receipt included, 90 euros"],"right":[2],"good":{"add":{"craft":9,"nerve":3},"sets":"listing","then":"right"},"ok":{"add":{"craft":2},"sets":"listing","then":"right"},"bad":{"add":{"craft":-8,"fit":-2},"then":"wrong"}}},
-  "right": {"who":"b","say":"Every size, always in stock, and not one photo of their own. An honest seller never has every size. Ask any shoe shop.","do":"nod","shot":"close"},
-  "wrong": {"who":"a","say":"Then somebody gets a letter from a lawyer because of a pair of shoes on a balcony. I would have to ring her up. I would give you the telephone.","do":"think","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"a","say":"We close a shop at eleven. At four it is back, with one letter more in its name. My brother-in-law says: \"You are mopping while the tap is running.\" Is he right?","do":"lean","shot":"close", "options": [
-   {"text":"About the mopping, yes. So look for the tap: who takes the money, who sends the parcels?","tone":"honest","add":{"craft":6,"fit":3},"then":"tap"},
-   {"text":"Yes. But somebody bought nothing there between eleven and four. I would do it for that.","tone":"bold","add":{"nerve":8},"then":"between"},
-   {"text":"Technology will solve that problem soon.","tone":"safe","add":{"nerve":-4,"craft":-3},"then":"soon"},
-   {"text":"Has he ever seen a floor that nobody mops?","tone":"funny","add":{"fit":6},"sets":"laughed","then":"floor"}] },
-  "tap": {"who":"b","say":"Thirty shops, one warehouse, one telephone number. That day we were drunk with joy, on lemonade.","do":"nod","shot":"close"},
-  "between": {"who":"a","say":"Five hours. I will tell him that at dinner. He is a plumber, he will want to talk about the tap again.","do":"laugh","shot":"close"},
-  "soon": {"who":"a","say":"On the other side somebody is saying the same thing. In the same words, I am afraid.","do":"think","shot":"close"},
-  "floor": {"who":"a","say":"He lives alone. ... I will use that. He will not speak to me until spring. Lovely.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"b","say":"Your turn, while I look at what is in here. If it is another watch, I am going to scream.","do":"stand","shot":"two", "options": [
-   {"text":"What do you do when a real shop writes that you have closed it by mistake?","tone":"bold","add":{"nerve":5,"craft":4},"sets":"asked","then":"mistake"},
-   {"text":"How many shops had the same sofa, and whose sofa is it?","tone":"honest","secret":"h_photo","add":{"craft":8,"fit":2},"sets":["asked","homework"],"then":"sofa"},
-   {"text":"What does the courier say when he sees you?","tone":"funny","secret":"h_parcel","add":{"fit":9},"sets":["asked","homework","laughed"],"then":"courier"},
-   {"text":"Why did you stop ringing the bell for every shop?","tone":"funny","secret":"h_bell","add":{"fit":7,"nerve":1},"sets":["asked","homework"],"then":"bell"},
-   {"text":"No, thank you, your website is very informative.","tone":"safe","add":{"nerve":-5,"fit":-2},"then":"web"}] },
-  "mistake": {"who":"a","say":"We say sorry, on the same day, by telephone. Not by form. The form says sorry like a parking machine.","do":"nod","shot":"close"},
-  "sofa": {"who":"b","say":"Eleven! It belongs to a man in Murcia who sold it in 2019. He would like it back.","do":"laugh","shot":"close"},
-  "courier": {"who":"b","say":"He brought me a leaflet about saving money. I was so touched. I put it up over there.","do":"laugh","shot":"close"},
-  "bell": {"who":"a","say":"The bar complained. Now we only ring for warehouses. It makes a much deeper sound, or I imagine it.","do":"nod","shot":"close"},
-  "web": {"who":"b","say":"Which one? There are three that look like ours. Only one is.","do":"think","shot":"close"} } },
- "hired": [{"who":"a","say":"It is a yes. A genuine one, feel the paper. You start with Farah, and you bring one thing from home of which you are not quite sure."},{"who":"b","say":"I will be kind. I will turn it round once, and then I will be kind."}],
+  {
+   "id": "h_zip",
+   "where": "demo",
+   "text": "Two identical handbags in a glass case. A card says: \"One cost 40 times as much. Hint: do not look at the logo. They always practise the logo. Nobody practises the lining.\""
+  },
+  {
+   "id": "h_photo",
+   "where": "poster",
+   "text": "\"Too cheap is a clue.\" Somebody has written under it: \"So is the same sofa in eleven shops.\""
+  },
+  {
+   "id": "h_parcel",
+   "where": "desk",
+   "text": "Oriol is carrying nine parcels: \"All for Farah. The courier thinks she has a problem. She lets him think so.\""
+  },
+  {
+   "id": "h_bell",
+   "where": "bar",
+   "text": "Somebody rings a small bell on the counter, everybody claps. \"One shop fewer,\" says the barman. \"They used to do it for every one. We could not hear the football.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Hello! Hold these. Two bags, one is real, one came yesterday from a shop that no longer exists. You have as long as it takes me to open this parcel. Which is the real one?",
+    "do": "point",
+    "shot": "two",
+    "options": [
+     {
+      "text": "The left one. The seam goes all the way round, the other one gives up at the corner.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 4
+      },
+      "then": "seam"
+     },
+     {
+      "text": "I open both. The logo is perfect twice, but only one has a lining somebody was proud of.",
+      "tone": "bold",
+      "secret": "h_zip",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "homework",
+      "then": "lining"
+     },
+     {
+      "text": "I do not know. And that frightens me a little, for my own cupboard.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 1
+      },
+      "then": "cupboard"
+     },
+     {
+      "text": "The one you are holding more gently.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "gently"
+     },
+     {
+      "text": "This one. One can feel quality.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "feel"
+     }
+    ]
+   },
+   "seam": {
+    "who": "b",
+    "say": "At the corner! That is where they get tired. Somebody sews three hundred of these a day.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "lining": {
+    "who": "a",
+    "say": "Farah, we can go home, somebody else can do it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "cupboard": {
+    "who": "a",
+    "say": "Everybody goes home and looks. I found a belt. Fourteen years. It was a present, I say nothing.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "gently": {
+    "who": "b",
+    "say": "Oh, that is good. You looked at me and not at the bag. Sellers do that.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "feel": {
+    "who": "b",
+    "say": "That is the fake. It feels wonderful. It is the smell that gives up after a week.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find the listing that is really a fake",
+   "flag": "listing"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Four offers for the same running shoe, found last night by one rule. I can send off one straight away. Which one, without making an innocent person cry?",
+    "do": "point",
+    "shot": "screen",
+    "task": {
+     "kind": "spot",
+     "ask": "Which one do you report first?",
+     "lines": [
+      "Worn twice, one lace missing, photo on a balcony, 35 euros",
+      "Official outlet, last season, sizes 38 and 45 only, 79 euros",
+      "All sizes, 400 in stock, the brand's own photo, 24 euros",
+      "New, wrong size, receipt included, 90 euros"
+     ],
+     "right": [
+      2
+     ],
+     "good": {
+      "add": {
+       "craft": 9,
+       "nerve": 3
+      },
+      "sets": "listing",
+      "then": "right"
+     },
+     "ok": {
+      "add": {
+       "craft": 2
+      },
+      "sets": "listing",
+      "then": "right"
+     },
+     "bad": {
+      "add": {
+       "craft": -8,
+       "fit": -2
+      },
+      "then": "wrong"
+     }
+    }
+   },
+   "right": {
+    "who": "b",
+    "say": "Every size, always in stock, and not one photo of their own. An honest seller never has every size. Ask any shoe shop.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "wrong": {
+    "who": "a",
+    "say": "Then somebody gets a letter from a lawyer because of a pair of shoes on a balcony. I would have to ring her up. I would give you the telephone.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "We close a shop at eleven. At four it is back, with one letter more in its name. My brother-in-law says: \"You are mopping while the tap is running.\" Is he right?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "About the mopping, yes. So look for the tap: who takes the money, who sends the parcels?",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "tap"
+     },
+     {
+      "text": "Yes. But somebody bought nothing there between eleven and four. I would do it for that.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8
+      },
+      "then": "between"
+     },
+     {
+      "text": "Technology will solve that problem soon.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "craft": -3
+      },
+      "then": "soon"
+     },
+     {
+      "text": "Has he ever seen a floor that nobody mops?",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "floor"
+     }
+    ]
+   },
+   "tap": {
+    "who": "b",
+    "say": "Thirty shops, one warehouse, one telephone number. That day we were drunk with joy, on lemonade.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "between": {
+    "who": "a",
+    "say": "Five hours. I will tell him that at dinner. He is a plumber, he will want to talk about the tap again.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "soon": {
+    "who": "a",
+    "say": "On the other side somebody is saying the same thing. In the same words, I am afraid.",
+    "do": "think",
+    "shot": "close"
+   },
+   "floor": {
+    "who": "a",
+    "say": "He lives alone. ... I will use that. He will not speak to me until spring. Lovely.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your turn, while I look at what is in here. If it is another watch, I am going to scream.",
+    "do": "stand",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What do you do when a real shop writes that you have closed it by mistake?",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 4
+      },
+      "sets": "asked",
+      "then": "mistake"
+     },
+     {
+      "text": "How many shops had the same sofa, and whose sofa is it?",
+      "tone": "honest",
+      "secret": "h_photo",
+      "add": {
+       "craft": 8,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "sofa"
+     },
+     {
+      "text": "What does the courier say when he sees you?",
+      "tone": "funny",
+      "secret": "h_parcel",
+      "add": {
+       "fit": 9
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "courier"
+     },
+     {
+      "text": "Why did you stop ringing the bell for every shop?",
+      "tone": "funny",
+      "secret": "h_bell",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "bell"
+     },
+     {
+      "text": "No, thank you, your website is very informative.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "web"
+     }
+    ]
+   },
+   "mistake": {
+    "who": "a",
+    "say": "We say sorry, on the same day, by telephone. Not by form. The form says sorry like a parking machine.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sofa": {
+    "who": "b",
+    "say": "Eleven! It belongs to a man in Murcia who sold it in 2019. He would like it back.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "courier": {
+    "who": "b",
+    "say": "He brought me a leaflet about saving money. I was so touched. I put it up over there.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bell": {
+    "who": "a",
+    "say": "The bar complained. Now we only ring for warehouses. It makes a much deeper sound, or I imagine it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "web": {
+    "who": "b",
+    "say": "Which one? There are three that look like ours. Only one is.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "It is a yes. A genuine one, feel the paper. You start with Farah, and you bring one thing from home of which you are not quite sure."
+  },
+  {
+   "who": "b",
+   "say": "I will be kind. I will turn it round once, and then I will be kind."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"No, sorry. You looked where they want you to look. Go to a market on Sunday, buy nothing, only turn things over. After ten stalls you will see it, and then never not see it again.","why":"They liked you, but you looked at the logo and not at the lining."},
-  "fit": {"who":"a","say":"Your eye is good. But on the other end there is sometimes only somebody who is selling her shoes, and I did not hear her in your answers. I say no, and I am sorry.","why":"They trust your eye. They missed the thought for the honest seller."},
-  "nerve": {"who":"a","say":"The other side writes back, and they are rude, and they have time. You were already apologising to me. Come again when you have closed one door and kept it closed.","why":"You were right, and you took it back when they asked twice."} },
+  "craft": {
+   "who": "b",
+   "say": "No, sorry. You looked where they want you to look. Go to a market on Sunday, buy nothing, only turn things over. After ten stalls you will see it, and then never not see it again.",
+   "why": "They liked you, but you looked at the logo and not at the lining."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Your eye is good. But on the other end there is sometimes only somebody who is selling her shoes, and I did not hear her in your answers. I say no, and I am sorry.",
+   "why": "They trust your eye. They missed the thought for the honest seller."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "The other side writes back, and they are rude, and they have time. You were already apologising to me. Come again when you have closed one door and kept it closed.",
+   "why": "You were right, and you took it back when they asked twice."
+  }
+ },
  "jobs": [
-  {"title":"Content Marketing & Organic Growth Intern","url":"https://jobs.smartrecruiters.com/RedPoints1/744000166922759-content-marketing-organic-growth-intern","seen":"2026-12-25","team":"Marketing, internship in Barcelona","family":"marketing","must":["excellent writing and editing","an eye for detail","fluent English and Spanish"],"duties":["Write and publish posts and newsletters","Watch which pages people find, and which not"]},
-  {"title":"Service Implementation Specialist","url":"https://jobs.smartrecruiters.com/RedPoints1/744000156336358-service-implementation-specialist","seen":"2026-12-25","team":"Service delivery, first job, Barcelona","family":"deploy","must":["breaking a complicated setup into steps","great accuracy","very good English"],"duties":["Set up the rules that look for fakes","Check the hits, so that no honest seller is caught"]},
-  {"title":"Finance Intern","url":"https://jobs.smartrecruiters.com/RedPoints1/744000167699429-finance-intern","seen":"2026-12-25","team":"Finance, hybrid internship in Barcelona","family":"finance","must":["a first idea of accounting","good English","order and attention to detail"],"duties":["Collect figures for budgets and reports","Check that the papers follow the rules"]},
-  {"title":"Brand Protection Internship","url":"https://jobs.smartrecruiters.com/RedPoints1/744000135263669-brand-protection-internship","seen":"2026-12-25","team":"Customer Operations, internship in Barcelona","family":"operations","must":["fluent English and Spanish","several things at once without losing one","an agreement with your university"],"duties":["Ask platforms to take an infringement down","Keep the work guides up to date"]} ]
+  {
+   "title": "Content Marketing & Organic Growth Intern",
+   "url": "https://jobs.smartrecruiters.com/RedPoints1/744000166922759-content-marketing-organic-growth-intern",
+   "seen": "2026-12-25",
+   "team": "Marketing, internship in Barcelona",
+   "family": "marketing",
+   "must": [
+    "excellent writing and editing",
+    "an eye for detail",
+    "fluent English and Spanish"
+   ],
+   "duties": [
+    "Write and publish posts and newsletters",
+    "Watch which pages people find, and which not"
+   ]
+  },
+  {
+   "title": "Service Implementation Specialist",
+   "url": "https://jobs.smartrecruiters.com/RedPoints1/744000156336358-service-implementation-specialist",
+   "seen": "2026-12-25",
+   "team": "Service delivery, first job, Barcelona",
+   "family": "deploy",
+   "must": [
+    "breaking a complicated setup into steps",
+    "great accuracy",
+    "very good English"
+   ],
+   "duties": [
+    "Set up the rules that look for fakes",
+    "Check the hits, so that no honest seller is caught"
+   ]
+  },
+  {
+   "title": "Finance Intern",
+   "url": "https://jobs.smartrecruiters.com/RedPoints1/744000167699429-finance-intern",
+   "seen": "2026-12-25",
+   "team": "Finance, hybrid internship in Barcelona",
+   "family": "finance",
+   "must": [
+    "a first idea of accounting",
+    "good English",
+    "order and attention to detail"
+   ],
+   "duties": [
+    "Collect figures for budgets and reports",
+    "Check that the papers follow the rules"
+   ]
+  },
+  {
+   "title": "Brand Protection Internship",
+   "url": "https://jobs.smartrecruiters.com/RedPoints1/744000135263669-brand-protection-internship",
+   "seen": "2026-12-25",
+   "team": "Customer Operations, internship in Barcelona",
+   "family": "operations",
+   "must": [
+    "fluent English and Spanish",
+    "several things at once without losing one",
+    "an agreement with your university"
+   ],
+   "duties": [
+    "Ask platforms to take an infringement down",
+    "Keep the work guides up to date"
+   ]
+  }
+ ],
+ "color": "#24364f"
 }

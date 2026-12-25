@@ -1,65 +1,451 @@
 {
- "id": "olistic", "name": "Olistic", "seen": "2026-12-25", "site": "https://olisticscience.factorial.com/", "room": "lab", "gift": "bag",
- "facts": ["Food supplements against hair loss, for women and men (olistic, olisticscience.com)","A clinical study against placebo with 106 women over six months, their own (home page)","The page says: results from three months on (home page)","Subscriptions from 42 euros a month (home page)"],
- "slots": {"product":"the three-month routine","customer":"a pharmacist in Vic","customers":"subscribers","mishap":"the parcel arrives twice and the invoice not at all"},
+ "id": "olistic",
+ "name": "Olistic",
+ "seen": "2026-12-25",
+ "site": "https://olisticscience.factorial.com/",
+ "room": "lab",
+ "gift": "bag",
+ "facts": [
+  "Food supplements against hair loss, for women and men (olistic, olisticscience.com)",
+  "A clinical study against placebo with 106 women over six months, their own (home page)",
+  "The page says: results from three months on (home page)",
+  "Subscriptions from 42 euros a month (home page)"
+ ],
+ "slots": {
+  "product": "the three-month routine",
+  "customer": "a pharmacist in Vic",
+  "customers": "subscribers",
+  "mishap": "the parcel arrives twice and the invoice not at all"
+ },
  "people": {
-  "a": {"cast":"trench_woman","name":"Victòria Casanovas","title":"Runs the brand and the studies","voice":{"gender":"f","age":48,"accent":"Sant Gervasi","mood":"elegant, strict with adjectives"}},
-  "b": {"cast":"dad","name":"Lluc Danés","title":"Answers the customers","voice":{"gender":"m","age":44,"accent":"Vilanova","mood":"cosy, patient, writes by hand"}} },
- "receptionist": {"cast":"student_f","name":"Mila"},
- "posters": ["Same lamp, please","Month one: nothing","92 % of whom?"], "board": "What are we allowed to say?",
+  "a": {
+   "cast": "shopper_woman",
+   "name": "Victòria Casanovas",
+   "title": "Runs the brand and the studies",
+   "voice": {
+    "gender": "f",
+    "age": 48,
+    "accent": "Sant Gervasi",
+    "mood": "elegant, strict with adjectives"
+   }
+  },
+  "b": {
+   "cast": "dad",
+   "name": "Lluc Danés",
+   "title": "Answers the customers",
+   "voice": {
+    "gender": "m",
+    "age": 44,
+    "accent": "Vilanova",
+    "mood": "cosy, patient, writes by hand"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Mila"
+ },
+ "posters": [
+  "Same lamp, please",
+  "Month one: nothing",
+  "92 % of whom?"
+ ],
+ "board": "What are we allowed to say?",
  "goals": [],
  "hints": [
-  {"id":"h_lamp","where":"poster","text":"\"Same lamp, please.\" Beneath it two photographs of one and the same doll. In one it looks tired, in the other radiant. \"Taken two minutes apart. V.\""},
-  {"id":"h_jars","where":"demo","text":"A map of subscriptions on the screen. Some dots are blinking: \"Not opened the last three mails. Still being delivered.\" Somebody has written next to them: \"They have a cupboard full. Ask them.\""},
-  {"id":"h_hand","where":"desk","text":"Mila at the desk is sorting post: \"Lluc still answers some of them by hand. One lady writes back every time. By now it is about her garden.\""},
-  {"id":"h_adj","where":"bar","text":"At the bar somebody is crossing out words in a text: \"Miraculous, unique, revolutionary. Victòria pays one euro into the kitty for each adjective that we remove. It is getting expensive for her.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"a","say":"Two photographs, before and after. An agency has sent them to us. Lovely, are they not? I am not going to print them. Why not?","do":"point","shot":"screen","options": [
-   {"text":"The lamp. On the right the light comes from above, and she has washed her hair.","tone":"bold","secret":"h_lamp","add":{"craft":8,"fit":1,"nerve":2},"sets":"homework","then":"lamp"},
-   {"text":"I would ask when they were taken, and by whom. If nobody knows, it is only two pictures.","tone":"honest","add":{"craft":7,"fit":3,"nerve":1},"then":"when"},
-   {"text":"On the right she has just heard that it is Friday.","tone":"funny","add":{"craft":1,"fit":6},"sets":"laughed","then":"friday"},
-   {"text":"Too little emotion, perhaps?","tone":"safe","add":{"craft":-5,"fit":-3,"nerve":-2},"then":"emotion"} ]},
-  "lamp": {"who":"a","say":"Yes. We have one lamp. One. It is screwed to the floor, and nobody may touch it. The agency has eleven.","do":"nod","shot":"close"},
-  "when": {"who":"b","say":"The agency says: \"recently\". Both of them. Recently is not a date, I told them.","do":"nod","shot":"close"},
-  "friday": {"who":"b","say":"That would be the study that I would like to take part in.","do":"laugh","shot":"close"},
-  "emotion": {"who":"a","say":"There is plenty of emotion in there. There is only no hair in there that I could count.","do":"coffee","shot":"close"} } },
- "case": { "goal": {"text":"Do right by the full cupboard","flag":"cupboard"}, "nodes": {
-  "q": {"who":"b","say":"A subscriber. For four months she has paid, for four months a parcel has been going to Lleida. Today she writes: \"I have four of them here, unopened. My own fault.\" Fifth one goes out tomorrow. What do I answer?","do":"write","shot":"close","seconds":20,"options": [
-   {"text":"Stop number five before I answer. Then: \"Not your fault. We could have asked in month two.\"","tone":"bold","add":{"craft":8,"fit":5,"nerve":3},"sets":"cupboard","then":"stop"},
-   {"text":"Ask whether she wants to start, pause or stop, and make all three equally easy. One click each.","tone":"honest","add":{"craft":8,"fit":4},"sets":"cupboard","then":"three"},
-   {"text":"Send the fifth one with a voucher, so that she stays.","tone":"bluff","add":{"craft":-8,"fit":-3,"nerve":-2},"then":"voucher"},
-   {"text":"Thank her, and point to the terms and conditions.","tone":"safe","add":{"craft":-3,"fit":-7,"nerve":-2},"then":"terms"} ]},
-  "stop": {"who":"b","say":"She has written back. She is pausing until spring. And she wants to know who I am. That one stays, you know, just not every month.","do":"nod","shot":"close"},
-  "three": {"who":"a","say":"Equally easy. In the first version \"stop\" was grey, and very small. I asked who had done that. It was all of us.","do":"think","shot":"close"},
-  "voucher": {"who":"b","say":"Then she has five. And one fine day ten. And then she tells her whole choir about us.","do":"frown","shot":"close"},
-  "terms": {"who":"b","say":"Paragraph nine. I know it by heart. It has never comforted anybody.","do":"coffee","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"a","say":"On our box it says \"science\". There is a study, properly done, against placebo. A journalist asks me: and who paid for it? We did. What would you have answered?","do":"lean","shot":"close","options": [
-   {"text":"\"We did. Here it is, all of it, also the page that we like less. Read it.\"","tone":"bold","add":{"craft":5,"fit":1,"nerve":8},"then":"page"},
-   {"text":"That it is a fair question. A study that somebody pays for himself has to be twice as open.","tone":"honest","add":{"craft":6,"fit":6},"then":"twice"},
-   {"text":"That all of our products are scientifically proven.","tone":"safe","add":{"craft":-3,"fit":-6,"nerve":-1},"then":"proven"},
-   {"text":"\"My mother did not want to.\"","tone":"funny","add":{"fit":5},"sets":"laughed","then":"mother"} ]},
-  "page": {"who":"a","say":"I sent it to him. He rang about page eleven. It was a good conversation, and a friendly article, and he has kept the page.","do":"nod","shot":"close"},
-  "twice": {"who":"b","say":"A hundred and six women, half a year. I would like everybody to ask that. Then the ones without a study would have to blush.","do":"nod","shot":"close"},
-  "proven": {"who":"a","say":"\"Proven\" costs me one euro. \"All\" does too. \"Scientifically\" ... that will be three euros.","do":"laugh","shot":"close"},
-  "mother": {"who":"b","say":"Mine would have. But she would have wanted to know the result beforehand.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"a","say":"What would you like to know? Without adjectives, if you can manage it.","do":"sit","shot":"two","options": [
-   {"text":"How is the garden? The one of the lady who writes back.","tone":"honest","secret":"h_hand","add":{"craft":1,"fit":10},"sets":["asked","homework"],"then":"garden"},
-   {"text":"What was the most expensive sentence so far?","tone":"funny","secret":"h_adj","add":{"craft":4,"fit":7},"sets":["asked","laughed","homework"],"then":"sentence"},
-   {"text":"Do you ring the ones on the map, with the full cupboards, before they notice it?","tone":"bold","secret":"h_jars","add":{"craft":7,"fit":2,"nerve":4},"sets":["asked","homework"],"then":"ring"},
-   {"text":"What do you say to somebody in week three, who sees nothing?","tone":"honest","add":{"craft":7,"fit":4},"sets":"asked","then":"three"},
-   {"text":"Is there a staff discount?","tone":"safe","add":{"craft":-2,"fit":-4,"nerve":-2},"then":"discount"} ]},
-  "garden": {"who":"b","say":"The quinces are ripe. She has sent me jam. We are not allowed to accept gifts, so everybody here had to help to destroy the evidence.","do":"laugh","shot":"close"},
-  "sentence": {"who":"a","say":"Eleven euros. It came from me. I had written it at night, full of enthusiasm. In the morning only the word \"hair\" was left.","do":"laugh","shot":"close"},
-  "ring": {"who":"b","say":"From now on in month two. It costs us money, and Victòria said \"do it\" so fast that I had to sit down.","do":"nod","shot":"close"},
-  "three": {"who":"b","say":"That she is right. In week three there is nothing to be seen. It says so on the poster. The people who expect nothing are the ones who stay.","do":"nod","shot":"close"},
-  "discount": {"who":"a","say":"Yes. In month one you will see nothing of that either.","do":"laugh","shot":"close"} } },
- "hired": [{"who":"a","say":"I will say it without an adjective: yes."},{"who":"b","say":"And I will say it with some: lovely, wonderful, at last. That makes three euros, Victòria. Welcome."}],
+  {
+   "id": "h_lamp",
+   "where": "poster",
+   "text": "\"Same lamp, please.\" Beneath it two photographs of one and the same doll. In one it looks tired, in the other radiant. \"Taken two minutes apart. V.\""
+  },
+  {
+   "id": "h_jars",
+   "where": "demo",
+   "text": "A map of subscriptions on the screen. Some dots are blinking: \"Not opened the last three mails. Still being delivered.\" Somebody has written next to them: \"They have a cupboard full. Ask them.\""
+  },
+  {
+   "id": "h_hand",
+   "where": "desk",
+   "text": "Mila at the desk is sorting post: \"Lluc still answers some of them by hand. One lady writes back every time. By now it is about her garden.\""
+  },
+  {
+   "id": "h_adj",
+   "where": "bar",
+   "text": "At the bar somebody is crossing out words in a text: \"Miraculous, unique, revolutionary. Victòria pays one euro into the kitty for each adjective that we remove. It is getting expensive for her.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Two photographs, before and after. An agency has sent them to us. Lovely, are they not? I am not going to print them. Why not?",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "The lamp. On the right the light comes from above, and she has washed her hair.",
+      "tone": "bold",
+      "secret": "h_lamp",
+      "add": {
+       "craft": 8,
+       "fit": 1,
+       "nerve": 2
+      },
+      "sets": "homework",
+      "then": "lamp"
+     },
+     {
+      "text": "I would ask when they were taken, and by whom. If nobody knows, it is only two pictures.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3,
+       "nerve": 1
+      },
+      "then": "when"
+     },
+     {
+      "text": "On the right she has just heard that it is Friday.",
+      "tone": "funny",
+      "add": {
+       "craft": 1,
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "friday"
+     },
+     {
+      "text": "Too little emotion, perhaps?",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -3,
+       "nerve": -2
+      },
+      "then": "emotion"
+     }
+    ]
+   },
+   "lamp": {
+    "who": "a",
+    "say": "Yes. We have one lamp. One. It is screwed to the floor, and nobody may touch it. The agency has eleven.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "when": {
+    "who": "b",
+    "say": "The agency says: \"recently\". Both of them. Recently is not a date, I told them.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "friday": {
+    "who": "b",
+    "say": "That would be the study that I would like to take part in.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "emotion": {
+    "who": "a",
+    "say": "There is plenty of emotion in there. There is only no hair in there that I could count.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Do right by the full cupboard",
+   "flag": "cupboard"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A subscriber. For four months she has paid, for four months a parcel has been going to Lleida. Today she writes: \"I have four of them here, unopened. My own fault.\" Fifth one goes out tomorrow. What do I answer?",
+    "do": "write",
+    "shot": "close",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Stop number five before I answer. Then: \"Not your fault. We could have asked in month two.\"",
+      "tone": "bold",
+      "add": {
+       "craft": 8,
+       "fit": 5,
+       "nerve": 3
+      },
+      "sets": "cupboard",
+      "then": "stop"
+     },
+     {
+      "text": "Ask whether she wants to start, pause or stop, and make all three equally easy. One click each.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 4
+      },
+      "sets": "cupboard",
+      "then": "three"
+     },
+     {
+      "text": "Send the fifth one with a voucher, so that she stays.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8,
+       "fit": -3,
+       "nerve": -2
+      },
+      "then": "voucher"
+     },
+     {
+      "text": "Thank her, and point to the terms and conditions.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "terms"
+     }
+    ]
+   },
+   "stop": {
+    "who": "b",
+    "say": "She has written back. She is pausing until spring. And she wants to know who I am. That one stays, you know, just not every month.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "three": {
+    "who": "a",
+    "say": "Equally easy. In the first version \"stop\" was grey, and very small. I asked who had done that. It was all of us.",
+    "do": "think",
+    "shot": "close"
+   },
+   "voucher": {
+    "who": "b",
+    "say": "Then she has five. And one fine day ten. And then she tells her whole choir about us.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "terms": {
+    "who": "b",
+    "say": "Paragraph nine. I know it by heart. It has never comforted anybody.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "On our box it says \"science\". There is a study, properly done, against placebo. A journalist asks me: and who paid for it? We did. What would you have answered?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "\"We did. Here it is, all of it, also the page that we like less. Read it.\"",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "fit": 1,
+       "nerve": 8
+      },
+      "then": "page"
+     },
+     {
+      "text": "That it is a fair question. A study that somebody pays for himself has to be twice as open.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 6
+      },
+      "then": "twice"
+     },
+     {
+      "text": "That all of our products are scientifically proven.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -6,
+       "nerve": -1
+      },
+      "then": "proven"
+     },
+     {
+      "text": "\"My mother did not want to.\"",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "mother"
+     }
+    ]
+   },
+   "page": {
+    "who": "a",
+    "say": "I sent it to him. He rang about page eleven. It was a good conversation, and a friendly article, and he has kept the page.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "twice": {
+    "who": "b",
+    "say": "A hundred and six women, half a year. I would like everybody to ask that. Then the ones without a study would have to blush.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "proven": {
+    "who": "a",
+    "say": "\"Proven\" costs me one euro. \"All\" does too. \"Scientifically\" ... that will be three euros.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "mother": {
+    "who": "b",
+    "say": "Mine would have. But she would have wanted to know the result beforehand.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "What would you like to know? Without adjectives, if you can manage it.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "How is the garden? The one of the lady who writes back.",
+      "tone": "honest",
+      "secret": "h_hand",
+      "add": {
+       "craft": 1,
+       "fit": 10
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "garden"
+     },
+     {
+      "text": "What was the most expensive sentence so far?",
+      "tone": "funny",
+      "secret": "h_adj",
+      "add": {
+       "craft": 4,
+       "fit": 7
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "sentence"
+     },
+     {
+      "text": "Do you ring the ones on the map, with the full cupboards, before they notice it?",
+      "tone": "bold",
+      "secret": "h_jars",
+      "add": {
+       "craft": 7,
+       "fit": 2,
+       "nerve": 4
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "ring"
+     },
+     {
+      "text": "What do you say to somebody in week three, who sees nothing?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 4
+      },
+      "sets": "asked",
+      "then": "three"
+     },
+     {
+      "text": "Is there a staff discount?",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -4,
+       "nerve": -2
+      },
+      "then": "discount"
+     }
+    ]
+   },
+   "garden": {
+    "who": "b",
+    "say": "The quinces are ripe. She has sent me jam. We are not allowed to accept gifts, so everybody here had to help to destroy the evidence.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sentence": {
+    "who": "a",
+    "say": "Eleven euros. It came from me. I had written it at night, full of enthusiasm. In the morning only the word \"hair\" was left.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ring": {
+    "who": "b",
+    "say": "From now on in month two. It costs us money, and Victòria said \"do it\" so fast that I had to sit down.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "three": {
+    "who": "b",
+    "say": "That she is right. In week three there is nothing to be seen. It says so on the poster. The people who expect nothing are the ones who stay.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "discount": {
+    "who": "a",
+    "say": "Yes. In month one you will see nothing of that either.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "I will say it without an adjective: yes."
+  },
+  {
+   "who": "b",
+   "say": "And I will say it with some: lovely, wonderful, at last. That makes three euros, Victòria. Welcome."
+  }
+ ],
  "failed": {
-  "craft": {"who":"a","say":"This is a no, and here is the reason: you believed the picture on the right. In our trade one looks at the lamp first. Get used to it, it spoils every advertisement for you. Then come back.","why":"They found you pleasant, but you did not ask where the light came from."},
-  "fit": {"who":"b","say":"I would have to write you a letter now, and I would do it by hand. The lady in Lleida had said \"my own fault\". I was hoping that you would stop at that.","why":"They trust your judgement. They missed a kind word for the lady with the cupboard."},
-  "nerve": {"who":"a","say":"No. An agency will want to talk you into something \"miraculous\", charmingly, over lunch. You would have saved the lunch, and I need the sentence saved.","why":"They liked your manners, but somebody has to cross out the pretty words."} },
+  "craft": {
+   "who": "a",
+   "say": "This is a no, and here is the reason: you believed the picture on the right. In our trade one looks at the lamp first. Get used to it, it spoils every advertisement for you. Then come back.",
+   "why": "They found you pleasant, but you did not ask where the light came from."
+  },
+  "fit": {
+   "who": "b",
+   "say": "I would have to write you a letter now, and I would do it by hand. The lady in Lleida had said \"my own fault\". I was hoping that you would stop at that.",
+   "why": "They trust your judgement. They missed a kind word for the lady with the cupboard."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "No. An agency will want to talk you into something \"miraculous\", charmingly, over lunch. You would have saved the lunch, and I need the sentence saved.",
+   "why": "They liked your manners, but somebody has to cross out the pretty words."
+  }
+ },
  "jobs": [],
- "open": ["marketing","customers","science"]
+ "open": [
+  "marketing",
+  "customers",
+  "science"
+ ],
+ "color": "#24364f"
 }

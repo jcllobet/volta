@@ -1,60 +1,439 @@
 {
- "id": "wipass", "name": "wipass", "seen": "2026-12-25", "site": "https://wipass.com/", "room": "glass", "gift": "mug",
- "facts": ["Check-in and services for hotel guests on the telephone (list of companies)","Travel and hospitality"],
- "slots": {"product":"the check-in link","customer":"a hotel director in Lloret","customers":"hotels","mishap":"the door of 212 opens with the key of 221"},
+ "id": "wipass",
+ "name": "wipass",
+ "seen": "2026-12-25",
+ "site": "https://wipass.com/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Check-in and services for hotel guests on the telephone (list of companies)",
+  "Travel and hospitality"
+ ],
+ "slots": {
+  "product": "the check-in link",
+  "customer": "a hotel director in Lloret",
+  "customers": "hotels",
+  "mishap": "the door of 212 opens with the key of 221"
+ },
  "people": {
-  "a": {"cast":"ame-giulia","name":"Bruna Dot","title":"Runs the hotel side","voice":{"gender":"f","age":40,"accent":"Lloret de Mar","mood":"grew up behind a reception desk, quick smile"}},
-  "b": {"cast":"hoodie_man","name":"Kerem Yilmaz","title":"Connects the hotel systems","voice":{"gender":"m","age":35,"accent":"Istanbul, long in Barcelona","mood":"thoughtful, fights with old software"}} },
- "receptionist": {"cast":"linen_woman","name":"Aurora"},
- "posters": ["Ding.","Breakfast until 10:30","Lift: on the left"], "board": "Three guests, one porter",
+  "a": {
+   "cast": "ame-giulia",
+   "name": "Bruna Dot",
+   "title": "Runs the hotel side",
+   "voice": {
+    "gender": "f",
+    "age": 40,
+    "accent": "Lloret de Mar",
+    "mood": "grew up behind a reception desk, quick smile"
+   }
+  },
+  "b": {
+   "cast": "chore_man",
+   "name": "Kerem Yilmaz",
+   "title": "Connects the hotel systems",
+   "voice": {
+    "gender": "m",
+    "age": 35,
+    "accent": "Istanbul, long in Barcelona",
+    "mood": "thoughtful, fights with old software"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Aurora"
+ },
+ "posters": [
+  "Ding.",
+  "Breakfast until 10:30",
+  "Lift: on the left"
+ ],
+ "board": "Three guests, one porter",
  "goals": [],
  "hints": [
-  {"id":"h_bell","where":"desk","text":"Aurora at the desk has a brass bell in front of her: \"From the hotel of Bruna's parents. One may ring it once. Whoever rings twice, her father used to say, is from the coast.\""},
-  {"id":"h_old","where":"demo","text":"A photograph of a computer under a counter, with a sticker: \"NEVER TURN OFF. 2003.\" Beneath it, by Kerem: \"All of the rooms are in there. It speaks only to me.\""},
-  {"id":"h_lift","where":"poster","text":"\"Lift: on the left.\" With a tally of the questions at a reception in one night: \"Where is the lift: 61. Wi-Fi: 58. Is it far to the sea: 40. Something important: 3.\""},
-  {"id":"h_towel","where":"bar","text":"At the bar somebody is laughing: \"In Salou somebody checked in on the phone, opened the door by phone, ordered towels by phone. And then he came down, just to say good evening to somebody.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"a","say":"Good evening! It is morning, I know, but just join in. You arrive, one o'clock at night, eleven people in front of you. What is the first thing you want?","do":"stand","shot":"wide","options": [
-   {"text":"Not to have to spell my name.","tone":"honest","add":{"craft":6,"fit":3},"then":"spell"},
-   {"text":"That somebody looks up. Even if it takes another ten minutes.","tone":"honest","add":{"craft":4,"fit":7},"then":"look"},
-   {"text":"Ding. ... Only once, I am not from the coast.","tone":"funny","secret":"h_bell","add":{"craft":2,"fit":9,"nerve":1},"sets":["laughed","homework"],"then":"ding"},
-   {"text":"A smooth guest experience.","tone":"safe","add":{"craft":-4,"fit":-8,"nerve":-2},"then":"smooth"} ]},
-  "spell": {"who":"b","say":"Y, I, L, M, A, Z. Eleven years, and I have been Mr Lmaz, Mr Yilma, and once a Mrs Gomez. That is why I took this job.","do":"nod","shot":"close"},
-  "look": {"who":"a","say":"My mother could do that. Write, phone, look for a key, and look up. One second. The whole queue became calmer.","do":"nod","shot":"close"},
-  "ding": {"who":"a","say":"... Oh, that gives me gooseflesh. Room 14, one flight up, mind the second step. Sorry. It comes by itself.","do":"laugh","shot":"close"},
-  "smooth": {"who":"b","say":"Nobody has ever said that at one o'clock at night. At that hour people say \"bed\".","do":"coffee","shot":"close"} } },
- "case": { "goal": {"text":"Give each guest what they need","flag":"match"}, "nodes": {
-  "q": {"who":"b","say":"A bus has arrived, ten to midnight. One night porter, and our link. Three guests are standing at the desk at the same time. Who needs what?","do":"point","shot":"screen","task":{"kind":"match","ask":"What does each of them need?","left":["Checked in on the bus, all done","His phone has been flat since Girona","Has a complaint about last year's room"],"right":["The porter, a chair, and some time","Room number and door code, and no conversation","A charger, and a check-in on paper"],"pairs":[1,2,0],"good":{"add":{"craft":9,"fit":4},"sets":"match","then":"good"},"ok":{"add":{"craft":2},"then":"ok"},"bad":{"add":{"craft":-6,"fit":-3},"then":"bad"}}},
-  "good": {"who":"a","say":"There. The link is not there so that nobody has to talk. It is there so that the porter has ten minutes for the one with last year's room.","do":"nod","shot":"close"},
-  "ok": {"who":"b","say":"One is standing in front of the wrong door now. It happens. That is why we have a night porter and not only a link.","do":"think","shot":"close"},
-  "bad": {"who":"a","say":"You have sent the man with the flat phone a link. He is holding it up to the light.","do":"laugh","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"a","say":"I grew up in a hotel. When I told my parents that I save people the queue, there was a pause, and then: and who says good evening to them? What would you have answered?","do":"lean","shot":"close","options": [
-   {"text":"That the queue was never the good evening. Take away the form, and see whether somebody comes out from behind the desk.","tone":"honest","add":{"craft":6,"fit":7},"then":"form"},
-   {"text":"That they are right, if the hotel saves the person as well. And I would say so to a director, before he signs.","tone":"bold","add":{"craft":2,"fit":2,"nerve":9},"then":"director"},
-   {"text":"That guests today expect digital solutions.","tone":"safe","add":{"craft":-2,"fit":-7,"nerve":-2},"then":"digital"},
-   {"text":"That your mother could record it.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"record"} ]},
-  "form": {"who":"a","say":"She came out! In one hotel. With a jug of water with lemon in it. She said that for twenty years she had only seen people down to the chest.","do":"nod","shot":"close"},
-  "director": {"who":"b","say":"She did it, in Roses. He went pale, and then he put an armchair where the desk had been. And the porter next to it. They are full until October.","do":"nod","shot":"close"},
-  "digital": {"who":"a","say":"My mother would ask who \"guests\" is. She always knew them by name. And what they had left in the bathroom.","do":"think","shot":"close"},
-  "record": {"who":"a","say":"My mother did. As a joke, for my birthday. \"Good evening, love, the lift is on the left.\" It is my alarm clock.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"b","say":"Checkout is at eleven, so we have time. Please, your questions.","do":"sit","shot":"two","options": [
-   {"text":"What does the computer from 2003 say, when it speaks to you?","tone":"funny","secret":"h_old","add":{"craft":6,"fit":6},"sets":["asked","laughed","homework"],"then":"old"},
-   {"text":"The three important questions of that night: what were they?","tone":"honest","secret":"h_lift","add":{"craft":6,"fit":6},"sets":["asked","homework"],"then":"three"},
-   {"text":"Did somebody say good evening to the man in Salou?","tone":"honest","secret":"h_towel","add":{"craft":2,"fit":9},"sets":["asked","homework"],"then":"salou"},
-   {"text":"When everything goes down, on a Saturday in August: who is standing at the door with a key?","tone":"bold","add":{"craft":6,"nerve":6},"sets":"asked","then":"august"},
-   {"text":"Which hotels do you work with?","tone":"safe","add":{"craft":-1,"fit":-5,"nerve":-2},"then":"which"} ]},
-  "old": {"who":"b","say":"\"Error 7.\" Always. Error 7 means that everything is fine. The man who wrote it is retired and grows tomatoes. He sends me some, out of guilt.","do":"laugh","shot":"close"},
-  "three": {"who":"a","say":"\"Is there a doctor?\" \"Can one see the sunrise from here?\" And: \"Would you mind if I just sit here for a bit?\" For those three there has to be somebody.","do":"think","shot":"close"},
-  "salou": {"who":"a","say":"The cook. She was just on her way home. They ended up eating tortilla. He comes back every year now, and still orders the towels by phone.","do":"nod","shot":"close"},
-  "august": {"who":"b","say":"A list on paper, printed every evening at six. It is the ugliest thing that we make, and I am proudest of it.","do":"nod","shot":"close"},
-  "which": {"who":"b","say":"With those that have a door. We are not choosy.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"Ding! ... Once. That was for you. Yes. Your room is ready, second door on the right, breakfast until half past ten."},{"who":"b","say":"Y, I, L ... No. Today it is your turn. Spell your name for me. This time we will get it right the first time."}],
+  {
+   "id": "h_bell",
+   "where": "desk",
+   "text": "Aurora at the desk has a brass bell in front of her: \"From the hotel of Bruna's parents. One may ring it once. Whoever rings twice, her father used to say, is from the coast.\""
+  },
+  {
+   "id": "h_old",
+   "where": "demo",
+   "text": "A photograph of a computer under a counter, with a sticker: \"NEVER TURN OFF. 2003.\" Beneath it, by Kerem: \"All of the rooms are in there. It speaks only to me.\""
+  },
+  {
+   "id": "h_lift",
+   "where": "poster",
+   "text": "\"Lift: on the left.\" With a tally of the questions at a reception in one night: \"Where is the lift: 61. Wi-Fi: 58. Is it far to the sea: 40. Something important: 3.\""
+  },
+  {
+   "id": "h_towel",
+   "where": "bar",
+   "text": "At the bar somebody is laughing: \"In Salou somebody checked in on the phone, opened the door by phone, ordered towels by phone. And then he came down, just to say good evening to somebody.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Good evening! It is morning, I know, but just join in. You arrive, one o'clock at night, eleven people in front of you. What is the first thing you want?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Not to have to spell my name.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "spell"
+     },
+     {
+      "text": "That somebody looks up. Even if it takes another ten minutes.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 7
+      },
+      "then": "look"
+     },
+     {
+      "text": "Ding. ... Only once, I am not from the coast.",
+      "tone": "funny",
+      "secret": "h_bell",
+      "add": {
+       "craft": 2,
+       "fit": 9,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "ding"
+     },
+     {
+      "text": "A smooth guest experience.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -8,
+       "nerve": -2
+      },
+      "then": "smooth"
+     }
+    ]
+   },
+   "spell": {
+    "who": "b",
+    "say": "Y, I, L, M, A, Z. Eleven years, and I have been Mr Lmaz, Mr Yilma, and once a Mrs Gomez. That is why I took this job.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "look": {
+    "who": "a",
+    "say": "My mother could do that. Write, phone, look for a key, and look up. One second. The whole queue became calmer.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ding": {
+    "who": "a",
+    "say": "... Oh, that gives me gooseflesh. Room 14, one flight up, mind the second step. Sorry. It comes by itself.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "smooth": {
+    "who": "b",
+    "say": "Nobody has ever said that at one o'clock at night. At that hour people say \"bed\".",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Give each guest what they need",
+   "flag": "match"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A bus has arrived, ten to midnight. One night porter, and our link. Three guests are standing at the desk at the same time. Who needs what?",
+    "do": "point",
+    "shot": "screen",
+    "task": {
+     "kind": "match",
+     "ask": "What does each of them need?",
+     "left": [
+      "Checked in on the bus, all done",
+      "His phone has been flat since Girona",
+      "Has a complaint about last year's room"
+     ],
+     "right": [
+      "The porter, a chair, and some time",
+      "Room number and door code, and no conversation",
+      "A charger, and a check-in on paper"
+     ],
+     "pairs": [
+      1,
+      2,
+      0
+     ],
+     "good": {
+      "add": {
+       "craft": 9,
+       "fit": 4
+      },
+      "sets": "match",
+      "then": "good"
+     },
+     "ok": {
+      "add": {
+       "craft": 2
+      },
+      "then": "ok"
+     },
+     "bad": {
+      "add": {
+       "craft": -6,
+       "fit": -3
+      },
+      "then": "bad"
+     }
+    }
+   },
+   "good": {
+    "who": "a",
+    "say": "There. The link is not there so that nobody has to talk. It is there so that the porter has ten minutes for the one with last year's room.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ok": {
+    "who": "b",
+    "say": "One is standing in front of the wrong door now. It happens. That is why we have a night porter and not only a link.",
+    "do": "think",
+    "shot": "close"
+   },
+   "bad": {
+    "who": "a",
+    "say": "You have sent the man with the flat phone a link. He is holding it up to the light.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "I grew up in a hotel. When I told my parents that I save people the queue, there was a pause, and then: and who says good evening to them? What would you have answered?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That the queue was never the good evening. Take away the form, and see whether somebody comes out from behind the desk.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 7
+      },
+      "then": "form"
+     },
+     {
+      "text": "That they are right, if the hotel saves the person as well. And I would say so to a director, before he signs.",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "fit": 2,
+       "nerve": 9
+      },
+      "then": "director"
+     },
+     {
+      "text": "That guests today expect digital solutions.",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "digital"
+     },
+     {
+      "text": "That your mother could record it.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "record"
+     }
+    ]
+   },
+   "form": {
+    "who": "a",
+    "say": "She came out! In one hotel. With a jug of water with lemon in it. She said that for twenty years she had only seen people down to the chest.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "director": {
+    "who": "b",
+    "say": "She did it, in Roses. He went pale, and then he put an armchair where the desk had been. And the porter next to it. They are full until October.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "digital": {
+    "who": "a",
+    "say": "My mother would ask who \"guests\" is. She always knew them by name. And what they had left in the bathroom.",
+    "do": "think",
+    "shot": "close"
+   },
+   "record": {
+    "who": "a",
+    "say": "My mother did. As a joke, for my birthday. \"Good evening, love, the lift is on the left.\" It is my alarm clock.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Checkout is at eleven, so we have time. Please, your questions.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What does the computer from 2003 say, when it speaks to you?",
+      "tone": "funny",
+      "secret": "h_old",
+      "add": {
+       "craft": 6,
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "old"
+     },
+     {
+      "text": "The three important questions of that night: what were they?",
+      "tone": "honest",
+      "secret": "h_lift",
+      "add": {
+       "craft": 6,
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "three"
+     },
+     {
+      "text": "Did somebody say good evening to the man in Salou?",
+      "tone": "honest",
+      "secret": "h_towel",
+      "add": {
+       "craft": 2,
+       "fit": 9
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "salou"
+     },
+     {
+      "text": "When everything goes down, on a Saturday in August: who is standing at the door with a key?",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 6
+      },
+      "sets": "asked",
+      "then": "august"
+     },
+     {
+      "text": "Which hotels do you work with?",
+      "tone": "safe",
+      "add": {
+       "craft": -1,
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "which"
+     }
+    ]
+   },
+   "old": {
+    "who": "b",
+    "say": "\"Error 7.\" Always. Error 7 means that everything is fine. The man who wrote it is retired and grows tomatoes. He sends me some, out of guilt.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "three": {
+    "who": "a",
+    "say": "\"Is there a doctor?\" \"Can one see the sunrise from here?\" And: \"Would you mind if I just sit here for a bit?\" For those three there has to be somebody.",
+    "do": "think",
+    "shot": "close"
+   },
+   "salou": {
+    "who": "a",
+    "say": "The cook. She was just on her way home. They ended up eating tortilla. He comes back every year now, and still orders the towels by phone.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "august": {
+    "who": "b",
+    "say": "A list on paper, printed every evening at six. It is the ugliest thing that we make, and I am proudest of it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "which": {
+    "who": "b",
+    "say": "With those that have a door. We are not choosy.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Ding! ... Once. That was for you. Yes. Your room is ready, second door on the right, breakfast until half past ten."
+  },
+  {
+   "who": "b",
+   "say": "Y, I, L ... No. Today it is your turn. Spell your name for me. This time we will get it right the first time."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"I cannot give you a room tonight. You gave everybody the same link, and one of them had no phone. Watch a reception for one evening, from an armchair. They will not mind. Then come again.","why":"They liked you, but you gave the same answer to three different guests."},
-  "fit": {"who":"a","say":"No, unfortunately. You had everything under control, and you did not look up once. My mother would have noticed that before I did.","why":"They saw that you know how it works. They were waiting for you to look up."},
-  "nerve": {"who":"a","say":"It is a no today. A director wants the link and no porter. That is when somebody has to say: then it is a car park with beds. You smiled and took notes.","why":"They thought you polite, but they need somebody who contradicts a director."} },
+  "craft": {
+   "who": "b",
+   "say": "I cannot give you a room tonight. You gave everybody the same link, and one of them had no phone. Watch a reception for one evening, from an armchair. They will not mind. Then come again.",
+   "why": "They liked you, but you gave the same answer to three different guests."
+  },
+  "fit": {
+   "who": "a",
+   "say": "No, unfortunately. You had everything under control, and you did not look up once. My mother would have noticed that before I did.",
+   "why": "They saw that you know how it works. They were waiting for you to look up."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "It is a no today. A director wants the link and no porter. That is when somebody has to say: then it is a car park with beds. You smiled and took notes.",
+   "why": "They thought you polite, but they need somebody who contradicts a director."
+  }
+ },
  "jobs": [],
- "open": ["deploy","customers","software"]
+ "open": [
+  "deploy",
+  "customers",
+  "software"
+ ],
+ "color": "#24364f"
 }

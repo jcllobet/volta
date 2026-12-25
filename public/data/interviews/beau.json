@@ -1,67 +1,456 @@
 {
- "id": "beau", "name": "Beau", "seen": "2026-12-25", "site": "https://beau.to/", "room": "garden", "gift": "bag",
- "facts": ["Collects documents from clients, checks them at once and takes out the data (beau.to)","Clients may send anything: scans, photographs, PDF files (beau.to)","It wants to put an end to e-mails that ask for corrections (beau.to)"],
- "slots": {"product":"the document checker","customer":"an insurance office in Lleida","customers":"offices full of paper","mishap":"the passport arrives with a thumb on the number"},
+ "id": "beau",
+ "name": "Beau",
+ "seen": "2026-12-25",
+ "site": "https://beau.to/",
+ "room": "garden",
+ "gift": "bag",
+ "facts": [
+  "Collects documents from clients, checks them at once and takes out the data (beau.to)",
+  "Clients may send anything: scans, photographs, PDF files (beau.to)",
+  "It wants to put an end to e-mails that ask for corrections (beau.to)"
+ ],
+ "slots": {
+  "product": "the document checker",
+  "customer": "an insurance office in Lleida",
+  "customers": "offices full of paper",
+  "mishap": "the passport arrives with a thumb on the number"
+ },
  "people": {
-  "a": {"cast":"ame-giulia","name":"Gemma Viader","title":"Runs the document team","voice":{"gender":"f","age":36,"accent":"Sant Cugat","mood":"light, quick, hates the word \"kindly\""}},
-  "b": {"cast":"pre-ola","name":"Kinga Szabó","title":"Teaches it to read scans","voice":{"gender":"f","age":33,"accent":"Hungarian","mood":"serious face, silly humour"}} },
- "receptionist": {"cast":"student_m","name":"Aleix"},
- "posters": ["Say what is missing","The thumb is not data","One message, one thing"], "board": "Papers we never needed",
+  "a": {
+   "cast": "ame-giulia",
+   "name": "Gemma Viader",
+   "title": "Runs the document team",
+   "voice": {
+    "gender": "f",
+    "age": 36,
+    "accent": "Sant Cugat",
+    "mood": "light, quick, hates the word \"kindly\""
+   }
+  },
+  "b": {
+   "cast": "pre-ola",
+   "name": "Kinga Szabó",
+   "title": "Teaches it to read scans",
+   "voice": {
+    "gender": "f",
+    "age": 33,
+    "accent": "Hungarian",
+    "mood": "serious face, silly humour"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Aleix"
+ },
+ "posters": [
+  "Say what is missing",
+  "The thumb is not data",
+  "One message, one thing"
+ ],
+ "board": "Papers we never needed",
  "goals": [],
  "hints": [
-  {"id":"h_say","where":"poster","text":"\"Say what is missing.\" Added in pencil: \"Not THAT something is missing. WHAT. K.\""},
-  {"id":"h_ten","where":"demo","text":"On the screen a gallery: \"The ten most beautiful.\" Number three is a payslip, photographed on a barbecue. Between two sausages you can read the net amount perfectly."},
-  {"id":"h_stamp","where":"desk","text":"Aleix at the desk: \"Kinga collects stamps. Not the ones for letters. The ones from notaries. She has a favourite in Tarragona.\""},
-  {"id":"h_card","where":"bar","text":"On the wall by the bar hangs a birthday card from Gemma: \"Received with thanks. No further documents are required.\""} ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "What do you see here? An office asked its client for \"proof of address\". This is what he sent.", "do": "point", "shot": "screen", "options": [
-   {"text":"The door of his house, with the number. It is the best proof there is. Only not on paper.","tone":"funny","add":{"fit":5,"craft":3},"sets":"laughed","then":"door"},
-   {"text":"An invalid document. Reject.","tone":"safe","add":{"fit":-6,"craft":-1},"then":"reject"},
-   {"text":"A normal person. \"Proof of address\" is a word from our side of the desk, not from his.","tone":"honest","add":{"craft":6,"fit":3},"then":"word"},
-   {"text":"Show me the message we wrote to him first. I believe the mistake is in there.","tone":"bold","add":{"nerve":5,"craft":4},"then":"message"}] },
-  "door": {"who":"b","say":"And he is standing next to it. He is holding the post. He has thought of everything!","do":"laugh","shot":"close"},
-  "reject": {"who":"a","say":"The office did that. He sent another photograph. The same door, from closer up.","do":"laugh","shot":"close"},
-  "word": {"who":"a","say":"Exactly. Since then we say: \"a bill with your name and your street on it\". Longer, and the doors have stopped.","do":"nod","shot":"close"},
-  "message": {"who":"a","say":"\"Kindly provide documentation in due form.\" I kept it. I read it out when somebody here gets above themselves.","do":"coffee","shot":"close"} } },
- "case": { "goal": {"text":"Ask for the empty page nicely","flag":"page"}, "nodes": {
-  "q": { "who": "a", "say": "A couple want to rent a flat. One payslip is missing page two. They say: \"But it is empty, there is nothing on it!\" They are right. The landlord's office wants it anyway: \"Page 1 of 2\". What do you write to them?", "do": "lean", "shot": "over", "seconds": 20, "options": [
-   {"text":"\"Your documentation is incomplete. Please correct it.\"","tone":"safe","add":{"fit":-6,"craft":-3},"then":"incomplete"},
-   {"text":"\"Only this is missing: page two, the empty one. We know. A photo is enough.\"","tone":"bold","secret":"h_say","add":{"craft":9,"fit":4},"sets":["homework","page"],"then":"say"},
-   {"text":"I add an empty page myself. Nobody will notice.","tone":"bluff","add":{"craft":-8},"then":"self"},
-   {"text":"I explain why: whoever sees \"1 of 2\" has to look for two. And I tell them everything else is fine.","tone":"honest","add":{"craft":7,"fit":4},"sets":"page","then":"why"},
-   {"text":"I ring the office: do you need the page, or do you need to know that it is empty?","tone":"bold","add":{"nerve":6,"craft":3},"then":"office"}] },
-  "incomplete": {"who":"b","say":"They sent page one again. Bigger.","do":"laugh","shot":"close"},
-  "say": {"who":"b","say":"\"We know.\" Two words, and they laughed. The photo came after four minutes. It is a very good photo of nothing.","do":"laugh","shot":"close"},
-  "self": {"who":"a","say":"Now there is a document that nobody ever sent. A small one, a white one. That is how it starts.","do":"frown","shot":"close"},
-  "why": {"who":"a","say":"And \"everything else is fine\" is the sentence they have waited for all week. Put it first next time.","do":"nod","shot":"close"},
-  "office": {"who":"b","say":"There was a silence. Then: \"Nobody has ever asked us that.\" They have crossed it off the list. For everybody.","do":"nod","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "This is what keeps me awake: we make it easy to ask for documents. So the offices ask for more documents. Last year it was four, now it is nine. Did we do that?", "do": "think", "shot": "close", "options": [
-   {"text":"Partly, yes. Show them each month which papers nobody has ever opened.","tone":"honest","add":{"craft":6,"fit":3},"then":"opened"},
-   {"text":"More documents mean more certainty.","tone":"safe","add":{"fit":-5,"nerve":-3},"then":"certain"},
-   {"text":"Then make it difficult again. Whoever wants a tenth paper has to write down why.","tone":"bold","add":{"nerve":7,"craft":2},"then":"tenth"},
-   {"text":"For the tenth I would send my door.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"mydoor"}] },
-  "opened": {"who":"b","say":"I have that number. The birth certificate of the grandmother: asked for 300 times, opened never. She must be a very quiet person.","do":"laugh","shot":"close"},
-  "certain": {"who":"b","say":"More documents mean more thumbs.","do":"coffee","shot":"close"},
-  "tenth": {"who":"a","say":"... Write down why. They will hate us for a week. I think I am going to do it.","do":"write","shot":"close"},
-  "mydoor": {"who":"b","say":"Accepted. Is that your bicycle in the corridor?","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Your questions, please. In any format.", "do": "sit", "shot": "two", "options": [
-   {"text":"Did the bank accept the payslip on the barbecue?","tone":"funny","secret":"h_ten","add":{"fit":7,"craft":1},"sets":["asked","laughed","homework"],"then":"barbecue"},
-   {"text":"What does your favourite notary's stamp look like?","tone":"honest","secret":"h_stamp","add":{"fit":6,"craft":2},"sets":["asked","homework"],"then":"stamp"},
-   {"text":"Gemma, how do you write to somebody you love?","tone":"bold","secret":"h_card","add":{"nerve":4,"fit":5},"sets":["asked","homework"],"then":"love"},
-   {"text":"What does your program read wrongly again and again?","tone":"bold","add":{"craft":5,"nerve":4},"sets":"asked","then":"wrong"},
-   {"text":"No further questions are required.","tone":"safe","add":{"nerve":-4,"fit":-3},"then":"none"}] },
-  "barbecue": {"who":"b","say":"At once! Sharp, straight, good light. I use it to teach. \"Look, everybody: like the sausage man.\"","do":"laugh","shot":"close"},
-  "stamp": {"who":"b","say":"Violet, slightly crooked, and the lady always presses twice. You can see that she had a good breakfast. The machine and I both recognise her.","do":"nod","shot":"close"},
-  "love": {"who":"a","say":"\"Everything is in order.\" My husband knows what that means. ... Kinga, stop laughing.","do":"laugh","shot":"close"},
-  "wrong": {"who":"b","say":"The seven of people from my country. It looks like a one with a belt. It took me two weeks, and it was my own passport.","do":"laugh","shot":"close"},
-  "none": {"who":"a","say":"Oh dear. That is my sentence. Now I know how it feels.","do":"think","shot":"close"} } },
- "hired": [{"who":"a","say":"Everything is in order. ... Kinga, I said it. That means yes, with all my heart."},{"who":"b","say":"Only one thing is missing: your bank details. Not a photo of the bank, please."}],
+  {
+   "id": "h_say",
+   "where": "poster",
+   "text": "\"Say what is missing.\" Added in pencil: \"Not THAT something is missing. WHAT. K.\""
+  },
+  {
+   "id": "h_ten",
+   "where": "demo",
+   "text": "On the screen a gallery: \"The ten most beautiful.\" Number three is a payslip, photographed on a barbecue. Between two sausages you can read the net amount perfectly."
+  },
+  {
+   "id": "h_stamp",
+   "where": "desk",
+   "text": "Aleix at the desk: \"Kinga collects stamps. Not the ones for letters. The ones from notaries. She has a favourite in Tarragona.\""
+  },
+  {
+   "id": "h_card",
+   "where": "bar",
+   "text": "On the wall by the bar hangs a birthday card from Gemma: \"Received with thanks. No further documents are required.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "What do you see here? An office asked its client for \"proof of address\". This is what he sent.",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "The door of his house, with the number. It is the best proof there is. Only not on paper.",
+      "tone": "funny",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "sets": "laughed",
+      "then": "door"
+     },
+     {
+      "text": "An invalid document. Reject.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "craft": -1
+      },
+      "then": "reject"
+     },
+     {
+      "text": "A normal person. \"Proof of address\" is a word from our side of the desk, not from his.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "word"
+     },
+     {
+      "text": "Show me the message we wrote to him first. I believe the mistake is in there.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 4
+      },
+      "then": "message"
+     }
+    ]
+   },
+   "door": {
+    "who": "b",
+    "say": "And he is standing next to it. He is holding the post. He has thought of everything!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "reject": {
+    "who": "a",
+    "say": "The office did that. He sent another photograph. The same door, from closer up.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "word": {
+    "who": "a",
+    "say": "Exactly. Since then we say: \"a bill with your name and your street on it\". Longer, and the doors have stopped.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "message": {
+    "who": "a",
+    "say": "\"Kindly provide documentation in due form.\" I kept it. I read it out when somebody here gets above themselves.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Ask for the empty page nicely",
+   "flag": "page"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A couple want to rent a flat. One payslip is missing page two. They say: \"But it is empty, there is nothing on it!\" They are right. The landlord's office wants it anyway: \"Page 1 of 2\". What do you write to them?",
+    "do": "lean",
+    "shot": "over",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "\"Your documentation is incomplete. Please correct it.\"",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "craft": -3
+      },
+      "then": "incomplete"
+     },
+     {
+      "text": "\"Only this is missing: page two, the empty one. We know. A photo is enough.\"",
+      "tone": "bold",
+      "secret": "h_say",
+      "add": {
+       "craft": 9,
+       "fit": 4
+      },
+      "sets": [
+       "homework",
+       "page"
+      ],
+      "then": "say"
+     },
+     {
+      "text": "I add an empty page myself. Nobody will notice.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8
+      },
+      "then": "self"
+     },
+     {
+      "text": "I explain why: whoever sees \"1 of 2\" has to look for two. And I tell them everything else is fine.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 4
+      },
+      "sets": "page",
+      "then": "why"
+     },
+     {
+      "text": "I ring the office: do you need the page, or do you need to know that it is empty?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "then": "office"
+     }
+    ]
+   },
+   "incomplete": {
+    "who": "b",
+    "say": "They sent page one again. Bigger.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "say": {
+    "who": "b",
+    "say": "\"We know.\" Two words, and they laughed. The photo came after four minutes. It is a very good photo of nothing.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "self": {
+    "who": "a",
+    "say": "Now there is a document that nobody ever sent. A small one, a white one. That is how it starts.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "why": {
+    "who": "a",
+    "say": "And \"everything else is fine\" is the sentence they have waited for all week. Put it first next time.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "office": {
+    "who": "b",
+    "say": "There was a silence. Then: \"Nobody has ever asked us that.\" They have crossed it off the list. For everybody.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "This is what keeps me awake: we make it easy to ask for documents. So the offices ask for more documents. Last year it was four, now it is nine. Did we do that?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Partly, yes. Show them each month which papers nobody has ever opened.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "opened"
+     },
+     {
+      "text": "More documents mean more certainty.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "certain"
+     },
+     {
+      "text": "Then make it difficult again. Whoever wants a tenth paper has to write down why.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "tenth"
+     },
+     {
+      "text": "For the tenth I would send my door.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "mydoor"
+     }
+    ]
+   },
+   "opened": {
+    "who": "b",
+    "say": "I have that number. The birth certificate of the grandmother: asked for 300 times, opened never. She must be a very quiet person.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "certain": {
+    "who": "b",
+    "say": "More documents mean more thumbs.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "tenth": {
+    "who": "a",
+    "say": "... Write down why. They will hate us for a week. I think I am going to do it.",
+    "do": "write",
+    "shot": "close"
+   },
+   "mydoor": {
+    "who": "b",
+    "say": "Accepted. Is that your bicycle in the corridor?",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your questions, please. In any format.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Did the bank accept the payslip on the barbecue?",
+      "tone": "funny",
+      "secret": "h_ten",
+      "add": {
+       "fit": 7,
+       "craft": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "barbecue"
+     },
+     {
+      "text": "What does your favourite notary's stamp look like?",
+      "tone": "honest",
+      "secret": "h_stamp",
+      "add": {
+       "fit": 6,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "stamp"
+     },
+     {
+      "text": "Gemma, how do you write to somebody you love?",
+      "tone": "bold",
+      "secret": "h_card",
+      "add": {
+       "nerve": 4,
+       "fit": 5
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "love"
+     },
+     {
+      "text": "What does your program read wrongly again and again?",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "wrong"
+     },
+     {
+      "text": "No further questions are required.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "barbecue": {
+    "who": "b",
+    "say": "At once! Sharp, straight, good light. I use it to teach. \"Look, everybody: like the sausage man.\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "stamp": {
+    "who": "b",
+    "say": "Violet, slightly crooked, and the lady always presses twice. You can see that she had a good breakfast. The machine and I both recognise her.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "love": {
+    "who": "a",
+    "say": "\"Everything is in order.\" My husband knows what that means. ... Kinga, stop laughing.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "wrong": {
+    "who": "b",
+    "say": "The seven of people from my country. It looks like a one with a belt. It took me two weeks, and it was my own passport.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "Oh dear. That is my sentence. Now I know how it feels.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Everything is in order. ... Kinga, I said it. That means yes, with all my heart."
+  },
+  {
+   "who": "b",
+   "say": "Only one thing is missing: your bank details. Not a photo of the bank, please."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"Something is missing, and I promised myself to say what: you never asked what the paper is for. Fill in one form for an old neighbour. Then come back with it.","why":"You asked for papers and never what they are for."},
-  "fit": {"who":"a","say":"All correct, all complete. But if I imagine you writing to a couple who only want a flat, I feel cold. That is why it is no.","why":"Complete, correct, and without one kind word in it."},
-  "nerve": {"who":"a","say":"You accepted every paper that I pushed across to you. Even the silly one. We need somebody who asks: \"What do you need that for?\" Come again with that sentence.","why":"You had doubts, and signed anyway."} },
- "open": ["customers","software","sales"],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "Something is missing, and I promised myself to say what: you never asked what the paper is for. Fill in one form for an old neighbour. Then come back with it.",
+   "why": "You asked for papers and never what they are for."
+  },
+  "fit": {
+   "who": "a",
+   "say": "All correct, all complete. But if I imagine you writing to a couple who only want a flat, I feel cold. That is why it is no.",
+   "why": "Complete, correct, and without one kind word in it."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "You accepted every paper that I pushed across to you. Even the silly one. We need somebody who asks: \"What do you need that for?\" Come again with that sentence.",
+   "why": "You had doubts, and signed anyway."
+  }
+ },
+ "open": [
+  "customers",
+  "software",
+  "sales"
+ ],
+ "jobs": [],
+ "color": "#14905b"
 }

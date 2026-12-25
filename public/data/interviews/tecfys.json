@@ -1,67 +1,453 @@
 {
- "id": "tecfys", "name": "tecfys", "seen": "2026-12-25", "site": "https://tecfys.com/", "room": "factory", "gift": "mug",
- "facts": [ "Rents telephones, computers, televisions and household appliances by the month (tecfys.com)", "Also refrigerators, washing machines and dryers", "For private customers and for companies", "\"You will no longer have to buy every appliance, every smartphone or every computer\" (site)" ],
- "slots": { "product": "the rental page", "customer": "a flat share in Sants without a fridge", "customers": "renters", "mishap": "the washing machine comes back with a sock in it" },
+ "id": "tecfys",
+ "name": "tecfys",
+ "seen": "2026-12-25",
+ "site": "https://tecfys.com/",
+ "room": "factory",
+ "gift": "mug",
+ "facts": [
+  "Rents telephones, computers, televisions and household appliances by the month (tecfys.com)",
+  "Also refrigerators, washing machines and dryers",
+  "For private customers and for companies",
+  "\"You will no longer have to buy every appliance, every smartphone or every computer\" (site)"
+ ],
+ "slots": {
+  "product": "the rental page",
+  "customer": "a flat share in Sants without a fridge",
+  "customers": "renters",
+  "mishap": "the washing machine comes back with a sock in it"
+ },
  "people": {
-  "a": { "cast": "office_woman", "name": "Sandra Iglesias", "title": "Runs rentals and returns", "voice": { "gender": "f", "age": 37, "accent": "Vigo", "mood": "practical, humorous, keeps lists on her arm" } },
-  "b": { "cast": "bomber_man", "name": "Kevin López", "title": "Gets the devices going again", "voice": { "gender": "m", "age": 30, "accent": "Santa Coloma", "mood": "patient with things, less so with people" } } },
- "receptionist": { "cast": "suit_man", "name": "Fermí" },
- "posters": [ "Whose sock is this?", "Wipe it. Then again.", "It worked yesterday" ], "board": "Came back, but locked",
+  "a": {
+   "cast": "office_woman",
+   "name": "Sandra Iglesias",
+   "title": "Runs rentals and returns",
+   "voice": {
+    "gender": "f",
+    "age": 37,
+    "accent": "Vigo",
+    "mood": "practical, humorous, keeps lists on her arm"
+   }
+  },
+  "b": {
+   "cast": "student_m",
+   "name": "Kevin López",
+   "title": "Gets the devices going again",
+   "voice": {
+    "gender": "m",
+    "age": 30,
+    "accent": "Santa Coloma",
+    "mood": "patient with things, less so with people"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Fermí"
+ },
+ "posters": [
+  "Whose sock is this?",
+  "Wipe it. Then again.",
+  "It worked yesterday"
+ ],
+ "board": "Came back, but locked",
  "goals": [],
  "hints": [
-  { "id": "h_sock", "where": "poster", "text": "\"Whose sock is this?\" Below it hang fourteen single socks on a line, each with a date and the model of the machine. Two of them match. \"Different customers. We say nothing. S.\"" },
-  { "id": "h_lock", "where": "demo", "text": "The screen shows a returned telephone as a card. All green: glass, battery, camera. One line in red: \"Still belongs to its last owner. It only does not know yet.\"" },
-  { "id": "h_toast", "where": "desk", "text": "Fermí at the desk: \"Kevin talks to the devices. A toaster took him three days. When it finally worked he had a slice of toast with it. I think he said thank you. The toaster, too.\"" },
-  { "id": "h_list", "where": "bar", "text": "At the bar: \"Before she gives anything out, Sandra asks: 'And how high is the lift?' A fridge once stood on a landing in Sants for a week. The neighbours put magnets on it.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Ah, good, two hands! This washing machine came back this morning. The customer writes: \"Makes a noise.\" I have shaken it. Listen. ... What is in there?", "do": "point", "shot": "wide", "options": [
-   { "text": "Coins. Two or three. A stone would sound duller.", "tone": "honest", "add": { "craft": 7, "fit": 1 }, "then": "coins" },
-   { "text": "The other sock.", "tone": "funny", "secret": "h_sock", "add": { "fit": 8, "craft": 1 }, "sets": [ "laughed", "homework" ], "then": "sock" },
-   { "text": "I do not know. Do you have a screwdriver? Then we will know in five minutes.", "tone": "bold", "add": { "nerve": 6, "craft": 4 }, "then": "driver" },
-   { "text": "That should be looked at by a specialist.", "tone": "safe", "add": { "nerve": -3, "craft": -4 }, "then": "spec" }] },
-  "coins": { "who": "b", "say": "Two euros forty. And a button, and a key for a letter box. I collect the money in a jar. This machine has already paid for a paella.", "do": "laugh", "shot": "close" },
-  "sock": { "who": "a", "say": "If you find the other sock, I will hire you on the spot, and Fermí can go home. The line is getting so sad.", "do": "laugh", "shot": "two" },
-  "driver": { "who": "b", "say": "The cross-head. On the left. ... Sandra, stay here, I think this is going to be a good interview.", "do": "nod", "shot": "close" },
-  "spec": { "who": "b", "say": "Good afternoon. I am the specialist.", "do": "frown", "shot": "close" } } },
- "case": { "goal": { "text": "Get the phone unlocked in a friendly way", "flag": "lock" }, "nodes": {
-  "q": { "who": "a", "say": "A telephone comes back, on time, as good as new. The next customer is waiting. But it is still tied to the last one's account, and without his password it is a pretty tile. He does not answer. What do we do?", "do": "point", "shot": "screen", "seconds": 24, "options": [
-   { "text": "Ring him and stay on the line while he does it. It takes two minutes, and nobody finds that menu alone.", "tone": "honest", "add": { "craft": 9, "fit": 3 }, "sets": "lock", "then": "line" },
-   { "text": "And from tomorrow it is step one of the return, before the parcel is closed. With a picture. Then we never need to ring again.", "tone": "bold", "add": { "craft": 8, "nerve": 3 }, "sets": "lock", "then": "step" },
-   { "text": "Write to him: \"Your telephone still thinks that it belongs to you.\" People answer that.", "tone": "honest", "secret": "h_lock", "add": { "craft": 6, "fit": 5 }, "sets": [ "lock", "homework" ], "then": "thinks" },
-   { "text": "Send him a third reminder, this time with a fee.", "tone": "safe", "add": { "fit": -6, "craft": -1 }, "then": "fee" },
-   { "text": "Send it to the next one. He will manage.", "tone": "bluff", "add": { "craft": -8 }, "then": "next" }] },
-  "line": { "who": "b", "say": "He was in a tunnel. For three days. A geologist! He was so ashamed that he sent us a stone. It is over there, it holds the door.", "do": "laugh", "shot": "close" },
-  "step": { "who": "a", "say": "Step one, with a picture. We had it as step nine. By then they had already taped up the parcel, and nobody opens tape again.", "do": "nod", "shot": "close" },
-  "thinks": { "who": "b", "say": "\"Does it miss me?\" That is what somebody answered. And then he unlocked it, in under a minute.", "do": "laugh", "shot": "close" },
-  "fee": { "who": "a", "say": "He had brought it back on time. He thinks that he has done everything right. And then comes a fee.", "do": "frown", "shot": "close" },
-  "next": { "who": "b", "say": "Then I have two people on the phone and one tile.", "do": "frown", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "A television came back with a napkin taped to it. On it a sum, very tidy: \"If I rent long enough, I could have bought it.\" No insult, just the sum. What do we write back?", "do": "write", "shot": "close", "options": [
-   { "text": "\"That is true. If you know that you will keep it for years, then buy it.\" And below that, who it is made for.", "tone": "honest", "add": { "fit": 5, "craft": 5 }, "then": "true" },
-   { "text": "Nothing. I would hang the napkin up in the office, and put the same sum on the website.", "tone": "bold", "add": { "nerve": 9 }, "then": "site" },
-   { "text": "\"And who carries it down when you move out?\" With a drawing of the stairs.", "tone": "honest", "secret": "h_list", "add": { "craft": 6, "fit": 4 }, "sets": "homework", "then": "stairs" },
-   { "text": "\"Owning things is so last century.\"", "tone": "safe", "add": { "fit": -4, "nerve": -2 }, "then": "century" }] },
-  "true": { "who": "a", "say": "For somebody who is here for one winter. For somebody whose fridge dies on a Friday. And the man with the napkin should buy one. Yes, one can write that.", "do": "nod", "shot": "close" },
-  "site": { "who": "b", "say": "The sum on the website. ... Whoever still clicks after that, never argues again. I like that. Less telephone.", "do": "nod", "shot": "close" },
-  "stairs": { "who": "a", "say": "Fourth floor, no lift, a fridge with two doors. Our drivers know that drawing by heart. I will send it to him, with a magnet.", "do": "laugh", "shot": "close" },
-  "century": { "who": "b", "say": "Somebody who still does sums on paper will be delighted by that.", "do": "laugh", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Now you. Hold the drum while you are asking, please. No, a little higher.", "do": "point", "shot": "two", "options": [
-   { "text": "How do you decide if something gets repaired once more or not?", "tone": "honest", "add": { "craft": 8 }, "sets": "asked", "then": "once" },
-   { "text": "What do people send back that annoys you every time?", "tone": "bold", "add": { "nerve": 6, "fit": 2 }, "sets": "asked", "then": "annoy" },
-   { "text": "Kevin, how is the toaster?", "tone": "funny", "secret": "h_toast", "add": { "fit": 9 }, "sets": [ "laughed", "asked", "homework" ], "then": "toaster" },
-   { "text": "How many lives does a laptop have with you?", "tone": "honest", "add": { "craft": 5, "fit": 3 }, "sets": "asked", "then": "lives" },
-   { "text": "Do I get a company telephone?", "tone": "safe", "add": { "fit": -5, "nerve": -1 }, "then": "phone" }] },
-  "once": { "who": "b", "say": "If the part costs less than my afternoon. And then I do it anyway. Sandra has a column for that. It is called \"Kevin\".", "do": "laugh", "shot": "close" },
-  "annoy": { "who": "b", "say": "Keyboards. I say only this much: rice, glitter, and once a very small plastic horse. It was under the space bar. It galloped.", "do": "laugh", "shot": "close" },
-  "toaster": { "who": "b", "say": "He is in Gràcia now. With a nice couple. ... What? One is allowed to ask how somebody is!", "do": "laugh", "shot": "two" },
-  "lives": { "who": "a", "say": "Three, if nobody drinks coffee over it. A student, an office, and then somebody's father, who only wants to read the paper on it. I like the third life best.", "do": "nod", "shot": "close" },
-  "phone": { "who": "a", "say": "Yes. By the month. ... That was a joke. Nearly.", "do": "laugh", "shot": "close" } } },
- "hired": [ { "who": "b", "say": "You can let go of the drum. ... No rattle. Hear that? Nothing at all. That is a yes." }, { "who": "a", "say": "We are not renting you. We would like to keep you. The man with the napkin would be thrilled by this sentence." } ],
+  {
+   "id": "h_sock",
+   "where": "poster",
+   "text": "\"Whose sock is this?\" Below it hang fourteen single socks on a line, each with a date and the model of the machine. Two of them match. \"Different customers. We say nothing. S.\""
+  },
+  {
+   "id": "h_lock",
+   "where": "demo",
+   "text": "The screen shows a returned telephone as a card. All green: glass, battery, camera. One line in red: \"Still belongs to its last owner. It only does not know yet.\""
+  },
+  {
+   "id": "h_toast",
+   "where": "desk",
+   "text": "Fermí at the desk: \"Kevin talks to the devices. A toaster took him three days. When it finally worked he had a slice of toast with it. I think he said thank you. The toaster, too.\""
+  },
+  {
+   "id": "h_list",
+   "where": "bar",
+   "text": "At the bar: \"Before she gives anything out, Sandra asks: 'And how high is the lift?' A fridge once stood on a landing in Sants for a week. The neighbours put magnets on it.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Ah, good, two hands! This washing machine came back this morning. The customer writes: \"Makes a noise.\" I have shaken it. Listen. ... What is in there?",
+    "do": "point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Coins. Two or three. A stone would sound duller.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 1
+      },
+      "then": "coins"
+     },
+     {
+      "text": "The other sock.",
+      "tone": "funny",
+      "secret": "h_sock",
+      "add": {
+       "fit": 8,
+       "craft": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "sock"
+     },
+     {
+      "text": "I do not know. Do you have a screwdriver? Then we will know in five minutes.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 4
+      },
+      "then": "driver"
+     },
+     {
+      "text": "That should be looked at by a specialist.",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "craft": -4
+      },
+      "then": "spec"
+     }
+    ]
+   },
+   "coins": {
+    "who": "b",
+    "say": "Two euros forty. And a button, and a key for a letter box. I collect the money in a jar. This machine has already paid for a paella.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sock": {
+    "who": "a",
+    "say": "If you find the other sock, I will hire you on the spot, and Fermí can go home. The line is getting so sad.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "driver": {
+    "who": "b",
+    "say": "The cross-head. On the left. ... Sandra, stay here, I think this is going to be a good interview.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "spec": {
+    "who": "b",
+    "say": "Good afternoon. I am the specialist.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get the phone unlocked in a friendly way",
+   "flag": "lock"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A telephone comes back, on time, as good as new. The next customer is waiting. But it is still tied to the last one's account, and without his password it is a pretty tile. He does not answer. What do we do?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 24,
+    "options": [
+     {
+      "text": "Ring him and stay on the line while he does it. It takes two minutes, and nobody finds that menu alone.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "lock",
+      "then": "line"
+     },
+     {
+      "text": "And from tomorrow it is step one of the return, before the parcel is closed. With a picture. Then we never need to ring again.",
+      "tone": "bold",
+      "add": {
+       "craft": 8,
+       "nerve": 3
+      },
+      "sets": "lock",
+      "then": "step"
+     },
+     {
+      "text": "Write to him: \"Your telephone still thinks that it belongs to you.\" People answer that.",
+      "tone": "honest",
+      "secret": "h_lock",
+      "add": {
+       "craft": 6,
+       "fit": 5
+      },
+      "sets": [
+       "lock",
+       "homework"
+      ],
+      "then": "thinks"
+     },
+     {
+      "text": "Send him a third reminder, this time with a fee.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "craft": -1
+      },
+      "then": "fee"
+     },
+     {
+      "text": "Send it to the next one. He will manage.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8
+      },
+      "then": "next"
+     }
+    ]
+   },
+   "line": {
+    "who": "b",
+    "say": "He was in a tunnel. For three days. A geologist! He was so ashamed that he sent us a stone. It is over there, it holds the door.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "step": {
+    "who": "a",
+    "say": "Step one, with a picture. We had it as step nine. By then they had already taped up the parcel, and nobody opens tape again.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "thinks": {
+    "who": "b",
+    "say": "\"Does it miss me?\" That is what somebody answered. And then he unlocked it, in under a minute.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "fee": {
+    "who": "a",
+    "say": "He had brought it back on time. He thinks that he has done everything right. And then comes a fee.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "next": {
+    "who": "b",
+    "say": "Then I have two people on the phone and one tile.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A television came back with a napkin taped to it. On it a sum, very tidy: \"If I rent long enough, I could have bought it.\" No insult, just the sum. What do we write back?",
+    "do": "write",
+    "shot": "close",
+    "options": [
+     {
+      "text": "\"That is true. If you know that you will keep it for years, then buy it.\" And below that, who it is made for.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 5
+      },
+      "then": "true"
+     },
+     {
+      "text": "Nothing. I would hang the napkin up in the office, and put the same sum on the website.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "site"
+     },
+     {
+      "text": "\"And who carries it down when you move out?\" With a drawing of the stairs.",
+      "tone": "honest",
+      "secret": "h_list",
+      "add": {
+       "craft": 6,
+       "fit": 4
+      },
+      "sets": "homework",
+      "then": "stairs"
+     },
+     {
+      "text": "\"Owning things is so last century.\"",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -2
+      },
+      "then": "century"
+     }
+    ]
+   },
+   "true": {
+    "who": "a",
+    "say": "For somebody who is here for one winter. For somebody whose fridge dies on a Friday. And the man with the napkin should buy one. Yes, one can write that.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "site": {
+    "who": "b",
+    "say": "The sum on the website. ... Whoever still clicks after that, never argues again. I like that. Less telephone.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "stairs": {
+    "who": "a",
+    "say": "Fourth floor, no lift, a fridge with two doors. Our drivers know that drawing by heart. I will send it to him, with a magnet.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "century": {
+    "who": "b",
+    "say": "Somebody who still does sums on paper will be delighted by that.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you. Hold the drum while you are asking, please. No, a little higher.",
+    "do": "point",
+    "shot": "two",
+    "options": [
+     {
+      "text": "How do you decide if something gets repaired once more or not?",
+      "tone": "honest",
+      "add": {
+       "craft": 8
+      },
+      "sets": "asked",
+      "then": "once"
+     },
+     {
+      "text": "What do people send back that annoys you every time?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "fit": 2
+      },
+      "sets": "asked",
+      "then": "annoy"
+     },
+     {
+      "text": "Kevin, how is the toaster?",
+      "tone": "funny",
+      "secret": "h_toast",
+      "add": {
+       "fit": 9
+      },
+      "sets": [
+       "laughed",
+       "asked",
+       "homework"
+      ],
+      "then": "toaster"
+     },
+     {
+      "text": "How many lives does a laptop have with you?",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "sets": "asked",
+      "then": "lives"
+     },
+     {
+      "text": "Do I get a company telephone?",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -1
+      },
+      "then": "phone"
+     }
+    ]
+   },
+   "once": {
+    "who": "b",
+    "say": "If the part costs less than my afternoon. And then I do it anyway. Sandra has a column for that. It is called \"Kevin\".",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "annoy": {
+    "who": "b",
+    "say": "Keyboards. I say only this much: rice, glitter, and once a very small plastic horse. It was under the space bar. It galloped.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "toaster": {
+    "who": "b",
+    "say": "He is in Gràcia now. With a nice couple. ... What? One is allowed to ask how somebody is!",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "lives": {
+    "who": "a",
+    "say": "Three, if nobody drinks coffee over it. A student, an office, and then somebody's father, who only wants to read the paper on it. I like the third life best.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "phone": {
+    "who": "a",
+    "say": "Yes. By the month. ... That was a joke. Nearly.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "You can let go of the drum. ... No rattle. Hear that? Nothing at all. That is a yes."
+  },
+  {
+   "who": "a",
+   "say": "We are not renting you. We would like to keep you. The man with the napkin would be thrilled by this sentence."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "Not this time. Working is not the same as ready. That telephone worked, and nobody could use it. Give away something old of yours, properly, wiped, with the cable. You will see what one forgets.", "why": "They liked you, but you forgot what a device needs before the next person can use it." },
-  "fit": { "who": "a", "say": "You looked at the machine as if it could make you dirty. It can. It is what it is best at. I need somebody who laughs about that. So, no.", "why": "They believe that you are capable. They saw how you looked at the washing machine." },
-  "nerve": { "who": "a", "say": "People ring and shout because their fridge is warm. They are right, and still one has to say \"tomorrow at eight, not today\". You would have promised them tonight.", "why": "They needed somebody who gives a time and stands by it." } },
- "open": [ "hands", "customers", "operations" ],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "Not this time. Working is not the same as ready. That telephone worked, and nobody could use it. Give away something old of yours, properly, wiped, with the cable. You will see what one forgets.",
+   "why": "They liked you, but you forgot what a device needs before the next person can use it."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You looked at the machine as if it could make you dirty. It can. It is what it is best at. I need somebody who laughs about that. So, no.",
+   "why": "They believe that you are capable. They saw how you looked at the washing machine."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "People ring and shout because their fridge is warm. They are right, and still one has to say \"tomorrow at eight, not today\". You would have promised them tonight.",
+   "why": "They needed somebody who gives a time and stands by it."
+  }
+ },
+ "open": [
+  "hands",
+  "customers",
+  "operations"
+ ],
+ "jobs": [],
+ "color": "#174e4d"
 }

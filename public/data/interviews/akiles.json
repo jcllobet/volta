@@ -1,64 +1,442 @@
 {
- "id": "akiles", "name": "Akiles", "seen": "2026-12-25", "site": "https://akiles.app/", "room": "lab", "gift": "cap",
- "facts": ["Opens doors by telephone, personal PIN or card, managed from afar (akiles.app)", "It keeps working without internet, and there is a way in without electricity or telephone, too (akiles.app)", "For tourist flats, hotels, offices, coworking, housing blocks (akiles.app)", "They develop their own hardware and answer the telephone around the clock (akiles.app)"],
- "slots": { "product": "the lock that opens with a code", "customer": "a host with nine flats in Sants", "customers": "hotels and hosts", "mishap": "the door opens for the guest of next week" },
+ "id": "akiles",
+ "name": "Akiles",
+ "seen": "2026-12-25",
+ "site": "https://akiles.app/",
+ "room": "lab",
+ "gift": "cap",
+ "facts": [
+  "Opens doors by telephone, personal PIN or card, managed from afar (akiles.app)",
+  "It keeps working without internet, and there is a way in without electricity or telephone, too (akiles.app)",
+  "For tourist flats, hotels, offices, coworking, housing blocks (akiles.app)",
+  "They develop their own hardware and answer the telephone around the clock (akiles.app)"
+ ],
+ "slots": {
+  "product": "the lock that opens with a code",
+  "customer": "a host with nine flats in Sants",
+  "customers": "hotels and hosts",
+  "mishap": "the door opens for the guest of next week"
+ },
  "people": {
-  "a": { "cast": "fac-nuria", "name": "Carme Minguell", "title": "Runs the doors", "voice": { "gender": "f", "age": 48, "accent": "Barcelona", "mood": "calm at any hour, short sentences, kind" } },
-  "b": { "cast": "perk-tom", "name": "Oriol Nin", "title": "Builds the locks", "voice": { "gender": "m", "age": 36, "accent": "Vilafranca", "mood": "fiddly, enthusiastic, always has a screw in his hand" } } },
- "receptionist": { "cast": "student_f", "name": "Ivet" },
- "posters": ["It is always 00:10", "Pull. No, pull.", "Under the flower pot"], "board": "Who is outside, since when?",
+  "a": {
+   "cast": "fac-nuria",
+   "name": "Carme Minguell",
+   "title": "Runs the doors",
+   "voice": {
+    "gender": "f",
+    "age": 48,
+    "accent": "Barcelona",
+    "mood": "calm at any hour, short sentences, kind"
+   }
+  },
+  "b": {
+   "cast": "perk-tom",
+   "name": "Oriol Nin",
+   "title": "Builds the locks",
+   "voice": {
+    "gender": "m",
+    "age": 36,
+    "accent": "Vilafranca",
+    "mood": "fiddly, enthusiastic, always has a screw in his hand"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Ivet"
+ },
+ "posters": [
+  "It is always 00:10",
+  "Pull. No, pull.",
+  "Under the flower pot"
+ ],
+ "board": "Who is outside, since when?",
  "goals": [],
  "hints": [
-  { "id": "h_pull", "where": "poster", "text": "\"Pull. No, pull.\" Four hundred calls in one summer were about the same thing: the door was open all along. Someone has drawn a little medal beside it, for patience." },
-  { "id": "h_clock", "where": "demo", "text": "On the screen a code that is valid \"from the 12th\". Next to it a guest at the door: the 12th, 00:10. Next to that the clock of the lock: the 11th, 23:10. Someone has written \"ay\" in red pen." },
-  { "id": "h_wall", "where": "desk", "text": "Ivet at the desk: \"There are eleven doors in the workshop, and there is nothing behind any of them. Oriol says good morning to each one. It is a load test.\"" },
-  { "id": "h_pot", "where": "bar", "text": "At the bar: \"Carme has asked two hundred people where they hide their spare key. The flower pot won. Second place: the neighbour who tells everybody.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Don't close the ... too late. Good. Now we are all three locked in the meeting room, with a lock I finished this morning. Shall we do the interview first, or get out first?", "do": "stand point", "shot": "wide", "options": [
-   { "text": "The interview. I have never had such full attention from anybody.", "tone": "bold", "add": { "nerve": 6, "fit": 2 }, "then": "attention" },
-   { "text": "Out first. But slowly, I would like to see why it does not open.", "tone": "honest", "add": { "craft": 6, "fit": 2 }, "then": "why" },
-   { "text": "Has anybody looked under the flower pot?", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "pot" },
-   { "text": "Whatever suits you better, I am easy.", "tone": "safe", "add": { "nerve": -4, "fit": -2 }, "then": "easy" }] },
-  "attention": { "who": "a", "say": "Sit down. I have done two job interviews and a birthday in here. Oriol locks us in about once a month.", "do": "laugh", "shot": "close" },
-  "why": { "who": "b", "say": "Look: the bolt is pressing against the frame. The motor wants to, the door does not let it. You lean on it a bit and ... there. Physics comes before software.", "do": "nod", "shot": "close" },
-  "pot": { "who": "a", "say": "There is one. There is a key in it. I put it there on his first day, and he has never noticed.", "do": "laugh", "shot": "two" },
-  "easy": { "who": "a", "say": "People who are locked out also say that to me. \"Oh, no problem.\" And then they cry.", "do": "think", "shot": "close" } } },
- "case": { "goal": { "text": "Get the guest into bed", "flag": "inside" }, "nodes": {
-  "q": { "who": "a", "say": "Ten past midnight, Sants. A family with two sleeping children in front of a flat. The door blinks red. Their code is valid from the 12th. They say: \"It IS the 12th. For ten minutes!\" What do you do first?", "do": "lean", "shot": "over", "seconds": 18, "options": [
-   { "text": "Ask for the booking number and the identity card, and open a ticket.", "tone": "safe", "add": { "craft": -3, "fit": -4 }, "then": "ticket" },
-   { "text": "I open it from here. And when they are inside, I look at what day the lock thinks it is.", "tone": "honest", "add": { "craft": 8, "fit": 4 }, "sets": "inside", "then": "open" },
-   { "text": "Tell them that they have probably mistyped it.", "tone": "bluff", "add": { "craft": -5, "fit": -2 }, "then": "typo" },
-   { "text": "Open the door. And then put the lock forward by an hour: it still thinks it is ten past eleven, on the 11th.", "tone": "bold", "secret": "h_clock", "add": { "craft": 11, "fit": 1 }, "sets": ["inside", "homework"], "then": "hour" }] },
-  "ticket": { "who": "a", "say": "You now have a ticket. They have two children and a suitcase on the stairs. The light goes out every thirty seconds.", "do": "frown", "shot": "close" },
-  "open": { "who": "a", "say": "In that order. First the bed, then the reason. I have had engineers who wanted to understand it first. The children learnt some new words.", "do": "nod", "shot": "close" },
-  "typo": { "who": "b", "say": "They have typed it four times. The fourth time very, very slowly, and looking at you.", "do": "think", "shot": "close" },
-  "hour": { "who": "b", "say": "Summer time! It had slept through the summer time! I have fixed it, and I still wake up in March and in October.", "do": "laugh", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "b", "say": "One thing about our doors. They remember. Who came, and at what time. That is useful when something is missing. But it is still somebody's door. Who should be allowed to read it?", "do": "lean", "shot": "close", "options": [
-   { "text": "Fewer people than would like to. And whoever reads it should leave a trace there as well.", "tone": "bold", "add": { "nerve": 7, "craft": 3 }, "then": "trace" },
-   { "text": "I came home at five once when I was nineteen. The only one who knew it was the third stair. I liked the third stair.", "tone": "honest", "add": { "fit": 6, "craft": 3 }, "then": "stair" },
-   { "text": "That is surely regulated in the privacy policy.", "tone": "safe", "add": { "fit": -3, "nerve": -4 }, "then": "policy" },
-   { "text": "My neighbour on the first floor. She knows it anyway, and without electricity.", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "neighbour" }] },
-  "trace": { "who": "a", "say": "The door remembers who has asked the door. ... Oriol, that is a good sentence. Write it on the wall, not on a door.", "do": "nod", "shot": "close" },
-  "stair": { "who": "a", "say": "Every house needs a stair like that. A lock can say a lot. The art is what you do not ask it.", "do": "nod", "shot": "close" },
-  "policy": { "who": "b", "say": "It is. Page six. I wrote page six. Nobody has ever quoted it to me.", "do": "coffee", "shot": "close" },
-  "neighbour": { "who": "a", "say": "Battery for life, updates every evening on the landing. We cannot compete with her.", "do": "laugh", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "a", "say": "What would you like to know? If the telephone rings, I have to pick up. Somebody is always outside somewhere.", "do": "phone", "shot": "two", "options": [
-   { "text": "What do people say to you when the door finally opens?", "tone": "honest", "add": { "craft": 6, "fit": 2 }, "sets": "asked", "then": "finally" },
-   { "text": "May I meet the eleven doors with nothing behind them?", "tone": "funny", "secret": "h_wall", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "eleven" },
-   { "text": "Where do you hide your own spare key? Be honest.", "tone": "bold", "secret": "h_pot", "add": { "fit": 7, "nerve": 3 }, "sets": ["asked", "laughed", "homework"], "then": "spare" },
-   { "text": "Four hundred people pushed a door that you have to pull. Whose mistake is that?", "tone": "honest", "secret": "h_pull", "add": { "craft": 9 }, "sets": ["asked", "homework"], "then": "pull" },
-   { "text": "Do you often have to work nights?", "tone": "safe", "add": { "nerve": -5, "fit": -2 }, "then": "nights" }] },
-  "finally": { "who": "a", "say": "Nothing. They hang up in the middle of the word. It is the nicest sound in this job. A click, and then nobody.", "do": "nod", "shot": "close" },
-  "eleven": { "who": "b", "say": "Of course! Number seven squeaks. That is on purpose. No, it is not on purpose, but I have got used to it.", "do": "laugh", "shot": "close" },
-  "spare": { "who": "a", "say": "... At a neighbour's. The one who tells everybody.", "do": "laugh", "shot": "two" },
-  "pull": { "who": "b", "say": "Mine. I thought that a handle was enough of an explanation. Now it lights up on the side that moves. We had eleven calls last summer.", "do": "nod", "shot": "close" },
-  "nights": { "who": "a", "say": "The doors do. We take turns, and whoever has the night gets the morning. Nobody rings me before noon and lives.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "It is a yes. Your code works from tomorrow. From tomorrow OUR time, Oriol, please check it." }, { "who": "b", "say": "It is six digits. It is my birthday. I will change it. No, I will not, then you will all remember it." } ],
+  {
+   "id": "h_pull",
+   "where": "poster",
+   "text": "\"Pull. No, pull.\" Four hundred calls in one summer were about the same thing: the door was open all along. Someone has drawn a little medal beside it, for patience."
+  },
+  {
+   "id": "h_clock",
+   "where": "demo",
+   "text": "On the screen a code that is valid \"from the 12th\". Next to it a guest at the door: the 12th, 00:10. Next to that the clock of the lock: the 11th, 23:10. Someone has written \"ay\" in red pen."
+  },
+  {
+   "id": "h_wall",
+   "where": "desk",
+   "text": "Ivet at the desk: \"There are eleven doors in the workshop, and there is nothing behind any of them. Oriol says good morning to each one. It is a load test.\""
+  },
+  {
+   "id": "h_pot",
+   "where": "bar",
+   "text": "At the bar: \"Carme has asked two hundred people where they hide their spare key. The flower pot won. Second place: the neighbour who tells everybody.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Don't close the ... too late. Good. Now we are all three locked in the meeting room, with a lock I finished this morning. Shall we do the interview first, or get out first?",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "The interview. I have never had such full attention from anybody.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "fit": 2
+      },
+      "then": "attention"
+     },
+     {
+      "text": "Out first. But slowly, I would like to see why it does not open.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "then": "why"
+     },
+     {
+      "text": "Has anybody looked under the flower pot?",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "pot"
+     },
+     {
+      "text": "Whatever suits you better, I am easy.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -2
+      },
+      "then": "easy"
+     }
+    ]
+   },
+   "attention": {
+    "who": "a",
+    "say": "Sit down. I have done two job interviews and a birthday in here. Oriol locks us in about once a month.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "why": {
+    "who": "b",
+    "say": "Look: the bolt is pressing against the frame. The motor wants to, the door does not let it. You lean on it a bit and ... there. Physics comes before software.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "pot": {
+    "who": "a",
+    "say": "There is one. There is a key in it. I put it there on his first day, and he has never noticed.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "easy": {
+    "who": "a",
+    "say": "People who are locked out also say that to me. \"Oh, no problem.\" And then they cry.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get the guest into bed",
+   "flag": "inside"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Ten past midnight, Sants. A family with two sleeping children in front of a flat. The door blinks red. Their code is valid from the 12th. They say: \"It IS the 12th. For ten minutes!\" What do you do first?",
+    "do": "lean",
+    "shot": "over",
+    "seconds": 18,
+    "options": [
+     {
+      "text": "Ask for the booking number and the identity card, and open a ticket.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -4
+      },
+      "then": "ticket"
+     },
+     {
+      "text": "I open it from here. And when they are inside, I look at what day the lock thinks it is.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 4
+      },
+      "sets": "inside",
+      "then": "open"
+     },
+     {
+      "text": "Tell them that they have probably mistyped it.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "fit": -2
+      },
+      "then": "typo"
+     },
+     {
+      "text": "Open the door. And then put the lock forward by an hour: it still thinks it is ten past eleven, on the 11th.",
+      "tone": "bold",
+      "secret": "h_clock",
+      "add": {
+       "craft": 11,
+       "fit": 1
+      },
+      "sets": [
+       "inside",
+       "homework"
+      ],
+      "then": "hour"
+     }
+    ]
+   },
+   "ticket": {
+    "who": "a",
+    "say": "You now have a ticket. They have two children and a suitcase on the stairs. The light goes out every thirty seconds.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "open": {
+    "who": "a",
+    "say": "In that order. First the bed, then the reason. I have had engineers who wanted to understand it first. The children learnt some new words.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "typo": {
+    "who": "b",
+    "say": "They have typed it four times. The fourth time very, very slowly, and looking at you.",
+    "do": "think",
+    "shot": "close"
+   },
+   "hour": {
+    "who": "b",
+    "say": "Summer time! It had slept through the summer time! I have fixed it, and I still wake up in March and in October.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "One thing about our doors. They remember. Who came, and at what time. That is useful when something is missing. But it is still somebody's door. Who should be allowed to read it?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Fewer people than would like to. And whoever reads it should leave a trace there as well.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 3
+      },
+      "then": "trace"
+     },
+     {
+      "text": "I came home at five once when I was nineteen. The only one who knew it was the third stair. I liked the third stair.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 3
+      },
+      "then": "stair"
+     },
+     {
+      "text": "That is surely regulated in the privacy policy.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -4
+      },
+      "then": "policy"
+     },
+     {
+      "text": "My neighbour on the first floor. She knows it anyway, and without electricity.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "neighbour"
+     }
+    ]
+   },
+   "trace": {
+    "who": "a",
+    "say": "The door remembers who has asked the door. ... Oriol, that is a good sentence. Write it on the wall, not on a door.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "stair": {
+    "who": "a",
+    "say": "Every house needs a stair like that. A lock can say a lot. The art is what you do not ask it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "policy": {
+    "who": "b",
+    "say": "It is. Page six. I wrote page six. Nobody has ever quoted it to me.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "neighbour": {
+    "who": "a",
+    "say": "Battery for life, updates every evening on the landing. We cannot compete with her.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "What would you like to know? If the telephone rings, I have to pick up. Somebody is always outside somewhere.",
+    "do": "phone",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What do people say to you when the door finally opens?",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "sets": "asked",
+      "then": "finally"
+     },
+     {
+      "text": "May I meet the eleven doors with nothing behind them?",
+      "tone": "funny",
+      "secret": "h_wall",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "eleven"
+     },
+     {
+      "text": "Where do you hide your own spare key? Be honest.",
+      "tone": "bold",
+      "secret": "h_pot",
+      "add": {
+       "fit": 7,
+       "nerve": 3
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "spare"
+     },
+     {
+      "text": "Four hundred people pushed a door that you have to pull. Whose mistake is that?",
+      "tone": "honest",
+      "secret": "h_pull",
+      "add": {
+       "craft": 9
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "pull"
+     },
+     {
+      "text": "Do you often have to work nights?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "nights"
+     }
+    ]
+   },
+   "finally": {
+    "who": "a",
+    "say": "Nothing. They hang up in the middle of the word. It is the nicest sound in this job. A click, and then nobody.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "eleven": {
+    "who": "b",
+    "say": "Of course! Number seven squeaks. That is on purpose. No, it is not on purpose, but I have got used to it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "spare": {
+    "who": "a",
+    "say": "... At a neighbour's. The one who tells everybody.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "pull": {
+    "who": "b",
+    "say": "Mine. I thought that a handle was enough of an explanation. Now it lights up on the side that moves. We had eleven calls last summer.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "nights": {
+    "who": "a",
+    "say": "The doors do. We take turns, and whoever has the night gets the morning. Nobody rings me before noon and lives.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "It is a yes. Your code works from tomorrow. From tomorrow OUR time, Oriol, please check it."
+  },
+  {
+   "who": "b",
+   "say": "It is six digits. It is my birthday. I will change it. No, I will not, then you will all remember it."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "This door stays shut, I am sorry. You wanted to understand the lock while the people were still standing on the stairs. I am the same, that is why I am not allowed on the telephone. We already have one of me.", "why": "You looked at the lock first and at the family second." },
-  "fit": { "who": "a", "say": "I cannot say yes. At night people only have my voice. Yours said the right things, but I would not have calmed down. That can be learnt, but not here at midnight.", "why": "What you said was right. In the dark they need a voice that also helps." },
-  "nerve": { "who": "a", "say": "Not this time. You asked me twice whether you were allowed to open it. There is nobody to ask at ten past midnight. You open, and tomorrow you explain it to me.", "why": "You waited for permission where somebody had to decide." } },
- "jobs": [], "open": ["customers", "hardware", "software"]
+  "craft": {
+   "who": "b",
+   "say": "This door stays shut, I am sorry. You wanted to understand the lock while the people were still standing on the stairs. I am the same, that is why I am not allowed on the telephone. We already have one of me.",
+   "why": "You looked at the lock first and at the family second."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I cannot say yes. At night people only have my voice. Yours said the right things, but I would not have calmed down. That can be learnt, but not here at midnight.",
+   "why": "What you said was right. In the dark they need a voice that also helps."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Not this time. You asked me twice whether you were allowed to open it. There is nobody to ask at ten past midnight. You open, and tomorrow you explain it to me.",
+   "why": "You waited for permission where somebody had to decide."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "customers",
+  "hardware",
+  "software"
+ ],
+ "color": "#837527"
 }

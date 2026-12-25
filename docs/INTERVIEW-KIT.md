@@ -14,7 +14,7 @@
     node tools/interviews.mjs <id> --read        one whole interview as text (--job 2 --try 1)
     node tools/interviews.mjs --kit <family>     every piece of a kit once
 
-The same firm, job and number of tries give the same interview; another try gives other questions.
+The same firm, job, number of tries and memory give the same interview. `progress.scenes` counts the scenes a player has had; those had least often come first.
 
 ## A piece
 
@@ -27,3 +27,16 @@ Options of a node: 3 to 5. The best ones add 8 to 13 in all, the worst take 5 to
 `{firm}`, `{role}`, `{trade}` (what somebody of the kit is called), `{product}`, `{customer}` (one, with article), `{customers}` (many), `{mishap}` (a clause: "the invoice went out twice"), `{a}` `{b}` first names, `{aHe}` `{aHis}` `{aHim}` and the same with b. With a capital first letter the word gets one, too: `{Customer}`.
 
 Use them in places where every firm fits: "It happens to one customer in five hundred that {mishap}." `{customers}` may be hotels, patients, players or cities.
+
+## Doors, bells, map
+
+- `src/play/interview/door.js` finds the wall of each company, `bells.js` hangs sign and bell on it (a post where there is no wall), `families.js` names the kinds of work, `src/play/map-work.js` is the list on the big map.
+- `LDN.A.door.jump(id)` sets her down beside a bell. Companies outside the city limits are left out.
+
+## New jobs
+
+1. The adverts of a company go into `jobs` of `public/data/interviews/<id>.json`; without any, `jobs: []` and `open: [families]`. Only jobs in or round Barcelona, or remote from Spain; no "open applications".
+2. `uv run --with 'pillow>=12' python -I tools/firms.py` brings them into `companies.json` and takes the colour from the logo.
+3. `node tools/interviews.mjs` must end with 0 mistakes.
+
+State of the jobs: 25 December 2026. Facts that nobody could confirm: whether Inari, XRHealth and Harmonix have an office in Barcelona; the site of RawData; everything beyond one sentence about gamestry, Ukio, wipass, Danelfin, fregata space, buscoresi and Smart Point.

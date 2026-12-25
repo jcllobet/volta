@@ -1,65 +1,439 @@
 {
- "id": "hevy", "name": "hevy", "seen": "2026-12-25", "site": "https://www.hevyapp.com/", "room": "loft", "gift": "bag",
- "facts": ["A free app and log for training in the gym, on phone and watch (hevyapp.com)", "More than 19 million people use it (hevyapp.com)", "It shows the weight and repetitions of last time next to every set (hevyapp.com)", "People follow each other and like each other's workouts (hevyapp.com)"],
- "slots": {"product": "the training log", "customer": "a nurse who lifts at six in the morning", "customers": "lifters", "mishap": "the app congratulates somebody on a typing mistake"},
+ "id": "hevy",
+ "name": "hevy",
+ "seen": "2026-12-25",
+ "site": "https://www.hevyapp.com/",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "A free app and log for training in the gym, on phone and watch (hevyapp.com)",
+  "More than 19 million people use it (hevyapp.com)",
+  "It shows the weight and repetitions of last time next to every set (hevyapp.com)",
+  "People follow each other and like each other's workouts (hevyapp.com)"
+ ],
+ "slots": {
+  "product": "the training log",
+  "customer": "a nurse who lifts at six in the morning",
+  "customers": "lifters",
+  "mishap": "the app congratulates somebody on a typing mistake"
+ },
  "people": {
-  "a": {"cast": "fac-nuria", "name": "Nora Bertran", "title": "Runs the app team", "voice": {"gender": "f", "age": 32, "accent": "Barcelona", "mood": "concentrated, competitive with herself, short sentences"}},
-  "b": {"cast": "mum", "name": "Rosa Alemany", "title": "Answers the community", "voice": {"gender": "f", "age": 54, "accent": "l'Hospitalet", "mood": "hearty, strong, everybody's favourite spotter"}} },
- "receptionist": {"cast": "runner_man", "name": "Dídac"},
- "posters": ["Write it down", "Last time: 42.5 kg", "Rack your weights"], "board": "What did you do last time?",
+  "a": {
+   "cast": "fac-nuria",
+   "name": "Nora Bertran",
+   "title": "Runs the app team",
+   "voice": {
+    "gender": "f",
+    "age": 32,
+    "accent": "Barcelona",
+    "mood": "concentrated, competitive with herself, short sentences"
+   }
+  },
+  "b": {
+   "cast": "mum",
+   "name": "Rosa Alemany",
+   "title": "Answers the community",
+   "voice": {
+    "gender": "f",
+    "age": 54,
+    "accent": "l'Hospitalet",
+    "mood": "hearty, strong, everybody's favourite spotter"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "runner_man",
+  "name": "Dídac"
+ },
+ "posters": [
+  "Write it down",
+  "Last time: 42.5 kg",
+  "Rack your weights"
+ ],
+ "board": "What did you do last time?",
  "goals": [],
  "hints": [
-  {"id": "h_last", "where": "poster", "text": "\"Last time: 42.5 kg.\" Somebody has crossed out the number and corrected it, eleven times, always by one and a quarter kilos more. The last one is dated yesterday: \"Rosa, 95.\""},
-  {"id": "h_minus", "where": "demo", "text": "On the screen a dialogue box is being tested: \"800 kg on the bench. Wow! Or did you mean 80?\" Two buttons: \"I meant 80\" and \"I am a crane\"."},
-  {"id": "h_magnet", "where": "desk", "text": "Dídac at the desk: \"There are two little plates in the drawer, the smallest that exist. Nora says that the whole app is built for those two and not for the big ones.\""},
-  {"id": "h_note", "where": "bar", "text": "Somebody reads aloud from a phone: \"The nicest note that anybody has ever written under a set was: \\\"Bad day. Came anyway.\\\" It has got four thousand likes.\""} ],
- "hello": { "nodes": {
-  "q": {"who": "b", "say": "Oh, chalk! Sorry, now you have it on your hand, too. I came straight from lifting. Look at that, now you look as if you trained. Do you? Be honest, I can see it by the shoulders anyway.", "do": "shake", "shot": "wide", "options": [
-   {"text": "Three weeks in January, every year. I am very consistent in that.", "tone": "honest", "add": {"fit": 6, "craft": 2}, "then": "start"},
-   {"text": "Yes, and badly. What was your last set, and why did you stop there?", "tone": "bold", "add": {"nerve": 6, "fit": 2}, "then": "what"},
-   {"text": "I carry my shopping up in one go. Six bags. No witnesses.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "stairs"},
-   {"text": "Yes, health is important to me.", "tone": "safe", "add": {"fit": -2, "nerve": -3}, "then": "health"}] },
-  "start": {"who": "b", "say": "That is a rhythm like any other! We have thousands of those. I write to them in February, and never with a pointed finger.", "do": "laugh", "shot": "close"},
-  "what": {"who": "b", "say": "Ninety-five, for three. The fourth would have been for the mirror. That is a good question, by the way, nobody ever asks me why I stopped.", "do": "nod", "shot": "close"},
-  "stairs": {"who": "a", "say": "Six bags, fourth floor. That is a farmer's walk. It is in the exercise library. You could log it.", "do": "nod", "shot": "close"},
-  "health": {"who": "a", "say": "To everybody. And on which days?", "do": "think", "shot": "close"} } },
- "case": { "goal": {"text": "Correct a record without shaming anybody", "flag": "typo"}, "nodes": {
-  "q": {"who": "a", "say": "Last night. A user logs 800 kilos on the bench. The app shows fireworks, and nine hundred people see it. She meant 80. It was her first 80, after two years. What do we do?", "do": "point", "shot": "screen", "seconds": 20, "options": [
-   {"text": "Write to her, correct it with her, and then let off the fireworks again. For the 80, that was the real record.", "tone": "honest", "add": {"craft": 9, "fit": 4}, "sets": "typo", "then": "eighty"},
-   {"text": "Ask before the fireworks. \"Did you mean 80?\" One line, before nine hundred people are watching.", "tone": "bold", "secret": "h_minus", "add": {"craft": 11, "nerve": 2}, "sets": ["typo", "homework"], "then": "ask"},
-   {"text": "Delete the entry, it falsifies the ranking.", "tone": "safe", "add": {"craft": -3, "fit": -2}, "then": "delete"},
-   {"text": "Leave it. Everybody can see that it is a mistake.", "tone": "bluff", "add": {"craft": -6}, "then": "leave"}] },
-  "eighty": {"who": "b", "say": "That is what I did. She answered with a photo. She was crying, and there was chalk everywhere. The second fireworks were better.", "do": "laugh", "shot": "close"},
-  "ask": {"who": "a", "say": "In test since this morning. The second button was Rosa's idea. I was against it. The testers press it on purpose now.", "do": "nod", "shot": "close"},
-  "delete": {"who": "b", "say": "Two years, and then the app says: \"Deleted.\" I would throw the telephone after the dumbbell.", "do": "frown", "shot": "close"},
-  "leave": {"who": "a", "say": "Four people wrote to her asking for her training plan. One of them was serious.", "do": "think", "shot": "close"} } },
- "doubt": { "nodes": {
-  "q": {"who": "b", "say": "Now and then I see somebody in the gym who finishes a set and looks at the phone longer than the set took. And it is our app. I pretend to stretch. Are we part of the problem?", "do": "lean", "shot": "close", "options": [
-   {"text": "If it takes longer than three seconds, yes. Then it is on you: make it so short that nobody gets stuck there.", "tone": "honest", "add": {"craft": 5, "fit": 5}, "then": "three"},
-   {"text": "Perhaps. A pencil never showed anybody a notification.", "tone": "bold", "add": {"nerve": 9}, "then": "paper"},
-   {"text": "Everybody has to know that for themselves.", "tone": "safe", "add": {"fit": -4, "nerve": -3}, "then": "choice"},
-   {"text": "At least you are stretching.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "stretch"}] },
-  "three": {"who": "a", "say": "We measure that. We are at four. I want two. I dream of a set that writes itself down and shuts up.", "do": "nod", "shot": "close"},
-  "paper": {"who": "b", "say": "I did have a pencil! For twenty years! In the notebook there are sweat, a recipe and a telephone number. ... It never fell silent, that is true.", "do": "laugh", "shot": "close"},
-  "choice": {"who": "b", "say": "They do know it. They are still sitting on my bench.", "do": "think", "shot": "close"},
-  "stretch": {"who": "b", "say": "I have become very supple through this app. That is not in any review.", "do": "laugh", "shot": "close"} } },
- "yours": { "nodes": {
-  "q": {"who": "a", "say": "Your questions. We take turns. Sixty seconds of rest between them. I am joking. A little.", "do": "sit", "shot": "two", "options": [
-   {"text": "Have you two ever written \"Bad day. Came anyway\"?", "tone": "funny", "secret": "h_note", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "bad"},
-   {"text": "Why is the app built for the two smallest plates?", "tone": "honest", "secret": "h_magnet", "add": {"craft": 7, "fit": 2}, "sets": ["asked", "homework"], "then": "small"},
-   {"text": "It is free for most people. What have you refused to build, although it would have brought in money?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "free"},
-   {"text": "Rosa, what happens at a hundred?", "tone": "honest", "secret": "h_last", "add": {"fit": 6}, "sets": ["asked", "homework"], "then": "ninety"},
-   {"text": "No, I know the app and find it super.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
-  "bad": {"who": "a", "say": "In November. I did one set. Rosa liked it before I had put the weight down. I do not know how she does that.", "do": "think", "shot": "close"},
-  "small": {"who": "a", "say": "Because everybody shows the big ones. But you get stronger with the small ones, every fortnight, and you only believe it if it is written down.", "do": "nod", "shot": "close"},
-  "free": {"who": "a", "say": "An advert in the rest period. Sixty seconds, nobody can run away, perfect. Rosa said that she would then lift ME.", "do": "nod", "shot": "close"},
-  "ninety": {"who": "b", "say": "There will be cake. The bakery downstairs knows already, they have been asking me since Easter. The whole street is counting by now.", "do": "laugh", "shot": "close"},
-  "none": {"who": "b", "say": "Super in what way? ... You see, that was heavier than ninety-five.", "do": "laugh", "shot": "close"} } },
- "hired": [{"who": "a", "say": "Yes. Clean, no wobbling. I will write it down: first interview, personal record."}, {"who": "b", "say": "Come here, chalk on the other hand as well! There, now you are even on both sides. Monday, six o'clock. Fine, nine."}],
+  {
+   "id": "h_last",
+   "where": "poster",
+   "text": "\"Last time: 42.5 kg.\" Somebody has crossed out the number and corrected it, eleven times, always by one and a quarter kilos more. The last one is dated yesterday: \"Rosa, 95.\""
+  },
+  {
+   "id": "h_minus",
+   "where": "demo",
+   "text": "On the screen a dialogue box is being tested: \"800 kg on the bench. Wow! Or did you mean 80?\" Two buttons: \"I meant 80\" and \"I am a crane\"."
+  },
+  {
+   "id": "h_magnet",
+   "where": "desk",
+   "text": "Dídac at the desk: \"There are two little plates in the drawer, the smallest that exist. Nora says that the whole app is built for those two and not for the big ones.\""
+  },
+  {
+   "id": "h_note",
+   "where": "bar",
+   "text": "Somebody reads aloud from a phone: \"The nicest note that anybody has ever written under a set was: \\\"Bad day. Came anyway.\\\" It has got four thousand likes.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Oh, chalk! Sorry, now you have it on your hand, too. I came straight from lifting. Look at that, now you look as if you trained. Do you? Be honest, I can see it by the shoulders anyway.",
+    "do": "shake",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Three weeks in January, every year. I am very consistent in that.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 2
+      },
+      "then": "start"
+     },
+     {
+      "text": "Yes, and badly. What was your last set, and why did you stop there?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "fit": 2
+      },
+      "then": "what"
+     },
+     {
+      "text": "I carry my shopping up in one go. Six bags. No witnesses.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "stairs"
+     },
+     {
+      "text": "Yes, health is important to me.",
+      "tone": "safe",
+      "add": {
+       "fit": -2,
+       "nerve": -3
+      },
+      "then": "health"
+     }
+    ]
+   },
+   "start": {
+    "who": "b",
+    "say": "That is a rhythm like any other! We have thousands of those. I write to them in February, and never with a pointed finger.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "what": {
+    "who": "b",
+    "say": "Ninety-five, for three. The fourth would have been for the mirror. That is a good question, by the way, nobody ever asks me why I stopped.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "stairs": {
+    "who": "a",
+    "say": "Six bags, fourth floor. That is a farmer's walk. It is in the exercise library. You could log it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "health": {
+    "who": "a",
+    "say": "To everybody. And on which days?",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Correct a record without shaming anybody",
+   "flag": "typo"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Last night. A user logs 800 kilos on the bench. The app shows fireworks, and nine hundred people see it. She meant 80. It was her first 80, after two years. What do we do?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Write to her, correct it with her, and then let off the fireworks again. For the 80, that was the real record.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 4
+      },
+      "sets": "typo",
+      "then": "eighty"
+     },
+     {
+      "text": "Ask before the fireworks. \"Did you mean 80?\" One line, before nine hundred people are watching.",
+      "tone": "bold",
+      "secret": "h_minus",
+      "add": {
+       "craft": 11,
+       "nerve": 2
+      },
+      "sets": [
+       "typo",
+       "homework"
+      ],
+      "then": "ask"
+     },
+     {
+      "text": "Delete the entry, it falsifies the ranking.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -2
+      },
+      "then": "delete"
+     },
+     {
+      "text": "Leave it. Everybody can see that it is a mistake.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "leave"
+     }
+    ]
+   },
+   "eighty": {
+    "who": "b",
+    "say": "That is what I did. She answered with a photo. She was crying, and there was chalk everywhere. The second fireworks were better.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ask": {
+    "who": "a",
+    "say": "In test since this morning. The second button was Rosa's idea. I was against it. The testers press it on purpose now.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "delete": {
+    "who": "b",
+    "say": "Two years, and then the app says: \"Deleted.\" I would throw the telephone after the dumbbell.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "leave": {
+    "who": "a",
+    "say": "Four people wrote to her asking for her training plan. One of them was serious.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now and then I see somebody in the gym who finishes a set and looks at the phone longer than the set took. And it is our app. I pretend to stretch. Are we part of the problem?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "If it takes longer than three seconds, yes. Then it is on you: make it so short that nobody gets stuck there.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "then": "three"
+     },
+     {
+      "text": "Perhaps. A pencil never showed anybody a notification.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "paper"
+     },
+     {
+      "text": "Everybody has to know that for themselves.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "choice"
+     },
+     {
+      "text": "At least you are stretching.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "stretch"
+     }
+    ]
+   },
+   "three": {
+    "who": "a",
+    "say": "We measure that. We are at four. I want two. I dream of a set that writes itself down and shuts up.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "paper": {
+    "who": "b",
+    "say": "I did have a pencil! For twenty years! In the notebook there are sweat, a recipe and a telephone number. ... It never fell silent, that is true.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "choice": {
+    "who": "b",
+    "say": "They do know it. They are still sitting on my bench.",
+    "do": "think",
+    "shot": "close"
+   },
+   "stretch": {
+    "who": "b",
+    "say": "I have become very supple through this app. That is not in any review.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your questions. We take turns. Sixty seconds of rest between them. I am joking. A little.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Have you two ever written \"Bad day. Came anyway\"?",
+      "tone": "funny",
+      "secret": "h_note",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "bad"
+     },
+     {
+      "text": "Why is the app built for the two smallest plates?",
+      "tone": "honest",
+      "secret": "h_magnet",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "small"
+     },
+     {
+      "text": "It is free for most people. What have you refused to build, although it would have brought in money?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "free"
+     },
+     {
+      "text": "Rosa, what happens at a hundred?",
+      "tone": "honest",
+      "secret": "h_last",
+      "add": {
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "ninety"
+     },
+     {
+      "text": "No, I know the app and find it super.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "bad": {
+    "who": "a",
+    "say": "In November. I did one set. Rosa liked it before I had put the weight down. I do not know how she does that.",
+    "do": "think",
+    "shot": "close"
+   },
+   "small": {
+    "who": "a",
+    "say": "Because everybody shows the big ones. But you get stronger with the small ones, every fortnight, and you only believe it if it is written down.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "free": {
+    "who": "a",
+    "say": "An advert in the rest period. Sixty seconds, nobody can run away, perfect. Rosa said that she would then lift ME.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ninety": {
+    "who": "b",
+    "say": "There will be cake. The bakery downstairs knows already, they have been asking me since Easter. The whole street is counting by now.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "Super in what way? ... You see, that was heavier than ninety-five.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes. Clean, no wobbling. I will write it down: first interview, personal record."
+  },
+  {
+   "who": "b",
+   "say": "Come here, chalk on the other hand as well! There, now you are even on both sides. Monday, six o'clock. Fine, nine."
+  }
+ ],
  "failed": {
-  "craft": {"who": "a", "say": "Not today. You see the number quickly, and what it means a bit late. Log something for four weeks, whatever you like, even bags. Then look at what you would have wanted from the app.", "why": "They liked you, but you saw the number before you saw what it meant."},
-  "fit": {"who": "b", "say": "You are in top form, dear, and you know a lot. But people write to me who dare not go in at the door. With you I felt a bit as if I were standing in front of the mirror. It is a no.", "why": "They believe that you can do it. They were not sure that beginners would feel at ease."},
-  "nerve": {"who": "a", "say": "Whenever I put a bit more on, you reached for the rack. That is sensible when you are training. In a team I need somebody who says: \"One more.\" Not yet.", "why": "They liked you, but you gave in as soon as it got heavy."} },
- "open": ["software", "product", "customers"],
- "jobs": []
+  "craft": {
+   "who": "a",
+   "say": "Not today. You see the number quickly, and what it means a bit late. Log something for four weeks, whatever you like, even bags. Then look at what you would have wanted from the app.",
+   "why": "They liked you, but you saw the number before you saw what it meant."
+  },
+  "fit": {
+   "who": "b",
+   "say": "You are in top form, dear, and you know a lot. But people write to me who dare not go in at the door. With you I felt a bit as if I were standing in front of the mirror. It is a no.",
+   "why": "They believe that you can do it. They were not sure that beginners would feel at ease."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Whenever I put a bit more on, you reached for the rack. That is sensible when you are training. In a team I need somebody who says: \"One more.\" Not yet.",
+   "why": "They liked you, but you gave in as soon as it got heavy."
+  }
+ },
+ "open": [
+  "software",
+  "product",
+  "customers"
+ ],
+ "jobs": [],
+ "color": "#24364f"
 }

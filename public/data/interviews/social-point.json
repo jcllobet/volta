@@ -1,65 +1,559 @@
 {
- "id": "social-point", "name": "Social Point", "seen": "2026-12-25", "site": "https://www.socialpoint.es/", "room": "loft", "gift": "cap",
- "facts": ["Dragon City, Monster Legends and Two Dots (socialpoint.es)","Began in 2008, part of Take-Two and Zynga (home page, adverts)","More than 330 people, English is the official language (home page, adverts)","Offers, seasons and events for running games: LiveOps (adverts)"],
- "slots": {"product":"the egg event","customer":"a player in Valparaíso","customers":"players","mishap":"the dragon hatches upside down"},
+ "id": "social-point",
+ "name": "Social Point",
+ "seen": "2026-12-25",
+ "site": "https://www.socialpoint.es/",
+ "room": "loft",
+ "gift": "cap",
+ "facts": [
+  "Dragon City, Monster Legends and Two Dots (socialpoint.es)",
+  "Began in 2008, part of Take-Two and Zynga (home page, adverts)",
+  "More than 330 people, English is the official language (home page, adverts)",
+  "Offers, seasons and events for running games: LiveOps (adverts)"
+ ],
+ "slots": {
+  "product": "the egg event",
+  "customer": "a player in Valparaíso",
+  "customers": "players",
+  "mishap": "the dragon hatches upside down"
+ },
  "people": {
-  "a": {"cast":"chore_man","name":"Pau Domènech","title":"Runs a game team","voice":{"gender":"m","age":38,"accent":"Barcelona","mood":"playful, then suddenly very serious"}},
-  "b": {"cast":"qid-rosa","name":"Ivet Claramunt","title":"Draws the dragons","voice":{"gender":"f","age":31,"accent":"Lleida","mood":"deadpan, sketches while she listens"}} },
- "receptionist": {"cast":"office_woman","name":"Remei"},
- "posters": ["Hatches overnight","One more turn","Wings are expensive"], "board": "What is it afraid of?",
+  "a": {
+   "cast": "chore_man",
+   "name": "Pau Domènech",
+   "title": "Runs a game team",
+   "voice": {
+    "gender": "m",
+    "age": 38,
+    "accent": "Barcelona",
+    "mood": "playful, then suddenly very serious"
+   }
+  },
+  "b": {
+   "cast": "qid-rosa",
+   "name": "Ivet Claramunt",
+   "title": "Draws the dragons",
+   "voice": {
+    "gender": "f",
+    "age": 31,
+    "accent": "Lleida",
+    "mood": "deadpan, sketches while she listens"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Remei"
+ },
+ "posters": [
+  "Hatches overnight",
+  "One more turn",
+  "Wings are expensive"
+ ],
+ "board": "What is it afraid of?",
  "goals": [],
  "hints": [
-  {"id":"h_sleep","where":"poster","text":"\"Hatches overnight.\" Somebody has drawn an alarm clock under it, and an egg that looks at the clock with reproach."},
-  {"id":"h_wings","where":"bar","text":"At the bar an animator is counting on both hands: \"Ivet gave it six wings. Six! Do you know what six wings do to my week?\""},
-  {"id":"h_cry","where":"desk","text":"Remei at the desk: \"We get letters. Real ones. One came with a drawing for the dragon, not for us. Ivet has it in her drawer.\""},
-  {"id":"h_grandma","where":"demo","text":"On the screen a list of the longest winning streaks. In first place, for years: \"Encarna_1947\"."} ],
- "hello": { "nodes": {
-  "q": {"who":"b","say":"Do not sit down yet. I need a stranger. This one is half fire, half ice. What is it like as a person?","do":"point","shot":"screen","options": [
-   {"text":"Lukewarm. And very offended when somebody says so.","tone":"funny","add":{"craft":3,"fit":6},"sets":"laughed","then":"luke"},
-   {"text":"Tired. Half of it is always putting out the other half.","tone":"honest","add":{"craft":6,"fit":5},"then":"tired"},
-   {"text":"Dangerous. Give it bigger teeth.","tone":"safe","add":{"craft":-4,"fit":-2,"nerve":-2},"then":"teeth"},
-   {"text":"What does it do in the game? First the job, then the character.","tone":"bold","add":{"craft":5,"nerve":4},"then":"job"} ]},
-  "luke": {"who":"b","say":"Offended. With the chin up. Like this? ... Yes. Hello, you.","do":"write","shot":"close"},
-  "tired": {"who":"a","say":"Now I feel sorry for it. That is good. People feed what they feel sorry for.","do":"nod","shot":"close"},
-  "teeth": {"who":"b","say":"They all have teeth. I have a folder of teeth. Nobody has ever fallen in love with a tooth.","do":"coffee","shot":"close"},
-  "job": {"who":"a","say":"It guards the second island. ... Ivet, it guards the island and it is tired. Now we have something.","do":"think","shot":"two"} } },
- "case": { "goal": {"text":"Set the egg to the right hour","flag":"hour"}, "nodes": {
-  "q": {"who":"a","say":"The new egg. How long should it take to hatch? Slide it. Too short, and nobody comes back. Too long, and nobody remembers that they had an egg.","do":"lean","shot":"screen","task":{"kind":"slider","ask":"Hours until the egg hatches","min":1,"max":48,"step":1,"start":1,"unit":" h","best":[8,11],"fair":[5,16],"faces":[{"to":4,"do":"frown","say":"Ivet: \"I drew for three weeks. For this?\""},{"to":7,"do":"think","say":"Pau looks at the clock on the wall."},{"to":11,"do":"nod","say":"One night. Both of them smile."},{"to":24,"do":"think","say":"Pau: \"And who is still thinking of it?\""},{"to":48,"do":"laugh","say":"\"Two days? By then it wants a flat of its own.\""}],"good":{"add":{"craft":9,"fit":3},"sets":"hour","then":"night"},"ok":{"add":{"craft":2},"then":"near"},"bad":{"add":{"craft":-6,"nerve":-1},"then":"far"}}},
-  "night": {"who":"a","say":"A night. You start it in bed, and it is there at breakfast, before the news. It took us a year of numbers to find out what you just felt.","do":"nod","shot":"close"},
-  "near": {"who":"b","say":"Close. It hatches in the middle of a meeting. That works too, but then people have to explain themselves.","do":"laugh","shot":"close"},
-  "far": {"who":"a","say":"Try to live with that egg for a week. I did. I named it, and then I forgot its name.","do":"think","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"a","say":"The thing nobody likes to ask. The game costs nothing. Most people never pay, and some pay quite a lot. Where would you stop?","do":"lean","shot":"close","options": [
-   {"text":"Where somebody pays because they are annoyed, and not because they are happy. That line can be measured.","tone":"honest","add":{"craft":6,"fit":6},"then":"annoyed"},
-   {"text":"I would want a person here who may switch an offer off. With a name, and without asking.","tone":"bold","add":{"craft":2,"nerve":9},"then":"switch"},
-   {"text":"Everybody is free to decide for themselves.","tone":"safe","add":{"craft":-2,"fit":-7,"nerve":-2},"then":"free"},
-   {"text":"At the sixth wing. Somebody has to pay for those.","tone":"funny","secret":"h_wings","add":{"craft":1,"fit":7},"sets":["laughed","homework"],"then":"wing"} ]},
-  "annoyed": {"who":"b","say":"I draw better when it is the happy ones. That sounds stupid, but you can see it in the eyes.","do":"think","shot":"close"},
-  "switch": {"who":"a","say":"... Write that on the board, Ivet. Under \"afraid of\". No, really. Write it.","do":"think","shot":"two"},
-  "free": {"who":"b","say":"That is what the small print says. I have illustrated the small print. It has no eyes.","do":"coffee","shot":"close"},
-  "wing": {"who":"b","say":"They work in pairs! It is anatomy! ... Who told you? It was the animators. It was Jofre.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"b","say":"And you? Ask. If you say nothing, I will draw you, and I am honest.","do":"write","shot":"two","options": [
-   {"text":"May I see what is in your drawer? The drawing that came by post.","tone":"honest","secret":"h_cry","add":{"craft":2,"fit":10},"sets":["asked","homework"],"then":"drawer"},
-   {"text":"Who is Encarna_1947, and what does she know that you do not?","tone":"funny","secret":"h_grandma","add":{"craft":5,"fit":6,"nerve":1},"sets":["asked","laughed","homework"],"then":"encarna"},
-   {"text":"Did you ever get the hatching hour wrong, with everybody watching?","tone":"bold","secret":"h_sleep","add":{"craft":4,"fit":1,"nerve":5},"sets":["asked","homework"],"then":"wrong"},
-   {"text":"How do you throw away something that you like, but that players do not?","tone":"honest","add":{"craft":7,"fit":2},"sets":"asked","then":"throw"},
-   {"text":"Do I have to play the games?","tone":"safe","add":{"craft":-5,"fit":-3,"nerve":-2},"then":"play"} ]},
-  "drawer": {"who":"b","say":"Here. It has given her a scarf. \"So that the fire does not go out.\" When I have a bad day I open the drawer, and close it again.","do":"nod","shot":"close"},
-  "encarna": {"who":"a","say":"We do not know who she is. She plays one hour a day, never pays, never hurries. The whole economy of the game is afraid of her.","do":"laugh","shot":"close"},
-  "wrong": {"who":"a","say":"Four in the morning, on the other half of the planet. The egg was punctual. We were, too. In pyjamas, on a call, all eleven of us.","do":"laugh","shot":"close"},
-  "throw": {"who":"b","say":"With a funeral. Two minutes, in the kitchen. Then it goes into a folder called \"Later\". Three of them came back. One is famous now.","do":"nod","shot":"close"},
-  "play": {"who":"a","say":"Nobody has to. But the dragon has been looking at you for ten minutes, and you have not asked its name.","do":"think","shot":"close"} } },
- "hired": [{"who":"a","say":"New member of the guild! Yes. There is breakfast here, there is a desk, and there is an egg on it. It hatches tomorrow at nine. Be there."},{"who":"b","say":"I drew you after all. Two wings. More than that you have to earn."}],
+  {
+   "id": "h_sleep",
+   "where": "poster",
+   "text": "\"Hatches overnight.\" Somebody has drawn an alarm clock under it, and an egg that looks at the clock with reproach."
+  },
+  {
+   "id": "h_wings",
+   "where": "bar",
+   "text": "At the bar an animator is counting on both hands: \"Ivet gave it six wings. Six! Do you know what six wings do to my week?\""
+  },
+  {
+   "id": "h_cry",
+   "where": "desk",
+   "text": "Remei at the desk: \"We get letters. Real ones. One came with a drawing for the dragon, not for us. Ivet has it in her drawer.\""
+  },
+  {
+   "id": "h_grandma",
+   "where": "demo",
+   "text": "On the screen a list of the longest winning streaks. In first place, for years: \"Encarna_1947\"."
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Do not sit down yet. I need a stranger. This one is half fire, half ice. What is it like as a person?",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "Lukewarm. And very offended when somebody says so.",
+      "tone": "funny",
+      "add": {
+       "craft": 3,
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "luke"
+     },
+     {
+      "text": "Tired. Half of it is always putting out the other half.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 5
+      },
+      "then": "tired"
+     },
+     {
+      "text": "Dangerous. Give it bigger teeth.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -2,
+       "nerve": -2
+      },
+      "then": "teeth"
+     },
+     {
+      "text": "What does it do in the game? First the job, then the character.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 4
+      },
+      "then": "job"
+     }
+    ]
+   },
+   "luke": {
+    "who": "b",
+    "say": "Offended. With the chin up. Like this? ... Yes. Hello, you.",
+    "do": "write",
+    "shot": "close"
+   },
+   "tired": {
+    "who": "a",
+    "say": "Now I feel sorry for it. That is good. People feed what they feel sorry for.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "teeth": {
+    "who": "b",
+    "say": "They all have teeth. I have a folder of teeth. Nobody has ever fallen in love with a tooth.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "job": {
+    "who": "a",
+    "say": "It guards the second island. ... Ivet, it guards the island and it is tired. Now we have something.",
+    "do": "think",
+    "shot": "two"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Set the egg to the right hour",
+   "flag": "hour"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The new egg. How long should it take to hatch? Slide it. Too short, and nobody comes back. Too long, and nobody remembers that they had an egg.",
+    "do": "lean",
+    "shot": "screen",
+    "task": {
+     "kind": "slider",
+     "ask": "Hours until the egg hatches",
+     "min": 1,
+     "max": 48,
+     "step": 1,
+     "start": 1,
+     "unit": " h",
+     "best": [
+      8,
+      11
+     ],
+     "fair": [
+      5,
+      16
+     ],
+     "faces": [
+      {
+       "to": 4,
+       "do": "frown",
+       "say": "Ivet: \"I drew for three weeks. For this?\""
+      },
+      {
+       "to": 7,
+       "do": "think",
+       "say": "Pau looks at the clock on the wall."
+      },
+      {
+       "to": 11,
+       "do": "nod",
+       "say": "One night. Both of them smile."
+      },
+      {
+       "to": 24,
+       "do": "think",
+       "say": "Pau: \"And who is still thinking of it?\""
+      },
+      {
+       "to": 48,
+       "do": "laugh",
+       "say": "\"Two days? By then it wants a flat of its own.\""
+      }
+     ],
+     "good": {
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "hour",
+      "then": "night"
+     },
+     "ok": {
+      "add": {
+       "craft": 2
+      },
+      "then": "near"
+     },
+     "bad": {
+      "add": {
+       "craft": -6,
+       "nerve": -1
+      },
+      "then": "far"
+     }
+    }
+   },
+   "night": {
+    "who": "a",
+    "say": "A night. You start it in bed, and it is there at breakfast, before the news. It took us a year of numbers to find out what you just felt.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "near": {
+    "who": "b",
+    "say": "Close. It hatches in the middle of a meeting. That works too, but then people have to explain themselves.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "far": {
+    "who": "a",
+    "say": "Try to live with that egg for a week. I did. I named it, and then I forgot its name.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The thing nobody likes to ask. The game costs nothing. Most people never pay, and some pay quite a lot. Where would you stop?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Where somebody pays because they are annoyed, and not because they are happy. That line can be measured.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 6
+      },
+      "then": "annoyed"
+     },
+     {
+      "text": "I would want a person here who may switch an offer off. With a name, and without asking.",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "nerve": 9
+      },
+      "then": "switch"
+     },
+     {
+      "text": "Everybody is free to decide for themselves.",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "free"
+     },
+     {
+      "text": "At the sixth wing. Somebody has to pay for those.",
+      "tone": "funny",
+      "secret": "h_wings",
+      "add": {
+       "craft": 1,
+       "fit": 7
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "wing"
+     }
+    ]
+   },
+   "annoyed": {
+    "who": "b",
+    "say": "I draw better when it is the happy ones. That sounds stupid, but you can see it in the eyes.",
+    "do": "think",
+    "shot": "close"
+   },
+   "switch": {
+    "who": "a",
+    "say": "... Write that on the board, Ivet. Under \"afraid of\". No, really. Write it.",
+    "do": "think",
+    "shot": "two"
+   },
+   "free": {
+    "who": "b",
+    "say": "That is what the small print says. I have illustrated the small print. It has no eyes.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "wing": {
+    "who": "b",
+    "say": "They work in pairs! It is anatomy! ... Who told you? It was the animators. It was Jofre.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "And you? Ask. If you say nothing, I will draw you, and I am honest.",
+    "do": "write",
+    "shot": "two",
+    "options": [
+     {
+      "text": "May I see what is in your drawer? The drawing that came by post.",
+      "tone": "honest",
+      "secret": "h_cry",
+      "add": {
+       "craft": 2,
+       "fit": 10
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "drawer"
+     },
+     {
+      "text": "Who is Encarna_1947, and what does she know that you do not?",
+      "tone": "funny",
+      "secret": "h_grandma",
+      "add": {
+       "craft": 5,
+       "fit": 6,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "encarna"
+     },
+     {
+      "text": "Did you ever get the hatching hour wrong, with everybody watching?",
+      "tone": "bold",
+      "secret": "h_sleep",
+      "add": {
+       "craft": 4,
+       "fit": 1,
+       "nerve": 5
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "wrong"
+     },
+     {
+      "text": "How do you throw away something that you like, but that players do not?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": "asked",
+      "then": "throw"
+     },
+     {
+      "text": "Do I have to play the games?",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -3,
+       "nerve": -2
+      },
+      "then": "play"
+     }
+    ]
+   },
+   "drawer": {
+    "who": "b",
+    "say": "Here. It has given her a scarf. \"So that the fire does not go out.\" When I have a bad day I open the drawer, and close it again.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "encarna": {
+    "who": "a",
+    "say": "We do not know who she is. She plays one hour a day, never pays, never hurries. The whole economy of the game is afraid of her.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "wrong": {
+    "who": "a",
+    "say": "Four in the morning, on the other half of the planet. The egg was punctual. We were, too. In pyjamas, on a call, all eleven of us.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "throw": {
+    "who": "b",
+    "say": "With a funeral. Two minutes, in the kitchen. Then it goes into a folder called \"Later\". Three of them came back. One is famous now.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "play": {
+    "who": "a",
+    "say": "Nobody has to. But the dragon has been looking at you for ten minutes, and you have not asked its name.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "New member of the guild! Yes. There is breakfast here, there is a desk, and there is an egg on it. It hatches tomorrow at nine. Be there."
+  },
+  {
+   "who": "b",
+   "say": "I drew you after all. Two wings. More than that you have to earn."
+  }
+ ],
  "failed": {
-  "craft": {"who":"a","say":"Not this time. You have a feeling for it, but I need somebody who also asks why they stopped on level nine. Keep a game diary for a month. Then ring again.","why":"You were fun, but you guessed where they wanted you to look."},
-  "fit": {"who":"b","say":"No. It is not the answers. I showed you somebody tired with cold feet, and you saw a product. I would miss that every morning.","why":"They think that you are able. They did not feel that you like the creatures."},
-  "nerve": {"who":"a","say":"It is a no for now. In a review five people pull at one egg. Somebody has to hold it. Today you handed it over at the first tug.","why":"They liked your ideas, but you gave them away too quickly."} },
+  "craft": {
+   "who": "a",
+   "say": "Not this time. You have a feeling for it, but I need somebody who also asks why they stopped on level nine. Keep a game diary for a month. Then ring again.",
+   "why": "You were fun, but you guessed where they wanted you to look."
+  },
+  "fit": {
+   "who": "b",
+   "say": "No. It is not the answers. I showed you somebody tired with cold feet, and you saw a product. I would miss that every morning.",
+   "why": "They think that you are able. They did not feel that you like the creatures."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "It is a no for now. In a review five people pull at one egg. Somebody has to hold it. Today you handed it over at the first tug.",
+   "why": "They liked your ideas, but you gave them away too quickly."
+  }
+ },
  "jobs": [
-  {"title":"AI Artist Intern (UI)","url":"https://job-boards.greenhouse.io/spcareers/jobs/6270180004","seen":"2026-12-25","team":"Two Dots team, Barcelona","family":"design","must":["a portfolio that shows how you use AI","strong visual taste","clean finishing in Photoshop"],"duties":["Make icons that one can still read when they are tiny","Create offers and season art in the style of Two Dots"]},
-  {"title":"ASO Lead","url":"https://job-boards.greenhouse.io/spcareers/jobs/6272382004","seen":"2026-12-25","team":"Growth, two days a week in the office","family":"marketing","must":["six years or more in app store optimisation","good contacts at the app stores","leading a team"],"duties":["Own how the games are found in every app store","Look after the relationship with Apple and Google"]},
-  {"title":"Product Manager Intern","url":"https://job-boards.greenhouse.io/spcareers/jobs/6210674004","seen":"2026-12-25","team":"Dragon City team, hybrid","family":"product","must":["a love of collecting and RPG games","being at ease with numbers and spreadsheets","curiosity about game economies"],"duties":["Compare other games and bring back ideas","Read the numbers after a launch and write down the lesson"]},
-  {"title":"Director of Engineering","url":"https://job-boards.greenhouse.io/spcareers/jobs/6229309004","seen":"2026-12-25","team":"Central Technology, Barcelona","family":"software","must":["experience in leading engineering teams","hands-on software experience","experience with mobile apps"],"duties":["Lead several teams for game support, AI and research","Check architecture and code quality, deep down if needed"]},
-  {"title":"Senior Marketing Data Analyst","url":"https://job-boards.greenhouse.io/spcareers/jobs/6150209004","seen":"2026-12-25","team":"Marketing Analytics, two days a week in the office","family":"data","must":["SQL and Python","statistics and experiment design","explaining data in simple words"],"duties":["Find out which advertising really brings players","Build tools that the marketing teams can use alone"]},
-  {"title":"User Acquisition Manager","url":"https://job-boards.greenhouse.io/spcareers/jobs/6237345004","seen":"2026-12-25","team":"Growth, two days a week in the office","family":"marketing","must":["two or three years of mobile user acquisition","a head for numbers","order with many campaigns at once"],"duties":["Run the daily campaigns for Dragon City and Two Dots","Test pictures, audiences and channels against each other"]} ]
+  {
+   "title": "AI Artist Intern (UI)",
+   "url": "https://job-boards.greenhouse.io/spcareers/jobs/6270180004",
+   "seen": "2026-12-25",
+   "team": "Two Dots team, Barcelona",
+   "family": "design",
+   "must": [
+    "a portfolio that shows how you use AI",
+    "strong visual taste",
+    "clean finishing in Photoshop"
+   ],
+   "duties": [
+    "Make icons that one can still read when they are tiny",
+    "Create offers and season art in the style of Two Dots"
+   ]
+  },
+  {
+   "title": "ASO Lead",
+   "url": "https://job-boards.greenhouse.io/spcareers/jobs/6272382004",
+   "seen": "2026-12-25",
+   "team": "Growth, two days a week in the office",
+   "family": "marketing",
+   "must": [
+    "six years or more in app store optimisation",
+    "good contacts at the app stores",
+    "leading a team"
+   ],
+   "duties": [
+    "Own how the games are found in every app store",
+    "Look after the relationship with Apple and Google"
+   ]
+  },
+  {
+   "title": "Product Manager Intern",
+   "url": "https://job-boards.greenhouse.io/spcareers/jobs/6210674004",
+   "seen": "2026-12-25",
+   "team": "Dragon City team, hybrid",
+   "family": "product",
+   "must": [
+    "a love of collecting and RPG games",
+    "being at ease with numbers and spreadsheets",
+    "curiosity about game economies"
+   ],
+   "duties": [
+    "Compare other games and bring back ideas",
+    "Read the numbers after a launch and write down the lesson"
+   ]
+  },
+  {
+   "title": "Director of Engineering",
+   "url": "https://job-boards.greenhouse.io/spcareers/jobs/6229309004",
+   "seen": "2026-12-25",
+   "team": "Central Technology, Barcelona",
+   "family": "software",
+   "must": [
+    "experience in leading engineering teams",
+    "hands-on software experience",
+    "experience with mobile apps"
+   ],
+   "duties": [
+    "Lead several teams for game support, AI and research",
+    "Check architecture and code quality, deep down if needed"
+   ]
+  },
+  {
+   "title": "Senior Marketing Data Analyst",
+   "url": "https://job-boards.greenhouse.io/spcareers/jobs/6150209004",
+   "seen": "2026-12-25",
+   "team": "Marketing Analytics, two days a week in the office",
+   "family": "data",
+   "must": [
+    "SQL and Python",
+    "statistics and experiment design",
+    "explaining data in simple words"
+   ],
+   "duties": [
+    "Find out which advertising really brings players",
+    "Build tools that the marketing teams can use alone"
+   ]
+  },
+  {
+   "title": "User Acquisition Manager",
+   "url": "https://job-boards.greenhouse.io/spcareers/jobs/6237345004",
+   "seen": "2026-12-25",
+   "team": "Growth, two days a week in the office",
+   "family": "marketing",
+   "must": [
+    "two or three years of mobile user acquisition",
+    "a head for numbers",
+    "order with many campaigns at once"
+   ],
+   "duties": [
+    "Run the daily campaigns for Dragon City and Two Dots",
+    "Test pictures, audiences and channels against each other"
+   ]
+  }
+ ],
+ "color": "#029747"
 }

@@ -1,63 +1,425 @@
 {
- "id": "validated-id", "name": "Validated ID", "seen": "2026-12-25", "site": "https://www.validatedid.com/en", "room": "glass", "gift": "mug",
- "facts": ["Electronic signatures: by hand on a tablet, from afar, centrally or with a card (validatedid.com)","Digital identity in a wallet on the telephone (validatedid.com)","For hospitals, hotels, public offices, logistics and others (validatedid.com)","Office on Carrer d'Àvila (address)"],
- "slots": { "product":"the signature on the tablet","customer":"a hotel reception in Salou","customers":"hospitals and hotels","mishap":"somebody signs with a smiley" },
+ "id": "validated-id",
+ "name": "Validated ID",
+ "seen": "2026-12-25",
+ "site": "https://www.validatedid.com/en",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Electronic signatures: by hand on a tablet, from afar, centrally or with a card (validatedid.com)",
+  "Digital identity in a wallet on the telephone (validatedid.com)",
+  "For hospitals, hotels, public offices, logistics and others (validatedid.com)",
+  "Office on Carrer d'Àvila (address)"
+ ],
+ "slots": {
+  "product": "the signature on the tablet",
+  "customer": "a hotel reception in Salou",
+  "customers": "hospitals and hotels",
+  "mishap": "somebody signs with a smiley"
+ },
  "people": {
-  "a": { "cast":"linen_woman","name":"Blanca Enrich","title":"Runs the signatures","voice":{"gender":"f","age":47,"accent":"Barcelona, Sarrià","mood":"elegant, attentive, reads everything"} },
-  "b": { "cast":"bomber_man","name":"Samir Ghali","title":"Reads signatures","voice":{"gender":"m","age":33,"accent":"Barcelona, El Raval","mood":"fast, curious, imitates voices"} } },
- "receptionist": { "cast":"student_m","name":"Guillem" },
- "posters": ["Please read. Really.","An X is also a name","Who held the pen?"], "board": "Who, when, did they know?",
+  "a": {
+   "cast": "linen_woman",
+   "name": "Blanca Enrich",
+   "title": "Runs the signatures",
+   "voice": {
+    "gender": "f",
+    "age": 47,
+    "accent": "Barcelona, Sarrià",
+    "mood": "elegant, attentive, reads everything"
+   }
+  },
+  "b": {
+   "cast": "dad",
+   "name": "Samir Ghali",
+   "title": "Reads signatures",
+   "voice": {
+    "gender": "m",
+    "age": 33,
+    "accent": "Barcelona, El Raval",
+    "mood": "fast, curious, imitates voices"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Guillem"
+ },
+ "posters": [
+  "Please read. Really.",
+  "An X is also a name",
+  "Who held the pen?"
+ ],
+ "board": "Who, when, did they know?",
  "goals": [],
  "hints": [
-  { "id":"h_page","where":"poster","text":"\"Please read. Really.\" Underneath hangs a visitors' form. In line nine it says: \"Whoever reads this gets a croissant at the desk.\" Croissants given out since January: 2." },
-  { "id":"h_curve","where":"demo","text":"A signature on the screen, and below it a curve: pressure, speed, pauses. A note: \"Here he thought about it for a moment. That is not in the picture. That is in the curve.\"" },
-  { "id":"h_tractor","where":"bar","text":"A colleague with muddy boots: \"Our furthest signature came from a tractor near Tremp. No signal, no e-mail. Somebody drove there with the tablet, and they gave him a cheese.\"" },
-  { "id":"h_grandpa","where":"desk","text":"Guillem at the desk: \"Samir's grandfather signed with a drawing of a fish. All his life, at the bank as well. Samir has it as the background on his telephone.\"" } ],
- "hello": { "nodes": {
-  "q": { "who":"b","say":"You signed at the desk just now, on the tablet. We have it up here on the screen. Do not be alarmed, we do this with everybody. Tell me: were you in a hurry?","do":"point","shot":"screen", "options": [
-   { "text":"A bit. The last two letters are only a line. They have been like that for years.","tone":"honest","add":{"craft":4,"fit":6},"then":"line" },
-   { "text":"You know that already. You see how fast I was and where I stopped.","tone":"bold","secret":"h_curve","add":{"craft":7,"fit":1,"nerve":4},"sets":"homework","then":"curve" },
-   { "text":"That is not mine. That was the pen.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"pen" },
-   { "text":"I hope that everything is correct with it.","tone":"safe","add":{"craft":-1,"fit":-3,"nerve":-4},"then":"correct" }] },
-  "line": { "who":"b","say":"The last two letters are always the first to go. After thirty there is a line, after fifty a wave. My bank manager is only a dot by now.","do":"laugh","shot":"close" },
-  "curve": { "who":"b","say":"0.4 seconds before the second letter. ... You wondered whether you ought to read the text above it. And then you did not.","do":"laugh","shot":"close" },
-  "pen": { "who":"a","say":"You laugh. A gentleman from Salou actually wrote that to us. We had the curve. The pen was innocent.","do":"laugh","shot":"close" },
-  "correct": { "who":"a","say":"With the signature, yes. What you signed was the evacuation plan. You are now responsible for the second floor.","do":"laugh","shot":"close" } } },
- "case": { "goal": { "text":"Get a signature that counts","flag":"why" }, "nodes": {
-  "q": { "who":"a","say":"A customer rents out fields. The farmer has to sign by Friday. He has no e-mail, the telephone has a cord, and he does not trust anything that lights up. The customer wants to send him a link. What do you say?","do":"lean","shot":"over","seconds":22, "options": [
-   { "text":"No link. Somebody drives there with a tablet and a pen. He signs as he always has, by hand.","tone":"honest","add":{"craft":10,"fit":3},"sets":"why","then":"drive" },
-   { "text":"Drive there, and take time with you. He will want to read it aloud, and there may be cheese.","tone":"bold","secret":"h_tractor","add":{"craft":9,"fit":4},"sets":["why","homework"],"then":"cheese" },
-   { "text":"Send the link. That is the standard procedure.","tone":"safe","add":{"craft":-6,"fit":-1,"nerve":-1},"then":"link" },
-   { "text":"His neighbour can sign for him. He is there anyway.","tone":"bluff","add":{"craft":-9},"then":"neighbour" }] },
-  "drive": { "who":"b","say":"And he may press as hard as he likes. We had one who signed right through onto the table. Very clear signature. Very clear table.","do":"laugh","shot":"close" },
-  "cheese": { "who":"a","say":"It was a very good one. He read all eleven pages aloud, and on page seven he found a mistake. In a contract that three lawyers had seen.","do":"nod","shot":"close" },
-  "link": { "who":"b","say":"To which address? \"The third farm after the bend\"?","do":"think","shot":"close" },
-  "neighbour": { "who":"a","say":"Then we have a beautiful signature by somebody else. That is the one thing that must never happen in this house.","do":"frown","shot":"close" } } },
- "doubt": { "nodes": {
-  "q": { "who":"a","say":"It used to take a week until a contract was signed. Now it takes forty seconds. We are proud of that. But nobody reads a contract in forty seconds. Have we made signing easier, or thinking?","do":"think","shot":"close", "options": [
-   { "text":"Signing. So put the one sentence that hurts at the top, in large letters, before the pen appears.","tone":"honest","add":{"craft":7,"fit":4},"then":"top" },
-   { "text":"Build in a pause. If somebody signs eleven pages in forty seconds, the tablet should ask: \"Are you sure?\"","tone":"bold","add":{"craft":4,"nerve":7},"then":"pause" },
-   { "text":"Two croissants since January. That is your answer. The question is what you do for the others.","tone":"honest","secret":"h_page","add":{"craft":2,"fit":6,"nerve":2},"sets":"homework","then":"two" },
-   { "text":"Everybody is responsible for reading it themselves.","tone":"safe","add":{"fit":-5,"nerve":-3},"then":"self" }] },
-  "top": { "who":"b","say":"\"You are staying for twelve months.\" Then the small print. Then the pen. A gym would have a fit. I would frame it.","do":"laugh","shot":"close" },
-  "pause": { "who":"a","say":"Our customers would say: \"Are you mad? We want it to be fast.\" And I would have to explain it to them. ... I would rather like to explain it to them.","do":"nod","shot":"close" },
-  "two": { "who":"a","say":"Three. One was me. ... It has bothered me ever since I wrote that line. I had bought twenty.","do":"think","shot":"close" },
-  "self": { "who":"b","say":"You signed downstairs, too. Do you know what?","do":"coffee","shot":"close" } } },
- "yours": { "nodes": {
-  "q": { "who":"b","say":"Your questions! And please initial each one at the bottom right. That was a joke. Blanca, that was a joke.","do":"laugh","shot":"two", "options": [
-   { "text":"Did the bank accept the fish?","tone":"honest","secret":"h_grandpa","add":{"craft":1,"fit":8},"sets":["asked","homework"],"then":"fish" },
-   { "text":"How do you prove years later that it was really this person?","tone":"honest","add":{"craft":8,"fit":1},"sets":"asked","then":"years" },
-   { "text":"What would you never sign yourselves?","tone":"bold","add":{"craft":1,"fit":2,"nerve":7},"sets":"asked","then":"never" },
-   { "text":"What does the contract look like?","tone":"safe","add":{"fit":-2,"nerve":-3},"then":"contract" }] },
-  "fish": { "who":"b","say":"Forty years long! Always the same fish, with the same crooked fin. When a new one came to the counter and shook his head, the old one said: \"That is him. Look at the fin.\"","do":"laugh","shot":"close" },
-  "years": { "who":"a","say":"Who, when, with what, and that nobody has touched it since. Four small things. I explain it to judges like a jar of jam: the lid has not cracked yet.","do":"nod","shot":"close" },
-  "never": { "who":"a","say":"Anything that somebody hands me with the words \"just quickly\". Those three words, Samir knows, and I put the cap back on the pen.","do":"nod","shot":"close" },
-  "contract": { "who":"b","say":"It is long. There is a croissant in it.","do":"laugh","shot":"close" } } },
- "hired": [ { "who":"a","say":"Here is the pen. Please read it first, really. I will wait. ... You are reading! Samir, there is somebody reading!" }, { "who":"b","say":"Who: you. When: now. Knew what they were doing: definitely. Valid. Welcome!" } ],
+  {
+   "id": "h_page",
+   "where": "poster",
+   "text": "\"Please read. Really.\" Underneath hangs a visitors' form. In line nine it says: \"Whoever reads this gets a croissant at the desk.\" Croissants given out since January: 2."
+  },
+  {
+   "id": "h_curve",
+   "where": "demo",
+   "text": "A signature on the screen, and below it a curve: pressure, speed, pauses. A note: \"Here he thought about it for a moment. That is not in the picture. That is in the curve.\""
+  },
+  {
+   "id": "h_tractor",
+   "where": "bar",
+   "text": "A colleague with muddy boots: \"Our furthest signature came from a tractor near Tremp. No signal, no e-mail. Somebody drove there with the tablet, and they gave him a cheese.\""
+  },
+  {
+   "id": "h_grandpa",
+   "where": "desk",
+   "text": "Guillem at the desk: \"Samir's grandfather signed with a drawing of a fish. All his life, at the bank as well. Samir has it as the background on his telephone.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "You signed at the desk just now, on the tablet. We have it up here on the screen. Do not be alarmed, we do this with everybody. Tell me: were you in a hurry?",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "A bit. The last two letters are only a line. They have been like that for years.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 6
+      },
+      "then": "line"
+     },
+     {
+      "text": "You know that already. You see how fast I was and where I stopped.",
+      "tone": "bold",
+      "secret": "h_curve",
+      "add": {
+       "craft": 7,
+       "fit": 1,
+       "nerve": 4
+      },
+      "sets": "homework",
+      "then": "curve"
+     },
+     {
+      "text": "That is not mine. That was the pen.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "pen"
+     },
+     {
+      "text": "I hope that everything is correct with it.",
+      "tone": "safe",
+      "add": {
+       "craft": -1,
+       "fit": -3,
+       "nerve": -4
+      },
+      "then": "correct"
+     }
+    ]
+   },
+   "line": {
+    "who": "b",
+    "say": "The last two letters are always the first to go. After thirty there is a line, after fifty a wave. My bank manager is only a dot by now.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "curve": {
+    "who": "b",
+    "say": "0.4 seconds before the second letter. ... You wondered whether you ought to read the text above it. And then you did not.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "pen": {
+    "who": "a",
+    "say": "You laugh. A gentleman from Salou actually wrote that to us. We had the curve. The pen was innocent.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "correct": {
+    "who": "a",
+    "say": "With the signature, yes. What you signed was the evacuation plan. You are now responsible for the second floor.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get a signature that counts",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A customer rents out fields. The farmer has to sign by Friday. He has no e-mail, the telephone has a cord, and he does not trust anything that lights up. The customer wants to send him a link. What do you say?",
+    "do": "lean",
+    "shot": "over",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "No link. Somebody drives there with a tablet and a pen. He signs as he always has, by hand.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 3
+      },
+      "sets": "why",
+      "then": "drive"
+     },
+     {
+      "text": "Drive there, and take time with you. He will want to read it aloud, and there may be cheese.",
+      "tone": "bold",
+      "secret": "h_tractor",
+      "add": {
+       "craft": 9,
+       "fit": 4
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "cheese"
+     },
+     {
+      "text": "Send the link. That is the standard procedure.",
+      "tone": "safe",
+      "add": {
+       "craft": -6,
+       "fit": -1,
+       "nerve": -1
+      },
+      "then": "link"
+     },
+     {
+      "text": "His neighbour can sign for him. He is there anyway.",
+      "tone": "bluff",
+      "add": {
+       "craft": -9
+      },
+      "then": "neighbour"
+     }
+    ]
+   },
+   "drive": {
+    "who": "b",
+    "say": "And he may press as hard as he likes. We had one who signed right through onto the table. Very clear signature. Very clear table.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "cheese": {
+    "who": "a",
+    "say": "It was a very good one. He read all eleven pages aloud, and on page seven he found a mistake. In a contract that three lawyers had seen.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "link": {
+    "who": "b",
+    "say": "To which address? \"The third farm after the bend\"?",
+    "do": "think",
+    "shot": "close"
+   },
+   "neighbour": {
+    "who": "a",
+    "say": "Then we have a beautiful signature by somebody else. That is the one thing that must never happen in this house.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "It used to take a week until a contract was signed. Now it takes forty seconds. We are proud of that. But nobody reads a contract in forty seconds. Have we made signing easier, or thinking?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Signing. So put the one sentence that hurts at the top, in large letters, before the pen appears.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 4
+      },
+      "then": "top"
+     },
+     {
+      "text": "Build in a pause. If somebody signs eleven pages in forty seconds, the tablet should ask: \"Are you sure?\"",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 7
+      },
+      "then": "pause"
+     },
+     {
+      "text": "Two croissants since January. That is your answer. The question is what you do for the others.",
+      "tone": "honest",
+      "secret": "h_page",
+      "add": {
+       "craft": 2,
+       "fit": 6,
+       "nerve": 2
+      },
+      "sets": "homework",
+      "then": "two"
+     },
+     {
+      "text": "Everybody is responsible for reading it themselves.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "self"
+     }
+    ]
+   },
+   "top": {
+    "who": "b",
+    "say": "\"You are staying for twelve months.\" Then the small print. Then the pen. A gym would have a fit. I would frame it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "pause": {
+    "who": "a",
+    "say": "Our customers would say: \"Are you mad? We want it to be fast.\" And I would have to explain it to them. ... I would rather like to explain it to them.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "two": {
+    "who": "a",
+    "say": "Three. One was me. ... It has bothered me ever since I wrote that line. I had bought twenty.",
+    "do": "think",
+    "shot": "close"
+   },
+   "self": {
+    "who": "b",
+    "say": "You signed downstairs, too. Do you know what?",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your questions! And please initial each one at the bottom right. That was a joke. Blanca, that was a joke.",
+    "do": "laugh",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Did the bank accept the fish?",
+      "tone": "honest",
+      "secret": "h_grandpa",
+      "add": {
+       "craft": 1,
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "fish"
+     },
+     {
+      "text": "How do you prove years later that it was really this person?",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": "asked",
+      "then": "years"
+     },
+     {
+      "text": "What would you never sign yourselves?",
+      "tone": "bold",
+      "add": {
+       "craft": 1,
+       "fit": 2,
+       "nerve": 7
+      },
+      "sets": "asked",
+      "then": "never"
+     },
+     {
+      "text": "What does the contract look like?",
+      "tone": "safe",
+      "add": {
+       "fit": -2,
+       "nerve": -3
+      },
+      "then": "contract"
+     }
+    ]
+   },
+   "fish": {
+    "who": "b",
+    "say": "Forty years long! Always the same fish, with the same crooked fin. When a new one came to the counter and shook his head, the old one said: \"That is him. Look at the fin.\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "years": {
+    "who": "a",
+    "say": "Who, when, with what, and that nobody has touched it since. Four small things. I explain it to judges like a jar of jam: the lid has not cracked yet.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "never": {
+    "who": "a",
+    "say": "Anything that somebody hands me with the words \"just quickly\". Those three words, Samir knows, and I put the cap back on the pen.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "contract": {
+    "who": "b",
+    "say": "It is long. There is a croissant in it.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Here is the pen. Please read it first, really. I will wait. ... You are reading! Samir, there is somebody reading!"
+  },
+  {
+   "who": "b",
+   "say": "Who: you. When: now. Knew what they were doing: definitely. Valid. Welcome!"
+  }
+ ],
  "failed": {
-  "craft": { "who":"a","say":"Not this time. You looked at the signature, and I asked about the person behind it. A signature without a person is a drawing. Think that through once. Then come back.","why":"They liked you, but you looked at the mark and not at the person." },
-  "fit": { "who":"b","say":"All correct, everything legible. But I could not find the place where you had hesitated. Everybody hesitates somewhere, and there I like people best. It is a no.","why":"They found no fault. They found no person either." },
-  "nerve": { "who":"a","say":"I said \"just quickly, sign here\", and you had already picked up the pen. It was a menu, no harm done. But come back when you ask me first what it is.","why":"You signed without asking." } },
+  "craft": {
+   "who": "a",
+   "say": "Not this time. You looked at the signature, and I asked about the person behind it. A signature without a person is a drawing. Think that through once. Then come back.",
+   "why": "They liked you, but you looked at the mark and not at the person."
+  },
+  "fit": {
+   "who": "b",
+   "say": "All correct, everything legible. But I could not find the place where you had hesitated. Everybody hesitates somewhere, and there I like people best. It is a no.",
+   "why": "They found no fault. They found no person either."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "I said \"just quickly, sign here\", and you had already picked up the pen. It was a menu, no harm done. But come back when you ask me first what it is.",
+   "why": "You signed without asking."
+  }
+ },
  "jobs": [],
- "open": ["sales","customers","software"]
+ "open": [
+  "sales",
+  "customers",
+  "software"
+ ],
+ "color": "#228c5a"
 }

@@ -1,70 +1,516 @@
 {
- "id": "the-hotels-network", "name": "The Hotels Network", "seen": "2026-12-25", "site": "https://thehotelsnetwork.com/", "room": "glass", "gift": "cap",
- "facts": ["Software for the hotel's own website: price comparison, messages for the right visitor, A/B tests (thehotelsnetwork.com)", "Trusted by more than 20,000 hotels; BenchDirect compares a hotel's direct channel with others (thehotelsnetwork.com)", "Installed with one line of code; free trial for 30 days (thehotelsnetwork.com)", "Its open jobs are on the board of Lighthouse, whose adverts list THN among their products (greenhouse.io)"],
- "slots": {"product": "the message on the hotel's own page", "customer": "a hotel manager in Sitges", "customers": "hotels", "mishap": "the discount greets a guest who has already paid"},
+ "id": "the-hotels-network",
+ "name": "The Hotels Network",
+ "seen": "2026-12-25",
+ "site": "https://thehotelsnetwork.com/",
+ "room": "glass",
+ "gift": "cap",
+ "facts": [
+  "Software for the hotel's own website: price comparison, messages for the right visitor, A/B tests (thehotelsnetwork.com)",
+  "Trusted by more than 20,000 hotels; BenchDirect compares a hotel's direct channel with others (thehotelsnetwork.com)",
+  "Installed with one line of code; free trial for 30 days (thehotelsnetwork.com)",
+  "Its open jobs are on the board of Lighthouse, whose adverts list THN among their products (greenhouse.io)"
+ ],
+ "slots": {
+  "product": "the message on the hotel's own page",
+  "customer": "a hotel manager in Sitges",
+  "customers": "hotels",
+  "mishap": "the discount greets a guest who has already paid"
+ },
  "people": {
-  "a": {"cast": "student_m", "name": "Nil Arbós", "title": "Runs the Barcelona team", "voice": {"gender": "m", "age": 31, "accent": "Barcelona", "mood": "fast, curious, asks strangers how they booked"}},
-  "b": {"cast": "ame-giulia", "name": "Chiara Bellini", "title": "Designs the experiments", "voice": {"gender": "f", "age": 34, "accent": "Milanese, long in Barcelona", "mood": "elegant, sceptical, fond of small numbers"}} },
- "receptionist": {"cast": "suit_man", "name": "Hug"},
- "posters": ["Two tabs are open", "Ask the front desk", "Less pop, more up"], "board": "What is in the other tab?",
+  "a": {
+   "cast": "student_m",
+   "name": "Nil Arbós",
+   "title": "Runs the Barcelona team",
+   "voice": {
+    "gender": "m",
+    "age": 31,
+    "accent": "Barcelona",
+    "mood": "fast, curious, asks strangers how they booked"
+   }
+  },
+  "b": {
+   "cast": "ame-giulia",
+   "name": "Chiara Bellini",
+   "title": "Designs the experiments",
+   "voice": {
+    "gender": "f",
+    "age": 34,
+    "accent": "Milanese, long in Barcelona",
+    "mood": "elegant, sceptical, fond of small numbers"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Hug"
+ },
+ "posters": [
+  "Two tabs are open",
+  "Ask the front desk",
+  "Less pop, more up"
+ ],
+ "board": "What is in the other tab?",
  "goals": [],
  "hints": [
-  {"id": "h_tabs", "where": "poster", "text": "\"Two tabs are open.\" Somebody has drawn the second tab by hand. In it stands: \"the same room, the same price, but I trust the logo\"."},
-  {"id": "h_one", "where": "demo", "text": "An A/B test is running on the screen. Version A: a big red banner. Version B: one grey line, \"Breakfast is included when you book here.\" B is ahead. Chiara has drawn a small crown over it."},
-  {"id": "h_taxi", "where": "desk", "text": "Hug at the desk: \"Nil asks every taxi driver where the tourists book. He has a spreadsheet. The taxi drivers do not know about it.\""},
-  {"id": "h_banner", "where": "bar", "text": "At the bar somebody is stirring slowly: \"Chiara's rule: before you show a message, say it aloud to a stranger's face. If you turn red, it does not go live.\""} ],
- "hello": { "nodes": {
-  "q": {"who": "a", "say": "One question before you sit down, and no lying, Chiara can tell. The last time you slept in a hotel: where did you book it?", "do": "stand shake", "shot": "wide", "options": [
-   {"text": "On a portal. I looked at the hotel's own page, and then I went back to the one I knew.", "tone": "honest", "add": {"fit": 5, "nerve": 4}, "then": "portal"},
-   {"text": "I rang them up. I got a better room, and a man called Paco.", "tone": "bold", "add": {"craft": 4, "nerve": 5}, "then": "rang"},
-   {"text": "My friend booked it. I found out in the lift which city we were in.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "mother"},
-   {"text": "Directly, of course. One should always book directly.", "tone": "safe", "add": {"fit": -4, "nerve": -3}, "then": "direct"}] },
-  "portal": {"who": "b", "say": "Finally somebody who says it. In this room everybody books directly, and nobody can remember the name of the hotel.", "do": "nod", "shot": "close"},
-  "rang": {"who": "a", "say": "Paco! We have spent years building software that is nearly as good as Paco.", "do": "laugh", "shot": "close"},
-  "mother": {"who": "b", "say": "Then I would like to test your friend. That is the person who decides.", "do": "laugh", "shot": "close"},
-  "direct": {"who": "b", "say": "Which one was it? ... You see. That pause we call \"the portal\".", "do": "think", "shot": "close"} } },
- "case": { "goal": {"text": "Find out who really needs the message", "flag": "who"}, "nodes": {
-  "q": {"who": "b", "say": "A hotel by the sea. A thousand people visit its page, twenty book. The manager wants a banner for everybody: ten per cent off, red, blinking. What do you tell him?", "do": "point", "shot": "screen", "seconds": 20, "options": [
-   {"text": "That some of the thousand were going to book anyway. He would be paying them for it. Only show it to the ones who hesitate.", "tone": "honest", "add": {"craft": 10, "fit": 2}, "sets": "who", "then": "hesitate"},
-   {"text": "No red. One grey line that says what they get here and not on the portal. And then we test it against his.", "tone": "bold", "secret": "h_one", "add": {"craft": 11, "nerve": 3}, "sets": ["who", "homework"], "then": "grey"},
-   {"text": "Put it up. He is the customer, and it is only a banner.", "tone": "safe", "add": {"craft": -4}, "then": "banner"},
-   {"text": "Make it blink faster. Attention is everything.", "tone": "bluff", "add": {"craft": -6, "nerve": -1}, "then": "blink"}] },
-  "hesitate": {"who": "a", "say": "He went quiet, and then he worked it out on a napkin. The napkin hangs in his office now.", "do": "nod", "shot": "close"},
-  "grey": {"who": "b", "say": "You have seen my crown. The manager called it \"the boring one\" until he saw September.", "do": "laugh", "shot": "close"},
-  "banner": {"who": "b", "say": "It cost him ten per cent of the people who loved him already.", "do": "think", "shot": "close"},
-  "blink": {"who": "a", "say": "It had a sound as well, the first version. A lady in Bremen wrote to us. By post.", "do": "coffee", "shot": "close"} } },
- "doubt": { "nodes": {
-  "q": {"who": "b", "say": "Something that I argue about with myself. We notice that a person hesitates, and in that very moment we say something to them. Where does helping stop, and where does pushing begin?", "do": "lean", "shot": "close", "options": [
-   {"text": "Where it is no longer true, or where I would not want them to know why they are seeing it.", "tone": "honest", "add": {"fit": 6, "craft": 4}, "then": "true"},
-   {"text": "Say it to their face. If I turn red, it was pushing.", "tone": "bold", "secret": "h_banner", "add": {"nerve": 6, "fit": 3}, "sets": "homework", "then": "face"},
-   {"text": "As long as it is legal, it is fine.", "tone": "safe", "add": {"fit": -4, "nerve": -3}, "then": "law"},
-   {"text": "Ask a good waiter. He knows when to come to the table, and above all when not.", "tone": "funny", "add": {"fit": 5, "nerve": 2}, "sets": "laughed", "then": "waiter"}] },
-  "true": {"who": "a", "say": "We had that second half on the whiteboard for a month. Somebody wiped it off to draw a funnel.", "do": "nod", "shot": "close"},
-  "face": {"who": "b", "say": "That is my rule! I once tried \"only one left\" on a stranger in the metro. It was not true, I turned red, and it never went live.", "do": "laugh", "shot": "close"},
-  "law": {"who": "b", "say": "The blinking one was legal, too.", "do": "frown", "shot": "close"},
-  "waiter": {"who": "a", "say": "He stands two tables away and polishes a glass. ... Chiara, can we build a glass?", "do": "think", "shot": "close"} } },
- "yours": { "nodes": {
-  "q": {"who": "a", "say": "Your turn. And please ask something that would lose us a customer if we answered it on our website.", "do": "sit", "shot": "two", "options": [
-   {"text": "Which hotels does it not work for?", "tone": "bold", "add": {"nerve": 7, "craft": 3}, "sets": "asked", "then": "without"},
-   {"text": "What do the taxi drivers say?", "tone": "funny", "secret": "h_taxi", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "taxi"},
-   {"text": "The same room at the same price, and people still take the logo. How do you win against that?", "tone": "honest", "secret": "h_tabs", "add": {"craft": 6, "fit": 3}, "sets": ["asked", "homework"], "then": "logo"},
-   {"text": "What do the two of you disagree about most often?", "tone": "honest", "add": {"fit": 5, "craft": 3}, "sets": "asked", "then": "argue"},
-   {"text": "Not at the moment. I will read your website again.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
-  "without": {"who": "a", "say": "For the ones with a bad breakfast. We bring people to the door, and then the scrambled eggs have to do the rest.", "do": "think", "shot": "close"},
-  "taxi": {"who": "a", "say": "Hug! ... They say: \"The happy ones book it themselves, the others have a voucher.\" I have forty-one of those. It is the best study that we own.", "do": "laugh", "shot": "close"},
-  "logo": {"who": "b", "say": "Not with a bigger logo. With a name. \"Ask for Paco\" beats every seal of trust, and we have the numbers.", "do": "nod", "shot": "close"},
-  "argue": {"who": "b", "say": "He wants to launch, and I want one more week. He is right in half of the cases, and I am right in the interesting ones.", "do": "coffee", "shot": "close"},
-  "none": {"who": "a", "say": "Then we will see you in the statistics. Third visit, no booking.", "do": "coffee", "shot": "close"} } },
- "hired": [{"who": "a", "say": "Closed the other tab? Good. We would like you to book directly. Yes from me, yes from her, and she never says yes before the test is over."}, {"who": "b", "say": "The sample is very small. One person. But the effect was large. Welcome."}],
+  {
+   "id": "h_tabs",
+   "where": "poster",
+   "text": "\"Two tabs are open.\" Somebody has drawn the second tab by hand. In it stands: \"the same room, the same price, but I trust the logo\"."
+  },
+  {
+   "id": "h_one",
+   "where": "demo",
+   "text": "An A/B test is running on the screen. Version A: a big red banner. Version B: one grey line, \"Breakfast is included when you book here.\" B is ahead. Chiara has drawn a small crown over it."
+  },
+  {
+   "id": "h_taxi",
+   "where": "desk",
+   "text": "Hug at the desk: \"Nil asks every taxi driver where the tourists book. He has a spreadsheet. The taxi drivers do not know about it.\""
+  },
+  {
+   "id": "h_banner",
+   "where": "bar",
+   "text": "At the bar somebody is stirring slowly: \"Chiara's rule: before you show a message, say it aloud to a stranger's face. If you turn red, it does not go live.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "One question before you sit down, and no lying, Chiara can tell. The last time you slept in a hotel: where did you book it?",
+    "do": "stand shake",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "On a portal. I looked at the hotel's own page, and then I went back to the one I knew.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "nerve": 4
+      },
+      "then": "portal"
+     },
+     {
+      "text": "I rang them up. I got a better room, and a man called Paco.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 5
+      },
+      "then": "rang"
+     },
+     {
+      "text": "My friend booked it. I found out in the lift which city we were in.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "mother"
+     },
+     {
+      "text": "Directly, of course. One should always book directly.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "direct"
+     }
+    ]
+   },
+   "portal": {
+    "who": "b",
+    "say": "Finally somebody who says it. In this room everybody books directly, and nobody can remember the name of the hotel.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "rang": {
+    "who": "a",
+    "say": "Paco! We have spent years building software that is nearly as good as Paco.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "mother": {
+    "who": "b",
+    "say": "Then I would like to test your friend. That is the person who decides.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "direct": {
+    "who": "b",
+    "say": "Which one was it? ... You see. That pause we call \"the portal\".",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out who really needs the message",
+   "flag": "who"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A hotel by the sea. A thousand people visit its page, twenty book. The manager wants a banner for everybody: ten per cent off, red, blinking. What do you tell him?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "That some of the thousand were going to book anyway. He would be paying them for it. Only show it to the ones who hesitate.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": "who",
+      "then": "hesitate"
+     },
+     {
+      "text": "No red. One grey line that says what they get here and not on the portal. And then we test it against his.",
+      "tone": "bold",
+      "secret": "h_one",
+      "add": {
+       "craft": 11,
+       "nerve": 3
+      },
+      "sets": [
+       "who",
+       "homework"
+      ],
+      "then": "grey"
+     },
+     {
+      "text": "Put it up. He is the customer, and it is only a banner.",
+      "tone": "safe",
+      "add": {
+       "craft": -4
+      },
+      "then": "banner"
+     },
+     {
+      "text": "Make it blink faster. Attention is everything.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "nerve": -1
+      },
+      "then": "blink"
+     }
+    ]
+   },
+   "hesitate": {
+    "who": "a",
+    "say": "He went quiet, and then he worked it out on a napkin. The napkin hangs in his office now.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "grey": {
+    "who": "b",
+    "say": "You have seen my crown. The manager called it \"the boring one\" until he saw September.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "banner": {
+    "who": "b",
+    "say": "It cost him ten per cent of the people who loved him already.",
+    "do": "think",
+    "shot": "close"
+   },
+   "blink": {
+    "who": "a",
+    "say": "It had a sound as well, the first version. A lady in Bremen wrote to us. By post.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Something that I argue about with myself. We notice that a person hesitates, and in that very moment we say something to them. Where does helping stop, and where does pushing begin?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Where it is no longer true, or where I would not want them to know why they are seeing it.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "true"
+     },
+     {
+      "text": "Say it to their face. If I turn red, it was pushing.",
+      "tone": "bold",
+      "secret": "h_banner",
+      "add": {
+       "nerve": 6,
+       "fit": 3
+      },
+      "sets": "homework",
+      "then": "face"
+     },
+     {
+      "text": "As long as it is legal, it is fine.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "law"
+     },
+     {
+      "text": "Ask a good waiter. He knows when to come to the table, and above all when not.",
+      "tone": "funny",
+      "add": {
+       "fit": 5,
+       "nerve": 2
+      },
+      "sets": "laughed",
+      "then": "waiter"
+     }
+    ]
+   },
+   "true": {
+    "who": "a",
+    "say": "We had that second half on the whiteboard for a month. Somebody wiped it off to draw a funnel.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "face": {
+    "who": "b",
+    "say": "That is my rule! I once tried \"only one left\" on a stranger in the metro. It was not true, I turned red, and it never went live.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "law": {
+    "who": "b",
+    "say": "The blinking one was legal, too.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "waiter": {
+    "who": "a",
+    "say": "He stands two tables away and polishes a glass. ... Chiara, can we build a glass?",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your turn. And please ask something that would lose us a customer if we answered it on our website.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Which hotels does it not work for?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "without"
+     },
+     {
+      "text": "What do the taxi drivers say?",
+      "tone": "funny",
+      "secret": "h_taxi",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "taxi"
+     },
+     {
+      "text": "The same room at the same price, and people still take the logo. How do you win against that?",
+      "tone": "honest",
+      "secret": "h_tabs",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "logo"
+     },
+     {
+      "text": "What do the two of you disagree about most often?",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "argue"
+     },
+     {
+      "text": "Not at the moment. I will read your website again.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "without": {
+    "who": "a",
+    "say": "For the ones with a bad breakfast. We bring people to the door, and then the scrambled eggs have to do the rest.",
+    "do": "think",
+    "shot": "close"
+   },
+   "taxi": {
+    "who": "a",
+    "say": "Hug! ... They say: \"The happy ones book it themselves, the others have a voucher.\" I have forty-one of those. It is the best study that we own.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "logo": {
+    "who": "b",
+    "say": "Not with a bigger logo. With a name. \"Ask for Paco\" beats every seal of trust, and we have the numbers.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "argue": {
+    "who": "b",
+    "say": "He wants to launch, and I want one more week. He is right in half of the cases, and I am right in the interesting ones.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "Then we will see you in the statistics. Third visit, no booking.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Closed the other tab? Good. We would like you to book directly. Yes from me, yes from her, and she never says yes before the test is over."
+  },
+  {
+   "who": "b",
+   "say": "The sample is very small. One person. But the effect was large. Welcome."
+  }
+ ],
  "failed": {
-  "craft": {"who": "b", "say": "It is a no for now. You like to act before you have counted who is there. Take one page you like, count who leaves and where, and then bring me the number. I will read it.", "why": "They liked your energy, but you wanted to act before you had looked at the visitors."},
-  "fit": {"who": "a", "say": "You had every answer ready, and Chiara and I had the feeling of being a presentation. We argue here all day, and it is fun. I did not see you having fun. So: no, and thank you.", "why": "They believe that you can do it. They could not imagine arguing with you at lunch."},
-  "nerve": {"who": "b", "say": "Every hotel manager wants a red banner for everybody, and they pay us for the no. I was not certain that you would say it. Not today. Practise it on somebody with a big desk.", "why": "They liked you, but they were not certain that you would say no to a customer."} },
+  "craft": {
+   "who": "b",
+   "say": "It is a no for now. You like to act before you have counted who is there. Take one page you like, count who leaves and where, and then bring me the number. I will read it.",
+   "why": "They liked your energy, but you wanted to act before you had looked at the visitors."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You had every answer ready, and Chiara and I had the feeling of being a presentation. We argue here all day, and it is fun. I did not see you having fun. So: no, and thank you.",
+   "why": "They believe that you can do it. They could not imagine arguing with you at lunch."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "Every hotel manager wants a red banner for everybody, and they pay us for the no. I was not certain that you would say it. Not today. Practise it on somebody with a big desk.",
+   "why": "They liked you, but they were not certain that you would say no to a customer."
+  }
+ },
  "jobs": [
-  {"title": "Join our talent community!", "url": "https://job-boards.eu.greenhouse.io/lighthouse/jobs/4189647101", "seen": "2026-12-25", "team": "Lighthouse, several teams, Barcelona among them", "family": "operations", "must": ["a learning attitude", "curiosity about hotels", "a CV in English"], "duties": ["Tell them which team you would like to join", "Leave your CV for the jobs that are still to come"]},
-  {"title": "Senior Solutions Engineer, Presales", "url": "https://job-boards.eu.greenhouse.io/lighthouse/jobs/5020412101", "seen": "2026-12-25", "team": "Revenue, Barcelona", "family": "deploy", "must": ["five years in presales or solutions", "knowing how a hotel sells its rooms", "clear words for technical things"], "duties": ["Run the technical talks and demos for big hotels", "Answer the long questionnaires of a tender"]},
-  {"title": "Account Executive, Balkans", "url": "https://job-boards.eu.greenhouse.io/lighthouse/jobs/5052448101", "seen": "2026-12-25", "team": "Revenue, hybrid in Barcelona", "family": "sales", "must": ["two years of closing deals", "English and one Balkan language", "the instinct of a hunter"], "duties": ["Own a sale from the first cold call to the close", "Turn a customer of one product into one of all"]},
-  {"title": "Senior Indie Growth Marketing Manager", "url": "https://job-boards.eu.greenhouse.io/lighthouse/jobs/5075551101", "seen": "2026-12-25", "team": "Marketing, hybrid in Barcelona", "family": "marketing", "must": ["a B2B strategy you turned into programmes", "experience with small businesses", "care with a marketing budget"], "duties": ["Choose which campaigns reach independent hotels", "Test small and put money behind what works"]},
-  {"title": "Lead Product Solution Architect", "url": "https://job-boards.eu.greenhouse.io/lighthouse/jobs/5052812101", "seen": "2026-12-25", "team": "Engineering, remote in Spain", "family": "software", "must": ["an AI agent you shipped to real users", "fluency in Python and one cloud", "security as a habit"], "duties": ["Own the architecture of the agent platform", "Decide when a design is ready and when it is done"]},
-  {"title": "Regional Sales Manager, EMEA", "url": "https://job-boards.eu.greenhouse.io/lighthouse/jobs/5029468101", "seen": "2026-12-25", "team": "Revenue, Barcelona, hybrid or remote", "family": "sales", "must": ["a sales team you brought to its target", "a past in hands-on selling", "exact numbers for what you did"], "duties": ["Coach the salespeople and look into their pipeline", "Step into the deals that matter"]} ]
+  {
+   "title": "Senior Solutions Engineer, Presales",
+   "url": "https://job-boards.eu.greenhouse.io/lighthouse/jobs/5020412101",
+   "seen": "2026-12-25",
+   "team": "Revenue, Barcelona",
+   "family": "deploy",
+   "must": [
+    "five years in presales or solutions",
+    "knowing how a hotel sells its rooms",
+    "clear words for technical things"
+   ],
+   "duties": [
+    "Run the technical talks and demos for big hotels",
+    "Answer the long questionnaires of a tender"
+   ]
+  },
+  {
+   "title": "Account Executive, Balkans",
+   "url": "https://job-boards.eu.greenhouse.io/lighthouse/jobs/5052448101",
+   "seen": "2026-12-25",
+   "team": "Revenue, hybrid in Barcelona",
+   "family": "sales",
+   "must": [
+    "two years of closing deals",
+    "English and one Balkan language",
+    "the instinct of a hunter"
+   ],
+   "duties": [
+    "Own a sale from the first cold call to the close",
+    "Turn a customer of one product into one of all"
+   ]
+  },
+  {
+   "title": "Senior Indie Growth Marketing Manager",
+   "url": "https://job-boards.eu.greenhouse.io/lighthouse/jobs/5075551101",
+   "seen": "2026-12-25",
+   "team": "Marketing, hybrid in Barcelona",
+   "family": "marketing",
+   "must": [
+    "a B2B strategy you turned into programmes",
+    "experience with small businesses",
+    "care with a marketing budget"
+   ],
+   "duties": [
+    "Choose which campaigns reach independent hotels",
+    "Test small and put money behind what works"
+   ]
+  },
+  {
+   "title": "Lead Product Solution Architect",
+   "url": "https://job-boards.eu.greenhouse.io/lighthouse/jobs/5052812101",
+   "seen": "2026-12-25",
+   "team": "Engineering, remote in Spain",
+   "family": "software",
+   "must": [
+    "an AI agent you shipped to real users",
+    "fluency in Python and one cloud",
+    "security as a habit"
+   ],
+   "duties": [
+    "Own the architecture of the agent platform",
+    "Decide when a design is ready and when it is done"
+   ]
+  },
+  {
+   "title": "Regional Sales Manager, EMEA",
+   "url": "https://job-boards.eu.greenhouse.io/lighthouse/jobs/5029468101",
+   "seen": "2026-12-25",
+   "team": "Revenue, Barcelona, hybrid or remote",
+   "family": "sales",
+   "must": [
+    "a sales team you brought to its target",
+    "a past in hands-on selling",
+    "exact numbers for what you did"
+   ],
+   "duties": [
+    "Coach the salespeople and look into their pipeline",
+    "Step into the deals that matter"
+   ]
+  }
+ ],
+ "color": "#0f8f8f"
 }

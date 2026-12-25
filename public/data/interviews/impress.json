@@ -1,74 +1,561 @@
 {
- "id": "impress", "name": "Impress", "seen": "2026-12-25", "site": "https://smile2impress.com/es", "room": "lab", "gift": "bag",
- "facts": ["Invisible orthodontics in its own clinics: more than 110 of them in 10 countries (home page)","Born in Barcelona in 2019 (adverts)","Its own software runs the journey from booking to treatment plan and patient app (Agentic Engineer advert)","Treatment plans pass through intake, preparation, design and clinical review (Director of Operations advert)"],
- "slots": {"product":"the aligner treatment","customer":"a violin teacher in Gràcia","customers":"patients","mishap":"the aligner goes into the bin with the napkin"},
+ "id": "impress",
+ "name": "Impress",
+ "seen": "2026-12-25",
+ "site": "https://smile2impress.com/es",
+ "room": "lab",
+ "gift": "bag",
+ "facts": [
+  "Invisible orthodontics in its own clinics: more than 110 of them in 10 countries (home page)",
+  "Born in Barcelona in 2019 (adverts)",
+  "Its own software runs the journey from booking to treatment plan and patient app (Agentic Engineer advert)",
+  "Treatment plans pass through intake, preparation, design and clinical review (Director of Operations advert)"
+ ],
+ "slots": {
+  "product": "the aligner treatment",
+  "customer": "a violin teacher in Gràcia",
+  "customers": "patients",
+  "mishap": "the aligner goes into the bin with the napkin"
+ },
  "people": {
-  "a": {"cast":"shopper_woman","name":"Fiorella Santoro","title":"Runs the floor at Avinguda Roma","voice":{"gender":"f","age":41,"accent":"Italian","mood":"fast, elegant, counts everything"}},
-  "b": {"cast":"dad","name":"Jordi Teixidor","title":"Plans how teeth move","voice":{"gender":"m","age":52,"accent":"Vic","mood":"patient, soft voice, sees tenths of a millimetre"}} },
- "receptionist": {"cast":"linen_woman","name":"Alba"},
- "posters": ["Twenty-two hours a day","Teeth have time","Smile, then floss"], "board": "Where is a chair empty?",
+  "a": {
+   "cast": "shopper_woman",
+   "name": "Fiorella Santoro",
+   "title": "Runs the floor at Avinguda Roma",
+   "voice": {
+    "gender": "f",
+    "age": 41,
+    "accent": "Italian",
+    "mood": "fast, elegant, counts everything"
+   }
+  },
+  "b": {
+   "cast": "dad",
+   "name": "Jordi Teixidor",
+   "title": "Plans how teeth move",
+   "voice": {
+    "gender": "m",
+    "age": 52,
+    "accent": "Vic",
+    "mood": "patient, soft voice, sees tenths of a millimetre"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Alba"
+ },
+ "posters": [
+  "Twenty-two hours a day",
+  "Teeth have time",
+  "Smile, then floss"
+ ],
+ "board": "Where is a chair empty?",
  "goals": [],
  "hints": [
-  {"id":"h_two","where":"poster","text":"\"Twenty-two hours a day.\" Somebody has added in felt pen: \"The other two are for calçots.\""},
-  {"id":"h_back","where":"demo","text":"On the screen a row of teeth moves forwards and backwards like a tide. Underneath: \"If in doubt: one step back. Never two forward.\""},
-  {"id":"h_closed","where":"desk","text":"Alba at the desk, quietly: \"Look at Fiorella's mouth. If she smiles with it closed, somewhere a plan is late.\""},
-  {"id":"h_new","where":"bar","text":"At the bar a colleague is eating soup, very slowly: \"New aligner, first day. Half of us wear them. On the first day nobody here says anything with an S in it.\""} ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Good, fresh eyes! Two models, the same person: one before, one after seven months. My colleague upstairs and I have been arguing since ten. Which one is after?", "do": "stand shake", "shot": "wide", "options": [
-   {"text":"Both are perfect.","tone":"safe","add":{"craft":-5,"fit":-1},"then":"both"},
-   {"text":"The left one. But one tooth, bottom front, has not quite arrived yet.","tone":"honest","add":{"craft":7,"fit":1},"then":"left"},
-   {"text":"Before I answer: which of you two put a new aligner in this morning? You are both speaking so carefully.","tone":"bold","secret":"h_new","add":{"nerve":4,"fit":5},"sets":"homework","then":"new"},
-   {"text":"The right one. It looks as if somebody has just told it a joke.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"joke"},
-   {"text":"I would ask the person who has to smile with it.","tone":"bold","add":{"nerve":4,"fit":3},"then":"ask"}] },
-  "both": {"who":"b","say":"One of them is why somebody did not laugh in photographs for twelve years. Look again some time.","do":"think","shot":"close"},
-  "left": {"who":"b","say":"Three tenths of a millimetre! You see it! Fiorella says nobody sees it. I have been waiting for you.","do":"laugh","shot":"close"},
-  "new": {"who":"a","say":"Me. Number fourteen, since eight o'clock. Do not make me say \"Sants station\".","do":"laugh","shot":"close"},
-  "joke": {"who":"b","say":"That is the before. He laughed anyway. That is the sort of patient I like.","do":"laugh","shot":"close"},
-  "ask": {"who":"a","say":"She said: \"The one with which I ate an apple in the street.\" Jordi has written it on the box.","do":"nod","shot":"close"} } },
- "case": { "goal": {"text":"Get the patient in Menorca through the night","flag":"menorca"}, "nodes": {
-  "q": { "who": "b", "say": "A message from a camp site in Menorca. Aligner nine went into the bin with the napkin. She has number eight with her, and ten is at home. She asks: \"And now?\" What do you write?", "do": "lean", "shot": "screen", "seconds": 20, "options": [
-   {"text":"\"One step back, never two forward: put eight in tonight.\" And a clinician looks at her plan before breakfast.","tone":"honest","secret":"h_back","add":{"craft":9,"fit":3},"sets":["homework","menorca"],"then":"back"},
-   {"text":"\"Is there anything in your mouth right now?\" That first. The rest can wait an hour.","tone":"bold","add":{"craft":6,"nerve":4},"sets":"menorca","then":"now"},
-   {"text":"\"How many days did you wear nine?\" Then I get a clinician, because two days and ten days are two different answers.","tone":"honest","add":{"craft":8,"fit":2},"sets":"menorca","then":"days"},
-   {"text":"\"Dear patient, please contact your clinic during opening hours.\"","tone":"safe","add":{"fit":-7,"craft":-2},"then":"hours"},
-   {"text":"\"Skip to ten, it will be fine.\"","tone":"bluff","add":{"craft":-8},"then":"skip"}] },
-  "back": {"who":"b","say":"Teeth are like cats. The moment nobody is watching, they go back to where they were. Eight tonight. Yes.","do":"nod","shot":"close"},
-  "now": {"who":"b","say":"\"No, I am eating a peach.\" You see? Now we know more than the whole form would have told us.","do":"laugh","shot":"close"},
-  "days": {"who":"b","say":"Six. She had counted them on the tent pole. The clinician was delighted with that tent pole.","do":"nod","shot":"close"},
-  "hours": {"who":"a","say":"It is Saturday, she has sand in her shoes and one tooth on the move. And we send her our timetable.","do":"frown","shot":"close"},
-  "skip": {"who":"b","say":"You have just moved a tooth by telephone. That needs a licence, and a chair.","do":"frown","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "At a dinner somebody said to me: \"Those teeth work. You straighten things that are not broken.\" I had salad in my mouth, so I had time to think. What would you have said?", "do": "think", "shot": "close", "options": [
-   {"text":"That a smile changes your life.","tone":"safe","add":{"fit":-5,"nerve":-3},"then":"life"},
-   {"text":"That some come for the bite and some for the photograph, and that you tell each of them honestly which one it is.","tone":"honest","add":{"craft":5,"fit":5},"then":"which"},
-   {"text":"That sometimes he is right. When did you last send somebody home again?","tone":"bold","add":{"nerve":8},"then":"home"},
-   {"text":"Nothing. I would have smiled at him, slowly.","tone":"funny","add":{"fit":5,"nerve":1},"sets":"laughed","then":"slowly"}] },
-  "life": {"who":"b","say":"That sentence is on all our old brochures. A tooth has never read one of them.","do":"coffee","shot":"close"},
-  "which": {"who":"a","say":"That is what I said, in the lift, on my own, forty minutes later.","do":"laugh","shot":"close"},
-  "home": {"who":"b","say":"Last month. He came about one crooked tooth. It was his grandfather's, on every photograph in the house. We looked at them together, and he went home with it.","do":"nod","shot":"close"},
-  "slowly": {"who":"a","say":"With number fourteen in? I would have whistled.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": { "who": "a", "say": "Your questions. I have nine minutes, then I am in Italy. On the screen, not in person.", "do": "sit", "shot": "two", "options": [
-   {"text":"What do people really do in the other two hours?","tone":"funny","secret":"h_two","add":{"fit":7},"sets":["asked","laughed","homework"],"then":"two"},
-   {"text":"You are smiling with your mouth closed. Which plan is late?","tone":"bold","secret":"h_closed","add":{"nerve":7,"craft":2},"sets":["asked","homework"],"then":"late"},
-   {"text":"The same visit in Naples and in Leeds: what is different, whatever the handbook says?","tone":"honest","add":{"craft":5,"fit":3},"sets":"asked","then":"naples"},
-   {"text":"None, everything is perfectly clear.","tone":"safe","add":{"nerve":-5,"fit":-4},"then":"none"}] },
-  "two": {"who":"b","say":"Eat, and lie to us. In calçot season the teeth of an entire county stand still for three weeks. You can see it in the plans.","do":"laugh","shot":"close"},
-  "late": {"who":"a","say":"... Lisbon. Four of them. Who told you? Alba. I am going to give that woman the whole building one day.","do":"laugh","shot":"close"},
-  "naples": {"who":"a","say":"The visit takes the same twenty minutes. In Naples the goodbye takes another fifteen. I have stopped trying to plan that away.","do":"nod","shot":"close"},
-  "none": {"who":"b","say":"If a patient says that, I explain it once more. You have been lucky, I am tired.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"Look at me. Mouth open. That is a real one. Yes, we want you, and I want you before the summer, when everybody loses number nine."},{"who":"b","say":"I shall keep the two models for you. The tooth at the bottom, that one we finish together."}],
+  {
+   "id": "h_two",
+   "where": "poster",
+   "text": "\"Twenty-two hours a day.\" Somebody has added in felt pen: \"The other two are for calçots.\""
+  },
+  {
+   "id": "h_back",
+   "where": "demo",
+   "text": "On the screen a row of teeth moves forwards and backwards like a tide. Underneath: \"If in doubt: one step back. Never two forward.\""
+  },
+  {
+   "id": "h_closed",
+   "where": "desk",
+   "text": "Alba at the desk, quietly: \"Look at Fiorella's mouth. If she smiles with it closed, somewhere a plan is late.\""
+  },
+  {
+   "id": "h_new",
+   "where": "bar",
+   "text": "At the bar a colleague is eating soup, very slowly: \"New aligner, first day. Half of us wear them. On the first day nobody here says anything with an S in it.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Good, fresh eyes! Two models, the same person: one before, one after seven months. My colleague upstairs and I have been arguing since ten. Which one is after?",
+    "do": "stand shake",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Both are perfect.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -1
+      },
+      "then": "both"
+     },
+     {
+      "text": "The left one. But one tooth, bottom front, has not quite arrived yet.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 1
+      },
+      "then": "left"
+     },
+     {
+      "text": "Before I answer: which of you two put a new aligner in this morning? You are both speaking so carefully.",
+      "tone": "bold",
+      "secret": "h_new",
+      "add": {
+       "nerve": 4,
+       "fit": 5
+      },
+      "sets": "homework",
+      "then": "new"
+     },
+     {
+      "text": "The right one. It looks as if somebody has just told it a joke.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "joke"
+     },
+     {
+      "text": "I would ask the person who has to smile with it.",
+      "tone": "bold",
+      "add": {
+       "nerve": 4,
+       "fit": 3
+      },
+      "then": "ask"
+     }
+    ]
+   },
+   "both": {
+    "who": "b",
+    "say": "One of them is why somebody did not laugh in photographs for twelve years. Look again some time.",
+    "do": "think",
+    "shot": "close"
+   },
+   "left": {
+    "who": "b",
+    "say": "Three tenths of a millimetre! You see it! Fiorella says nobody sees it. I have been waiting for you.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "new": {
+    "who": "a",
+    "say": "Me. Number fourteen, since eight o'clock. Do not make me say \"Sants station\".",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "joke": {
+    "who": "b",
+    "say": "That is the before. He laughed anyway. That is the sort of patient I like.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ask": {
+    "who": "a",
+    "say": "She said: \"The one with which I ate an apple in the street.\" Jordi has written it on the box.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get the patient in Menorca through the night",
+   "flag": "menorca"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A message from a camp site in Menorca. Aligner nine went into the bin with the napkin. She has number eight with her, and ten is at home. She asks: \"And now?\" What do you write?",
+    "do": "lean",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "\"One step back, never two forward: put eight in tonight.\" And a clinician looks at her plan before breakfast.",
+      "tone": "honest",
+      "secret": "h_back",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": [
+       "homework",
+       "menorca"
+      ],
+      "then": "back"
+     },
+     {
+      "text": "\"Is there anything in your mouth right now?\" That first. The rest can wait an hour.",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 4
+      },
+      "sets": "menorca",
+      "then": "now"
+     },
+     {
+      "text": "\"How many days did you wear nine?\" Then I get a clinician, because two days and ten days are two different answers.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 2
+      },
+      "sets": "menorca",
+      "then": "days"
+     },
+     {
+      "text": "\"Dear patient, please contact your clinic during opening hours.\"",
+      "tone": "safe",
+      "add": {
+       "fit": -7,
+       "craft": -2
+      },
+      "then": "hours"
+     },
+     {
+      "text": "\"Skip to ten, it will be fine.\"",
+      "tone": "bluff",
+      "add": {
+       "craft": -8
+      },
+      "then": "skip"
+     }
+    ]
+   },
+   "back": {
+    "who": "b",
+    "say": "Teeth are like cats. The moment nobody is watching, they go back to where they were. Eight tonight. Yes.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "now": {
+    "who": "b",
+    "say": "\"No, I am eating a peach.\" You see? Now we know more than the whole form would have told us.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "days": {
+    "who": "b",
+    "say": "Six. She had counted them on the tent pole. The clinician was delighted with that tent pole.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "hours": {
+    "who": "a",
+    "say": "It is Saturday, she has sand in her shoes and one tooth on the move. And we send her our timetable.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "skip": {
+    "who": "b",
+    "say": "You have just moved a tooth by telephone. That needs a licence, and a chair.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "At a dinner somebody said to me: \"Those teeth work. You straighten things that are not broken.\" I had salad in my mouth, so I had time to think. What would you have said?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That a smile changes your life.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "life"
+     },
+     {
+      "text": "That some come for the bite and some for the photograph, and that you tell each of them honestly which one it is.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "then": "which"
+     },
+     {
+      "text": "That sometimes he is right. When did you last send somebody home again?",
+      "tone": "bold",
+      "add": {
+       "nerve": 8
+      },
+      "then": "home"
+     },
+     {
+      "text": "Nothing. I would have smiled at him, slowly.",
+      "tone": "funny",
+      "add": {
+       "fit": 5,
+       "nerve": 1
+      },
+      "sets": "laughed",
+      "then": "slowly"
+     }
+    ]
+   },
+   "life": {
+    "who": "b",
+    "say": "That sentence is on all our old brochures. A tooth has never read one of them.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "which": {
+    "who": "a",
+    "say": "That is what I said, in the lift, on my own, forty minutes later.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "home": {
+    "who": "b",
+    "say": "Last month. He came about one crooked tooth. It was his grandfather's, on every photograph in the house. We looked at them together, and he went home with it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "slowly": {
+    "who": "a",
+    "say": "With number fourteen in? I would have whistled.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your questions. I have nine minutes, then I am in Italy. On the screen, not in person.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What do people really do in the other two hours?",
+      "tone": "funny",
+      "secret": "h_two",
+      "add": {
+       "fit": 7
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "two"
+     },
+     {
+      "text": "You are smiling with your mouth closed. Which plan is late?",
+      "tone": "bold",
+      "secret": "h_closed",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "late"
+     },
+     {
+      "text": "The same visit in Naples and in Leeds: what is different, whatever the handbook says?",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "sets": "asked",
+      "then": "naples"
+     },
+     {
+      "text": "None, everything is perfectly clear.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -4
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "two": {
+    "who": "b",
+    "say": "Eat, and lie to us. In calçot season the teeth of an entire county stand still for three weeks. You can see it in the plans.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "late": {
+    "who": "a",
+    "say": "... Lisbon. Four of them. Who told you? Alba. I am going to give that woman the whole building one day.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "naples": {
+    "who": "a",
+    "say": "The visit takes the same twenty minutes. In Naples the goodbye takes another fifteen. I have stopped trying to plan that away.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "If a patient says that, I explain it once more. You have been lucky, I am tired.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Look at me. Mouth open. That is a real one. Yes, we want you, and I want you before the summer, when everybody loses number nine."
+  },
+  {
+   "who": "b",
+   "say": "I shall keep the two models for you. The tooth at the bottom, that one we finish together."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"I say it gently: you guessed where we measure. Spend a morning in one of our waiting rooms and count what goes wrong before anybody sits down. Then ring again.","why":"You guessed where these people measure in tenths of a millimetre."},
-  "fit": {"who":"a","say":"The answers were right, and cold as an instrument tray. People come to us with a hand in front of their mouth. No. I am sorry.","why":"The answers were right, and too cold for somebody who hides a smile."},
-  "nerve": {"who":"a","say":"You had good ideas and apologised for each of them. I have clinics in ten countries that all want something else from me by noon. Come back when you can tell me I am wrong.","why":"You apologised for every good idea before anybody had objected."} },
+  "craft": {
+   "who": "b",
+   "say": "I say it gently: you guessed where we measure. Spend a morning in one of our waiting rooms and count what goes wrong before anybody sits down. Then ring again.",
+   "why": "You guessed where these people measure in tenths of a millimetre."
+  },
+  "fit": {
+   "who": "a",
+   "say": "The answers were right, and cold as an instrument tray. People come to us with a hand in front of their mouth. No. I am sorry.",
+   "why": "The answers were right, and too cold for somebody who hides a smile."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "You had good ideas and apologised for each of them. I have clinics in ten countries that all want something else from me by noon. Come back when you can tell me I am wrong.",
+   "why": "You apologised for every good idea before anybody had objected."
+  }
+ },
  "jobs": [
-  {"title":"Head of Influencers","url":"https://careers.smile2impress.com/jobs/8663986-head-of-influencers","seen":"2026-12-25","team":"Marketing, on site in Barcelona","family":"marketing","must":["seven years or more in influencer marketing","reading dashboards and attribution models","negotiating contracts and usage rights"],"duties":["Lead influencer campaigns across all European markets","Look after each influencer's treatment in the clinics"]},
-  {"title":"Director of Operations","url":"https://careers.smile2impress.com/jobs/8796842-director-of-operations","seen":"2026-12-25","team":"Treatment planning, on site in Barcelona","family":"operations","must":["eight years or more of leading process work","proof that you have cut waiting times or errors","experience of managing managers"],"duties":["Redesign how a treatment plan is made, step by step","Lead about fifty people through their managers"]},
-  {"title":"Vice President of Clinical Operations","url":"https://careers.smile2impress.com/jobs/8913969-vice-president-of-clinical-operations","seen":"2026-12-25","team":"Clinics, on site in Barcelona","family":"operations","must":["ten years or more of leading operations","workflows rolled out across several countries","a grip on clinic capacity and staffing"],"duties":["Make a visit run equally well in every clinic","Plan chairs and staff for full and for quiet hours"]},
-  {"title":"Expansion Project Manager","url":"https://careers.smile2impress.com/jobs/8642763-expansion-project-manager","seen":"2026-12-25","team":"Expansion, Barcelona","family":"operations","must":["five years or more of opening sites","leases you have negotiated yourself","travelling a lot"],"duties":["Find new premises and negotiate until they are signed","Lead the building of a clinic from drawing to opening"]},
-  {"title":"Senior GL Accountant","url":"https://careers.smile2impress.com/jobs/8315388-senior-gl-accountant","seen":"2026-12-25","team":"Finance, Barcelona","family":"finance","must":["six years or more in accounting","reconciliations and closings done by yourself","advanced Excel"],"duties":["Keep the general ledger and close each month","Prepare tax filings with the external advisors"]},
-  {"title":"Agentic Engineer","url":"https://careers.smile2impress.com/jobs/8761017-agentic-engineer","seen":"2026-12-25","team":"Tech, Barcelona","family":"software","must":["five years or more as a software engineer","hands-on work with coding agents","solid Kubernetes and CI/CD"],"duties":["Build the factory in which agents write and test code","Make it safe to let the agents run unattended"]},
-  {"title":"Coordinador/a de Higienistas y auxiliares","url":"https://careers.smile2impress.com/es/jobs/8545735-coordinador-a-de-higienistas-y-auxiliares","seen":"2026-12-25","team":"Clinics, Madrid","family":"care","must":["a certificate as a dental hygienist","experience of leading a team","a good hand with patients"],"duties":["Coordinate hygienists and assistants and plan their shifts","Assist the dentist and make 3D scans"]},
-  {"title":"Lead ERP Solutions Architect (Odoo)","url":"https://careers.smile2impress.com/jobs/8343558-lead-erp-solutions-architect-odoo","seen":"2026-12-25","team":"Onsite team, Barcelona","family":"deploy","must":["deep, hands-on Odoo expertise","experience across several countries","clear views on which system does what"],"duties":["Own Odoo for finance, stock and production","Hold the external Odoo partners to scope and date"]} ]
+  {
+   "title": "Head of Influencers",
+   "url": "https://careers.smile2impress.com/jobs/8663986-head-of-influencers",
+   "seen": "2026-12-25",
+   "team": "Marketing, on site in Barcelona",
+   "family": "marketing",
+   "must": [
+    "seven years or more in influencer marketing",
+    "reading dashboards and attribution models",
+    "negotiating contracts and usage rights"
+   ],
+   "duties": [
+    "Lead influencer campaigns across all European markets",
+    "Look after each influencer's treatment in the clinics"
+   ]
+  },
+  {
+   "title": "Director of Operations",
+   "url": "https://careers.smile2impress.com/jobs/8796842-director-of-operations",
+   "seen": "2026-12-25",
+   "team": "Treatment planning, on site in Barcelona",
+   "family": "operations",
+   "must": [
+    "eight years or more of leading process work",
+    "proof that you have cut waiting times or errors",
+    "experience of managing managers"
+   ],
+   "duties": [
+    "Redesign how a treatment plan is made, step by step",
+    "Lead about fifty people through their managers"
+   ]
+  },
+  {
+   "title": "Vice President of Clinical Operations",
+   "url": "https://careers.smile2impress.com/jobs/8913969-vice-president-of-clinical-operations",
+   "seen": "2026-12-25",
+   "team": "Clinics, on site in Barcelona",
+   "family": "operations",
+   "must": [
+    "ten years or more of leading operations",
+    "workflows rolled out across several countries",
+    "a grip on clinic capacity and staffing"
+   ],
+   "duties": [
+    "Make a visit run equally well in every clinic",
+    "Plan chairs and staff for full and for quiet hours"
+   ]
+  },
+  {
+   "title": "Expansion Project Manager",
+   "url": "https://careers.smile2impress.com/jobs/8642763-expansion-project-manager",
+   "seen": "2026-12-25",
+   "team": "Expansion, Barcelona",
+   "family": "operations",
+   "must": [
+    "five years or more of opening sites",
+    "leases you have negotiated yourself",
+    "travelling a lot"
+   ],
+   "duties": [
+    "Find new premises and negotiate until they are signed",
+    "Lead the building of a clinic from drawing to opening"
+   ]
+  },
+  {
+   "title": "Senior GL Accountant",
+   "url": "https://careers.smile2impress.com/jobs/8315388-senior-gl-accountant",
+   "seen": "2026-12-25",
+   "team": "Finance, Barcelona",
+   "family": "finance",
+   "must": [
+    "six years or more in accounting",
+    "reconciliations and closings done by yourself",
+    "advanced Excel"
+   ],
+   "duties": [
+    "Keep the general ledger and close each month",
+    "Prepare tax filings with the external advisors"
+   ]
+  },
+  {
+   "title": "Agentic Engineer",
+   "url": "https://careers.smile2impress.com/jobs/8761017-agentic-engineer",
+   "seen": "2026-12-25",
+   "team": "Tech, Barcelona",
+   "family": "software",
+   "must": [
+    "five years or more as a software engineer",
+    "hands-on work with coding agents",
+    "solid Kubernetes and CI/CD"
+   ],
+   "duties": [
+    "Build the factory in which agents write and test code",
+    "Make it safe to let the agents run unattended"
+   ]
+  },
+  {
+   "title": "Lead ERP Solutions Architect (Odoo)",
+   "url": "https://careers.smile2impress.com/jobs/8343558-lead-erp-solutions-architect-odoo",
+   "seen": "2026-12-25",
+   "team": "Onsite team, Barcelona",
+   "family": "deploy",
+   "must": [
+    "deep, hands-on Odoo expertise",
+    "experience across several countries",
+    "clear views on which system does what"
+   ],
+   "duties": [
+    "Own Odoo for finance, stock and production",
+    "Hold the external Odoo partners to scope and date"
+   ]
+  }
+ ],
+ "color": "#24364f"
 }

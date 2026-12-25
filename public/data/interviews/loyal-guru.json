@@ -1,68 +1,501 @@
 {
- "id": "loyal-guru", "name": "Loyal Guru", "seen": "2026-12-25", "site": "https://jobs.loyal.guru/", "room": "loft", "gift": "bag",
- "facts": ["Loyalty and promotions platform for retailers, supermarkets and financial firms (adverts)","A product owner there writes SQL and investigates data problems (Product Owner advert)","Points and cashback, segments and personal campaigns are the daily work (Client Director Italy advert)","Free craft beer sessions on Fridays and healthy snacks in the office (jobs.loyal.guru)"],
- "slots": {"product":"the card that remembers you","customer":"a supermarket chain in Lombardy","customers":"supermarket chains","mishap":"the coupon for cat food goes to people with a dog"},
+ "id": "loyal-guru",
+ "name": "Loyal Guru",
+ "seen": "2026-12-25",
+ "site": "https://jobs.loyal.guru/",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "Loyalty and promotions platform for retailers, supermarkets and financial firms (adverts)",
+  "A product owner there writes SQL and investigates data problems (Product Owner advert)",
+  "Points and cashback, segments and personal campaigns are the daily work (Client Director Italy advert)",
+  "Free craft beer sessions on Fridays and healthy snacks in the office (jobs.loyal.guru)"
+ ],
+ "slots": {
+  "product": "the card that remembers you",
+  "customer": "a supermarket chain in Lombardy",
+  "customers": "supermarket chains",
+  "mishap": "the coupon for cat food goes to people with a dog"
+ },
  "people": {
-  "a": {"cast":"gilet_man","name":"Ricard Obiols","title":"Runs the points","voice":{"gender":"m","age":46,"accent":"Manresa","mood":"cheerful, thrifty, collects everything"}},
-  "b": {"cast":"ame-giulia","name":"Ornella Romano","title":"Reads the tills","voice":{"gender":"f","age":35,"accent":"Naples, in Barcelona","mood":"fast, ironic, soft on supermarkets"}} },
- "receptionist": {"cast":"recep_woman","name":"Carme"},
- "posters": ["Come back","Points are promises","2 for 1 is a feeling"], "board": "Would they have come anyway?",
+  "a": {
+   "cast": "perk-tom",
+   "name": "Ricard Obiols",
+   "title": "Runs the points",
+   "voice": {
+    "gender": "m",
+    "age": 46,
+    "accent": "Manresa",
+    "mood": "cheerful, thrifty, collects everything"
+   }
+  },
+  "b": {
+   "cast": "ame-giulia",
+   "name": "Ornella Romano",
+   "title": "Reads the tills",
+   "voice": {
+    "gender": "f",
+    "age": 35,
+    "accent": "Naples, in Barcelona",
+    "mood": "fast, ironic, soft on supermarkets"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "recep_woman",
+  "name": "Carme"
+ },
+ "posters": [
+  "Come back",
+  "Points are promises",
+  "2 for 1 is a feeling"
+ ],
+ "board": "Would they have come anyway?",
  "goals": [],
  "hints": [
-  {"id":"h_coffee","where":"demo","text":"A chart of coffee coupons: nine out of ten used. A colleague has drawn a sad face and written: \"By the people who buy coffee every Saturday anyway.\""},
-  {"id":"h_prom","where":"poster","text":"\"Points are promises.\" In small letters: \"Ricard still has 340 points at a petrol station that is now a bakery. He goes there every year and asks.\""},
-  {"id":"h_beer","where":"bar","text":"Somebody waves from a high table: \"Friday is beer tasting. And healthy snacks. Ornella says that the carrot sticks have the lowest repurchase rate she has ever seen.\""},
-  {"id":"h_purse","where":"desk","text":"Carme at the desk: \"Ricard's wallet does not close. If he shows it to you, do not blow on it.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"a","say":"Sorry, sorry, sit wherever there are no cards. I am looking for the one from the pharmacy. Twenty-three cards in one wallet! How many have you got? And which one do you really use?","do":"stand","shot":"wide", "options": [
-   {"text":"One. The bakery. They know my bread before I open my mouth, I would go there without a card.","tone":"honest","add":{"craft":5,"fit":3},"then":"bakery"},
-   {"text":"None. I am faithful to a supermarket that does not know I exist.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"faithful"},
-   {"text":"Eleven, and I use none of them. I think that is your problem, not mine.","tone":"bold","add":{"nerve":5,"craft":3},"then":"eleven"},
-   {"text":"I find loyalty very important, in business as in life.","tone":"safe","add":{"fit":-4,"craft":-1},"then":"life"}] },
-  "bakery": {"who":"b","say":"There. She has a memory and a smile. We are trying to build that for four hundred shops, without the smile.","do":"nod","shot":"close"},
-  "faithful": {"who":"b","say":"The saddest love story in retail. I see it every day, in a table with nine columns.","do":"laugh","shot":"close"},
-  "eleven": {"who":"a","say":"Eleven! And all at the bottom of the bag? ... Ornella, write that down. No, do not write it down, it hurts.","do":"laugh","shot":"close"},
-  "life": {"who":"b","say":"You have just earned five points. They expire tonight.","do":"coffee","shot":"close"} } },
- "case": { "goal": {"text":"Find out if the coupon did anything","flag":"anyway"}, "nodes": {
-  "q": {"who":"b","say":"A chain sends out coupons: twenty per cent off coffee. Nine out of ten are used! The marketing people open a bottle. Then I look at the takings from coffee: lower than before. What happened?","do":"point","shot":"screen","seconds":20, "options": [
-   {"text":"Who got them? If it was the people who buy coffee anyway, you gave away twenty per cent.","tone":"honest","add":{"craft":9,"fit":2},"sets":"anyway","then":"anyway"},
-   {"text":"The regulars used them. Send nothing to those, and one to somebody who drinks coffee but buys it elsewhere.","tone":"bold","secret":"h_coffee","add":{"craft":11,"nerve":2},"sets":["anyway","homework"],"then":"else"},
-   {"text":"Nine out of ten is a great success. Do it again with tea.","tone":"safe","add":{"craft":-5},"then":"tea"},
-   {"text":"The coffee was probably bad.","tone":"bluff","add":{"craft":-4,"fit":-3},"then":"bad"}] },
-  "anyway": {"who":"b","say":"Yes. We paid people to do what they were on their way to do. With a letter, and a ribbon on it.","do":"nod","shot":"close"},
-  "else": {"who":"a","say":"And how do we know that they drink it? They buy filters! Filters, but no coffee! I could kiss that till.","do":"laugh","shot":"close"},
-  "tea": {"who":"b","say":"They did. Then with chocolate. By the end of spring everybody was very happy, and nobody was earning anything.","do":"think","shot":"close"},
-  "bad": {"who":"b","say":"It was from my city. Choose your next sentence with care.","do":"frown","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"b","say":"The till knows that somebody buys ice cream four evenings in a row. It does not know why. I do not know either, but I see it. Is that all right?","do":"think","shot":"close", "options": [
-   {"text":"To see it, yes, if they agreed to it. To let them feel that you saw it: no.","tone":"honest","add":{"fit":7,"craft":3},"then":"feel"},
-   {"text":"Ask yourself if you would read it out at the till. If not, it is nobody's business, yours included.","tone":"bold","add":{"nerve":8,"craft":1},"then":"aloud"},
-   {"text":"What flavour? I am asking for a friend. Four evenings in a row.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"flavour"},
-   {"text":"As long as the terms and conditions allow it.","tone":"safe","add":{"nerve":-3,"fit":-4},"then":"terms"}] },
-  "feel": {"who":"a","say":"We had a rule like that on the wall. Then came a poster about teamwork. I will hang the rule up again.","do":"nod","shot":"close"},
-  "aloud": {"who":"b","say":"At the till, with a queue behind. That is a test I can use. ... I would have to delete two columns. Good.","do":"write","shot":"close"},
-  "flavour": {"who":"b","say":"Pistachio. That is all I am saying. Your friend has taste.","do":"laugh","shot":"close"},
-  "terms": {"who":"b","say":"Page fourteen. Nobody has reached it. There could be a recipe on it, nobody would know.","do":"coffee","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"a","say":"And what would you like to know? For every good question there is a point. Do not laugh, somebody here is keeping the list.","do":"sit","shot":"two", "options": [
-   {"text":"Which client have you told that they do not need a loyalty programme?","tone":"bold","add":{"craft":5,"nerve":4},"sets":"asked","then":"told"},
-   {"text":"Does the bakery accept the points from the petrol station yet?","tone":"funny","secret":"h_prom","add":{"fit":9},"sets":["asked","homework","laughed"],"then":"petrol"},
-   {"text":"Has anybody ever taken a second carrot stick?","tone":"honest","secret":"h_beer","add":{"fit":7,"craft":1},"sets":["asked","homework","laughed"],"then":"carrot"},
-   {"text":"May I see the wallet? I promise not to blow.","tone":"funny","secret":"h_purse","add":{"fit":6,"nerve":3},"sets":["asked","homework"],"then":"wallet"},
-   {"text":"Are there opportunities for growth?","tone":"safe","add":{"nerve":-4,"fit":-4},"then":"growth"}] },
-  "told": {"who":"b","say":"One. Only shop in the valley. Where should people go? We told him to repair his doors. He sends us cheese.","do":"nod","shot":"close"},
-  "petrol": {"who":"a","say":"Last year she gave me a croissant for them. Three hundred and forty points! It is the best rate I ever got.","do":"laugh","shot":"close"},
-  "carrot": {"who":"b","say":"Once. It was a visitor. He was being polite. I have it in the data.","do":"laugh","shot":"close"},
-  "wallet": {"who":"a","say":"Look. Library. Fishing club. This one is from a video shop. The shop is gone, but I am a gold member.","do":"point","shot":"close"},
-  "growth": {"who":"b","say":"From nought points to one. If you ask another.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"You have one hundred points, and for a hundred points there is a job! No, seriously: yes. We want you. And we would like you to come back tomorrow."},{"who":"b","say":"Would you have come anyway? Do not answer. Let me enjoy it for a moment."}],
+  {
+   "id": "h_coffee",
+   "where": "demo",
+   "text": "A chart of coffee coupons: nine out of ten used. A colleague has drawn a sad face and written: \"By the people who buy coffee every Saturday anyway.\""
+  },
+  {
+   "id": "h_prom",
+   "where": "poster",
+   "text": "\"Points are promises.\" In small letters: \"Ricard still has 340 points at a petrol station that is now a bakery. He goes there every year and asks.\""
+  },
+  {
+   "id": "h_beer",
+   "where": "bar",
+   "text": "Somebody waves from a high table: \"Friday is beer tasting. And healthy snacks. Ornella says that the carrot sticks have the lowest repurchase rate she has ever seen.\""
+  },
+  {
+   "id": "h_purse",
+   "where": "desk",
+   "text": "Carme at the desk: \"Ricard's wallet does not close. If he shows it to you, do not blow on it.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Sorry, sorry, sit wherever there are no cards. I am looking for the one from the pharmacy. Twenty-three cards in one wallet! How many have you got? And which one do you really use?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "One. The bakery. They know my bread before I open my mouth, I would go there without a card.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "then": "bakery"
+     },
+     {
+      "text": "None. I am faithful to a supermarket that does not know I exist.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "faithful"
+     },
+     {
+      "text": "Eleven, and I use none of them. I think that is your problem, not mine.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "then": "eleven"
+     },
+     {
+      "text": "I find loyalty very important, in business as in life.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "craft": -1
+      },
+      "then": "life"
+     }
+    ]
+   },
+   "bakery": {
+    "who": "b",
+    "say": "There. She has a memory and a smile. We are trying to build that for four hundred shops, without the smile.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "faithful": {
+    "who": "b",
+    "say": "The saddest love story in retail. I see it every day, in a table with nine columns.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "eleven": {
+    "who": "a",
+    "say": "Eleven! And all at the bottom of the bag? ... Ornella, write that down. No, do not write it down, it hurts.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "life": {
+    "who": "b",
+    "say": "You have just earned five points. They expire tonight.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out if the coupon did anything",
+   "flag": "anyway"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A chain sends out coupons: twenty per cent off coffee. Nine out of ten are used! The marketing people open a bottle. Then I look at the takings from coffee: lower than before. What happened?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Who got them? If it was the people who buy coffee anyway, you gave away twenty per cent.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "anyway",
+      "then": "anyway"
+     },
+     {
+      "text": "The regulars used them. Send nothing to those, and one to somebody who drinks coffee but buys it elsewhere.",
+      "tone": "bold",
+      "secret": "h_coffee",
+      "add": {
+       "craft": 11,
+       "nerve": 2
+      },
+      "sets": [
+       "anyway",
+       "homework"
+      ],
+      "then": "else"
+     },
+     {
+      "text": "Nine out of ten is a great success. Do it again with tea.",
+      "tone": "safe",
+      "add": {
+       "craft": -5
+      },
+      "then": "tea"
+     },
+     {
+      "text": "The coffee was probably bad.",
+      "tone": "bluff",
+      "add": {
+       "craft": -4,
+       "fit": -3
+      },
+      "then": "bad"
+     }
+    ]
+   },
+   "anyway": {
+    "who": "b",
+    "say": "Yes. We paid people to do what they were on their way to do. With a letter, and a ribbon on it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "else": {
+    "who": "a",
+    "say": "And how do we know that they drink it? They buy filters! Filters, but no coffee! I could kiss that till.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "tea": {
+    "who": "b",
+    "say": "They did. Then with chocolate. By the end of spring everybody was very happy, and nobody was earning anything.",
+    "do": "think",
+    "shot": "close"
+   },
+   "bad": {
+    "who": "b",
+    "say": "It was from my city. Choose your next sentence with care.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "The till knows that somebody buys ice cream four evenings in a row. It does not know why. I do not know either, but I see it. Is that all right?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "To see it, yes, if they agreed to it. To let them feel that you saw it: no.",
+      "tone": "honest",
+      "add": {
+       "fit": 7,
+       "craft": 3
+      },
+      "then": "feel"
+     },
+     {
+      "text": "Ask yourself if you would read it out at the till. If not, it is nobody's business, yours included.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "aloud"
+     },
+     {
+      "text": "What flavour? I am asking for a friend. Four evenings in a row.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "flavour"
+     },
+     {
+      "text": "As long as the terms and conditions allow it.",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "fit": -4
+      },
+      "then": "terms"
+     }
+    ]
+   },
+   "feel": {
+    "who": "a",
+    "say": "We had a rule like that on the wall. Then came a poster about teamwork. I will hang the rule up again.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "aloud": {
+    "who": "b",
+    "say": "At the till, with a queue behind. That is a test I can use. ... I would have to delete two columns. Good.",
+    "do": "write",
+    "shot": "close"
+   },
+   "flavour": {
+    "who": "b",
+    "say": "Pistachio. That is all I am saying. Your friend has taste.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "terms": {
+    "who": "b",
+    "say": "Page fourteen. Nobody has reached it. There could be a recipe on it, nobody would know.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "And what would you like to know? For every good question there is a point. Do not laugh, somebody here is keeping the list.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Which client have you told that they do not need a loyalty programme?",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "told"
+     },
+     {
+      "text": "Does the bakery accept the points from the petrol station yet?",
+      "tone": "funny",
+      "secret": "h_prom",
+      "add": {
+       "fit": 9
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "petrol"
+     },
+     {
+      "text": "Has anybody ever taken a second carrot stick?",
+      "tone": "honest",
+      "secret": "h_beer",
+      "add": {
+       "fit": 7,
+       "craft": 1
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "carrot"
+     },
+     {
+      "text": "May I see the wallet? I promise not to blow.",
+      "tone": "funny",
+      "secret": "h_purse",
+      "add": {
+       "fit": 6,
+       "nerve": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "wallet"
+     },
+     {
+      "text": "Are there opportunities for growth?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -4
+      },
+      "then": "growth"
+     }
+    ]
+   },
+   "told": {
+    "who": "b",
+    "say": "One. Only shop in the valley. Where should people go? We told him to repair his doors. He sends us cheese.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "petrol": {
+    "who": "a",
+    "say": "Last year she gave me a croissant for them. Three hundred and forty points! It is the best rate I ever got.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "carrot": {
+    "who": "b",
+    "say": "Once. It was a visitor. He was being polite. I have it in the data.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "wallet": {
+    "who": "a",
+    "say": "Look. Library. Fishing club. This one is from a video shop. The shop is gone, but I am a gold member.",
+    "do": "point",
+    "shot": "close"
+   },
+   "growth": {
+    "who": "b",
+    "say": "From nought points to one. If you ask another.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "You have one hundred points, and for a hundred points there is a job! No, seriously: yes. We want you. And we would like you to come back tomorrow."
+  },
+  {
+   "who": "b",
+   "say": "Would you have come anyway? Do not answer. Let me enjoy it for a moment."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"No, for now. You believed the pretty number. Next time somebody says \"nine out of ten\", ask: of whom? It ruins every party, and it is our job.","why":"They liked you, but you believed the first good number."},
-  "fit": {"who":"a","say":"Your sums were right, and I still do not know where you buy your bread. We talk about people and their shopping all day long, one has to like it. It is a no. Come by for a beer.","why":"They believe that you can do the work. They missed your interest in people who shop."},
-  "nerve": {"who":"b","say":"A client with four hundred shops will tell you that the campaign was a triumph. You would have clapped. I need somebody who puts the glass down. Not today.","why":"You saw the problem, but you did not want to spoil the party."} },
+  "craft": {
+   "who": "b",
+   "say": "No, for now. You believed the pretty number. Next time somebody says \"nine out of ten\", ask: of whom? It ruins every party, and it is our job.",
+   "why": "They liked you, but you believed the first good number."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Your sums were right, and I still do not know where you buy your bread. We talk about people and their shopping all day long, one has to like it. It is a no. Come by for a beer.",
+   "why": "They believe that you can do the work. They missed your interest in people who shop."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "A client with four hundred shops will tell you that the campaign was a triumph. You would have clapped. I need somebody who puts the glass down. Not today.",
+   "why": "You saw the problem, but you did not want to spoil the party."
+  }
+ },
  "jobs": [
-  {"title":"Product Owner","url":"https://jobs.loyal.guru/jobs/8639081-product-owner","seen":"2026-12-25","team":"Product, Barcelona","family":"product","must":["writing SQL and digging into data","a background in engineering","tidy backlogs and documentation"],"duties":["Keep the backlog of the loyalty engine in order","Decide with retailers which dashboards they need"]},
-  {"title":"Customer Success Manager, France","url":"https://jobs.loyal.guru/jobs/8619497-customer-success-manager-france","seen":"2026-12-25","team":"Customer Success, hybrid in Barcelona","family":"customers","must":["five years with customers or in consulting","native French","reading data to guide a client's decisions"],"duties":["Bring a new client to the first useful result","Advise a chain on its next campaign"]},
-  {"title":"Client Director Italy, Loyalty & CRM (Retail & Grocery)","url":"https://jobs.loyal.guru/jobs/8494922-client-director-italy-loyalty-crm-retail-grocery","seen":"2026-12-25","team":"Customer Success, hybrid in Barcelona","family":"customers","must":["eight years in loyalty, CRM or customer success","having run loyalty programmes hands-on","business cases for senior directors"],"duties":["Plan the year with an Italian supermarket chain","Bring the voice of the Italian market to Product"]},
-  {"title":"Client Director, France & Spain","url":"https://jobs.loyal.guru/jobs/8619528-client-director-france-spain","seen":"2026-12-25","team":"Customer Success, hybrid in Barcelona","family":"customers","must":["eight years with customers or in consulting","three years in a senior leadership role","native French"],"duties":["Lead the client directors and their teams","Find out where customer work costs too much time"]} ]
+  {
+   "title": "Product Owner",
+   "url": "https://jobs.loyal.guru/jobs/8639081-product-owner",
+   "seen": "2026-12-25",
+   "team": "Product, Barcelona",
+   "family": "product",
+   "must": [
+    "writing SQL and digging into data",
+    "a background in engineering",
+    "tidy backlogs and documentation"
+   ],
+   "duties": [
+    "Keep the backlog of the loyalty engine in order",
+    "Decide with retailers which dashboards they need"
+   ]
+  },
+  {
+   "title": "Customer Success Manager, France",
+   "url": "https://jobs.loyal.guru/jobs/8619497-customer-success-manager-france",
+   "seen": "2026-12-25",
+   "team": "Customer Success, hybrid in Barcelona",
+   "family": "customers",
+   "must": [
+    "five years with customers or in consulting",
+    "native French",
+    "reading data to guide a client's decisions"
+   ],
+   "duties": [
+    "Bring a new client to the first useful result",
+    "Advise a chain on its next campaign"
+   ]
+  },
+  {
+   "title": "Client Director Italy, Loyalty & CRM (Retail & Grocery)",
+   "url": "https://jobs.loyal.guru/jobs/8494922-client-director-italy-loyalty-crm-retail-grocery",
+   "seen": "2026-12-25",
+   "team": "Customer Success, hybrid in Barcelona",
+   "family": "customers",
+   "must": [
+    "eight years in loyalty, CRM or customer success",
+    "having run loyalty programmes hands-on",
+    "business cases for senior directors"
+   ],
+   "duties": [
+    "Plan the year with an Italian supermarket chain",
+    "Bring the voice of the Italian market to Product"
+   ]
+  },
+  {
+   "title": "Client Director, France & Spain",
+   "url": "https://jobs.loyal.guru/jobs/8619528-client-director-france-spain",
+   "seen": "2026-12-25",
+   "team": "Customer Success, hybrid in Barcelona",
+   "family": "customers",
+   "must": [
+    "eight years with customers or in consulting",
+    "three years in a senior leadership role",
+    "native French"
+   ],
+   "duties": [
+    "Lead the client directors and their teams",
+    "Find out where customer work costs too much time"
+   ]
+  }
+ ],
+ "color": "#3542fc"
 }

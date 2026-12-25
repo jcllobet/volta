@@ -1,67 +1,470 @@
 {
- "id": "mitiga-solutions", "name": "Mitiga Solutions", "seen": "2026-12-25", "site": "https://www.mitigasolutions.com/", "room": "lab", "gift": "mug",
- "facts": [ "Calculates physical climate risks for places and whole portfolios (mitigasolutions.com)", "Born from the Barcelona Supercomputing Center (advert)", "Its product EarthScan looks from 1970 to 2100", "Customers are consultants, energy firms, banks and owners of buildings", "Climate models, AI and two decades of published research" ],
- "slots": { "product": "the risk report", "customer": "a warehouse owner in the Vallès", "customers": "asset managers", "mishap": "the map puts the warehouse in the sea" },
+ "id": "mitiga-solutions",
+ "name": "Mitiga Solutions",
+ "seen": "2026-12-25",
+ "site": "https://www.mitigasolutions.com/",
+ "room": "lab",
+ "gift": "mug",
+ "facts": [
+  "Calculates physical climate risks for places and whole portfolios (mitigasolutions.com)",
+  "Born from the Barcelona Supercomputing Center (advert)",
+  "Its product EarthScan looks from 1970 to 2100",
+  "Customers are consultants, energy firms, banks and owners of buildings",
+  "Climate models, AI and two decades of published research"
+ ],
+ "slots": {
+  "product": "the risk report",
+  "customer": "a warehouse owner in the Vallès",
+  "customers": "asset managers",
+  "mishap": "the map puts the warehouse in the sea"
+ },
  "people": {
-  "a": { "cast": "eng-pol", "name": "Biel Iborra", "title": "Runs science and delivery", "voice": { "gender": "m", "age": 33, "accent": "Tortosa", "mood": "serious, then suddenly not" } },
-  "b": { "cast": "office_man", "name": "Sergio Luque", "title": "Explains risk to banks", "voice": { "gender": "m", "age": 42, "accent": "Málaga", "mood": "elegant, sceptical, always without an umbrella" } } },
- "receptionist": { "cast": "student_f", "name": "Lola" },
- "posters": [ "1970 to 2100", "Ask the caretaker", "Low is not zero" ], "board": "Dry on the map, wet boots",
+  "a": {
+   "cast": "eng-pol",
+   "name": "Biel Iborra",
+   "title": "Runs science and delivery",
+   "voice": {
+    "gender": "m",
+    "age": 33,
+    "accent": "Tortosa",
+    "mood": "serious, then suddenly not"
+   }
+  },
+  "b": {
+   "cast": "office_man",
+   "name": "Sergio Luque",
+   "title": "Explains risk to banks",
+   "voice": {
+    "gender": "m",
+    "age": 42,
+    "accent": "Málaga",
+    "mood": "elegant, sceptical, always without an umbrella"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Lola"
+ },
+ "posters": [
+  "1970 to 2100",
+  "Ask the caretaker",
+  "Low is not zero"
+ ],
+ "board": "Dry on the map, wet boots",
  "goals": [],
  "hints": [
-  { "id": "h_zero", "where": "poster", "text": "\"Low is not zero.\" Someone has added in felt pen: \"And 'once in a hundred years' does not mean that we have ninety-nine left. Tell Sergio. Again.\"" },
-  { "id": "h_cellar", "where": "demo", "text": "The screen shows a warehouse: green, low risk. Next to it lies a photo from the site. A pencil line on the cellar wall, at knee height, and a date." },
-  { "id": "h_umbrella", "where": "desk", "text": "Lola at the desk: \"See the umbrella stand? Eleven people who calculate the climate until the year 2100, and it is empty. When it rains, they all look at me.\"" },
-  { "id": "h_granddad", "where": "bar", "text": "At the bar opposite: \"Biel's grandfather grew rice in the delta. He kept a notebook on the water, every day, for forty years. Biel typed all of it in. By hand.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Come in! We are having a small scandal. It is going to rain at noon. We have a supercomputer in the family, and nobody has brought an umbrella. What does that say about us?", "do": "point", "shot": "two", "options": [
-   { "text": "That knowing something and doing something are two different things. I suppose you live off that gap.", "tone": "honest", "add": { "craft": 4, "fit": 4 }, "then": "gap" },
-   { "text": "That Lola should be paid more.", "tone": "funny", "secret": "h_umbrella", "add": { "fit": 6, "nerve": 1 }, "sets": [ "laughed", "homework" ], "then": "lola" },
-   { "text": "That your report was good, and nobody at the table felt that it was meant for them.", "tone": "bold", "add": { "nerve": 4, "craft": 5 }, "then": "meant" },
-   { "text": "Forecasts are never one hundred per cent certain.", "tone": "safe", "add": { "craft": -3, "fit": -4 }, "then": "percent" }] },
-  "gap": { "who": "a", "say": "He has been trying to put that sentence into a presentation for a year. It always had four arrows. You needed none.", "do": "nod", "shot": "close" },
-  "lola": { "who": "b", "say": "She has told you! She rents them out. Two euros. She has a better business model than we do.", "do": "laugh", "shot": "close" },
-  "meant": { "who": "a", "say": "... That happens to us with banks, too. \"Interesting\", they say. And then they build the cellar.", "do": "think", "shot": "close" },
-  "percent": { "who": "b", "say": "No. This one is ninety-five. And I am wearing suede.", "do": "coffee", "shot": "close" } } },
- "case": { "goal": { "text": "Take the caretaker seriously", "flag": "boots" }, "nodes": {
-  "q": { "who": "a", "say": "A warehouse. Our model says: flood risk low. The customer is happy. Then the caretaker says on the phone: \"Low? I stand in the cellar in boots every autumn.\" Who is right?", "do": "point", "shot": "screen", "seconds": 22, "options": [
-   { "text": "Both, perhaps. The model sees the river. He sees the drain. I ask him for dates, and lay them beside the rain.", "tone": "honest", "add": { "craft": 10, "fit": 2 }, "sets": "boots", "then": "drain" },
-   { "text": "He is. And I would like to see the pencil line on the wall before the customer signs anything.", "tone": "bold", "secret": "h_cellar", "add": { "craft": 8, "nerve": 5 }, "sets": [ "boots", "homework" ], "then": "line" },
-   { "text": "The model. It has been calculated on a supercomputer.", "tone": "safe", "add": { "craft": -8 }, "then": "super" },
-   { "text": "I set the risk to medium. Then everybody is content.", "tone": "bluff", "add": { "craft": -7, "nerve": -3 }, "then": "medium" },
-   { "text": "The boots.", "tone": "funny", "add": { "fit": 3, "craft": 2 }, "sets": "laughed", "then": "only" }] },
-  "drain": { "who": "a", "say": "It was the drain. One square on our map is as big as a village, and he knows it by the centimetre. The two of them should have dinner together.", "do": "nod", "shot": "close" },
-  "line": { "who": "b", "say": "Six pencil lines, with the year. A man with a pencil, and he had more data on that cellar than anybody in Europe.", "do": "nod", "shot": "close" },
-  "super": { "who": "a", "say": "It has. And it is right about the river. It has never been in that cellar.", "do": "think", "shot": "close" },
-  "medium": { "who": "a", "say": "Then I would rather you wrote \"I do not know\". That one can work with. \"Medium\" is where things go to be forgotten.", "do": "frown", "shot": "close" },
-  "only": { "who": "b", "say": "Short and complete. We have reports of ninety pages that say less.", "do": "laugh", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "b", "say": "I tell a bank which valleys will be difficult in thirty years. That is my job, and it is right. And then perhaps the bank stops lending in that valley. Did I help anybody there?", "do": "lean", "shot": "close", "options": [
-   { "text": "Only if the valley hears it as well, and before the bank does. With what one can do about it.", "tone": "honest", "add": { "fit": 5, "craft": 5 }, "then": "valley" },
-   { "text": "Write on page one what it costs to make the place safer. Otherwise you sell the bank a reason to leave.", "tone": "bold", "add": { "nerve": 7, "craft": 3 }, "then": "page" },
-   { "text": "Your colleague's grandfather wrote down the water for forty years so that he could stay there. That is what the numbers are for.", "tone": "honest", "secret": "h_granddad", "add": { "fit": 8, "craft": 2 }, "sets": "homework", "then": "rice" },
-   { "text": "We deliver the data. What customers do with it is up to them.", "tone": "safe", "add": { "nerve": -5, "fit": -5 }, "then": "data" }] },
-  "valley": { "who": "a", "say": "Before the bank does. That is not in any contract. ... I do not mean that it is impossible. I mean that nobody has written it in yet.", "do": "think", "shot": "close" },
-  "page": { "who": "b", "say": "A reason to leave, or a list of repairs. The same number. Yes. I will steal that, and I will wear a tie with it.", "do": "nod", "shot": "close" },
-  "rice": { "who": "a", "say": "... He would have liked you. He would have asked if you can swim, and then he would have shown you the notebook.", "do": "nod", "shot": "close" },
-  "data": { "who": "b", "say": "I used to say that. It is a good sentence for the lift. It does not last for more than two floors.", "do": "coffee", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "a", "say": "Now you ask. If you want to know what the weather will be: the window is over there.", "do": "sit", "shot": "two", "options": [
-   { "text": "Where were you wrong, and how did you find out?", "tone": "bold", "add": { "nerve": 5, "craft": 5 }, "sets": "asked", "then": "wrong" },
-   { "text": "How do you explain \"once in a hundred years\" to somebody who had it twice in five?", "tone": "honest", "secret": "h_zero", "add": { "craft": 8, "fit": 1 }, "sets": [ "asked", "homework" ], "then": "hundred" },
-   { "text": "What does a customer do differently the day after they have read your report?", "tone": "honest", "add": { "craft": 5, "fit": 3 }, "sets": "asked", "then": "after" },
-   { "text": "Would you buy a flat in the year 2100?", "tone": "funny", "add": { "fit": 5 }, "sets": [ "laughed", "asked" ], "then": "flat" },
-   { "text": "What are your values as a company?", "tone": "safe", "add": { "nerve": -4, "fit": -4 }, "then": "values" }] },
-  "wrong": { "who": "a", "say": "Hail. We had it one valley too far to the left. A farmer sent us a photo with a ruler. He had put the ruler into the hail. I have it framed.", "do": "laugh", "shot": "close" },
-  "hundred": { "who": "b", "say": "With dice. A six can come twice. Then I let them throw. Nobody has ever forgotten it. I have lost nine dice to bankers.", "do": "laugh", "shot": "close" },
-  "after": { "who": "b", "say": "The best one moved his servers from the cellar to the first floor. One afternoon, four men and a trolley. That is the success story, that is all of it.", "do": "nod", "shot": "close" },
-  "flat": { "who": "a", "say": "Third floor, facing north, with a cellar that I never look into. ... I have thought about it too often.", "do": "laugh", "shot": "close" },
-  "values": { "who": "b", "say": "Between 1970 and 2100, one every hour. Would you like them as a spreadsheet?", "do": "laugh", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "We are confident. That is a technical term here, it is above ninety per cent. Welcome." }, { "who": "b", "say": "And it is raining. ... Lola! Three umbrellas, please. One of them for a colleague." } ],
+  {
+   "id": "h_zero",
+   "where": "poster",
+   "text": "\"Low is not zero.\" Someone has added in felt pen: \"And 'once in a hundred years' does not mean that we have ninety-nine left. Tell Sergio. Again.\""
+  },
+  {
+   "id": "h_cellar",
+   "where": "demo",
+   "text": "The screen shows a warehouse: green, low risk. Next to it lies a photo from the site. A pencil line on the cellar wall, at knee height, and a date."
+  },
+  {
+   "id": "h_umbrella",
+   "where": "desk",
+   "text": "Lola at the desk: \"See the umbrella stand? Eleven people who calculate the climate until the year 2100, and it is empty. When it rains, they all look at me.\""
+  },
+  {
+   "id": "h_granddad",
+   "where": "bar",
+   "text": "At the bar opposite: \"Biel's grandfather grew rice in the delta. He kept a notebook on the water, every day, for forty years. Biel typed all of it in. By hand.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Come in! We are having a small scandal. It is going to rain at noon. We have a supercomputer in the family, and nobody has brought an umbrella. What does that say about us?",
+    "do": "point",
+    "shot": "two",
+    "options": [
+     {
+      "text": "That knowing something and doing something are two different things. I suppose you live off that gap.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 4
+      },
+      "then": "gap"
+     },
+     {
+      "text": "That Lola should be paid more.",
+      "tone": "funny",
+      "secret": "h_umbrella",
+      "add": {
+       "fit": 6,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "lola"
+     },
+     {
+      "text": "That your report was good, and nobody at the table felt that it was meant for them.",
+      "tone": "bold",
+      "add": {
+       "nerve": 4,
+       "craft": 5
+      },
+      "then": "meant"
+     },
+     {
+      "text": "Forecasts are never one hundred per cent certain.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -4
+      },
+      "then": "percent"
+     }
+    ]
+   },
+   "gap": {
+    "who": "a",
+    "say": "He has been trying to put that sentence into a presentation for a year. It always had four arrows. You needed none.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "lola": {
+    "who": "b",
+    "say": "She has told you! She rents them out. Two euros. She has a better business model than we do.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "meant": {
+    "who": "a",
+    "say": "... That happens to us with banks, too. \"Interesting\", they say. And then they build the cellar.",
+    "do": "think",
+    "shot": "close"
+   },
+   "percent": {
+    "who": "b",
+    "say": "No. This one is ninety-five. And I am wearing suede.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Take the caretaker seriously",
+   "flag": "boots"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A warehouse. Our model says: flood risk low. The customer is happy. Then the caretaker says on the phone: \"Low? I stand in the cellar in boots every autumn.\" Who is right?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "Both, perhaps. The model sees the river. He sees the drain. I ask him for dates, and lay them beside the rain.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": "boots",
+      "then": "drain"
+     },
+     {
+      "text": "He is. And I would like to see the pencil line on the wall before the customer signs anything.",
+      "tone": "bold",
+      "secret": "h_cellar",
+      "add": {
+       "craft": 8,
+       "nerve": 5
+      },
+      "sets": [
+       "boots",
+       "homework"
+      ],
+      "then": "line"
+     },
+     {
+      "text": "The model. It has been calculated on a supercomputer.",
+      "tone": "safe",
+      "add": {
+       "craft": -8
+      },
+      "then": "super"
+     },
+     {
+      "text": "I set the risk to medium. Then everybody is content.",
+      "tone": "bluff",
+      "add": {
+       "craft": -7,
+       "nerve": -3
+      },
+      "then": "medium"
+     },
+     {
+      "text": "The boots.",
+      "tone": "funny",
+      "add": {
+       "fit": 3,
+       "craft": 2
+      },
+      "sets": "laughed",
+      "then": "only"
+     }
+    ]
+   },
+   "drain": {
+    "who": "a",
+    "say": "It was the drain. One square on our map is as big as a village, and he knows it by the centimetre. The two of them should have dinner together.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "line": {
+    "who": "b",
+    "say": "Six pencil lines, with the year. A man with a pencil, and he had more data on that cellar than anybody in Europe.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "super": {
+    "who": "a",
+    "say": "It has. And it is right about the river. It has never been in that cellar.",
+    "do": "think",
+    "shot": "close"
+   },
+   "medium": {
+    "who": "a",
+    "say": "Then I would rather you wrote \"I do not know\". That one can work with. \"Medium\" is where things go to be forgotten.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "only": {
+    "who": "b",
+    "say": "Short and complete. We have reports of ninety pages that say less.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "I tell a bank which valleys will be difficult in thirty years. That is my job, and it is right. And then perhaps the bank stops lending in that valley. Did I help anybody there?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Only if the valley hears it as well, and before the bank does. With what one can do about it.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 5
+      },
+      "then": "valley"
+     },
+     {
+      "text": "Write on page one what it costs to make the place safer. Otherwise you sell the bank a reason to leave.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 3
+      },
+      "then": "page"
+     },
+     {
+      "text": "Your colleague's grandfather wrote down the water for forty years so that he could stay there. That is what the numbers are for.",
+      "tone": "honest",
+      "secret": "h_granddad",
+      "add": {
+       "fit": 8,
+       "craft": 2
+      },
+      "sets": "homework",
+      "then": "rice"
+     },
+     {
+      "text": "We deliver the data. What customers do with it is up to them.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -5
+      },
+      "then": "data"
+     }
+    ]
+   },
+   "valley": {
+    "who": "a",
+    "say": "Before the bank does. That is not in any contract. ... I do not mean that it is impossible. I mean that nobody has written it in yet.",
+    "do": "think",
+    "shot": "close"
+   },
+   "page": {
+    "who": "b",
+    "say": "A reason to leave, or a list of repairs. The same number. Yes. I will steal that, and I will wear a tie with it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "rice": {
+    "who": "a",
+    "say": "... He would have liked you. He would have asked if you can swim, and then he would have shown you the notebook.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "data": {
+    "who": "b",
+    "say": "I used to say that. It is a good sentence for the lift. It does not last for more than two floors.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now you ask. If you want to know what the weather will be: the window is over there.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Where were you wrong, and how did you find out?",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 5
+      },
+      "sets": "asked",
+      "then": "wrong"
+     },
+     {
+      "text": "How do you explain \"once in a hundred years\" to somebody who had it twice in five?",
+      "tone": "honest",
+      "secret": "h_zero",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "hundred"
+     },
+     {
+      "text": "What does a customer do differently the day after they have read your report?",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "sets": "asked",
+      "then": "after"
+     },
+     {
+      "text": "Would you buy a flat in the year 2100?",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": [
+       "laughed",
+       "asked"
+      ],
+      "then": "flat"
+     },
+     {
+      "text": "What are your values as a company?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -4
+      },
+      "then": "values"
+     }
+    ]
+   },
+   "wrong": {
+    "who": "a",
+    "say": "Hail. We had it one valley too far to the left. A farmer sent us a photo with a ruler. He had put the ruler into the hail. I have it framed.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hundred": {
+    "who": "b",
+    "say": "With dice. A six can come twice. Then I let them throw. Nobody has ever forgotten it. I have lost nine dice to bankers.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "after": {
+    "who": "b",
+    "say": "The best one moved his servers from the cellar to the first floor. One afternoon, four men and a trolley. That is the success story, that is all of it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "flat": {
+    "who": "a",
+    "say": "Third floor, facing north, with a cellar that I never look into. ... I have thought about it too often.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "values": {
+    "who": "b",
+    "say": "Between 1970 and 2100, one every hour. Would you like them as a spreadsheet?",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "We are confident. That is a technical term here, it is above ninety per cent. Welcome."
+  },
+  {
+   "who": "b",
+   "say": "And it is raining. ... Lola! Three umbrellas, please. One of them for a colleague."
+  }
+ ],
  "failed": {
-  "craft": { "who": "a", "say": "No, not today. You believed the map because it was a nice green. Find one number in your own life that everybody trusts, and go and measure it. Then come back.", "why": "They liked you, but you trusted the map more than the man in boots." },
-  "fit": { "who": "b", "say": "You were precise with me and a little cool. I bring people bad news about places they love. For that one needs warmth. I missed it, and I am sorry.", "why": "They believe your numbers. They did not hear how you would tell somebody the hard ones." },
-  "nerve": { "who": "a", "say": "When it got uncomfortable, you went to the middle. \"Medium\", so to speak. Here one has to say \"I do not know\" or \"move out\". Not yet.", "why": "They needed a clear answer, and you kept to the safe middle." } },
+  "craft": {
+   "who": "a",
+   "say": "No, not today. You believed the map because it was a nice green. Find one number in your own life that everybody trusts, and go and measure it. Then come back.",
+   "why": "They liked you, but you trusted the map more than the man in boots."
+  },
+  "fit": {
+   "who": "b",
+   "say": "You were precise with me and a little cool. I bring people bad news about places they love. For that one needs warmth. I missed it, and I am sorry.",
+   "why": "They believe your numbers. They did not hear how you would tell somebody the hard ones."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "When it got uncomfortable, you went to the middle. \"Medium\", so to speak. Here one has to say \"I do not know\" or \"move out\". Not yet.",
+   "why": "They needed a clear answer, and you kept to the safe middle."
+  }
+ },
  "jobs": [
-  { "title": "Marketing Director", "url": "https://careers.mitigasolutions.com/jobs/8756880-marketing-director", "seen": "2026-12-25", "team": "Marketing, Barcelona", "family": "marketing", "must": [ "building and leading a marketing team", "finding business customers in a planned way", "explaining science so that somebody buys it" ], "duties": [ "Shape how the market understands climate risk", "Plan campaigns for banks, insurers and energy firms" ] } ]
+  {
+   "title": "Marketing Director",
+   "url": "https://careers.mitigasolutions.com/jobs/8756880-marketing-director",
+   "seen": "2026-12-25",
+   "team": "Marketing, Barcelona",
+   "family": "marketing",
+   "must": [
+    "building and leading a marketing team",
+    "finding business customers in a planned way",
+    "explaining science so that somebody buys it"
+   ],
+   "duties": [
+    "Shape how the market understands climate risk",
+    "Plan campaigns for banks, insurers and energy firms"
+   ]
+  }
+ ],
+ "color": "#24364f"
 }

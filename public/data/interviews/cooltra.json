@@ -1,65 +1,464 @@
 {
- "id": "cooltra", "name": "Cooltra", "seen": "2026-12-25", "site": "https://cooltra.com/es/", "room": "garden", "gift": "cap",
- "facts": ["Scooters and e-bikes by the minute, the day and the month (cooltra.com)","Shared scooters and bikes are all electric (home page)","The office is at Norrsken, by the beach: three days there, two at home (advert)","Half price for the staff on Cooltra services (advert)"],
- "slots": {"product":"the scooter app","customer":"a commuter in Poblenou","customers":"riders","mishap":"the scooter starts and the helmet box stays shut"},
+ "id": "cooltra",
+ "name": "Cooltra",
+ "seen": "2026-12-25",
+ "site": "https://cooltra.com/es/",
+ "room": "garden",
+ "gift": "cap",
+ "facts": [
+  "Scooters and e-bikes by the minute, the day and the month (cooltra.com)",
+  "Shared scooters and bikes are all electric (home page)",
+  "The office is at Norrsken, by the beach: three days there, two at home (advert)",
+  "Half price for the staff on Cooltra services (advert)"
+ ],
+ "slots": {
+  "product": "the scooter app",
+  "customer": "a commuter in Poblenou",
+  "customers": "riders",
+  "mishap": "the scooter starts and the helmet box stays shut"
+ },
  "people": {
-  "a": {"cast":"student_m","name":"Jordi Casajuana","title":"Runs the city from the beach office","voice":{"gender":"m","age":32,"accent":"Barceloneta","mood":"tanned, restless, talks with his hands"}},
-  "b": {"cast":"eng_man","name":"Moussa Diouf","title":"Swaps the batteries at night","voice":{"gender":"m","age":40,"accent":"Dakar, long in Badalona","mood":"broad smile, knows every street"}} },
- "receptionist": {"cast":"office_woman","name":"Nerea"},
- "posters": ["Both mirrors, please","It rolls downhill","Helmet hair is hair"], "board": "Who rides uphill?",
+  "a": {
+   "cast": "student_m",
+   "name": "Jordi Casajuana",
+   "title": "Runs the city from the beach office",
+   "voice": {
+    "gender": "m",
+    "age": 32,
+    "accent": "Barceloneta",
+    "mood": "tanned, restless, talks with his hands"
+   }
+  },
+  "b": {
+   "cast": "eng_man",
+   "name": "Moussa Diouf",
+   "title": "Swaps the batteries at night",
+   "voice": {
+    "gender": "m",
+    "age": 40,
+    "accent": "Dakar, long in Badalona",
+    "mood": "broad smile, knows every street"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Nerea"
+ },
+ "posters": [
+  "Both mirrors, please",
+  "It rolls downhill",
+  "Helmet hair is hair"
+ ],
+ "board": "Who rides uphill?",
  "goals": [],
  "hints": [
-  {"id":"h_full","where":"demo","text":"A map of the city at half past eight. A thick swarm of dots along the sea. Up in Horta there are three dots, and all three have an empty battery."},
-  {"id":"h_box","where":"desk","text":"Nerea at the desk is sorting a crate: \"Left in the helmet boxes this month. One shoe, a cactus, a wedding speech. The speech was good. We rang him.\""},
-  {"id":"h_carmel","where":"bar","text":"At the bar somebody is wiping rain from a visor: \"Moussa never needs a map. In Carmel he knows which doorbell to ring when a scooter is stuck behind a gate.\""},
-  {"id":"h_hill","where":"poster","text":"\"It rolls downhill.\" Added in pen: \"So does everybody. Reward whoever rides up. M.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"a","say":"Sorry, we smell of rain. Take a helmet, no, the other one, that one has a story. You found us! How did you get here?","do":"stand shake","shot":"wide","options": [
-   {"text":"On one of yours. The left mirror showed me my own shoulder the whole way.","tone":"honest","add":{"craft":5,"fit":3},"then":"mirror"},
-   {"text":"On foot, along the beach. I wanted to see how many of yours were lying about.","tone":"bold","add":{"craft":5,"nerve":5},"then":"foot"},
-   {"text":"By underground. I hope that is not a sacking offence yet.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"metro"},
-   {"text":"Your brand has accompanied me for a long time.","tone":"safe","add":{"craft":-3,"fit":-8,"nerve":-2},"then":"brand"} ]},
-  "mirror": {"who":"b","say":"Which one? The number? ... I know her. She is always like that after Joan de Borbó. The wind.","do":"laugh","shot":"close"},
-  "foot": {"who":"a","say":"And? ... Two. Moussa, two. All right, that is better than Sunday.","do":"think","shot":"two"},
-  "metro": {"who":"b","say":"I take the underground, too. After nine hours of scooters one wants to sit next to somebody.","do":"laugh","shot":"close"},
-  "brand": {"who":"b","say":"A brand does not take anybody along. A scooter does.","do":"coffee","shot":"close"} } },
- "case": { "goal": {"text":"Get the scooters back up the hill","flag":"up"}, "nodes": {
-  "q": {"who":"b","say":"Half past eight. Everybody has ridden down to the sea. Two hundred scooters on the beach, and in Horta people are standing there looking at an app with nothing in it. My van takes eight. What do we do?","do":"point","shot":"screen","seconds":20,"options": [
-   {"text":"Pay people for riding up. A few minutes free for everybody who parks above the Ronda.","tone":"bold","secret":"h_hill","add":{"craft":11,"fit":1,"nerve":2},"sets":["up","homework"],"then":"pay"},
-   {"text":"The van goes at five, before they need it, and only to the three streets that run empty first.","tone":"honest","add":{"craft":8,"fit":1,"nerve":1},"sets":"up","then":"five"},
-   {"text":"Buy two hundred more, for Horta.","tone":"bluff","add":{"craft":-7,"fit":-2,"nerve":-1},"then":"more"},
-   {"text":"Tilt the city.","tone":"funny","add":{"craft":-1,"fit":5},"sets":"laughed","then":"tilt"} ]},
-  "pay": {"who":"b","say":"That is what I wrote on the poster! Two years ago! Jordi, somebody has read the poster!","do":"laugh","shot":"two"},
-  "five": {"who":"b","say":"At five I am alone with the bakers. Yes. Four streets, but I will let that pass. I shall show you the fourth.","do":"nod","shot":"close"},
-  "more": {"who":"a","say":"By half past nine they are on the beach as well. Then we have four hundred, and a letter from the harbour.","do":"frown","shot":"close"},
-  "tilt": {"who":"a","say":"We asked the city council. There is a form for it.","do":"laugh","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"a","say":"A neighbour comes down here every month. Very polite. She says: your scooters stand in front of my door, and I have a pushchair. And she is right. What do you tell her?","do":"lean","shot":"over","options": [
-   {"text":"Go there with her, look at the pavement, and take that corner out of the app the same day.","tone":"honest","add":{"craft":4,"fit":6},"then":"corner"},
-   {"text":"That she is right. And then I would show that sentence to everybody who works here.","tone":"bold","add":{"fit":3,"nerve":8},"then":"right"},
-   {"text":"That we comply with all the regulations.","tone":"safe","add":{"craft":-3,"fit":-9,"nerve":-3},"then":"comply"},
-   {"text":"That she could have one for the pushchair, with a side car.","tone":"funny","add":{"craft":-1,"fit":5},"sets":"laughed","then":"side"} ]},
-  "corner": {"who":"b","say":"That was Carrer de Sant Carles. I did it with a piece of chalk. She brought me a coffee, and showed me two more corners.","do":"nod","shot":"close"},
-  "right": {"who":"a","say":"It hangs in the kitchen. \"She is right\", with the date. New people ask who she is. It is the best question of their first week.","do":"nod","shot":"close"},
-  "comply": {"who":"b","say":"She knows the regulations better than we do. She wrote one of them.","do":"laugh","shot":"close"},
-  "side": {"who":"b","say":"I have thought about that. Seriously. I have a drawing.","do":"think","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"b","say":"Now ask. Quickly, before Jordi shows you his photographs of parked scooters.","do":"laugh sit","shot":"two","options": [
-   {"text":"How did the man manage, without his wedding speech?","tone":"funny","secret":"h_box","add":{"craft":1,"fit":9},"sets":["asked","laughed","homework"],"then":"speech"},
-   {"text":"Which doorbell do you ring in Carmel?","tone":"honest","secret":"h_carmel","add":{"craft":3,"fit":7},"sets":["asked","homework"],"then":"bell"},
-   {"text":"The three up in Horta were flat. Who decides whether you go for the battery or for the beach first?","tone":"honest","secret":"h_full","add":{"craft":8,"fit":2,"nerve":1},"sets":["asked","homework"],"then":"flat"},
-   {"text":"What do the people on the street know that the office does not want to hear?","tone":"bold","add":{"craft":2,"fit":2,"nerve":6},"sets":"asked","then":"street"},
-   {"text":"Can I work from the beach?","tone":"safe","add":{"craft":-5,"fit":-3,"nerve":-3},"then":"beach"} ]},
-  "speech": {"who":"a","say":"We read it to him over the phone, ten minutes before. Nerea did, with feeling. He says that everybody cried, and nobody knew about us.","do":"laugh","shot":"close"},
-  "bell": {"who":"b","say":"Third floor, second door. A gentleman with a parrot. He has the key to the gate. I bring sunflower seeds.","do":"nod","shot":"close"},
-  "flat": {"who":"b","say":"I do. By law it is him, by night it is me. A flat one in Horta helps nobody. A full one on the beach helps itself.","do":"nod","shot":"close"},
-  "street": {"who":"b","say":"That rain is not a number, it is wet. When it rains, nobody in the office should ring us and ask where we are.","do":"think","shot":"close"},
-  "beach": {"who":"a","say":"You can see it from your desk. That is worse, believe me.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"Get on! Yes. Both of us. You have a desk with a view of the sea, and from today half price, so please bring them back up the hill."},{"who":"b","say":"And the helmet, keep it. Its story is yours now. I will tell you one day, uphill."}],
+  {
+   "id": "h_full",
+   "where": "demo",
+   "text": "A map of the city at half past eight. A thick swarm of dots along the sea. Up in Horta there are three dots, and all three have an empty battery."
+  },
+  {
+   "id": "h_box",
+   "where": "desk",
+   "text": "Nerea at the desk is sorting a crate: \"Left in the helmet boxes this month. One shoe, a cactus, a wedding speech. The speech was good. We rang him.\""
+  },
+  {
+   "id": "h_carmel",
+   "where": "bar",
+   "text": "At the bar somebody is wiping rain from a visor: \"Moussa never needs a map. In Carmel he knows which doorbell to ring when a scooter is stuck behind a gate.\""
+  },
+  {
+   "id": "h_hill",
+   "where": "poster",
+   "text": "\"It rolls downhill.\" Added in pen: \"So does everybody. Reward whoever rides up. M.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Sorry, we smell of rain. Take a helmet, no, the other one, that one has a story. You found us! How did you get here?",
+    "do": "stand shake",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "On one of yours. The left mirror showed me my own shoulder the whole way.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "then": "mirror"
+     },
+     {
+      "text": "On foot, along the beach. I wanted to see how many of yours were lying about.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 5
+      },
+      "then": "foot"
+     },
+     {
+      "text": "By underground. I hope that is not a sacking offence yet.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "metro"
+     },
+     {
+      "text": "Your brand has accompanied me for a long time.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -8,
+       "nerve": -2
+      },
+      "then": "brand"
+     }
+    ]
+   },
+   "mirror": {
+    "who": "b",
+    "say": "Which one? The number? ... I know her. She is always like that after Joan de Borbó. The wind.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "foot": {
+    "who": "a",
+    "say": "And? ... Two. Moussa, two. All right, that is better than Sunday.",
+    "do": "think",
+    "shot": "two"
+   },
+   "metro": {
+    "who": "b",
+    "say": "I take the underground, too. After nine hours of scooters one wants to sit next to somebody.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "brand": {
+    "who": "b",
+    "say": "A brand does not take anybody along. A scooter does.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get the scooters back up the hill",
+   "flag": "up"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Half past eight. Everybody has ridden down to the sea. Two hundred scooters on the beach, and in Horta people are standing there looking at an app with nothing in it. My van takes eight. What do we do?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Pay people for riding up. A few minutes free for everybody who parks above the Ronda.",
+      "tone": "bold",
+      "secret": "h_hill",
+      "add": {
+       "craft": 11,
+       "fit": 1,
+       "nerve": 2
+      },
+      "sets": [
+       "up",
+       "homework"
+      ],
+      "then": "pay"
+     },
+     {
+      "text": "The van goes at five, before they need it, and only to the three streets that run empty first.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 1,
+       "nerve": 1
+      },
+      "sets": "up",
+      "then": "five"
+     },
+     {
+      "text": "Buy two hundred more, for Horta.",
+      "tone": "bluff",
+      "add": {
+       "craft": -7,
+       "fit": -2,
+       "nerve": -1
+      },
+      "then": "more"
+     },
+     {
+      "text": "Tilt the city.",
+      "tone": "funny",
+      "add": {
+       "craft": -1,
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "tilt"
+     }
+    ]
+   },
+   "pay": {
+    "who": "b",
+    "say": "That is what I wrote on the poster! Two years ago! Jordi, somebody has read the poster!",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "five": {
+    "who": "b",
+    "say": "At five I am alone with the bakers. Yes. Four streets, but I will let that pass. I shall show you the fourth.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "more": {
+    "who": "a",
+    "say": "By half past nine they are on the beach as well. Then we have four hundred, and a letter from the harbour.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "tilt": {
+    "who": "a",
+    "say": "We asked the city council. There is a form for it.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A neighbour comes down here every month. Very polite. She says: your scooters stand in front of my door, and I have a pushchair. And she is right. What do you tell her?",
+    "do": "lean",
+    "shot": "over",
+    "options": [
+     {
+      "text": "Go there with her, look at the pavement, and take that corner out of the app the same day.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 6
+      },
+      "then": "corner"
+     },
+     {
+      "text": "That she is right. And then I would show that sentence to everybody who works here.",
+      "tone": "bold",
+      "add": {
+       "fit": 3,
+       "nerve": 8
+      },
+      "then": "right"
+     },
+     {
+      "text": "That we comply with all the regulations.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -9,
+       "nerve": -3
+      },
+      "then": "comply"
+     },
+     {
+      "text": "That she could have one for the pushchair, with a side car.",
+      "tone": "funny",
+      "add": {
+       "craft": -1,
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "side"
+     }
+    ]
+   },
+   "corner": {
+    "who": "b",
+    "say": "That was Carrer de Sant Carles. I did it with a piece of chalk. She brought me a coffee, and showed me two more corners.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "right": {
+    "who": "a",
+    "say": "It hangs in the kitchen. \"She is right\", with the date. New people ask who she is. It is the best question of their first week.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "comply": {
+    "who": "b",
+    "say": "She knows the regulations better than we do. She wrote one of them.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "side": {
+    "who": "b",
+    "say": "I have thought about that. Seriously. I have a drawing.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now ask. Quickly, before Jordi shows you his photographs of parked scooters.",
+    "do": "laugh sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "How did the man manage, without his wedding speech?",
+      "tone": "funny",
+      "secret": "h_box",
+      "add": {
+       "craft": 1,
+       "fit": 9
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "speech"
+     },
+     {
+      "text": "Which doorbell do you ring in Carmel?",
+      "tone": "honest",
+      "secret": "h_carmel",
+      "add": {
+       "craft": 3,
+       "fit": 7
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "bell"
+     },
+     {
+      "text": "The three up in Horta were flat. Who decides whether you go for the battery or for the beach first?",
+      "tone": "honest",
+      "secret": "h_full",
+      "add": {
+       "craft": 8,
+       "fit": 2,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "flat"
+     },
+     {
+      "text": "What do the people on the street know that the office does not want to hear?",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "fit": 2,
+       "nerve": 6
+      },
+      "sets": "asked",
+      "then": "street"
+     },
+     {
+      "text": "Can I work from the beach?",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -3,
+       "nerve": -3
+      },
+      "then": "beach"
+     }
+    ]
+   },
+   "speech": {
+    "who": "a",
+    "say": "We read it to him over the phone, ten minutes before. Nerea did, with feeling. He says that everybody cried, and nobody knew about us.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bell": {
+    "who": "b",
+    "say": "Third floor, second door. A gentleman with a parrot. He has the key to the gate. I bring sunflower seeds.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "flat": {
+    "who": "b",
+    "say": "I do. By law it is him, by night it is me. A flat one in Horta helps nobody. A full one on the beach helps itself.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "street": {
+    "who": "b",
+    "say": "That rain is not a number, it is wet. When it rains, nobody in the office should ring us and ask where we are.",
+    "do": "think",
+    "shot": "close"
+   },
+   "beach": {
+    "who": "a",
+    "say": "You can see it from your desk. That is worse, believe me.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Get on! Yes. Both of us. You have a desk with a view of the sea, and from today half price, so please bring them back up the hill."
+  },
+  {
+   "who": "b",
+   "say": "And the helmet, keep it. Its story is yours now. I will tell you one day, uphill."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"Not today, my friend. You wanted to push the hill. One has to know why people roll. Ride one whole day with me, from five o'clock. Then you will know, and then we talk.","why":"They liked having you there, but you moved scooters without asking why they roll."},
-  "fit": {"who":"a","say":"It is a no. You had a plan for the scooters, and it was good. You had none for the lady with the pushchair. She will be here again next month.","why":"They trust your plan. They missed the people on the pavement in it."},
-  "nerve": {"who":"a","say":"No, not yet. Here everybody talks at once, in the wind. Somebody with a good idea has to raise their voice. You had one, I think. You swallowed it.","why":"They suspected a good idea in you, but you did not say it loudly."} },
+  "craft": {
+   "who": "b",
+   "say": "Not today, my friend. You wanted to push the hill. One has to know why people roll. Ride one whole day with me, from five o'clock. Then you will know, and then we talk.",
+   "why": "They liked having you there, but you moved scooters without asking why they roll."
+  },
+  "fit": {
+   "who": "a",
+   "say": "It is a no. You had a plan for the scooters, and it was good. You had none for the lady with the pushchair. She will be here again next month.",
+   "why": "They trust your plan. They missed the people on the pavement in it."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "No, not yet. Here everybody talks at once, in the wind. Somebody with a good idea has to raise their voice. You had one, I think. You swallowed it.",
+   "why": "They suspected a good idea in you, but you did not say it loudly."
+  }
+ },
  "jobs": [
-  {"title":"People & Culture Generalist (temporal, 6 meses)","url":"https://jobs.cooltra.com/jobs/6134529-people-culture-generalist-temporal-6-meses","seen":"2026-12-25","team":"People, three days by the beach, two at home","family":"people","must":["two or three years as a generalist in HR","a good grip of labour law","a calm hand in difficult conversations"],"duties":["Advise managers and staff on leave, pay and conflicts","Hire all over Spain and look after the first days"]} ]
+  {
+   "title": "People & Culture Generalist (temporal, 6 meses)",
+   "url": "https://jobs.cooltra.com/jobs/6134529-people-culture-generalist-temporal-6-meses",
+   "seen": "2026-12-25",
+   "team": "People, three days by the beach, two at home",
+   "family": "people",
+   "must": [
+    "two or three years as a generalist in HR",
+    "a good grip of labour law",
+    "a calm hand in difficult conversations"
+   ],
+   "duties": [
+    "Advise managers and staff on leave, pay and conflicts",
+    "Hire all over Spain and look after the first days"
+   ]
+  }
+ ],
+ "color": "#0384f1"
 }

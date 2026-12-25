@@ -1,65 +1,452 @@
 {
- "id": "caterina-house", "name": "caterina house", "seen": "2026-12-25", "site": "https://caterina.house/", "room": "garden", "gift": "mug",
- "facts": ["Furnished flats for companies and long stays, ten buildings in Barcelona and ten in Madrid (caterina.house)", "Joined with Badi; about 35 people in the offices of Madrid and Barcelona (Sales Internship advert)", "Guests move in without buying anything: ready-to-move-in apartments (caterina.house)"],
- "slots": {"product": "the furnished flat", "customer": "an engineer who is staying for three months", "customers": "long-stay guests", "mishap": "the door code arrives an hour after the guest"},
+ "id": "caterina-house",
+ "name": "caterina house",
+ "seen": "2026-12-25",
+ "site": "https://caterina.house/",
+ "room": "garden",
+ "gift": "mug",
+ "facts": [
+  "Furnished flats for companies and long stays, ten buildings in Barcelona and ten in Madrid (caterina.house)",
+  "Joined with Badi; about 35 people in the offices of Madrid and Barcelona (Sales Internship advert)",
+  "Guests move in without buying anything: ready-to-move-in apartments (caterina.house)"
+ ],
+ "slots": {
+  "product": "the furnished flat",
+  "customer": "an engineer who is staying for three months",
+  "customers": "long-stay guests",
+  "mishap": "the door code arrives an hour after the guest"
+ },
  "people": {
-  "a": {"cast": "puffer_woman", "name": "Carlota Anglada", "title": "Runs the Barcelona buildings", "voice": {"gender": "f", "age": 38, "accent": "Barcelona", "mood": "cheerful, always counting forks"}},
-  "b": {"cast": "dad", "name": "Ramon Bosch", "title": "Gets the flats ready", "voice": {"gender": "m", "age": 52, "accent": "Sants", "mood": "unhurried, sees every crooked picture"}} },
- "receptionist": {"cast": "office_man", "name": "Lluc"},
- "posters": ["Six forks. Count them.", "The bed comes first", "Whose umbrella is it?"], "board": "Out at ten, in at three",
+  "a": {
+   "cast": "hs-lena",
+   "name": "Carlota Anglada",
+   "title": "Runs the Barcelona buildings",
+   "voice": {
+    "gender": "f",
+    "age": 38,
+    "accent": "Barcelona",
+    "mood": "cheerful, always counting forks"
+   }
+  },
+  "b": {
+   "cast": "dad",
+   "name": "Ramon Bosch",
+   "title": "Gets the flats ready",
+   "voice": {
+    "gender": "m",
+    "age": 52,
+    "accent": "Sants",
+    "mood": "unhurried, sees every crooked picture"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_man",
+  "name": "Lluc"
+ },
+ "posters": [
+  "Six forks. Count them.",
+  "The bed comes first",
+  "Whose umbrella is it?"
+ ],
+ "board": "Out at ten, in at three",
  "goals": [],
  "hints": [
-  {"id": "h_forks", "where": "poster", "text": "\"Six forks. Count them.\" A tally sheet hangs below. In every flat one teaspoon is missing. In flat 4B there are eleven."},
-  {"id": "h_photo", "where": "demo", "text": "On the table two photos of the same living room, one bright and huge, one honest. On the honest one it says: \"This one. Then nobody is disappointed at the door.\""},
-  {"id": "h_ramon", "where": "desk", "text": "Lluc at the desk: \"Before a guest comes, Ramon lies down on the bed with his shoes off and looks at the ceiling. Two minutes. He says that is where they will spend the first night worrying.\""},
-  {"id": "h_lamp", "where": "bar", "text": "At the bar two people are talking about a guest: \"She only stayed for three months, and she cried when she gave the lamp back. Carlota sent her the lamp.\""} ],
- "hello": { "nodes": {
-  "q": {"who": "b", "say": "Would you hold this end, please? It is a sofa bed. It has been in the way since eight. The instructions have four pictures, and in the last one everybody is smiling.", "do": "sit", "shot": "wide", "options": [
-   {"text": "Wait, there is a lever down there. If we lift it first, it goes by itself.", "tone": "honest", "add": {"craft": 6, "fit": 4}, "then": "lever"},
-   {"text": "A question before I lift: would you sleep on it? If not, let us carry it out.", "tone": "bold", "add": {"nerve": 5, "fit": 3}, "then": "out"},
-   {"text": "I will take over the smiling from picture four. You do one to three.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "smile"},
-   {"text": "Should an expert not do that?", "tone": "safe", "add": {"fit": -3, "nerve": -3}, "then": "expert"}] },
-  "lever": {"who": "b", "say": "... Forty minutes. Forty minutes, Carlota, and then somebody comes in from the street with a lever.", "do": "nod", "shot": "close"},
-  "out": {"who": "a", "say": "I slept on it once. For quality control. I am still standing a little bit to the left.", "do": "laugh", "shot": "close"},
-  "smile": {"who": "b", "say": "Good, then we are complete. Up on three. Not on two. On two my back answers.", "do": "laugh", "shot": "close"},
-  "expert": {"who": "b", "say": "I am the expert. That is what worries me.", "do": "coffee", "shot": "close"} } },
- "case": { "goal": {"text": "Find a bed for both guests", "flag": "both"}, "nodes": {
-  "q": {"who": "a", "say": "A company has booked flat 4B from tomorrow, for an engineer, three months. Today the guest who lives there asks: \"Could I stay three more days? My new flat is not painted yet.\" She is lovely. What do you do?", "do": "point", "shot": "board", "seconds": 20, "options": [
-   {"text": "Look which other flat is free for three nights, and offer it to her. The engineer's flat has been promised.", "tone": "honest", "add": {"craft": 9, "fit": 4}, "sets": "both", "then": "swap"},
-   {"text": "Ask Ramon which one could be ready tonight. Then offer her that one, and help her carry the plants.", "tone": "bold", "secret": "h_ramon", "add": {"craft": 10, "nerve": 4}, "sets": ["both", "homework"], "then": "choose"},
-   {"text": "Write to the engineer's company and ask whether he could come a little later.", "tone": "safe", "add": {"craft": -4, "nerve": -2}, "then": "wait"},
-   {"text": "The contract ends tomorrow at ten. So she moves out tomorrow at ten.", "tone": "bluff", "add": {"craft": -5, "fit": -4}, "then": "no"}] },
-  "swap": {"who": "a", "say": "Three nights in Gràcia. She liked it so much there that the paint of her new flat annoyed her.", "do": "nod", "shot": "close"},
-  "choose": {"who": "b", "say": "2A. If somebody takes the ladder out of the shower. She had fourteen plants. One of them is still here, he is called Joan.", "do": "laugh", "shot": "close"},
-  "wait": {"who": "a", "say": "He is on the train with two suitcases and a rice cooker. His company books forty nights a week with us. I would not like to write that letter.", "do": "think", "shot": "close"},
-  "no": {"who": "b", "say": "Correct. And then she tells everybody how it ended, and nobody hears about the three good months.", "do": "think", "shot": "close"} } },
- "doubt": { "nodes": {
-  "q": {"who": "a", "say": "My friends are looking for flats, and I let furnished ones to companies. At supper it gets quiet when I talk about my job. I would like to hear what you would say at that table.", "do": "lean", "shot": "close", "options": [
-   {"text": "Who lives in them. If people come here for three months to work, they have to sleep somewhere. And then I would listen to them.", "tone": "honest", "add": {"fit": 6, "craft": 4}, "then": "nurse"},
-   {"text": "That they are allowed to be angry about it. I would not explain it away over the salad.", "tone": "bold", "add": {"nerve": 9}, "then": "quiet"},
-   {"text": "That the market regulates that.", "tone": "safe", "add": {"fit": -5, "nerve": -2}, "then": "market"},
-   {"text": "That they can have the sofa bed.", "tone": "funny", "add": {"fit": 4, "nerve": 1}, "sets": "laughed", "then": "sofa"}] },
-  "nurse": {"who": "a", "say": "Listening was the part that I forgot. I had a slide in my head. One should not have a slide in one's head at supper.", "do": "nod", "shot": "close"},
-  "quiet": {"who": "b", "say": "My son is looking as well. I told him the same thing. It did not help him, but he stayed for dessert.", "do": "nod", "shot": "close"},
-  "market": {"who": "b", "say": "The market was not at supper. My son was.", "do": "frown", "shot": "close"},
-  "sofa": {"who": "a", "say": "Then they really would leave.", "do": "laugh", "shot": "close"} } },
- "yours": { "nodes": {
-  "q": {"who": "a", "say": "And now your questions. You may also open cupboards, everybody does that when they look at a flat.", "do": "sit", "shot": "two", "options": [
-   {"text": "Who lived in 4B, and what did they do with eleven teaspoons?", "tone": "funny", "secret": "h_forks", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "spoons"},
-   {"text": "Do you lose bookings with the honest photo?", "tone": "honest", "secret": "h_photo", "add": {"craft": 7, "fit": 3}, "sets": ["asked", "homework"], "then": "honest"},
-   {"text": "What do guests write to you about at night, and who answers?", "tone": "bold", "add": {"nerve": 6, "craft": 3}, "sets": "asked", "then": "complain"},
-   {"text": "What was so special about the lamp?", "tone": "honest", "secret": "h_lamp", "add": {"fit": 6}, "sets": ["asked", "homework"], "then": "lamp"},
-   {"text": "No, it all looks very tidy.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
-  "spoons": {"who": "a", "say": "A pastry cook from Lyon. He tasted. He was the only one in ten years who left more behind than he found. He also left a cake.", "do": "laugh", "shot": "close"},
-  "honest": {"who": "b", "say": "Some. The ones that would have stood in the door and said \"Ah\". You know that \"Ah\". I have heard it, and I took the photos again that same evening.", "do": "nod", "shot": "close"},
-  "complain": {"who": "a", "say": "The wifi, and the neighbour's rooster. I answered both. For the wifi there was a trick. The rooster is called Napoleon, and we have agreed on seven o'clock.", "do": "think", "shot": "close"},
-  "lamp": {"who": "b", "say": "Nothing. Eleven euros. But it was on every evening when she came home. I had put it on a timer.", "do": "nod", "shot": "close"},
-  "none": {"who": "b", "say": "You have not opened the cupboard. There is always something in the cupboard. Today it was the ladder.", "do": "coffee", "shot": "close"} } },
- "hired": [{"who": "a", "say": "It is yours. Yes, ready to move in. Bring nothing, only yourself, and please leave the teaspoons where they are."}, {"who": "b", "say": "I will put a lamp on for you. Eight o'clock, on Monday. Then it does not look like a first day."}],
+  {
+   "id": "h_forks",
+   "where": "poster",
+   "text": "\"Six forks. Count them.\" A tally sheet hangs below. In every flat one teaspoon is missing. In flat 4B there are eleven."
+  },
+  {
+   "id": "h_photo",
+   "where": "demo",
+   "text": "On the table two photos of the same living room, one bright and huge, one honest. On the honest one it says: \"This one. Then nobody is disappointed at the door.\""
+  },
+  {
+   "id": "h_ramon",
+   "where": "desk",
+   "text": "Lluc at the desk: \"Before a guest comes, Ramon lies down on the bed with his shoes off and looks at the ceiling. Two minutes. He says that is where they will spend the first night worrying.\""
+  },
+  {
+   "id": "h_lamp",
+   "where": "bar",
+   "text": "At the bar two people are talking about a guest: \"She only stayed for three months, and she cried when she gave the lamp back. Carlota sent her the lamp.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Would you hold this end, please? It is a sofa bed. It has been in the way since eight. The instructions have four pictures, and in the last one everybody is smiling.",
+    "do": "sit",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Wait, there is a lever down there. If we lift it first, it goes by itself.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 4
+      },
+      "then": "lever"
+     },
+     {
+      "text": "A question before I lift: would you sleep on it? If not, let us carry it out.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 3
+      },
+      "then": "out"
+     },
+     {
+      "text": "I will take over the smiling from picture four. You do one to three.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "smile"
+     },
+     {
+      "text": "Should an expert not do that?",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -3
+      },
+      "then": "expert"
+     }
+    ]
+   },
+   "lever": {
+    "who": "b",
+    "say": "... Forty minutes. Forty minutes, Carlota, and then somebody comes in from the street with a lever.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "out": {
+    "who": "a",
+    "say": "I slept on it once. For quality control. I am still standing a little bit to the left.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "smile": {
+    "who": "b",
+    "say": "Good, then we are complete. Up on three. Not on two. On two my back answers.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "expert": {
+    "who": "b",
+    "say": "I am the expert. That is what worries me.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find a bed for both guests",
+   "flag": "both"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A company has booked flat 4B from tomorrow, for an engineer, three months. Today the guest who lives there asks: \"Could I stay three more days? My new flat is not painted yet.\" She is lovely. What do you do?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Look which other flat is free for three nights, and offer it to her. The engineer's flat has been promised.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 4
+      },
+      "sets": "both",
+      "then": "swap"
+     },
+     {
+      "text": "Ask Ramon which one could be ready tonight. Then offer her that one, and help her carry the plants.",
+      "tone": "bold",
+      "secret": "h_ramon",
+      "add": {
+       "craft": 10,
+       "nerve": 4
+      },
+      "sets": [
+       "both",
+       "homework"
+      ],
+      "then": "choose"
+     },
+     {
+      "text": "Write to the engineer's company and ask whether he could come a little later.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "nerve": -2
+      },
+      "then": "wait"
+     },
+     {
+      "text": "The contract ends tomorrow at ten. So she moves out tomorrow at ten.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "fit": -4
+      },
+      "then": "no"
+     }
+    ]
+   },
+   "swap": {
+    "who": "a",
+    "say": "Three nights in Gràcia. She liked it so much there that the paint of her new flat annoyed her.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "choose": {
+    "who": "b",
+    "say": "2A. If somebody takes the ladder out of the shower. She had fourteen plants. One of them is still here, he is called Joan.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "wait": {
+    "who": "a",
+    "say": "He is on the train with two suitcases and a rice cooker. His company books forty nights a week with us. I would not like to write that letter.",
+    "do": "think",
+    "shot": "close"
+   },
+   "no": {
+    "who": "b",
+    "say": "Correct. And then she tells everybody how it ended, and nobody hears about the three good months.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "My friends are looking for flats, and I let furnished ones to companies. At supper it gets quiet when I talk about my job. I would like to hear what you would say at that table.",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Who lives in them. If people come here for three months to work, they have to sleep somewhere. And then I would listen to them.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "nurse"
+     },
+     {
+      "text": "That they are allowed to be angry about it. I would not explain it away over the salad.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "quiet"
+     },
+     {
+      "text": "That the market regulates that.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "market"
+     },
+     {
+      "text": "That they can have the sofa bed.",
+      "tone": "funny",
+      "add": {
+       "fit": 4,
+       "nerve": 1
+      },
+      "sets": "laughed",
+      "then": "sofa"
+     }
+    ]
+   },
+   "nurse": {
+    "who": "a",
+    "say": "Listening was the part that I forgot. I had a slide in my head. One should not have a slide in one's head at supper.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "quiet": {
+    "who": "b",
+    "say": "My son is looking as well. I told him the same thing. It did not help him, but he stayed for dessert.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "market": {
+    "who": "b",
+    "say": "The market was not at supper. My son was.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "sofa": {
+    "who": "a",
+    "say": "Then they really would leave.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "And now your questions. You may also open cupboards, everybody does that when they look at a flat.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Who lived in 4B, and what did they do with eleven teaspoons?",
+      "tone": "funny",
+      "secret": "h_forks",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "spoons"
+     },
+     {
+      "text": "Do you lose bookings with the honest photo?",
+      "tone": "honest",
+      "secret": "h_photo",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "honest"
+     },
+     {
+      "text": "What do guests write to you about at night, and who answers?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "complain"
+     },
+     {
+      "text": "What was so special about the lamp?",
+      "tone": "honest",
+      "secret": "h_lamp",
+      "add": {
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "lamp"
+     },
+     {
+      "text": "No, it all looks very tidy.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "spoons": {
+    "who": "a",
+    "say": "A pastry cook from Lyon. He tasted. He was the only one in ten years who left more behind than he found. He also left a cake.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "honest": {
+    "who": "b",
+    "say": "Some. The ones that would have stood in the door and said \"Ah\". You know that \"Ah\". I have heard it, and I took the photos again that same evening.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "complain": {
+    "who": "a",
+    "say": "The wifi, and the neighbour's rooster. I answered both. For the wifi there was a trick. The rooster is called Napoleon, and we have agreed on seven o'clock.",
+    "do": "think",
+    "shot": "close"
+   },
+   "lamp": {
+    "who": "b",
+    "say": "Nothing. Eleven euros. But it was on every evening when she came home. I had put it on a timer.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "You have not opened the cupboard. There is always something in the cupboard. Today it was the ladder.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "It is yours. Yes, ready to move in. Bring nothing, only yourself, and please leave the teaspoons where they are."
+  },
+  {
+   "who": "b",
+   "say": "I will put a lamp on for you. Eight o'clock, on Monday. Then it does not look like a first day."
+  }
+ ],
  "failed": {
-  "craft": {"who": "a", "say": "This time it is a no. You have the heart for it, but the plan came second. Plan a summer for a family with one bathroom, then come back. I mean it, that is the job.", "why": "They liked you, but the plan came second."},
-  "fit": {"who": "b", "say": "You think of the contract and the calendar first. Our guests come with fourteen plants and a bad night behind them. For us that is half of it. So not today, and I am sorry about it.", "why": "They believe that you can organise it. They missed an eye for the person with the suitcases."},
-  "nerve": {"who": "a", "say": "Guests ask nicely, and companies ask loudly, and in the end only one of them can have the bed. I was not sure that you would decide it without me. I am often on the stairs. Not yet.", "why": "They liked your manner, but they were not sure that you would decide who gets the bed."} },
+  "craft": {
+   "who": "a",
+   "say": "This time it is a no. You have the heart for it, but the plan came second. Plan a summer for a family with one bathroom, then come back. I mean it, that is the job.",
+   "why": "They liked you, but the plan came second."
+  },
+  "fit": {
+   "who": "b",
+   "say": "You think of the contract and the calendar first. Our guests come with fourteen plants and a bad night behind them. For us that is half of it. So not today, and I am sorry about it.",
+   "why": "They believe that you can organise it. They missed an eye for the person with the suitcases."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Guests ask nicely, and companies ask loudly, and in the end only one of them can have the bed. I was not sure that you would decide it without me. I am often on the stairs. Not yet.",
+   "why": "They liked your manner, but they were not sure that you would decide who gets the bed."
+  }
+ },
  "jobs": [
-  {"title": "Sales Internship", "url": "https://join.com/companies/caterina/17058715-sales-internship", "seen": "2026-12-25", "team": "Sales, 35 people between Madrid and Barcelona", "family": "sales", "must": ["the last year of a degree", "pleasure in ringing people up", "very good Spanish and English"], "duties": ["Write the listings and choose the photos for them", "Ring people who asked and show them the flat"]} ]
+  {
+   "title": "Sales Internship",
+   "url": "https://join.com/companies/caterina/17058715-sales-internship",
+   "seen": "2026-12-25",
+   "team": "Sales, 35 people between Madrid and Barcelona",
+   "family": "sales",
+   "must": [
+    "the last year of a degree",
+    "pleasure in ringing people up",
+    "very good Spanish and English"
+   ],
+   "duties": [
+    "Write the listings and choose the photos for them",
+    "Ring people who asked and show them the flat"
+   ]
+  }
+ ],
+ "color": "#24364f"
 }

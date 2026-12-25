@@ -1,61 +1,466 @@
 {
- "id": "zynap", "name": "zynap", "seen": "2026-12-25", "site": "https://www.zynap.com/", "room": "glass", "gift": "cap",
- "facts": ["Finds what is exposed, checks what can really be exploited, closes it first (zynap.com)","Threat intelligence, leaked passwords, a sandbox for malware, workflows (home page)","NINA, its AI for security teams (home page)","Go, Python and React, AI agents in daily work (advert)"],
- "slots": {"product":"the exposure report","customer":"a port operator in Tarragona","customers":"security teams","mishap":"the alarm about the alarm goes off"},
+ "id": "zynap",
+ "name": "zynap",
+ "seen": "2026-12-25",
+ "site": "https://www.zynap.com/",
+ "room": "glass",
+ "gift": "cap",
+ "facts": [
+  "Finds what is exposed, checks what can really be exploited, closes it first (zynap.com)",
+  "Threat intelligence, leaked passwords, a sandbox for malware, workflows (home page)",
+  "NINA, its AI for security teams (home page)",
+  "Go, Python and React, AI agents in daily work (advert)"
+ ],
+ "slots": {
+  "product": "the exposure report",
+  "customer": "a port operator in Tarragona",
+  "customers": "security teams",
+  "mishap": "the alarm about the alarm goes off"
+ },
  "people": {
-  "a": {"cast":"seq-ines","name":"Mireia Campmany","title":"Runs the platform side","voice":{"gender":"f","age":45,"accent":"Barcelona","mood":"composed, precise, a very small smile"}},
-  "b": {"cast":"suit_man","name":"Adrià Contreras","title":"Breaks in, with written permission","voice":{"gender":"m","age":35,"accent":"L'Hospitalet","mood":"charming, polite, tries every door handle"}} },
- "receptionist": {"cast":"office_woman","name":"Glòria"},
- "posters": ["Who let you in?","It is never the hoodie","Lock your screen. Yes."], "board": "What would you open first?",
+  "a": {
+   "cast": "seq-ines",
+   "name": "Mireia Campmany",
+   "title": "Runs the platform side",
+   "voice": {
+    "gender": "f",
+    "age": 45,
+    "accent": "Barcelona",
+    "mood": "composed, precise, a very small smile"
+   }
+  },
+  "b": {
+   "cast": "suit_man",
+   "name": "Adrià Contreras",
+   "title": "Breaks in, with written permission",
+   "voice": {
+    "gender": "m",
+    "age": 35,
+    "accent": "L'Hospitalet",
+    "mood": "charming, polite, tries every door handle"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Glòria"
+ },
+ "posters": [
+  "Who let you in?",
+  "It is never the hoodie",
+  "Lock your screen. Yes."
+ ],
+ "board": "What would you open first?",
  "goals": [],
  "hints": [
-  {"id":"h_printer","where":"demo","text":"A list with fourteen hundred red lines. The reddest one: a printer. Behind it somebody has written: \"In the cellar. Unplugged since 2019. It frightens nobody but the list.\""},
-  {"id":"h_ladder","where":"desk","text":"Glòria at the desk: \"Adrià once walked into a bank with a ladder. Nobody stops a man with a ladder. He had a letter from the director with him, of course.\""},
-  {"id":"h_cake","where":"poster","text":"\"Lock your screen. Yes.\" With a table: whoever leaves theirs open brings cake for everybody. In first place, with a clear lead: Mireia."},
-  {"id":"h_quiet","where":"bar","text":"At the bar somebody is reading an empty page, very contentedly: \"The report of the night. Nothing. You have no idea how much work a page like that is.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"b","say":"Good morning. May I ask how you got in here? Not which way. How.","do":"shake","shot":"close","options": [
-   {"text":"Somebody held the door open for me. I said thank you, and nobody asked anything.","tone":"honest","add":{"craft":6,"fit":5},"then":"held"},
-   {"text":"With a bunch of flowers. Flowers open everything.","tone":"funny","add":{"craft":3,"fit":5},"sets":"laughed","then":"flowers"},
-   {"text":"With a ladder. It is still standing in the lift.","tone":"bold","secret":"h_ladder","add":{"craft":6,"fit":4,"nerve":3},"sets":"homework","then":"ladder"},
-   {"text":"I registered at the desk, in accordance with your rules.","tone":"safe","add":{"craft":-3,"fit":-6,"nerve":-1},"then":"rules"} ]},
-  "held": {"who":"a","say":"That was me. I held it open for you. Fourteen years in this trade, and you had your hands full and a nice face.","do":"think","shot":"close"},
-  "flowers": {"who":"b","say":"Chrysanthemums work best. Nobody wants to discuss chrysanthemums.","do":"nod","shot":"close"},
-  "ladder": {"who":"b","say":"... Glòria! That was supposed to stay between us and the bank.","do":"laugh","shot":"close"},
-  "rules": {"who":"b","say":"We have no rules at the desk. Glòria simply liked your face and gave you a badge. That is the first line of my report.","do":"laugh","shot":"close"} } },
- "case": { "goal": {"text":"Close the right door first","flag":"first"}, "nodes": {
-  "q": {"who":"a","say":"A customer has four open points, and one pair of hands today. Put them in order. First what has to be closed first.","do":"write","shot":"board","task":{"kind":"order","ask":"What do we close first?","items":["A printer with a \"critical\" gap, unplugged in the cellar","The password of somebody who left in May, still working","A typing mistake in the security rules","A \"medium\" gap in the login page, already in use by strangers"],"right":[3,1,0,2],"good":{"add":{"craft":9,"nerve":3},"sets":"first","then":"good"},"ok":{"add":{"craft":2},"then":"ok"},"bad":{"add":{"craft":-6,"fit":-1},"then":"bad"}}},
-  "good": {"who":"b","say":"Yes. The list is sorted by colour, burglars are not. They take the door that is open, not the one that is red.","do":"nod","shot":"close"},
-  "ok": {"who":"a","say":"Nearly. Ask with each one: is somebody standing in front of it? With the printer it is only a spider.","do":"nod","shot":"close"},
-  "bad": {"who":"b","say":"Then the printer is safe now. I am going in at the front, in the meantime. I will be out again at noon.","do":"laugh","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"a","say":"If we work well, nothing happens. For a whole year. And then the customer looks at the bill and asks: what did I pay for? What do you say to them?","do":"lean","shot":"close","options": [
-   {"text":"I show them three doors that were open in January, and who was already standing in front of them.","tone":"honest","add":{"craft":8,"fit":2,"nerve":1},"then":"doors"},
-   {"text":"That the empty page was the work. And I would lay it on the table, quite empty, and wait.","tone":"bold","secret":"h_quiet","add":{"craft":3,"fit":1,"nerve":8},"sets":"homework","then":"empty"},
-   {"text":"That the dangers out there are growing every day.","tone":"safe","add":{"craft":-2,"fit":-5,"nerve":-2},"then":"fear"},
-   {"text":"For the same thing as with the smoke alarm: that you were bored.","tone":"funny","add":{"craft":1,"fit":6},"sets":"laughed","then":"bored"} ]},
-  "doors": {"who":"b","say":"With photographs. People believe photographs. I always wave in mine.","do":"nod","shot":"close"},
-  "empty": {"who":"a","say":"I did exactly that. He turned the page over, to see whether there was something on the back. There was nothing there either. He signed.","do":"nod","shot":"close"},
-  "fear": {"who":"a","say":"Everybody sells fear, it is cheap. And it only lasts until the coffee. Then they feel stupid, and it is your fault.","do":"think","shot":"close"},
-  "bored": {"who":"b","say":"I shall put that on a card. \"We guarantee boredom.\" With a gold edge.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"b","say":"Your turn. We have nothing to hide. That is a professional statement, we have checked.","do":"sit","shot":"two","options": [
-   {"text":"How many cakes, Mireia?","tone":"funny","secret":"h_cake","add":{"craft":1,"fit":9,"nerve":1},"sets":["asked","laughed","homework"],"then":"cakes"},
-   {"text":"What happened to the printer in the cellar?","tone":"honest","secret":"h_printer","add":{"craft":6,"fit":5},"sets":["asked","homework"],"then":"printer"},
-   {"text":"What was the last thing that surprised you in our own building?","tone":"bold","add":{"craft":4,"fit":1,"nerve":5},"sets":"asked","then":"own"},
-   {"text":"How do you tell people that they clicked on something, so that next time they still come to you?","tone":"honest","add":{"craft":4,"fit":7},"sets":"asked","then":"click"},
-   {"text":"Is it like in the films?","tone":"safe","add":{"craft":-4,"fit":-2,"nerve":-2},"then":"films"} ]},
-  "cakes": {"who":"a","say":"Eleven. I bake them in advance now, and freeze them. That is called risk management.","do":"laugh","shot":"close"},
-  "printer": {"who":"b","say":"I went down and visited it. It had half a page in it. A menu, from the summer of 2019. It was a good menu.","do":"laugh","shot":"close"},
-  "own": {"who":"a","say":"The new kettle. It has wireless. A kettle! We held a meeting. It is now the only kettle in the city with a file.","do":"think","shot":"close"},
-  "click": {"who":"b","say":"I say: I would have clicked, too. And it is true. I did it in March. It was a parcel, I was really waiting for one.","do":"nod","shot":"close"},
-  "films": {"who":"b","say":"Exactly like that. Only the hoodie is missing, and the typing, and the music, and everything else.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"We have checked you, front and back. Two small gaps, both charming. Yes. You get a badge, and nobody holds the door open for you any more."},{"who":"b","say":"Ah, and before you go: your telephone. It has been lying there unlocked for ten minutes. I like strawberry."}],
+  {
+   "id": "h_printer",
+   "where": "demo",
+   "text": "A list with fourteen hundred red lines. The reddest one: a printer. Behind it somebody has written: \"In the cellar. Unplugged since 2019. It frightens nobody but the list.\""
+  },
+  {
+   "id": "h_ladder",
+   "where": "desk",
+   "text": "Glòria at the desk: \"Adrià once walked into a bank with a ladder. Nobody stops a man with a ladder. He had a letter from the director with him, of course.\""
+  },
+  {
+   "id": "h_cake",
+   "where": "poster",
+   "text": "\"Lock your screen. Yes.\" With a table: whoever leaves theirs open brings cake for everybody. In first place, with a clear lead: Mireia."
+  },
+  {
+   "id": "h_quiet",
+   "where": "bar",
+   "text": "At the bar somebody is reading an empty page, very contentedly: \"The report of the night. Nothing. You have no idea how much work a page like that is.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Good morning. May I ask how you got in here? Not which way. How.",
+    "do": "shake",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Somebody held the door open for me. I said thank you, and nobody asked anything.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 5
+      },
+      "then": "held"
+     },
+     {
+      "text": "With a bunch of flowers. Flowers open everything.",
+      "tone": "funny",
+      "add": {
+       "craft": 3,
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "flowers"
+     },
+     {
+      "text": "With a ladder. It is still standing in the lift.",
+      "tone": "bold",
+      "secret": "h_ladder",
+      "add": {
+       "craft": 6,
+       "fit": 4,
+       "nerve": 3
+      },
+      "sets": "homework",
+      "then": "ladder"
+     },
+     {
+      "text": "I registered at the desk, in accordance with your rules.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -6,
+       "nerve": -1
+      },
+      "then": "rules"
+     }
+    ]
+   },
+   "held": {
+    "who": "a",
+    "say": "That was me. I held it open for you. Fourteen years in this trade, and you had your hands full and a nice face.",
+    "do": "think",
+    "shot": "close"
+   },
+   "flowers": {
+    "who": "b",
+    "say": "Chrysanthemums work best. Nobody wants to discuss chrysanthemums.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ladder": {
+    "who": "b",
+    "say": "... Glòria! That was supposed to stay between us and the bank.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "rules": {
+    "who": "b",
+    "say": "We have no rules at the desk. Glòria simply liked your face and gave you a badge. That is the first line of my report.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Close the right door first",
+   "flag": "first"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A customer has four open points, and one pair of hands today. Put them in order. First what has to be closed first.",
+    "do": "write",
+    "shot": "board",
+    "task": {
+     "kind": "order",
+     "ask": "What do we close first?",
+     "items": [
+      "A printer with a \"critical\" gap, unplugged in the cellar",
+      "The password of somebody who left in May, still working",
+      "A typing mistake in the security rules",
+      "A \"medium\" gap in the login page, already in use by strangers"
+     ],
+     "right": [
+      3,
+      1,
+      0,
+      2
+     ],
+     "good": {
+      "add": {
+       "craft": 9,
+       "nerve": 3
+      },
+      "sets": "first",
+      "then": "good"
+     },
+     "ok": {
+      "add": {
+       "craft": 2
+      },
+      "then": "ok"
+     },
+     "bad": {
+      "add": {
+       "craft": -6,
+       "fit": -1
+      },
+      "then": "bad"
+     }
+    }
+   },
+   "good": {
+    "who": "b",
+    "say": "Yes. The list is sorted by colour, burglars are not. They take the door that is open, not the one that is red.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ok": {
+    "who": "a",
+    "say": "Nearly. Ask with each one: is somebody standing in front of it? With the printer it is only a spider.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bad": {
+    "who": "b",
+    "say": "Then the printer is safe now. I am going in at the front, in the meantime. I will be out again at noon.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "If we work well, nothing happens. For a whole year. And then the customer looks at the bill and asks: what did I pay for? What do you say to them?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "I show them three doors that were open in January, and who was already standing in front of them.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 2,
+       "nerve": 1
+      },
+      "then": "doors"
+     },
+     {
+      "text": "That the empty page was the work. And I would lay it on the table, quite empty, and wait.",
+      "tone": "bold",
+      "secret": "h_quiet",
+      "add": {
+       "craft": 3,
+       "fit": 1,
+       "nerve": 8
+      },
+      "sets": "homework",
+      "then": "empty"
+     },
+     {
+      "text": "That the dangers out there are growing every day.",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "fear"
+     },
+     {
+      "text": "For the same thing as with the smoke alarm: that you were bored.",
+      "tone": "funny",
+      "add": {
+       "craft": 1,
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "bored"
+     }
+    ]
+   },
+   "doors": {
+    "who": "b",
+    "say": "With photographs. People believe photographs. I always wave in mine.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "empty": {
+    "who": "a",
+    "say": "I did exactly that. He turned the page over, to see whether there was something on the back. There was nothing there either. He signed.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "fear": {
+    "who": "a",
+    "say": "Everybody sells fear, it is cheap. And it only lasts until the coffee. Then they feel stupid, and it is your fault.",
+    "do": "think",
+    "shot": "close"
+   },
+   "bored": {
+    "who": "b",
+    "say": "I shall put that on a card. \"We guarantee boredom.\" With a gold edge.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your turn. We have nothing to hide. That is a professional statement, we have checked.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "How many cakes, Mireia?",
+      "tone": "funny",
+      "secret": "h_cake",
+      "add": {
+       "craft": 1,
+       "fit": 9,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "cakes"
+     },
+     {
+      "text": "What happened to the printer in the cellar?",
+      "tone": "honest",
+      "secret": "h_printer",
+      "add": {
+       "craft": 6,
+       "fit": 5
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "printer"
+     },
+     {
+      "text": "What was the last thing that surprised you in our own building?",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "fit": 1,
+       "nerve": 5
+      },
+      "sets": "asked",
+      "then": "own"
+     },
+     {
+      "text": "How do you tell people that they clicked on something, so that next time they still come to you?",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 7
+      },
+      "sets": "asked",
+      "then": "click"
+     },
+     {
+      "text": "Is it like in the films?",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -2,
+       "nerve": -2
+      },
+      "then": "films"
+     }
+    ]
+   },
+   "cakes": {
+    "who": "a",
+    "say": "Eleven. I bake them in advance now, and freeze them. That is called risk management.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "printer": {
+    "who": "b",
+    "say": "I went down and visited it. It had half a page in it. A menu, from the summer of 2019. It was a good menu.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "own": {
+    "who": "a",
+    "say": "The new kettle. It has wireless. A kettle! We held a meeting. It is now the only kettle in the city with a file.",
+    "do": "think",
+    "shot": "close"
+   },
+   "click": {
+    "who": "b",
+    "say": "I say: I would have clicked, too. And it is true. I did it in March. It was a parcel, I was really waiting for one.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "films": {
+    "who": "b",
+    "say": "Exactly like that. Only the hoodie is missing, and the typing, and the music, and everything else.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "We have checked you, front and back. Two small gaps, both charming. Yes. You get a badge, and nobody holds the door open for you any more."
+  },
+  {
+   "who": "b",
+   "say": "Ah, and before you go: your telephone. It has been lying there unlocked for ten minutes. I like strawberry."
+  }
+ ],
  "failed": {
-  "craft": {"who":"a","say":"No, not today. You went for the reddest one, and somebody was already standing at the front. Next time somebody hands you a list, ask who made it. Then come back.","why":"They found you pleasant, but you followed the colours and not the danger."},
-  "fit": {"who":"b","say":"I am afraid it is a no. You were right, often. But people ring us on their worst day, and I heard more triumph than comfort.","why":"They think that you know your trade. They did not hear how you treat somebody who is ashamed."},
-  "nerve": {"who":"a","say":"Not yet. Sometimes one has to say to a director: this closes today, not after the holidays. You asked me whether today would suit me.","why":"They liked your care, but you asked for permission when a decision was needed."} },
+  "craft": {
+   "who": "a",
+   "say": "No, not today. You went for the reddest one, and somebody was already standing at the front. Next time somebody hands you a list, ask who made it. Then come back.",
+   "why": "They found you pleasant, but you followed the colours and not the danger."
+  },
+  "fit": {
+   "who": "b",
+   "say": "I am afraid it is a no. You were right, often. But people ring us on their worst day, and I heard more triumph than comfort.",
+   "why": "They think that you know your trade. They did not hear how you treat somebody who is ashamed."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Not yet. Sometimes one has to say to a director: this closes today, not after the holidays. You asked me whether today would suit me.",
+   "why": "They liked your care, but you asked for permission when a decision was needed."
+  }
+ },
  "jobs": [
-  {"title":"Senior Full-Stack Engineer","url":"https://ats.rippling.com/zynap/jobs/8afb849f-14f4-4169-a203-4ae576064263","seen":"2026-12-25","team":"Engineering & Product, Barcelona","family":"software","must":["four years or more of shipping software","React with TypeScript","Go or Python in the backend"],"duties":["Build a function from the service to the screen","Give security teams AI agents that they can trust"]},
-  {"title":"Senior Sales Engineer (Pre-sales)","url":"https://ats.rippling.com/zynap/jobs/6a853bdc-f3f8-434d-91fd-36761b2f23c5","seen":"2026-12-25","team":"Sales & Marketing, Barcelona","family":"deploy","must":["five years or more in technical pre-sales","a firm grasp of security architecture","joy in working with customers"],"duties":["Find out how a customer's security team really works","Show the platform live, and prove it with a test"]} ]
+  {
+   "title": "Senior Full-Stack Engineer",
+   "url": "https://ats.rippling.com/zynap/jobs/8afb849f-14f4-4169-a203-4ae576064263",
+   "seen": "2026-12-25",
+   "team": "Engineering & Product, Barcelona",
+   "family": "software",
+   "must": [
+    "four years or more of shipping software",
+    "React with TypeScript",
+    "Go or Python in the backend"
+   ],
+   "duties": [
+    "Build a function from the service to the screen",
+    "Give security teams AI agents that they can trust"
+   ]
+  },
+  {
+   "title": "Senior Sales Engineer (Pre-sales)",
+   "url": "https://ats.rippling.com/zynap/jobs/6a853bdc-f3f8-434d-91fd-36761b2f23c5",
+   "seen": "2026-12-25",
+   "team": "Sales & Marketing, Barcelona",
+   "family": "deploy",
+   "must": [
+    "five years or more in technical pre-sales",
+    "a firm grasp of security architecture",
+    "joy in working with customers"
+   ],
+   "duties": [
+    "Find out how a customer's security team really works",
+    "Show the platform live, and prove it with a test"
+   ]
+  }
+ ],
+ "color": "#18945a"
 }

@@ -1,60 +1,469 @@
 {
- "id": "mastering-venta", "name": "mastering venta", "seen": "2026-12-25", "site": "https://www.masteringventas.com/", "room": "glass", "gift": "cap",
- "facts": ["Trains people for a career in sales, from the first interview on (masteringventas.com)","No degree needed (home page)","The page promises more than 300,000 euros a year in under five years (home page)","A free community with a lesson each week (home page)"],
- "slots": {"product":"the sales course","customer":"a waiter who wants to change trades","customers":"students","mishap":"the student says thank you and hangs up on the yes"},
+ "id": "mastering-venta",
+ "name": "mastering venta",
+ "seen": "2026-12-25",
+ "site": "https://www.masteringventas.com/",
+ "room": "glass",
+ "gift": "cap",
+ "facts": [
+  "Trains people for a career in sales, from the first interview on (masteringventas.com)",
+  "No degree needed (home page)",
+  "The page promises more than 300,000 euros a year in under five years (home page)",
+  "A free community with a lesson each week (home page)"
+ ],
+ "slots": {
+  "product": "the sales course",
+  "customer": "a waiter who wants to change trades",
+  "customers": "students",
+  "mishap": "the student says thank you and hangs up on the yes"
+ },
  "people": {
-  "a": {"cast":"eng_man","name":"Rubén Yusta","title":"Runs the courses","voice":{"gender":"m","age":39,"accent":"Cornellà","mood":"big voice, big gestures, honest when it gets quiet"}},
-  "b": {"cast":"recep_woman","name":"Carme Clotet","title":"Listens to the practice calls","voice":{"gender":"f","age":52,"accent":"Barcelona","mood":"thirty years on the phone, misses nothing"}} },
- "receptionist": {"cast":"office_woman","name":"Noemí"},
- "posters": ["Shut up and listen","A no is a date","Do not sell the pen"], "board": "Who talked? How long?",
+  "a": {
+   "cast": "eng_man",
+   "name": "Rubén Yusta",
+   "title": "Runs the courses",
+   "voice": {
+    "gender": "m",
+    "age": 39,
+    "accent": "Cornellà",
+    "mood": "big voice, big gestures, honest when it gets quiet"
+   }
+  },
+  "b": {
+   "cast": "recep_woman",
+   "name": "Carme Clotet",
+   "title": "Listens to the practice calls",
+   "voice": {
+    "gender": "f",
+    "age": 52,
+    "accent": "Barcelona",
+    "mood": "thirty years on the phone, misses nothing"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Noemí"
+ },
+ "posters": [
+  "Shut up and listen",
+  "A no is a date",
+  "Do not sell the pen"
+ ],
+ "board": "Who talked? How long?",
  "goals": [],
  "hints": [
-  {"id":"h_pen","where":"desk","text":"Noemí at the desk, with an empty cup: \"Carme has collected all the pens in the building. If one more person sells her a pen, she says, she will retire.\""},
-  {"id":"h_clock","where":"demo","text":"A recording as a picture: blue is the seller, yellow the customer. In the first one everything is blue. In the second there is a lot of yellow, and beneath it: \"Sold. She asked three things and said hm.\""},
-  {"id":"h_no","where":"poster","text":"\"A no is a date.\" Next to it a calendar full of small crosses. \"Rang in March: no. In June: no. In October: 'Ah, it is you again. Now it suits me.' C.\""},
-  {"id":"h_waiter","where":"bar","text":"At the bar a young man is practising in front of the fridge. A colleague, quietly: \"He was a waiter. Best student we have. He can tell from the door who is only having coffee.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"a","say":"Sit down! We always begin in the same way here. You know what is coming. Everybody knows it. Carme?","do":"sit laugh","shot":"two","options": [
-   {"text":"There is no pen on this table. I noticed. Thank you.","tone":"funny","secret":"h_pen","add":{"craft":4,"fit":7,"nerve":2},"sets":["laughed","homework"],"then":"pen"},
-   {"text":"Before you begin: what do you need today? A seller, or somebody who teaches it?","tone":"bold","add":{"craft":7,"fit":2,"nerve":4},"then":"need"},
-   {"text":"I do not know what is coming. But you two are enjoying it, so I will wait.","tone":"honest","add":{"craft":2,"fit":6},"then":"wait"},
-   {"text":"I would like to sell you this wonderful pen!","tone":"safe","add":{"craft":-3,"fit":-6,"nerve":-2},"then":"sell"} ]},
-  "pen": {"who":"b","say":"Forty-one of them. In a box in the cellar. I sleep very well.","do":"laugh","shot":"close"},
-  "need": {"who":"b","say":"There. First sentence, and it is a question. Rubén, you can go home, it is done.","do":"laugh","shot":"two"},
-  "wait": {"who":"b","say":"Waiting! Do you know what I would give for a student who can wait? Four seconds! My kingdom!","do":"nod","shot":"close"},
-  "sell": {"who":"b","say":"... It is my own. Where did you get it from? Give it to me.","do":"frown","shot":"close"} } },
- "case": { "goal": {"text":"Leave room for the customer","flag":"room"}, "nodes": {
-  "q": {"who":"b","say":"A first call, ten minutes. A student rings a small firm that he does not know. How much of the time should he be talking himself? Slide it. I will look at you meanwhile.","do":"lean","shot":"screen","task":{"kind":"slider","ask":"Share of the call in which the seller talks","min":0,"max":100,"step":5,"start":80,"unit":" %","best":[35,50],"fair":[25,60],"faces":[{"to":20,"do":"think","say":"\"Then the other one thinks the line is dead.\""},{"to":30,"do":"nod","say":"Carme tilts her head."},{"to":50,"do":"nod","say":"Carme says nothing. That is praise."},{"to":70,"do":"think","say":"Rubén is looking at the ceiling."},{"to":100,"do":"laugh","say":"\"That is not a call, that is the radio.\""}],"good":{"add":{"craft":8,"fit":3},"sets":"room","then":"good"},"ok":{"add":{"craft":2,"fit":1},"then":"ok"},"bad":{"add":{"craft":-6,"fit":-2},"then":"bad"}}},
-  "good": {"who":"b","say":"Less than half. And in this half: questions. He had eighty-seven per cent last week. The customer had said \"well\" twice, and \"goodbye\".","do":"nod","shot":"close"},
-  "ok": {"who":"a","say":"One can live with that. I always need a little more myself. I know. She has it on tape.","do":"laugh","shot":"close"},
-  "bad": {"who":"b","say":"Imagine it at the dinner table. Exactly. And that uncle nobody rings back.","do":"think","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"a","say":"On our page there is a very large number. Three hundred thousand a year. A waiter sits here, he has read it, and asks: will I earn that? And now nobody is looking except you. What do you tell him?","do":"lean","shot":"close","options": [
-   {"text":"That a few do, and that I do not know whether he will. Then what a first year really looks like, in euros.","tone":"honest","add":{"craft":5,"fit":6},"then":"first"},
-   {"text":"I tell him no, not to begin with. And then I ask you to write the first year next to the large number.","tone":"bold","add":{"craft":3,"fit":1,"nerve":9},"then":"beside"},
-   {"text":"With the right attitude anything is possible!","tone":"safe","add":{"craft":-5,"fit":-8,"nerve":-2},"then":"attitude"},
-   {"text":"Not on tips.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"tips"} ]},
-  "first": {"who":"b","say":"I had a good year, once. And eleven normal ones. I have brought up two children and a boat with the normal ones. That is what I tell them.","do":"nod","shot":"close"},
-  "beside": {"who":"a","say":"... Next to it. In the same size? ... You did not even blink. Carme, did you see that?","do":"think","shot":"two"},
-  "attitude": {"who":"b","say":"I have had the right attitude since 1994. The bank asks for something else.","do":"coffee","shot":"close"},
-  "tips": {"who":"a","say":"You laugh, but on a terrace in August, in the evening ... he worked it out for me. I was quiet for a moment.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"b","say":"Now you, and we shut up. Both of us. Rubén, I am looking at you.","do":"sit","shot":"two","options": [
-   {"text":"Who was the no from March, June and October?","tone":"honest","secret":"h_no","add":{"craft":5,"fit":5},"sets":["asked","homework"],"then":"october"},
-   {"text":"What can the waiter do that you cannot teach the others?","tone":"honest","secret":"h_waiter","add":{"craft":7,"fit":4},"sets":["asked","homework"],"then":"waiter"},
-   {"text":"In the second recording she only said \"hm\". How does one teach a \"hm\"?","tone":"funny","secret":"h_clock","add":{"craft":5,"fit":5},"sets":["asked","laughed","homework"],"then":"hm"},
-   {"text":"Whom have you told that sales is not for them?","tone":"bold","add":{"craft":2,"fit":1,"nerve":8},"sets":"asked","then":"whom"},
-   {"text":"What is the success rate?","tone":"safe","add":{"craft":-1,"fit":-5,"nerve":-2},"then":"rate"} ]},
-  "october": {"who":"b","say":"A paper mill. In June he told me about his knee. In October I asked about the knee. We never talked about the price at all.","do":"nod","shot":"close"},
-  "waiter": {"who":"a","say":"He sees when somebody wants to pay. That is it. The whole trade. We have eleven modules on it, and he learned it carrying plates.","do":"nod","shot":"close"},
-  "hm": {"who":"b","say":"Hm. ... You see? Now you want to go on talking. It took me ten years, and my husband hates it.","do":"laugh","shot":"close"},
-  "whom": {"who":"a","say":"A young lady, last year. She hated every call, and she was good. I told her: you will be unhappy at a high level. She builds furniture now.","do":"think","shot":"close"},
-  "rate": {"who":"b","say":"Whoever begins with that question usually wants to hang up.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"b","say":"Hm."},{"who":"a","say":"That was a yes! That was the biggest yes I have heard from her in nine years! Welcome! I am going to stop talking now. Soon. Welcome!"}],
+  {
+   "id": "h_pen",
+   "where": "desk",
+   "text": "Noemí at the desk, with an empty cup: \"Carme has collected all the pens in the building. If one more person sells her a pen, she says, she will retire.\""
+  },
+  {
+   "id": "h_clock",
+   "where": "demo",
+   "text": "A recording as a picture: blue is the seller, yellow the customer. In the first one everything is blue. In the second there is a lot of yellow, and beneath it: \"Sold. She asked three things and said hm.\""
+  },
+  {
+   "id": "h_no",
+   "where": "poster",
+   "text": "\"A no is a date.\" Next to it a calendar full of small crosses. \"Rang in March: no. In June: no. In October: 'Ah, it is you again. Now it suits me.' C.\""
+  },
+  {
+   "id": "h_waiter",
+   "where": "bar",
+   "text": "At the bar a young man is practising in front of the fridge. A colleague, quietly: \"He was a waiter. Best student we have. He can tell from the door who is only having coffee.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Sit down! We always begin in the same way here. You know what is coming. Everybody knows it. Carme?",
+    "do": "sit laugh",
+    "shot": "two",
+    "options": [
+     {
+      "text": "There is no pen on this table. I noticed. Thank you.",
+      "tone": "funny",
+      "secret": "h_pen",
+      "add": {
+       "craft": 4,
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "pen"
+     },
+     {
+      "text": "Before you begin: what do you need today? A seller, or somebody who teaches it?",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "fit": 2,
+       "nerve": 4
+      },
+      "then": "need"
+     },
+     {
+      "text": "I do not know what is coming. But you two are enjoying it, so I will wait.",
+      "tone": "honest",
+      "add": {
+       "craft": 2,
+       "fit": 6
+      },
+      "then": "wait"
+     },
+     {
+      "text": "I would like to sell you this wonderful pen!",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -6,
+       "nerve": -2
+      },
+      "then": "sell"
+     }
+    ]
+   },
+   "pen": {
+    "who": "b",
+    "say": "Forty-one of them. In a box in the cellar. I sleep very well.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "need": {
+    "who": "b",
+    "say": "There. First sentence, and it is a question. Rubén, you can go home, it is done.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "wait": {
+    "who": "b",
+    "say": "Waiting! Do you know what I would give for a student who can wait? Four seconds! My kingdom!",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sell": {
+    "who": "b",
+    "say": "... It is my own. Where did you get it from? Give it to me.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Leave room for the customer",
+   "flag": "room"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A first call, ten minutes. A student rings a small firm that he does not know. How much of the time should he be talking himself? Slide it. I will look at you meanwhile.",
+    "do": "lean",
+    "shot": "screen",
+    "task": {
+     "kind": "slider",
+     "ask": "Share of the call in which the seller talks",
+     "min": 0,
+     "max": 100,
+     "step": 5,
+     "start": 80,
+     "unit": " %",
+     "best": [
+      35,
+      50
+     ],
+     "fair": [
+      25,
+      60
+     ],
+     "faces": [
+      {
+       "to": 20,
+       "do": "think",
+       "say": "\"Then the other one thinks the line is dead.\""
+      },
+      {
+       "to": 30,
+       "do": "nod",
+       "say": "Carme tilts her head."
+      },
+      {
+       "to": 50,
+       "do": "nod",
+       "say": "Carme says nothing. That is praise."
+      },
+      {
+       "to": 70,
+       "do": "think",
+       "say": "Rubén is looking at the ceiling."
+      },
+      {
+       "to": 100,
+       "do": "laugh",
+       "say": "\"That is not a call, that is the radio.\""
+      }
+     ],
+     "good": {
+      "add": {
+       "craft": 8,
+       "fit": 3
+      },
+      "sets": "room",
+      "then": "good"
+     },
+     "ok": {
+      "add": {
+       "craft": 2,
+       "fit": 1
+      },
+      "then": "ok"
+     },
+     "bad": {
+      "add": {
+       "craft": -6,
+       "fit": -2
+      },
+      "then": "bad"
+     }
+    }
+   },
+   "good": {
+    "who": "b",
+    "say": "Less than half. And in this half: questions. He had eighty-seven per cent last week. The customer had said \"well\" twice, and \"goodbye\".",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ok": {
+    "who": "a",
+    "say": "One can live with that. I always need a little more myself. I know. She has it on tape.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bad": {
+    "who": "b",
+    "say": "Imagine it at the dinner table. Exactly. And that uncle nobody rings back.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "On our page there is a very large number. Three hundred thousand a year. A waiter sits here, he has read it, and asks: will I earn that? And now nobody is looking except you. What do you tell him?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That a few do, and that I do not know whether he will. Then what a first year really looks like, in euros.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 6
+      },
+      "then": "first"
+     },
+     {
+      "text": "I tell him no, not to begin with. And then I ask you to write the first year next to the large number.",
+      "tone": "bold",
+      "add": {
+       "craft": 3,
+       "fit": 1,
+       "nerve": 9
+      },
+      "then": "beside"
+     },
+     {
+      "text": "With the right attitude anything is possible!",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -8,
+       "nerve": -2
+      },
+      "then": "attitude"
+     },
+     {
+      "text": "Not on tips.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "tips"
+     }
+    ]
+   },
+   "first": {
+    "who": "b",
+    "say": "I had a good year, once. And eleven normal ones. I have brought up two children and a boat with the normal ones. That is what I tell them.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "beside": {
+    "who": "a",
+    "say": "... Next to it. In the same size? ... You did not even blink. Carme, did you see that?",
+    "do": "think",
+    "shot": "two"
+   },
+   "attitude": {
+    "who": "b",
+    "say": "I have had the right attitude since 1994. The bank asks for something else.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "tips": {
+    "who": "a",
+    "say": "You laugh, but on a terrace in August, in the evening ... he worked it out for me. I was quiet for a moment.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you, and we shut up. Both of us. Rubén, I am looking at you.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Who was the no from March, June and October?",
+      "tone": "honest",
+      "secret": "h_no",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "october"
+     },
+     {
+      "text": "What can the waiter do that you cannot teach the others?",
+      "tone": "honest",
+      "secret": "h_waiter",
+      "add": {
+       "craft": 7,
+       "fit": 4
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "waiter"
+     },
+     {
+      "text": "In the second recording she only said \"hm\". How does one teach a \"hm\"?",
+      "tone": "funny",
+      "secret": "h_clock",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "hm"
+     },
+     {
+      "text": "Whom have you told that sales is not for them?",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "fit": 1,
+       "nerve": 8
+      },
+      "sets": "asked",
+      "then": "whom"
+     },
+     {
+      "text": "What is the success rate?",
+      "tone": "safe",
+      "add": {
+       "craft": -1,
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "rate"
+     }
+    ]
+   },
+   "october": {
+    "who": "b",
+    "say": "A paper mill. In June he told me about his knee. In October I asked about the knee. We never talked about the price at all.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "waiter": {
+    "who": "a",
+    "say": "He sees when somebody wants to pay. That is it. The whole trade. We have eleven modules on it, and he learned it carrying plates.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "hm": {
+    "who": "b",
+    "say": "Hm. ... You see? Now you want to go on talking. It took me ten years, and my husband hates it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "whom": {
+    "who": "a",
+    "say": "A young lady, last year. She hated every call, and she was good. I told her: you will be unhappy at a high level. She builds furniture now.",
+    "do": "think",
+    "shot": "close"
+   },
+   "rate": {
+    "who": "b",
+    "say": "Whoever begins with that question usually wants to hang up.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Hm."
+  },
+  {
+   "who": "a",
+   "say": "That was a yes! That was the biggest yes I have heard from her in nine years! Welcome! I am going to stop talking now. Soon. Welcome!"
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"I will give you a no, and a no is a date: March. Until then ring ten people, ask each of them three things, and do not sell anything. Then you will have something to tell me.","why":"They liked your energy, but you were talking when you should have asked."},
-  "fit": {"who":"b","say":"No. You can do it. I would even buy from you. But only once, you understand? I would like it if people were glad when you ring again.","why":"They would buy from you once. They did not have the feeling of a second time."},
-  "nerve": {"who":"a","say":"It is not enough yet. I put a big number on the table, and you made yourself small next to it. A customer does that to you every day, and he does not even mean it badly.","why":"They found you sympathetic, but a large number was enough to push you back."} },
+  "craft": {
+   "who": "b",
+   "say": "I will give you a no, and a no is a date: March. Until then ring ten people, ask each of them three things, and do not sell anything. Then you will have something to tell me.",
+   "why": "They liked your energy, but you were talking when you should have asked."
+  },
+  "fit": {
+   "who": "b",
+   "say": "No. You can do it. I would even buy from you. But only once, you understand? I would like it if people were glad when you ring again.",
+   "why": "They would buy from you once. They did not have the feeling of a second time."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "It is not enough yet. I put a big number on the table, and you made yourself small next to it. A customer does that to you every day, and he does not even mean it badly.",
+   "why": "They found you sympathetic, but a large number was enough to push you back."
+  }
+ },
  "jobs": [],
- "open": ["sales","people","marketing"]
+ "open": [
+  "sales",
+  "people",
+  "marketing"
+ ],
+ "color": "#24364f"
 }

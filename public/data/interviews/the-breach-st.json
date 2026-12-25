@@ -1,62 +1,425 @@
 {
- "id": "the-breach-st", "name": "The Breach Studios", "seen": "2026-12-25", "site": "http://www.thebreachstudios.com/", "room": "loft", "gift": "cap",
- "facts": ["A games studio in Barcelona with several teams (thebreachstudios.com)", "It builds its own games and also works on games of other studios, often in Unreal Engine (thebreachstudios.com)", "One of its games is about settlements in an open Wild West, begun from a wagon (thebreachstudios.com)", "Another one is a shooter with heroes and robots in a world where fun is forbidden (thebreachstudios.com)"],
- "slots": { "product": "the build of this morning", "customer": "a studio that needs forty horses by Friday", "customers": "players", "mishap": "a horse stands on the roof of the saloon and is content" },
+ "id": "the-breach-st",
+ "name": "The Breach Studios",
+ "seen": "2026-12-25",
+ "site": "http://www.thebreachstudios.com/",
+ "room": "loft",
+ "gift": "cap",
+ "facts": [
+  "A games studio in Barcelona with several teams (thebreachstudios.com)",
+  "It builds its own games and also works on games of other studios, often in Unreal Engine (thebreachstudios.com)",
+  "One of its games is about settlements in an open Wild West, begun from a wagon (thebreachstudios.com)",
+  "Another one is a shooter with heroes and robots in a world where fun is forbidden (thebreachstudios.com)"
+ ],
+ "slots": {
+  "product": "the build of this morning",
+  "customer": "a studio that needs forty horses by Friday",
+  "customers": "players",
+  "mishap": "a horse stands on the roof of the saloon and is content"
+ },
  "people": {
-  "a": { "cast": "puffer_woman", "name": "Queralt Monfort", "title": "Runs the wagon team", "voice": { "gender": "f", "age": 37, "accent": "Barcelona", "mood": "sharp, playful, allergic to \"epic\"" } },
-  "b": { "cast": "polo_man", "name": "Nacho Navarro", "title": "Breaks the build before lunch", "voice": { "gender": "m", "age": 29, "accent": "Murcia", "mood": "gleeful, methodical, whispers while testing" } } },
- "receptionist": { "cast": "student_f", "name": "Vera" },
- "posters": ["It is not a bug, it is", "The horse knows", "Do not open that door"], "board": "What did they do instead?",
+  "a": {
+   "cast": "mum",
+   "name": "Queralt Monfort",
+   "title": "Runs the wagon team",
+   "voice": {
+    "gender": "f",
+    "age": 37,
+    "accent": "Barcelona",
+    "mood": "sharp, playful, allergic to \"epic\""
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Nacho Navarro",
+   "title": "Breaks the build before lunch",
+   "voice": {
+    "gender": "m",
+    "age": 29,
+    "accent": "Murcia",
+    "mood": "gleeful, methodical, whispers while testing"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Vera"
+ },
+ "posters": [
+  "It is not a bug, it is",
+  "The horse knows",
+  "Do not open that door"
+ ],
+ "board": "What did they do instead?",
  "goals": [],
  "hints": [
-  { "id": "h_horse", "where": "poster", "text": "\"The horse knows.\" Screenshots of a horse in places where no horse can be: on the roof, in the well, half in a piano. Below: \"Nacho has asked for it to stay. Vote on Friday.\"" },
-  { "id": "h_barrels", "where": "demo", "text": "A recording on the screen. A player does not do the mission. He stacks barrels. Minute 12, minute 25, minute 40. Then he says softly to himself: \"House.\" A hand-drawn heart beside it." },
-  { "id": "h_door", "where": "desk", "text": "Vera at the desk: \"Doors! Ask them how long a door takes. Queralt says you can recognise a games studio by the fact that people cry about doors.\"" },
-  { "id": "h_credits", "where": "bar", "text": "At the bar: \"When they work on a game for another studio, their names come at minute nine of the credits. Nacho's father sits through it every time. He films it.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Shh. Come here. This is the build of this morning. Take it. You have twenty seconds in the Wild West. What are you going to do?", "do": "point", "shot": "screen", "options": [
-   { "text": "Walk against the wall, there, where the two textures meet.", "tone": "bold", "add": { "nerve": 6, "craft": 2 }, "then": "wall" },
-   { "text": "Nothing. I want to see first what happens when I leave it alone.", "tone": "honest", "add": { "craft": 5, "fit": 3 }, "then": "alone" },
-   { "text": "Greet the horse. One does that.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "horse" },
-   { "text": "Follow the arrow.", "tone": "safe", "add": { "craft": -3, "fit": -2 }, "then": "arrow" }] },
-  "wall": { "who": "b", "say": "And you are through! Eleven days nobody noticed that. Queralt, may I keep this person?", "do": "laugh", "shot": "two" },
-  "alone": { "who": "a", "say": "A man comes, looks at you, and after a minute he sits down beside you. We built that for people who do nothing. You are the third to find him.", "do": "nod", "shot": "close" },
-  "horse": { "who": "b", "say": "It nodded. It has never nodded. We have not built any nodding.", "do": "laugh", "shot": "close" },
-  "arrow": { "who": "a", "say": "The arrow is where our money went. Thank you, somebody had to follow it.", "do": "coffee", "shot": "close" } } },
- "case": { "goal": { "text": "Decide about the barrels", "flag": "barrels" }, "nodes": {
-  "q": { "who": "a", "say": "We watched twelve people playing. Mission one: bring water to the settlement. Seven of them stacked the barrels instead, for forty minutes, laughing. No water. The meeting is in ten minutes. What do you say there?", "do": "point", "shot": "screen", "seconds": 22, "options": [
-   { "text": "Make the hints clearer, so that they understand the mission.", "tone": "safe", "add": { "craft": -4, "fit": -1 }, "then": "hints" },
-   { "text": "They have shown us the game. The water can wait. Let them need the barrels for something they have built.", "tone": "honest", "add": { "craft": 9, "fit": 2 }, "sets": "barrels", "then": "game" },
-   { "text": "Nail the barrels down.", "tone": "bluff", "add": { "craft": -6, "fit": -2 }, "then": "nail" },
-   { "text": "One of them said \"House\". I would show only that one second, and then I would say nothing.", "tone": "bold", "secret": "h_barrels", "add": { "craft": 8, "fit": 5 }, "sets": ["barrels", "homework"], "then": "house" }] },
-  "hints": { "who": "b", "say": "They had understood the mission. They found it less good than a barrel.", "do": "think", "shot": "close" },
-  "game": { "who": "a", "say": "I said that. Then somebody asked: \"And what do we do with the water?\" It is now there to put the houses out when they burn. It is a better game, and I am still annoyed.", "do": "laugh", "shot": "close" },
-  "nail": { "who": "b", "say": "We had a door like that, once. Nailed shut. Everybody only wanted to go through that door.", "do": "frown", "shot": "close" },
-  "house": { "who": "a", "say": "... Yes. You could have heard a pin drop. Our producer rubbed his eyes and said that it was the air conditioning.", "do": "nod", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "b", "say": "Half of the time we build games of other people. My best jump, I spent four months on it, is in a game that has another studio's name on it. When I tell people, they say: \"Ah, nice.\" What would you do with that?", "do": "sit", "shot": "close", "options": [
-   { "text": "I would jump there. Somebody is doing that jump right now, on a sofa, and their stomach is tingling. That is you.", "tone": "honest", "add": { "craft": 4, "fit": 6 }, "then": "sofa" },
-   { "text": "Ask for it. Names at the front, or more money. A jump like that is not a favour.", "tone": "bold", "add": { "nerve": 8, "craft": 1 }, "then": "front" },
-   { "text": "The main thing is that the project was a success.", "tone": "safe", "add": { "fit": -3, "nerve": -4 }, "then": "success" },
-   { "text": "Watch it with your father. He knows the minute.", "tone": "funny", "secret": "h_credits", "add": { "fit": 7, "craft": 1 }, "sets": ["homework"], "then": "father" }] },
-  "sofa": { "who": "b", "say": "I read a comment once: \"I only go back to that level because of the jump.\" I printed it out. It hangs in my toilet, so that I see it regularly.", "do": "nod", "shot": "close" },
-  "front": { "who": "a", "say": "We asked. We got minute four. From nine to four, that is five minutes of your father's life, Nacho.", "do": "laugh", "shot": "two" },
-  "success": { "who": "b", "say": "\"Ah, nice.\"", "do": "coffee", "shot": "close" },
-  "father": { "who": "b", "say": "He applauds. In the living room, alone, at minute nine. ... All right. You have found my weak spot. It says \"critical\" on it.", "do": "laugh", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "a", "say": "Your move. Three questions, or as many as you can manage before the build is ready. It says four minutes. It is lying.", "do": "lean", "shot": "two", "options": [
-   { "text": "How long does a door take?", "tone": "honest", "secret": "h_door", "add": { "craft": 9 }, "sets": ["asked", "homework"], "then": "door" },
-   { "text": "What did you cut that still hurts?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "cut" },
-   { "text": "Is the horse staying on the roof?", "tone": "funny", "secret": "h_horse", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "roof" },
-   { "text": "What are your favourite games?", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "favourite" }] },
-  "door": { "who": "a", "say": "Three weeks. Who may open it, can one get stuck in it, what does a bullet do, a horse, two people at once, and what is it like when somebody slams it because he is offended?", "do": "nod", "shot": "close" },
-  "cut": { "who": "a", "say": "Weather. A thunderstorm that one could smell half an hour before. Nobody would have noticed it. EVERYBODY would have noticed it.", "do": "think", "shot": "close" },
-  "roof": { "who": "b", "say": "Nine to four for the horse! There is a ladder now. It does not use it. How it gets up there we still do not know.", "do": "laugh", "shot": "close" },
-  "favourite": { "who": "b", "say": "Whatever I break on the day. At the moment: ours.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "b", "say": "Build is ready! And you are in it. No, seriously: yes. I have already named a barrel after you." }, { "who": "a", "say": "Four minutes, it said. It was thirty-one. That is how long you had to convince us." } ],
+  {
+   "id": "h_horse",
+   "where": "poster",
+   "text": "\"The horse knows.\" Screenshots of a horse in places where no horse can be: on the roof, in the well, half in a piano. Below: \"Nacho has asked for it to stay. Vote on Friday.\""
+  },
+  {
+   "id": "h_barrels",
+   "where": "demo",
+   "text": "A recording on the screen. A player does not do the mission. He stacks barrels. Minute 12, minute 25, minute 40. Then he says softly to himself: \"House.\" A hand-drawn heart beside it."
+  },
+  {
+   "id": "h_door",
+   "where": "desk",
+   "text": "Vera at the desk: \"Doors! Ask them how long a door takes. Queralt says you can recognise a games studio by the fact that people cry about doors.\""
+  },
+  {
+   "id": "h_credits",
+   "where": "bar",
+   "text": "At the bar: \"When they work on a game for another studio, their names come at minute nine of the credits. Nacho's father sits through it every time. He films it.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Shh. Come here. This is the build of this morning. Take it. You have twenty seconds in the Wild West. What are you going to do?",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "Walk against the wall, there, where the two textures meet.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "then": "wall"
+     },
+     {
+      "text": "Nothing. I want to see first what happens when I leave it alone.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "then": "alone"
+     },
+     {
+      "text": "Greet the horse. One does that.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "horse"
+     },
+     {
+      "text": "Follow the arrow.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -2
+      },
+      "then": "arrow"
+     }
+    ]
+   },
+   "wall": {
+    "who": "b",
+    "say": "And you are through! Eleven days nobody noticed that. Queralt, may I keep this person?",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "alone": {
+    "who": "a",
+    "say": "A man comes, looks at you, and after a minute he sits down beside you. We built that for people who do nothing. You are the third to find him.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "horse": {
+    "who": "b",
+    "say": "It nodded. It has never nodded. We have not built any nodding.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "arrow": {
+    "who": "a",
+    "say": "The arrow is where our money went. Thank you, somebody had to follow it.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Decide about the barrels",
+   "flag": "barrels"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "We watched twelve people playing. Mission one: bring water to the settlement. Seven of them stacked the barrels instead, for forty minutes, laughing. No water. The meeting is in ten minutes. What do you say there?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "Make the hints clearer, so that they understand the mission.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -1
+      },
+      "then": "hints"
+     },
+     {
+      "text": "They have shown us the game. The water can wait. Let them need the barrels for something they have built.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "barrels",
+      "then": "game"
+     },
+     {
+      "text": "Nail the barrels down.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "fit": -2
+      },
+      "then": "nail"
+     },
+     {
+      "text": "One of them said \"House\". I would show only that one second, and then I would say nothing.",
+      "tone": "bold",
+      "secret": "h_barrels",
+      "add": {
+       "craft": 8,
+       "fit": 5
+      },
+      "sets": [
+       "barrels",
+       "homework"
+      ],
+      "then": "house"
+     }
+    ]
+   },
+   "hints": {
+    "who": "b",
+    "say": "They had understood the mission. They found it less good than a barrel.",
+    "do": "think",
+    "shot": "close"
+   },
+   "game": {
+    "who": "a",
+    "say": "I said that. Then somebody asked: \"And what do we do with the water?\" It is now there to put the houses out when they burn. It is a better game, and I am still annoyed.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "nail": {
+    "who": "b",
+    "say": "We had a door like that, once. Nailed shut. Everybody only wanted to go through that door.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "house": {
+    "who": "a",
+    "say": "... Yes. You could have heard a pin drop. Our producer rubbed his eyes and said that it was the air conditioning.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Half of the time we build games of other people. My best jump, I spent four months on it, is in a game that has another studio's name on it. When I tell people, they say: \"Ah, nice.\" What would you do with that?",
+    "do": "sit",
+    "shot": "close",
+    "options": [
+     {
+      "text": "I would jump there. Somebody is doing that jump right now, on a sofa, and their stomach is tingling. That is you.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 6
+      },
+      "then": "sofa"
+     },
+     {
+      "text": "Ask for it. Names at the front, or more money. A jump like that is not a favour.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "front"
+     },
+     {
+      "text": "The main thing is that the project was a success.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -4
+      },
+      "then": "success"
+     },
+     {
+      "text": "Watch it with your father. He knows the minute.",
+      "tone": "funny",
+      "secret": "h_credits",
+      "add": {
+       "fit": 7,
+       "craft": 1
+      },
+      "sets": [
+       "homework"
+      ],
+      "then": "father"
+     }
+    ]
+   },
+   "sofa": {
+    "who": "b",
+    "say": "I read a comment once: \"I only go back to that level because of the jump.\" I printed it out. It hangs in my toilet, so that I see it regularly.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "front": {
+    "who": "a",
+    "say": "We asked. We got minute four. From nine to four, that is five minutes of your father's life, Nacho.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "success": {
+    "who": "b",
+    "say": "\"Ah, nice.\"",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "father": {
+    "who": "b",
+    "say": "He applauds. In the living room, alone, at minute nine. ... All right. You have found my weak spot. It says \"critical\" on it.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your move. Three questions, or as many as you can manage before the build is ready. It says four minutes. It is lying.",
+    "do": "lean",
+    "shot": "two",
+    "options": [
+     {
+      "text": "How long does a door take?",
+      "tone": "honest",
+      "secret": "h_door",
+      "add": {
+       "craft": 9
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "door"
+     },
+     {
+      "text": "What did you cut that still hurts?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "cut"
+     },
+     {
+      "text": "Is the horse staying on the roof?",
+      "tone": "funny",
+      "secret": "h_horse",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "roof"
+     },
+     {
+      "text": "What are your favourite games?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "favourite"
+     }
+    ]
+   },
+   "door": {
+    "who": "a",
+    "say": "Three weeks. Who may open it, can one get stuck in it, what does a bullet do, a horse, two people at once, and what is it like when somebody slams it because he is offended?",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cut": {
+    "who": "a",
+    "say": "Weather. A thunderstorm that one could smell half an hour before. Nobody would have noticed it. EVERYBODY would have noticed it.",
+    "do": "think",
+    "shot": "close"
+   },
+   "roof": {
+    "who": "b",
+    "say": "Nine to four for the horse! There is a ladder now. It does not use it. How it gets up there we still do not know.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "favourite": {
+    "who": "b",
+    "say": "Whatever I break on the day. At the moment: ours.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Build is ready! And you are in it. No, seriously: yes. I have already named a barrel after you."
+  },
+  {
+   "who": "a",
+   "say": "Four minutes, it said. It was thirty-one. That is how long you had to convince us."
+  }
+ ],
  "failed": {
-  "craft": { "who": "a", "say": "No, not this time. You told us what the player should do. I kept waiting for what they really do. Watch a friend play a game that you love, and say nothing for an hour. It is horrible. Then come back.", "why": "You thought of the plan, not of what players make out of it." },
-  "fit": { "who": "b", "say": "Sorry, no. You were good, but you did not play. There was a controller beside your hand for half an hour. I looked at it, you looked at it, and neither of us said a word.", "why": "They were waiting for you to pick up the controller, just because it lay there." },
-  "nerve": { "who": "a", "say": "We are cutting you, and it hurts a bit. In ten minutes I have a meeting with six people who want to nail down barrels. I need somebody beside me who does not suddenly find it \"also an interesting approach\".", "why": "You called every idea interesting. They need somebody who defends one." } },
- "jobs": [], "open": ["design", "software", "product"]
+  "craft": {
+   "who": "a",
+   "say": "No, not this time. You told us what the player should do. I kept waiting for what they really do. Watch a friend play a game that you love, and say nothing for an hour. It is horrible. Then come back.",
+   "why": "You thought of the plan, not of what players make out of it."
+  },
+  "fit": {
+   "who": "b",
+   "say": "Sorry, no. You were good, but you did not play. There was a controller beside your hand for half an hour. I looked at it, you looked at it, and neither of us said a word.",
+   "why": "They were waiting for you to pick up the controller, just because it lay there."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "We are cutting you, and it hurts a bit. In ten minutes I have a meeting with six people who want to nail down barrels. I need somebody beside me who does not suddenly find it \"also an interesting approach\".",
+   "why": "You called every idea interesting. They need somebody who defends one."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "design",
+  "software",
+  "product"
+ ],
+ "color": "#c40a0e"
 }

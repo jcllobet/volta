@@ -1,63 +1,424 @@
 {
- "id": "autentic-ai", "name": "Autentic AI", "seen": "2026-12-25", "site": "https://www.autentic.ai/", "room": "loft", "gift": "bag",
- "facts": ["Pays people for taking part in studies: 8 minutes about trainers, 10 euros (autentic.ai)","\"We are all experts in something\" (autentic.ai)","The studies keep asking why (autentic.ai)","A pre-seed round of 1.5 million was announced on the site (autentic.ai)"],
- "slots": { "product":"the study about trainers","customer":"a maker of oat milk","customers":"brands with a question","mishap":"somebody has a strong opinion on a yoghurt they never ate" },
+ "id": "autentic-ai",
+ "name": "Autentic AI",
+ "seen": "2026-12-25",
+ "site": "https://www.autentic.ai/",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "Pays people for taking part in studies: 8 minutes about trainers, 10 euros (autentic.ai)",
+  "\"We are all experts in something\" (autentic.ai)",
+  "The studies keep asking why (autentic.ai)",
+  "A pre-seed round of 1.5 million was announced on the site (autentic.ai)"
+ ],
+ "slots": {
+  "product": "the study about trainers",
+  "customer": "a maker of oat milk",
+  "customers": "brands with a question",
+  "mishap": "somebody has a strong opinion on a yoghurt they never ate"
+ },
  "people": {
-  "a": { "cast":"shopper_woman","name":"Júlia Gasull","title":"Runs the studies","voice":{"gender":"f","age":35,"accent":"Vic","mood":"lively, blunt, tries everything"} },
-  "b": { "cast":"polo_man","name":"Iker Etxeberria","title":"Reads every answer","voice":{"gender":"m","age":41,"accent":"Donostia","mood":"slow, thorough, enjoys other people's sentences"} } },
- "receptionist": { "cast":"student_f","name":"Noa" },
- "posters": ["The sofa? A mistake","Why? And why else?","\"Fine\" is no answer"], "board": "Yes, but did you buy it?",
+  "a": {
+   "cast": "shopper_woman",
+   "name": "Júlia Gasull",
+   "title": "Runs the studies",
+   "voice": {
+    "gender": "f",
+    "age": 35,
+    "accent": "Vic",
+    "mood": "lively, blunt, tries everything"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Iker Etxeberria",
+   "title": "Reads every answer",
+   "voice": {
+    "gender": "m",
+    "age": 41,
+    "accent": "Donostia",
+    "mood": "slow, thorough, enjoys other people's sentences"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Noa"
+ },
+ "posters": [
+  "The sofa? A mistake",
+  "Why? And why else?",
+  "\"Fine\" is no answer"
+ ],
+ "board": "Yes, but did you buy it?",
  "goals": [],
  "hints": [
-  { "id":"h_same","where":"desk","text":"Noa at the desk: \"If they give you two yoghurts: it is the same one. Always. Júlia buys them herself, in the shop on the corner, two for one.\"" },
-  { "id":"h_coat","where":"demo","text":"An answer on the screen: \"I sent the coat back.\" Why? \"I loved it.\" Why? \"I never knew when to wear it.\" Iker has written next to it: \"Third why. There it is.\"" },
-  { "id":"h_night","where":"bar","text":"A colleague in socks: \"The best answers come from people on the night bus. Iker has put up a map of the lines. The N8 is the most honest one.\"" },
-  { "id":"h_fine","where":"poster","text":"\"'Fine' is no answer.\" Someone has written \"Fine.\" underneath. Someone else: \"Why?\"" } ],
- "hello": { "nodes": {
-  "q": { "who":"a","say":"Two yoghurts, two spoons. Left, right. Which one is better? And please, not politely. Polite people have already cost us a whole flavour.","do":"point","shot":"close", "options": [
-   { "text":"The left one. The right one tastes of a waiting room.","tone":"honest","add":{"craft":4,"fit":5},"then":"waiting" },
-   { "text":"It is the same yoghurt twice, and you want to know whether I dare to say so.","tone":"bold","secret":"h_same","add":{"craft":5,"fit":2,"nerve":5},"sets":"homework","then":"same" },
-   { "text":"The third one. Always the third one.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"third" },
-   { "text":"Both are very good.","tone":"safe","add":{"craft":-3,"fit":-6},"then":"both" }] },
-  "waiting": { "who":"b","say":"Of a waiting room! I have eleven hundred answers about yoghurt, and that one was missing. ... It is the same one, by the way. But now I taste it, too.","do":"write","shot":"close" },
-  "same": { "who":"b","say":"You dare! Of a hundred people, sixty describe the difference to us. With adjectives.","do":"laugh","shot":"close" },
-  "third": { "who":"a","say":"There is no third one. ... Iker, why is there no third one?","do":"laugh","shot":"close" },
-  "both": { "who":"b","say":"There lies the flavour. \"Both are very good\", said four hundred people about pear and tarragon.","do":"coffee","shot":"close" } } },
- "case": { "goal": { "text":"Find out whether they would really buy it","flag":"why" }, "nodes": {
-  "q": { "who":"b","say":"A brand wants to know whether people would buy oat milk in a small bottle. Two hundred answers. Eighty-two per cent say yes, gladly. The brand is already opening the cava. I am not. What is wrong?","do":"think","shot":"screen", "options": [
-   { "text":"A yes costs nothing. Ask them what they bought last week, and what it cost.","tone":"honest","add":{"craft":10,"fit":2},"sets":"why","then":"week" },
-   { "text":"Ask why, and then why again. At the third one they tell you that they have no room in the fridge.","tone":"bold","secret":"h_coat","add":{"craft":7,"fit":3,"nerve":2},"sets":["why","homework"],"then":"third" },
-   { "text":"Nothing is wrong. Eighty-two per cent is a clear result.","tone":"safe","add":{"craft":-8,"fit":-1},"then":"clear" },
-   { "text":"You did not ask the oats.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"oats" }] },
-  "week": { "who":"b","say":"Four of them. Out of two hundred, four had bought oat milk at all. The other yeses were friendly. I like friendly people, one just cannot put them on a shelf.","do":"nod","shot":"close" },
-  "third": { "who":"b","say":"The fridge door! It was the fridge door! It is always something that nobody would have thought of asking about.","do":"laugh","shot":"close" },
-  "clear": { "who":"a","say":"I also say yes when somebody asks whether I will do sport tomorrow.","do":"coffee","shot":"close" },
-  "oats": { "who":"a","say":"They would have been the only ones with a stake in it.","do":"laugh","shot":"close" } } },
- "doubt": { "nodes": {
-  "q": { "who":"a","say":"Every day somebody asks us this, so you will get it, too. We pay ten euros for eight minutes. Is an opinion that one has paid for still an honest one?","do":"lean","shot":"two", "options": [
-   { "text":"If you pay for the time and not for the answer, yes. A bored no has to earn just as much as a delighted yes.","tone":"honest","add":{"craft":6,"fit":4,"nerve":1},"then":"time" },
-   { "text":"Not always. So say openly how you find the ones who only click through, and throw them out.","tone":"bold","add":{"craft":4,"nerve":6},"then":"click" },
-   { "text":"Ask on the night bus. At three in the morning nobody lies for ten euros.","tone":"honest","secret":"h_night","add":{"craft":2,"fit":7},"sets":"homework","then":"bus" },
-   { "text":"We trust our community.","tone":"safe","add":{"fit":-5,"nerve":-4},"then":"trust" }] },
-  "time": { "who":"a","say":"The best one we ever had was a no. A lady hated a toothbrush for seven minutes and fifty seconds. She got her ten euros, and the brand got a new handle.","do":"laugh","shot":"close" },
-  "click": { "who":"b","say":"They always answer very fast, and they love everything. I read them, too. It is like a party where nobody knows anybody.","do":"nod","shot":"close" },
-  "bus": { "who":"b","say":"The N8, seat by the window. Somebody wrote to me there about his white sofa. I had to get out of my chair for a moment.","do":"think","shot":"close" },
-  "trust": { "who":"b","say":"I do, too. That is why I read along.","do":"coffee","shot":"close" } } },
- "yours": { "nodes": {
-  "q": { "who":"b","say":"Now you. I have only one request: after each question I may ask why.","do":"nod","shot":"two", "options": [
-   { "text":"Fine.","tone":"funny","secret":"h_fine","add":{"fit":7,"nerve":4},"sets":["asked","laughed","homework"],"then":"fine" },
-   { "text":"What are you two experts in, outside this building?","tone":"honest","add":{"craft":2,"fit":7},"sets":"asked","then":"expert" },
-   { "text":"When did a brand not want to hear what the people had said?","tone":"bold","add":{"craft":4,"nerve":6},"sets":"asked","then":"brand" },
-   { "text":"Can I take part in the studies myself?","tone":"safe","add":{"fit":1,"nerve":-6},"then":"part" }] },
-  "fine": { "who":"b","say":"Why?","do":"lean","shot":"close" },
-  "expert": { "who":"a","say":"Moving house with a piano. He: queues. He can see from behind which one will be faster. We were once going to do a study about that.","do":"laugh","shot":"close" },
-  "brand": { "who":"a","say":"A cocoa. Much too sweet, all of them said so. The boss tried it, looked at me and said: \"I like it.\" Two hundred people against one spoon. The spoon lost, but it took a while.","do":"laugh","shot":"close" },
-  "part": { "who":"b","say":"No. But ask me for the best sentence of the week. That you will get every Friday.","do":"coffee","shot":"close" } } },
- "hired": [ { "who":"a","say":"Would we hire you? Eighty-two per cent say yes. But that costs nothing. So here is the contract." }, { "who":"b","say":"Why? Because of the waiting rooms and the fridges. And why else? Because I would like to know what you say tomorrow." } ],
+  {
+   "id": "h_same",
+   "where": "desk",
+   "text": "Noa at the desk: \"If they give you two yoghurts: it is the same one. Always. Júlia buys them herself, in the shop on the corner, two for one.\""
+  },
+  {
+   "id": "h_coat",
+   "where": "demo",
+   "text": "An answer on the screen: \"I sent the coat back.\" Why? \"I loved it.\" Why? \"I never knew when to wear it.\" Iker has written next to it: \"Third why. There it is.\""
+  },
+  {
+   "id": "h_night",
+   "where": "bar",
+   "text": "A colleague in socks: \"The best answers come from people on the night bus. Iker has put up a map of the lines. The N8 is the most honest one.\""
+  },
+  {
+   "id": "h_fine",
+   "where": "poster",
+   "text": "\"'Fine' is no answer.\" Someone has written \"Fine.\" underneath. Someone else: \"Why?\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Two yoghurts, two spoons. Left, right. Which one is better? And please, not politely. Polite people have already cost us a whole flavour.",
+    "do": "point",
+    "shot": "close",
+    "options": [
+     {
+      "text": "The left one. The right one tastes of a waiting room.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 5
+      },
+      "then": "waiting"
+     },
+     {
+      "text": "It is the same yoghurt twice, and you want to know whether I dare to say so.",
+      "tone": "bold",
+      "secret": "h_same",
+      "add": {
+       "craft": 5,
+       "fit": 2,
+       "nerve": 5
+      },
+      "sets": "homework",
+      "then": "same"
+     },
+     {
+      "text": "The third one. Always the third one.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "third"
+     },
+     {
+      "text": "Both are very good.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -6
+      },
+      "then": "both"
+     }
+    ]
+   },
+   "waiting": {
+    "who": "b",
+    "say": "Of a waiting room! I have eleven hundred answers about yoghurt, and that one was missing. ... It is the same one, by the way. But now I taste it, too.",
+    "do": "write",
+    "shot": "close"
+   },
+   "same": {
+    "who": "b",
+    "say": "You dare! Of a hundred people, sixty describe the difference to us. With adjectives.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "third": {
+    "who": "a",
+    "say": "There is no third one. ... Iker, why is there no third one?",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "both": {
+    "who": "b",
+    "say": "There lies the flavour. \"Both are very good\", said four hundred people about pear and tarragon.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out whether they would really buy it",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A brand wants to know whether people would buy oat milk in a small bottle. Two hundred answers. Eighty-two per cent say yes, gladly. The brand is already opening the cava. I am not. What is wrong?",
+    "do": "think",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "A yes costs nothing. Ask them what they bought last week, and what it cost.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": "why",
+      "then": "week"
+     },
+     {
+      "text": "Ask why, and then why again. At the third one they tell you that they have no room in the fridge.",
+      "tone": "bold",
+      "secret": "h_coat",
+      "add": {
+       "craft": 7,
+       "fit": 3,
+       "nerve": 2
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "third"
+     },
+     {
+      "text": "Nothing is wrong. Eighty-two per cent is a clear result.",
+      "tone": "safe",
+      "add": {
+       "craft": -8,
+       "fit": -1
+      },
+      "then": "clear"
+     },
+     {
+      "text": "You did not ask the oats.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "oats"
+     }
+    ]
+   },
+   "week": {
+    "who": "b",
+    "say": "Four of them. Out of two hundred, four had bought oat milk at all. The other yeses were friendly. I like friendly people, one just cannot put them on a shelf.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "third": {
+    "who": "b",
+    "say": "The fridge door! It was the fridge door! It is always something that nobody would have thought of asking about.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "clear": {
+    "who": "a",
+    "say": "I also say yes when somebody asks whether I will do sport tomorrow.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "oats": {
+    "who": "a",
+    "say": "They would have been the only ones with a stake in it.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Every day somebody asks us this, so you will get it, too. We pay ten euros for eight minutes. Is an opinion that one has paid for still an honest one?",
+    "do": "lean",
+    "shot": "two",
+    "options": [
+     {
+      "text": "If you pay for the time and not for the answer, yes. A bored no has to earn just as much as a delighted yes.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 4,
+       "nerve": 1
+      },
+      "then": "time"
+     },
+     {
+      "text": "Not always. So say openly how you find the ones who only click through, and throw them out.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 6
+      },
+      "then": "click"
+     },
+     {
+      "text": "Ask on the night bus. At three in the morning nobody lies for ten euros.",
+      "tone": "honest",
+      "secret": "h_night",
+      "add": {
+       "craft": 2,
+       "fit": 7
+      },
+      "sets": "homework",
+      "then": "bus"
+     },
+     {
+      "text": "We trust our community.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -4
+      },
+      "then": "trust"
+     }
+    ]
+   },
+   "time": {
+    "who": "a",
+    "say": "The best one we ever had was a no. A lady hated a toothbrush for seven minutes and fifty seconds. She got her ten euros, and the brand got a new handle.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "click": {
+    "who": "b",
+    "say": "They always answer very fast, and they love everything. I read them, too. It is like a party where nobody knows anybody.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bus": {
+    "who": "b",
+    "say": "The N8, seat by the window. Somebody wrote to me there about his white sofa. I had to get out of my chair for a moment.",
+    "do": "think",
+    "shot": "close"
+   },
+   "trust": {
+    "who": "b",
+    "say": "I do, too. That is why I read along.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you. I have only one request: after each question I may ask why.",
+    "do": "nod",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Fine.",
+      "tone": "funny",
+      "secret": "h_fine",
+      "add": {
+       "fit": 7,
+       "nerve": 4
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "fine"
+     },
+     {
+      "text": "What are you two experts in, outside this building?",
+      "tone": "honest",
+      "add": {
+       "craft": 2,
+       "fit": 7
+      },
+      "sets": "asked",
+      "then": "expert"
+     },
+     {
+      "text": "When did a brand not want to hear what the people had said?",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 6
+      },
+      "sets": "asked",
+      "then": "brand"
+     },
+     {
+      "text": "Can I take part in the studies myself?",
+      "tone": "safe",
+      "add": {
+       "fit": 1,
+       "nerve": -6
+      },
+      "then": "part"
+     }
+    ]
+   },
+   "fine": {
+    "who": "b",
+    "say": "Why?",
+    "do": "lean",
+    "shot": "close"
+   },
+   "expert": {
+    "who": "a",
+    "say": "Moving house with a piano. He: queues. He can see from behind which one will be faster. We were once going to do a study about that.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "brand": {
+    "who": "a",
+    "say": "A cocoa. Much too sweet, all of them said so. The boss tried it, looked at me and said: \"I like it.\" Two hundred people against one spoon. The spoon lost, but it took a while.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "part": {
+    "who": "b",
+    "say": "No. But ask me for the best sentence of the week. That you will get every Friday.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Would we hire you? Eighty-two per cent say yes. But that costs nothing. So here is the contract."
+  },
+  {
+   "who": "b",
+   "say": "Why? Because of the waiting rooms and the fridges. And why else? Because I would like to know what you say tomorrow."
+  }
+ ],
  "failed": {
-  "craft": { "who":"b","say":"No, not yet. You believed the first answer. The first one is only the door. Ask a friend today why he bought his shoes, and do not stop before the fourth why. Then come.","why":"They liked you, but you were content with the first answer." },
-  "fit": { "who":"a","say":"You were very polite to us. We live from people who are not. I never found out what you really thought of the yoghurt. It is a no, a friendly one.","why":"They could not find out what you really think." },
-  "nerve": { "who":"a","say":"You said that it was the wrong question, and you were right. Then I raised my voice a little, and suddenly the question was excellent. Our customers have loud voices. Not today.","why":"You took back the best thing you said." } },
+  "craft": {
+   "who": "b",
+   "say": "No, not yet. You believed the first answer. The first one is only the door. Ask a friend today why he bought his shoes, and do not stop before the fourth why. Then come.",
+   "why": "They liked you, but you were content with the first answer."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You were very polite to us. We live from people who are not. I never found out what you really thought of the yoghurt. It is a no, a friendly one.",
+   "why": "They could not find out what you really think."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "You said that it was the wrong question, and you were right. Then I raised my voice a little, and suddenly the question was excellent. Our customers have loud voices. Not today.",
+   "why": "You took back the best thing you said."
+  }
+ },
  "jobs": [],
- "open": ["product","data","sales"]
+ "open": [
+  "product",
+  "data",
+  "sales"
+ ],
+ "color": "#24364f"
 }

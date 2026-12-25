@@ -1,67 +1,453 @@
 {
- "id": "remuner", "name": "remuner", "seen": "2026-12-25", "site": "https://www.remuner.com/", "room": "glass", "gift": "mug",
- "facts": ["Software that works out commissions and bonuses for sales teams (remuner.com)","Every salesperson can see what they have earned, in real time (remuner.com)","There is a separate place for complaints about commissions, \"Claim Management\" (remuner.com)","Published a test: \"Remu AI vs Excel\" (remuner.com)"],
- "slots": {"product":"the page where commissions add up","customer":"a finance director in Rubí","customers":"sales teams","mishap":"the bonus for March is paid to a printer"},
+ "id": "remuner",
+ "name": "remuner",
+ "seen": "2026-12-25",
+ "site": "https://www.remuner.com/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Software that works out commissions and bonuses for sales teams (remuner.com)",
+  "Every salesperson can see what they have earned, in real time (remuner.com)",
+  "There is a separate place for complaints about commissions, \"Claim Management\" (remuner.com)",
+  "Published a test: \"Remu AI vs Excel\" (remuner.com)"
+ ],
+ "slots": {
+  "product": "the page where commissions add up",
+  "customer": "a finance director in Rubí",
+  "customers": "sales teams",
+  "mishap": "the bonus for March is paid to a printer"
+ },
  "people": {
-  "a": {"cast":"eng-pol","name":"Marçal Ollé","title":"Runs the commission plans","voice":{"gender":"m","age":40,"accent":"Rubí","mood":"tidy, fair to a fault, former finance man"}},
-  "b": {"cast":"seq-ines","name":"Valeria Reyes","title":"Settles the quarrels","voice":{"gender":"f","age":37,"accent":"Lima, in Barcelona","mood":"fast, fearless, laughs at spreadsheets"}} },
- "receptionist": {"cast":"student_f","name":"Clara"},
- "posters": ["final_v7_GOOD.xlsx","Who gets the deal?","Explain it in a bar"], "board": "Rules nobody can say aloud",
+  "a": {
+   "cast": "eng-pol",
+   "name": "Marçal Ollé",
+   "title": "Runs the commission plans",
+   "voice": {
+    "gender": "m",
+    "age": 40,
+    "accent": "Rubí",
+    "mood": "tidy, fair to a fault, former finance man"
+   }
+  },
+  "b": {
+   "cast": "seq-ines",
+   "name": "Valeria Reyes",
+   "title": "Settles the quarrels",
+   "voice": {
+    "gender": "f",
+    "age": 37,
+    "accent": "Lima, in Barcelona",
+    "mood": "fast, fearless, laughs at spreadsheets"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Clara"
+ },
+ "posters": [
+  "final_v7_GOOD.xlsx",
+  "Who gets the deal?",
+  "Explain it in a bar"
+ ],
+ "board": "Rules nobody can say aloud",
  "goals": [],
  "hints": [
-  {"id":"h_bar","where":"poster","text":"\"Explain it in a bar.\" Beneath it a beer mat on which somebody has written down a whole commission plan. It has four words: \"New customer: ten per cent.\""},
-  {"id":"h_weather","where":"demo","text":"A bar chart of a client: calls per day. On the day after the new bonus plan it shoots up. A note: \"Bonus per call. 212 of these went to the weather forecast.\""},
-  {"id":"h_tab","where":"desk","text":"Clara, reverently: \"In the glass box is Marçal's last spreadsheet. Sixty-one tabs. One of them is called 'do not touch'. Nobody has ever touched it.\""},
-  {"id":"h_split","where":"bar","text":"Two people share a slice of tortilla, very exactly, with a ruler. \"Valeria's method,\" says one. \"One cuts, the other one chooses. She settles half her cases like that.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"a","say":"One moment of silence, please. We are deleting a spreadsheet. It worked out the commissions of ninety people for eleven years. Its last name was \"final version 7, good, use THIS one\". Would you like to say a few words?","do":"stand","shot":"wide", "options": [
-   {"text":"It did its best. The error in line 340 was not its fault.","tone":"funny","add":{"fit":8},"sets":"laughed","then":"line"},
-   {"text":"I am thinking of whoever had to open it on the last day of each month.","tone":"honest","add":{"fit":4,"craft":4},"then":"month"},
-   {"text":"Wait. Does anybody know what is in it before you delete it?","tone":"bold","add":{"nerve":6,"craft":2},"then":"wait"},
-   {"text":"Digitalisation brings many advantages.","tone":"safe","add":{"fit":-4},"then":"digital"}] },
-  "line": {"who":"b","say":"Three hundred and forty! It really was round about there! It paid somebody twice for a whole spring.","do":"laugh","shot":"close"},
-  "month": {"who":"a","say":"That was me. Every thirty-first, until the last underground. I am not crying, it is the air conditioning.","do":"nod","shot":"close"},
-  "wait": {"who":"a","say":"... Valeria, there is a rule for Tarragona in there. In tab nineteen. Nobody has written that down anywhere. Stop everything.","do":"point","shot":"close"},
-  "digital": {"who":"b","say":"It has heard that sentence before. It outlived four people who said it.","do":"coffee","shot":"close"} } },
- "case": { "goal": {"text":"Settle it so that both can live with it","flag":"rule"}, "nodes": {
-  "q": {"who":"b","say":"A quarrel. Dani finds a customer in January and visits him five times. Dani moves to another region. In April, Eva signs, after one call. Both want the commission, all of it. Both are standing here. Go.","do":"point","shot":"two","seconds":22, "options": [
-   {"text":"What did the plan say, before the two of them wanted something from it?","tone":"honest","add":{"craft":9,"fit":2},"sets":"rule","then":"plan"},
-   {"text":"One of them suggests how to split it, the other one chooses. And tomorrow we write the rule.","tone":"bold","secret":"h_split","add":{"craft":8,"fit":5},"sets":["rule","homework"],"then":"cut"},
-   {"text":"Eva signed, Eva gets it. Life is hard.","tone":"bluff","add":{"craft":-5,"fit":-3},"then":"eva"},
-   {"text":"Pay both of them in full. Then there is peace.","tone":"safe","add":{"craft":-3,"nerve":-4},"then":"peace"}] },
-  "plan": {"who":"a","say":"\"Whoever has looked after the customer.\" Looked after! What is that? Five visits? One signature? A casserole?","do":"laugh","shot":"close"},
-  "cut": {"who":"b","say":"Dani divided it. Sixty, forty. Eva took the forty and said that otherwise she would have to look him in the eye at Christmas.","do":"nod","shot":"close"},
-  "eva": {"who":"a","say":"Then in the spring nobody visits anybody any more. They all wait until somebody else has done it five times.","do":"think","shot":"close"},
-  "peace": {"who":"a","say":"Until the thirtieth. On the thirtieth the finance director finds it, and then the third one with a complaint is standing here. It is me.","do":"frown","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"a","say":"I will ask you what I ask myself in the evening. We pay people for doing something, and then they do it. Exactly that. Would they have done something better if nobody had paid for it?","do":"lean","shot":"close", "options": [
-   {"text":"Sometimes. So pay for little, and look every month at what they have stopped doing.","tone":"honest","add":{"craft":6,"fit":3},"then":"stopped"},
-   {"text":"212 calls to the weather forecast. It is not the people, it is the plan, and somebody has to say so.","tone":"bold","secret":"h_weather","add":{"nerve":5,"craft":5},"sets":"homework","then":"weather"},
-   {"text":"Yes. Tell your customers that, before you sell them a plan with fourteen bonuses.","tone":"bold","add":{"nerve":7},"then":"fourteen"},
-   {"text":"Money is the best motivation there is.","tone":"safe","add":{"nerve":-4,"craft":-3},"then":"money"},
-   {"text":"Is there a bonus for the right answer?","tone":"funny","add":{"fit":6},"sets":"laughed","then":"bonus"}] },
-  "stopped": {"who":"a","say":"What they have stopped doing. Nobody measures that. They no longer rang the old customers, for example. It took us half a year to see it.","do":"write","shot":"close"},
-  "weather": {"who":"b","say":"It was sunny, by the way! They knew it 212 times! And I do not blame a single one of them, I would have dialled, too.","do":"laugh","shot":"close"},
-  "fourteen": {"who":"b","say":"I had one with twenty-two. I asked the boss to explain it to me in a bar. After the second beer he crossed out nineteen.","do":"laugh","shot":"close"},
-  "money": {"who":"b","say":"I know somebody who stayed for a parking space. For eight years.","do":"coffee","shot":"close"},
-  "bonus": {"who":"a","say":"There was. It ran out in the third quarter.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"b","say":"Now you. One question, one answer, no small print.","do":"sit","shot":"two", "options": [
-   {"text":"Are you two paid with a plan as well? Can you explain it to me in one sentence?","tone":"bold","add":{"nerve":6,"craft":4},"sets":"asked","then":"two"},
-   {"text":"What is in the tab that is called \"do not touch\"?","tone":"funny","secret":"h_tab","add":{"fit":8,"nerve":1},"sets":["asked","homework","laughed"],"then":"tab"},
-   {"text":"Has anybody ever got a plan down to fewer than four words?","tone":"honest","secret":"h_bar","add":{"craft":8,"fit":1},"sets":["asked","homework"],"then":"mat"},
-   {"text":"When somebody comes to complain, what do they want besides the money?","tone":"honest","add":{"fit":7,"craft":1},"sets":"asked","then":"besides"},
-   {"text":"I would have a question about the car policy.","tone":"safe","add":{"nerve":-5,"fit":-2},"then":"car"}] },
-  "two": {"who":"a","say":"\"If fewer people come to complain, we all get the same.\" It took a year to become that short.","do":"nod","shot":"close"},
-  "tab": {"who":"a","say":"I ... opened it once. There was one number in it. Seven. If you delete it, Portugal gets no money.","do":"laugh","shot":"close"},
-  "mat": {"who":"b","say":"\"Sell. Not to everybody.\" That was a cheese dairy. They have it on their van now.","do":"laugh","shot":"close"},
-  "besides": {"who":"b","say":"That somebody writes down that they were there five times. Often that is enough. I have a stamp for it.","do":"nod","shot":"close"},
-  "car": {"who":"a","say":"Tab forty. It has been deleted.","do":"think","shot":"close"} } },
- "hired": [{"who":"a","say":"We have worked it out: it is a yes. The calculation is one line long, and you can look at it at any time."},{"who":"b","say":"And nobody else has claimed you. I checked. Welcome!"}],
+  {
+   "id": "h_bar",
+   "where": "poster",
+   "text": "\"Explain it in a bar.\" Beneath it a beer mat on which somebody has written down a whole commission plan. It has four words: \"New customer: ten per cent.\""
+  },
+  {
+   "id": "h_weather",
+   "where": "demo",
+   "text": "A bar chart of a client: calls per day. On the day after the new bonus plan it shoots up. A note: \"Bonus per call. 212 of these went to the weather forecast.\""
+  },
+  {
+   "id": "h_tab",
+   "where": "desk",
+   "text": "Clara, reverently: \"In the glass box is Marçal's last spreadsheet. Sixty-one tabs. One of them is called 'do not touch'. Nobody has ever touched it.\""
+  },
+  {
+   "id": "h_split",
+   "where": "bar",
+   "text": "Two people share a slice of tortilla, very exactly, with a ruler. \"Valeria's method,\" says one. \"One cuts, the other one chooses. She settles half her cases like that.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "One moment of silence, please. We are deleting a spreadsheet. It worked out the commissions of ninety people for eleven years. Its last name was \"final version 7, good, use THIS one\". Would you like to say a few words?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "It did its best. The error in line 340 was not its fault.",
+      "tone": "funny",
+      "add": {
+       "fit": 8
+      },
+      "sets": "laughed",
+      "then": "line"
+     },
+     {
+      "text": "I am thinking of whoever had to open it on the last day of each month.",
+      "tone": "honest",
+      "add": {
+       "fit": 4,
+       "craft": 4
+      },
+      "then": "month"
+     },
+     {
+      "text": "Wait. Does anybody know what is in it before you delete it?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "then": "wait"
+     },
+     {
+      "text": "Digitalisation brings many advantages.",
+      "tone": "safe",
+      "add": {
+       "fit": -4
+      },
+      "then": "digital"
+     }
+    ]
+   },
+   "line": {
+    "who": "b",
+    "say": "Three hundred and forty! It really was round about there! It paid somebody twice for a whole spring.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "month": {
+    "who": "a",
+    "say": "That was me. Every thirty-first, until the last underground. I am not crying, it is the air conditioning.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "wait": {
+    "who": "a",
+    "say": "... Valeria, there is a rule for Tarragona in there. In tab nineteen. Nobody has written that down anywhere. Stop everything.",
+    "do": "point",
+    "shot": "close"
+   },
+   "digital": {
+    "who": "b",
+    "say": "It has heard that sentence before. It outlived four people who said it.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Settle it so that both can live with it",
+   "flag": "rule"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A quarrel. Dani finds a customer in January and visits him five times. Dani moves to another region. In April, Eva signs, after one call. Both want the commission, all of it. Both are standing here. Go.",
+    "do": "point",
+    "shot": "two",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "What did the plan say, before the two of them wanted something from it?",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "rule",
+      "then": "plan"
+     },
+     {
+      "text": "One of them suggests how to split it, the other one chooses. And tomorrow we write the rule.",
+      "tone": "bold",
+      "secret": "h_split",
+      "add": {
+       "craft": 8,
+       "fit": 5
+      },
+      "sets": [
+       "rule",
+       "homework"
+      ],
+      "then": "cut"
+     },
+     {
+      "text": "Eva signed, Eva gets it. Life is hard.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "fit": -3
+      },
+      "then": "eva"
+     },
+     {
+      "text": "Pay both of them in full. Then there is peace.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "nerve": -4
+      },
+      "then": "peace"
+     }
+    ]
+   },
+   "plan": {
+    "who": "a",
+    "say": "\"Whoever has looked after the customer.\" Looked after! What is that? Five visits? One signature? A casserole?",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "cut": {
+    "who": "b",
+    "say": "Dani divided it. Sixty, forty. Eva took the forty and said that otherwise she would have to look him in the eye at Christmas.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "eva": {
+    "who": "a",
+    "say": "Then in the spring nobody visits anybody any more. They all wait until somebody else has done it five times.",
+    "do": "think",
+    "shot": "close"
+   },
+   "peace": {
+    "who": "a",
+    "say": "Until the thirtieth. On the thirtieth the finance director finds it, and then the third one with a complaint is standing here. It is me.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "I will ask you what I ask myself in the evening. We pay people for doing something, and then they do it. Exactly that. Would they have done something better if nobody had paid for it?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Sometimes. So pay for little, and look every month at what they have stopped doing.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "stopped"
+     },
+     {
+      "text": "212 calls to the weather forecast. It is not the people, it is the plan, and somebody has to say so.",
+      "tone": "bold",
+      "secret": "h_weather",
+      "add": {
+       "nerve": 5,
+       "craft": 5
+      },
+      "sets": "homework",
+      "then": "weather"
+     },
+     {
+      "text": "Yes. Tell your customers that, before you sell them a plan with fourteen bonuses.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7
+      },
+      "then": "fourteen"
+     },
+     {
+      "text": "Money is the best motivation there is.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "craft": -3
+      },
+      "then": "money"
+     },
+     {
+      "text": "Is there a bonus for the right answer?",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "bonus"
+     }
+    ]
+   },
+   "stopped": {
+    "who": "a",
+    "say": "What they have stopped doing. Nobody measures that. They no longer rang the old customers, for example. It took us half a year to see it.",
+    "do": "write",
+    "shot": "close"
+   },
+   "weather": {
+    "who": "b",
+    "say": "It was sunny, by the way! They knew it 212 times! And I do not blame a single one of them, I would have dialled, too.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "fourteen": {
+    "who": "b",
+    "say": "I had one with twenty-two. I asked the boss to explain it to me in a bar. After the second beer he crossed out nineteen.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "money": {
+    "who": "b",
+    "say": "I know somebody who stayed for a parking space. For eight years.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "bonus": {
+    "who": "a",
+    "say": "There was. It ran out in the third quarter.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you. One question, one answer, no small print.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Are you two paid with a plan as well? Can you explain it to me in one sentence?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 4
+      },
+      "sets": "asked",
+      "then": "two"
+     },
+     {
+      "text": "What is in the tab that is called \"do not touch\"?",
+      "tone": "funny",
+      "secret": "h_tab",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "tab"
+     },
+     {
+      "text": "Has anybody ever got a plan down to fewer than four words?",
+      "tone": "honest",
+      "secret": "h_bar",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "mat"
+     },
+     {
+      "text": "When somebody comes to complain, what do they want besides the money?",
+      "tone": "honest",
+      "add": {
+       "fit": 7,
+       "craft": 1
+      },
+      "sets": "asked",
+      "then": "besides"
+     },
+     {
+      "text": "I would have a question about the car policy.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "car"
+     }
+    ]
+   },
+   "two": {
+    "who": "a",
+    "say": "\"If fewer people come to complain, we all get the same.\" It took a year to become that short.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "tab": {
+    "who": "a",
+    "say": "I ... opened it once. There was one number in it. Seven. If you delete it, Portugal gets no money.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "mat": {
+    "who": "b",
+    "say": "\"Sell. Not to everybody.\" That was a cheese dairy. They have it on their van now.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "besides": {
+    "who": "b",
+    "say": "That somebody writes down that they were there five times. Often that is enough. I have a stamp for it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "car": {
+    "who": "a",
+    "say": "Tab forty. It has been deleted.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "We have worked it out: it is a yes. The calculation is one line long, and you can look at it at any time."
+  },
+  {
+   "who": "b",
+   "say": "And nobody else has claimed you. I checked. Welcome!"
+  }
+ ],
  "failed": {
-  "craft": {"who":"a","say":"It is a no. You decided who was right, and the rule was wrong. Take any rule at your place, the washing-up will do, and look for the case where it becomes absurd. That is our trade. Then come again.","why":"They liked you, but you judged the people and not the rule."},
-  "fit": {"who":"b","say":"No, and I am sorry. When people come to me about eighty euros, it is never about eighty euros. You worked out the eighty euros very nicely.","why":"They believe that you can do the work. They missed an ear for what lies behind it."},
-  "nerve": {"who":"a","say":"You wanted to pay both so that it would be quiet. I understand that so well that it frightens me. I did it for eleven years, and that spreadsheet was full of it. Learn to leave one person unhappy, fairly.","why":"You looked for peace where a decision was needed."} },
- "open": ["software","customers","sales"],
- "jobs": []
+  "craft": {
+   "who": "a",
+   "say": "It is a no. You decided who was right, and the rule was wrong. Take any rule at your place, the washing-up will do, and look for the case where it becomes absurd. That is our trade. Then come again.",
+   "why": "They liked you, but you judged the people and not the rule."
+  },
+  "fit": {
+   "who": "b",
+   "say": "No, and I am sorry. When people come to me about eighty euros, it is never about eighty euros. You worked out the eighty euros very nicely.",
+   "why": "They believe that you can do the work. They missed an ear for what lies behind it."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "You wanted to pay both so that it would be quiet. I understand that so well that it frightens me. I did it for eleven years, and that spreadsheet was full of it. Learn to leave one person unhappy, fairly.",
+   "why": "You looked for peace where a decision was needed."
+  }
+ },
+ "open": [
+  "software",
+  "customers",
+  "sales"
+ ],
+ "jobs": [],
+ "color": "#201d61"
 }

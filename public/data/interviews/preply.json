@@ -1,72 +1,562 @@
 {
- "id": "preply", "name": "Preply", "seen": "2026-12-25", "site": "https://preply.com/", "room": "glass", "gift": "bag",
- "facts": ["A marketplace where people learn languages one to one with human tutors, more than 100,000 of them (preply.com)", "Try another tutor for free if you are not satisfied (preply.com)", "Everybody on the team gets a monthly allowance for lessons (adverts)", "The product is released 50 to 60 times a day, in A/B tests (Senior Back-End Engineer advert)"],
- "slots": {"product": "the lesson page", "customer": "a nurse who is learning German", "customers": "learners", "mishap": "the tutor is there at six and the learner at seven"},
+ "id": "preply",
+ "name": "Preply",
+ "seen": "2026-12-25",
+ "site": "https://preply.com/",
+ "room": "glass",
+ "gift": "bag",
+ "facts": [
+  "A marketplace where people learn languages one to one with human tutors, more than 100,000 of them (preply.com)",
+  "Try another tutor for free if you are not satisfied (preply.com)",
+  "Everybody on the team gets a monthly allowance for lessons (adverts)",
+  "The product is released 50 to 60 times a day, in A/B tests (Senior Back-End Engineer advert)"
+ ],
+ "slots": {
+  "product": "the lesson page",
+  "customer": "a nurse who is learning German",
+  "customers": "learners",
+  "mishap": "the tutor is there at six and the learner at seven"
+ },
  "people": {
-  "a": {"cast": "chore_man", "name": "Teo Baptista", "title": "Runs the learning side", "voice": {"gender": "m", "age": 38, "accent": "Portuguese, long in Barcelona", "mood": "playful, corrects himself aloud"}},
-  "b": {"cast": "eng-pol", "name": "Pau Aguilera", "title": "Watches over the experiments", "voice": {"gender": "m", "age": 33, "accent": "Barcelona", "mood": "precise, a little shy, secretly competitive"}} },
- "receptionist": {"cast": "recep_woman", "name": "Oksana"},
- "posters": ["Say it wrong first", "I am, you are, we try", "Homework is a promise"], "board": "Why no fourth lesson?",
+  "a": {
+   "cast": "chore_man",
+   "name": "Teo Baptista",
+   "title": "Runs the learning side",
+   "voice": {
+    "gender": "m",
+    "age": 38,
+    "accent": "Portuguese, long in Barcelona",
+    "mood": "playful, corrects himself aloud"
+   }
+  },
+  "b": {
+   "cast": "eng-pol",
+   "name": "Pau Aguilera",
+   "title": "Watches over the experiments",
+   "voice": {
+    "gender": "m",
+    "age": 33,
+    "accent": "Barcelona",
+    "mood": "precise, a little shy, secretly competitive"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "recep_woman",
+  "name": "Oksana"
+ },
+ "posters": [
+  "Say it wrong first",
+  "I am, you are, we try",
+  "Homework is a promise"
+ ],
+ "board": "Why no fourth lesson?",
  "goals": [],
  "hints": [
-  {"id": "h_wrong", "where": "poster", "text": "\"Say it wrong first.\" Teo has signed underneath, with a date and the words: \"The dinner in Vic. I have apologised.\""},
-  {"id": "h_silence", "where": "demo", "text": "A replay of a lesson, sound off. A little bar shows who is speaking. The tutor: 71 %. Somebody has stuck a note on the screen: \"Whose lesson is it?\""},
-  {"id": "h_polish", "where": "desk", "text": "Oksana at the desk: \"Pau is learning Polish, with our own allowance. He is on lesson nine and he has told nobody. You can hear it through the wall.\""},
-  {"id": "h_bye", "where": "bar", "text": "At the bar two colleagues argue: \"The best thing a learner can write to us is goodbye. If they can write it in Italian.\""} ],
- "hello": { "nodes": {
-  "q": {"who": "a", "say": "Bon dia! You arrive in the middle of a confession. I told a lady in Vic that her dinner was \"esquisito\". In Portuguese that means strange. She heard delicious. Do I tell her?", "do": "shake laugh", "shot": "wide", "options": [
-   {"text": "Tell her. And then ask for the recipe, so that she knows which one was true.", "tone": "honest", "add": {"fit": 5, "craft": 3}, "then": "tell"},
-   {"text": "Never. You have made a mistake and got a second helping. That is fluency.", "tone": "funny", "add": {"fit": 7}, "sets": "laughed", "then": "never"},
-   {"text": "I can beat that: I once wished a whole wedding my deepest condolences.", "tone": "bold", "add": {"nerve": 6, "craft": 2}, "then": "own"},
-   {"text": "I am sure that she understood what you meant.", "tone": "safe", "add": {"nerve": -3, "fit": -3}, "then": "both"}] },
-  "tell": {"who": "b", "say": "She sent the recipe. It really is strange. There is a whole orange in it.", "do": "nod", "shot": "close"},
-  "never": {"who": "a", "say": "Write that down, Pau! That goes on the wall.", "do": "laugh", "shot": "two"},
-  "own": {"who": "a", "say": "And did they thank you? They always thank you. Nobody listens at weddings.", "do": "laugh", "shot": "two"},
-  "both": {"who": "b", "say": "She did not, that is the beauty of it. Two people understood two dinners.", "do": "think", "shot": "close"} } },
- "case": { "goal": {"text": "Find out why the fourth lesson never comes", "flag": "fourth"}, "nodes": {
-  "q": {"who": "b", "say": "A real pattern. A learner takes three lessons, gives five stars each time, writes \"wonderful!\", and never books a fourth. The tutor is excellent. What is going on?", "do": "point", "shot": "screen", "seconds": 20, "options": [
-   {"text": "They did not do the homework, and they are ashamed. It is easier to disappear than to say so.", "tone": "honest", "add": {"craft": 10, "fit": 2}, "sets": "fourth", "then": "homework"},
-   {"text": "Who was speaking? If the tutor talks for two thirds of the lesson, it is a lovely radio programme.", "tone": "bold", "secret": "h_silence", "add": {"craft": 11, "nerve": 3}, "sets": ["fourth", "homework"], "then": "talk"},
-   {"text": "Send them a discount for the fourth lesson.", "tone": "safe", "add": {"craft": -3}, "then": "discount"},
-   {"text": "Five stars means that all is well. I would look somewhere else.", "tone": "bluff", "add": {"craft": -6}, "then": "stars"}] },
-  "homework": {"who": "a", "say": "Yes! We found learners who tidied the flat before the lesson. On a screen. Nobody wants to disappoint a friendly face.", "do": "nod", "shot": "close"},
-  "talk": {"who": "b", "say": "You have seen my note. We showed the tutors that bar. They were horrified, and then very, very quiet.", "do": "laugh", "shot": "close"},
-  "discount": {"who": "b", "say": "We tried. They came for the discount, and then they did not come for the fifth one.", "do": "think", "shot": "close"},
-  "stars": {"who": "b", "say": "Five stars is what people give when they are leaving politely.", "do": "frown", "shot": "close"} } },
- "doubt": { "nodes": {
-  "q": {"who": "b", "say": "I will say it, then Teo does not have to. A machine speaks ninety languages, has time at three in the morning and never sighs. Why should anybody still pay a person for this?", "do": "lean", "shot": "close", "options": [
-   {"text": "Because nobody learns for a machine. You learn a verb because somebody asks you about it next week.", "tone": "honest", "add": {"fit": 7, "craft": 4}, "then": "wait"},
-   {"text": "For part of it they should not. Let the machine do the drill, and be honest about which half is which.", "tone": "bold", "add": {"nerve": 9}, "then": "part"},
-   {"text": "Because the human touch can never be replaced.", "tone": "safe", "add": {"fit": -5, "nerve": -2}, "then": "touch"},
-   {"text": "Because of the sigh. Without the sigh I would still be saying it wrong.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "sigh"}] },
-  "wait": {"who": "a", "say": "Next week, yes. My tutor remembered the name of my cat. I learnt the whole past tense to be able to tell her what it had done.", "do": "nod", "shot": "close"},
-  "part": {"who": "b", "say": "That is about where we argue, every day, in this room. You may sit on my side. It is the one with fewer chairs.", "do": "think", "shot": "close"},
-  "touch": {"who": "a", "say": "People say that sentence to me, and then they look at their telephone.", "do": "coffee", "shot": "close"},
-  "sigh": {"who": "a", "say": "Mine sighs in Galician. It is a complete grammar.", "do": "laugh", "shot": "close"} } },
- "yours": { "nodes": {
-  "q": {"who": "a", "say": "Your questions. Any language you like. We answer in the one we know least, that is only fair.", "do": "sit", "shot": "two", "options": [
-   {"text": "Pau, jak się masz?", "tone": "funny", "secret": "h_polish", "add": {"fit": 7, "nerve": 3}, "sets": ["asked", "laughed", "homework"], "then": "polish"},
-   {"text": "How do you count a learner who leaves because they can speak now? As a loss?", "tone": "honest", "secret": "h_bye", "add": {"craft": 7, "fit": 3}, "sets": ["asked", "homework"], "then": "goodbye"},
-   {"text": "You release sixty times a day. How many of those would a learner thank you for?", "tone": "bold", "add": {"nerve": 6, "craft": 3}, "sets": "asked", "then": "sixty"},
-   {"text": "What happened at the dinner in Vic after the word?", "tone": "honest", "secret": "h_wrong", "add": {"fit": 6}, "sets": ["asked", "homework"], "then": "vic"},
-   {"text": "I think you have explained everything very well.", "tone": "safe", "add": {"nerve": -5, "fit": -4}, "then": "none"}] },
-  "polish": {"who": "b", "say": "... Who told you? Dobrze! No, wait. Bardzo dobrze! Teo, this person stays until I have finished the sentence.", "do": "laugh", "shot": "close"},
-  "goodbye": {"who": "b", "say": "In the table it is a loss. I have asked for a second column. It is called \"went to live there\". It is the only one that people read aloud.", "do": "think", "shot": "close"},
-  "sixty": {"who": "b", "say": "One. On a good day. The others are the ones that nobody notices, and that is why I am paid to notice.", "do": "nod", "shot": "close"},
-  "vic": {"who": "a", "say": "The husband was from Porto. He said nothing, he only looked at me, and took some more of the orange.", "do": "laugh", "shot": "close"},
-  "none": {"who": "a", "say": "We explained it for twenty minutes without a break. The bar would be all ours.", "do": "coffee", "shot": "close"} } },
- "hired": [{"who": "a", "say": "Sim. Sí. Yes. Pau, how do you say it in Polish? ... He knows it, he is only being shy. Welcome!"}, {"who": "b", "say": "Tak. There, now it is public. Your first lesson is on the house, and please choose something you are bad at."}],
+  {
+   "id": "h_wrong",
+   "where": "poster",
+   "text": "\"Say it wrong first.\" Teo has signed underneath, with a date and the words: \"The dinner in Vic. I have apologised.\""
+  },
+  {
+   "id": "h_silence",
+   "where": "demo",
+   "text": "A replay of a lesson, sound off. A little bar shows who is speaking. The tutor: 71 %. Somebody has stuck a note on the screen: \"Whose lesson is it?\""
+  },
+  {
+   "id": "h_polish",
+   "where": "desk",
+   "text": "Oksana at the desk: \"Pau is learning Polish, with our own allowance. He is on lesson nine and he has told nobody. You can hear it through the wall.\""
+  },
+  {
+   "id": "h_bye",
+   "where": "bar",
+   "text": "At the bar two colleagues argue: \"The best thing a learner can write to us is goodbye. If they can write it in Italian.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Bon dia! You arrive in the middle of a confession. I told a lady in Vic that her dinner was \"esquisito\". In Portuguese that means strange. She heard delicious. Do I tell her?",
+    "do": "shake laugh",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Tell her. And then ask for the recipe, so that she knows which one was true.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "then": "tell"
+     },
+     {
+      "text": "Never. You have made a mistake and got a second helping. That is fluency.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "never"
+     },
+     {
+      "text": "I can beat that: I once wished a whole wedding my deepest condolences.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "then": "own"
+     },
+     {
+      "text": "I am sure that she understood what you meant.",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "fit": -3
+      },
+      "then": "both"
+     }
+    ]
+   },
+   "tell": {
+    "who": "b",
+    "say": "She sent the recipe. It really is strange. There is a whole orange in it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "never": {
+    "who": "a",
+    "say": "Write that down, Pau! That goes on the wall.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "own": {
+    "who": "a",
+    "say": "And did they thank you? They always thank you. Nobody listens at weddings.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "both": {
+    "who": "b",
+    "say": "She did not, that is the beauty of it. Two people understood two dinners.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out why the fourth lesson never comes",
+   "flag": "fourth"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A real pattern. A learner takes three lessons, gives five stars each time, writes \"wonderful!\", and never books a fourth. The tutor is excellent. What is going on?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "They did not do the homework, and they are ashamed. It is easier to disappear than to say so.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": "fourth",
+      "then": "homework"
+     },
+     {
+      "text": "Who was speaking? If the tutor talks for two thirds of the lesson, it is a lovely radio programme.",
+      "tone": "bold",
+      "secret": "h_silence",
+      "add": {
+       "craft": 11,
+       "nerve": 3
+      },
+      "sets": [
+       "fourth",
+       "homework"
+      ],
+      "then": "talk"
+     },
+     {
+      "text": "Send them a discount for the fourth lesson.",
+      "tone": "safe",
+      "add": {
+       "craft": -3
+      },
+      "then": "discount"
+     },
+     {
+      "text": "Five stars means that all is well. I would look somewhere else.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "stars"
+     }
+    ]
+   },
+   "homework": {
+    "who": "a",
+    "say": "Yes! We found learners who tidied the flat before the lesson. On a screen. Nobody wants to disappoint a friendly face.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "talk": {
+    "who": "b",
+    "say": "You have seen my note. We showed the tutors that bar. They were horrified, and then very, very quiet.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "discount": {
+    "who": "b",
+    "say": "We tried. They came for the discount, and then they did not come for the fifth one.",
+    "do": "think",
+    "shot": "close"
+   },
+   "stars": {
+    "who": "b",
+    "say": "Five stars is what people give when they are leaving politely.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "I will say it, then Teo does not have to. A machine speaks ninety languages, has time at three in the morning and never sighs. Why should anybody still pay a person for this?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Because nobody learns for a machine. You learn a verb because somebody asks you about it next week.",
+      "tone": "honest",
+      "add": {
+       "fit": 7,
+       "craft": 4
+      },
+      "then": "wait"
+     },
+     {
+      "text": "For part of it they should not. Let the machine do the drill, and be honest about which half is which.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "part"
+     },
+     {
+      "text": "Because the human touch can never be replaced.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "touch"
+     },
+     {
+      "text": "Because of the sigh. Without the sigh I would still be saying it wrong.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "sigh"
+     }
+    ]
+   },
+   "wait": {
+    "who": "a",
+    "say": "Next week, yes. My tutor remembered the name of my cat. I learnt the whole past tense to be able to tell her what it had done.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "part": {
+    "who": "b",
+    "say": "That is about where we argue, every day, in this room. You may sit on my side. It is the one with fewer chairs.",
+    "do": "think",
+    "shot": "close"
+   },
+   "touch": {
+    "who": "a",
+    "say": "People say that sentence to me, and then they look at their telephone.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "sigh": {
+    "who": "a",
+    "say": "Mine sighs in Galician. It is a complete grammar.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your questions. Any language you like. We answer in the one we know least, that is only fair.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Pau, jak się masz?",
+      "tone": "funny",
+      "secret": "h_polish",
+      "add": {
+       "fit": 7,
+       "nerve": 3
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "polish"
+     },
+     {
+      "text": "How do you count a learner who leaves because they can speak now? As a loss?",
+      "tone": "honest",
+      "secret": "h_bye",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "goodbye"
+     },
+     {
+      "text": "You release sixty times a day. How many of those would a learner thank you for?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "sixty"
+     },
+     {
+      "text": "What happened at the dinner in Vic after the word?",
+      "tone": "honest",
+      "secret": "h_wrong",
+      "add": {
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "vic"
+     },
+     {
+      "text": "I think you have explained everything very well.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -4
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "polish": {
+    "who": "b",
+    "say": "... Who told you? Dobrze! No, wait. Bardzo dobrze! Teo, this person stays until I have finished the sentence.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "goodbye": {
+    "who": "b",
+    "say": "In the table it is a loss. I have asked for a second column. It is called \"went to live there\". It is the only one that people read aloud.",
+    "do": "think",
+    "shot": "close"
+   },
+   "sixty": {
+    "who": "b",
+    "say": "One. On a good day. The others are the ones that nobody notices, and that is why I am paid to notice.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "vic": {
+    "who": "a",
+    "say": "The husband was from Porto. He said nothing, he only looked at me, and took some more of the orange.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "We explained it for twenty minutes without a break. The bar would be all ours.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Sim. Sí. Yes. Pau, how do you say it in Polish? ... He knows it, he is only being shy. Welcome!"
+  },
+  {
+   "who": "b",
+   "say": "Tak. There, now it is public. Your first lesson is on the house, and please choose something you are bad at."
+  }
+ ],
  "failed": {
-  "craft": {"who": "b", "say": "Not this time. You had good ideas, but often the remedy came before the reason. Watch one learner for a whole hour, without helping. Then come back.", "why": "They liked your ideas, but you looked for the remedy before the reason."},
-  "fit": {"who": "a", "say": "You were very correct today, and I know nothing about you. Here we are wrong in front of each other all day long. It is a no, but say something wrong to me at the door.", "why": "They believe that you can do it. They would have liked to see you get something wrong and laugh."},
-  "nerve": {"who": "b", "say": "When I pushed a little, you came over to my side rather quickly. I am often wrong, so somebody has to stay where they are. Not yet.", "why": "They liked how you think, but you let go of your view too soon."} },
+  "craft": {
+   "who": "b",
+   "say": "Not this time. You had good ideas, but often the remedy came before the reason. Watch one learner for a whole hour, without helping. Then come back.",
+   "why": "They liked your ideas, but you looked for the remedy before the reason."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You were very correct today, and I know nothing about you. Here we are wrong in front of each other all day long. It is a no, but say something wrong to me at the door.",
+   "why": "They believe that you can do it. They would have liked to see you get something wrong and laugh."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "When I pushed a little, you came over to my side rather quickly. I am often wrong, so somebody has to stay where they are. Not yet.",
+   "why": "They liked how you think, but you let go of your view too soon."
+  }
+ },
  "jobs": [
-  {"title": "Senior Back-End Engineer", "url": "https://jobs.ashbyhq.com/preply/c6510778-8bd0-4084-a396-e2e3ad1b59f2", "seen": "2026-12-25", "team": "Engineering, hybrid in Barcelona", "family": "software", "must": ["experience with large web applications", "hands-on work with AI agents", "one week on call in every five"], "duties": ["Own features in Python and Django from test to launch", "Find the cause of a fault and build the safeguard"]},
-  {"title": "Senior Applied AI Scientist (AI Marketplace)", "url": "https://jobs.ashbyhq.com/preply/e51600bd-c014-4b1b-8d52-14a8ee6bb58f", "seen": "2026-12-25", "team": "Data, hybrid in Barcelona", "family": "data", "must": ["deep learning for language and search", "fluency in PyTorch or TensorFlow", "taking research into production"], "duties": ["Rank tutors so that the right learner finds them", "Bring a new model from the paper to the marketplace"]},
-  {"title": "Senior Manager, Growth Strategy & Operations (PLG & Pricing)", "url": "https://jobs.ashbyhq.com/preply/12d61a96-2f0e-48a3-a07f-b730fb5f164c", "seen": "2026-12-25", "team": "Marketing, hybrid in Barcelona", "family": "marketing", "must": ["eight years in growth or pricing", "sound commercial judgement", "telling a signal from noise"], "duties": ["Set the rules for prices and discounts", "Own the growth numbers with Product and Data"]},
-  {"title": "Customer Care Training Specialist", "url": "https://jobs.ashbyhq.com/preply/92b26f0b-1d05-4b77-9a6c-066788e3cb67", "seen": "2026-12-25", "team": "Customer Care, hybrid in Barcelona", "family": "customers", "must": ["two years of designing training", "courses that people take on their own", "turning complexity into simplicity"], "duties": ["Build lessons for the people who answer learners", "Read the support numbers and teach what is missing"]},
-  {"title": "Senior Product Manager, Martech", "url": "https://jobs.ashbyhq.com/preply/1a0ae995-7347-42fa-bd25-1da05651264e", "seen": "2026-12-25", "team": "Product Management, hybrid in Barcelona", "family": "product", "must": ["deep knowledge of one marketing channel", "a system you built that scales marketing", "AI as a building block"], "duties": ["Own the platform that runs millions of keywords", "Turn search terms into pages that are worth reading"]},
-  {"title": "Senior SEM Manager", "url": "https://jobs.ashbyhq.com/preply/4411464f-cc57-4a4d-9579-f47ee4398b7c", "seen": "2026-12-25", "team": "Marketing, hybrid in Barcelona", "family": "marketing", "must": ["six years of search advertising", "deep knowledge of Google Ads", "experiments that prove what works"], "duties": ["Run the search campaigns in every market", "Design tests that show what an advert really brings"]},
-  {"title": "Senior Expansion Account Executive", "url": "https://jobs.ashbyhq.com/preply/80bb2e4e-32bb-4e00-b253-f6e8baa84d1f", "seen": "2026-12-25", "team": "B2B, hybrid in Barcelona", "family": "sales", "must": ["a record in B2B sales", "patience with long relationships", "ease with senior people"], "duties": ["Grow about 75 companies that are customers already", "Find the next team in a company that should learn"]},
-  {"title": "Compliance & Employee Relations Lead", "url": "https://jobs.ashbyhq.com/preply/3ad64522-bd6c-4121-a0e9-f8a8f24fe1e7", "seen": "2026-12-25", "team": "People, Barcelona or London, hybrid", "family": "people", "must": ["knowledge of Spanish, UK or US employment law", "employee cases handled from end to end", "pragmatic judgement"], "duties": ["Translate employment law into rules that people grasp", "See a difficult case through, correctly and fairly"]} ]
+  {
+   "title": "Senior Back-End Engineer",
+   "url": "https://jobs.ashbyhq.com/preply/c6510778-8bd0-4084-a396-e2e3ad1b59f2",
+   "seen": "2026-12-25",
+   "team": "Engineering, hybrid in Barcelona",
+   "family": "software",
+   "must": [
+    "experience with large web applications",
+    "hands-on work with AI agents",
+    "one week on call in every five"
+   ],
+   "duties": [
+    "Own features in Python and Django from test to launch",
+    "Find the cause of a fault and build the safeguard"
+   ]
+  },
+  {
+   "title": "Senior Applied AI Scientist (AI Marketplace)",
+   "url": "https://jobs.ashbyhq.com/preply/e51600bd-c014-4b1b-8d52-14a8ee6bb58f",
+   "seen": "2026-12-25",
+   "team": "Data, hybrid in Barcelona",
+   "family": "data",
+   "must": [
+    "deep learning for language and search",
+    "fluency in PyTorch or TensorFlow",
+    "taking research into production"
+   ],
+   "duties": [
+    "Rank tutors so that the right learner finds them",
+    "Bring a new model from the paper to the marketplace"
+   ]
+  },
+  {
+   "title": "Senior Manager, Growth Strategy & Operations (PLG & Pricing)",
+   "url": "https://jobs.ashbyhq.com/preply/12d61a96-2f0e-48a3-a07f-b730fb5f164c",
+   "seen": "2026-12-25",
+   "team": "Marketing, hybrid in Barcelona",
+   "family": "marketing",
+   "must": [
+    "eight years in growth or pricing",
+    "sound commercial judgement",
+    "telling a signal from noise"
+   ],
+   "duties": [
+    "Set the rules for prices and discounts",
+    "Own the growth numbers with Product and Data"
+   ]
+  },
+  {
+   "title": "Customer Care Training Specialist",
+   "url": "https://jobs.ashbyhq.com/preply/92b26f0b-1d05-4b77-9a6c-066788e3cb67",
+   "seen": "2026-12-25",
+   "team": "Customer Care, hybrid in Barcelona",
+   "family": "customers",
+   "must": [
+    "two years of designing training",
+    "courses that people take on their own",
+    "turning complexity into simplicity"
+   ],
+   "duties": [
+    "Build lessons for the people who answer learners",
+    "Read the support numbers and teach what is missing"
+   ]
+  },
+  {
+   "title": "Senior Product Manager, Martech",
+   "url": "https://jobs.ashbyhq.com/preply/1a0ae995-7347-42fa-bd25-1da05651264e",
+   "seen": "2026-12-25",
+   "team": "Product Management, hybrid in Barcelona",
+   "family": "product",
+   "must": [
+    "deep knowledge of one marketing channel",
+    "a system you built that scales marketing",
+    "AI as a building block"
+   ],
+   "duties": [
+    "Own the platform that runs millions of keywords",
+    "Turn search terms into pages that are worth reading"
+   ]
+  },
+  {
+   "title": "Senior SEM Manager",
+   "url": "https://jobs.ashbyhq.com/preply/4411464f-cc57-4a4d-9579-f47ee4398b7c",
+   "seen": "2026-12-25",
+   "team": "Marketing, hybrid in Barcelona",
+   "family": "marketing",
+   "must": [
+    "six years of search advertising",
+    "deep knowledge of Google Ads",
+    "experiments that prove what works"
+   ],
+   "duties": [
+    "Run the search campaigns in every market",
+    "Design tests that show what an advert really brings"
+   ]
+  },
+  {
+   "title": "Senior Expansion Account Executive",
+   "url": "https://jobs.ashbyhq.com/preply/80bb2e4e-32bb-4e00-b253-f6e8baa84d1f",
+   "seen": "2026-12-25",
+   "team": "B2B, hybrid in Barcelona",
+   "family": "sales",
+   "must": [
+    "a record in B2B sales",
+    "patience with long relationships",
+    "ease with senior people"
+   ],
+   "duties": [
+    "Grow about 75 companies that are customers already",
+    "Find the next team in a company that should learn"
+   ]
+  },
+  {
+   "title": "Compliance & Employee Relations Lead",
+   "url": "https://jobs.ashbyhq.com/preply/3ad64522-bd6c-4121-a0e9-f8a8f24fe1e7",
+   "seen": "2026-12-25",
+   "team": "People, Barcelona or London, hybrid",
+   "family": "people",
+   "must": [
+    "knowledge of Spanish, UK or US employment law",
+    "employee cases handled from end to end",
+    "pragmatic judgement"
+   ],
+   "duties": [
+    "Translate employment law into rules that people grasp",
+    "See a difficult case through, correctly and fairly"
+   ]
+  }
+ ],
+ "color": "#fa4b8f"
 }

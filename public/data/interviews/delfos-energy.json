@@ -1,58 +1,457 @@
 {
- "id": "delfos-energy", "name": "Delfos Energy", "seen": "2026-12-25", "site": "https://www.delfos.energy/", "room": "glass", "gift": "cap",
- "facts": ["Watches wind, solar, hydro and storage plants and predicts faults (delfos.energy)","More than 16 gigawatts on the platform (delfos.energy)","An \"AI Virtual Engineer\" is part of the product (delfos.energy)","Office on Passeig del Mare Nostrum, by the sea (address)"],
- "slots": { "product":"the warning before the fault","customer":"a wind farm near Tortosa","customers":"wind farm operators","mishap":"a turbine reports snow in August" },
+ "id": "delfos-energy",
+ "name": "Delfos Energy",
+ "seen": "2026-12-25",
+ "site": "https://www.delfos.energy/",
+ "room": "glass",
+ "gift": "cap",
+ "facts": [
+  "Watches wind, solar, hydro and storage plants and predicts faults (delfos.energy)",
+  "More than 16 gigawatts on the platform (delfos.energy)",
+  "An \"AI Virtual Engineer\" is part of the product (delfos.energy)",
+  "Office on Passeig del Mare Nostrum, by the sea (address)"
+ ],
+ "slots": {
+  "product": "the warning before the fault",
+  "customer": "a wind farm near Tortosa",
+  "customers": "wind farm operators",
+  "mishap": "a turbine reports snow in August"
+ },
  "people": {
-  "a": { "cast":"gilet_man","name":"Biel Fortuny","title":"Runs the office by the sea","voice":{"gender":"m","age":45,"accent":"Tortosa","mood":"calm, dry, looks at flags"} },
-  "b": { "cast":"seq-ines","name":"Teresa Wagner","title":"Listens to gearboxes","voice":{"gender":"f","age":48,"accent":"Hamburg, long in Barcelona","mood":"exact, enthusiastic about bearings"} } },
- "receptionist": { "cast":"student_f","name":"Aina" },
- "posters": ["It hums. It shouldn't.","No wind is also data","Bearing 3, be brave"], "board": "The wind or the bearing?",
+  "a": {
+   "cast": "perk-tom",
+   "name": "Biel Fortuny",
+   "title": "Runs the office by the sea",
+   "voice": {
+    "gender": "m",
+    "age": 45,
+    "accent": "Tortosa",
+    "mood": "calm, dry, looks at flags"
+   }
+  },
+  "b": {
+   "cast": "seq-ines",
+   "name": "Teresa Wagner",
+   "title": "Listens to gearboxes",
+   "voice": {
+    "gender": "f",
+    "age": 48,
+    "accent": "Hamburg, long in Barcelona",
+    "mood": "exact, enthusiastic about bearings"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Aina"
+ },
+ "posters": [
+  "It hums. It shouldn't.",
+  "No wind is also data",
+  "Bearing 3, be brave"
+ ],
+ "board": "The wind or the bearing?",
  "goals": [],
  "hints": [
-  { "id":"h_calm","where":"demo","text":"A forecast on the screen. Friday is ringed in green: \"4 km/h. Nobody misses the turbine. Climbing day!\"" },
-  { "id":"h_flag","where":"desk","text":"Aina at the desk: \"Biel looks at the flag on the port tower before he says good morning. If it hangs down, he is sad for a moment. Then he plans repairs.\"" },
-  { "id":"h_brave","where":"poster","text":"\"Bearing 3, be brave.\" A photograph of a very ordinary ball bearing, in a frame. Below: \"Held out for 41 days after our warning. Retired with honours.\"" },
-  { "id":"h_choir","where":"bar","text":"A colleague with headphones: \"Teresa sings in a choir. She says a healthy gearbox is a slightly flat A. On bad days she sings it to us, so that we know what we are working for.\"" } ],
- "hello": { "nodes": {
-  "q": { "who":"b","say":"Good that you are here, we need a third pair of ears. Two gearboxes, same model, same wind. This one: mmmmmm. And this one: mmmMmm. One of the two is going to break. Which?","do":"talk","shot":"two", "options": [
-   { "text":"The second. It hums like somebody who does not want to say what is wrong.","tone":"honest","add":{"craft":6,"fit":4},"then":"second" },
-   { "text":"I cannot hear it from two sounds. Play me both from last year, then I will tell you.","tone":"bold","add":{"craft":9,"nerve":3},"then":"year" },
-   { "text":"The first one is a slightly flat A. So it is the second.","tone":"funny","secret":"h_choir","add":{"craft":4,"fit":8},"sets":["laughed","homework"],"then":"flat" },
-   { "text":"With modern AI one can surely calculate that.","tone":"safe","add":{"fit":-4,"nerve":-2},"then":"ai" }] },
-  "second": { "who":"b","say":"Yes! \"Does not want to say what is wrong.\" I have been looking for that sentence for twenty years. My reports say \"sidebands\".","do":"laugh","shot":"close" },
-  "year": { "who":"a","say":"That is the answer. A sound alone says nothing. A sound that was different last year says everything.","do":"nod","shot":"close" },
-  "flat": { "who":"b","say":"You ... yes. A flat A! In the choir they take me for a snob. Here I am at last understood.","do":"laugh","shot":"close" },
-  "ai": { "who":"a","say":"One can. And then somebody has to climb up ninety metres and look. That one wants to know why.","do":"coffee","shot":"close" } } },
- "case": { "goal": { "text":"Decide before the crane has to come","flag":"why" }, "nodes": {
-  "q": { "who":"a","say":"For nine days one bearing near Tortosa has been four degrees warmer than its neighbours. Within the limits, no alarm. The operator says: \"It turns, the wind is good, leave me alone.\" What do we tell him?","do":"lean","shot":"screen","seconds":22, "options": [
-   { "text":"Same wind, same model, and only this one is warm. So it is not the weather. Have a look inside, before it needs a crane.","tone":"honest","add":{"craft":10,"fit":2,"nerve":1},"sets":"why","then":"same" },
-   { "text":"Let it turn until Friday. There will be no wind, and climbing up then costs him nothing.","tone":"bold","secret":"h_calm","add":{"craft":9,"fit":2,"nerve":2},"sets":["why","homework"],"then":"friday" },
-   { "text":"Within the limits is within the limits.","tone":"safe","add":{"craft":-6,"nerve":-2},"then":"limits" },
-   { "text":"Stop it at once! Better safe than sorry.","tone":"bluff","add":{"craft":-5,"fit":-2},"then":"stop" }] },
-  "same": { "who":"b","say":"The neighbours! One always asks the neighbours. A turbine by itself is only an anecdote.","do":"nod","shot":"close" },
-  "friday": { "who":"a","say":"That is how you speak to an operator. He does not hear \"bearing\". He hears \"Friday, no wind, no cost\", and he fetches the ladder himself.","do":"laugh","shot":"close" },
-  "limits": { "who":"b","say":"Whoever drew the limits had never met this bearing. I have. It is not itself.","do":"frown","shot":"close" },
-  "stop": { "who":"a","say":"In the best wind of the month? After that he does not pick up the telephone any more. And the next time it is serious.","do":"think","shot":"close" } } },
- "doubt": { "nodes": {
-  "q": { "who":"b","say":"Now an uncomfortable one. We say that something will break. Somebody climbs up, ninety metres, with tools on the belt. And sometimes there is nothing. Out of a hundred warnings, how many may be wrong?","do":"think","shot":"two","task":{"kind":"slider","ask":"Wrong warnings out of a hundred","min":0,"max":60,"step":5,"start":0,"unit":"","best":[10,20],"fair":[5,30],"faces":[{"to":4,"do":"frown","say":"\"None? Then we warn only when it already smokes.\""},{"to":20,"do":"nod","say":"Teresa stops humming."},{"to":30,"do":"think","say":"Biel looks at the flag."},{"to":60,"do":"laugh","say":"\"I will tell the people with the ladder that it was your idea.\""}],"good":{"add":{"craft":6,"nerve":4},"then":"some"},"ok":{"add":{"craft":2,"fit":1},"then":"hm"},"bad":{"add":{"craft":-3,"nerve":-4},"then":"no"}} },
-  "some": { "who":"a","say":"Some, then. Never wrong means that we were silent too often. But I would write that into the contract, in big letters, and not explain it on the ladder.","do":"nod","shot":"close" },
-  "hm": { "who":"b","say":"One can discuss that. I do, with myself, mostly at three in the morning. On the good days we land between ten and twenty.","do":"think","shot":"close" },
-  "no": { "who":"b","say":"Think about it again when you have the belt on. Or when the gearbox lies in the field. Both help.","do":"frown","shot":"close" } } },
- "yours": { "nodes": {
-  "q": { "who":"a","say":"Ask whatever you like. At six we stop, then the wind comes up and nobody listens to me any more.","do":"sit","shot":"two", "options": [
-   { "text":"Who was at the funeral of bearing number three?","tone":"funny","secret":"h_brave","add":{"fit":10,"nerve":2},"sets":["asked","laughed","homework"],"then":"three" },
-   { "text":"Where does the flag hang when things are going well here?","tone":"honest","secret":"h_flag","add":{"craft":3,"fit":8},"sets":["asked","homework"],"then":"flag" },
-   { "text":"What did you fail to see coming?","tone":"bold","add":{"craft":4,"nerve":7},"sets":"asked","then":"miss" },
-   { "text":"It all sounds very interesting.","tone":"safe","add":{"fit":-4,"nerve":-4},"then":"interesting" }] },
-  "three": { "who":"b","say":"The whole team. The operator brought it in a box, with a ribbon. Forty-one days! It hangs next to my diploma, and I look at it more often.","do":"laugh","shot":"close" },
-  "flag": { "who":"a","say":"Straight out, from the north-west. Then I know that at home in Tortosa everybody is swearing, and all the turbines are earning money.","do":"laugh","shot":"close" },
-  "miss": { "who":"b","say":"A stork. On a sensor. Two days long the turbine reported a very soft vibration, with wings. In our data there is now a column for that.","do":"laugh","shot":"close" },
-  "interesting": { "who":"b","say":"\"Interesting\" is what I write when a sensor is broken.","do":"coffee","shot":"close" } } },
- "hired": [ { "who":"b","say":"Mmmmmm. ... Exactly in tune. I would take you, Biel. I hear nothing that worries me." }, { "who":"a","say":"Then it is settled. With you we expect few faults, and we shall tell you early about every one." } ],
+  {
+   "id": "h_calm",
+   "where": "demo",
+   "text": "A forecast on the screen. Friday is ringed in green: \"4 km/h. Nobody misses the turbine. Climbing day!\""
+  },
+  {
+   "id": "h_flag",
+   "where": "desk",
+   "text": "Aina at the desk: \"Biel looks at the flag on the port tower before he says good morning. If it hangs down, he is sad for a moment. Then he plans repairs.\""
+  },
+  {
+   "id": "h_brave",
+   "where": "poster",
+   "text": "\"Bearing 3, be brave.\" A photograph of a very ordinary ball bearing, in a frame. Below: \"Held out for 41 days after our warning. Retired with honours.\""
+  },
+  {
+   "id": "h_choir",
+   "where": "bar",
+   "text": "A colleague with headphones: \"Teresa sings in a choir. She says a healthy gearbox is a slightly flat A. On bad days she sings it to us, so that we know what we are working for.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Good that you are here, we need a third pair of ears. Two gearboxes, same model, same wind. This one: mmmmmm. And this one: mmmMmm. One of the two is going to break. Which?",
+    "do": "talk",
+    "shot": "two",
+    "options": [
+     {
+      "text": "The second. It hums like somebody who does not want to say what is wrong.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 4
+      },
+      "then": "second"
+     },
+     {
+      "text": "I cannot hear it from two sounds. Play me both from last year, then I will tell you.",
+      "tone": "bold",
+      "add": {
+       "craft": 9,
+       "nerve": 3
+      },
+      "then": "year"
+     },
+     {
+      "text": "The first one is a slightly flat A. So it is the second.",
+      "tone": "funny",
+      "secret": "h_choir",
+      "add": {
+       "craft": 4,
+       "fit": 8
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "flat"
+     },
+     {
+      "text": "With modern AI one can surely calculate that.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -2
+      },
+      "then": "ai"
+     }
+    ]
+   },
+   "second": {
+    "who": "b",
+    "say": "Yes! \"Does not want to say what is wrong.\" I have been looking for that sentence for twenty years. My reports say \"sidebands\".",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "year": {
+    "who": "a",
+    "say": "That is the answer. A sound alone says nothing. A sound that was different last year says everything.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "flat": {
+    "who": "b",
+    "say": "You ... yes. A flat A! In the choir they take me for a snob. Here I am at last understood.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ai": {
+    "who": "a",
+    "say": "One can. And then somebody has to climb up ninety metres and look. That one wants to know why.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Decide before the crane has to come",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "For nine days one bearing near Tortosa has been four degrees warmer than its neighbours. Within the limits, no alarm. The operator says: \"It turns, the wind is good, leave me alone.\" What do we tell him?",
+    "do": "lean",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "Same wind, same model, and only this one is warm. So it is not the weather. Have a look inside, before it needs a crane.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 2,
+       "nerve": 1
+      },
+      "sets": "why",
+      "then": "same"
+     },
+     {
+      "text": "Let it turn until Friday. There will be no wind, and climbing up then costs him nothing.",
+      "tone": "bold",
+      "secret": "h_calm",
+      "add": {
+       "craft": 9,
+       "fit": 2,
+       "nerve": 2
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "friday"
+     },
+     {
+      "text": "Within the limits is within the limits.",
+      "tone": "safe",
+      "add": {
+       "craft": -6,
+       "nerve": -2
+      },
+      "then": "limits"
+     },
+     {
+      "text": "Stop it at once! Better safe than sorry.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "fit": -2
+      },
+      "then": "stop"
+     }
+    ]
+   },
+   "same": {
+    "who": "b",
+    "say": "The neighbours! One always asks the neighbours. A turbine by itself is only an anecdote.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "friday": {
+    "who": "a",
+    "say": "That is how you speak to an operator. He does not hear \"bearing\". He hears \"Friday, no wind, no cost\", and he fetches the ladder himself.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "limits": {
+    "who": "b",
+    "say": "Whoever drew the limits had never met this bearing. I have. It is not itself.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "stop": {
+    "who": "a",
+    "say": "In the best wind of the month? After that he does not pick up the telephone any more. And the next time it is serious.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now an uncomfortable one. We say that something will break. Somebody climbs up, ninety metres, with tools on the belt. And sometimes there is nothing. Out of a hundred warnings, how many may be wrong?",
+    "do": "think",
+    "shot": "two",
+    "task": {
+     "kind": "slider",
+     "ask": "Wrong warnings out of a hundred",
+     "min": 0,
+     "max": 60,
+     "step": 5,
+     "start": 0,
+     "unit": "",
+     "best": [
+      10,
+      20
+     ],
+     "fair": [
+      5,
+      30
+     ],
+     "faces": [
+      {
+       "to": 4,
+       "do": "frown",
+       "say": "\"None? Then we warn only when it already smokes.\""
+      },
+      {
+       "to": 20,
+       "do": "nod",
+       "say": "Teresa stops humming."
+      },
+      {
+       "to": 30,
+       "do": "think",
+       "say": "Biel looks at the flag."
+      },
+      {
+       "to": 60,
+       "do": "laugh",
+       "say": "\"I will tell the people with the ladder that it was your idea.\""
+      }
+     ],
+     "good": {
+      "add": {
+       "craft": 6,
+       "nerve": 4
+      },
+      "then": "some"
+     },
+     "ok": {
+      "add": {
+       "craft": 2,
+       "fit": 1
+      },
+      "then": "hm"
+     },
+     "bad": {
+      "add": {
+       "craft": -3,
+       "nerve": -4
+      },
+      "then": "no"
+     }
+    }
+   },
+   "some": {
+    "who": "a",
+    "say": "Some, then. Never wrong means that we were silent too often. But I would write that into the contract, in big letters, and not explain it on the ladder.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "hm": {
+    "who": "b",
+    "say": "One can discuss that. I do, with myself, mostly at three in the morning. On the good days we land between ten and twenty.",
+    "do": "think",
+    "shot": "close"
+   },
+   "no": {
+    "who": "b",
+    "say": "Think about it again when you have the belt on. Or when the gearbox lies in the field. Both help.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Ask whatever you like. At six we stop, then the wind comes up and nobody listens to me any more.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Who was at the funeral of bearing number three?",
+      "tone": "funny",
+      "secret": "h_brave",
+      "add": {
+       "fit": 10,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "three"
+     },
+     {
+      "text": "Where does the flag hang when things are going well here?",
+      "tone": "honest",
+      "secret": "h_flag",
+      "add": {
+       "craft": 3,
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "flag"
+     },
+     {
+      "text": "What did you fail to see coming?",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 7
+      },
+      "sets": "asked",
+      "then": "miss"
+     },
+     {
+      "text": "It all sounds very interesting.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -4
+      },
+      "then": "interesting"
+     }
+    ]
+   },
+   "three": {
+    "who": "b",
+    "say": "The whole team. The operator brought it in a box, with a ribbon. Forty-one days! It hangs next to my diploma, and I look at it more often.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "flag": {
+    "who": "a",
+    "say": "Straight out, from the north-west. Then I know that at home in Tortosa everybody is swearing, and all the turbines are earning money.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "miss": {
+    "who": "b",
+    "say": "A stork. On a sensor. Two days long the turbine reported a very soft vibration, with wings. In our data there is now a column for that.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "interesting": {
+    "who": "b",
+    "say": "\"Interesting\" is what I write when a sensor is broken.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Mmmmmm. ... Exactly in tune. I would take you, Biel. I hear nothing that worries me."
+  },
+  {
+   "who": "a",
+   "say": "Then it is settled. With you we expect few faults, and we shall tell you early about every one."
+  }
+ ],
  "failed": {
-  "craft": { "who":"b","say":"It is not enough yet. You looked at the one turbine, and never at the ones beside it. Compare things for a week: two buses, two lifts. Listen. Then come back.","why":"They liked you, but you judged one sound without a second one." },
-  "fit": { "who":"a","say":"Solid, everything within the limits. And yet I had the feeling that you were not quite here. I cannot measure it. But I have learnt to say such things early. It is a no.","why":"All the values were good. They missed the enthusiasm." },
-  "nerve": { "who":"a","say":"You had the right answer. Then I said \"the operator will not like that\", and it was gone. He never likes it. That is why he needs us. Not today.","why":"You had seen it, but you did not stand by the warning." } },
+  "craft": {
+   "who": "b",
+   "say": "It is not enough yet. You looked at the one turbine, and never at the ones beside it. Compare things for a week: two buses, two lifts. Listen. Then come back.",
+   "why": "They liked you, but you judged one sound without a second one."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Solid, everything within the limits. And yet I had the feeling that you were not quite here. I cannot measure it. But I have learnt to say such things early. It is a no.",
+   "why": "All the values were good. They missed the enthusiasm."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "You had the right answer. Then I said \"the operator will not like that\", and it was gone. He never likes it. That is why he needs us. Not today.",
+   "why": "You had seen it, but you did not stand by the warning."
+  }
+ },
  "jobs": [
-  { "title":"Backend Python Developer","url":"https://delfos-energy.jobs.personio.com/job/2551700","seen":"2026-12-25","team":"Technology, Barcelona","family":"software","must":["Python with FastAPI","Airflow, Dagster or Prefect","modelling data in SQL"],"duties":["Build the APIs behind the platform","Keep the data flowing from the parks to the screen"] } ]
+  {
+   "title": "Backend Python Developer",
+   "url": "https://delfos-energy.jobs.personio.com/job/2551700",
+   "seen": "2026-12-25",
+   "team": "Technology, Barcelona",
+   "family": "software",
+   "must": [
+    "Python with FastAPI",
+    "Airflow, Dagster or Prefect",
+    "modelling data in SQL"
+   ],
+   "duties": [
+    "Build the APIs behind the platform",
+    "Keep the data flowing from the parks to the screen"
+   ]
+  }
+ ],
+ "color": "#cf6223"
 }

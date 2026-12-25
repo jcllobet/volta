@@ -1,65 +1,455 @@
 {
- "id": "roomonitor", "name": "Roomonitor", "seen": "2026-12-25", "site": "https://roomonitor.com/es/", "room": "glass", "gift": "cap",
- "facts": ["Measures noise in holiday flats and keeps the guests' privacy (roomonitor.com)","A team on duty day and night rings the guests and helps (home page)","The sensor also notices smoke and how full the flat is (home page)","More than 30,500 flats (home page)"],
- "slots": {"product":"the noise sensor","customer":"a flat manager in Sitges","customers":"property managers","mishap":"the sensor reports a party and it is a hairdryer"},
+ "id": "roomonitor",
+ "name": "Roomonitor",
+ "seen": "2026-12-25",
+ "site": "https://roomonitor.com/es/",
+ "room": "glass",
+ "gift": "cap",
+ "facts": [
+  "Measures noise in holiday flats and keeps the guests' privacy (roomonitor.com)",
+  "A team on duty day and night rings the guests and helps (home page)",
+  "The sensor also notices smoke and how full the flat is (home page)",
+  "More than 30,500 flats (home page)"
+ ],
+ "slots": {
+  "product": "the noise sensor",
+  "customer": "a flat manager in Sitges",
+  "customers": "property managers",
+  "mishap": "the sensor reports a party and it is a hairdryer"
+ },
  "people": {
-  "a": {"cast":"chore_man","name":"Toni Caballé","title":"Runs the night service","voice":{"gender":"m","age":45,"accent":"Eixample","mood":"soft voice, broad shoulders, sleeps until noon"}},
-  "b": {"cast":"student_f","name":"Lía Cunill","title":"Rings the guests at two in the morning","voice":{"gender":"f","age":28,"accent":"Sitges","mood":"charming, firm, knows all the songs"}} },
- "receptionist": {"cast":"suit_man","name":"Feliu"},
- "posters": ["71 decibels. Shh.","Rosa gets up at five","It counts. No ears."], "board": "Who rings first?",
+  "a": {
+   "cast": "chore_man",
+   "name": "Toni Caballé",
+   "title": "Runs the night service",
+   "voice": {
+    "gender": "m",
+    "age": 45,
+    "accent": "Eixample",
+    "mood": "soft voice, broad shoulders, sleeps until noon"
+   }
+  },
+  "b": {
+   "cast": "student_f",
+   "name": "Lía Cunill",
+   "title": "Rings the guests at two in the morning",
+   "voice": {
+    "gender": "f",
+    "age": 28,
+    "accent": "Sitges",
+    "mood": "charming, firm, knows all the songs"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Feliu"
+ },
+ "posters": [
+  "71 decibels. Shh.",
+  "Rosa gets up at five",
+  "It counts. No ears."
+ ],
+ "board": "Who rings first?",
  "goals": [],
  "hints": [
-  {"id":"h_rosa","where":"poster","text":"\"Rosa gets up at five.\" Beneath it a pencil portrait of a woman with a bakery apron. \"Neighbour, second floor. Tell the guests about her, not about the rules. L.\""},
-  {"id":"h_seventy","where":"demo","text":"A curve of the last night. A steep hill at half past one, then somebody has written \"we rang\", and then a meadow. Beside the hill: \"They were singing 'Dancing Queen'. Badly.\""},
-  {"id":"h_meter","where":"desk","text":"Feliu, whispering: \"The device in the meeting room is a real one. Above 70 Toni gets a text message. From himself.\""},
-  {"id":"h_cake","where":"bar","text":"At the bar there is half a cake. A card: \"Sorry for Saturday. The people from the fourth floor. PS: Your colleague has a lovely voice.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"a","say":"Shh. Good morning. Do you see the number up there? That is us. Now talk quite normally.","do":"sit","shot":"close","options": [
-   {"text":"Shh. I do not dare to any more.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"dare"},
-   {"text":"Quite normally: hello. ... Fifty-eight. Where does it begin to hurt somebody?","tone":"honest","add":{"craft":7,"fit":3,"nerve":1},"then":"hurt"},
-   {"text":"HELLO! ... Sorry. I wanted to see what happens.","tone":"bold","add":{"craft":4,"fit":2,"nerve":5},"then":"loud"},
-   {"text":"Interesting technology.","tone":"safe","add":{"craft":-2,"fit":-5,"nerve":-1},"then":"tech"} ]},
-  "dare": {"who":"b","say":"Thirty-one! That is the quietest applicant that we have ever had. Feliu, write that down.","do":"laugh","shot":"close"},
-  "hurt": {"who":"a","say":"It depends on the hour. Sixty at noon is a lunch. Sixty at three in the morning is a neighbour in her dressing gown.","do":"nod","shot":"close"},
-  "loud": {"who":"a","say":"Eighty-four. One moment, my phone ... \"Dear guest\". That is from me. It is quite friendly, actually.","do":"phone laugh","shot":"close"},
-  "tech": {"who":"b","say":"Forty-four. That is exactly as loud as a fridge.","do":"coffee","shot":"close"} } },
- "case": { "goal": {"text":"Get the flat quiet before Rosa wakes up","flag":"quiet"}, "nodes": {
-  "q": {"who":"b","say":"Twenty to two at night. Third floor in the Eixample. Four guests booked, and it sounds like fifteen. For twelve minutes now. The first neighbour has already rung. What do we do first?","do":"phone","shot":"close","seconds":14,"options": [
-   {"text":"Ring them. \"Good evening, nice evening. Below you lives Rosa, she gets up at five and bakes your bread.\"","tone":"bold","secret":"h_rosa","add":{"craft":8,"fit":6,"nerve":2},"sets":["quiet","homework"],"then":"rosa"},
-   {"text":"Ring the guests, friendly, and give them ten minutes. In the meantime tell the neighbour that somebody is on it.","tone":"honest","add":{"craft":9,"fit":3},"sets":"quiet","then":"both"},
-   {"text":"Call the police.","tone":"safe","add":{"craft":-5,"fit":-4,"nerve":-2},"then":"police"},
-   {"text":"Send them an e-mail with the house rules.","tone":"bluff","add":{"craft":-7,"fit":-1,"nerve":-2},"then":"mail"} ]},
-  "rosa": {"who":"b","say":"And then it gets quiet, and somebody asks: which bakery? They were there at nine. All fifteen of them. Rosa sold out.","do":"laugh","shot":"close"},
-  "both": {"who":"a","say":"The second call is the one that everybody forgets. Whoever lies awake also wants to be rung.","do":"nod","shot":"close"},
-  "police": {"who":"a","say":"They have real work tonight. And you have turned fifteen people who sing into fifteen people who are offended.","do":"think","shot":"close"},
-  "mail": {"who":"b","say":"They read it on Monday, at the airport. With a headache.","do":"laugh","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"a","say":"There is a small device on the ceiling of a flat where people are on holiday. A guest rings: \"Are you listening to us?\" What do you say to her?","do":"lean","shot":"over","options": [
-   {"text":"\"No. It hears how loud, not what. And you should have known about it before you unpacked your suitcase.\"","tone":"bold","add":{"craft":4,"fit":3,"nerve":8},"then":"loud"},
-   {"text":"I would show her what I can see: a curve. No words, no voices. And ask whether that is all right.","tone":"honest","add":{"craft":6,"fit":6},"then":"curve"},
-   {"text":"\"It is all described in the terms of use.\"","tone":"safe","add":{"craft":-1,"fit":-8,"nerve":-1},"then":"terms"},
-   {"text":"\"No, but the choice of music was good.\"","tone":"funny","add":{"craft":-3,"fit":5},"sets":"laughed","then":"music"} ]},
-  "loud": {"who":"a","say":"Before the suitcase. Yes. A sign at the door, big, with a picture. Nobody has ever minded a sign. They mind finding something.","do":"nod","shot":"close"},
-  "curve": {"who":"b","say":"I did that. She looked at it for a while and said: that there was my husband, snoring. It was, too. One can see it quite clearly.","do":"laugh","shot":"close"},
-  "terms": {"who":"b","say":"Page seven. In a flat with a sea view. Nobody has ever got as far as page seven.","do":"coffee","shot":"close"},
-  "music": {"who":"a","say":"No. Never. Not even as a joke. For half a second she would believe you, and then she would never sleep again.","do":"frown","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"b","say":"Your questions. Up to 65 decibels, please.","do":"sit","shot":"two","options": [
-   {"text":"Did you sing along on the phone? The cake knows something.","tone":"funny","secret":"h_cake","add":{"craft":1,"fit":9,"nerve":1},"sets":["asked","laughed","homework"],"then":"cake"},
-   {"text":"What do you write to yourself, when it gets above 70 in here?","tone":"funny","secret":"h_meter","add":{"craft":2,"fit":7},"sets":["asked","laughed","homework"],"then":"text"},
-   {"text":"What did you say, so that the hill turned into a meadow?","tone":"honest","secret":"h_seventy","add":{"craft":6,"fit":5},"sets":["asked","homework"],"then":"meadow"},
-   {"text":"What would the neighbours want from you, if they were the ones paying?","tone":"bold","add":{"craft":5,"fit":1,"nerve":7},"sets":"asked","then":"neighbours"},
-   {"text":"Do I have to work at night?","tone":"safe","add":{"craft":-1,"fit":-4,"nerve":-2},"then":"night"} ]},
-  "cake": {"who":"b","say":"One verse. Quietly. Then they were so surprised that they stopped. I do not recommend it as a method, but it was a very good cake.","do":"laugh","shot":"close"},
-  "text": {"who":"a","say":"\"Dear Toni, please think of the others.\" It hurts each time. I am always so polite to myself.","do":"laugh","shot":"close"},
-  "meadow": {"who":"b","say":"\"You sound as if you were having a lovely evening. I need you to have it inside, with the window shut.\" The window. It is nearly always the window.","do":"nod","shot":"close"},
-  "neighbours": {"who":"a","say":"Fewer suitcases with wheels at six in the morning. That is not in our sensor. ... It ought to be in our heads.","do":"think","shot":"close"},
-  "night": {"who":"a","say":"Somebody does. It is a good hour. The city is honest then. But it is a fair question, and I would rather have it now than on the first night.","do":"nod","shot":"close"} } },
- "hired": [{"who":"a","say":"Yes. ... I am saying it so quietly because Lía is about to be loud."},{"who":"b","say":"YES! ... Ninety-one! Sorry! Welcome! ... Toni, your telephone is buzzing."}],
+  {
+   "id": "h_rosa",
+   "where": "poster",
+   "text": "\"Rosa gets up at five.\" Beneath it a pencil portrait of a woman with a bakery apron. \"Neighbour, second floor. Tell the guests about her, not about the rules. L.\""
+  },
+  {
+   "id": "h_seventy",
+   "where": "demo",
+   "text": "A curve of the last night. A steep hill at half past one, then somebody has written \"we rang\", and then a meadow. Beside the hill: \"They were singing 'Dancing Queen'. Badly.\""
+  },
+  {
+   "id": "h_meter",
+   "where": "desk",
+   "text": "Feliu, whispering: \"The device in the meeting room is a real one. Above 70 Toni gets a text message. From himself.\""
+  },
+  {
+   "id": "h_cake",
+   "where": "bar",
+   "text": "At the bar there is half a cake. A card: \"Sorry for Saturday. The people from the fourth floor. PS: Your colleague has a lovely voice.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Shh. Good morning. Do you see the number up there? That is us. Now talk quite normally.",
+    "do": "sit",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Shh. I do not dare to any more.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "dare"
+     },
+     {
+      "text": "Quite normally: hello. ... Fifty-eight. Where does it begin to hurt somebody?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3,
+       "nerve": 1
+      },
+      "then": "hurt"
+     },
+     {
+      "text": "HELLO! ... Sorry. I wanted to see what happens.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "fit": 2,
+       "nerve": 5
+      },
+      "then": "loud"
+     },
+     {
+      "text": "Interesting technology.",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -5,
+       "nerve": -1
+      },
+      "then": "tech"
+     }
+    ]
+   },
+   "dare": {
+    "who": "b",
+    "say": "Thirty-one! That is the quietest applicant that we have ever had. Feliu, write that down.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hurt": {
+    "who": "a",
+    "say": "It depends on the hour. Sixty at noon is a lunch. Sixty at three in the morning is a neighbour in her dressing gown.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "loud": {
+    "who": "a",
+    "say": "Eighty-four. One moment, my phone ... \"Dear guest\". That is from me. It is quite friendly, actually.",
+    "do": "phone laugh",
+    "shot": "close"
+   },
+   "tech": {
+    "who": "b",
+    "say": "Forty-four. That is exactly as loud as a fridge.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get the flat quiet before Rosa wakes up",
+   "flag": "quiet"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Twenty to two at night. Third floor in the Eixample. Four guests booked, and it sounds like fifteen. For twelve minutes now. The first neighbour has already rung. What do we do first?",
+    "do": "phone",
+    "shot": "close",
+    "seconds": 14,
+    "options": [
+     {
+      "text": "Ring them. \"Good evening, nice evening. Below you lives Rosa, she gets up at five and bakes your bread.\"",
+      "tone": "bold",
+      "secret": "h_rosa",
+      "add": {
+       "craft": 8,
+       "fit": 6,
+       "nerve": 2
+      },
+      "sets": [
+       "quiet",
+       "homework"
+      ],
+      "then": "rosa"
+     },
+     {
+      "text": "Ring the guests, friendly, and give them ten minutes. In the meantime tell the neighbour that somebody is on it.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "quiet",
+      "then": "both"
+     },
+     {
+      "text": "Call the police.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -4,
+       "nerve": -2
+      },
+      "then": "police"
+     },
+     {
+      "text": "Send them an e-mail with the house rules.",
+      "tone": "bluff",
+      "add": {
+       "craft": -7,
+       "fit": -1,
+       "nerve": -2
+      },
+      "then": "mail"
+     }
+    ]
+   },
+   "rosa": {
+    "who": "b",
+    "say": "And then it gets quiet, and somebody asks: which bakery? They were there at nine. All fifteen of them. Rosa sold out.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "both": {
+    "who": "a",
+    "say": "The second call is the one that everybody forgets. Whoever lies awake also wants to be rung.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "police": {
+    "who": "a",
+    "say": "They have real work tonight. And you have turned fifteen people who sing into fifteen people who are offended.",
+    "do": "think",
+    "shot": "close"
+   },
+   "mail": {
+    "who": "b",
+    "say": "They read it on Monday, at the airport. With a headache.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "There is a small device on the ceiling of a flat where people are on holiday. A guest rings: \"Are you listening to us?\" What do you say to her?",
+    "do": "lean",
+    "shot": "over",
+    "options": [
+     {
+      "text": "\"No. It hears how loud, not what. And you should have known about it before you unpacked your suitcase.\"",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "fit": 3,
+       "nerve": 8
+      },
+      "then": "loud"
+     },
+     {
+      "text": "I would show her what I can see: a curve. No words, no voices. And ask whether that is all right.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 6
+      },
+      "then": "curve"
+     },
+     {
+      "text": "\"It is all described in the terms of use.\"",
+      "tone": "safe",
+      "add": {
+       "craft": -1,
+       "fit": -8,
+       "nerve": -1
+      },
+      "then": "terms"
+     },
+     {
+      "text": "\"No, but the choice of music was good.\"",
+      "tone": "funny",
+      "add": {
+       "craft": -3,
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "music"
+     }
+    ]
+   },
+   "loud": {
+    "who": "a",
+    "say": "Before the suitcase. Yes. A sign at the door, big, with a picture. Nobody has ever minded a sign. They mind finding something.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "curve": {
+    "who": "b",
+    "say": "I did that. She looked at it for a while and said: that there was my husband, snoring. It was, too. One can see it quite clearly.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "terms": {
+    "who": "b",
+    "say": "Page seven. In a flat with a sea view. Nobody has ever got as far as page seven.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "music": {
+    "who": "a",
+    "say": "No. Never. Not even as a joke. For half a second she would believe you, and then she would never sleep again.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your questions. Up to 65 decibels, please.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Did you sing along on the phone? The cake knows something.",
+      "tone": "funny",
+      "secret": "h_cake",
+      "add": {
+       "craft": 1,
+       "fit": 9,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "cake"
+     },
+     {
+      "text": "What do you write to yourself, when it gets above 70 in here?",
+      "tone": "funny",
+      "secret": "h_meter",
+      "add": {
+       "craft": 2,
+       "fit": 7
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "text"
+     },
+     {
+      "text": "What did you say, so that the hill turned into a meadow?",
+      "tone": "honest",
+      "secret": "h_seventy",
+      "add": {
+       "craft": 6,
+       "fit": 5
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "meadow"
+     },
+     {
+      "text": "What would the neighbours want from you, if they were the ones paying?",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "fit": 1,
+       "nerve": 7
+      },
+      "sets": "asked",
+      "then": "neighbours"
+     },
+     {
+      "text": "Do I have to work at night?",
+      "tone": "safe",
+      "add": {
+       "craft": -1,
+       "fit": -4,
+       "nerve": -2
+      },
+      "then": "night"
+     }
+    ]
+   },
+   "cake": {
+    "who": "b",
+    "say": "One verse. Quietly. Then they were so surprised that they stopped. I do not recommend it as a method, but it was a very good cake.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "text": {
+    "who": "a",
+    "say": "\"Dear Toni, please think of the others.\" It hurts each time. I am always so polite to myself.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "meadow": {
+    "who": "b",
+    "say": "\"You sound as if you were having a lovely evening. I need you to have it inside, with the window shut.\" The window. It is nearly always the window.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "neighbours": {
+    "who": "a",
+    "say": "Fewer suitcases with wheels at six in the morning. That is not in our sensor. ... It ought to be in our heads.",
+    "do": "think",
+    "shot": "close"
+   },
+   "night": {
+    "who": "a",
+    "say": "Somebody does. It is a good hour. The city is honest then. But it is a fair question, and I would rather have it now than on the first night.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes. ... I am saying it so quietly because Lía is about to be loud."
+  },
+  {
+   "who": "b",
+   "say": "YES! ... Ninety-one! Sorry! Welcome! ... Toni, your telephone is buzzing."
+  }
+ ],
  "failed": {
-  "craft": {"who":"a","say":"No. I am saying it quietly. At twenty to two one has to know who gets rung first, and you had to think about it until ten to. Imagine it a few times at home, in bed. Then come back.","why":"They liked your calm, but at night it has to go faster."},
-  "fit": {"who":"b","say":"I have to say no. You would have made the flat quiet. But they would have hated us, and the lady downstairs too, and tomorrow new guests are coming.","why":"They believe that you would get it quiet. They did not believe that it would stay friendly."},
-  "nerve": {"who":"a","say":"It is a no. At two in the morning a man with a guitar tells you that you are no fun. You have to be able to bear that. I had the feeling that you want to be fun.","why":"They like you. A man with a guitar would have liked you, too, and gone on playing."} },
+  "craft": {
+   "who": "a",
+   "say": "No. I am saying it quietly. At twenty to two one has to know who gets rung first, and you had to think about it until ten to. Imagine it a few times at home, in bed. Then come back.",
+   "why": "They liked your calm, but at night it has to go faster."
+  },
+  "fit": {
+   "who": "b",
+   "say": "I have to say no. You would have made the flat quiet. But they would have hated us, and the lady downstairs too, and tomorrow new guests are coming.",
+   "why": "They believe that you would get it quiet. They did not believe that it would stay friendly."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "It is a no. At two in the morning a man with a guitar tells you that you are no fun. You have to be able to bear that. I had the feeling that you want to be fun.",
+   "why": "They like you. A man with a guitar would have liked you, too, and gone on playing."
+  }
+ },
  "jobs": [],
- "open": ["customers","operations","hardware"]
+ "open": [
+  "customers",
+  "operations",
+  "hardware"
+ ],
+ "color": "#24364f"
 }

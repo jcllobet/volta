@@ -1,67 +1,458 @@
 {
- "id": "dealcar", "name": "Dealcar", "seen": "2026-12-25", "site": "https://dealcar.io/", "room": "factory", "gift": "cap",
- "facts": ["Software for people who sell used cars: stock, enquiries, WhatsApp, invoices (dealcar.io)","More than 1,000 dealers use it (dealcar.io)","One listing goes out to twelve portals and channels (dealcar.io)","Office at Carrer de la Llacuna 161 (sheet)"],
- "slots": {"product":"the dealer software","customer":"a used-car dealer in Vic","customers":"car dealers","mishap":"the car is sold and still for sale on eleven portals"},
+ "id": "dealcar",
+ "name": "Dealcar",
+ "seen": "2026-12-25",
+ "site": "https://dealcar.io/",
+ "room": "factory",
+ "gift": "cap",
+ "facts": [
+  "Software for people who sell used cars: stock, enquiries, WhatsApp, invoices (dealcar.io)",
+  "More than 1,000 dealers use it (dealcar.io)",
+  "One listing goes out to twelve portals and channels (dealcar.io)",
+  "Office at Carrer de la Llacuna 161 (sheet)"
+ ],
+ "slots": {
+  "product": "the dealer software",
+  "customer": "a used-car dealer in Vic",
+  "customers": "car dealers",
+  "mishap": "the car is sold and still for sale on eleven portals"
+ },
  "people": {
-  "a": {"cast":"qid-rosa","name":"Pilar Tudela","title":"Runs the dealer team","voice":{"gender":"f","age":49,"accent":"Zaragoza","mood":"frank, loud laugh, knows every trick"}},
-  "b": {"cast":"perk-tom","name":"Arnau Selva","title":"Builds the car listings","voice":{"gender":"m","age":32,"accent":"Banyoles","mood":"gentle, orderly, cycles in secret"}} },
- "receptionist": {"cast":"linen_woman","name":"Vanessa"},
- "posters": ["Whole car, by daylight","Day 97 is expensive","Is it still there?"], "board": "Sold, but still online",
+  "a": {
+   "cast": "qid-rosa",
+   "name": "Pilar Tudela",
+   "title": "Runs the dealer team",
+   "voice": {
+    "gender": "f",
+    "age": 49,
+    "accent": "Zaragoza",
+    "mood": "frank, loud laugh, knows every trick"
+   }
+  },
+  "b": {
+   "cast": "perk-tom",
+   "name": "Arnau Selva",
+   "title": "Builds the car listings",
+   "voice": {
+    "gender": "m",
+    "age": 32,
+    "accent": "Banyoles",
+    "mood": "gentle, orderly, cycles in secret"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Vanessa"
+ },
+ "posters": [
+  "Whole car, by daylight",
+  "Day 97 is expensive",
+  "Is it still there?"
+ ],
+ "board": "Sold, but still online",
  "goals": [],
  "hints": [
-  {"id":"h_97","where":"poster","text":"\"Day 97 is expensive.\" Somebody has drawn a small cake with candles beside it and written: \"Happy birthday, grey Mégane.\""},
-  {"id":"h_smell","where":"demo","text":"On the screen the form for a listing. Among mileage, year and colour there is a field that somebody has added for fun: \"Smell\". The entry: \"Pine tree. Under it: dog.\""},
-  {"id":"h_last","where":"desk","text":"Vanessa at the desk: \"Pilar has a saying. Whoever asks for the last price has already told them at home about the car.\""},
-  {"id":"h_bike","where":"bar","text":"At the bar, very quietly: \"Arnau comes by bicycle. Every day. He leaves it round the corner, for when dealers visit.\""} ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Seventeen photographs of one Seat Ibiza. The portals show only the first one. The dealer has chosen the ashtray. He says: \"Look how clean it is.\" Which one do you take?", "do": "point", "shot": "wide", "options": [
-   {"text":"The ashtray. I would buy a car from that man.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"ashtray"},
-   {"text":"Front left, the whole car, by daylight. The ashtray goes in as number seventeen, because he is proud of it.","tone":"honest","add":{"craft":7,"fit":3},"then":"front"},
-   {"text":"Whichever he prefers. He is the customer.","tone":"safe","add":{"craft":-4,"nerve":-4},"then":"prefers"},
-   {"text":"I ask him who bought the last three, and what they looked at first.","tone":"bold","add":{"craft":4,"nerve":3},"then":"three"}] },
-  "ashtray": {"who":"a","say":"So would I! That is the trouble: we are two, and the car is standing there for forty.","do":"laugh","shot":"close"},
-  "front": {"who":"b","say":"Number seventeen. That is what I told him, too. He made me move it to number nine.","do":"nod","shot":"close"},
-  "prefers": {"who":"a","say":"Then we now have twelve portals with twelve ashtrays. It looks like a flea market.","do":"laugh","shot":"close"},
-  "three": {"who":"a","say":"The boot. Three times the boot! He had not photographed it. There was a sofa in it.","do":"laugh","shot":"close"} } },
- "case": { "goal": {"text":"Answer at ten past eleven at night","flag":"ibiza"}, "nodes": {
-  "q": { "who": "a", "say": "Ten past eleven at night. A WhatsApp to the dealer: \"Ibiza still there? Last price?\" Our assistant may answer. If it says nothing, he will have written to four others by morning. What should it say?", "do": "phone", "shot": "over", "seconds": 18, "options": [
-   {"text":"\"Thank you for your interest. Our opening hours are as follows.\"","tone":"safe","add":{"craft":-5,"fit":-3},"then":"hours"},
-   {"text":"\"Yes, it is there. Would you like to see it tomorrow at ten?\" The price belongs next to the car.","tone":"honest","add":{"craft":8,"fit":2},"sets":"ibiza","then":"ten"},
-   {"text":"\"Somebody else is coming to look at it at nine.\"","tone":"bluff","add":{"fit":-6,"craft":-3},"then":"nine"},
-   {"text":"Whoever asks for the last price has told them at home. So: \"Yes. Bring somebody along, ten o'clock?\"","tone":"bold","secret":"h_last","add":{"craft":8,"fit":3},"sets":["homework","ibiza"],"then":"home"},
-   {"text":"A question back: \"What would you be driving with it?\" Then we know whether it is the right car at all.","tone":"bold","add":{"craft":5,"nerve":3},"then":"drive"}] },
-  "hours": {"who":"b","say":"He sent a thumb back. That is the politest way in this trade of saying goodbye for ever.","do":"think","shot":"close"},
-  "ten": {"who":"a","say":"Three short lines, and he sleeps well. In the morning he is there at a quarter to ten, walking round it.","do":"nod","shot":"close"},
-  "nine": {"who":"a","say":"The oldest sentence in the trade! I have said it myself, in 1998. I am not teaching it to a machine.","do":"frown","shot":"close"},
-  "home": {"who":"a","say":"Hey! That is mine! ... Vanessa. All right. He brought his mother-in-law. She bought it.","do":"laugh","shot":"close"},
-  "drive": {"who":"b","say":"\"Two children and a double bass.\" So not an Ibiza. We sold him an estate car. He sends us tickets.","do":"laugh","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "Nobody trusts a used-car dealer. I know, I was one. Now we make a thousand of them look good online. Is that something to be proud of?", "do": "lean", "shot": "close", "options": [
-   {"text":"Yes, if it is easier with you to show the workshop bill than to hide it.","tone":"honest","add":{"craft":5,"fit":3},"then":"bill"},
-   {"text":"You are helping small businesses to grow.","tone":"safe","add":{"fit":-4,"nerve":-3},"then":"grow"},
-   {"text":"That depends. Do you throw somebody out if he lies about the kilometres?","tone":"bold","add":{"nerve":7,"craft":2},"then":"throw"},
-   {"text":"I bought my last car from a good friend. A dealer would have been ashamed.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"friend"}] },
-  "bill": {"who":"b","say":"The field for it comes right after the price. I put it there. It annoys some of them. Those are the ones it is for.","do":"nod","shot":"close"},
-  "grow": {"who":"a","say":"Weeds grow, too, dear.","do":"coffee","shot":"close"},
-  "throw": {"who":"a","say":"That has to be a yes, and it has to be quick. You ask as if you would check. Good. Do.","do":"nod","shot":"close"},
-  "friend": {"who":"a","say":"Ha! With friends there is no guarantee and no invoice, and afterwards no friend.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": { "who": "a", "say": "Your turn. You may kick the tyres.", "do": "sit", "shot": "two", "options": [
-   {"text":"Arnau, do the dealers know about the bicycle?","tone":"funny","secret":"h_bike","add":{"fit":7,"nerve":1},"sets":["asked","laughed","homework"],"then":"bike"},
-   {"text":"What do you do with the grey Mégane on day 97?","tone":"honest","secret":"h_97","add":{"craft":7,"fit":2},"sets":["asked","homework"],"then":"megane"},
-   {"text":"Will the field for the smell stay in?","tone":"funny","secret":"h_smell","add":{"fit":6,"craft":2},"sets":["asked","laughed","homework"],"then":"smell"},
-   {"text":"Which button did dealers ask for that you did not build?","tone":"bold","add":{"nerve":6,"craft":2},"sets":"asked","then":"button"},
-   {"text":"No, a very good impression, all of it.","tone":"safe","add":{"nerve":-5,"fit":-3},"then":"none"}] },
-  "bike": {"who":"b","say":"One does. He saw me at a red light in Carrer de Pere IV. He wound down the window and said: \"I have seen nothing.\"","do":"laugh","shot":"close"},
-  "megane": {"who":"a","say":"New photographs, price down once and properly, not five times a little. And if that does not help: wash it. Nobody thinks of washing it.","do":"nod","shot":"close"},
-  "smell": {"who":"b","say":"It is the best-kept field in the whole program. \"New.\" \"Almost new.\" \"Grandfather, tidy.\" I have not the heart.","do":"laugh","shot":"close"},
-  "button": {"who":"a","say":"\"Hide the scratch.\" There is a button now that says \"Show the scratch\". The cars with a scratch sell faster. Explain that to me.","do":"laugh","shot":"close"},
-  "none": {"who":"a","say":"That is how one talks about a car one is not going to buy.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"No last price, no trick: I want you. Bring somebody along if you like, and have a look round."},{"who":"b","say":"There is room round the corner. For a bicycle, I mean. If you have one. We do not talk about it."}],
+  {
+   "id": "h_97",
+   "where": "poster",
+   "text": "\"Day 97 is expensive.\" Somebody has drawn a small cake with candles beside it and written: \"Happy birthday, grey Mégane.\""
+  },
+  {
+   "id": "h_smell",
+   "where": "demo",
+   "text": "On the screen the form for a listing. Among mileage, year and colour there is a field that somebody has added for fun: \"Smell\". The entry: \"Pine tree. Under it: dog.\""
+  },
+  {
+   "id": "h_last",
+   "where": "desk",
+   "text": "Vanessa at the desk: \"Pilar has a saying. Whoever asks for the last price has already told them at home about the car.\""
+  },
+  {
+   "id": "h_bike",
+   "where": "bar",
+   "text": "At the bar, very quietly: \"Arnau comes by bicycle. Every day. He leaves it round the corner, for when dealers visit.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Seventeen photographs of one Seat Ibiza. The portals show only the first one. The dealer has chosen the ashtray. He says: \"Look how clean it is.\" Which one do you take?",
+    "do": "point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "The ashtray. I would buy a car from that man.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "ashtray"
+     },
+     {
+      "text": "Front left, the whole car, by daylight. The ashtray goes in as number seventeen, because he is proud of it.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "then": "front"
+     },
+     {
+      "text": "Whichever he prefers. He is the customer.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "nerve": -4
+      },
+      "then": "prefers"
+     },
+     {
+      "text": "I ask him who bought the last three, and what they looked at first.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 3
+      },
+      "then": "three"
+     }
+    ]
+   },
+   "ashtray": {
+    "who": "a",
+    "say": "So would I! That is the trouble: we are two, and the car is standing there for forty.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "front": {
+    "who": "b",
+    "say": "Number seventeen. That is what I told him, too. He made me move it to number nine.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "prefers": {
+    "who": "a",
+    "say": "Then we now have twelve portals with twelve ashtrays. It looks like a flea market.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "three": {
+    "who": "a",
+    "say": "The boot. Three times the boot! He had not photographed it. There was a sofa in it.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Answer at ten past eleven at night",
+   "flag": "ibiza"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Ten past eleven at night. A WhatsApp to the dealer: \"Ibiza still there? Last price?\" Our assistant may answer. If it says nothing, he will have written to four others by morning. What should it say?",
+    "do": "phone",
+    "shot": "over",
+    "seconds": 18,
+    "options": [
+     {
+      "text": "\"Thank you for your interest. Our opening hours are as follows.\"",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -3
+      },
+      "then": "hours"
+     },
+     {
+      "text": "\"Yes, it is there. Would you like to see it tomorrow at ten?\" The price belongs next to the car.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 2
+      },
+      "sets": "ibiza",
+      "then": "ten"
+     },
+     {
+      "text": "\"Somebody else is coming to look at it at nine.\"",
+      "tone": "bluff",
+      "add": {
+       "fit": -6,
+       "craft": -3
+      },
+      "then": "nine"
+     },
+     {
+      "text": "Whoever asks for the last price has told them at home. So: \"Yes. Bring somebody along, ten o'clock?\"",
+      "tone": "bold",
+      "secret": "h_last",
+      "add": {
+       "craft": 8,
+       "fit": 3
+      },
+      "sets": [
+       "homework",
+       "ibiza"
+      ],
+      "then": "home"
+     },
+     {
+      "text": "A question back: \"What would you be driving with it?\" Then we know whether it is the right car at all.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 3
+      },
+      "then": "drive"
+     }
+    ]
+   },
+   "hours": {
+    "who": "b",
+    "say": "He sent a thumb back. That is the politest way in this trade of saying goodbye for ever.",
+    "do": "think",
+    "shot": "close"
+   },
+   "ten": {
+    "who": "a",
+    "say": "Three short lines, and he sleeps well. In the morning he is there at a quarter to ten, walking round it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "nine": {
+    "who": "a",
+    "say": "The oldest sentence in the trade! I have said it myself, in 1998. I am not teaching it to a machine.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "home": {
+    "who": "a",
+    "say": "Hey! That is mine! ... Vanessa. All right. He brought his mother-in-law. She bought it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "drive": {
+    "who": "b",
+    "say": "\"Two children and a double bass.\" So not an Ibiza. We sold him an estate car. He sends us tickets.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Nobody trusts a used-car dealer. I know, I was one. Now we make a thousand of them look good online. Is that something to be proud of?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Yes, if it is easier with you to show the workshop bill than to hide it.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "then": "bill"
+     },
+     {
+      "text": "You are helping small businesses to grow.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "grow"
+     },
+     {
+      "text": "That depends. Do you throw somebody out if he lies about the kilometres?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "throw"
+     },
+     {
+      "text": "I bought my last car from a good friend. A dealer would have been ashamed.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "friend"
+     }
+    ]
+   },
+   "bill": {
+    "who": "b",
+    "say": "The field for it comes right after the price. I put it there. It annoys some of them. Those are the ones it is for.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "grow": {
+    "who": "a",
+    "say": "Weeds grow, too, dear.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "throw": {
+    "who": "a",
+    "say": "That has to be a yes, and it has to be quick. You ask as if you would check. Good. Do.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "friend": {
+    "who": "a",
+    "say": "Ha! With friends there is no guarantee and no invoice, and afterwards no friend.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your turn. You may kick the tyres.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Arnau, do the dealers know about the bicycle?",
+      "tone": "funny",
+      "secret": "h_bike",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "bike"
+     },
+     {
+      "text": "What do you do with the grey Mégane on day 97?",
+      "tone": "honest",
+      "secret": "h_97",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "megane"
+     },
+     {
+      "text": "Will the field for the smell stay in?",
+      "tone": "funny",
+      "secret": "h_smell",
+      "add": {
+       "fit": 6,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "smell"
+     },
+     {
+      "text": "Which button did dealers ask for that you did not build?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "button"
+     },
+     {
+      "text": "No, a very good impression, all of it.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "bike": {
+    "who": "b",
+    "say": "One does. He saw me at a red light in Carrer de Pere IV. He wound down the window and said: \"I have seen nothing.\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "megane": {
+    "who": "a",
+    "say": "New photographs, price down once and properly, not five times a little. And if that does not help: wash it. Nobody thinks of washing it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "smell": {
+    "who": "b",
+    "say": "It is the best-kept field in the whole program. \"New.\" \"Almost new.\" \"Grandfather, tidy.\" I have not the heart.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "button": {
+    "who": "a",
+    "say": "\"Hide the scratch.\" There is a button now that says \"Show the scratch\". The cars with a scratch sell faster. Explain that to me.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "That is how one talks about a car one is not going to buy.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "No last price, no trick: I want you. Bring somebody along if you like, and have a look round."
+  },
+  {
+   "who": "b",
+   "say": "There is room round the corner. For a bicycle, I mean. If you have one. We do not talk about it."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"Not yet. You looked at the ashtray. Go to a car park for used cars on a Saturday, stand still, and listen to what people ask. Then ring us again.","why":"You looked at the ashtray while the buyer was looking at the boot."},
-  "fit": {"who":"a","say":"Clean, serviced, everything works. And I would not have gone for a drive with you, honestly. In this trade people have to want to. No, I am sorry.","why":"Everything runs, but nobody felt like going for a drive with you."},
-  "nerve": {"who":"a","say":"I only had to raise an eyebrow, and you went down with the price. A dealer has you for breakfast. Come back when you can keep quiet after a number.","why":"You lowered your own price at a raised eyebrow."} },
- "open": ["sales","customers","software"],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "Not yet. You looked at the ashtray. Go to a car park for used cars on a Saturday, stand still, and listen to what people ask. Then ring us again.",
+   "why": "You looked at the ashtray while the buyer was looking at the boot."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Clean, serviced, everything works. And I would not have gone for a drive with you, honestly. In this trade people have to want to. No, I am sorry.",
+   "why": "Everything runs, but nobody felt like going for a drive with you."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "I only had to raise an eyebrow, and you went down with the price. A dealer has you for breakfast. Come back when you can keep quiet after a number.",
+   "why": "You lowered your own price at a raised eyebrow."
+  }
+ },
+ "open": [
+  "sales",
+  "customers",
+  "software"
+ ],
+ "jobs": [],
+ "color": "#17214e"
 }

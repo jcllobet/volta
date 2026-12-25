@@ -1,60 +1,439 @@
 {
- "id": "holacamp", "name": "holacamp", "seen": "2026-12-25", "site": "https://www.holacamp.net/", "room": "garden", "gift": "cap",
- "facts": ["Runs camp sites in Spain and one in Portugal, from the Pyrenees to the Algarve (holacamp.net)","Mountain, beach and reservoir: Aínsa, Vielha, Palamós, Mequinenza, Luarca, Albufeira (holacamp.net)","Pitches for tents and a programme for children and guests (holacamp.net)","Office at the lower end of Rambla Catalunya (address)"],
- "slots": { "product":"the map of the pitches","customer":"a family from Utrecht with a caravan","customers":"campers","mishap":"the quiet corner turns out to be next to the cockerel" },
+ "id": "holacamp",
+ "name": "holacamp",
+ "seen": "2026-12-25",
+ "site": "https://www.holacamp.net/",
+ "room": "garden",
+ "gift": "cap",
+ "facts": [
+  "Runs camp sites in Spain and one in Portugal, from the Pyrenees to the Algarve (holacamp.net)",
+  "Mountain, beach and reservoir: Aínsa, Vielha, Palamós, Mequinenza, Luarca, Albufeira (holacamp.net)",
+  "Pitches for tents and a programme for children and guests (holacamp.net)",
+  "Office at the lower end of Rambla Catalunya (address)"
+ ],
+ "slots": {
+  "product": "the map of the pitches",
+  "customer": "a family from Utrecht with a caravan",
+  "customers": "campers",
+  "mishap": "the quiet corner turns out to be next to the cockerel"
+ },
  "people": {
-  "a": { "cast":"qid-rosa","name":"Pilar Gallego","title":"Runs the camp sites","voice":{"gender":"f","age":54,"accent":"Sabiñánigo","mood":"hearty, organised, sleeps best in a tent"} },
-  "b": { "cast":"suit_man","name":"Vasco Farinha","title":"Hands out the pitches","voice":{"gender":"m","age":46,"accent":"Lagos, in the Algarve","mood":"elegant, dry, knows every tree"} } },
- "receptionist": { "cast":"student_m","name":"Biel" },
- "posters": ["Pegs: 12. We have 11.","Shh. It is siesta.","Shade costs nothing"], "board": "Who sleeps next to whom?",
+  "a": {
+   "cast": "qid-rosa",
+   "name": "Pilar Gallego",
+   "title": "Runs the camp sites",
+   "voice": {
+    "gender": "f",
+    "age": 54,
+    "accent": "Sabiñánigo",
+    "mood": "hearty, organised, sleeps best in a tent"
+   }
+  },
+  "b": {
+   "cast": "suit_man",
+   "name": "Vasco Farinha",
+   "title": "Hands out the pitches",
+   "voice": {
+    "gender": "m",
+    "age": 46,
+    "accent": "Lagos, in the Algarve",
+    "mood": "elegant, dry, knows every tree"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Biel"
+ },
+ "posters": [
+  "Pegs: 12. We have 11.",
+  "Shh. It is siesta.",
+  "Shade costs nothing"
+ ],
+ "board": "Who sleeps next to whom?",
  "goals": [],
  "hints": [
-  { "id":"h_peg","where":"poster","text":"\"Pegs: 12. We have 11.\" Below it, a graph: lost tent pegs per summer. It only ever goes up. \"They are down there somewhere. One day we shall strike iron.\"" },
-  { "id":"h_suit","where":"desk","text":"Biel at the desk: \"Vasco wears the suit because of a wager. For one summer he put up every tent in it. No stain. The bow tie was for the storm.\"" },
-  { "id":"h_owl","where":"demo","text":"A plan of a camp site on the screen. Beside each pitch there is a note, not from the computer: \"Owl, from eleven.\" \"Morning sun.\" \"Here Mrs de Vries, since 1994. ALWAYS.\"" },
-  { "id":"h_quiet","where":"bar","text":"A colleague is oiling a hinge: \"Pilar walks round with an oil can. She says that a camp site does not sound quiet because people are silent. It sounds quiet because the gate does not squeak.\"" } ],
- "hello": { "nodes": {
-  "q": { "who":"a","say":"Hold this, please! No, the other pole. The long one. Yes, we are putting up a tent in the meeting room. New model. The instructions say four minutes. We have been at it for twenty-five. Do you see the mistake?","do":"stand point","shot":"wide", "options": [
-   { "text":"The outer tent is inside out. And you are standing on the instructions.","tone":"honest","add":{"craft":4,"fit":4,"nerve":1},"then":"inside" },
-   { "text":"Take it all down and start again. Five minutes. This will never be a tent.","tone":"bold","add":{"craft":4,"nerve":4},"then":"again" },
-   { "text":"You are one peg short. As always.","tone":"funny","secret":"h_peg","add":{"craft":2,"fit":6},"sets":["laughed","homework"],"then":"peg" },
-   { "text":"I am sure that you are doing it right.","tone":"safe","add":{"craft":-5,"fit":-1,"nerve":-3},"then":"sure" }] },
-  "inside": { "who":"b","say":"I said so. In minute six. In a very low voice, because I am a gentleman.","do":"coffee","shot":"close" },
-  "again": { "who":"a","say":"Every father says that on the first evening. In the end, when it is dark, he does it. And the neighbours come and help.","do":"laugh","shot":"close" },
-  "peg": { "who":"b","say":"Somebody reads our posters! Eleven. The twelfth is in Aínsa, under the third pine.","do":"laugh","shot":"close" },
-  "sure": { "who":"b","say":"There is a window in the floor.","do":"think","shot":"close" } } },
- "case": { "goal": { "text":"Give everybody the right pitch","flag":"why" }, "nodes": {
-  "q": { "who":"b","say":"A Saturday in August, seven in the evening. Three pitches are left, and there are three cars at the barrier. They are tired, they are hot, and all three say: \"Wherever you like.\" Nobody ever means that. Who goes where?","do":"point","shot":"board","task":{"kind":"match","ask":"Who sleeps where?","left":["A couple with a baby","Eight friends with a guitar","A lady with a telescope"],"right":["Upper meadow, no lamp, no trees","Near the washrooms, in the shade","Far end, behind the bar"],"pairs":[1,2,0],"good":{"add":{"craft":9,"fit":4},"sets":"why","then":"good"},"ok":{"add":{"craft":2,"fit":1},"then":"ok"},"bad":{"add":{"craft":-5,"fit":-2},"then":"bad"}} },
-  "good": { "who":"b","say":"Exactly so. The baby slept, the guitar was only mediocre, and at midnight the eight of them were lying up there with the lady, looking at Saturn. That one cannot plan. But one can make it possible.","do":"nod","shot":"close" },
-  "ok": { "who":"a","say":"Nearly. One of the three knocks at my door at midnight in pyjamas. But only one. In August that is a good evening.","do":"laugh","shot":"close" },
-  "bad": { "who":"b","say":"The guitar next to the baby. I have seen marriages come to an end like that. And one band.","do":"frown","shot":"close" } } },
- "doubt": { "nodes": {
-  "q": { "who":"a","say":"People come to us because it is quiet. And because it is so quiet, more and more of them come. In August I look down from the hill at hundreds of people who are all looking for peace. Am I using up what I sell?","do":"think","shot":"wide", "options": [
-   { "text":"Then leave some of it free on purpose. One meadow that nobody may book. It is the best advertisement you have.","tone":"honest","add":{"craft":4,"fit":4,"nerve":2},"then":"meadow" },
-   { "text":"Yes. So say how many are too many, and stop there. Also in August. Especially in August.","tone":"bold","add":{"craft":3,"nerve":5},"then":"stop" },
-   { "text":"You walk round with an oil can. Quiet is a craft, then, and not a number.","tone":"honest","secret":"h_quiet","add":{"craft":2,"fit":6},"sets":"homework","then":"oil" },
-   { "text":"More guests are always a good sign.","tone":"safe","add":{"fit":-6,"nerve":-3},"then":"more" }] },
-  "meadow": { "who":"b","say":"There is one in Asturias. For the cows, officially. In the evening people stand at the fence, for an hour. It earns nothing. I would sell the bar first.","do":"nod","shot":"close" },
-  "stop": { "who":"a","say":"I did it once, one weekend. The telephone was furious. On Sunday an old gentleman said to me: \"It was like in the old days.\" I think of him when I do the sums.","do":"think","shot":"close" },
-  "oil": { "who":"a","say":"And rubber under the chairs in the bar! And no gravel on the way to the washrooms! ... Nobody has ever noticed. That is how one knows that it works.","do":"laugh","shot":"close" },
-  "more": { "who":"b","say":"You say that because you have never queued for the shower.","do":"coffee","shot":"close" } } },
- "yours": { "nodes": {
-  "q": { "who":"b","say":"Your questions, please. Sit on the cool box. It is the best chair in the house.","do":"sit","shot":"two", "options": [
-   { "text":"What does the bow tie do in a storm, Vasco?","tone":"funny","secret":"h_suit","add":{"fit":7,"nerve":2},"sets":["asked","laughed","homework"],"then":"tie" },
-   { "text":"Who is Mrs de Vries, and what happens if somebody is on her pitch?","tone":"honest","secret":"h_owl","add":{"craft":4,"fit":5},"sets":["asked","homework"],"then":"vries" },
-   { "text":"What does a camp site do in February?","tone":"honest","add":{"craft":5,"fit":2},"sets":"asked","then":"feb" },
-   { "text":"What would you never sacrifice, even for a fourth star?","tone":"bold","add":{"craft":2,"fit":2,"nerve":4},"sets":"asked","then":"star" },
-   { "text":"What is the salary range?","tone":"safe","add":{"fit":-1,"nerve":-5},"then":"pay" }] },
-  "tie": { "who":"b","say":"Three in the morning, hail, two hundred people in their underwear. Then somebody comes with a torch and a bow tie, and says: \"Good evening. This way, please.\" Everybody followed me at once.","do":"laugh","shot":"close" },
-  "vries": { "who":"a","say":"Thirty years, pitch forty-one, always the last week of June. Somebody was on it once. She sat down beside them on her folding chair, very friendly, and knitted. By midday they had moved.","do":"laugh","shot":"close" },
-  "feb": { "who":"a","say":"It breathes. We paint, we count pegs, we look at the trees. In February I know every one of them. In August I only know the bill for the water.","do":"nod","shot":"close" },
-  "star": { "who":"b","say":"The shop with the bad bread. It is really bad. But at eight in the morning everybody stands there in slippers and says good morning to people they do not know.","do":"think","shot":"close" },
-  "pay": { "who":"a","say":"That comes in a moment. First, please, hold the pole again.","do":"laugh","shot":"close" } } },
- "hired": [ { "who":"a","say":"It stands! The tent, I mean. And you, too. You get the best pitch: shade in the afternoon, and far from the guitar." }, { "who":"b","say":"I give you a peg. Number twelve. Do not lose it. You will lose it." } ],
+  {
+   "id": "h_peg",
+   "where": "poster",
+   "text": "\"Pegs: 12. We have 11.\" Below it, a graph: lost tent pegs per summer. It only ever goes up. \"They are down there somewhere. One day we shall strike iron.\""
+  },
+  {
+   "id": "h_suit",
+   "where": "desk",
+   "text": "Biel at the desk: \"Vasco wears the suit because of a wager. For one summer he put up every tent in it. No stain. The bow tie was for the storm.\""
+  },
+  {
+   "id": "h_owl",
+   "where": "demo",
+   "text": "A plan of a camp site on the screen. Beside each pitch there is a note, not from the computer: \"Owl, from eleven.\" \"Morning sun.\" \"Here Mrs de Vries, since 1994. ALWAYS.\""
+  },
+  {
+   "id": "h_quiet",
+   "where": "bar",
+   "text": "A colleague is oiling a hinge: \"Pilar walks round with an oil can. She says that a camp site does not sound quiet because people are silent. It sounds quiet because the gate does not squeak.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Hold this, please! No, the other pole. The long one. Yes, we are putting up a tent in the meeting room. New model. The instructions say four minutes. We have been at it for twenty-five. Do you see the mistake?",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "The outer tent is inside out. And you are standing on the instructions.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 4,
+       "nerve": 1
+      },
+      "then": "inside"
+     },
+     {
+      "text": "Take it all down and start again. Five minutes. This will never be a tent.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 4
+      },
+      "then": "again"
+     },
+     {
+      "text": "You are one peg short. As always.",
+      "tone": "funny",
+      "secret": "h_peg",
+      "add": {
+       "craft": 2,
+       "fit": 6
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "peg"
+     },
+     {
+      "text": "I am sure that you are doing it right.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -1,
+       "nerve": -3
+      },
+      "then": "sure"
+     }
+    ]
+   },
+   "inside": {
+    "who": "b",
+    "say": "I said so. In minute six. In a very low voice, because I am a gentleman.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "again": {
+    "who": "a",
+    "say": "Every father says that on the first evening. In the end, when it is dark, he does it. And the neighbours come and help.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "peg": {
+    "who": "b",
+    "say": "Somebody reads our posters! Eleven. The twelfth is in Aínsa, under the third pine.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sure": {
+    "who": "b",
+    "say": "There is a window in the floor.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Give everybody the right pitch",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A Saturday in August, seven in the evening. Three pitches are left, and there are three cars at the barrier. They are tired, they are hot, and all three say: \"Wherever you like.\" Nobody ever means that. Who goes where?",
+    "do": "point",
+    "shot": "board",
+    "task": {
+     "kind": "match",
+     "ask": "Who sleeps where?",
+     "left": [
+      "A couple with a baby",
+      "Eight friends with a guitar",
+      "A lady with a telescope"
+     ],
+     "right": [
+      "Upper meadow, no lamp, no trees",
+      "Near the washrooms, in the shade",
+      "Far end, behind the bar"
+     ],
+     "pairs": [
+      1,
+      2,
+      0
+     ],
+     "good": {
+      "add": {
+       "craft": 9,
+       "fit": 4
+      },
+      "sets": "why",
+      "then": "good"
+     },
+     "ok": {
+      "add": {
+       "craft": 2,
+       "fit": 1
+      },
+      "then": "ok"
+     },
+     "bad": {
+      "add": {
+       "craft": -5,
+       "fit": -2
+      },
+      "then": "bad"
+     }
+    }
+   },
+   "good": {
+    "who": "b",
+    "say": "Exactly so. The baby slept, the guitar was only mediocre, and at midnight the eight of them were lying up there with the lady, looking at Saturn. That one cannot plan. But one can make it possible.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ok": {
+    "who": "a",
+    "say": "Nearly. One of the three knocks at my door at midnight in pyjamas. But only one. In August that is a good evening.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bad": {
+    "who": "b",
+    "say": "The guitar next to the baby. I have seen marriages come to an end like that. And one band.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "People come to us because it is quiet. And because it is so quiet, more and more of them come. In August I look down from the hill at hundreds of people who are all looking for peace. Am I using up what I sell?",
+    "do": "think",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Then leave some of it free on purpose. One meadow that nobody may book. It is the best advertisement you have.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 4,
+       "nerve": 2
+      },
+      "then": "meadow"
+     },
+     {
+      "text": "Yes. So say how many are too many, and stop there. Also in August. Especially in August.",
+      "tone": "bold",
+      "add": {
+       "craft": 3,
+       "nerve": 5
+      },
+      "then": "stop"
+     },
+     {
+      "text": "You walk round with an oil can. Quiet is a craft, then, and not a number.",
+      "tone": "honest",
+      "secret": "h_quiet",
+      "add": {
+       "craft": 2,
+       "fit": 6
+      },
+      "sets": "homework",
+      "then": "oil"
+     },
+     {
+      "text": "More guests are always a good sign.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -3
+      },
+      "then": "more"
+     }
+    ]
+   },
+   "meadow": {
+    "who": "b",
+    "say": "There is one in Asturias. For the cows, officially. In the evening people stand at the fence, for an hour. It earns nothing. I would sell the bar first.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "stop": {
+    "who": "a",
+    "say": "I did it once, one weekend. The telephone was furious. On Sunday an old gentleman said to me: \"It was like in the old days.\" I think of him when I do the sums.",
+    "do": "think",
+    "shot": "close"
+   },
+   "oil": {
+    "who": "a",
+    "say": "And rubber under the chairs in the bar! And no gravel on the way to the washrooms! ... Nobody has ever noticed. That is how one knows that it works.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "more": {
+    "who": "b",
+    "say": "You say that because you have never queued for the shower.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your questions, please. Sit on the cool box. It is the best chair in the house.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What does the bow tie do in a storm, Vasco?",
+      "tone": "funny",
+      "secret": "h_suit",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "tie"
+     },
+     {
+      "text": "Who is Mrs de Vries, and what happens if somebody is on her pitch?",
+      "tone": "honest",
+      "secret": "h_owl",
+      "add": {
+       "craft": 4,
+       "fit": 5
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "vries"
+     },
+     {
+      "text": "What does a camp site do in February?",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 2
+      },
+      "sets": "asked",
+      "then": "feb"
+     },
+     {
+      "text": "What would you never sacrifice, even for a fourth star?",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "fit": 2,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "star"
+     },
+     {
+      "text": "What is the salary range?",
+      "tone": "safe",
+      "add": {
+       "fit": -1,
+       "nerve": -5
+      },
+      "then": "pay"
+     }
+    ]
+   },
+   "tie": {
+    "who": "b",
+    "say": "Three in the morning, hail, two hundred people in their underwear. Then somebody comes with a torch and a bow tie, and says: \"Good evening. This way, please.\" Everybody followed me at once.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "vries": {
+    "who": "a",
+    "say": "Thirty years, pitch forty-one, always the last week of June. Somebody was on it once. She sat down beside them on her folding chair, very friendly, and knitted. By midday they had moved.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "feb": {
+    "who": "a",
+    "say": "It breathes. We paint, we count pegs, we look at the trees. In February I know every one of them. In August I only know the bill for the water.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "star": {
+    "who": "b",
+    "say": "The shop with the bad bread. It is really bad. But at eight in the morning everybody stands there in slippers and says good morning to people they do not know.",
+    "do": "think",
+    "shot": "close"
+   },
+   "pay": {
+    "who": "a",
+    "say": "That comes in a moment. First, please, hold the pole again.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "It stands! The tent, I mean. And you, too. You get the best pitch: shade in the afternoon, and far from the guitar."
+  },
+  {
+   "who": "b",
+   "say": "I give you a peg. Number twelve. Do not lose it. You will lose it."
+  }
+ ],
  "failed": {
-  "craft": { "who":"b","say":"Not this summer. You gave everybody a pitch, and nobody the right one. Spend a night on a camp site, and listen to who complains, and about what. Then come back, with or without a tie.","why":"They liked you, but you filled the places and forgot the people." },
-  "fit": { "who":"a","say":"You would do it very well from the office. But at eight in the morning you have to like people in slippers. I looked for it, and did not find it. It is a no.","why":"They believe in you at a desk. They could not picture you at the barrier." },
-  "nerve": { "who":"a","say":"You saw that the tent was the wrong way round. And you held the pole and smiled. For twenty minutes! Next time shout. In the mountains one shouts.","why":"You saw the mistake and kept on smiling." } },
+  "craft": {
+   "who": "b",
+   "say": "Not this summer. You gave everybody a pitch, and nobody the right one. Spend a night on a camp site, and listen to who complains, and about what. Then come back, with or without a tie.",
+   "why": "They liked you, but you filled the places and forgot the people."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You would do it very well from the office. But at eight in the morning you have to like people in slippers. I looked for it, and did not find it. It is a no.",
+   "why": "They believe in you at a desk. They could not picture you at the barrier."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "You saw that the tent was the wrong way round. And you held the pole and smiled. For twenty minutes! Next time shout. In the mountains one shouts.",
+   "why": "You saw the mistake and kept on smiling."
+  }
+ },
  "jobs": [],
- "open": ["operations","hands","marketing"]
+ "open": [
+  "operations",
+  "hands",
+  "marketing"
+ ],
+ "color": "#24364f"
 }

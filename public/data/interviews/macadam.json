@@ -1,65 +1,455 @@
 {
- "id": "macadam", "name": "Macadam", "seen": "2026-12-25", "site": "https://www.macadam.app/en", "room": "garden", "gift": "cap",
- "facts": ["An app that pays small rewards for walking, for yourself or for a charity (macadam.app)", "More than 15 million users, according to the advert", "Coins also come from offers of partners: games, surveys, cashback (advert)", "The advert speaks of care for fraud and of a healthy economy of rewards"],
- "slots": { "product": "the app that counts the steps", "customer": "a night porter who walks home", "customers": "walkers", "mishap": "a dog earns more coins than its owner" },
+ "id": "macadam",
+ "name": "Macadam",
+ "seen": "2026-12-25",
+ "site": "https://www.macadam.app/en",
+ "room": "garden",
+ "gift": "cap",
+ "facts": [
+  "An app that pays small rewards for walking, for yourself or for a charity (macadam.app)",
+  "More than 15 million users, according to the advert",
+  "Coins also come from offers of partners: games, surveys, cashback (advert)",
+  "The advert speaks of care for fraud and of a healthy economy of rewards"
+ ],
+ "slots": {
+  "product": "the app that counts the steps",
+  "customer": "a night porter who walks home",
+  "customers": "walkers",
+  "mishap": "a dog earns more coins than its owner"
+ },
  "people": {
-  "a": { "cast": "hs-lena", "name": "Frida Nyström", "title": "Runs the coins", "voice": { "gender": "f", "age": 34, "accent": "Swedish", "mood": "bright, blunt, thinks standing up" } },
-  "b": { "cast": "hoodie_man", "name": "Youssef Mansouri", "title": "Finds the false steps", "voice": { "gender": "m", "age": 28, "accent": "Barcelona", "mood": "amused, patient, hard to fool" } } },
- "receptionist": { "cast": "office_woman", "name": "Imma" },
- "posters": ["One stop too early", "The dog is not you", "19 of 20 is not 0"], "board": "Is this a person walking?",
+  "a": {
+   "cast": "hs-lena",
+   "name": "Frida Nyström",
+   "title": "Runs the coins",
+   "voice": {
+    "gender": "f",
+    "age": 34,
+    "accent": "Swedish",
+    "mood": "bright, blunt, thinks standing up"
+   }
+  },
+  "b": {
+   "cast": "dad",
+   "name": "Youssef Mansouri",
+   "title": "Finds the false steps",
+   "voice": {
+    "gender": "m",
+    "age": 28,
+    "accent": "Barcelona",
+    "mood": "amused, patient, hard to fool"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Imma"
+ },
+ "posters": [
+  "One stop too early",
+  "The dog is not you",
+  "19 of 20 is not 0"
+ ],
+ "board": "Is this a person walking?",
  "goals": [],
  "hints": [
-  { "id": "h_drum", "where": "poster", "text": "\"The dog is not you.\" Photos of tricks: a telephone on a dog, on a ceiling fan, in a washing machine. Over the washing machine: \"9,000 steps, no legs. Respect.\"" },
-  { "id": "h_nineteen", "where": "demo", "text": "On the screen a survey. Question 19 of 20, and then: \"Sorry, you do not fit.\" Below it are the messages of that evening. The shortest one: \"Seriously?\"" },
-  { "id": "h_stairs", "where": "desk", "text": "Imma at the desk: \"The lift works. But if you take it, Frida asks you how you are. In that voice. Everybody here knows the stairs by name.\"" },
-  { "id": "h_coin", "where": "bar", "text": "At the bar: \"When Youssef made the coin a bit rounder, people walked more. Nobody can explain it. Frida has forbidden him to touch it again.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "Hej! We do interviews on foot, twice round the plants. Is that all right? Good. First question while we walk: how did you get here, and what did you miss on the way?", "do": "stand", "shot": "wide", "options": [
-   { "text": "By metro. I missed everything between Fontana and Diagonal, and I am a bit ashamed now.", "tone": "honest", "add": { "fit": 5, "craft": 3 }, "then": "metro" },
-   { "text": "On foot, forty minutes. I missed the bus twice and enjoyed it both times.", "tone": "bold", "add": { "nerve": 5, "fit": 3 }, "then": "foot" },
-   { "text": "I ran. I run ten kilometres every morning before work.", "tone": "bluff", "add": { "craft": -3, "fit": -4 }, "then": "ran" },
-   { "text": "My telephone came by taxi, so it says I sat. I would like to appeal.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "taxi" }] },
-  "metro": { "who": "a", "say": "There is a house with a palm tree growing out of a balcony. You will get off one stop earlier tomorrow, just because I told you that. That is the whole company.", "do": "laugh", "shot": "close" },
-  "foot": { "who": "b", "say": "Four thousand eight hundred. I can see it from the shoes. Sorry, it is an illness.", "do": "nod", "shot": "close" },
-  "ran": { "who": "b", "say": "It has been raining since six, and you are completely dry.", "do": "think", "shot": "close" },
-  "taxi": { "who": "b", "say": "Appeals are my department. Come with a stamp from somebody who saw your legs.", "do": "laugh", "shot": "close" } } },
- "case": { "goal": { "text": "Be fair to question nineteen", "flag": "nineteen" }, "nodes": {
-  "q": { "who": "b", "say": "A partner pays for a survey, twenty questions. A user gives honest answers. After nineteen the partner says: \"Not our target group\", and pays nothing. She gets no coins and writes to us. What do we do?", "do": "point", "shot": "screen", "seconds": 22, "options": [
-   { "text": "Point her to the conditions. It says there that the survey must be completed.", "tone": "safe", "add": { "craft": -4, "fit": -2 }, "then": "terms" },
-   { "text": "Give her something for the nineteen, and ask the partner to say so at question three next time.", "tone": "honest", "add": { "craft": 8, "fit": 4 }, "sets": "nineteen", "then": "three" },
-   { "text": "Full coins for everybody who writes to us.", "tone": "bluff", "add": { "craft": -5, "nerve": 1 }, "then": "full" },
-   { "text": "Rank partners by how often they do that. Whoever throws people out at nineteen goes to the bottom of the list.", "tone": "bold", "secret": "h_nineteen", "add": { "craft": 9, "nerve": 3 }, "sets": ["nineteen", "homework"], "then": "rank" }] },
-  "terms": { "who": "a", "say": "She will read them, walking home, and delete us at the traffic lights.", "do": "frown", "shot": "close" },
-  "three": { "who": "a", "say": "Question three. That is the hard part. Partners want everything, and we have to tell them that a person's evening is not free.", "do": "nod", "shot": "close" },
-  "full": { "who": "b", "say": "By tomorrow noon everybody writes to us. I have seen how fast that spreads. They are very sporty when it comes to coins.", "do": "coffee", "shot": "close" },
-  "rank": { "who": "b", "say": "You saw the screen. \"Seriously?\" I hung that one over my bed. Since we rank them, that word has become rarer.", "do": "nod", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "We pay people for walking. Somebody wrote to us: \"Then they will stop when you stop paying.\" I have been thinking about it for a year, at about ten thousand steps a day. What do you think?", "do": "lean", "shot": "close", "options": [
-   { "text": "Some will. So the coin has to be the beginning, and one day they must notice something they like better.", "tone": "bold", "add": { "nerve": 7, "craft": 2 }, "then": "better" },
-   { "text": "I learnt to cook for a bet of twenty euros. The twenty euros are gone. I still cook.", "tone": "honest", "add": { "fit": 6, "craft": 3 }, "then": "bet" },
-   { "text": "Gamification is proven to work.", "tone": "safe", "add": { "fit": -4, "nerve": -3 }, "then": "game" },
-   { "text": "My grandmother paid me to eat lentils. Now I eat them for nothing, and I miss the money.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "lentils" }] },
-  "better": { "who": "a", "say": "A man wrote that he cashes out for his walks and no longer opens the app. We lost a user. I framed his letter.", "do": "nod", "shot": "close" },
-  "bet": { "who": "b", "say": "Who had to pay? ... I ask because of the incentives.", "do": "laugh", "shot": "close" },
-  "game": { "who": "a", "say": "Proven where? For how long? I am Swedish, I can stand here in silence until you tell me.", "do": "think", "shot": "close" },
-  "lentils": { "who": "b", "say": "You should have negotiated for chickpeas.", "do": "laugh", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Second round of the plants. Your questions. If Frida walks faster, she likes them.", "do": "talk", "shot": "two", "options": [
-   { "text": "Nine thousand steps in the washing machine: how did you find out?", "tone": "funny", "secret": "h_drum", "add": { "fit": 8, "craft": 2 }, "sets": ["asked", "laughed", "homework"], "then": "washing" },
-   { "text": "Who here is allowed to say that an offer earns well and is still thrown out?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "throw" },
-   { "text": "What did you change on the coin, and by how much?", "tone": "honest", "secret": "h_coin", "add": { "craft": 8, "fit": 1 }, "sets": ["asked", "homework"], "then": "coin" },
-   { "text": "If I take the lift on my first day, does anybody have to know?", "tone": "funny", "secret": "h_stairs", "add": { "fit": 6, "nerve": 3 }, "sets": ["asked", "laughed", "homework"], "then": "lift" },
-   { "text": "Is there free fruit?", "tone": "safe", "add": { "nerve": -5, "fit": -2 }, "then": "fruit" }] },
-  "washing": { "who": "b", "say": "People slow down. They stop, look at a window, tie a shoe. A machine never looks at a window. And this one changed direction every twelve seconds, exactly.", "do": "nod", "shot": "close" },
-  "throw": { "who": "a", "say": "Whoever has this job. It is written nowhere, so I am saying it now, with a witness.", "do": "nod", "shot": "two" },
-  "coin": { "who": "b", "say": "Two pixels. TWO. I have a degree, and that is my greatest success.", "do": "laugh", "shot": "close" },
-  "lift": { "who": "a", "say": "And how ARE you?", "do": "laugh", "shot": "two" },
-  "fruit": { "who": "b", "say": "There is a bowl. It is on the third floor, on purpose.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "I am walking faster, have you noticed? Yes. We want you." }, { "who": "b", "say": "That was one thousand one hundred steps, by the way. The first ones are on the house." } ],
+  {
+   "id": "h_drum",
+   "where": "poster",
+   "text": "\"The dog is not you.\" Photos of tricks: a telephone on a dog, on a ceiling fan, in a washing machine. Over the washing machine: \"9,000 steps, no legs. Respect.\""
+  },
+  {
+   "id": "h_nineteen",
+   "where": "demo",
+   "text": "On the screen a survey. Question 19 of 20, and then: \"Sorry, you do not fit.\" Below it are the messages of that evening. The shortest one: \"Seriously?\""
+  },
+  {
+   "id": "h_stairs",
+   "where": "desk",
+   "text": "Imma at the desk: \"The lift works. But if you take it, Frida asks you how you are. In that voice. Everybody here knows the stairs by name.\""
+  },
+  {
+   "id": "h_coin",
+   "where": "bar",
+   "text": "At the bar: \"When Youssef made the coin a bit rounder, people walked more. Nobody can explain it. Frida has forbidden him to touch it again.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Hej! We do interviews on foot, twice round the plants. Is that all right? Good. First question while we walk: how did you get here, and what did you miss on the way?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "By metro. I missed everything between Fontana and Diagonal, and I am a bit ashamed now.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "then": "metro"
+     },
+     {
+      "text": "On foot, forty minutes. I missed the bus twice and enjoyed it both times.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 3
+      },
+      "then": "foot"
+     },
+     {
+      "text": "I ran. I run ten kilometres every morning before work.",
+      "tone": "bluff",
+      "add": {
+       "craft": -3,
+       "fit": -4
+      },
+      "then": "ran"
+     },
+     {
+      "text": "My telephone came by taxi, so it says I sat. I would like to appeal.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "taxi"
+     }
+    ]
+   },
+   "metro": {
+    "who": "a",
+    "say": "There is a house with a palm tree growing out of a balcony. You will get off one stop earlier tomorrow, just because I told you that. That is the whole company.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "foot": {
+    "who": "b",
+    "say": "Four thousand eight hundred. I can see it from the shoes. Sorry, it is an illness.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ran": {
+    "who": "b",
+    "say": "It has been raining since six, and you are completely dry.",
+    "do": "think",
+    "shot": "close"
+   },
+   "taxi": {
+    "who": "b",
+    "say": "Appeals are my department. Come with a stamp from somebody who saw your legs.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Be fair to question nineteen",
+   "flag": "nineteen"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A partner pays for a survey, twenty questions. A user gives honest answers. After nineteen the partner says: \"Not our target group\", and pays nothing. She gets no coins and writes to us. What do we do?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "Point her to the conditions. It says there that the survey must be completed.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -2
+      },
+      "then": "terms"
+     },
+     {
+      "text": "Give her something for the nineteen, and ask the partner to say so at question three next time.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 4
+      },
+      "sets": "nineteen",
+      "then": "three"
+     },
+     {
+      "text": "Full coins for everybody who writes to us.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "nerve": 1
+      },
+      "then": "full"
+     },
+     {
+      "text": "Rank partners by how often they do that. Whoever throws people out at nineteen goes to the bottom of the list.",
+      "tone": "bold",
+      "secret": "h_nineteen",
+      "add": {
+       "craft": 9,
+       "nerve": 3
+      },
+      "sets": [
+       "nineteen",
+       "homework"
+      ],
+      "then": "rank"
+     }
+    ]
+   },
+   "terms": {
+    "who": "a",
+    "say": "She will read them, walking home, and delete us at the traffic lights.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "three": {
+    "who": "a",
+    "say": "Question three. That is the hard part. Partners want everything, and we have to tell them that a person's evening is not free.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "full": {
+    "who": "b",
+    "say": "By tomorrow noon everybody writes to us. I have seen how fast that spreads. They are very sporty when it comes to coins.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "rank": {
+    "who": "b",
+    "say": "You saw the screen. \"Seriously?\" I hung that one over my bed. Since we rank them, that word has become rarer.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "We pay people for walking. Somebody wrote to us: \"Then they will stop when you stop paying.\" I have been thinking about it for a year, at about ten thousand steps a day. What do you think?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Some will. So the coin has to be the beginning, and one day they must notice something they like better.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "better"
+     },
+     {
+      "text": "I learnt to cook for a bet of twenty euros. The twenty euros are gone. I still cook.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 3
+      },
+      "then": "bet"
+     },
+     {
+      "text": "Gamification is proven to work.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "game"
+     },
+     {
+      "text": "My grandmother paid me to eat lentils. Now I eat them for nothing, and I miss the money.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "lentils"
+     }
+    ]
+   },
+   "better": {
+    "who": "a",
+    "say": "A man wrote that he cashes out for his walks and no longer opens the app. We lost a user. I framed his letter.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bet": {
+    "who": "b",
+    "say": "Who had to pay? ... I ask because of the incentives.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "game": {
+    "who": "a",
+    "say": "Proven where? For how long? I am Swedish, I can stand here in silence until you tell me.",
+    "do": "think",
+    "shot": "close"
+   },
+   "lentils": {
+    "who": "b",
+    "say": "You should have negotiated for chickpeas.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Second round of the plants. Your questions. If Frida walks faster, she likes them.",
+    "do": "talk",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Nine thousand steps in the washing machine: how did you find out?",
+      "tone": "funny",
+      "secret": "h_drum",
+      "add": {
+       "fit": 8,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "washing"
+     },
+     {
+      "text": "Who here is allowed to say that an offer earns well and is still thrown out?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "throw"
+     },
+     {
+      "text": "What did you change on the coin, and by how much?",
+      "tone": "honest",
+      "secret": "h_coin",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "coin"
+     },
+     {
+      "text": "If I take the lift on my first day, does anybody have to know?",
+      "tone": "funny",
+      "secret": "h_stairs",
+      "add": {
+       "fit": 6,
+       "nerve": 3
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "lift"
+     },
+     {
+      "text": "Is there free fruit?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -2
+      },
+      "then": "fruit"
+     }
+    ]
+   },
+   "washing": {
+    "who": "b",
+    "say": "People slow down. They stop, look at a window, tie a shoe. A machine never looks at a window. And this one changed direction every twelve seconds, exactly.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "throw": {
+    "who": "a",
+    "say": "Whoever has this job. It is written nowhere, so I am saying it now, with a witness.",
+    "do": "nod",
+    "shot": "two"
+   },
+   "coin": {
+    "who": "b",
+    "say": "Two pixels. TWO. I have a degree, and that is my greatest success.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "lift": {
+    "who": "a",
+    "say": "And how ARE you?",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "fruit": {
+    "who": "b",
+    "say": "There is a bowl. It is on the third floor, on purpose.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "I am walking faster, have you noticed? Yes. We want you."
+  },
+  {
+   "who": "b",
+   "say": "That was one thousand one hundred steps, by the way. The first ones are on the house."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "No coins today, I am afraid. You wanted to be nice to everybody, and a coin that everybody gets is worth nothing the next day. Play a board game with a bank in it, and be the bank for once. That helps.", "why": "You gave too much away. They have to keep a small economy alive." },
-  "fit": { "who": "a", "say": "No, I am sorry. You answered my questions, but you did not walk with us, you walked beside us. In a team of four that is a long way.", "why": "They are only a handful, and they could not feel where you would join in." },
-  "nerve": { "who": "a", "say": "Not yet. Partners will offer you good money for bad evenings. I pushed a little, and you were already looking for the pen. Ring again when you like saying no.", "why": "You gave in quickly, and this job is mostly about refusing good money." } },
+  "craft": {
+   "who": "b",
+   "say": "No coins today, I am afraid. You wanted to be nice to everybody, and a coin that everybody gets is worth nothing the next day. Play a board game with a bank in it, and be the bank for once. That helps.",
+   "why": "You gave too much away. They have to keep a small economy alive."
+  },
+  "fit": {
+   "who": "a",
+   "say": "No, I am sorry. You answered my questions, but you did not walk with us, you walked beside us. In a team of four that is a long way.",
+   "why": "They are only a handful, and they could not feel where you would join in."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Not yet. Partners will offer you good money for bad evenings. I pushed a little, and you were already looking for the pen. Ring again when you like saying no.",
+   "why": "You gave in quickly, and this job is mostly about refusing good money."
+  }
+ },
  "jobs": [
-  { "title": "Product Manager, Rewarded Offers", "url": "https://careers.macadam.app/jobs/8770104-product-manager-rewarded-offers", "seen": "2026-12-25", "team": "A small new squad, Barcelona", "family": "product", "must": ["two to four years in product", "reading a test result without wishful thinking", "working with AI tools every day"], "duties": ["Decide which partner offers people get to see", "Keep the coins worth something"] } ]
+  {
+   "title": "Product Manager, Rewarded Offers",
+   "url": "https://careers.macadam.app/jobs/8770104-product-manager-rewarded-offers",
+   "seen": "2026-12-25",
+   "team": "A small new squad, Barcelona",
+   "family": "product",
+   "must": [
+    "two to four years in product",
+    "reading a test result without wishful thinking",
+    "working with AI tools every day"
+   ],
+   "duties": [
+    "Decide which partner offers people get to see",
+    "Keep the coins worth something"
+   ]
+  }
+ ],
+ "color": "#24364f"
 }

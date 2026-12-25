@@ -1,64 +1,441 @@
 {
- "id": "zazume", "name": "Zazume", "seen": "2026-12-25", "site": "https://www.zazume.com/es", "room": "loft", "gift": "mug",
- "facts": ["Zazume looks for tenants, looks after rented flats and guarantees the owner the rent (zazume.com)", "Tenants arrange supplies and the move there as well (zazume.com)", "Two days a week in the office, the rest from home (careers page)", "The values have names such as Own the Keys and Better Done than Perfect (careers page)"],
- "slots": { "product": "the page where the flat lives", "customer": "an owner in Sabadell with one flat and many opinions", "customers": "owners and tenants", "mishap": "the hot water only comes when the neighbour cooks" },
+ "id": "zazume",
+ "name": "Zazume",
+ "seen": "2026-12-25",
+ "site": "https://www.zazume.com/es",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "Zazume looks for tenants, looks after rented flats and guarantees the owner the rent (zazume.com)",
+  "Tenants arrange supplies and the move there as well (zazume.com)",
+  "Two days a week in the office, the rest from home (careers page)",
+  "The values have names such as Own the Keys and Better Done than Perfect (careers page)"
+ ],
+ "slots": {
+  "product": "the page where the flat lives",
+  "customer": "an owner in Sabadell with one flat and many opinions",
+  "customers": "owners and tenants",
+  "mishap": "the hot water only comes when the neighbour cooks"
+ },
  "people": {
-  "a": { "cast": "pre-ola", "name": "Judit Miquel", "title": "Runs the keys", "voice": { "gender": "f", "age": 39, "accent": "Barcelona", "mood": "level-headed, humorous, always between two people" } },
-  "b": { "cast": "polo_man", "name": "Omar Ndiaye", "title": "Sends the plumber", "voice": { "gender": "m", "age": 34, "accent": "Barcelona", "mood": "unflappable, good on the phone, loves boilers" } } },
- "receptionist": { "cast": "student_m", "name": "Arnau" },
- "posters": ["It worked yesterday", "Whose drill is that?", "Key no. 9 opens none"], "board": "Who has to know it today?",
+  "a": {
+   "cast": "pre-ola",
+   "name": "Judit Miquel",
+   "title": "Runs the keys",
+   "voice": {
+    "gender": "f",
+    "age": 39,
+    "accent": "Barcelona",
+    "mood": "level-headed, humorous, always between two people"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Omar Ndiaye",
+   "title": "Sends the plumber",
+   "voice": {
+    "gender": "m",
+    "age": 34,
+    "accent": "Barcelona",
+    "mood": "unflappable, good on the phone, loves boilers"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Arnau"
+ },
+ "posters": [
+  "It worked yesterday",
+  "Whose drill is that?",
+  "Key no. 9 opens none"
+ ],
+ "board": "Who has to know it today?",
  "goals": [],
  "hints": [
-  { "id": "h_gauge", "where": "poster", "text": "\"It worked yesterday.\" Forty photos of pressure gauges, sent by tenants. Omar has drawn a smile on every one that stands at 1.5. There are very few smiles." },
-  { "id": "h_paint", "where": "demo", "text": "A chat on the screen. Tenant: \"May I paint the wall?\" Owner: \"What colour?\" Tenant: \"A calm one.\" Owner: \"Photo, please.\" It was orange. 61 messages." },
-  { "id": "h_nine", "where": "desk", "text": "Arnau at the desk: \"Key number nine has been here since the beginning. It fits nowhere. Judit takes it along to every flat, and tries.\"" },
-  { "id": "h_kettle", "where": "bar", "text": "At the bar: \"Omar's first question is never about the boiler. He asks: 'Have you had anything warm today?' Then he rings the plumber.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "Hold out your hand. So. Eleven keys, six flats, and the labels were in Omar's trouser pocket, in the washing machine. At four somebody is moving in. How do we begin?", "do": "stand", "shot": "wide", "options": [
-   { "text": "With the one for four o'clock. Whoever is moving in has a van outside. The others can wait until tomorrow.", "tone": "honest", "add": { "craft": 6, "fit": 3 }, "then": "four" },
-   { "text": "With Omar. I would put him to dry somewhere warm.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "omar" },
-   { "text": "Give me the bunch and a scooter. In two hours every key has been in every door.", "tone": "bold", "add": { "nerve": 5, "craft": 3 }, "then": "scooter" },
-   { "text": "Change all the locks. That is cleaner.", "tone": "bluff", "add": { "craft": -5, "fit": -1 }, "then": "locks" }] },
-  "four": { "who": "a", "say": "Yes. Always ask first who is standing in the street with a sofa. That is written nowhere, and it is half of our trade.", "do": "nod", "shot": "close" },
-  "omar": { "who": "b", "say": "Thirty degrees, gentle cycle. The labels are very clean. They are completely white.", "do": "laugh", "shot": "close" },
-  "scooter": { "who": "b", "say": "Sixty-six attempts, minus the ones that fit. I calculated it as well, and then I ran. It was number four.", "do": "nod", "shot": "close" },
-  "locks": { "who": "a", "say": "Six owners, six invoices. One of them rings me about a light bulb.", "do": "frown", "shot": "close" } } },
- "case": { "goal": { "text": "Get the hot water back", "flag": "water" }, "nodes": {
-  "q": { "who": "b", "say": "Sunday, 20:15. The tenant: \"No hot water, second day, and I have an interview tomorrow.\" The owner: \"It worked when I was last there.\" That was in May. The plumber can come on Wednesday. What do you write, and to whom?", "do": "phone", "shot": "screen", "seconds": 22, "options": [
-   { "text": "To both of them: that the plumber has been booked for Wednesday.", "tone": "safe", "add": { "craft": -4, "fit": -2 }, "then": "wednesday" },
-   { "text": "To the tenant: a photo of the dial below the boiler, please. If it is under one, we can fix that on the phone.", "tone": "honest", "add": { "craft": 9, "fit": 3 }, "sets": "water", "then": "dial" },
-   { "text": "To the owner: that he has to buy a new boiler.", "tone": "bluff", "add": { "craft": -5 }, "then": "boiler" },
-   { "text": "To the tenant: \"Have you had anything warm today?\" And then we look at the pressure together.", "tone": "bold", "secret": "h_kettle", "add": { "craft": 6, "fit": 7 }, "sets": ["water", "homework"], "then": "warm" }] },
-  "wednesday": { "who": "a", "say": "Correct, polite, and the interview was with cold hair.", "do": "think", "shot": "close" },
-  "dial": { "who": "b", "say": "0.4! There is a small black tap underneath. You turn it, it hisses, at 1.5 you turn it back. On the phone at half past eight, both of us kneeling. I love that hissing.", "do": "nod", "shot": "close" },
-  "boiler": { "who": "a", "say": "Two thousand euros for a tap that nobody had turned. He would have framed that letter for me.", "do": "frown", "shot": "close" },
-  "warm": { "who": "b", "say": "Soup from the neighbour. And then: \"I am sorry that I was so angry.\" At 20:40 the water was hot. By the way, that person got the job.", "do": "nod", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "The owner pays us, and the tenant lives there. In this city you know how that sounds. My own brother is looking for a flat, he does not talk to me about work any more. Whose side are you on?", "do": "lean", "shot": "close", "options": [
-   { "text": "On the side of whoever is right on that day. And you have to be able to say to the one who pays: not you, today.", "tone": "bold", "add": { "nerve": 8 }, "then": "today" },
-   { "text": "I have looked for a flat here, too. You do not forget the queue on the stairs. I would answer everybody, also with a no.", "tone": "honest", "add": { "craft": 4, "fit": 6 }, "then": "queue" },
-   { "text": "I am completely neutral.", "tone": "safe", "add": { "fit": -4, "nerve": -3 }, "then": "neutral" },
-   { "text": "On the side of the plumber. He is the only one whom both of them like.", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "plumber" }] },
-  "today": { "who": "a", "say": "I said that to an owner in Sabadell. Silence. Then: \"All right. But I choose the taps.\" He has been with us for five years.", "do": "nod", "shot": "close" },
-  "queue": { "who": "b", "say": "Forty-one people, on the third floor. I counted, I was number forty. The one behind me had brought a cake. ... Also with a no. Yes.", "do": "nod", "shot": "close" },
-  "neutral": { "who": "a", "say": "Switzerland is neutral. Have you seen the rents there?", "do": "coffee", "shot": "close" },
-  "plumber": { "who": "b", "say": "His name is Eusebi. He gets more Christmas cards than the whole of the firm.", "do": "laugh", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Now you. If a boiler rings, I will be gone for a moment. For me that is not an interruption, it is a hobby.", "do": "phone", "shot": "two", "options": [
-   { "text": "Has key number nine ever turned anywhere?", "tone": "funny", "secret": "h_nine", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "nine" },
-   { "text": "Which rule did you make for tenants, and then were ashamed of?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "rule" },
-   { "text": "How did it end with the calm orange?", "tone": "funny", "secret": "h_paint", "add": { "fit": 7, "craft": 2 }, "sets": ["asked", "laughed", "homework"], "then": "orange" },
-   { "text": "How many of the forty photos were really a broken boiler?", "tone": "honest", "secret": "h_gauge", "add": { "craft": 8, "fit": 1 }, "sets": ["asked", "homework"], "then": "forty" },
-   { "text": "Could I get a flat through you?", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "flat" }] },
-  "nine": { "who": "a", "say": "Halfway round, in Sants, in 2022. We all held our breath. Then it stopped. I still think about that door.", "do": "laugh", "shot": "close" },
-  "rule": { "who": "a", "say": "\"Complaints only in writing.\" An old gentleman wrote us a letter, with a stamp, because of a drip. It took four days. The drip was a waterfall by then. The rule was gone that same evening.", "do": "nod", "shot": "close" },
-  "orange": { "who": "b", "say": "The owner went to look at it, with her sunglasses on. She stayed for a coffee. Now her own hall is orange. 61 messages, and a friendship.", "do": "laugh", "shot": "close" },
-  "forty": { "who": "b", "say": "Three. The others were thirsty. You give a boiler a little water and a friendly word, and it goes on for ten more years.", "do": "nod", "shot": "close" },
-  "flat": { "who": "a", "say": "The first person who asks that before the salary. This city!", "do": "laugh", "shot": "two" } } },
- "hired": [ { "who": "a", "say": "It is a yes. Hold out your hand again. No, that one is number nine. Everybody starts with number nine." }, { "who": "b", "say": "Two days here, the rest from home. And if your boiler ever makes a noise, please, ring ME." } ],
+  {
+   "id": "h_gauge",
+   "where": "poster",
+   "text": "\"It worked yesterday.\" Forty photos of pressure gauges, sent by tenants. Omar has drawn a smile on every one that stands at 1.5. There are very few smiles."
+  },
+  {
+   "id": "h_paint",
+   "where": "demo",
+   "text": "A chat on the screen. Tenant: \"May I paint the wall?\" Owner: \"What colour?\" Tenant: \"A calm one.\" Owner: \"Photo, please.\" It was orange. 61 messages."
+  },
+  {
+   "id": "h_nine",
+   "where": "desk",
+   "text": "Arnau at the desk: \"Key number nine has been here since the beginning. It fits nowhere. Judit takes it along to every flat, and tries.\""
+  },
+  {
+   "id": "h_kettle",
+   "where": "bar",
+   "text": "At the bar: \"Omar's first question is never about the boiler. He asks: 'Have you had anything warm today?' Then he rings the plumber.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Hold out your hand. So. Eleven keys, six flats, and the labels were in Omar's trouser pocket, in the washing machine. At four somebody is moving in. How do we begin?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "With the one for four o'clock. Whoever is moving in has a van outside. The others can wait until tomorrow.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "four"
+     },
+     {
+      "text": "With Omar. I would put him to dry somewhere warm.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "omar"
+     },
+     {
+      "text": "Give me the bunch and a scooter. In two hours every key has been in every door.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "then": "scooter"
+     },
+     {
+      "text": "Change all the locks. That is cleaner.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "fit": -1
+      },
+      "then": "locks"
+     }
+    ]
+   },
+   "four": {
+    "who": "a",
+    "say": "Yes. Always ask first who is standing in the street with a sofa. That is written nowhere, and it is half of our trade.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "omar": {
+    "who": "b",
+    "say": "Thirty degrees, gentle cycle. The labels are very clean. They are completely white.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "scooter": {
+    "who": "b",
+    "say": "Sixty-six attempts, minus the ones that fit. I calculated it as well, and then I ran. It was number four.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "locks": {
+    "who": "a",
+    "say": "Six owners, six invoices. One of them rings me about a light bulb.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get the hot water back",
+   "flag": "water"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Sunday, 20:15. The tenant: \"No hot water, second day, and I have an interview tomorrow.\" The owner: \"It worked when I was last there.\" That was in May. The plumber can come on Wednesday. What do you write, and to whom?",
+    "do": "phone",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "To both of them: that the plumber has been booked for Wednesday.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -2
+      },
+      "then": "wednesday"
+     },
+     {
+      "text": "To the tenant: a photo of the dial below the boiler, please. If it is under one, we can fix that on the phone.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "water",
+      "then": "dial"
+     },
+     {
+      "text": "To the owner: that he has to buy a new boiler.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5
+      },
+      "then": "boiler"
+     },
+     {
+      "text": "To the tenant: \"Have you had anything warm today?\" And then we look at the pressure together.",
+      "tone": "bold",
+      "secret": "h_kettle",
+      "add": {
+       "craft": 6,
+       "fit": 7
+      },
+      "sets": [
+       "water",
+       "homework"
+      ],
+      "then": "warm"
+     }
+    ]
+   },
+   "wednesday": {
+    "who": "a",
+    "say": "Correct, polite, and the interview was with cold hair.",
+    "do": "think",
+    "shot": "close"
+   },
+   "dial": {
+    "who": "b",
+    "say": "0.4! There is a small black tap underneath. You turn it, it hisses, at 1.5 you turn it back. On the phone at half past eight, both of us kneeling. I love that hissing.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "boiler": {
+    "who": "a",
+    "say": "Two thousand euros for a tap that nobody had turned. He would have framed that letter for me.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "warm": {
+    "who": "b",
+    "say": "Soup from the neighbour. And then: \"I am sorry that I was so angry.\" At 20:40 the water was hot. By the way, that person got the job.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The owner pays us, and the tenant lives there. In this city you know how that sounds. My own brother is looking for a flat, he does not talk to me about work any more. Whose side are you on?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "On the side of whoever is right on that day. And you have to be able to say to the one who pays: not you, today.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8
+      },
+      "then": "today"
+     },
+     {
+      "text": "I have looked for a flat here, too. You do not forget the queue on the stairs. I would answer everybody, also with a no.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 6
+      },
+      "then": "queue"
+     },
+     {
+      "text": "I am completely neutral.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "neutral"
+     },
+     {
+      "text": "On the side of the plumber. He is the only one whom both of them like.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "plumber"
+     }
+    ]
+   },
+   "today": {
+    "who": "a",
+    "say": "I said that to an owner in Sabadell. Silence. Then: \"All right. But I choose the taps.\" He has been with us for five years.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "queue": {
+    "who": "b",
+    "say": "Forty-one people, on the third floor. I counted, I was number forty. The one behind me had brought a cake. ... Also with a no. Yes.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "neutral": {
+    "who": "a",
+    "say": "Switzerland is neutral. Have you seen the rents there?",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "plumber": {
+    "who": "b",
+    "say": "His name is Eusebi. He gets more Christmas cards than the whole of the firm.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you. If a boiler rings, I will be gone for a moment. For me that is not an interruption, it is a hobby.",
+    "do": "phone",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Has key number nine ever turned anywhere?",
+      "tone": "funny",
+      "secret": "h_nine",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "nine"
+     },
+     {
+      "text": "Which rule did you make for tenants, and then were ashamed of?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "rule"
+     },
+     {
+      "text": "How did it end with the calm orange?",
+      "tone": "funny",
+      "secret": "h_paint",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "orange"
+     },
+     {
+      "text": "How many of the forty photos were really a broken boiler?",
+      "tone": "honest",
+      "secret": "h_gauge",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "forty"
+     },
+     {
+      "text": "Could I get a flat through you?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "flat"
+     }
+    ]
+   },
+   "nine": {
+    "who": "a",
+    "say": "Halfway round, in Sants, in 2022. We all held our breath. Then it stopped. I still think about that door.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "rule": {
+    "who": "a",
+    "say": "\"Complaints only in writing.\" An old gentleman wrote us a letter, with a stamp, because of a drip. It took four days. The drip was a waterfall by then. The rule was gone that same evening.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "orange": {
+    "who": "b",
+    "say": "The owner went to look at it, with her sunglasses on. She stayed for a coffee. Now her own hall is orange. 61 messages, and a friendship.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "forty": {
+    "who": "b",
+    "say": "Three. The others were thirsty. You give a boiler a little water and a friendly word, and it goes on for ten more years.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "flat": {
+    "who": "a",
+    "say": "The first person who asks that before the salary. This city!",
+    "do": "laugh",
+    "shot": "two"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "It is a yes. Hold out your hand again. No, that one is number nine. Everybody starts with number nine."
+  },
+  {
+   "who": "b",
+   "say": "Two days here, the rest from home. And if your boiler ever makes a noise, please, ring ME."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "No key for you this time, sorry. You promised a new boiler before you had looked at the dial. Most things that are broken are only low on pressure. Ask for the photo first. That goes for boilers, and for people.", "why": "You reached for the big solution before you had looked at the small dial." },
-  "fit": { "who": "a", "say": "I am sorry, no. You settled it well, on paper. But on Sunday evening somebody was cold, and you wrote about \"the case\". I would have to translate you, and I already translate for two sides.", "why": "You solved the case, and did not sound like somebody who is there." },
-  "nerve": { "who": "a", "say": "No, not now. You wanted to agree with both of them. That works until about five in the afternoon. After that somebody has to say \"no, not you, today\", and I cannot always be the one.", "why": "You agreed with both sides. In that job one of them hears a no every day." } },
- "jobs": [], "open": ["customers", "operations", "product"]
+  "craft": {
+   "who": "b",
+   "say": "No key for you this time, sorry. You promised a new boiler before you had looked at the dial. Most things that are broken are only low on pressure. Ask for the photo first. That goes for boilers, and for people.",
+   "why": "You reached for the big solution before you had looked at the small dial."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I am sorry, no. You settled it well, on paper. But on Sunday evening somebody was cold, and you wrote about \"the case\". I would have to translate you, and I already translate for two sides.",
+   "why": "You solved the case, and did not sound like somebody who is there."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "No, not now. You wanted to agree with both of them. That works until about five in the afternoon. After that somebody has to say \"no, not you, today\", and I cannot always be the one.",
+   "why": "You agreed with both sides. In that job one of them hears a no every day."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "customers",
+  "operations",
+  "product"
+ ],
+ "color": "#5e47ec"
 }

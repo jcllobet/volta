@@ -1,65 +1,454 @@
 {
- "id": "dolfin", "name": "Dolfin", "seen": "2026-12-25", "site": "https://www.heydolfin.com/", "room": "glass", "gift": "mug",
- "facts": ["Calculates sales commissions and shows them to the sellers at once (heydolfin.com)","Flipper, its AI agent, explains a payment in plain words (home page)","Tiers: a deal can climb into a higher rate halfway (example on the home page)","Used by sales, finance and HR (home page)"],
- "slots": {"product":"the commission plan","customer":"a sales director in Valencia","customers":"sales managers","mishap":"the right bonus goes to the wrong Marc"},
+ "id": "dolfin",
+ "name": "Dolfin",
+ "seen": "2026-12-25",
+ "site": "https://www.heydolfin.com/",
+ "room": "glass",
+ "gift": "mug",
+ "facts": [
+  "Calculates sales commissions and shows them to the sellers at once (heydolfin.com)",
+  "Flipper, its AI agent, explains a payment in plain words (home page)",
+  "Tiers: a deal can climb into a higher rate halfway (example on the home page)",
+  "Used by sales, finance and HR (home page)"
+ ],
+ "slots": {
+  "product": "the commission plan",
+  "customer": "a sales director in Valencia",
+  "customers": "sales managers",
+  "mishap": "the right bonus goes to the wrong Marc"
+ },
  "people": {
-  "a": {"cast":"office_man","name":"Roger Yagüe","title":"Runs the customer side","voice":{"gender":"m","age":40,"accent":"Poblenou","mood":"jovial, once a salesman, still counts on fingers"}},
-  "b": {"cast":"hijab_woman","name":"Salma Ceballos","title":"Builds the commission plans","voice":{"gender":"f","age":33,"accent":"Barcelona","mood":"exact, amused, loves an exception"}} },
- "receptionist": {"cast":"student_f","name":"Ona"},
- "posters": ["Why 900 and not 1,200?","Tier 3 has a view","Marc. Which Marc?"], "board": "What gets paid gets done",
+  "a": {
+   "cast": "office_man",
+   "name": "Roger Yagüe",
+   "title": "Runs the customer side",
+   "voice": {
+    "gender": "m",
+    "age": 40,
+    "accent": "Poblenou",
+    "mood": "jovial, once a salesman, still counts on fingers"
+   }
+  },
+  "b": {
+   "cast": "hijab_woman",
+   "name": "Salma Ceballos",
+   "title": "Builds the commission plans",
+   "voice": {
+    "gender": "f",
+    "age": 33,
+    "accent": "Barcelona",
+    "mood": "exact, amused, loves an exception"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Ona"
+ },
+ "posters": [
+  "Why 900 and not 1,200?",
+  "Tier 3 has a view",
+  "Marc. Which Marc?"
+ ],
+ "board": "What gets paid gets done",
  "goals": [],
  "hints": [
-  {"id":"h_done","where":"demo","text":"A curve on the screen: sales went up in each last week of a quarter, and fell on the first. Somebody has written at the edge: \"They are not lazy. They can read. Look at the plan.\""},
-  {"id":"h_marc","where":"desk","text":"Ona at the desk: \"There are three Marcs at one customer. One of them once got the bonus of another. He bought a barbecue. He was allowed to keep the barbecue.\""},
-  {"id":"h_tab","where":"poster","text":"\"Tier 3 has a view.\" Next to it hangs a printed spreadsheet, 47 tabs. On tab 31 it says: \"Do not delete. Nobody knows why.\""},
-  {"id":"h_bell","where":"bar","text":"At the bar there is a ship's bell. A colleague: \"Roger brought it from his old job. He rang it for every sale. Now it only rings when somebody understands their payslip.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"a","say":"Shh, listen. That is a seller on the phone, he expected 1,200, and it says 900. He is polite, still. What would you say to him first?","do":"phone","shot":"two","options": [
-   {"text":"\"You are not wrong about the rate. The first part of your sale was still on the old one. Shall we count it together?\"","tone":"bold","add":{"craft":7,"fit":4,"nerve":2},"then":"count"},
-   {"text":"\"Tell me how you got to 1,200.\" He has worked it out, and he will show me where we part ways.","tone":"honest","add":{"craft":6,"fit":6},"then":"how"},
-   {"text":"\"Nine hundred is also a very nice number.\"","tone":"funny","add":{"craft":-1,"fit":5,"nerve":1},"sets":"laughed","then":"nice"},
-   {"text":"\"The system has calculated that correctly.\"","tone":"safe","add":{"craft":-2,"fit":-7,"nerve":-2},"then":"system"} ]},
-  "count": {"who":"b","say":"First 500 at three per cent, the rest at four. He is counting. ... He is laughing. He has just discovered that the next one pays four from the first euro.","do":"nod","shot":"close"},
-  "how": {"who":"b","say":"On a napkin. They all have a napkin. I would like to have an exhibition one day.","do":"laugh","shot":"close"},
-  "nice": {"who":"a","say":"I said that once, at my old place. He is a friend of mine today. It took six years.","do":"laugh","shot":"close"},
-  "system": {"who":"a","say":"And now he is no longer polite. Did you hear the door?","do":"think","shot":"close"} } },
- "case": { "goal": {"text":"Repair the plan, not the people","flag":"plan"}, "nodes": {
-  "q": {"who":"b","say":"A real one. The firm pays its sellers for each new customer. They bring wonderfully many. By spring half of them have left again. The director says: we need better sellers. Do you?","do":"point","shot":"board","seconds":20,"options": [
-   {"text":"No. They do exactly what you pay them for. Pay one part at the start and one part when the customer is still there.","tone":"bold","secret":"h_done","add":{"craft":11,"fit":1,"nerve":2},"sets":["plan","homework"],"then":"part"},
-   {"text":"First look which customers leave. If it is always the same kind, the sellers know it already. I would ask them.","tone":"honest","add":{"craft":8,"fit":4},"sets":"plan","then":"kind"},
-   {"text":"Yes. And training for the rest.","tone":"safe","add":{"craft":-7,"fit":-3,"nerve":-2},"then":"better"},
-   {"text":"Pay the customers to stay. Then everybody has a commission.","tone":"funny","add":{"craft":1,"fit":5},"sets":"laughed","then":"stay"} ]},
-  "part": {"who":"b","say":"Two dates instead of one. In summer nobody had left, and the same bad sellers were suddenly excellent. People are very good at reading.","do":"nod","shot":"close"},
-  "kind": {"who":"a","say":"I was one of those. We knew it. In the car park we called them \"swallows\". Nobody upstairs ever asked us.","do":"nod","shot":"close"},
-  "better": {"who":"b","say":"Then the new ones read the same plan. And they can read even faster, that is why you hired them.","do":"think","shot":"close"},
-  "stay": {"who":"a","say":"You laugh, but I have seen that. It was called \"loyalty campaign\", and it had a mascot.","do":"laugh","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"a","say":"We make it visible: who has sold how much, who is in front. Most of them love that. But the one in last place sees it, too, each morning, with the first coffee. Should it hang there?","do":"lean","shot":"over","options": [
-   {"text":"Let everyone see their own road, all of it. And the list only for those who want to be on it.","tone":"honest","add":{"craft":5,"fit":7},"then":"road"},
-   {"text":"Not like that. A list with the same three at the top is a poster for three people. I would take it down.","tone":"bold","add":{"craft":2,"fit":1,"nerve":8},"then":"down"},
-   {"text":"A little healthy competition never hurt anybody.","tone":"safe","add":{"craft":-2,"fit":-7,"nerve":-2},"then":"healthy"},
-   {"text":"Turn it upside down on Mondays. Then the week begins in a friendlier way.","tone":"funny","add":{"craft":1,"fit":5},"sets":"laughed","then":"upside"} ]},
-  "road": {"who":"b","say":"One firm did that. The one in last place had doubled in half a year. In the list one would only have seen: last.","do":"nod","shot":"close"},
-  "down": {"who":"a","say":"I was one of the three. It was lovely up there. I never asked myself what the poster looked like from below. ... Hm.","do":"think","shot":"close"},
-  "healthy": {"who":"a","say":"I sat next to number fourteen for two years. He was the only one who could explain the product.","do":"think","shot":"close"},
-  "upside": {"who":"b","say":"I could build that in an hour. Roger, look away.","do":"laugh","shot":"two"} } },
- "yours": { "nodes": {
-  "q": {"who":"b","say":"Your turn. The first three questions are at the normal rate, from the fourth on it gets better.","do":"laugh sit","shot":"two","options": [
-   {"text":"Did it come out who should have had the barbecue?","tone":"funny","secret":"h_marc","add":{"craft":1,"fit":9},"sets":["asked","laughed","homework"],"then":"grill"},
-   {"text":"What is on tab 31?","tone":"honest","secret":"h_tab","add":{"craft":6,"fit":5,"nerve":1},"sets":["asked","homework"],"then":"tab"},
-   {"text":"When did the bell ring last, and for what?","tone":"honest","secret":"h_bell","add":{"craft":4,"fit":8},"sets":["asked","homework"],"then":"bell"},
-   {"text":"How are you two paid? And what does that make you do?","tone":"bold","add":{"craft":5,"nerve":7},"sets":"asked","then":"paid"},
-   {"text":"Is there a commission for me as well?","tone":"safe","add":{"craft":-2,"fit":-5,"nerve":-2},"then":"mine"} ]},
-  "grill": {"who":"a","say":"The second Marc. They grill together now, every June, all three of them. The best mistake we did not make ourselves.","do":"laugh","shot":"close"},
-  "tab": {"who":"b","say":"The birthday of a woman who had left in 2016. Somebody had built it into the rate for March. When we removed it, the total fell by four euros.","do":"laugh","shot":"close"},
-  "bell": {"who":"a","say":"Yesterday. A lady from accounts. She said: \"Ah.\" Just that, \"Ah.\" I rang it until the neighbours came.","do":"nod","shot":"close"},
-  "paid": {"who":"b","say":"A fixed salary and a small share for everybody together. It makes us bring each other coffee. ... Good question. Nobody asks us that.","do":"nod","shot":"close"},
-  "mine": {"who":"a","say":"For the first question zero per cent, I am afraid. That was tier one.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"Where is the bell? Salma, the bell! Yes! That is a yes, for the whole building, I am afraid."},{"who":"b","say":"Your first payslip I will explain to you myself, line by line. By the end you should say \"Ah.\""}],
+  {
+   "id": "h_done",
+   "where": "demo",
+   "text": "A curve on the screen: sales went up in each last week of a quarter, and fell on the first. Somebody has written at the edge: \"They are not lazy. They can read. Look at the plan.\""
+  },
+  {
+   "id": "h_marc",
+   "where": "desk",
+   "text": "Ona at the desk: \"There are three Marcs at one customer. One of them once got the bonus of another. He bought a barbecue. He was allowed to keep the barbecue.\""
+  },
+  {
+   "id": "h_tab",
+   "where": "poster",
+   "text": "\"Tier 3 has a view.\" Next to it hangs a printed spreadsheet, 47 tabs. On tab 31 it says: \"Do not delete. Nobody knows why.\""
+  },
+  {
+   "id": "h_bell",
+   "where": "bar",
+   "text": "At the bar there is a ship's bell. A colleague: \"Roger brought it from his old job. He rang it for every sale. Now it only rings when somebody understands their payslip.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Shh, listen. That is a seller on the phone, he expected 1,200, and it says 900. He is polite, still. What would you say to him first?",
+    "do": "phone",
+    "shot": "two",
+    "options": [
+     {
+      "text": "\"You are not wrong about the rate. The first part of your sale was still on the old one. Shall we count it together?\"",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "fit": 4,
+       "nerve": 2
+      },
+      "then": "count"
+     },
+     {
+      "text": "\"Tell me how you got to 1,200.\" He has worked it out, and he will show me where we part ways.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 6
+      },
+      "then": "how"
+     },
+     {
+      "text": "\"Nine hundred is also a very nice number.\"",
+      "tone": "funny",
+      "add": {
+       "craft": -1,
+       "fit": 5,
+       "nerve": 1
+      },
+      "sets": "laughed",
+      "then": "nice"
+     },
+     {
+      "text": "\"The system has calculated that correctly.\"",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "system"
+     }
+    ]
+   },
+   "count": {
+    "who": "b",
+    "say": "First 500 at three per cent, the rest at four. He is counting. ... He is laughing. He has just discovered that the next one pays four from the first euro.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "how": {
+    "who": "b",
+    "say": "On a napkin. They all have a napkin. I would like to have an exhibition one day.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "nice": {
+    "who": "a",
+    "say": "I said that once, at my old place. He is a friend of mine today. It took six years.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "system": {
+    "who": "a",
+    "say": "And now he is no longer polite. Did you hear the door?",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Repair the plan, not the people",
+   "flag": "plan"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A real one. The firm pays its sellers for each new customer. They bring wonderfully many. By spring half of them have left again. The director says: we need better sellers. Do you?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "No. They do exactly what you pay them for. Pay one part at the start and one part when the customer is still there.",
+      "tone": "bold",
+      "secret": "h_done",
+      "add": {
+       "craft": 11,
+       "fit": 1,
+       "nerve": 2
+      },
+      "sets": [
+       "plan",
+       "homework"
+      ],
+      "then": "part"
+     },
+     {
+      "text": "First look which customers leave. If it is always the same kind, the sellers know it already. I would ask them.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 4
+      },
+      "sets": "plan",
+      "then": "kind"
+     },
+     {
+      "text": "Yes. And training for the rest.",
+      "tone": "safe",
+      "add": {
+       "craft": -7,
+       "fit": -3,
+       "nerve": -2
+      },
+      "then": "better"
+     },
+     {
+      "text": "Pay the customers to stay. Then everybody has a commission.",
+      "tone": "funny",
+      "add": {
+       "craft": 1,
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "stay"
+     }
+    ]
+   },
+   "part": {
+    "who": "b",
+    "say": "Two dates instead of one. In summer nobody had left, and the same bad sellers were suddenly excellent. People are very good at reading.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "kind": {
+    "who": "a",
+    "say": "I was one of those. We knew it. In the car park we called them \"swallows\". Nobody upstairs ever asked us.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "better": {
+    "who": "b",
+    "say": "Then the new ones read the same plan. And they can read even faster, that is why you hired them.",
+    "do": "think",
+    "shot": "close"
+   },
+   "stay": {
+    "who": "a",
+    "say": "You laugh, but I have seen that. It was called \"loyalty campaign\", and it had a mascot.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "We make it visible: who has sold how much, who is in front. Most of them love that. But the one in last place sees it, too, each morning, with the first coffee. Should it hang there?",
+    "do": "lean",
+    "shot": "over",
+    "options": [
+     {
+      "text": "Let everyone see their own road, all of it. And the list only for those who want to be on it.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 7
+      },
+      "then": "road"
+     },
+     {
+      "text": "Not like that. A list with the same three at the top is a poster for three people. I would take it down.",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "fit": 1,
+       "nerve": 8
+      },
+      "then": "down"
+     },
+     {
+      "text": "A little healthy competition never hurt anybody.",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "healthy"
+     },
+     {
+      "text": "Turn it upside down on Mondays. Then the week begins in a friendlier way.",
+      "tone": "funny",
+      "add": {
+       "craft": 1,
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "upside"
+     }
+    ]
+   },
+   "road": {
+    "who": "b",
+    "say": "One firm did that. The one in last place had doubled in half a year. In the list one would only have seen: last.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "down": {
+    "who": "a",
+    "say": "I was one of the three. It was lovely up there. I never asked myself what the poster looked like from below. ... Hm.",
+    "do": "think",
+    "shot": "close"
+   },
+   "healthy": {
+    "who": "a",
+    "say": "I sat next to number fourteen for two years. He was the only one who could explain the product.",
+    "do": "think",
+    "shot": "close"
+   },
+   "upside": {
+    "who": "b",
+    "say": "I could build that in an hour. Roger, look away.",
+    "do": "laugh",
+    "shot": "two"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your turn. The first three questions are at the normal rate, from the fourth on it gets better.",
+    "do": "laugh sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Did it come out who should have had the barbecue?",
+      "tone": "funny",
+      "secret": "h_marc",
+      "add": {
+       "craft": 1,
+       "fit": 9
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "grill"
+     },
+     {
+      "text": "What is on tab 31?",
+      "tone": "honest",
+      "secret": "h_tab",
+      "add": {
+       "craft": 6,
+       "fit": 5,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "tab"
+     },
+     {
+      "text": "When did the bell ring last, and for what?",
+      "tone": "honest",
+      "secret": "h_bell",
+      "add": {
+       "craft": 4,
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "bell"
+     },
+     {
+      "text": "How are you two paid? And what does that make you do?",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 7
+      },
+      "sets": "asked",
+      "then": "paid"
+     },
+     {
+      "text": "Is there a commission for me as well?",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "mine"
+     }
+    ]
+   },
+   "grill": {
+    "who": "a",
+    "say": "The second Marc. They grill together now, every June, all three of them. The best mistake we did not make ourselves.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "tab": {
+    "who": "b",
+    "say": "The birthday of a woman who had left in 2016. Somebody had built it into the rate for March. When we removed it, the total fell by four euros.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "bell": {
+    "who": "a",
+    "say": "Yesterday. A lady from accounts. She said: \"Ah.\" Just that, \"Ah.\" I rang it until the neighbours came.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "paid": {
+    "who": "b",
+    "say": "A fixed salary and a small share for everybody together. It makes us bring each other coffee. ... Good question. Nobody asks us that.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "mine": {
+    "who": "a",
+    "say": "For the first question zero per cent, I am afraid. That was tier one.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Where is the bell? Salma, the bell! Yes! That is a yes, for the whole building, I am afraid."
+  },
+  {
+   "who": "b",
+   "say": "Your first payslip I will explain to you myself, line by line. By the end you should say \"Ah.\""
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"Not today. You repaired the people, and it was the plan. Look at one thing this week that everybody does wrong, and ask what they get for it. Then come and tell me.","why":"They liked you, but you looked for the fault in the people instead of the rule."},
-  "fit": {"who":"a","say":"It is a no. You can calculate, no question. But behind each 900 there is somebody with a napkin, and you did not ask to see the napkin.","why":"They trust your sums. They did not see you interested in who is waiting for the money."},
-  "nerve": {"who":"a","say":"No, not yet. Directors love their plan, they made it at a weekend. Somebody has to tell them on Monday. You would have waited for Friday.","why":"They found you sensible, but you did not want to be the one who tells the director."} },
+  "craft": {
+   "who": "b",
+   "say": "Not today. You repaired the people, and it was the plan. Look at one thing this week that everybody does wrong, and ask what they get for it. Then come and tell me.",
+   "why": "They liked you, but you looked for the fault in the people instead of the rule."
+  },
+  "fit": {
+   "who": "a",
+   "say": "It is a no. You can calculate, no question. But behind each 900 there is somebody with a napkin, and you did not ask to see the napkin.",
+   "why": "They trust your sums. They did not see you interested in who is waiting for the money."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "No, not yet. Directors love their plan, they made it at a weekend. Somebody has to tell them on Monday. You would have waited for Friday.",
+   "why": "They found you sensible, but you did not want to be the one who tells the director."
+  }
+ },
  "jobs": [],
- "open": ["customers","finance","software"]
+ "open": [
+  "customers",
+  "finance",
+  "software"
+ ],
+ "color": "#617c25"
 }

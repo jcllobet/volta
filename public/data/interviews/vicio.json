@@ -1,62 +1,425 @@
 {
- "id": "vicio", "name": "VICIO", "seen": "2026-12-25", "site": "https://vicio.com/", "room": "factory", "gift": "cap",
- "facts": ["Burgers for delivery, to pick up or to eat in a restaurant (vicio.com)", "The menu is short: about a dozen burgers, chicken and vegetable ones among them (vicio.com)", "The tone is loud: \"Fast, good & loud\" (vicio.com)", "Large orders have a page of their own (vicio.com)"],
- "slots": { "product": "the burger that survives the scooter", "customer": "a flat of students in Gràcia", "customers": "hungry people", "mishap": "the vegan one and the one with bacon swap their boxes" },
+ "id": "vicio",
+ "name": "VICIO",
+ "seen": "2026-12-25",
+ "site": "https://vicio.com/",
+ "room": "factory",
+ "gift": "cap",
+ "facts": [
+  "Burgers for delivery, to pick up or to eat in a restaurant (vicio.com)",
+  "The menu is short: about a dozen burgers, chicken and vegetable ones among them (vicio.com)",
+  "The tone is loud: \"Fast, good & loud\" (vicio.com)",
+  "Large orders have a page of their own (vicio.com)"
+ ],
+ "slots": {
+  "product": "the burger that survives the scooter",
+  "customer": "a flat of students in Gràcia",
+  "customers": "hungry people",
+  "mishap": "the vegan one and the one with bacon swap their boxes"
+ },
  "people": {
-  "a": { "cast": "mum", "name": "Fina Marquès", "title": "Runs the Friday kitchen", "voice": { "gender": "f", "age": 49, "accent": "Barcelona", "mood": "loud, fair, never sits down" } },
-  "b": { "cast": "polo_man", "name": "Edu Nieto", "title": "Ages chips with a stopwatch", "voice": { "gender": "m", "age": 30, "accent": "Madrid", "mood": "obsessive, funny, eats standing up" } } },
- "receptionist": { "cast": "office_woman", "name": "Chus" },
- "posters": ["Seven minutes of glory", "Napkins are not a side", "Hot is not a mood"], "board": "What arrives, really?",
+  "a": {
+   "cast": "mum",
+   "name": "Fina Marquès",
+   "title": "Runs the Friday kitchen",
+   "voice": {
+    "gender": "f",
+    "age": 49,
+    "accent": "Barcelona",
+    "mood": "loud, fair, never sits down"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Edu Nieto",
+   "title": "Ages chips with a stopwatch",
+   "voice": {
+    "gender": "m",
+    "age": 30,
+    "accent": "Madrid",
+    "mood": "obsessive, funny, eats standing up"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Chus"
+ },
+ "posters": [
+  "Seven minutes of glory",
+  "Napkins are not a side",
+  "Hot is not a mood"
+ ],
+ "board": "What arrives, really?",
  "goals": [],
  "hints": [
-  { "id": "h_steam", "where": "poster", "text": "\"Seven minutes of glory.\" The life of a chip as a curve: minute 1 proud, minute 4 honest, minute 7 tired, minute 12 \"a potato with memories\". Edu has signed it with a greasy thumb." },
-  { "id": "h_hole", "where": "demo", "text": "On the screen a box in cross-section. Two small holes in the lid, moved again and again. \"Version 31: steam goes out, heat stays in. Version 30: the burger caught a cold.\"" },
-  { "id": "h_shout", "where": "desk", "text": "Chus at the desk: \"Everything is loud here on the outside. On a Friday inside, Fina whispers. When she whispers, everybody runs.\"" },
-  { "id": "h_stairs", "where": "bar", "text": "At the bar: \"Edu orders from us, to his own home, fifth floor, no lift, and waits with a thermometer. The riders know him. They call him the Inspector.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "Come in, wash your hands, stand there. Two boxes. The same burger, the same time. One has been on a scooter through Gràcia, the other one has not left this table. Which one do I judge my kitchen by?", "do": "stand point", "shot": "wide", "options": [
-   { "text": "The one with the scooter. Nobody has ever eaten the other one, except for you two.", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "then": "scooter" },
-   { "text": "Both. If the first one is good and the second one is not, it is the box, or the road.", "tone": "honest", "add": { "craft": 6, "fit": 2 }, "then": "both" },
-   { "text": "The nicer one, for the photo.", "tone": "safe", "add": { "craft": -3, "fit": -1 }, "then": "photo" },
-   { "text": "Give me ten minutes and there will be no evidence left.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "evidence" }] },
-  "scooter": { "who": "a", "say": "Did you hear that, Edu? In one sentence. He needed a slide with a hill on it for that.", "do": "laugh", "shot": "two" },
-  "both": { "who": "b", "say": "Carrer Torrent de l'Olla. Cobbles. At the second crossing the lettuce always gives up. I know the exact stone.", "do": "nod", "shot": "close" },
-  "photo": { "who": "a", "say": "The photo has been varnished. If you eat the photo, you can go straight to the dentist.", "do": "frown", "shot": "close" },
-  "evidence": { "who": "b", "say": "That is how my working day ends as well. Chus, one napkin. No, two.", "do": "laugh", "shot": "close" } } },
- "case": { "goal": { "text": "Get the chips to the fifth floor", "flag": "chips" }, "nodes": {
-  "q": { "who": "b", "say": "Friday, 21:40, rain. An order for four is lying there, finished, perfect. The app says: rider in nine minutes. Chips live for seven. There are thirty more orders on the screen. What do you do with the four?", "do": "point", "shot": "board", "seconds": 18, "options": [
-   { "text": "Send them. In the rain everybody understands.", "tone": "bluff", "add": { "craft": -6 }, "then": "send" },
-   { "text": "Burgers under the lamp, open box. Throw the chips away, and drop new ones when the rider is two minutes away.", "tone": "honest", "add": { "craft": 9, "fit": 2 }, "sets": "chips", "then": "new" },
-   { "text": "Close the box well, so that it all stays warm.", "tone": "safe", "add": { "craft": -4 }, "then": "close" },
-   { "text": "Next time the chips only start when the rider starts. The burger waits better than the potato does.", "tone": "bold", "secret": "h_steam", "add": { "craft": 10, "nerve": 1 }, "sets": ["chips", "homework"], "then": "start" }] },
-  "send": { "who": "a", "say": "They understand it. And next Friday they understand it with a pizza.", "do": "frown", "shot": "close" },
-  "new": { "who": "a", "say": "It hurts, doesn't it? Four portions in the bin. But it is cheaper than four people telling each other about it until Sunday.", "do": "nod", "shot": "close" },
-  "close": { "who": "b", "say": "NO. Steam! You have just built a sauna for a bun. ... Sorry. I am loud. It is an emotional subject.", "do": "frown", "shot": "close" },
-  "start": { "who": "b", "say": "The potato gives the beat. I told that to people for a year, and they thought I needed a holiday. Now it is in the system.", "do": "nod", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "Our brand shouts. On the box, in the street, everywhere. Some mornings I read our own box and think of my neighbour with the motorbike. I cook, I do not shout, I whisper. Is it attitude, or is it only noise?", "do": "lean", "shot": "close", "options": [
-   { "text": "It is noise when the burger is worse than the box. As long as it is the other way round, shout.", "tone": "bold", "add": { "nerve": 7, "craft": 2 }, "then": "box" },
-   { "text": "The shouting makes me come once. The second time I come because something was still crisp.", "tone": "honest", "add": { "craft": 4, "fit": 5 }, "then": "crisp" },
-   { "text": "It is a very strong brand, I like it a lot.", "tone": "safe", "add": { "fit": -3, "nerve": -3 }, "then": "brand" },
-   { "text": "I heard that you whisper on Fridays, and that everybody then runs. That is louder.", "tone": "funny", "secret": "h_shout", "add": { "fit": 8, "nerve": 1 }, "sets": ["laughed", "homework"], "then": "whisper" }] },
-  "box": { "who": "a", "say": "I will say that upstairs. With exactly that finger. The box does not get to be better than what I put into it.", "do": "nod", "shot": "close" },
-  "crisp": { "who": "b", "say": "CRISP. After eleven minutes, on a fifth floor. I would like to have that word on a T-shirt, quite small.", "do": "nod", "shot": "close" },
-  "brand": { "who": "a", "say": "That is what people say who had the salad.", "do": "coffee", "shot": "close" },
-  "whisper": { "who": "a", "say": "... And who told you that?", "do": "lean", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Ask something. But I am going to eat meanwhile. It is work. Look at my stopwatch, it is work.", "do": "stand", "shot": "two", "options": [
-   { "text": "What did version thirty do wrong with the two holes?", "tone": "honest", "secret": "h_hole", "add": { "craft": 8, "fit": 1 }, "sets": ["asked", "homework"], "then": "holes" },
-   { "text": "What did you take off the menu although people loved it?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "menu" },
-   { "text": "Does the Inspector give the riders a tip?", "tone": "funny", "secret": "h_stairs", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "tip" },
-   { "text": "Is there food for the staff?", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "staff" }] },
-  "holes": { "who": "b", "say": "Too far forward. At thirty kilometres an hour the wind goes in, and out comes a cold cheese. I moved them to the back by a centimetre. By a CENTIMETRE. My mother is very proud.", "do": "laugh", "shot": "close" },
-  "menu": { "who": "a", "say": "One with a fried egg. In here it was wonderful. On the scooter it was a crime scene. I still make it, on Mondays, for us.", "do": "nod", "shot": "close" },
-  "tip": { "who": "b", "say": "Always. And a coffee. And then I ask about the temperature of the bag. They are very patient with me.", "do": "laugh", "shot": "two" },
-  "staff": { "who": "a", "say": "Look at him. What do you think?", "do": "point laugh", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "... Yes." }, { "who": "b", "say": "She whispered it! RUN! No, stay. That means Friday, five o'clock, that you are one of us, and that you should eat something beforehand." } ],
+  {
+   "id": "h_steam",
+   "where": "poster",
+   "text": "\"Seven minutes of glory.\" The life of a chip as a curve: minute 1 proud, minute 4 honest, minute 7 tired, minute 12 \"a potato with memories\". Edu has signed it with a greasy thumb."
+  },
+  {
+   "id": "h_hole",
+   "where": "demo",
+   "text": "On the screen a box in cross-section. Two small holes in the lid, moved again and again. \"Version 31: steam goes out, heat stays in. Version 30: the burger caught a cold.\""
+  },
+  {
+   "id": "h_shout",
+   "where": "desk",
+   "text": "Chus at the desk: \"Everything is loud here on the outside. On a Friday inside, Fina whispers. When she whispers, everybody runs.\""
+  },
+  {
+   "id": "h_stairs",
+   "where": "bar",
+   "text": "At the bar: \"Edu orders from us, to his own home, fifth floor, no lift, and waits with a thermometer. The riders know him. They call him the Inspector.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Come in, wash your hands, stand there. Two boxes. The same burger, the same time. One has been on a scooter through Gràcia, the other one has not left this table. Which one do I judge my kitchen by?",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "The one with the scooter. Nobody has ever eaten the other one, except for you two.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "then": "scooter"
+     },
+     {
+      "text": "Both. If the first one is good and the second one is not, it is the box, or the road.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "then": "both"
+     },
+     {
+      "text": "The nicer one, for the photo.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -1
+      },
+      "then": "photo"
+     },
+     {
+      "text": "Give me ten minutes and there will be no evidence left.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "evidence"
+     }
+    ]
+   },
+   "scooter": {
+    "who": "a",
+    "say": "Did you hear that, Edu? In one sentence. He needed a slide with a hill on it for that.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "both": {
+    "who": "b",
+    "say": "Carrer Torrent de l'Olla. Cobbles. At the second crossing the lettuce always gives up. I know the exact stone.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "photo": {
+    "who": "a",
+    "say": "The photo has been varnished. If you eat the photo, you can go straight to the dentist.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "evidence": {
+    "who": "b",
+    "say": "That is how my working day ends as well. Chus, one napkin. No, two.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get the chips to the fifth floor",
+   "flag": "chips"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Friday, 21:40, rain. An order for four is lying there, finished, perfect. The app says: rider in nine minutes. Chips live for seven. There are thirty more orders on the screen. What do you do with the four?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 18,
+    "options": [
+     {
+      "text": "Send them. In the rain everybody understands.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "send"
+     },
+     {
+      "text": "Burgers under the lamp, open box. Throw the chips away, and drop new ones when the rider is two minutes away.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "chips",
+      "then": "new"
+     },
+     {
+      "text": "Close the box well, so that it all stays warm.",
+      "tone": "safe",
+      "add": {
+       "craft": -4
+      },
+      "then": "close"
+     },
+     {
+      "text": "Next time the chips only start when the rider starts. The burger waits better than the potato does.",
+      "tone": "bold",
+      "secret": "h_steam",
+      "add": {
+       "craft": 10,
+       "nerve": 1
+      },
+      "sets": [
+       "chips",
+       "homework"
+      ],
+      "then": "start"
+     }
+    ]
+   },
+   "send": {
+    "who": "a",
+    "say": "They understand it. And next Friday they understand it with a pizza.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "new": {
+    "who": "a",
+    "say": "It hurts, doesn't it? Four portions in the bin. But it is cheaper than four people telling each other about it until Sunday.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "close": {
+    "who": "b",
+    "say": "NO. Steam! You have just built a sauna for a bun. ... Sorry. I am loud. It is an emotional subject.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "start": {
+    "who": "b",
+    "say": "The potato gives the beat. I told that to people for a year, and they thought I needed a holiday. Now it is in the system.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Our brand shouts. On the box, in the street, everywhere. Some mornings I read our own box and think of my neighbour with the motorbike. I cook, I do not shout, I whisper. Is it attitude, or is it only noise?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "It is noise when the burger is worse than the box. As long as it is the other way round, shout.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "box"
+     },
+     {
+      "text": "The shouting makes me come once. The second time I come because something was still crisp.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 5
+      },
+      "then": "crisp"
+     },
+     {
+      "text": "It is a very strong brand, I like it a lot.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -3
+      },
+      "then": "brand"
+     },
+     {
+      "text": "I heard that you whisper on Fridays, and that everybody then runs. That is louder.",
+      "tone": "funny",
+      "secret": "h_shout",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "whisper"
+     }
+    ]
+   },
+   "box": {
+    "who": "a",
+    "say": "I will say that upstairs. With exactly that finger. The box does not get to be better than what I put into it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "crisp": {
+    "who": "b",
+    "say": "CRISP. After eleven minutes, on a fifth floor. I would like to have that word on a T-shirt, quite small.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "brand": {
+    "who": "a",
+    "say": "That is what people say who had the salad.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "whisper": {
+    "who": "a",
+    "say": "... And who told you that?",
+    "do": "lean",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Ask something. But I am going to eat meanwhile. It is work. Look at my stopwatch, it is work.",
+    "do": "stand",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What did version thirty do wrong with the two holes?",
+      "tone": "honest",
+      "secret": "h_hole",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "holes"
+     },
+     {
+      "text": "What did you take off the menu although people loved it?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "menu"
+     },
+     {
+      "text": "Does the Inspector give the riders a tip?",
+      "tone": "funny",
+      "secret": "h_stairs",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "tip"
+     },
+     {
+      "text": "Is there food for the staff?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "staff"
+     }
+    ]
+   },
+   "holes": {
+    "who": "b",
+    "say": "Too far forward. At thirty kilometres an hour the wind goes in, and out comes a cold cheese. I moved them to the back by a centimetre. By a CENTIMETRE. My mother is very proud.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "menu": {
+    "who": "a",
+    "say": "One with a fried egg. In here it was wonderful. On the scooter it was a crime scene. I still make it, on Mondays, for us.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "tip": {
+    "who": "b",
+    "say": "Always. And a coffee. And then I ask about the temperature of the bag. They are very patient with me.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "staff": {
+    "who": "a",
+    "say": "Look at him. What do you think?",
+    "do": "point laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "... Yes."
+  },
+  {
+   "who": "b",
+   "say": "She whispered it! RUN! No, stay. That means Friday, five o'clock, that you are one of us, and that you should eat something beforehand."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "No, sorry. You looked at how it leaves the kitchen. I am interested in how it arrives. Order something, set a stopwatch, and open the box as if you had made it yourself. You will not like it. Then ring us.", "why": "You thought as far as the counter. Their food only counts at the customer's door." },
-  "fit": { "who": "a", "say": "I am not sending this one out. You were quick, but you never looked to see who was standing next to you. On a Friday there are six of us on four metres. If you do not feel elbows, you get them.", "why": "You worked for yourself. In that kitchen you have to feel the others." },
-  "nerve": { "who": "a", "say": "Not yet. Four portions in the bin, and you hesitated because of the money. Whoever hesitates sends it off. Then it is my name on the cold chips.", "why": "You hesitated to throw away what was no longer good enough." } },
- "jobs": [], "open": ["hands", "operations", "marketing"]
+  "craft": {
+   "who": "b",
+   "say": "No, sorry. You looked at how it leaves the kitchen. I am interested in how it arrives. Order something, set a stopwatch, and open the box as if you had made it yourself. You will not like it. Then ring us.",
+   "why": "You thought as far as the counter. Their food only counts at the customer's door."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I am not sending this one out. You were quick, but you never looked to see who was standing next to you. On a Friday there are six of us on four metres. If you do not feel elbows, you get them.",
+   "why": "You worked for yourself. In that kitchen you have to feel the others."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Not yet. Four portions in the bin, and you hesitated because of the money. Whoever hesitates sends it off. Then it is my name on the cold chips.",
+   "why": "You hesitated to throw away what was no longer good enough."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "hands",
+  "operations",
+  "marketing"
+ ],
+ "color": "#fe1f0b"
 }

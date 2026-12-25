@@ -1,70 +1,515 @@
 {
- "id": "payfit", "name": "PayFit", "seen": "2026-12-25", "site": "https://payfit.com/", "room": "garden", "gift": "mug",
- "facts": ["Payroll and people management for small and medium companies (adverts)","Works from France, Spain and the United Kingdom, more than 20,000 clients (adverts)","Its payroll experts check complicated payslips and settlements (Payroll Expert advert)","Office at Carrer de Pamplona 104, Poblenou (advert)"],
- "slots": {"product":"the payslip","customer":"a bakery in Sant Andreu","customers":"small companies","mishap":"the holiday request goes to the one person who is on holiday"},
+ "id": "payfit",
+ "name": "PayFit",
+ "seen": "2026-12-25",
+ "site": "https://payfit.com/",
+ "room": "garden",
+ "gift": "mug",
+ "facts": [
+  "Payroll and people management for small and medium companies (adverts)",
+  "Works from France, Spain and the United Kingdom, more than 20,000 clients (adverts)",
+  "Its payroll experts check complicated payslips and settlements (Payroll Expert advert)",
+  "Office at Carrer de Pamplona 104, Poblenou (advert)"
+ ],
+ "slots": {
+  "product": "the payslip",
+  "customer": "a bakery in Sant Andreu",
+  "customers": "small companies",
+  "mishap": "the holiday request goes to the one person who is on holiday"
+ },
  "people": {
-  "a": {"cast":"office_man","name":"Adrià Valls","title":"Runs the Barcelona office","voice":{"gender":"m","age":40,"accent":"Barcelona","mood":"open, tidy, nervous on the 27th"}},
-  "b": {"cast":"linen_woman","name":"Solange Thiam","title":"Reads collective agreements","voice":{"gender":"f","age":38,"accent":"French","mood":"curious, literary, very exact"}} },
- "receptionist": {"cast":"student_f","name":"Cèlia"},
- "posters": ["The 28th is sacred","Count the nights","Gross is not net"], "board": "Who is on holiday, really?",
+  "a": {
+   "cast": "office_man",
+   "name": "Adrià Valls",
+   "title": "Runs the Barcelona office",
+   "voice": {
+    "gender": "m",
+    "age": 40,
+    "accent": "Barcelona",
+    "mood": "open, tidy, nervous on the 27th"
+   }
+  },
+  "b": {
+   "cast": "linen_woman",
+   "name": "Solange Thiam",
+   "title": "Reads collective agreements",
+   "voice": {
+    "gender": "f",
+    "age": 38,
+    "accent": "French",
+    "mood": "curious, literary, very exact"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Cèlia"
+ },
+ "posters": [
+  "The 28th is sacred",
+  "Count the nights",
+  "Gross is not net"
+ ],
+ "board": "Who is on holiday, really?",
  "goals": [],
  "hints": [
-  {"id":"h_27","where":"poster","text":"\"The 28th is sacred.\" Somebody has written next to it: \"So is the 27th, for those who repair the 28th.\""},
-  {"id":"h_nights","where":"demo","text":"On the screen two payslips lie on top of each other, as if held against a window. One number does not match. Under it: \"First count the nights. Then talk.\""},
-  {"id":"h_agree","where":"desk","text":"Cèlia at the desk: \"Solange reads collective agreements on the train. For pleasure. She says there are sentences in them that would make you cry.\""},
-  {"id":"h_lunch","where":"bar","text":"At the bar three clocks: Paris, Barcelona, London. Under each one a drawing of a plate. They say half past twelve, half past two, and \"at the desk\"."} ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Sit down, please. I collect answers to one question. When did you last read your own payslip, right to the last line?", "do": "coffee", "shot": "wide", "options": [
-   {"text":"I read only the last line. Then I sit down.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"last"},
-   {"text":"Once. I had a question about line nine, and nobody in the whole company could answer it.","tone":"honest","add":{"craft":4,"fit":3},"then":"nine"},
-   {"text":"Always, every month. I love reading it.","tone":"bluff","add":{"fit":-5,"craft":-2},"then":"love"},
-   {"text":"In March. There was a mistake of fourteen euros, in my favour. I said so.","tone":"bold","add":{"nerve":4,"fit":3},"then":"march"}] },
-  "last": {"who":"a","say":"So does everybody. We put so much care into the first forty lines.","do":"laugh","shot":"close"},
-  "nine": {"who":"b","say":"Line nine! It is always line nine. I could write a novel about it. A short one, with a sad ending.","do":"laugh","shot":"close"},
-  "love": {"who":"b","say":"I love it. And even I skip the footer.","do":"think","shot":"close"},
-  "march": {"who":"a","say":"And what did they do? ... They took it back in April and forgot to say thank you. I can see it in your face.","do":"nod","shot":"close"} } },
- "case": { "goal": {"text":"Explain thirty-eight euros to a baker","flag":"nights"}, "nodes": {
-  "q": { "who": "b", "say": "A bakery rings, twelve employees. The man who bakes at night has 38 euros less than last month. Same contract, same oven. He thinks she cheated him. She thinks we did. Where do you look first?", "do": "lean", "shot": "over", "seconds": 20, "options": [
-   {"text":"I assure her that the program calculates correctly.","tone":"safe","add":{"fit":-6,"craft":-3},"then":"correct"},
-   {"text":"I put the two payslips side by side and go down line by line, until they stop agreeing.","tone":"honest","add":{"craft":8,"fit":2},"sets":"nights","then":"lines"},
-   {"text":"I count the nights. A short month has fewer of them, and the oven does not tell anybody.","tone":"bold","secret":"h_nights","add":{"craft":9,"fit":3},"sets":["homework","nights"],"then":"count"},
-   {"text":"I ask to have both of them on the phone. As long as each suspects the other, no number helps.","tone":"bold","add":{"nerve":4,"fit":4},"then":"both"},
-   {"text":"I add 38 euros, then there is peace.","tone":"bluff","add":{"craft":-8},"then":"peace"}] },
-  "correct": {"who":"a","say":"And she says to him: \"The program is right.\" Next month he bakes somewhere else.","do":"frown","shot":"close"},
-  "lines": {"who":"b","say":"Line six. Night hours: 22, before it was 24. You found it in a minute, and nobody was a thief.","do":"nod","shot":"close"},
-  "count": {"who":"b","say":"Twenty nights in February, twenty-two in January. He knew it, of course. He was there. He only wanted somebody to say it.","do":"nod","shot":"close"},
-  "both": {"who":"b","say":"We did that. For a while I only heard the oven. Then he said: \"Ah. February.\" And she laughed for the first time.","do":"laugh","shot":"close"},
-  "peace": {"who":"b","say":"Now the social security is wrong, the tax is wrong, and in March I have thirteen people on the telephone.","do":"frown","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "A payslip is the most private piece of paper there is. A friend asked me over dinner: \"So you could look up what my boss earns?\" The whole table stopped eating. What would you have said?", "do": "lean", "shot": "close", "options": [
-   {"text":"That security is your top priority.","tone":"safe","add":{"fit":-5,"nerve":-3},"then":"top"},
-   {"text":"The truth: a few people could, each look leaves a trace, and somebody asks them why.","tone":"honest","add":{"craft":5,"fit":3},"then":"trace"},
-   {"text":"\"I could, and that is why I should never be the only one who could.\" Is that how it is here?","tone":"bold","add":{"nerve":7,"craft":2},"then":"only"},
-   {"text":"\"Yes. And she is worth it.\"","tone":"funny","add":{"fit":6},"sets":"laughed","then":"worth"}] },
-  "top": {"who":"b","say":"Whenever I read that sentence somewhere I change my password.","do":"coffee","shot":"close"},
-  "trace": {"who":"a","say":"That is better than what I said. I said \"in theory\", and since then he has been whispering in my presence.","do":"laugh","shot":"close"},
-  "only": {"who":"a","say":"You ask that of me, in my own garden. ... Good. Ask it in your first week as well, and do not stop at my answer.","do":"nod","shot":"close"},
-  "worth": {"who":"b","say":"Ha! He would have paid for dinner.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": { "who": "a", "say": "Ask us something. Solange answers in paragraphs, I shall make it short.", "do": "sit", "shot": "two", "options": [
-   {"text":"What is the most beautiful sentence in a collective agreement?","tone":"honest","secret":"h_agree","add":{"craft":3,"fit":5},"sets":["asked","homework"],"then":"agree"},
-   {"text":"What was it like here, the last time the 27th went wrong?","tone":"bold","secret":"h_27","add":{"nerve":4,"craft":3},"sets":["asked","homework"],"then":"n27"},
-   {"text":"Paris, Barcelona, London: who won the argument about lunch?","tone":"funny","secret":"h_lunch","add":{"fit":7},"sets":["asked","laughed","homework"],"then":"lunch"},
-   {"text":"Which law would you rewrite, if somebody gave you a pencil?","tone":"bold","add":{"nerve":5,"craft":3},"sets":"asked","then":"law"},
-   {"text":"No, nothing. When do I start?","tone":"safe","add":{"nerve":-3,"fit":-5},"then":"none"}] },
-  "agree": {"who":"b","say":"An old one, for hairdressers. In essence it said: the scissors go where the hands go. I read it at the station of El Clot and missed my train.","do":"think","shot":"close"},
-  "n27": {"who":"a","say":"Quiet. Everybody was very quiet, and somebody had bought ensaïmades and did not dare to say so. At ten at night it ran. We ate them cold.","do":"nod","shot":"close"},
-  "lunch": {"who":"b","say":"Nobody. The French are hungry at our breakfast, and the British eat in meetings. We have found one hour that suits nobody. It works very well.","do":"laugh","shot":"close"},
-  "law": {"who":"b","say":"None! I would only add commas. You do not know how many families have quarrelled over a missing comma.","do":"write","shot":"close"},
-  "none": {"who":"a","say":"After the settlement of the old job comes the start in the new one. You have skipped a line there.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"b","say":"I read it to you. Paragraph one: we would like you here. There is no paragraph two."},{"who":"a","say":"She has been working on that sentence since you sat down. Welcome. Start before a 27th, then you will know who we are."}],
+  {
+   "id": "h_27",
+   "where": "poster",
+   "text": "\"The 28th is sacred.\" Somebody has written next to it: \"So is the 27th, for those who repair the 28th.\""
+  },
+  {
+   "id": "h_nights",
+   "where": "demo",
+   "text": "On the screen two payslips lie on top of each other, as if held against a window. One number does not match. Under it: \"First count the nights. Then talk.\""
+  },
+  {
+   "id": "h_agree",
+   "where": "desk",
+   "text": "Cèlia at the desk: \"Solange reads collective agreements on the train. For pleasure. She says there are sentences in them that would make you cry.\""
+  },
+  {
+   "id": "h_lunch",
+   "where": "bar",
+   "text": "At the bar three clocks: Paris, Barcelona, London. Under each one a drawing of a plate. They say half past twelve, half past two, and \"at the desk\"."
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Sit down, please. I collect answers to one question. When did you last read your own payslip, right to the last line?",
+    "do": "coffee",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "I read only the last line. Then I sit down.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "last"
+     },
+     {
+      "text": "Once. I had a question about line nine, and nobody in the whole company could answer it.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 3
+      },
+      "then": "nine"
+     },
+     {
+      "text": "Always, every month. I love reading it.",
+      "tone": "bluff",
+      "add": {
+       "fit": -5,
+       "craft": -2
+      },
+      "then": "love"
+     },
+     {
+      "text": "In March. There was a mistake of fourteen euros, in my favour. I said so.",
+      "tone": "bold",
+      "add": {
+       "nerve": 4,
+       "fit": 3
+      },
+      "then": "march"
+     }
+    ]
+   },
+   "last": {
+    "who": "a",
+    "say": "So does everybody. We put so much care into the first forty lines.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "nine": {
+    "who": "b",
+    "say": "Line nine! It is always line nine. I could write a novel about it. A short one, with a sad ending.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "love": {
+    "who": "b",
+    "say": "I love it. And even I skip the footer.",
+    "do": "think",
+    "shot": "close"
+   },
+   "march": {
+    "who": "a",
+    "say": "And what did they do? ... They took it back in April and forgot to say thank you. I can see it in your face.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Explain thirty-eight euros to a baker",
+   "flag": "nights"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A bakery rings, twelve employees. The man who bakes at night has 38 euros less than last month. Same contract, same oven. He thinks she cheated him. She thinks we did. Where do you look first?",
+    "do": "lean",
+    "shot": "over",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "I assure her that the program calculates correctly.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "craft": -3
+      },
+      "then": "correct"
+     },
+     {
+      "text": "I put the two payslips side by side and go down line by line, until they stop agreeing.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 2
+      },
+      "sets": "nights",
+      "then": "lines"
+     },
+     {
+      "text": "I count the nights. A short month has fewer of them, and the oven does not tell anybody.",
+      "tone": "bold",
+      "secret": "h_nights",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": [
+       "homework",
+       "nights"
+      ],
+      "then": "count"
+     },
+     {
+      "text": "I ask to have both of them on the phone. As long as each suspects the other, no number helps.",
+      "tone": "bold",
+      "add": {
+       "nerve": 4,
+       "fit": 4
+      },
+      "then": "both"
+     },
+     {
+      "text": "I add 38 euros, then there is peace.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8
+      },
+      "then": "peace"
+     }
+    ]
+   },
+   "correct": {
+    "who": "a",
+    "say": "And she says to him: \"The program is right.\" Next month he bakes somewhere else.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "lines": {
+    "who": "b",
+    "say": "Line six. Night hours: 22, before it was 24. You found it in a minute, and nobody was a thief.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "count": {
+    "who": "b",
+    "say": "Twenty nights in February, twenty-two in January. He knew it, of course. He was there. He only wanted somebody to say it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "both": {
+    "who": "b",
+    "say": "We did that. For a while I only heard the oven. Then he said: \"Ah. February.\" And she laughed for the first time.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "peace": {
+    "who": "b",
+    "say": "Now the social security is wrong, the tax is wrong, and in March I have thirteen people on the telephone.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A payslip is the most private piece of paper there is. A friend asked me over dinner: \"So you could look up what my boss earns?\" The whole table stopped eating. What would you have said?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That security is your top priority.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "top"
+     },
+     {
+      "text": "The truth: a few people could, each look leaves a trace, and somebody asks them why.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "then": "trace"
+     },
+     {
+      "text": "\"I could, and that is why I should never be the only one who could.\" Is that how it is here?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "only"
+     },
+     {
+      "text": "\"Yes. And she is worth it.\"",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "worth"
+     }
+    ]
+   },
+   "top": {
+    "who": "b",
+    "say": "Whenever I read that sentence somewhere I change my password.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "trace": {
+    "who": "a",
+    "say": "That is better than what I said. I said \"in theory\", and since then he has been whispering in my presence.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "only": {
+    "who": "a",
+    "say": "You ask that of me, in my own garden. ... Good. Ask it in your first week as well, and do not stop at my answer.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "worth": {
+    "who": "b",
+    "say": "Ha! He would have paid for dinner.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Ask us something. Solange answers in paragraphs, I shall make it short.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What is the most beautiful sentence in a collective agreement?",
+      "tone": "honest",
+      "secret": "h_agree",
+      "add": {
+       "craft": 3,
+       "fit": 5
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "agree"
+     },
+     {
+      "text": "What was it like here, the last time the 27th went wrong?",
+      "tone": "bold",
+      "secret": "h_27",
+      "add": {
+       "nerve": 4,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "n27"
+     },
+     {
+      "text": "Paris, Barcelona, London: who won the argument about lunch?",
+      "tone": "funny",
+      "secret": "h_lunch",
+      "add": {
+       "fit": 7
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "lunch"
+     },
+     {
+      "text": "Which law would you rewrite, if somebody gave you a pencil?",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "law"
+     },
+     {
+      "text": "No, nothing. When do I start?",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "fit": -5
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "agree": {
+    "who": "b",
+    "say": "An old one, for hairdressers. In essence it said: the scissors go where the hands go. I read it at the station of El Clot and missed my train.",
+    "do": "think",
+    "shot": "close"
+   },
+   "n27": {
+    "who": "a",
+    "say": "Quiet. Everybody was very quiet, and somebody had bought ensaïmades and did not dare to say so. At ten at night it ran. We ate them cold.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "lunch": {
+    "who": "b",
+    "say": "Nobody. The French are hungry at our breakfast, and the British eat in meetings. We have found one hour that suits nobody. It works very well.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "law": {
+    "who": "b",
+    "say": "None! I would only add commas. You do not know how many families have quarrelled over a missing comma.",
+    "do": "write",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "After the settlement of the old job comes the start in the new one. You have skipped a line there.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "I read it to you. Paragraph one: we would like you here. There is no paragraph two."
+  },
+  {
+   "who": "a",
+   "say": "She has been working on that sentence since you sat down. Welcome. Start before a 27th, then you will know who we are."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"Not today. You were kind to everybody, but nobody knows now where the 38 euros are. Read your own payslip, all of it, with a pencil. Then ring us.","why":"Everybody felt understood, and the 38 euros are still missing."},
-  "fit": {"who":"a","say":"Your figures were right. But behind every payslip there is somebody who has not slept, and you spoke only to the payslip. I must say no.","why":"You talked to the payslip and not to the baker."},
-  "nerve": {"who":"a","say":"As soon as one of us raised an eyebrow, you changed your answer. In payroll you have to be able to say: \"No, that is correct, and here is why.\" Come back with a because.","why":"You had the right answer and no \"because\"."} },
+  "craft": {
+   "who": "b",
+   "say": "Not today. You were kind to everybody, but nobody knows now where the 38 euros are. Read your own payslip, all of it, with a pencil. Then ring us.",
+   "why": "Everybody felt understood, and the 38 euros are still missing."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Your figures were right. But behind every payslip there is somebody who has not slept, and you spoke only to the payslip. I must say no.",
+   "why": "You talked to the payslip and not to the baker."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "As soon as one of us raised an eyebrow, you changed your answer. In payroll you have to be able to say: \"No, that is correct, and here is why.\" Come back with a because.",
+   "why": "You had the right answer and no \"because\"."
+  }
+ },
  "jobs": [
-  {"title":"Senior Sales/SDR, English Speaker","url":"https://careers.payfit.com/jobs/7749950-senior-sales-sdr-barcelona-english-speaker","seen":"2026-12-25","team":"UK Sales, Barcelona","family":"sales","must":["completely fluent English","clear and short communication","energy for a day on the telephone"],"duties":["Ring British companies that do not know you yet","Find out who decides about payroll there"]},
-  {"title":"Payroll Expert Spain / Asesor Laboral","url":"https://careers.payfit.com/jobs/8393653-payroll-expert-spain-asesor-laboral","seen":"2026-12-25","team":"Payroll, Barcelona","family":"finance","must":["five years or more of labour advice","native Spanish","a tidy eye for detail"],"duties":["Advise companies on labour law and agreements","Check complicated payslips and final settlements"]},
-  {"title":"Sales Development Representative, French Market","url":"https://careers.payfit.com/jobs/8801952-sales-development-representative-french-market","seen":"2026-12-25","team":"French Sales, Barcelona","family":"sales","must":["a structured way of working","energy to convince strangers","curiosity"],"duties":["Find new French customers by phone and e-mail","Hand good leads to the Account Executives"]},
-  {"title":"Senior Account Executive Spain","url":"https://careers.payfit.com/jobs/8489346-senior-account-executive-spain","seen":"2026-12-25","team":"Sales, Barcelona","family":"sales","must":["two to three years of selling software","native Spanish and very good English","a method such as MEDDICC"],"duties":["Run a sale from the first call to the signature","Talk with heads of HR and finance about what hurts"]} ]
+  {
+   "title": "Senior Sales/SDR, English Speaker",
+   "url": "https://careers.payfit.com/jobs/7749950-senior-sales-sdr-barcelona-english-speaker",
+   "seen": "2026-12-25",
+   "team": "UK Sales, Barcelona",
+   "family": "sales",
+   "must": [
+    "completely fluent English",
+    "clear and short communication",
+    "energy for a day on the telephone"
+   ],
+   "duties": [
+    "Ring British companies that do not know you yet",
+    "Find out who decides about payroll there"
+   ]
+  },
+  {
+   "title": "Payroll Expert Spain / Asesor Laboral",
+   "url": "https://careers.payfit.com/jobs/8393653-payroll-expert-spain-asesor-laboral",
+   "seen": "2026-12-25",
+   "team": "Payroll, Barcelona",
+   "family": "finance",
+   "must": [
+    "five years or more of labour advice",
+    "native Spanish",
+    "a tidy eye for detail"
+   ],
+   "duties": [
+    "Advise companies on labour law and agreements",
+    "Check complicated payslips and final settlements"
+   ]
+  },
+  {
+   "title": "Sales Development Representative, French Market",
+   "url": "https://careers.payfit.com/jobs/8801952-sales-development-representative-french-market",
+   "seen": "2026-12-25",
+   "team": "French Sales, Barcelona",
+   "family": "sales",
+   "must": [
+    "a structured way of working",
+    "energy to convince strangers",
+    "curiosity"
+   ],
+   "duties": [
+    "Find new French customers by phone and e-mail",
+    "Hand good leads to the Account Executives"
+   ]
+  },
+  {
+   "title": "Senior Account Executive Spain",
+   "url": "https://careers.payfit.com/jobs/8489346-senior-account-executive-spain",
+   "seen": "2026-12-25",
+   "team": "Sales, Barcelona",
+   "family": "sales",
+   "must": [
+    "two to three years of selling software",
+    "native Spanish and very good English",
+    "a method such as MEDDICC"
+   ],
+   "duties": [
+    "Run a sale from the first call to the signature",
+    "Talk with heads of HR and finance about what hurts"
+   ]
+  }
+ ],
+ "color": "#24364f"
 }

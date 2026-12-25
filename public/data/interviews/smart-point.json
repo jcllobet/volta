@@ -1,69 +1,471 @@
 {
- "id": "smart-point", "name": "Smart Point", "seen": "2026-12-25", "site": "https://smartpoint.ai/es", "room": "factory", "gift": "bag",
- "facts": ["Smart lockers and services for blocks of flats (smartpoint.ai)","With a portal for the residents and an app (smartpoint.ai)","It also shows the managers how the building runs (smartpoint.ai)"],
- "slots": {"product":"the parcel locker","customer":"a block of flats with sixty doors","customers":"residents","mishap":"the parcel is bigger than the biggest door"},
+ "id": "smart-point",
+ "name": "Smart Point",
+ "seen": "2026-12-25",
+ "site": "https://smartpoint.ai/es",
+ "room": "factory",
+ "gift": "bag",
+ "facts": [
+  "Smart lockers and services for blocks of flats (smartpoint.ai)",
+  "With a portal for the residents and an app (smartpoint.ai)",
+  "It also shows the managers how the building runs (smartpoint.ai)"
+ ],
+ "slots": {
+  "product": "the parcel locker",
+  "customer": "a block of flats with sixty doors",
+  "customers": "residents",
+  "mishap": "the parcel is bigger than the biggest door"
+ },
  "people": {
-  "a": {"cast":"pre-ola","name":"Agnès Vila","title":"Runs the buildings","voice":{"gender":"f","age":37,"accent":"Granollers","mood":"organised, brisk, soft spot for porters"}},
-  "b": {"cast":"suit_man","name":"Isidre Tomàs","title":"Looks after the lockers","voice":{"gender":"m","age":54,"accent":"Lleida","mood":"formal, handy, keeps a screwdriver in his suit"}} },
- "receptionist": {"cast":"student_f","name":"Judit"},
- "posters": ["It has to fit","Which door is it?","Oil before software"], "board": "Door 14: do not open",
+  "a": {
+   "cast": "pre-ola",
+   "name": "Agnès Vila",
+   "title": "Runs the buildings",
+   "voice": {
+    "gender": "f",
+    "age": 37,
+    "accent": "Granollers",
+    "mood": "organised, brisk, soft spot for porters"
+   }
+  },
+  "b": {
+   "cast": "suit_man",
+   "name": "Isidre Tomàs",
+   "title": "Looks after the lockers",
+   "voice": {
+    "gender": "m",
+    "age": 54,
+    "accent": "Lleida",
+    "mood": "formal, handy, keeps a screwdriver in his suit"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Judit"
+ },
+ "posters": [
+  "It has to fit",
+  "Which door is it?",
+  "Oil before software"
+ ],
+ "board": "Door 14: do not open",
  "goals": [],
  "hints": [
-  {"id":"h_oil","where":"poster","text":"\"Oil before software.\" Under it hangs a small oil can on a chain, with a label: \"Version 1.0. Has never needed an update. I. T.\""},
-  {"id":"h_ten","where":"demo","text":"On the screen a building, coloured by the hour. In the morning nothing. At seven in the evening all the doors light up at once. A note says: \"Slippers o'clock.\""},
-  {"id":"h_cello","where":"desk","text":"Judit at the desk: \"On Isidre's list there are things that did not fit: a canoe, a sunshade, a cello. The cello waited for two days in our office. It had visitors.\""},
-  {"id":"h_fourteen","where":"bar","text":"At the bar: \"Nobody here says \"fourteen\" any more. We say \"the door after thirteen\". Ask Agnès. But not while you are eating.\""} ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Good day. Would you mind? This door is stuck. A resident is standing in front of it in her slippers. The app says \"open\". The door says no. What do you do?", "do": "stand point", "shot": "wide", "options": [
-   {"text":"I press lightly against it and try again. Doors want to be asked twice.","tone":"honest","add":{"craft":6,"fit":3},"then":"press"},
-   {"text":"I restart the app.","tone":"safe","add":{"craft":-4,"nerve":-2},"then":"restart"},
-   {"text":"I give her my jacket first. Then we have time for the door.","tone":"bold","add":{"fit":6,"nerve":2},"then":"jacket"},
-   {"text":"I believe the door. It has less reason to lie.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"believe"},
-   {"text":"Where is the oil can? The one with version 1.0.","tone":"bold","secret":"h_oil","add":{"craft":5,"fit":3,"nerve":1},"sets":"homework","then":"oil"}] },
-  "press": {"who":"b","say":"Click. Allow me to congratulate you. The parcel was leaning against the bolt from inside. No program in the world knows that.","do":"nod","shot":"close"},
-  "restart": {"who":"a","say":"The app is in the best of health. It says \"open\" again, very friendly. The lady's feet are cold.","do":"laugh","shot":"close"},
-  "jacket": {"who":"a","say":"She will tell sixty neighbours about that. About the door she would have told three.","do":"nod","shot":"close"},
-  "believe": {"who":"b","say":"In thirty years no door has ever lied to me. I cannot say the same of screens.","do":"laugh","shot":"close"},
-  "oil": {"who":"b","say":"In my inside pocket. Always. You have been reading the walls, I appreciate that very much.","do":"nod","shot":"close"} } },
- "case": { "goal": {"text":"Solve door 14 without an enemy","flag":"cheese"}, "nodes": {
-  "q": { "who": "a", "say": "A real case. Door 14 has not been collected for five days, and it has started to smell. Cheese. The recipient is walking in the Pyrenees and does not answer. The neighbours are writing in capitals. What do you do?", "do": "lean", "shot": "over", "seconds": 20, "options": [
-   {"text":"We may not open it, those are the rules. We wait.","tone":"safe","add":{"craft":-4,"fit":-4},"then":"rules"},
-   {"text":"Write to him: \"Your cheese is unwell. May we put it in a fridge?\" And keep trying somebody he has named as a contact.","tone":"honest","add":{"craft":8,"fit":3},"sets":"cheese","then":"unwell"},
-   {"text":"I open it, throw it away and say nothing.","tone":"bluff","add":{"craft":-8,"nerve":1},"then":"throw"},
-   {"text":"From tomorrow on: whoever sends something that has to be kept cool must tick a box, and it only gets one night.","tone":"bold","add":{"craft":7,"nerve":3},"sets":"cheese","then":"box"},
-   {"text":"I write to the sixty: bring bread.","tone":"funny","add":{"fit":6,"craft":-2},"then":"bread"}] },
-  "rules": {"who":"b","say":"On the seventh day it had a character of its own. The postman greeted it.","do":"laugh","shot":"close"},
-  "unwell": {"who":"a","say":"He answered from a summit! \"Give it to 3B, she likes it.\" 3B had written the most capitals of all. They are friends now.","do":"laugh","shot":"close"},
-  "throw": {"who":"b","say":"And on Monday he stands there, sunburnt, and asks. Then you have a missing parcel instead of a smelly one. The first is worse.","do":"frown","shot":"close"},
-  "box": {"who":"b","say":"One night. That box now exists, with a small drawing of a cheese. I drew it. It has been praised.","do":"nod","shot":"close"},
-  "bread": {"who":"a","say":"Twenty of them would have come. In the building in Sants, all sixty.","do":"laugh","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": { "who": "b", "say": "In my first building there was a porter, Senyor Anton. He took in the parcels, and he also knew who had not come down for two days. The locker does not know that. What do we lose there?", "do": "think", "shot": "close", "options": [
-   {"text":"Nothing, the locker is available round the clock.","tone":"safe","add":{"fit":-6,"nerve":-2},"then":"clock"},
-   {"text":"A great deal. Where there is a porter, build it for him, so that he carries less and talks more.","tone":"honest","add":{"fit":5,"craft":3},"then":"for"},
-   {"text":"Him. So do not sell it to a building as a way of saving him. Would you turn down such an order?","tone":"bold","add":{"nerve":7,"fit":2},"then":"turn"},
-   {"text":"Somebody who eats the cheese in time.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"intime"}] },
-  "clock": {"who":"b","say":"So was Senyor Anton. He lived behind the stairs, and he had a bell.","do":"coffee","shot":"close"},
-  "for": {"who":"a","say":"We have one like that, in Sant Gervasi. He calls the locker \"the boy\". \"The boy has something for you, senyora.\"","do":"laugh","shot":"close"},
-  "turn": {"who":"a","say":"Once I did not turn it down. I still go past there. The entrance hall is very clean and very empty. Since then I ask first.","do":"think","shot":"close"},
-  "intime": {"who":"b","say":"He would have. With membrillo. He was a man of the world.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": { "who": "a", "say": "Now you, please. Which door would you like to open?", "do": "sit", "shot": "two", "options": [
-   {"text":"Who came to visit the cello?","tone":"funny","secret":"h_cello","add":{"fit":7,"craft":1},"sets":["asked","laughed","homework"],"then":"cello"},
-   {"text":"Slippers o'clock: what do you do differently because of it?","tone":"honest","secret":"h_ten","add":{"craft":7,"fit":2},"sets":["asked","homework"],"then":"slippers"},
-   {"text":"The door after thirteen. I am not eating at the moment.","tone":"funny","secret":"h_fourteen","add":{"fit":6,"nerve":2},"sets":["asked","laughed","homework"],"then":"fourteen"},
-   {"text":"What breaks first, and who drives out there on a Saturday?","tone":"bold","add":{"craft":4,"nerve":4},"sets":"asked","then":"breaks"},
-   {"text":"No, that will do, thank you.","tone":"safe","add":{"nerve":-5,"fit":-3},"then":"none"}] },
-  "cello": {"who":"b","say":"A lady from the second floor. She sat down and played. Forty minutes, in the middle of the working day. Then her neighbour came, whose it was. He had never dared to speak to her.","do":"nod","shot":"close"},
-  "slippers": {"who":"a","say":"The big doors at the bottom and the small ones at the top, because people come down with a child on their arm. And softer hinges. You do not see that, you hear it.","do":"nod","shot":"close"},
-  "fourteen": {"who":"a","say":"Cheese. Let us leave it at that. ... It had a name in the end. Isidre said goodbye to it.","do":"laugh","shot":"close"},
-  "breaks": {"who":"b","say":"The lock on the lowest row, because of the feet. And I drive. I like it. On Saturdays people come out and tell me things.","do":"nod","shot":"close"},
-  "none": {"who":"b","say":"Collected and signed for. That was quick.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"Door number one. Go on, open it. ... There is a key in there, and it is yours. That is how we say yes."},{"who":"b","say":"I have oiled it specially. Welcome."}],
+  {
+   "id": "h_oil",
+   "where": "poster",
+   "text": "\"Oil before software.\" Under it hangs a small oil can on a chain, with a label: \"Version 1.0. Has never needed an update. I. T.\""
+  },
+  {
+   "id": "h_ten",
+   "where": "demo",
+   "text": "On the screen a building, coloured by the hour. In the morning nothing. At seven in the evening all the doors light up at once. A note says: \"Slippers o'clock.\""
+  },
+  {
+   "id": "h_cello",
+   "where": "desk",
+   "text": "Judit at the desk: \"On Isidre's list there are things that did not fit: a canoe, a sunshade, a cello. The cello waited for two days in our office. It had visitors.\""
+  },
+  {
+   "id": "h_fourteen",
+   "where": "bar",
+   "text": "At the bar: \"Nobody here says \"fourteen\" any more. We say \"the door after thirteen\". Ask Agnès. But not while you are eating.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Good day. Would you mind? This door is stuck. A resident is standing in front of it in her slippers. The app says \"open\". The door says no. What do you do?",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "I press lightly against it and try again. Doors want to be asked twice.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "press"
+     },
+     {
+      "text": "I restart the app.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "nerve": -2
+      },
+      "then": "restart"
+     },
+     {
+      "text": "I give her my jacket first. Then we have time for the door.",
+      "tone": "bold",
+      "add": {
+       "fit": 6,
+       "nerve": 2
+      },
+      "then": "jacket"
+     },
+     {
+      "text": "I believe the door. It has less reason to lie.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "believe"
+     },
+     {
+      "text": "Where is the oil can? The one with version 1.0.",
+      "tone": "bold",
+      "secret": "h_oil",
+      "add": {
+       "craft": 5,
+       "fit": 3,
+       "nerve": 1
+      },
+      "sets": "homework",
+      "then": "oil"
+     }
+    ]
+   },
+   "press": {
+    "who": "b",
+    "say": "Click. Allow me to congratulate you. The parcel was leaning against the bolt from inside. No program in the world knows that.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "restart": {
+    "who": "a",
+    "say": "The app is in the best of health. It says \"open\" again, very friendly. The lady's feet are cold.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "jacket": {
+    "who": "a",
+    "say": "She will tell sixty neighbours about that. About the door she would have told three.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "believe": {
+    "who": "b",
+    "say": "In thirty years no door has ever lied to me. I cannot say the same of screens.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "oil": {
+    "who": "b",
+    "say": "In my inside pocket. Always. You have been reading the walls, I appreciate that very much.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Solve door 14 without an enemy",
+   "flag": "cheese"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A real case. Door 14 has not been collected for five days, and it has started to smell. Cheese. The recipient is walking in the Pyrenees and does not answer. The neighbours are writing in capitals. What do you do?",
+    "do": "lean",
+    "shot": "over",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "We may not open it, those are the rules. We wait.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -4
+      },
+      "then": "rules"
+     },
+     {
+      "text": "Write to him: \"Your cheese is unwell. May we put it in a fridge?\" And keep trying somebody he has named as a contact.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 3
+      },
+      "sets": "cheese",
+      "then": "unwell"
+     },
+     {
+      "text": "I open it, throw it away and say nothing.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8,
+       "nerve": 1
+      },
+      "then": "throw"
+     },
+     {
+      "text": "From tomorrow on: whoever sends something that has to be kept cool must tick a box, and it only gets one night.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "nerve": 3
+      },
+      "sets": "cheese",
+      "then": "box"
+     },
+     {
+      "text": "I write to the sixty: bring bread.",
+      "tone": "funny",
+      "add": {
+       "fit": 6,
+       "craft": -2
+      },
+      "then": "bread"
+     }
+    ]
+   },
+   "rules": {
+    "who": "b",
+    "say": "On the seventh day it had a character of its own. The postman greeted it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "unwell": {
+    "who": "a",
+    "say": "He answered from a summit! \"Give it to 3B, she likes it.\" 3B had written the most capitals of all. They are friends now.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "throw": {
+    "who": "b",
+    "say": "And on Monday he stands there, sunburnt, and asks. Then you have a missing parcel instead of a smelly one. The first is worse.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "box": {
+    "who": "b",
+    "say": "One night. That box now exists, with a small drawing of a cheese. I drew it. It has been praised.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bread": {
+    "who": "a",
+    "say": "Twenty of them would have come. In the building in Sants, all sixty.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "In my first building there was a porter, Senyor Anton. He took in the parcels, and he also knew who had not come down for two days. The locker does not know that. What do we lose there?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Nothing, the locker is available round the clock.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -2
+      },
+      "then": "clock"
+     },
+     {
+      "text": "A great deal. Where there is a porter, build it for him, so that he carries less and talks more.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "then": "for"
+     },
+     {
+      "text": "Him. So do not sell it to a building as a way of saving him. Would you turn down such an order?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "fit": 2
+      },
+      "then": "turn"
+     },
+     {
+      "text": "Somebody who eats the cheese in time.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "intime"
+     }
+    ]
+   },
+   "clock": {
+    "who": "b",
+    "say": "So was Senyor Anton. He lived behind the stairs, and he had a bell.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "for": {
+    "who": "a",
+    "say": "We have one like that, in Sant Gervasi. He calls the locker \"the boy\". \"The boy has something for you, senyora.\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "turn": {
+    "who": "a",
+    "say": "Once I did not turn it down. I still go past there. The entrance hall is very clean and very empty. Since then I ask first.",
+    "do": "think",
+    "shot": "close"
+   },
+   "intime": {
+    "who": "b",
+    "say": "He would have. With membrillo. He was a man of the world.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now you, please. Which door would you like to open?",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Who came to visit the cello?",
+      "tone": "funny",
+      "secret": "h_cello",
+      "add": {
+       "fit": 7,
+       "craft": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "cello"
+     },
+     {
+      "text": "Slippers o'clock: what do you do differently because of it?",
+      "tone": "honest",
+      "secret": "h_ten",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "slippers"
+     },
+     {
+      "text": "The door after thirteen. I am not eating at the moment.",
+      "tone": "funny",
+      "secret": "h_fourteen",
+      "add": {
+       "fit": 6,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "fourteen"
+     },
+     {
+      "text": "What breaks first, and who drives out there on a Saturday?",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "breaks"
+     },
+     {
+      "text": "No, that will do, thank you.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "cello": {
+    "who": "b",
+    "say": "A lady from the second floor. She sat down and played. Forty minutes, in the middle of the working day. Then her neighbour came, whose it was. He had never dared to speak to her.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "slippers": {
+    "who": "a",
+    "say": "The big doors at the bottom and the small ones at the top, because people come down with a child on their arm. And softer hinges. You do not see that, you hear it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "fourteen": {
+    "who": "a",
+    "say": "Cheese. Let us leave it at that. ... It had a name in the end. Isidre said goodbye to it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "breaks": {
+    "who": "b",
+    "say": "The lock on the lowest row, because of the feet. And I drive. I like it. On Saturdays people come out and tell me things.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "Collected and signed for. That was quick.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Door number one. Go on, open it. ... There is a key in there, and it is yours. That is how we say yes."
+  },
+  {
+   "who": "b",
+   "say": "I have oiled it specially. Welcome."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"I regret it: not yet. You were looking at the screen while the door was stuck. Repair three things at home, with your hands, slowly. After that you will hear it, too. Then please ring.","why":"You looked at the screen while the door was stuck."},
-  "fit": {"who":"a","say":"It would all work with you, on time and tidily. But a building is sixty people in slippers, and you said \"users\" the whole time. I cannot get past that. No.","why":"You said \"users\" where they say \"neighbours\"."},
-  "nerve": {"who":"a","say":"Sixty people write in capitals, and you would have given way to each of them. Somebody has to stand in the entrance hall and say how it is going to be. Come back when you can.","why":"You took back a good solution at the first capital letter."} },
- "open": ["operations","hands","software"],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "I regret it: not yet. You were looking at the screen while the door was stuck. Repair three things at home, with your hands, slowly. After that you will hear it, too. Then please ring.",
+   "why": "You looked at the screen while the door was stuck."
+  },
+  "fit": {
+   "who": "a",
+   "say": "It would all work with you, on time and tidily. But a building is sixty people in slippers, and you said \"users\" the whole time. I cannot get past that. No.",
+   "why": "You said \"users\" where they say \"neighbours\"."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Sixty people write in capitals, and you would have given way to each of them. Somebody has to stand in the entrance hall and say how it is going to be. Come back when you can.",
+   "why": "You took back a good solution at the first capital letter."
+  }
+ },
+ "open": [
+  "operations",
+  "hands",
+  "software"
+ ],
+ "jobs": [],
+ "color": "#0b9068"
 }

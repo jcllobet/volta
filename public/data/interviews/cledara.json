@@ -1,65 +1,441 @@
 {
- "id": "cledara", "name": "Cledara", "seen": "2026-12-25", "site": "https://www.cledara.com/", "room": "glass", "gift": "cap",
- "facts": ["Keeps every software subscription of a company in one place, for finance teams (cledara.com)", "Finds tools nobody told the finance team about, and collects the invoices (cledara.com)", "Can stop a payment when spending suddenly jumps (cledara.com)", "Offices in London, New York and Barcelona; one of the values is \"Overtrust\" (careers page)"],
- "slots": {"product": "the list of everything a company pays for", "customer": "a finance manager in Sant Cugat", "customers": "finance teams", "mishap": "a tool renews that nobody has opened since spring"},
+ "id": "cledara",
+ "name": "Cledara",
+ "seen": "2026-12-25",
+ "site": "https://www.cledara.com/",
+ "room": "glass",
+ "gift": "cap",
+ "facts": [
+  "Keeps every software subscription of a company in one place, for finance teams (cledara.com)",
+  "Finds tools nobody told the finance team about, and collects the invoices (cledara.com)",
+  "Can stop a payment when spending suddenly jumps (cledara.com)",
+  "Offices in London, New York and Barcelona; one of the values is \"Overtrust\" (careers page)"
+ ],
+ "slots": {
+  "product": "the list of everything a company pays for",
+  "customer": "a finance manager in Sant Cugat",
+  "customers": "finance teams",
+  "mishap": "a tool renews that nobody has opened since spring"
+ },
  "people": {
-  "a": {"cast": "hs-lena", "name": "Helena Abelló", "title": "Runs the Barcelona office", "voice": {"gender": "f", "age": 40, "accent": "Barcelona", "mood": "orderly, amused, reads small print for fun"}},
-  "b": {"cast": "bomber_man", "name": "Kwame Boateng", "title": "Hunts forgotten subscriptions", "voice": {"gender": "m", "age": 32, "accent": "London, long in Barcelona", "mood": "detective by nature, soft voice"}} },
- "receptionist": {"cast": "student_f", "name": "Ona"},
- "posters": ["Renews tomorrow", "Who is Kevin?", "Cancel means cancel"], "board": "Paid for, never opened",
+  "a": {
+   "cast": "hs-lena",
+   "name": "Helena Abelló",
+   "title": "Runs the Barcelona office",
+   "voice": {
+    "gender": "f",
+    "age": 40,
+    "accent": "Barcelona",
+    "mood": "orderly, amused, reads small print for fun"
+   }
+  },
+  "b": {
+   "cast": "suit_man",
+   "name": "Kwame Boateng",
+   "title": "Hunts forgotten subscriptions",
+   "voice": {
+    "gender": "m",
+    "age": 32,
+    "accent": "London, long in Barcelona",
+    "mood": "detective by nature, soft voice"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Ona"
+ },
+ "posters": [
+  "Renews tomorrow",
+  "Who is Kevin?",
+  "Cancel means cancel"
+ ],
+ "board": "Paid for, never opened",
  "goals": [],
  "hints": [
-  {"id": "h_kevin", "where": "poster", "text": "\"Who is Kevin?\" Below it an invoice with everything blacked out except one line: \"Seat 14: Kevin.\" Somebody has written: \"Left in 2021. Still has the better account than me.\""},
-  {"id": "h_drawing", "where": "demo", "text": "A list of tools on the screen, 118 lines. One is marked green: \"Drawing program, 1 user, opens it every day at 8:55.\" A note: \"Do not cancel. That is the managing director. He draws ducks.\""},
-  {"id": "h_overtrust", "where": "desk", "text": "Ona at the desk: \"One of our values is called overtrust. On my first day Helena gave me the card and the code. I bought a cactus. She only asked what it was called.\""},
-  {"id": "h_scream", "where": "bar", "text": "In a whisper, over two espressos: \"Kwame has a method. When nobody knows whose tool it is, he announces it, pauses it and listens to the corridor.\""} ],
- "hello": { "nodes": {
-  "q": {"who": "a", "say": "Welcome. A little game while the coffee runs through. How many subscriptions do you pay for, you personally? Say a number. Kwame has already written down his guess.", "do": "stand shake", "shot": "wide", "options": [
-   {"text": "Six. ... Wait. Seven. No, there is the one with the free month. Nine?", "tone": "honest", "add": {"fit": 5, "craft": 4}, "then": "six"},
-   {"text": "I will tell you if you tell me yours first. You surely have one that you are ashamed of.", "tone": "bold", "add": {"nerve": 6, "craft": 2}, "then": "yours"},
-   {"text": "One. It is a gym, and I think of it as a donation.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "gym"},
-   {"text": "Exactly the ones that I need.", "tone": "safe", "add": {"fit": -3, "nerve": -2}, "then": "exact"}] },
-  "six": {"who": "b", "say": "I wrote ten! It is always three more than they say. For companies it is thirty more.", "do": "laugh", "shot": "close"},
-  "yours": {"who": "a", "say": "Meditation. Since February. The reminder makes me furious every evening.", "do": "laugh", "shot": "close"},
-  "gym": {"who": "b", "say": "We should talk about Kevin some time. You two would have got on.", "do": "nod", "shot": "close"},
-  "exact": {"who": "b", "say": "I wrote ten. I will leave it lying here, turned over, and you look on your way home.", "do": "think", "shot": "close"} } },
- "case": { "goal": {"text": "Find out whose tool it is before it is gone", "flag": "owner"}, "nodes": {
-  "q": {"who": "b", "say": "A customer's list. Line 61: thirty-nine euros a month, for three years. Nobody knows what it is. The person who bought it has left. The finance manager says: \"Cancel it!\" Well?", "do": "point", "shot": "screen", "seconds": 20, "options": [
-   {"text": "First look who has logged in lately. A tool without an owner may still have a user.", "tone": "honest", "add": {"craft": 9, "fit": 3}, "sets": "owner", "then": "login"},
-   {"text": "Announce it, pause it, and listen. Paused can be switched on again, cancelled perhaps not.", "tone": "bold", "secret": "h_scream", "add": {"craft": 10, "nerve": 4}, "sets": ["owner", "homework"], "then": "pause"},
-   {"text": "Cancel it. The customer has said so, and thirty-nine euros are thirty-nine euros.", "tone": "safe", "add": {"craft": -4, "fit": 1}, "then": "cancel"},
-   {"text": "Leave it. For thirty-nine euros it is not worth the trouble.", "tone": "bluff", "add": {"craft": -3, "nerve": -4}, "then": "leave"}] },
-  "login": {"who": "b", "say": "One login, every last Friday of the month. It was the program that prints the labels for the warehouse. No labels, no parcels.", "do": "nod", "shot": "close"},
-  "pause": {"who": "a", "say": "It took eleven minutes. Then somebody came down the stairs, whom nobody in finance had ever seen before. From the warehouse! They have lunch together now.", "do": "laugh", "shot": "close"},
-  "cancel": {"who": "b", "say": "It printed the labels for the warehouse. They found out on a Friday. I still get a certain look there.", "do": "frown", "shot": "close"},
-  "leave": {"who": "a", "say": "That is how it got to be three years. And line 62 thinks the same, and line 63.", "do": "think", "shot": "close"} } },
- "doubt": { "nodes": {
-  "q": {"who": "a", "say": "Let me say it before you do. We take a subscription, so that people have fewer subscriptions. My brother laughs about that every Christmas. Give me something for this year.", "do": "lean", "shot": "close", "options": [
-   {"text": "We are a line on our own list, and we have to earn it like all the others. Show him that line.", "tone": "honest", "add": {"craft": 5, "fit": 5}, "then": "line"},
-   {"text": "Then make it easier to leave you than anybody else. Whoever can say that does not have to explain.", "tone": "bold", "add": {"nerve": 9}, "then": "cancel"},
-   {"text": "Tell him that you are not a cost but an investment.", "tone": "safe", "add": {"fit": -5, "nerve": -2}, "then": "invest"},
-   {"text": "Ask him how many subscriptions he has. Kwame can write down his guess.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "brother"}] },
-  "line": {"who": "a", "say": "We are on it. Line 1. I did it myself, and I did feel a little sick when I pressed the button for \"still in use?\"", "do": "nod", "shot": "close"},
-  "cancel": {"who": "b", "say": "\"Cancel means cancel.\" It hangs in the corridor. She has made me click through it myself, with a stopwatch.", "do": "nod", "shot": "close"},
-  "invest": {"who": "b", "say": "That sentence is in every one of the 118 tools.", "do": "think", "shot": "close"},
-  "brother": {"who": "a", "say": "Oh, that is good. He has a boat magazine. He has no boat.", "do": "laugh", "shot": "close"} } },
- "yours": { "nodes": {
-  "q": {"who": "a", "say": "Your questions. You are allowed to ask about the small print, nobody else ever does me that favour.", "do": "sit", "shot": "two", "options": [
-   {"text": "Does the director know that you know about the ducks?", "tone": "funny", "secret": "h_drawing", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "ducks"},
-   {"text": "What do you find in the first week at nearly every customer?", "tone": "honest", "add": {"craft": 7, "fit": 2}, "sets": "asked", "then": "third"},
-   {"text": "Did anybody ever ring Kevin?", "tone": "bold", "secret": "h_kevin", "add": {"nerve": 7, "craft": 2}, "sets": ["asked", "homework"], "then": "kevin"},
-   {"text": "Has the overtrust ever gone wrong?", "tone": "honest", "secret": "h_overtrust", "add": {"fit": 6, "nerve": 1}, "sets": ["asked", "homework"], "then": "trust"},
-   {"text": "No. I think it is a very useful tool.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
-  "ducks": {"who": "b", "say": "He sent me one. Framed. It says \"active user\" underneath.", "do": "laugh", "shot": "close"},
-  "third": {"who": "a", "say": "Three programs for making lists of things to do. And in each of them somebody has written: \"Choose one program for lists.\"", "do": "nod", "shot": "close"},
-  "kevin": {"who": "b", "say": "I did. He was very moved. He asked whether he could keep it until the end of the month.", "do": "laugh", "shot": "close"},
-  "trust": {"who": "a", "say": "Once, for a sum that hurt a little. Then we worked out what mistrust would have cost, with forms and signatures. We bought a second cactus.", "do": "think", "shot": "close"},
-  "none": {"who": "a", "say": "Useful. That is what they all say at the renewal. I like people who ask what it does.", "do": "coffee", "shot": "close"} } },
- "hired": [{"who": "a", "say": "Approved. One click, from both of us, no form. Your seat is number 14, it has just become free."}, {"who": "b", "say": "Poor Kevin. ... Here is the card and here is the code. Buy something for your desk, and tell us its name."}],
+  {
+   "id": "h_kevin",
+   "where": "poster",
+   "text": "\"Who is Kevin?\" Below it an invoice with everything blacked out except one line: \"Seat 14: Kevin.\" Somebody has written: \"Left in 2021. Still has the better account than me.\""
+  },
+  {
+   "id": "h_drawing",
+   "where": "demo",
+   "text": "A list of tools on the screen, 118 lines. One is marked green: \"Drawing program, 1 user, opens it every day at 8:55.\" A note: \"Do not cancel. That is the managing director. He draws ducks.\""
+  },
+  {
+   "id": "h_overtrust",
+   "where": "desk",
+   "text": "Ona at the desk: \"One of our values is called overtrust. On my first day Helena gave me the card and the code. I bought a cactus. She only asked what it was called.\""
+  },
+  {
+   "id": "h_scream",
+   "where": "bar",
+   "text": "In a whisper, over two espressos: \"Kwame has a method. When nobody knows whose tool it is, he announces it, pauses it and listens to the corridor.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Welcome. A little game while the coffee runs through. How many subscriptions do you pay for, you personally? Say a number. Kwame has already written down his guess.",
+    "do": "stand shake",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Six. ... Wait. Seven. No, there is the one with the free month. Nine?",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 4
+      },
+      "then": "six"
+     },
+     {
+      "text": "I will tell you if you tell me yours first. You surely have one that you are ashamed of.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "then": "yours"
+     },
+     {
+      "text": "One. It is a gym, and I think of it as a donation.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "gym"
+     },
+     {
+      "text": "Exactly the ones that I need.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -2
+      },
+      "then": "exact"
+     }
+    ]
+   },
+   "six": {
+    "who": "b",
+    "say": "I wrote ten! It is always three more than they say. For companies it is thirty more.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "yours": {
+    "who": "a",
+    "say": "Meditation. Since February. The reminder makes me furious every evening.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "gym": {
+    "who": "b",
+    "say": "We should talk about Kevin some time. You two would have got on.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "exact": {
+    "who": "b",
+    "say": "I wrote ten. I will leave it lying here, turned over, and you look on your way home.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out whose tool it is before it is gone",
+   "flag": "owner"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A customer's list. Line 61: thirty-nine euros a month, for three years. Nobody knows what it is. The person who bought it has left. The finance manager says: \"Cancel it!\" Well?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "First look who has logged in lately. A tool without an owner may still have a user.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "owner",
+      "then": "login"
+     },
+     {
+      "text": "Announce it, pause it, and listen. Paused can be switched on again, cancelled perhaps not.",
+      "tone": "bold",
+      "secret": "h_scream",
+      "add": {
+       "craft": 10,
+       "nerve": 4
+      },
+      "sets": [
+       "owner",
+       "homework"
+      ],
+      "then": "pause"
+     },
+     {
+      "text": "Cancel it. The customer has said so, and thirty-nine euros are thirty-nine euros.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": 1
+      },
+      "then": "cancel"
+     },
+     {
+      "text": "Leave it. For thirty-nine euros it is not worth the trouble.",
+      "tone": "bluff",
+      "add": {
+       "craft": -3,
+       "nerve": -4
+      },
+      "then": "leave"
+     }
+    ]
+   },
+   "login": {
+    "who": "b",
+    "say": "One login, every last Friday of the month. It was the program that prints the labels for the warehouse. No labels, no parcels.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "pause": {
+    "who": "a",
+    "say": "It took eleven minutes. Then somebody came down the stairs, whom nobody in finance had ever seen before. From the warehouse! They have lunch together now.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "cancel": {
+    "who": "b",
+    "say": "It printed the labels for the warehouse. They found out on a Friday. I still get a certain look there.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "leave": {
+    "who": "a",
+    "say": "That is how it got to be three years. And line 62 thinks the same, and line 63.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Let me say it before you do. We take a subscription, so that people have fewer subscriptions. My brother laughs about that every Christmas. Give me something for this year.",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "We are a line on our own list, and we have to earn it like all the others. Show him that line.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "then": "line"
+     },
+     {
+      "text": "Then make it easier to leave you than anybody else. Whoever can say that does not have to explain.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "cancel"
+     },
+     {
+      "text": "Tell him that you are not a cost but an investment.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "invest"
+     },
+     {
+      "text": "Ask him how many subscriptions he has. Kwame can write down his guess.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "brother"
+     }
+    ]
+   },
+   "line": {
+    "who": "a",
+    "say": "We are on it. Line 1. I did it myself, and I did feel a little sick when I pressed the button for \"still in use?\"",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cancel": {
+    "who": "b",
+    "say": "\"Cancel means cancel.\" It hangs in the corridor. She has made me click through it myself, with a stopwatch.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "invest": {
+    "who": "b",
+    "say": "That sentence is in every one of the 118 tools.",
+    "do": "think",
+    "shot": "close"
+   },
+   "brother": {
+    "who": "a",
+    "say": "Oh, that is good. He has a boat magazine. He has no boat.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your questions. You are allowed to ask about the small print, nobody else ever does me that favour.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Does the director know that you know about the ducks?",
+      "tone": "funny",
+      "secret": "h_drawing",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "ducks"
+     },
+     {
+      "text": "What do you find in the first week at nearly every customer?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": "asked",
+      "then": "third"
+     },
+     {
+      "text": "Did anybody ever ring Kevin?",
+      "tone": "bold",
+      "secret": "h_kevin",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "kevin"
+     },
+     {
+      "text": "Has the overtrust ever gone wrong?",
+      "tone": "honest",
+      "secret": "h_overtrust",
+      "add": {
+       "fit": 6,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "trust"
+     },
+     {
+      "text": "No. I think it is a very useful tool.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "ducks": {
+    "who": "b",
+    "say": "He sent me one. Framed. It says \"active user\" underneath.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "third": {
+    "who": "a",
+    "say": "Three programs for making lists of things to do. And in each of them somebody has written: \"Choose one program for lists.\"",
+    "do": "nod",
+    "shot": "close"
+   },
+   "kevin": {
+    "who": "b",
+    "say": "I did. He was very moved. He asked whether he could keep it until the end of the month.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "trust": {
+    "who": "a",
+    "say": "Once, for a sum that hurt a little. Then we worked out what mistrust would have cost, with forms and signatures. We bought a second cactus.",
+    "do": "think",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "Useful. That is what they all say at the renewal. I like people who ask what it does.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Approved. One click, from both of us, no form. Your seat is number 14, it has just become free."
+  },
+  {
+   "who": "b",
+   "say": "Poor Kevin. ... Here is the card and here is the code. Buy something for your desk, and tell us its name."
+  }
+ ],
  "failed": {
-  "craft": {"who": "b", "say": "It is a no this time. You tidy up quickly, and we first look who is behind a line. Do this at home: take your own statement, and find out for every line who needs it. It takes an evening, and it is thrilling.", "why": "They liked your resolve, but you wanted to tidy up before you knew who was behind it."},
-  "fit": {"who": "a", "say": "You worked out a good deal, and mostly by yourself. Our work means walking over to people and asking without anybody feeling caught. I am not sure that they would tell you. So: no, with regards from me.", "why": "They believe that you can do it. They doubted that people would own up to you."},
-  "nerve": {"who": "a", "say": "Customers can be loud, and they pay us so that we say \"one moment\". I would have liked to hear it more clearly from you. Not yet. Practise on your telephone company.", "why": "They liked you, but the \"one moment\" was too quiet."} },
- "jobs": [
-  {"title": "Open application, Barcelona office", "url": "https://www.cledara.com/careers", "seen": "2026-12-25", "team": "Barcelona, mostly in the office", "family": "customers", "must": ["curiosity that asks questions", "following things through", "calm and clear communication"], "duties": ["Show customers how to keep their tools in order", "Answer the questions that finance teams bring"]} ]
+  "craft": {
+   "who": "b",
+   "say": "It is a no this time. You tidy up quickly, and we first look who is behind a line. Do this at home: take your own statement, and find out for every line who needs it. It takes an evening, and it is thrilling.",
+   "why": "They liked your resolve, but you wanted to tidy up before you knew who was behind it."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You worked out a good deal, and mostly by yourself. Our work means walking over to people and asking without anybody feeling caught. I am not sure that they would tell you. So: no, with regards from me.",
+   "why": "They believe that you can do it. They doubted that people would own up to you."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Customers can be loud, and they pay us so that we say \"one moment\". I would have liked to hear it more clearly from you. Not yet. Practise on your telephone company.",
+   "why": "They liked you, but the \"one moment\" was too quiet."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "customers",
+  "finance",
+  "software"
+ ],
+ "color": "#26858d"
 }

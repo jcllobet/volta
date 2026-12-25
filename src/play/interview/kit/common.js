@@ -27,12 +27,42 @@ export const COMMON = {
       tuesday: { who: 'b', say: 'On finding out who knows things. Half the job is walking over to people. Good question. Nobody ever asks about Tuesdays.', do: 'nod', shot: 'close' },
       exact: { who: 'a', say: 'It took two people and one afternoon to write that. It was a Friday.', do: 'think', shot: 'close' },
       afraid: { who: 'a', say: '... It changes. What I have just read to you was true in October. There, now I have said it.', do: 'think', shot: 'close' } } },
+    { nodes: {
+      q: { who: 'b', say: 'One line from the advert: "{duty1}". It sounds so harmless. What goes wrong with it? There is always something.', do: 'lean', shot: 'over', options: [
+        { text: 'That two people each think the other one is doing it. Most things go wrong like that.', tone: 'honest', add: { craft: 7, fit: 3 }, then: 'two' },
+        { text: 'That it is done perfectly, and nobody needed it.', tone: 'bold', add: { craft: 5, nerve: 4 }, then: 'red' },
+        { text: 'Nothing, if one is well organised.', tone: 'safe', add: { craft: -5 }, then: 'folder' },
+        { text: 'The printer. In the end it is always the printer.', tone: 'funny', add: { fit: 6, craft: -1 }, sets: 'laughed', then: 'printer' }] },
+      two: { who: 'a', say: 'Last month it was three people. All three were very relieved.', do: 'laugh', shot: 'close' },
+      red: { who: 'b', say: '... Some time I would like to go through my own week with you. With a red pen.', do: 'think', shot: 'close' },
+      folder: { who: 'b', say: 'I am well organised. I have a folder for the things that went wrong. It is in its second volume.', do: 'coffee', shot: 'close' },
+      printer: { who: 'a', say: 'Ours only prints on the ground floor. We are on the fourth. One stays fit.', do: 'laugh', shot: 'close' } } },
+    { goal: { text: 'Give them a date, not a "soon"', flag: 'date' }, nodes: {
+      q: { who: 'a', say: 'Monday, nine o\'clock. "{duty1}", and at the same time: "{duty2}". Both for today. You have one morning, and I am not going to help you.', do: 'write', shot: 'board', seconds: 18, options: [
+        { text: 'Which of the two is somebody waiting for? That one first. The other gets a new date, and it gets it now.', tone: 'honest', add: { craft: 8, fit: 2 }, sets: 'date', then: 'date' },
+        { text: 'The one that gets worse if it waits. The other one only gets louder.', tone: 'bold', add: { craft: 7, nerve: 3 }, then: 'louder' },
+        { text: 'I work on both at the same time.', tone: 'safe', add: { craft: -5, nerve: -2 }, then: 'halves' },
+        { text: 'Both done by ten.', tone: 'bluff', add: { craft: -4, nerve: 1 }, then: 'ten' }] },
+      date: { who: 'b', say: 'Now, and not "soon". Somebody who gives a date before lunch may stay for lunch.', do: 'nod', shot: 'close' },
+      louder: { who: 'a', say: 'Worse, or only louder. I know people who have been here for years and cannot tell the two apart. One of them is me.', do: 'laugh', shot: 'close' },
+      halves: { who: 'b', say: 'I did that once. In the end I had two halves, and they did not fit together.', do: 'think', shot: 'close' },
+      ten: { who: 'a', say: 'At ten the heating is not even warm.', do: 'coffee', shot: 'close' } } },
+    { nodes: {
+      q: { who: 'a', say: 'We ask for {must1}. {B} wanted that in the advert. I did not. Be careful what you say now, we are both sitting here.', do: 'lean', shot: 'two', options: [
+        { text: 'Then I would first like to know what went wrong without it.', tone: 'honest', add: { craft: 7, fit: 2 }, sets: 'asked', then: 'march' },
+        { text: 'It belongs in there. In the first month somebody will be glad of it.', tone: 'bold', add: { nerve: 7, craft: 1 }, then: 'writing' },
+        { text: 'You are both right.', tone: 'safe', add: { nerve: -5, fit: -2 }, then: 'both' },
+        { text: 'I shall say nothing until one of you has left the room.', tone: 'funny', add: { fit: 6, nerve: 1 }, sets: 'laughed', then: 'left' }] },
+      march: { who: 'b', say: 'A morning in March. I do not want to talk about it. But thank you for asking.', do: 'nod', shot: 'close' },
+      writing: { who: 'b', say: 'Ha! I would like that in writing, please, with today\'s date.', do: 'laugh', shot: 'two' },
+      both: { who: 'b', say: 'Nobody here is ever both right. We take turns. Today it is {a}, until noon.', do: 'coffee', shot: 'close' },
+      left: { who: 'a', say: 'We did that with the last one. We both left. When we came back, somebody had tidied our cupboard.', do: 'laugh', shot: 'close' } } },
   ],
   /** For somebody who rings although nothing is advertised. */
   uninvited: [
     { nodes: {
       q: { who: 'a', say: 'I must be honest: we are not looking for anybody today. But you rang, and nobody rings any more, they all send forms. So. Why us?', do: 'lean', shot: 'over', options: [
-        { text: 'I know how it feels when {mishap}. I would like it to happen less often.', tone: 'honest', add: { craft: 6, fit: 5 }, sets: 'asked', then: 'know' },
+        { text: 'I know how it feels when {mishap}. Less of that, please.', tone: 'honest', add: { craft: 6, fit: 5 }, sets: 'asked', then: 'know' },
         { text: 'You have a bell. The other companies have a login.', tone: 'funny', add: { fit: 6 }, sets: 'laughed', then: 'bell' },
         { text: 'You are not looking yet. By the time you write the advert, I will be somewhere else.', tone: 'bold', add: { nerve: 8 }, then: 'yet' },
         { text: 'I have always admired your company and its values.', tone: 'safe', add: { fit: -6, nerve: -2 }, then: 'values' }] },
@@ -50,6 +80,36 @@ export const COMMON = {
       small: { who: 'b', say: 'The door of the meeting room. It has opened by itself since we moved in. You would be a legend.', do: 'laugh', shot: 'close' },
       flex: { who: 'a', say: 'I need somebody who tells me what I need. I have plenty of flexible people. They are all leaning against something.', do: 'think', shot: 'close' },
       machine: { who: 'b', say: 'You are looking at the one who is not allowed.', do: 'point laugh', shot: 'two' } } },
+    { nodes: {
+      q: { who: 'b', say: 'People who ring without an advert usually sell something. Insurance, coffee, a newspaper. What are you selling?', do: 'coffee', shot: 'over', options: [
+        { text: 'Two hands and a free Monday. I would rather show you than tell you.', tone: 'honest', add: { craft: 6, fit: 4 }, then: 'monday' },
+        { text: 'Nothing. I am here to see whether I want to buy.', tone: 'bold', add: { nerve: 8 }, then: 'buy' },
+        { text: 'I would be a real asset to any team.', tone: 'safe', add: { fit: -5, craft: -1 }, then: 'pen' },
+        { text: 'Insurance against boredom. The first year is free.', tone: 'funny', add: { fit: 6 }, sets: 'laughed', then: 'bored' }] },
+      monday: { who: 'a', say: 'Monday. ... {B}, what is on Monday? ... Rather a lot is on Monday.', do: 'think', shot: 'two' },
+      buy: { who: 'a', say: 'Then I ought to have tidied up. Do not open the left-hand cupboard.', do: 'laugh', shot: 'close' },
+      pen: { who: 'b', say: 'The insurance man said that, too. He left a very nice pen behind. I still use it.', do: 'write', shot: 'close' },
+      bored: { who: 'b', say: 'We had a case of that in November. It got through the whole second row of desks.', do: 'laugh', shot: 'close' } } },
+    { nodes: {
+      q: { who: 'a', say: 'Suppose we did take somebody, although we are looking for nobody. What would this person do that none of us here can do?', do: 'think', shot: 'over', options: [
+        { text: 'Be new. For six weeks I would still notice what you have all stopped seeing.', tone: 'honest', add: { craft: 7, fit: 3 }, sets: 'asked', then: 'box' },
+        { text: 'Tell you which of your things you ought to stop doing.', tone: 'bold', add: { nerve: 7, craft: 2 }, then: 'seven' },
+        { text: 'Whatever is asked of me.', tone: 'safe', add: { nerve: -5, craft: -2 }, then: 'gap' },
+        { text: 'Open the door. I was standing down there for quite a while.', tone: 'funny', add: { fit: 6, nerve: 1 }, sets: 'laughed', then: 'door' }] },
+      box: { who: 'b', say: 'There is a box in our corridor. We all walk round it. It has just come back to me that it is a box.', do: 'laugh', shot: 'close' },
+      seven: { who: 'a', say: 'The last one to tell me that was seven years old, and visiting. She was right as well.', do: 'nod', shot: 'close' },
+      gap: { who: 'b', say: 'Then we would have to know what to ask. That is exactly what is missing.', do: 'think', shot: 'close' },
+      door: { who: 'a', say: 'We all heard it. Each of us thought that it was for the others.', do: 'laugh', shot: 'two' } } },
+    { nodes: {
+      q: { who: 'b', say: 'You looked at our window, then at the bell, then at the window again. I was standing up here with my cup. What were you thinking?', do: 'coffee', shot: 'close', options: [
+        { text: 'That I would be annoyed all evening if I walked on.', tone: 'honest', add: { nerve: 6, fit: 4 }, then: 'gracia' },
+        { text: 'Whether anybody up there would be quick enough. You were.', tone: 'bold', add: { nerve: 7 }, then: 'ran' },
+        { text: 'That it is a very impressive building.', tone: 'safe', add: { fit: -5 }, then: 'building' },
+        { text: 'That somebody up there drinks a great deal of coffee.', tone: 'funny', add: { fit: 6, craft: 1 }, sets: 'laughed', then: 'second' }] },
+      gracia: { who: 'a', say: 'I still think of a door in Gràcia. Eleven years ago. I walked on.', do: 'nod', shot: 'close' },
+      ran: { who: 'b', say: 'I ran. Please do not tell anybody. I have a name here as somebody who strolls.', do: 'laugh', shot: 'close' },
+      building: { who: 'a', say: 'We have only rented it. But I shall pass it on to the pigeons, they were here first.', do: 'coffee', shot: 'close' },
+      second: { who: 'b', say: 'This is my second. ... Of this hour.', do: 'coffee', shot: 'close' } } },
   ],
   /** The part about money, time and place. */
   pay: [
@@ -78,6 +138,36 @@ export const COMMON = {
       fine: { who: 'b', say: 'Then you will be here on Thursdays. On Thursdays somebody always brings coca.', do: 'nod', shot: 'close' },
       hm: { who: 'a', say: 'We shall see. In August the air conditioning decides anyway.', do: 'coffee', shot: 'close' },
       far: { who: 'a', say: 'I would like to know what you look like from the front now and then.', do: 'think', shot: 'close' } } },
+    { nodes: {
+      q: { who: 'a', say: 'Holidays. In August this city is empty, and the telephone rings all the same. How do we do it, so that nobody hates anybody in September?', do: 'write', shot: 'two', options: [
+        { text: 'We draw lots for August, once, with everybody watching. Whoever stays gets September.', tone: 'honest', add: { fit: 7, nerve: 2 }, then: 'september' },
+        { text: 'Tell me in June what really has to be done in August. The rest may ring.', tone: 'bold', add: { nerve: 8, craft: 1 }, then: 'june' },
+        { text: 'I do not need holidays.', tone: 'safe', add: { nerve: -7, fit: -1 }, then: 'never' },
+        { text: 'I take the telephone to the beach. In the cool bag.', tone: 'funny', add: { fit: 5, nerve: 1 }, sets: 'laughed', then: 'bag' }] },
+      september: { who: 'b', say: 'September is better anyway. The sea is warm, and the towels are gone. Now everybody will know.', do: 'nod', shot: 'close' },
+      june: { who: 'a', say: 'In June. ... {B}, would you write that down? June.', do: 'think', shot: 'two' },
+      never: { who: 'b', say: 'The last person who told us that is on holiday.', do: 'coffee', shot: 'close' },
+      bag: { who: 'a', say: 'Somebody here did that. The bag was fine.', do: 'laugh', shot: 'close' } } },
+    { goal: { text: 'Say a number before they do', flag: 'number' }, nodes: {
+      q: { who: 'b', say: 'I do not ask what you would like to earn. I ask how much it takes until you stop thinking about it. When does it get quiet?', do: 'lean', shot: 'over', options: [
+        { text: 'When I can order without looking at the right-hand side of the menu. I can tell you that number.', tone: 'honest', add: { nerve: 6, fit: 4 }, sets: 'number', then: 'menu' },
+        { text: 'At the number for which the last good one left you. And a little on top.', tone: 'bold', add: { nerve: 9 }, sets: 'number', then: 'ow' },
+        { text: 'At whatever is usual in the trade.', tone: 'safe', add: { nerve: -6 }, then: 'usual' },
+        { text: 'On the twentieth. By then there is nothing left that could make a noise.', tone: 'funny', add: { fit: 6 }, sets: 'laughed', then: 'cheese' }] },
+      menu: { who: 'a', say: 'Go on, say it. ... Good. That is quieter than I was afraid of.', do: 'write', shot: 'close' },
+      ow: { who: 'b', say: 'Ow. ... {A} is looking out of the window. That means it was a fair question.', do: 'laugh', shot: 'two' },
+      usual: { who: 'a', say: 'The usual is what people get who ask for the usual. I should not be the one to tell you that.', do: 'think', shot: 'close' },
+      cheese: { who: 'b', say: 'With me it is the twenty-second. But I have a weakness for cheese.', do: 'laugh', shot: 'close' } } },
+    { nodes: {
+      q: { who: 'a', say: 'What would I have to do so that you are gone again in a year? I would like to know it now. Then I can leave it alone.', do: 'lean', shot: 'close', options: [
+        { text: 'Say "we shall talk about it" three times about the same thing. I count.', tone: 'honest', add: { nerve: 6, fit: 3 }, then: 'five' },
+        { text: 'Decide before the meeting, and then hold the meeting.', tone: 'bold', add: { nerve: 8 }, then: 'who' },
+        { text: 'Nothing at all. I am very loyal.', tone: 'safe', add: { nerve: -6, fit: -1 }, then: 'plant' },
+        { text: 'Take away my window.', tone: 'funny', add: { fit: 6, nerve: 1 }, sets: 'laughed', then: 'window' }] },
+      five: { who: 'b', say: 'I am at five. ... What? I count, too.', do: 'coffee', shot: 'two' },
+      who: { who: 'a', say: '... Whom have you been talking to?', do: 'think', shot: 'close' },
+      plant: { who: 'b', say: 'The plant in the corner said that, too. Look at it.', do: 'point', shot: 'close' },
+      window: { who: 'a', say: 'You do not have one yet. You negotiate quickly.', do: 'laugh', shot: 'close' } } },
   ],
   /** Lines from the adverts of other trades. */
   decoys: [

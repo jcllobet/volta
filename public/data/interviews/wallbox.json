@@ -1,71 +1,514 @@
 {
- "id": "wallbox", "name": "Wallbox", "seen": "2026-12-25", "site": "https://wallbox.com/", "room": "factory", "gift": "cap",
- "facts": [ "Chargers for electric cars, for homes, businesses and public places (wallbox.com)", "Headquarters in Barcelona, factories in Barcelona and Arlington, Texas; active in 96 countries (adverts)", "At home the business goes through distributors and installers (sales adverts)", "On the line every charger passes a test station at the end (internship advert)", "Awards for design: iF, Good Design, Red Dot (adverts)" ],
- "slots": { "product": "the home charger", "customer": "an installer in Mollet", "customers": "installers", "mishap": "the charger is mounted upside down" },
+ "id": "wallbox",
+ "name": "Wallbox",
+ "seen": "2026-12-25",
+ "site": "https://wallbox.com/",
+ "room": "factory",
+ "gift": "cap",
+ "facts": [
+  "Chargers for electric cars, for homes, businesses and public places (wallbox.com)",
+  "Headquarters in Barcelona, factories in Barcelona and Arlington, Texas; active in 96 countries (adverts)",
+  "At home the business goes through distributors and installers (sales adverts)",
+  "On the line every charger passes a test station at the end (internship advert)",
+  "Awards for design: iF, Good Design, Red Dot (adverts)"
+ ],
+ "slots": {
+  "product": "the home charger",
+  "customer": "an installer in Mollet",
+  "customers": "installers",
+  "mishap": "the charger is mounted upside down"
+ },
  "people": {
-  "a": { "cast": "trench_woman", "name": "Montse Jané", "title": "Runs the Zona Franca site", "voice": { "gender": "f", "age": 47, "accent": "Barcelona", "mood": "fast walker, short sentences, soft heart" } },
-  "b": { "cast": "recep_woman", "name": "Irene Hurtado", "title": "Tests what leaves the line", "voice": { "gender": "f", "age": 31, "accent": "Zaragoza", "mood": "sceptical, playful, trusts only a click" } } },
- "receptionist": { "cast": "student_f", "name": "Aroa" },
- "posters": [ "Plug in. Have dinner.", "Listen for the click", "Seven metres of cable" ], "board": "What else is on at nine?",
+  "a": {
+   "cast": "qid-rosa",
+   "name": "Montse Jané",
+   "title": "Runs the Zona Franca site",
+   "voice": {
+    "gender": "f",
+    "age": 47,
+    "accent": "Barcelona",
+    "mood": "fast walker, short sentences, soft heart"
+   }
+  },
+  "b": {
+   "cast": "recep_woman",
+   "name": "Irene Hurtado",
+   "title": "Tests what leaves the line",
+   "voice": {
+    "gender": "f",
+    "age": 31,
+    "accent": "Zaragoza",
+    "mood": "sceptical, playful, trusts only a click"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Aroa"
+ },
+ "posters": [
+  "Plug in. Have dinner.",
+  "Listen for the click",
+  "Seven metres of cable"
+ ],
+ "board": "What else is on at nine?",
  "goals": [],
  "hints": [
-  { "id": "h_click", "where": "poster", "text": "\"Listen for the click.\" Below it somebody from the line has added: \"One click: good. Two clicks: Irene. No click: also Irene, but running.\"" },
-  { "id": "h_oven", "where": "demo", "text": "On the screen a house from above, with all its devices. At nine in the evening the oven, the hob and the car light up together. The charger makes itself smaller." },
-  { "id": "h_boots", "where": "desk", "text": "Aroa at the desk hands you safety shoes: \"Montse eats with the early shift, at ten, in the canteen. Whoever wants something from her learns to like tortilla at ten.\"" },
-  { "id": "h_street", "where": "bar", "text": "At the bar a man in a work jacket: \"I build chargers all week, and at home I park in the street. Third lamp post on the left. When I am lucky.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "Have they given you shoes? A forty-one and a forty-three. Good, then you are walking like everybody here on the first day. Come, stand by the line. What do you hear?", "do": "stand point", "shot": "wide", "options": [
-   { "text": "A lot. And in between always the same small click. Is that one important?", "tone": "honest", "add": { "craft": 7, "fit": 3 }, "then": "click" },
-   { "text": "The forty-one. It is complaining.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "shoe" },
-   { "text": "Three clicks, and then one that sounded different. Shall I run or will you?", "tone": "bold", "secret": "h_click", "add": { "craft": 6, "nerve": 6 }, "sets": "homework", "then": "run" },
-   { "text": "The sound of innovation.", "tone": "safe", "add": { "fit": -6 }, "then": "innovation" }] },
-  "click": { "who": "b", "say": "That is the plug, when it is really in. We have machines for it, too. But I hear it in my sleep, and when it is missing, I wake up.", "do": "nod", "shot": "close" },
-  "shoe": { "who": "a", "say": "The left one has been here longer than I have. Treat it with respect.", "do": "laugh", "shot": "close" },
-  "run": { "who": "b", "say": "Did you ...? Where? ... You have read the poster. You nearly made me run, and I have not had breakfast.", "do": "laugh", "shot": "two" },
-  "innovation": { "who": "b", "say": "That is the compressor. It needs oil.", "do": "coffee", "shot": "close" } } },
- "case": { "goal": { "text": "Find out what happens at nine", "flag": "nine" }, "nodes": {
-  "q": { "who": "b", "say": "An installer rings, he is annoyed. New charger, all well. But every evening at nine the whole house goes dark. He says: \"Your thing is broken, send me another one.\" What do you tell him?", "do": "phone", "shot": "close", "seconds": 20, "options": [
-   { "text": "I ask what else is switched on at nine. Something that is on every evening is not a fault, it is a habit.", "tone": "honest", "add": { "craft": 10, "fit": 2 }, "sets": "nine", "then": "habit" },
-   { "text": "\"Do they cook with electricity? Then set the limit for the house. The car can wait until the potatoes are done.\"", "tone": "bold", "secret": "h_oven", "add": { "craft": 11, "nerve": 3 }, "sets": [ "nine", "homework" ], "then": "potatoes" },
-   { "text": "I send him another one. The customer is always right.", "tone": "safe", "add": { "craft": -6, "nerve": -2 }, "then": "another" },
-   { "text": "That he has certainly installed it wrongly.", "tone": "bluff", "add": { "fit": -6, "craft": -2 }, "then": "wrong" }] },
-  "habit": { "who": "b", "say": "Croquettes. It was the deep fryer. Every evening, croquettes. A happy family, and a contract for far too few kilowatts.", "do": "laugh", "shot": "close" },
-  "potatoes": { "who": "a", "say": "The car waits for the potatoes. I want that on a box. Irene, can we have that on a box?", "do": "laugh", "shot": "two" },
-  "another": { "who": "b", "say": "Then the second one goes dark at nine as well. And you have two chargers, one annoyed man and still no light.", "do": "frown", "shot": "close" },
-  "wrong": { "who": "a", "say": "He has put up four hundred of them. On ladders, in August. One does not begin like that with him.", "do": "frown", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "Half of this city parks in the street. No garage, no wall, nothing to hang a box on. Sometimes I think that we build for people who already have everything. Am I wrong?", "do": "lean", "shot": "close", "options": [
-   { "text": "Half wrong. Whoever has a garage pays for the learning. But the street has to be on the list, with a name beside it.", "tone": "honest", "add": { "craft": 5, "fit": 3, "nerve": 3 }, "then": "list" },
-   { "text": "You are not wrong. Go down to your own line and ask who has a garage. Then you know what to build next.", "tone": "bold", "add": { "nerve": 9 }, "then": "line" },
-   { "text": "One of your people parks by the third lamp post on the left. I would ask him, he has thought about it.", "tone": "honest", "secret": "h_street", "add": { "fit": 7, "nerve": 4 }, "sets": "homework", "then": "lamp" },
-   { "text": "Electric mobility is for everybody.", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "everybody" },
-   { "text": "I have seven metres of cable and a fourth floor.", "tone": "funny", "add": { "fit": 5, "craft": -1 }, "sets": "laughed", "then": "fourth" }] },
-  "list": { "who": "a", "say": "With a name beside it. Not \"the market\", a name. Yes. Then it annoys me every morning, and then it gets done.", "do": "write", "shot": "close" },
-  "line": { "who": "b", "say": "I can tell you now: six of thirty. I asked last winter, when we were waiting for screws.", "do": "nod", "shot": "close" },
-  "lamp": { "who": "a", "say": "That is Manel. He has been here longer than the machine he works on. ... I eat with him at ten. He never said a word!", "do": "think", "shot": "close" },
-  "everybody": { "who": "b", "say": "Say that to the lamp post.", "do": "coffee", "shot": "close" },
-  "fourth": { "who": "b", "say": "People have asked. In writing. With a drawing of a basket.", "do": "laugh", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Ask us something. If it gets loud, wait for the compressor. It breathes in every ninety seconds.", "do": "sit", "shot": "two", "options": [
-   { "text": "What does the last person on the line see that nobody upstairs believes?", "tone": "honest", "add": { "craft": 6, "fit": 4 }, "sets": "asked", "then": "last" },
-   { "text": "When did you stop the line, although everybody wanted to go on?", "tone": "bold", "add": { "nerve": 8, "craft": 2 }, "sets": "asked", "then": "stop" },
-   { "text": "Is it true that decisions are made over tortilla at ten? With onion or without?", "tone": "funny", "secret": "h_boots", "add": { "fit": 9, "nerve": 1 }, "sets": [ "laughed", "asked", "homework" ], "then": "tortilla" },
-   { "text": "How many units do you make?", "tone": "safe", "add": { "craft": -2, "nerve": -3 }, "then": "units" }] },
-  "last": { "who": "b", "say": "That a tired thumb finds more faults than a camera. I have shown them a curve. Now they believe the curve.", "do": "nod", "shot": "close" },
-  "stop": { "who": "a", "say": "For a screw. It held, it just did not look convinced. Forty minutes, thirty people, all looking at me. The screw was from another box.", "do": "think", "shot": "close" },
-  "tortilla": { "who": "a", "say": "With. And whoever asks for it without is allowed to sit with purchasing.", "do": "laugh", "shot": "two" },
-  "units": { "who": "b", "say": "It is in the annual report. One click further than the products.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "b", "say": "Did you hear that? One click. That was you." }, { "who": "a", "say": "Monday at seven. Come at ten, there is tortilla, and I will introduce you. We will find you a second forty-three." } ],
+  {
+   "id": "h_click",
+   "where": "poster",
+   "text": "\"Listen for the click.\" Below it somebody from the line has added: \"One click: good. Two clicks: Irene. No click: also Irene, but running.\""
+  },
+  {
+   "id": "h_oven",
+   "where": "demo",
+   "text": "On the screen a house from above, with all its devices. At nine in the evening the oven, the hob and the car light up together. The charger makes itself smaller."
+  },
+  {
+   "id": "h_boots",
+   "where": "desk",
+   "text": "Aroa at the desk hands you safety shoes: \"Montse eats with the early shift, at ten, in the canteen. Whoever wants something from her learns to like tortilla at ten.\""
+  },
+  {
+   "id": "h_street",
+   "where": "bar",
+   "text": "At the bar a man in a work jacket: \"I build chargers all week, and at home I park in the street. Third lamp post on the left. When I am lucky.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Have they given you shoes? A forty-one and a forty-three. Good, then you are walking like everybody here on the first day. Come, stand by the line. What do you hear?",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "A lot. And in between always the same small click. Is that one important?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "then": "click"
+     },
+     {
+      "text": "The forty-one. It is complaining.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "shoe"
+     },
+     {
+      "text": "Three clicks, and then one that sounded different. Shall I run or will you?",
+      "tone": "bold",
+      "secret": "h_click",
+      "add": {
+       "craft": 6,
+       "nerve": 6
+      },
+      "sets": "homework",
+      "then": "run"
+     },
+     {
+      "text": "The sound of innovation.",
+      "tone": "safe",
+      "add": {
+       "fit": -6
+      },
+      "then": "innovation"
+     }
+    ]
+   },
+   "click": {
+    "who": "b",
+    "say": "That is the plug, when it is really in. We have machines for it, too. But I hear it in my sleep, and when it is missing, I wake up.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "shoe": {
+    "who": "a",
+    "say": "The left one has been here longer than I have. Treat it with respect.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "run": {
+    "who": "b",
+    "say": "Did you ...? Where? ... You have read the poster. You nearly made me run, and I have not had breakfast.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "innovation": {
+    "who": "b",
+    "say": "That is the compressor. It needs oil.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out what happens at nine",
+   "flag": "nine"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "An installer rings, he is annoyed. New charger, all well. But every evening at nine the whole house goes dark. He says: \"Your thing is broken, send me another one.\" What do you tell him?",
+    "do": "phone",
+    "shot": "close",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "I ask what else is switched on at nine. Something that is on every evening is not a fault, it is a habit.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": "nine",
+      "then": "habit"
+     },
+     {
+      "text": "\"Do they cook with electricity? Then set the limit for the house. The car can wait until the potatoes are done.\"",
+      "tone": "bold",
+      "secret": "h_oven",
+      "add": {
+       "craft": 11,
+       "nerve": 3
+      },
+      "sets": [
+       "nine",
+       "homework"
+      ],
+      "then": "potatoes"
+     },
+     {
+      "text": "I send him another one. The customer is always right.",
+      "tone": "safe",
+      "add": {
+       "craft": -6,
+       "nerve": -2
+      },
+      "then": "another"
+     },
+     {
+      "text": "That he has certainly installed it wrongly.",
+      "tone": "bluff",
+      "add": {
+       "fit": -6,
+       "craft": -2
+      },
+      "then": "wrong"
+     }
+    ]
+   },
+   "habit": {
+    "who": "b",
+    "say": "Croquettes. It was the deep fryer. Every evening, croquettes. A happy family, and a contract for far too few kilowatts.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "potatoes": {
+    "who": "a",
+    "say": "The car waits for the potatoes. I want that on a box. Irene, can we have that on a box?",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "another": {
+    "who": "b",
+    "say": "Then the second one goes dark at nine as well. And you have two chargers, one annoyed man and still no light.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "wrong": {
+    "who": "a",
+    "say": "He has put up four hundred of them. On ladders, in August. One does not begin like that with him.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Half of this city parks in the street. No garage, no wall, nothing to hang a box on. Sometimes I think that we build for people who already have everything. Am I wrong?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Half wrong. Whoever has a garage pays for the learning. But the street has to be on the list, with a name beside it.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3,
+       "nerve": 3
+      },
+      "then": "list"
+     },
+     {
+      "text": "You are not wrong. Go down to your own line and ask who has a garage. Then you know what to build next.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "line"
+     },
+     {
+      "text": "One of your people parks by the third lamp post on the left. I would ask him, he has thought about it.",
+      "tone": "honest",
+      "secret": "h_street",
+      "add": {
+       "fit": 7,
+       "nerve": 4
+      },
+      "sets": "homework",
+      "then": "lamp"
+     },
+     {
+      "text": "Electric mobility is for everybody.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "everybody"
+     },
+     {
+      "text": "I have seven metres of cable and a fourth floor.",
+      "tone": "funny",
+      "add": {
+       "fit": 5,
+       "craft": -1
+      },
+      "sets": "laughed",
+      "then": "fourth"
+     }
+    ]
+   },
+   "list": {
+    "who": "a",
+    "say": "With a name beside it. Not \"the market\", a name. Yes. Then it annoys me every morning, and then it gets done.",
+    "do": "write",
+    "shot": "close"
+   },
+   "line": {
+    "who": "b",
+    "say": "I can tell you now: six of thirty. I asked last winter, when we were waiting for screws.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "lamp": {
+    "who": "a",
+    "say": "That is Manel. He has been here longer than the machine he works on. ... I eat with him at ten. He never said a word!",
+    "do": "think",
+    "shot": "close"
+   },
+   "everybody": {
+    "who": "b",
+    "say": "Say that to the lamp post.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "fourth": {
+    "who": "b",
+    "say": "People have asked. In writing. With a drawing of a basket.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Ask us something. If it gets loud, wait for the compressor. It breathes in every ninety seconds.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What does the last person on the line see that nobody upstairs believes?",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 4
+      },
+      "sets": "asked",
+      "then": "last"
+     },
+     {
+      "text": "When did you stop the line, although everybody wanted to go on?",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "stop"
+     },
+     {
+      "text": "Is it true that decisions are made over tortilla at ten? With onion or without?",
+      "tone": "funny",
+      "secret": "h_boots",
+      "add": {
+       "fit": 9,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "asked",
+       "homework"
+      ],
+      "then": "tortilla"
+     },
+     {
+      "text": "How many units do you make?",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "nerve": -3
+      },
+      "then": "units"
+     }
+    ]
+   },
+   "last": {
+    "who": "b",
+    "say": "That a tired thumb finds more faults than a camera. I have shown them a curve. Now they believe the curve.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "stop": {
+    "who": "a",
+    "say": "For a screw. It held, it just did not look convinced. Forty minutes, thirty people, all looking at me. The screw was from another box.",
+    "do": "think",
+    "shot": "close"
+   },
+   "tortilla": {
+    "who": "a",
+    "say": "With. And whoever asks for it without is allowed to sit with purchasing.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "units": {
+    "who": "b",
+    "say": "It is in the annual report. One click further than the products.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Did you hear that? One click. That was you."
+  },
+  {
+   "who": "a",
+   "say": "Monday at seven. Come at ten, there is tortilla, and I will introduce you. We will find you a second forty-three."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "No. You would have sent a second box into that dark house. Go with an installer for a day and only carry the ladder. Then come back, I mean it.", "why": "They liked you, but you replaced the thing before you had understood the house." },
-  "fit": { "who": "a", "say": "You know a lot, and you told us so. The line has a very fine ear for that. I cannot sit you down beside Manel. Not today.", "why": "They believe that you know your trade. They could not see you at the table in the canteen." },
-  "nerve": { "who": "a", "say": "Some day thirty people want to go on, and one has to say stop. I was looking for that one. It was not you today. Perhaps next year.", "why": "They looked for somebody who would stop the line, and you would have let it run." } },
+  "craft": {
+   "who": "b",
+   "say": "No. You would have sent a second box into that dark house. Go with an installer for a day and only carry the ladder. Then come back, I mean it.",
+   "why": "They liked you, but you replaced the thing before you had understood the house."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You know a lot, and you told us so. The line has a very fine ear for that. I cannot sit you down beside Manel. Not today.",
+   "why": "They believe that you know your trade. They could not see you at the table in the canteen."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Some day thirty people want to go on, and one has to say stop. I was looking for that one. It was not you today. Perhaps next year.",
+   "why": "They looked for somebody who would stop the line, and you would have let it run."
+  }
+ },
  "jobs": [
-  { "title": "Senior Labour Relations", "url": "https://wallbox.bamboohr.com/careers/302", "seen": "2026-12-25", "team": "People, Barcelona", "family": "people", "must": [ "negotiating with the works council", "a sure hand in Spanish and EU labour law", "thinking years ahead and not only of today" ], "duties": [ "Talk to the works council before it gets loud", "Advise managers on contracts and conditions" ] },
-  { "title": "Head of Sales DACH", "url": "https://wallbox.bamboohr.com/careers/304", "seen": "2026-12-25", "team": "Business, for Germany, Austria and Switzerland", "family": "sales", "must": [ "leading a sales team in three countries", "selling through distributors and in projects", "responsibility for a whole budget" ], "duties": [ "Decide how to sell in Germany, Austria, Switzerland", "Coach account managers and channel managers" ] },
-  { "title": "Technical Support L2 (English)", "url": "https://wallbox.bamboohr.com/careers/296", "seen": "2026-12-25", "team": "Services", "family": "customers", "must": [ "finding faults in hardware and firmware", "reading logs from far away", "staying calm with an installer on a ladder" ], "duties": [ "Solve the cases that the first line could not", "Write guides so that a fault comes only once" ] },
-  { "title": "People Manager", "url": "https://wallbox.bamboohr.com/careers/307", "seen": "2026-12-25", "team": "People partners", "family": "people", "must": [ "coaching managers through hard talks", "turning a strategy into something people notice", "a good grasp of labour law" ], "duties": [ "Plan reviews and careers with the managers", "Guide the younger people partners" ] },
-  { "title": "Software Engineer Intern", "url": "https://wallbox.bamboohr.com/careers/293", "seen": "2026-12-25", "team": "Engineering and maintenance, on the line", "family": "software", "must": [ "curiosity about why a test fails", "a good way with the people on the line", "care in writing down what was done" ], "duties": [ "Help the line when a test station stops", "Look for faults that keep coming back" ] },
-  { "title": "Senior Business Development Representative (Madrid)", "url": "https://wallbox.bamboohr.com/careers/297", "seen": "2026-12-25", "team": "Sales, Madrid", "family": "sales", "must": [ "ringing people who do not expect you", "a feeling for installers and contractors", "passing on a good lead instead of keeping it" ], "duties": [ "Find new installers and wake their interest", "Bring customers together with the right partner" ] },
-  { "title": "Sales Executive Sweden", "url": "https://wallbox.bamboohr.com/careers/303", "seen": "2026-12-25", "team": "Sales, Sweden", "family": "sales", "must": [ "four to six years of selling to companies", "fluent Swedish and English", "building up a market where nobody knows us" ], "duties": [ "Win distributors and installers in Sweden", "Visit fleets, hotels and town councils" ] } ]
+  {
+   "title": "Senior Labour Relations",
+   "url": "https://wallbox.bamboohr.com/careers/302",
+   "seen": "2026-12-25",
+   "team": "People, Barcelona",
+   "family": "people",
+   "must": [
+    "negotiating with the works council",
+    "a sure hand in Spanish and EU labour law",
+    "thinking years ahead and not only of today"
+   ],
+   "duties": [
+    "Talk to the works council before it gets loud",
+    "Advise managers on contracts and conditions"
+   ]
+  },
+  {
+   "title": "Head of Sales DACH",
+   "url": "https://wallbox.bamboohr.com/careers/304",
+   "seen": "2026-12-25",
+   "team": "Business, for Germany, Austria and Switzerland",
+   "family": "sales",
+   "must": [
+    "leading a sales team in three countries",
+    "selling through distributors and in projects",
+    "responsibility for a whole budget"
+   ],
+   "duties": [
+    "Decide how to sell in Germany, Austria, Switzerland",
+    "Coach account managers and channel managers"
+   ]
+  },
+  {
+   "title": "Technical Support L2 (English)",
+   "url": "https://wallbox.bamboohr.com/careers/296",
+   "seen": "2026-12-25",
+   "team": "Services",
+   "family": "customers",
+   "must": [
+    "finding faults in hardware and firmware",
+    "reading logs from far away",
+    "staying calm with an installer on a ladder"
+   ],
+   "duties": [
+    "Solve the cases that the first line could not",
+    "Write guides so that a fault comes only once"
+   ]
+  },
+  {
+   "title": "People Manager",
+   "url": "https://wallbox.bamboohr.com/careers/307",
+   "seen": "2026-12-25",
+   "team": "People partners",
+   "family": "people",
+   "must": [
+    "coaching managers through hard talks",
+    "turning a strategy into something people notice",
+    "a good grasp of labour law"
+   ],
+   "duties": [
+    "Plan reviews and careers with the managers",
+    "Guide the younger people partners"
+   ]
+  },
+  {
+   "title": "Software Engineer Intern",
+   "url": "https://wallbox.bamboohr.com/careers/293",
+   "seen": "2026-12-25",
+   "team": "Engineering and maintenance, on the line",
+   "family": "software",
+   "must": [
+    "curiosity about why a test fails",
+    "a good way with the people on the line",
+    "care in writing down what was done"
+   ],
+   "duties": [
+    "Help the line when a test station stops",
+    "Look for faults that keep coming back"
+   ]
+  }
+ ],
+ "color": "#24364f"
 }

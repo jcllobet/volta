@@ -1,65 +1,452 @@
 {
- "id": "ukio", "name": "Ukio", "seen": "2026-12-25", "site": "http://www.ukio.com/", "room": "loft", "gift": "bag",
- "facts": ["Furnished flats for a month or more (list of companies)","Real estate (list of companies)"],
- "slots": {"product":"the furnished flat","customer":"an engineer who stays for three months","customers":"tenants","mishap":"the key opens the neighbour's letterbox and nothing else"},
+ "id": "ukio",
+ "name": "Ukio",
+ "seen": "2026-12-25",
+ "site": "http://www.ukio.com/",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "Furnished flats for a month or more (list of companies)",
+  "Real estate (list of companies)"
+ ],
+ "slots": {
+  "product": "the furnished flat",
+  "customer": "an engineer who stays for three months",
+  "customers": "tenants",
+  "mishap": "the key opens the neighbour's letterbox and nothing else"
+ },
  "people": {
-  "a": {"cast":"eng_man","name":"Gerard Camps","title":"Runs the flats in Barcelona","voice":{"gender":"m","age":38,"accent":"Barcelona","mood":"brisk, keys on every finger"}},
-  "b": {"cast":"gilet_man","name":"Matteo Cuevas","title":"Furnishes them","voice":{"gender":"m","age":34,"accent":"Rome, long in Barcelona","mood":"romantic about lamps, sweating"}} },
- "receptionist": {"cast":"student_m","name":"Isaac"},
- "posters": ["Corkscrew, please","Lift: 0 sofas","Mind the plant"], "board": "Out at 11, in at 3",
+  "a": {
+   "cast": "eng_man",
+   "name": "Gerard Camps",
+   "title": "Runs the flats in Barcelona",
+   "voice": {
+    "gender": "m",
+    "age": 38,
+    "accent": "Barcelona",
+    "mood": "brisk, keys on every finger"
+   }
+  },
+  "b": {
+   "cast": "perk-tom",
+   "name": "Matteo Cuevas",
+   "title": "Furnishes them",
+   "voice": {
+    "gender": "m",
+    "age": 34,
+    "accent": "Rome, long in Barcelona",
+    "mood": "romantic about lamps, sweating"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Isaac"
+ },
+ "posters": [
+  "Corkscrew, please",
+  "Lift: 0 sofas",
+  "Mind the plant"
+ ],
+ "board": "Out at 11, in at 3",
  "goals": [],
  "hints": [
-  {"id":"h_cork","where":"poster","text":"\"Corkscrew, please.\" Under it a chart: what people ask for in the first night. Wi-Fi, 1. Corkscrew, 2. \"How does one turn the shower off?\", 3."},
-  {"id":"h_spare","where":"demo","text":"A calendar of flats on the screen, a colourful wall without gaps. Only one line is empty, and on it is written: \"Do NOT rent. Ever. For the evening when everything goes wrong. G.\""},
-  {"id":"h_sofa","where":"desk","text":"Isaac at the desk: \"The sofa in the entrance does not go into the lift. And not into the stairs. Matteo measured it. He measured it without the feet.\""},
-  {"id":"h_guest","where":"bar","text":"At the bar somebody is reading from a guest book: \"I came for three months and I cried twice, once on arriving and once on leaving. Thank you for the yellow lamp.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"b","say":"Ah, good, arms! Take that end, please. No, lower. On three. It has to go round this corner. It is not going round this corner. Ideas?","do":"stand","shot":"wide","options": [
-   {"text":"Take off the feet. Then stand it up, and turn it like a very big cat.","tone":"bold","add":{"craft":7,"fit":3,"nerve":3},"then":"cat"},
-   {"text":"Put it down first. Has anybody measured the corner?","tone":"honest","add":{"craft":7,"fit":4},"then":"measure"},
-   {"text":"It lives here now. Give it a name.","tone":"funny","add":{"craft":1,"fit":7},"sets":"laughed","then":"name"},
-   {"text":"Do you not have people for that?","tone":"safe","add":{"craft":-2,"fit":-7,"nerve":-2},"then":"people"} ]},
-  "cat": {"who":"b","say":"... Turn, turn, now it is purring ... Through! Gerard! It is THROUGH! We have been standing here since Wednesday!","do":"laugh","shot":"wide"},
-  "measure": {"who":"a","say":"Yes. He. Twice. He measured the corner, and it is an excellent corner. Nobody had measured the sofa.","do":"think","shot":"close"},
-  "name": {"who":"b","say":"Ludovico. The lady on the first floor already says good morning to him.","do":"laugh","shot":"close"},
-  "people": {"who":"a","say":"Yes. You are holding the other end of him.","do":"coffee","shot":"close"} } },
- "case": { "goal": {"text":"Find a bed for two people tonight","flag":"bed"}, "nodes": {
-  "q": {"who":"a","say":"Twelve o'clock. The engineer in the flat should have gone at eleven. She writes: \"My flight is cancelled, may I stay until tomorrow?\" At three somebody new is standing there, with two suitcases. What now?","do":"phone","shot":"close","seconds":18,"options": [
-   {"text":"The empty line in the calendar. The new one goes there tonight, and tomorrow we carry the suitcases across.","tone":"bold","secret":"h_spare","add":{"craft":9,"fit":3,"nerve":3},"sets":["bed","homework"],"then":"spare"},
-   {"text":"Ring both of them now. Whoever knows at noon can still choose. Whoever finds out at three can only be angry.","tone":"honest","add":{"craft":8,"fit":5},"sets":"bed","then":"both"},
-   {"text":"She has to leave. Eleven is eleven.","tone":"safe","add":{"craft":-3,"fit":-7,"nerve":-2},"then":"eleven"},
-   {"text":"Do not answer, and hope for the airline.","tone":"bluff","add":{"craft":-7,"fit":-3,"nerve":-3},"then":"hope"} ]},
-  "spare": {"who":"a","say":"Every accountant wants to take that line away from me. And every accountant has been glad about it once, privately.","do":"nod","shot":"close"},
-  "both": {"who":"b","say":"The new one said: \"Then I will have a paella and come at eight.\" He was happy! The bad thing is never the bed. It is the staircase.","do":"nod","shot":"close"},
-  "eleven": {"who":"b","say":"Now she is sitting on her suitcase in front of our door. In the sun. And at three the new one sits down beside her. They are talking about us.","do":"think","shot":"close"},
-  "hope": {"who":"a","say":"I tried that in my first year. The airline did not hope back.","do":"coffee","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"a","say":"The lady on the first floor has lived here for forty years. She says: they are all so nice, your people, and in spring they are gone. Who used to live there? What do you say to her?","do":"lean","shot":"over","options": [
-   {"text":"First her question, with a name, if we know it. And then I ask what she would need, so that it is still her house.","tone":"honest","add":{"craft":4,"fit":8},"then":"name2"},
-   {"text":"That she is right to ask. And I would like to know from you how many flats in one house are too many.","tone":"bold","add":{"craft":3,"fit":1,"nerve":8},"then":"many"},
-   {"text":"That everything is perfectly legal.","tone":"safe","add":{"craft":-2,"fit":-8,"nerve":-2},"then":"legal"},
-   {"text":"That Ludovico is staying.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"stays"} ]},
-  "name2": {"who":"b","say":"She told us: a tailor. He sang on the stairs. Since then the new ones get a note: \"First floor, Montserrat. Say hello, she knows everything.\"","do":"nod","shot":"close"},
-  "many": {"who":"a","say":"... I have a number in my head. I have never said it aloud, not even in here. Come, sit closer.","do":"think","shot":"close"},
-  "legal": {"who":"a","say":"That is the answer to a different question. She did not ask whether we may. She asked who lives here.","do":"think","shot":"close"},
-  "stays": {"who":"b","say":"That did in fact comfort her a little.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"b","say":"Questions! And please sit down on him, he has to be broken in.","do":"sit","shot":"two","options": [
-   {"text":"Which lamp was it? The yellow one, with the tears.","tone":"honest","secret":"h_guest","add":{"craft":1,"fit":9},"sets":["asked","homework"],"then":"lamp"},
-   {"text":"Is there a corkscrew in every flat by now?","tone":"funny","secret":"h_cork","add":{"craft":5,"fit":7},"sets":["asked","laughed","homework"],"then":"cork"},
-   {"text":"What is the sofa like without its feet?","tone":"funny","secret":"h_sofa","add":{"craft":2,"fit":7,"nerve":1},"sets":["asked","laughed","homework"],"then":"feet"},
-   {"text":"What do you leave out of a flat on purpose?","tone":"honest","add":{"craft":7,"fit":3,"nerve":1},"sets":"asked","then":"leave"},
-   {"text":"Could I live in one of them?","tone":"safe","add":{"craft":-3,"fit":-2,"nerve":-2},"then":"live"} ]},
-  "lamp": {"who":"b","say":"From the flea market at Encants, eight euros. I almost did not buy it. Next to it stands a chair for four hundred, and nobody has ever cried over the chair.","do":"nod","shot":"close"},
-  "cork": {"who":"a","say":"Two. The first one always moves out with somebody. We have worked out that by now we have equipped half of Copenhagen.","do":"laugh","shot":"close"},
-  "feet": {"who":"b","say":"Eleven centimetres lower. One sits down, and goes on sitting down for a while.","do":"laugh","shot":"close"},
-  "leave": {"who":"b","say":"One empty shelf. In every flat. A person comes with two suitcases, and with one thing that has to stand somewhere. On the last day the shelf is what I look at first.","do":"nod","shot":"close"},
-  "live": {"who":"a","say":"That is how it began for him. He wanted to stay for three months.","do":"laugh","shot":"close"} } },
- "hired": [{"who":"a","say":"Hold out your hand. No, flat. This one is for downstairs, this one for upstairs, and nobody knows what this one is for. Yes. You are moving in."},{"who":"b","say":"I have left one shelf empty for you. On the left, by the window. What you put on it is your business."}],
+  {
+   "id": "h_cork",
+   "where": "poster",
+   "text": "\"Corkscrew, please.\" Under it a chart: what people ask for in the first night. Wi-Fi, 1. Corkscrew, 2. \"How does one turn the shower off?\", 3."
+  },
+  {
+   "id": "h_spare",
+   "where": "demo",
+   "text": "A calendar of flats on the screen, a colourful wall without gaps. Only one line is empty, and on it is written: \"Do NOT rent. Ever. For the evening when everything goes wrong. G.\""
+  },
+  {
+   "id": "h_sofa",
+   "where": "desk",
+   "text": "Isaac at the desk: \"The sofa in the entrance does not go into the lift. And not into the stairs. Matteo measured it. He measured it without the feet.\""
+  },
+  {
+   "id": "h_guest",
+   "where": "bar",
+   "text": "At the bar somebody is reading from a guest book: \"I came for three months and I cried twice, once on arriving and once on leaving. Thank you for the yellow lamp.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Ah, good, arms! Take that end, please. No, lower. On three. It has to go round this corner. It is not going round this corner. Ideas?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Take off the feet. Then stand it up, and turn it like a very big cat.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "fit": 3,
+       "nerve": 3
+      },
+      "then": "cat"
+     },
+     {
+      "text": "Put it down first. Has anybody measured the corner?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 4
+      },
+      "then": "measure"
+     },
+     {
+      "text": "It lives here now. Give it a name.",
+      "tone": "funny",
+      "add": {
+       "craft": 1,
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "name"
+     },
+     {
+      "text": "Do you not have people for that?",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "people"
+     }
+    ]
+   },
+   "cat": {
+    "who": "b",
+    "say": "... Turn, turn, now it is purring ... Through! Gerard! It is THROUGH! We have been standing here since Wednesday!",
+    "do": "laugh",
+    "shot": "wide"
+   },
+   "measure": {
+    "who": "a",
+    "say": "Yes. He. Twice. He measured the corner, and it is an excellent corner. Nobody had measured the sofa.",
+    "do": "think",
+    "shot": "close"
+   },
+   "name": {
+    "who": "b",
+    "say": "Ludovico. The lady on the first floor already says good morning to him.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "people": {
+    "who": "a",
+    "say": "Yes. You are holding the other end of him.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find a bed for two people tonight",
+   "flag": "bed"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Twelve o'clock. The engineer in the flat should have gone at eleven. She writes: \"My flight is cancelled, may I stay until tomorrow?\" At three somebody new is standing there, with two suitcases. What now?",
+    "do": "phone",
+    "shot": "close",
+    "seconds": 18,
+    "options": [
+     {
+      "text": "The empty line in the calendar. The new one goes there tonight, and tomorrow we carry the suitcases across.",
+      "tone": "bold",
+      "secret": "h_spare",
+      "add": {
+       "craft": 9,
+       "fit": 3,
+       "nerve": 3
+      },
+      "sets": [
+       "bed",
+       "homework"
+      ],
+      "then": "spare"
+     },
+     {
+      "text": "Ring both of them now. Whoever knows at noon can still choose. Whoever finds out at three can only be angry.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 5
+      },
+      "sets": "bed",
+      "then": "both"
+     },
+     {
+      "text": "She has to leave. Eleven is eleven.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "eleven"
+     },
+     {
+      "text": "Do not answer, and hope for the airline.",
+      "tone": "bluff",
+      "add": {
+       "craft": -7,
+       "fit": -3,
+       "nerve": -3
+      },
+      "then": "hope"
+     }
+    ]
+   },
+   "spare": {
+    "who": "a",
+    "say": "Every accountant wants to take that line away from me. And every accountant has been glad about it once, privately.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "both": {
+    "who": "b",
+    "say": "The new one said: \"Then I will have a paella and come at eight.\" He was happy! The bad thing is never the bed. It is the staircase.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "eleven": {
+    "who": "b",
+    "say": "Now she is sitting on her suitcase in front of our door. In the sun. And at three the new one sits down beside her. They are talking about us.",
+    "do": "think",
+    "shot": "close"
+   },
+   "hope": {
+    "who": "a",
+    "say": "I tried that in my first year. The airline did not hope back.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The lady on the first floor has lived here for forty years. She says: they are all so nice, your people, and in spring they are gone. Who used to live there? What do you say to her?",
+    "do": "lean",
+    "shot": "over",
+    "options": [
+     {
+      "text": "First her question, with a name, if we know it. And then I ask what she would need, so that it is still her house.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 8
+      },
+      "then": "name2"
+     },
+     {
+      "text": "That she is right to ask. And I would like to know from you how many flats in one house are too many.",
+      "tone": "bold",
+      "add": {
+       "craft": 3,
+       "fit": 1,
+       "nerve": 8
+      },
+      "then": "many"
+     },
+     {
+      "text": "That everything is perfectly legal.",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -8,
+       "nerve": -2
+      },
+      "then": "legal"
+     },
+     {
+      "text": "That Ludovico is staying.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "stays"
+     }
+    ]
+   },
+   "name2": {
+    "who": "b",
+    "say": "She told us: a tailor. He sang on the stairs. Since then the new ones get a note: \"First floor, Montserrat. Say hello, she knows everything.\"",
+    "do": "nod",
+    "shot": "close"
+   },
+   "many": {
+    "who": "a",
+    "say": "... I have a number in my head. I have never said it aloud, not even in here. Come, sit closer.",
+    "do": "think",
+    "shot": "close"
+   },
+   "legal": {
+    "who": "a",
+    "say": "That is the answer to a different question. She did not ask whether we may. She asked who lives here.",
+    "do": "think",
+    "shot": "close"
+   },
+   "stays": {
+    "who": "b",
+    "say": "That did in fact comfort her a little.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Questions! And please sit down on him, he has to be broken in.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Which lamp was it? The yellow one, with the tears.",
+      "tone": "honest",
+      "secret": "h_guest",
+      "add": {
+       "craft": 1,
+       "fit": 9
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "lamp"
+     },
+     {
+      "text": "Is there a corkscrew in every flat by now?",
+      "tone": "funny",
+      "secret": "h_cork",
+      "add": {
+       "craft": 5,
+       "fit": 7
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "cork"
+     },
+     {
+      "text": "What is the sofa like without its feet?",
+      "tone": "funny",
+      "secret": "h_sofa",
+      "add": {
+       "craft": 2,
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "feet"
+     },
+     {
+      "text": "What do you leave out of a flat on purpose?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3,
+       "nerve": 1
+      },
+      "sets": "asked",
+      "then": "leave"
+     },
+     {
+      "text": "Could I live in one of them?",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -2,
+       "nerve": -2
+      },
+      "then": "live"
+     }
+    ]
+   },
+   "lamp": {
+    "who": "b",
+    "say": "From the flea market at Encants, eight euros. I almost did not buy it. Next to it stands a chair for four hundred, and nobody has ever cried over the chair.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cork": {
+    "who": "a",
+    "say": "Two. The first one always moves out with somebody. We have worked out that by now we have equipped half of Copenhagen.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "feet": {
+    "who": "b",
+    "say": "Eleven centimetres lower. One sits down, and goes on sitting down for a while.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "leave": {
+    "who": "b",
+    "say": "One empty shelf. In every flat. A person comes with two suitcases, and with one thing that has to stand somewhere. On the last day the shelf is what I look at first.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "live": {
+    "who": "a",
+    "say": "That is how it began for him. He wanted to stay for three months.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Hold out your hand. No, flat. This one is for downstairs, this one for upstairs, and nobody knows what this one is for. Yes. You are moving in."
+  },
+  {
+   "who": "b",
+   "say": "I have left one shelf empty for you. On the left, by the window. What you put on it is your business."
+  }
+ ],
  "failed": {
-  "craft": {"who":"a","say":"I have to cancel. You wanted to solve it at three o'clock, and at three it is no longer a problem, it is a scene. Plan somebody's day of moving, hour by hour. Then ring again.","why":"They liked you, but you noticed the clock too late."},
-  "fit": {"who":"b","say":"No. You know how it works, from A to Z. But somebody gets here at night, alone, in a strange city, and looks for the light switch. I did not hear about the light switch.","why":"They trust you with the calendar. They missed the person looking for the light switch."},
-  "nerve": {"who":"a","say":"Not now. At noon somebody has to decide who sleeps where, and it will be wrong for one of the two. You wanted it to be right for both, until a quarter to three.","why":"They found you considerate, but you did not want to disappoint anyone, and so nobody had a bed."} },
+  "craft": {
+   "who": "a",
+   "say": "I have to cancel. You wanted to solve it at three o'clock, and at three it is no longer a problem, it is a scene. Plan somebody's day of moving, hour by hour. Then ring again.",
+   "why": "They liked you, but you noticed the clock too late."
+  },
+  "fit": {
+   "who": "b",
+   "say": "No. You know how it works, from A to Z. But somebody gets here at night, alone, in a strange city, and looks for the light switch. I did not hear about the light switch.",
+   "why": "They trust you with the calendar. They missed the person looking for the light switch."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Not now. At noon somebody has to decide who sleeps where, and it will be wrong for one of the two. You wanted it to be right for both, until a quarter to three.",
+   "why": "They found you considerate, but you did not want to disappoint anyone, and so nobody had a bed."
+  }
+ },
  "jobs": [],
- "open": ["operations","customers","design"]
+ "open": [
+  "operations",
+  "customers",
+  "design"
+ ],
+ "color": "#24364f"
 }

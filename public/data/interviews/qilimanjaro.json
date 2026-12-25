@@ -1,65 +1,451 @@
 {
- "id": "qilimanjaro", "name": "Qilimanjaro", "seen": "2026-12-25", "site": "https://qilimanjaro.tech/", "room": "lab", "gift": "mug",
- "facts": ["Builds complete quantum computers, analog and digital, with fluxonium qubits (qilimanjaro.tech)","Systems for computing centres, research and teaching, and a cloud: SpeQtrum (home page)","Superconducting chips (home page)","In Sant Martí, Carrer de Veneçuela 74"],
- "slots": {"product":"the quantum chip","customer":"a computing centre in Valencia","customers":"research centres","mishap":"the fridge is cold on the one day when nobody needs it"},
+ "id": "qilimanjaro",
+ "name": "Qilimanjaro",
+ "seen": "2026-12-25",
+ "site": "https://qilimanjaro.tech/",
+ "room": "lab",
+ "gift": "mug",
+ "facts": [
+  "Builds complete quantum computers, analog and digital, with fluxonium qubits (qilimanjaro.tech)",
+  "Systems for computing centres, research and teaching, and a cloud: SpeQtrum (home page)",
+  "Superconducting chips (home page)",
+  "In Sant Martí, Carrer de Veneçuela 74"
+ ],
+ "slots": {
+  "product": "the quantum chip",
+  "customer": "a computing centre in Valencia",
+  "customers": "research centres",
+  "mishap": "the fridge is cold on the one day when nobody needs it"
+ },
  "people": {
-  "a": {"cast":"gilet_man","name":"Enric Calvet","title":"Runs the laboratory","voice":{"gender":"m","age":49,"accent":"Barcelona","mood":"whispers near the machine, sings elsewhere"}},
-  "b": {"cast":"sat-aina","name":"Paula Descamps","title":"Wires and cools the chips","voice":{"gender":"f","age":32,"accent":"Tarragona","mood":"steady hands, wry, always wears a jumper"}} },
- "receptionist": {"cast":"student_m","name":"Pep"},
- "posters": ["Please do not lean","Colder than space","Ask a thousand times"], "board": "610, 300, 90. And now?",
+  "a": {
+   "cast": "perk-tom",
+   "name": "Enric Calvet",
+   "title": "Runs the laboratory",
+   "voice": {
+    "gender": "m",
+    "age": 49,
+    "accent": "Barcelona",
+    "mood": "whispers near the machine, sings elsewhere"
+   }
+  },
+  "b": {
+   "cast": "sat-aina",
+   "name": "Paula Descamps",
+   "title": "Wires and cools the chips",
+   "voice": {
+    "gender": "f",
+    "age": 32,
+    "accent": "Tarragona",
+    "mood": "steady hands, wry, always wears a jumper"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Pep"
+ },
+ "posters": [
+  "Please do not lean",
+  "Colder than space",
+  "Ask a thousand times"
+ ],
+ "board": "610, 300, 90. And now?",
  "goals": [],
  "hints": [
-  {"id":"h_thousand","where":"poster","text":"\"Ask a thousand times.\" Beneath it a small drawing: a coin that is standing on its edge and enjoying itself. \"It is not undecided. It is asking you how often. P.\""},
-  {"id":"h_screw","where":"demo","text":"A film, speeded up: a golden chandelier made of tubes goes into a big white can. Forty-one screws. At number forty the film stops, and somebody walks out of the picture. \"Where is forty-one?\""},
-  {"id":"h_song","where":"desk","text":"Pep at the desk: \"If you hear singing, it is Enric, and it has worked. If you hear nothing, please walk on tiptoe.\""},
-  {"id":"h_lift","where":"bar","text":"At the bar somebody is telling a story: \"The neighbour in the lift asks Paula every morning: 'And, does it calculate already?' She has forty answers. He gives marks.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"b","say":"Not so close, please, and do not lean on it. In there it is colder than out in space. It has been cooling for two days, and there is nothing one can do but wait. What would you do?","do":"point","shot":"wide","options": [
-   {"text":"Plan what I ask it first. Afterwards everybody will be in a hurry.","tone":"honest","add":{"craft":8,"fit":3},"then":"plan"},
-   {"text":"Go for a very long lunch. Science needs that.","tone":"funny","add":{"craft":1,"fit":6},"sets":"laughed","then":"lunch"},
-   {"text":"Look for the mistake that we will find in two days anyway.","tone":"bold","add":{"craft":6,"nerve":5},"then":"mistake"},
-   {"text":"Turn it up a bit, so that it goes faster.","tone":"bluff","add":{"craft":-7,"nerve":-2},"then":"turn"} ]},
-  "plan": {"who":"a","say":"We write it on paper, by hand. When it is cold, one gets silly with joy. Then one needs a piece of paper.","do":"nod","shot":"close"},
-  "lunch": {"who":"b","say":"Rice takes eighteen minutes. That is the only thing around here with a reliable time.","do":"laugh","shot":"close"},
-  "mistake": {"who":"b","say":"It is a cable. It is always a cable. I just do not know yet which of the two hundred.","do":"nod","shot":"close"},
-  "turn": {"who":"a","say":"Shh. It is a fridge. One would have to turn it down. But it has heard you, and it is offended.","do":"laugh","shot":"close"} } },
- "case": { "goal": {"text":"Read the answer in three numbers","flag":"read"}, "nodes": {
-  "q": {"who":"a","say":"We ask the machine the same question a thousand times. 610 times it says A, 300 times B, 90 times C. The customer rings: \"So what is the answer? One word, please.\" What do we tell him?","do":"point","shot":"board","options": [
-   {"text":"That this is the answer: all three, with how often. And A is where he should start looking.","tone":"bold","secret":"h_thousand","add":{"craft":10,"fit":2,"nerve":3},"sets":["read","homework"],"then":"all"},
-   {"text":"A, but with the other two beside it. And that we will ask again tomorrow, to see whether it stays like that.","tone":"honest","add":{"craft":9,"fit":3},"sets":"read","then":"tomorrow"},
-   {"text":"A. The majority wins.","tone":"safe","add":{"craft":-4,"fit":-2,"nerve":-3},"then":"a"},
-   {"text":"That the machine is broken, and that he should wait.","tone":"bluff","add":{"craft":-8,"fit":-2,"nerve":-1},"then":"broken"} ]},
-  "all": {"who":"b","say":"A coin on its edge. My grandfather understood that at once. He played cards for forty years, he said: ah, it knows the odds.","do":"nod","shot":"close"},
-  "tomorrow": {"who":"a","say":"Tomorrow: 604, 311, 85. When it is roughly the same again, I sleep. When it is exactly the same again, I get very worried.","do":"laugh","shot":"close"},
-  "a": {"who":"b","say":"One word, he is happy. And in the 300 there was perhaps something that would have made him happier.","do":"think","shot":"close"},
-  "broken": {"who":"a","say":"Shh! It is right next to us. ... It took two years until it could say that at all.","do":"frown","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"b","say":"My neighbour asks me every morning in the lift: and what is it good for, your computer? He has four floors of time. What would you have told him?","do":"lean","shot":"close","options": [
-   {"text":"\"For a few questions that would take the others too long. Which ones exactly, that we are finding out.\" Then I get off.","tone":"honest","add":{"craft":7,"fit":5},"then":"few"},
-   {"text":"\"Today, for learning how to build the next one.\" It is true, and it is enough.","tone":"bold","add":{"craft":4,"fit":2,"nerve":7},"then":"next"},
-   {"text":"That it will change everything.","tone":"safe","add":{"craft":-3,"fit":-6,"nerve":-1},"then":"everything"},
-   {"text":"Answer number forty-one: \"It cools very well.\"","tone":"funny","secret":"h_lift","add":{"craft":2,"fit":8},"sets":["laughed","homework"],"then":"cools"} ]},
-  "few": {"who":"b","say":"He would give that a seven. He never gives more than a seven. He used to be a teacher, chemistry.","do":"laugh","shot":"close"},
-  "next": {"who":"a","say":"That is how it was with aeroplanes, too. The first one flew shorter than the wings of a big one are long. And nobody asked it for a timetable.","do":"nod","shot":"close"},
-  "everything": {"who":"b","say":"He says \"I see\" to that. And then he presses the button for his own floor again, although it is lit.","do":"think","shot":"close"},
-  "cools": {"who":"b","say":"He gave me an eight for that on Friday! How do you know ... Is he here? Is he at the bar?","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"a","say":"Now, quietly, your questions. It will be cold by five o'clock.","do":"sit","shot":"two","options": [
-   {"text":"Where was screw number forty-one?","tone":"funny","secret":"h_screw","add":{"craft":4,"fit":8},"sets":["asked","laughed","homework"],"then":"screw"},
-   {"text":"What do you sing when it works?","tone":"honest","secret":"h_song","add":{"craft":1,"fit":9,"nerve":1},"sets":["asked","homework"],"then":"song"},
-   {"text":"What has nobody in your trade solved yet, including you?","tone":"bold","add":{"craft":6,"nerve":5},"sets":"asked","then":"unsolved"},
-   {"text":"How do you notice that a result is too beautiful?","tone":"honest","add":{"craft":8,"fit":2,"nerve":1},"sets":"asked","then":"beautiful"},
-   {"text":"How many qubits do you have?","tone":"safe","add":{"craft":-1,"fit":-5,"nerve":-2},"then":"many"} ]},
-  "screw": {"who":"b","say":"In my jumper. In the sleeve. We had opened everything up again. Two days. I now wear short sleeves for the last ten screws, and I freeze.","do":"laugh","shot":"close"},
-  "song": {"who":"a","say":"\"L'hora dels adéus.\" I know, it is for farewells. But I am saying goodbye to the week before.","do":"laugh","shot":"close"},
-  "unsolved": {"who":"a","say":"How to stop it forgetting. It knows something wonderful, and a blink later it is gone. I have an uncle like that, but he has the whole day.","do":"think","shot":"close"},
-  "beautiful": {"who":"b","say":"When Enric already starts to hum. Then I pull out one cable. If it stays beautiful, it was not the chip.","do":"nod","shot":"close"},
-  "many": {"who":"b","say":"That is on the website, with a nice photo. Ask me how long they last. That is the question that hurts.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"Yes. ... Very quietly: yes. It is four minutes to five, I am not allowed to be loud. Inside I am being extremely loud."},{"who":"b","say":"He is singing. Do you hear that? It is cold. Come, quickly. And put on a jumper, you belong to this now."}],
+  {
+   "id": "h_thousand",
+   "where": "poster",
+   "text": "\"Ask a thousand times.\" Beneath it a small drawing: a coin that is standing on its edge and enjoying itself. \"It is not undecided. It is asking you how often. P.\""
+  },
+  {
+   "id": "h_screw",
+   "where": "demo",
+   "text": "A film, speeded up: a golden chandelier made of tubes goes into a big white can. Forty-one screws. At number forty the film stops, and somebody walks out of the picture. \"Where is forty-one?\""
+  },
+  {
+   "id": "h_song",
+   "where": "desk",
+   "text": "Pep at the desk: \"If you hear singing, it is Enric, and it has worked. If you hear nothing, please walk on tiptoe.\""
+  },
+  {
+   "id": "h_lift",
+   "where": "bar",
+   "text": "At the bar somebody is telling a story: \"The neighbour in the lift asks Paula every morning: 'And, does it calculate already?' She has forty answers. He gives marks.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Not so close, please, and do not lean on it. In there it is colder than out in space. It has been cooling for two days, and there is nothing one can do but wait. What would you do?",
+    "do": "point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Plan what I ask it first. Afterwards everybody will be in a hurry.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 3
+      },
+      "then": "plan"
+     },
+     {
+      "text": "Go for a very long lunch. Science needs that.",
+      "tone": "funny",
+      "add": {
+       "craft": 1,
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "lunch"
+     },
+     {
+      "text": "Look for the mistake that we will find in two days anyway.",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 5
+      },
+      "then": "mistake"
+     },
+     {
+      "text": "Turn it up a bit, so that it goes faster.",
+      "tone": "bluff",
+      "add": {
+       "craft": -7,
+       "nerve": -2
+      },
+      "then": "turn"
+     }
+    ]
+   },
+   "plan": {
+    "who": "a",
+    "say": "We write it on paper, by hand. When it is cold, one gets silly with joy. Then one needs a piece of paper.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "lunch": {
+    "who": "b",
+    "say": "Rice takes eighteen minutes. That is the only thing around here with a reliable time.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "mistake": {
+    "who": "b",
+    "say": "It is a cable. It is always a cable. I just do not know yet which of the two hundred.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "turn": {
+    "who": "a",
+    "say": "Shh. It is a fridge. One would have to turn it down. But it has heard you, and it is offended.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Read the answer in three numbers",
+   "flag": "read"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "We ask the machine the same question a thousand times. 610 times it says A, 300 times B, 90 times C. The customer rings: \"So what is the answer? One word, please.\" What do we tell him?",
+    "do": "point",
+    "shot": "board",
+    "options": [
+     {
+      "text": "That this is the answer: all three, with how often. And A is where he should start looking.",
+      "tone": "bold",
+      "secret": "h_thousand",
+      "add": {
+       "craft": 10,
+       "fit": 2,
+       "nerve": 3
+      },
+      "sets": [
+       "read",
+       "homework"
+      ],
+      "then": "all"
+     },
+     {
+      "text": "A, but with the other two beside it. And that we will ask again tomorrow, to see whether it stays like that.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "read",
+      "then": "tomorrow"
+     },
+     {
+      "text": "A. The majority wins.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -2,
+       "nerve": -3
+      },
+      "then": "a"
+     },
+     {
+      "text": "That the machine is broken, and that he should wait.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8,
+       "fit": -2,
+       "nerve": -1
+      },
+      "then": "broken"
+     }
+    ]
+   },
+   "all": {
+    "who": "b",
+    "say": "A coin on its edge. My grandfather understood that at once. He played cards for forty years, he said: ah, it knows the odds.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "tomorrow": {
+    "who": "a",
+    "say": "Tomorrow: 604, 311, 85. When it is roughly the same again, I sleep. When it is exactly the same again, I get very worried.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "a": {
+    "who": "b",
+    "say": "One word, he is happy. And in the 300 there was perhaps something that would have made him happier.",
+    "do": "think",
+    "shot": "close"
+   },
+   "broken": {
+    "who": "a",
+    "say": "Shh! It is right next to us. ... It took two years until it could say that at all.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "My neighbour asks me every morning in the lift: and what is it good for, your computer? He has four floors of time. What would you have told him?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "\"For a few questions that would take the others too long. Which ones exactly, that we are finding out.\" Then I get off.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 5
+      },
+      "then": "few"
+     },
+     {
+      "text": "\"Today, for learning how to build the next one.\" It is true, and it is enough.",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "fit": 2,
+       "nerve": 7
+      },
+      "then": "next"
+     },
+     {
+      "text": "That it will change everything.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -6,
+       "nerve": -1
+      },
+      "then": "everything"
+     },
+     {
+      "text": "Answer number forty-one: \"It cools very well.\"",
+      "tone": "funny",
+      "secret": "h_lift",
+      "add": {
+       "craft": 2,
+       "fit": 8
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "cools"
+     }
+    ]
+   },
+   "few": {
+    "who": "b",
+    "say": "He would give that a seven. He never gives more than a seven. He used to be a teacher, chemistry.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "next": {
+    "who": "a",
+    "say": "That is how it was with aeroplanes, too. The first one flew shorter than the wings of a big one are long. And nobody asked it for a timetable.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "everything": {
+    "who": "b",
+    "say": "He says \"I see\" to that. And then he presses the button for his own floor again, although it is lit.",
+    "do": "think",
+    "shot": "close"
+   },
+   "cools": {
+    "who": "b",
+    "say": "He gave me an eight for that on Friday! How do you know ... Is he here? Is he at the bar?",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now, quietly, your questions. It will be cold by five o'clock.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Where was screw number forty-one?",
+      "tone": "funny",
+      "secret": "h_screw",
+      "add": {
+       "craft": 4,
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "screw"
+     },
+     {
+      "text": "What do you sing when it works?",
+      "tone": "honest",
+      "secret": "h_song",
+      "add": {
+       "craft": 1,
+       "fit": 9,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "song"
+     },
+     {
+      "text": "What has nobody in your trade solved yet, including you?",
+      "tone": "bold",
+      "add": {
+       "craft": 6,
+       "nerve": 5
+      },
+      "sets": "asked",
+      "then": "unsolved"
+     },
+     {
+      "text": "How do you notice that a result is too beautiful?",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 2,
+       "nerve": 1
+      },
+      "sets": "asked",
+      "then": "beautiful"
+     },
+     {
+      "text": "How many qubits do you have?",
+      "tone": "safe",
+      "add": {
+       "craft": -1,
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "many"
+     }
+    ]
+   },
+   "screw": {
+    "who": "b",
+    "say": "In my jumper. In the sleeve. We had opened everything up again. Two days. I now wear short sleeves for the last ten screws, and I freeze.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "song": {
+    "who": "a",
+    "say": "\"L'hora dels adéus.\" I know, it is for farewells. But I am saying goodbye to the week before.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "unsolved": {
+    "who": "a",
+    "say": "How to stop it forgetting. It knows something wonderful, and a blink later it is gone. I have an uncle like that, but he has the whole day.",
+    "do": "think",
+    "shot": "close"
+   },
+   "beautiful": {
+    "who": "b",
+    "say": "When Enric already starts to hum. Then I pull out one cable. If it stays beautiful, it was not the chip.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "many": {
+    "who": "b",
+    "say": "That is on the website, with a nice photo. Ask me how long they last. That is the question that hurts.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes. ... Very quietly: yes. It is four minutes to five, I am not allowed to be loud. Inside I am being extremely loud."
+  },
+  {
+   "who": "b",
+   "say": "He is singing. Do you hear that? It is cold. Come, quickly. And put on a jumper, you belong to this now."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"For now it is a no. You wanted one answer, and there were three, and they were all speaking to you. Toss a coin a hundred times tonight, and write everything down. Not only heads.","why":"They liked you, but you threw away two thirds of the answer."},
-  "fit": {"who":"a","say":"I am saying this quietly: I do not think so. You know a great deal. But here one waits together, for days, over rice. You kept looking at the door.","why":"They respect what you know. They could not imagine waiting two days beside you."},
-  "nerve": {"who":"b","say":"No. A customer wants one word, a minister wants a miracle, and you have to say \"not yet\" to both. You said \"of course\" twice. I counted.","why":"They liked your courtesy, but you said \"of course\" where \"not yet\" was true."} },
+  "craft": {
+   "who": "b",
+   "say": "For now it is a no. You wanted one answer, and there were three, and they were all speaking to you. Toss a coin a hundred times tonight, and write everything down. Not only heads.",
+   "why": "They liked you, but you threw away two thirds of the answer."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I am saying this quietly: I do not think so. You know a great deal. But here one waits together, for days, over rice. You kept looking at the door.",
+   "why": "They respect what you know. They could not imagine waiting two days beside you."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "No. A customer wants one word, a minister wants a miracle, and you have to say \"not yet\" to both. You said \"of course\" twice. I counted.",
+   "why": "They liked your courtesy, but you said \"of course\" where \"not yet\" was true."
+  }
+ },
  "jobs": [],
- "open": ["science","hardware","software"]
+ "open": [
+  "science",
+  "hardware",
+  "software"
+ ],
+ "color": "#d94167"
 }

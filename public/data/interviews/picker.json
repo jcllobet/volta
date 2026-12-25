@@ -1,65 +1,445 @@
 {
- "id": "picker", "name": "picker", "seen": "2026-12-25", "site": "https://www.pickerexpress.com/", "room": "factory", "gift": "cap",
- "facts": ["Connects shops with the couriers of more than ten delivery firms in one panel (pickerexpress.com)","For restaurants, pharmacies, supermarkets and online shops (pickerexpress.com)","Cash on delivery, live tracking, and help for shops with couriers of their own (pickerexpress.com)","Aims at a courier in under 60 seconds and a delivery in under 30 minutes (pickerexpress.com)"],
- "slots": { "product":"the button that calls a courier","customer":"a pharmacy that is open all night","customers":"shops that deliver","mishap":"two couriers turn up for one pizza" },
+ "id": "picker",
+ "name": "picker",
+ "seen": "2026-12-25",
+ "site": "https://www.pickerexpress.com/",
+ "room": "factory",
+ "gift": "cap",
+ "facts": [
+  "Connects shops with the couriers of more than ten delivery firms in one panel (pickerexpress.com)",
+  "For restaurants, pharmacies, supermarkets and online shops (pickerexpress.com)",
+  "Cash on delivery, live tracking, and help for shops with couriers of their own (pickerexpress.com)",
+  "Aims at a courier in under 60 seconds and a delivery in under 30 minutes (pickerexpress.com)"
+ ],
+ "slots": {
+  "product": "the button that calls a courier",
+  "customer": "a pharmacy that is open all night",
+  "customers": "shops that deliver",
+  "mishap": "two couriers turn up for one pizza"
+ },
  "people": {
-  "a": { "cast":"eng_man","name":"Xavi Gual","title":"Runs the control room","voice":{"gender":"m","age":38,"accent":"Mollet","mood":"wide awake, speaks in telegrams, kind"} },
-  "b": { "cast":"mum","name":"Daniela Giraldo","title":"Talks lost couriers home","voice":{"gender":"f","age":47,"accent":"Medellín, long in Barcelona","mood":"calm on the radio, knows every short cut"} } },
- "receptionist": { "cast":"office_woman","name":"Clara" },
- "posters": ["Exact change is love","Blue gate. Not green.","60 s. Go."], "board": "Cheap, fast, or close by?",
+  "a": {
+   "cast": "eng_man",
+   "name": "Xavi Gual",
+   "title": "Runs the control room",
+   "voice": {
+    "gender": "m",
+    "age": 38,
+    "accent": "Mollet",
+    "mood": "wide awake, speaks in telegrams, kind"
+   }
+  },
+  "b": {
+   "cast": "mum",
+   "name": "Daniela Giraldo",
+   "title": "Talks lost couriers home",
+   "voice": {
+    "gender": "f",
+    "age": 47,
+    "accent": "Medellín, long in Barcelona",
+    "mood": "calm on the radio, knows every short cut"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Clara"
+ },
+ "posters": [
+  "Exact change is love",
+  "Blue gate. Not green.",
+  "60 s. Go."
+ ],
+ "board": "Cheap, fast, or close by?",
  "goals": [],
  "hints": [
-  { "id":"h_gate","where":"poster","text":"\"Blue gate. Not green.\" Below, a printed message from a customer: \"It is the green gate. We have painted it. Sorry. It used to be blue.\"" },
-  { "id":"h_coins","where":"bar","text":"A colleague is counting coins into little bags: \"Every bag nine euros and forty cents. Daniela says: a courier with change is a courier with friends.\"" },
-  { "id":"h_voice","where":"desk","text":"Clara at the desk: \"When a courier is lost, Daniela does not say left or right. She asks: what can you smell? In this way she once found somebody next to a bakery.\"" },
-  { "id":"h_empty","where":"demo","text":"A map with three colours of dots, three fleets. One corner of the city is completely empty. A sticker: \"Here Xavi rang up a cousin with a van. Twice.\"" } ],
- "hello": { "nodes": {
-  "q": { "who":"a","say":"Sit. Pharmacy, urgent, two streets away. Three fleets: one is cheap, one is fast, one is standing round the corner having a cigarette. You have ten seconds, and I am already at eight. Who?","do":"point","shot":"screen","seconds":12, "options": [
-   { "text":"The one round the corner. Close by beats fast, and he is finished with the cigarette by then.","tone":"honest","add":{"craft":7,"fit":2},"then":"corner" },
-   { "text":"All three get asked, and whoever says yes first goes. Then I do not have to guess.","tone":"bold","add":{"craft":5,"nerve":4},"then":"all" },
-   { "text":"Me. Give me the bag. Is the gate blue or green?","tone":"funny","secret":"h_gate","add":{"craft":2,"fit":7,"nerve":1},"sets":["laughed","homework"],"then":"gate" },
-   { "text":"That would need to be evaluated.","tone":"safe","add":{"craft":-5,"fit":-1,"nerve":-3},"then":"eval" }] },
-  "corner": { "who":"b","say":"Right. \"Fast\" is standing in a traffic jam, and \"cheap\" has not even got up. Close by has always been the best technology.","do":"laugh","shot":"close" },
-  "all": { "who":"a","say":"That is what we do. In under a minute. But you must also tell the other two that it is over. Otherwise three of them are standing there. We have had that, too. With one aspirin.","do":"laugh","shot":"close" },
-  "gate": { "who":"b","say":"Green! It has been green since May! ... Xavi, somebody who asks about the gate. I am moved.","do":"laugh","shot":"close" },
-  "eval": { "who":"a","say":"Beep. Time is up. The pharmacy has rung somebody else.","do":"frown","shot":"close" } } },
- "case": { "goal": { "text":"Bring the change to the door","flag":"why" }, "nodes": {
-  "q": { "who":"b","say":"A courier at the door with noodles, sixteen euros eighty, cash. The customer has a fifty. The courier has no change. They look at each other, and the noodles are getting cold. Where was the mistake?","do":"think","shot":"close", "options": [
-   { "text":"When it was ordered. Somebody should have asked: what are you going to pay with?","tone":"honest","add":{"craft":9,"fit":2},"sets":"why","then":"order" },
-   { "text":"Two of them. Ask what they pay with, and give every courier a bag of change in the morning.","tone":"bold","secret":"h_coins","add":{"craft":9,"fit":3},"sets":["why","homework"],"then":"bag" },
-   { "text":"With the customer. One should have the exact money.","tone":"safe","add":{"craft":-4,"fit":-5},"then":"customer" },
-   { "text":"With the noodles. A pizza stays warm for longer.","tone":"funny","add":{"fit":4},"sets":"laughed","then":"noodles" }] },
-  "order": { "who":"a","say":"One line in the form. \"I pay with a fifty.\" Since we have had that one, eleven fewer calls every evening. The best line I have ever written, and it is not even code.","do":"nod","shot":"close" },
-  "bag": { "who":"b","say":"My little bags! They smiled at me at first. Now they ask for them. One of them also has a sweet in it. I do not say which.","do":"laugh","shot":"close" },
-  "customer": { "who":"b","say":"Then ring at my door at ten in the evening and tell me that. With cold noodles.","do":"frown","shot":"close" },
-  "noodles": { "who":"a","say":"That was seriously a proposal once. In writing. With a temperature curve.","do":"laugh","shot":"close" } } },
- "doubt": { "nodes": {
-  "q": { "who":"a","say":"Think it through. Here the shop. There the couriers. We are in the middle. If the two of them simply rang each other up, who would still need us? I think about that in the shower.","do":"lean","shot":"two", "options": [
-   { "text":"Nobody, on a quiet afternoon. But on Friday at nine, when the first three say no, somebody has to know the fourth.","tone":"honest","add":{"craft":7,"fit":3},"then":"friday" },
-   { "text":"Let them. If they come back all the same, you know that you are worth it.","tone":"bold","add":{"craft":1,"nerve":7},"then":"let" },
-   { "text":"Ask the corner without any dots. There somebody rang a cousin with a van. No list can do that.","tone":"honest","secret":"h_empty","add":{"craft":3,"fit":6},"sets":"homework","then":"cousin" },
-   { "text":"Our network is unique.","tone":"safe","add":{"fit":-5,"nerve":-4},"then":"unique" }] },
-  "friday": { "who":"b","say":"The fourth is called Nelson. He always says yes, and then he says: \"Where exactly?\"","do":"laugh","shot":"close" },
-  "let": { "who":"a","say":"One restaurant did it. Seven weeks. Then he rang: \"Xavi, I have eleven chat groups, and I no longer know my wife.\" He is back. We did not say a word.","do":"laugh","shot":"close" },
-  "cousin": { "who":"a","say":"Hey, that was an emergency! Both times! ... He now has a second van. And a logo. I am a little afraid of him.","do":"laugh","shot":"close" },
-  "unique": { "who":"b","say":"So is my handwriting. Nobody needs that either.","do":"coffee","shot":"close" } } },
- "yours": { "nodes": {
-  "q": { "who":"b","say":"Now you. Over.","do":"sit","shot":"two", "options": [
-   { "text":"What did it smell of when you found him?","tone":"honest","secret":"h_voice","add":{"craft":2,"fit":7},"sets":["asked","homework"],"then":"smell" },
-   { "text":"How do you know that a parcel has really arrived?","tone":"honest","add":{"craft":7,"fit":1},"sets":"asked","then":"arrived" },
-   { "text":"What do you do if a shop treats a courier badly?","tone":"bold","add":{"craft":1,"fit":2,"nerve":6},"sets":"asked","then":"badly" },
-   { "text":"Roger. Over.","tone":"funny","add":{"fit":4},"sets":["asked","laughed"],"then":"roger" },
-   { "text":"How long have you been on the market?","tone":"safe","add":{"fit":-4,"nerve":-3},"then":"market" }] },
-  "smell": { "who":"b","say":"Of fresh bread and petrol. There is only one street like that. I said: \"Turn round, a hundred metres, and buy yourself a roll.\" He brought me one, too.","do":"nod","shot":"close" },
-  "arrived": { "who":"a","say":"Not from the dot. The dot lies, it is on the wrong side of the street. A photo, a name, and somebody who says thank you. If the thank you is missing, I ring.","do":"nod","shot":"close" },
-  "badly": { "who":"b","say":"I ring them. Very softly. \"The young man in front of your door is called Andrés. He has been standing in the rain for ten minutes. Would you have a chair?\" So far there has always been a chair.","do":"nod","shot":"close" },
-  "roger": { "who":"b","say":"You have the voice for it! Whoever says \"over\" knows when to stop talking. That is half of the trade.","do":"laugh","shot":"close" },
-  "market": { "who":"a","say":"Long enough to know that the gate is green.","do":"coffee","shot":"close" } } },
- "hired": [ { "who":"a","say":"Accepted. Fifty-eight seconds. New record. When can you be here?" }, { "who":"b","say":"Welcome. Turn round, ten metres, second door. It smells of coffee there. That is your place. Over." } ],
+  {
+   "id": "h_gate",
+   "where": "poster",
+   "text": "\"Blue gate. Not green.\" Below, a printed message from a customer: \"It is the green gate. We have painted it. Sorry. It used to be blue.\""
+  },
+  {
+   "id": "h_coins",
+   "where": "bar",
+   "text": "A colleague is counting coins into little bags: \"Every bag nine euros and forty cents. Daniela says: a courier with change is a courier with friends.\""
+  },
+  {
+   "id": "h_voice",
+   "where": "desk",
+   "text": "Clara at the desk: \"When a courier is lost, Daniela does not say left or right. She asks: what can you smell? In this way she once found somebody next to a bakery.\""
+  },
+  {
+   "id": "h_empty",
+   "where": "demo",
+   "text": "A map with three colours of dots, three fleets. One corner of the city is completely empty. A sticker: \"Here Xavi rang up a cousin with a van. Twice.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Sit. Pharmacy, urgent, two streets away. Three fleets: one is cheap, one is fast, one is standing round the corner having a cigarette. You have ten seconds, and I am already at eight. Who?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 12,
+    "options": [
+     {
+      "text": "The one round the corner. Close by beats fast, and he is finished with the cigarette by then.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "then": "corner"
+     },
+     {
+      "text": "All three get asked, and whoever says yes first goes. Then I do not have to guess.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 4
+      },
+      "then": "all"
+     },
+     {
+      "text": "Me. Give me the bag. Is the gate blue or green?",
+      "tone": "funny",
+      "secret": "h_gate",
+      "add": {
+       "craft": 2,
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "gate"
+     },
+     {
+      "text": "That would need to be evaluated.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -1,
+       "nerve": -3
+      },
+      "then": "eval"
+     }
+    ]
+   },
+   "corner": {
+    "who": "b",
+    "say": "Right. \"Fast\" is standing in a traffic jam, and \"cheap\" has not even got up. Close by has always been the best technology.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "all": {
+    "who": "a",
+    "say": "That is what we do. In under a minute. But you must also tell the other two that it is over. Otherwise three of them are standing there. We have had that, too. With one aspirin.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "gate": {
+    "who": "b",
+    "say": "Green! It has been green since May! ... Xavi, somebody who asks about the gate. I am moved.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "eval": {
+    "who": "a",
+    "say": "Beep. Time is up. The pharmacy has rung somebody else.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Bring the change to the door",
+   "flag": "why"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A courier at the door with noodles, sixteen euros eighty, cash. The customer has a fifty. The courier has no change. They look at each other, and the noodles are getting cold. Where was the mistake?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "When it was ordered. Somebody should have asked: what are you going to pay with?",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 2
+      },
+      "sets": "why",
+      "then": "order"
+     },
+     {
+      "text": "Two of them. Ask what they pay with, and give every courier a bag of change in the morning.",
+      "tone": "bold",
+      "secret": "h_coins",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": [
+       "why",
+       "homework"
+      ],
+      "then": "bag"
+     },
+     {
+      "text": "With the customer. One should have the exact money.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -5
+      },
+      "then": "customer"
+     },
+     {
+      "text": "With the noodles. A pizza stays warm for longer.",
+      "tone": "funny",
+      "add": {
+       "fit": 4
+      },
+      "sets": "laughed",
+      "then": "noodles"
+     }
+    ]
+   },
+   "order": {
+    "who": "a",
+    "say": "One line in the form. \"I pay with a fifty.\" Since we have had that one, eleven fewer calls every evening. The best line I have ever written, and it is not even code.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bag": {
+    "who": "b",
+    "say": "My little bags! They smiled at me at first. Now they ask for them. One of them also has a sweet in it. I do not say which.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "customer": {
+    "who": "b",
+    "say": "Then ring at my door at ten in the evening and tell me that. With cold noodles.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "noodles": {
+    "who": "a",
+    "say": "That was seriously a proposal once. In writing. With a temperature curve.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Think it through. Here the shop. There the couriers. We are in the middle. If the two of them simply rang each other up, who would still need us? I think about that in the shower.",
+    "do": "lean",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Nobody, on a quiet afternoon. But on Friday at nine, when the first three say no, somebody has to know the fourth.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "then": "friday"
+     },
+     {
+      "text": "Let them. If they come back all the same, you know that you are worth it.",
+      "tone": "bold",
+      "add": {
+       "craft": 1,
+       "nerve": 7
+      },
+      "then": "let"
+     },
+     {
+      "text": "Ask the corner without any dots. There somebody rang a cousin with a van. No list can do that.",
+      "tone": "honest",
+      "secret": "h_empty",
+      "add": {
+       "craft": 3,
+       "fit": 6
+      },
+      "sets": "homework",
+      "then": "cousin"
+     },
+     {
+      "text": "Our network is unique.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -4
+      },
+      "then": "unique"
+     }
+    ]
+   },
+   "friday": {
+    "who": "b",
+    "say": "The fourth is called Nelson. He always says yes, and then he says: \"Where exactly?\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "let": {
+    "who": "a",
+    "say": "One restaurant did it. Seven weeks. Then he rang: \"Xavi, I have eleven chat groups, and I no longer know my wife.\" He is back. We did not say a word.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "cousin": {
+    "who": "a",
+    "say": "Hey, that was an emergency! Both times! ... He now has a second van. And a logo. I am a little afraid of him.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "unique": {
+    "who": "b",
+    "say": "So is my handwriting. Nobody needs that either.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you. Over.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What did it smell of when you found him?",
+      "tone": "honest",
+      "secret": "h_voice",
+      "add": {
+       "craft": 2,
+       "fit": 7
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "smell"
+     },
+     {
+      "text": "How do you know that a parcel has really arrived?",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 1
+      },
+      "sets": "asked",
+      "then": "arrived"
+     },
+     {
+      "text": "What do you do if a shop treats a courier badly?",
+      "tone": "bold",
+      "add": {
+       "craft": 1,
+       "fit": 2,
+       "nerve": 6
+      },
+      "sets": "asked",
+      "then": "badly"
+     },
+     {
+      "text": "Roger. Over.",
+      "tone": "funny",
+      "add": {
+       "fit": 4
+      },
+      "sets": [
+       "asked",
+       "laughed"
+      ],
+      "then": "roger"
+     },
+     {
+      "text": "How long have you been on the market?",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "market"
+     }
+    ]
+   },
+   "smell": {
+    "who": "b",
+    "say": "Of fresh bread and petrol. There is only one street like that. I said: \"Turn round, a hundred metres, and buy yourself a roll.\" He brought me one, too.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "arrived": {
+    "who": "a",
+    "say": "Not from the dot. The dot lies, it is on the wrong side of the street. A photo, a name, and somebody who says thank you. If the thank you is missing, I ring.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "badly": {
+    "who": "b",
+    "say": "I ring them. Very softly. \"The young man in front of your door is called Andrés. He has been standing in the rain for ten minutes. Would you have a chair?\" So far there has always been a chair.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "roger": {
+    "who": "b",
+    "say": "You have the voice for it! Whoever says \"over\" knows when to stop talking. That is half of the trade.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "market": {
+    "who": "a",
+    "say": "Long enough to know that the gate is green.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Accepted. Fifty-eight seconds. New record. When can you be here?"
+  },
+  {
+   "who": "b",
+   "say": "Welcome. Turn round, ten metres, second door. It smells of coffee there. That is your place. Over."
+  }
+ ],
  "failed": {
-  "craft": { "who":"a","say":"Not accepted. Not yet. You sent the fastest one, and the right one was the nearest. Look at a crossing for an hour, and guess who arrives first. Then come again.","why":"They liked you, but you went for speed and not for distance." },
-  "fit": { "who":"b","say":"You have a good head. But for you the dot on the map was a dot. For me it is somebody with wet feet. I cannot put you on the radio like that. It is a no.","why":"They trust your head. They missed the person in the dot." },
-  "nerve": { "who":"a","say":"Ten seconds, a decision. You had it! And then: \"Or what would you say?\" I would say that the pharmacy has hung up. Decide. Even wrongly. Then come back.","why":"You had decided, and then you asked for permission." } },
+  "craft": {
+   "who": "a",
+   "say": "Not accepted. Not yet. You sent the fastest one, and the right one was the nearest. Look at a crossing for an hour, and guess who arrives first. Then come again.",
+   "why": "They liked you, but you went for speed and not for distance."
+  },
+  "fit": {
+   "who": "b",
+   "say": "You have a good head. But for you the dot on the map was a dot. For me it is somebody with wet feet. I cannot put you on the radio like that. It is a no.",
+   "why": "They trust your head. They missed the person in the dot."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "Ten seconds, a decision. You had it! And then: \"Or what would you say?\" I would say that the pharmacy has hung up. Decide. Even wrongly. Then come back.",
+   "why": "You had decided, and then you asked for permission."
+  }
+ },
  "jobs": [],
- "open": ["operations","sales","customers"]
+ "open": [
+  "operations",
+  "sales",
+  "customers"
+ ],
+ "color": "#028bb1"
 }

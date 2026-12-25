@@ -1,72 +1,566 @@
 {
- "id": "sequra", "name": "SeQura", "seen": "2026-12-25", "site": "https://www.sequra.com/es", "room": "glass", "gift": "bag",
- "facts": ["Shoppers pay in instalments, at once or after the delivery (sequra.com)", "Three equal monthly payments without extra cost are one of the ways (sequra.com)", "More than 6,000 businesses and almost 400 employees; retail, education, eyewear, repairs and travel (careers page)", "A new Legal Operations team answers complaints, inside the area called Qustomer Resolutions (advert)"],
- "slots": { "product": "the button that splits the price", "customer": "an optician in Reus", "customers": "online shops", "mishap": "the parcel goes back and the instalment still arrives" },
+ "id": "sequra",
+ "name": "SeQura",
+ "seen": "2026-12-25",
+ "site": "https://www.sequra.com/es",
+ "room": "glass",
+ "gift": "bag",
+ "facts": [
+  "Shoppers pay in instalments, at once or after the delivery (sequra.com)",
+  "Three equal monthly payments without extra cost are one of the ways (sequra.com)",
+  "More than 6,000 businesses and almost 400 employees; retail, education, eyewear, repairs and travel (careers page)",
+  "A new Legal Operations team answers complaints, inside the area called Qustomer Resolutions (advert)"
+ ],
+ "slots": {
+  "product": "the button that splits the price",
+  "customer": "an optician in Reus",
+  "customers": "online shops",
+  "mishap": "the parcel goes back and the instalment still arrives"
+ },
  "people": {
-  "a": { "cast": "ame-giulia", "name": "Ornella Moretti", "title": "Runs the merchant side", "voice": { "gender": "f", "age": 38, "accent": "Italian", "mood": "elegant, direct, counts out loud" } },
-  "b": { "cast": "dad", "name": "Ramon Nogués", "title": "Answers the difficult letters", "voice": { "gender": "m", "age": 47, "accent": "Barcelona", "mood": "calm, kind, impossible to hurry" } } },
- "receptionist": { "cast": "office_woman", "name": "Gemma" },
- "posters": ["Three times nothing", "Read it out loud", "What did it cost?"], "board": "And if they send it back?",
+  "a": {
+   "cast": "ame-giulia",
+   "name": "Ornella Moretti",
+   "title": "Runs the merchant side",
+   "voice": {
+    "gender": "f",
+    "age": 38,
+    "accent": "Italian",
+    "mood": "elegant, direct, counts out loud"
+   }
+  },
+  "b": {
+   "cast": "dad",
+   "name": "Ramon Nogués",
+   "title": "Answers the difficult letters",
+   "voice": {
+    "gender": "m",
+    "age": 47,
+    "accent": "Barcelona",
+    "mood": "calm, kind, impossible to hurry"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Gemma"
+ },
+ "posters": [
+  "Three times nothing",
+  "Read it out loud",
+  "What did it cost?"
+ ],
+ "board": "And if they send it back?",
  "goals": [],
  "hints": [
-  { "id": "h_loud", "where": "poster", "text": "\"Read it out loud.\" Beside it a page of terms and conditions, corrected in red. In the margin: \"Ramon ran out of breath here. Two sentences, please.\"" },
-  { "id": "h_third", "where": "demo", "text": "The screen splits a pair of glasses into three payments. The last one is a cent more. An arrow: \"Somebody has to take the cent. We tell them who.\"" },
-  { "id": "h_clicks", "where": "desk", "text": "Gemma at the desk: \"Ornella times everything with her thumb. If you need four clicks for something, she looks at you as if you had put cream in the carbonara.\"" },
-  { "id": "h_letters", "where": "bar", "text": "At the bar: \"Ramon rings people up before he answers a letter. He says the real question is always in the last line, after the greeting.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "You arrive at the right moment. One ensaïmada, three people. Ramon says we cut it. I say one eats now and the others are paid back by Thursday. You decide, you are neutral.", "do": "stand point", "shot": "wide", "options": [
-   { "text": "I eat it now and pay in three crumbs, without interest.", "tone": "funny", "add": { "fit": 6, "craft": 1 }, "sets": "laughed", "then": "crumbs" },
-   { "text": "Cut it. But first tell me who paid for it.", "tone": "honest", "add": { "craft": 4, "fit": 4 }, "then": "paid" },
-   { "text": "Whoever is hungriest eats it, and signs something.", "tone": "bold", "add": { "nerve": 7 }, "then": "signs" },
-   { "text": "Oh, please, do not mind me. You two have it.", "tone": "safe", "add": { "fit": -4, "nerve": -3 }, "then": "mind" }] },
-  "crumbs": { "who": "b", "say": "And if you lose a crumb on the way? You see, Ornella, that is where my work begins.", "do": "laugh", "shot": "close" },
-  "paid": { "who": "a", "say": "I did. Nobody ever asks that. In our whole business nobody asks that until there is a problem.", "do": "nod", "shot": "close" },
-  "signs": { "who": "b", "say": "I will write it. Half a page. No, a line. I am trying to improve.", "do": "write", "shot": "close" },
-  "mind": { "who": "a", "say": "In my family that is how you lose a kitchen.", "do": "think", "shot": "close" } } },
- "case": { "goal": { "text": "Sort out the glasses", "flag": "glasses" }, "nodes": {
-  "q": { "who": "b", "say": "A letter. A man bought two pairs of glasses, in three payments, and sent one pair back. The shop has not told us yet. Tomorrow we take the second payment, for both. He writes: \"Is anybody there?\" What first?", "do": "point", "shot": "board", "seconds": 22, "options": [
-   { "text": "Hold tomorrow's payment and tell him so today. Then ask the shop about the pair that came back.", "tone": "honest", "add": { "craft": 9, "fit": 3 }, "sets": "glasses", "then": "hold" },
-   { "text": "Wait until the shop confirms it. Without that we know nothing officially.", "tone": "safe", "add": { "craft": -4, "fit": -2 }, "then": "wait" },
-   { "text": "Ring him. I would like to know what is behind \"Is anybody there?\" before I calculate anything.", "tone": "bold", "secret": "h_letters", "add": { "craft": 9, "fit": 3, "nerve": 1 }, "sets": ["glasses", "homework"], "then": "ring" },
-   { "text": "Take the payment, and refund him later. In the end it comes to the same.", "tone": "bluff", "add": { "craft": -6 }, "then": "same" }] },
-  "hold": { "who": "b", "say": "Yes. The calculation takes a minute. What people remember is the morning when the bank showed something they did not expect.", "do": "nod", "shot": "close" },
-  "wait": { "who": "a", "say": "Officially he has a pair of glasses fewer. He can see that without them.", "do": "frown", "shot": "close" },
-  "ring": { "who": "b", "say": "So somebody told you how I work. I did ring. He had written three times to an address that only sends. That was the real complaint. The glasses were by the way.", "do": "nod", "shot": "close" },
-  "same": { "who": "a", "say": "For the spreadsheet, yes. For him it is one weekend. You can count that, too.", "do": "think", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "I sell a button that makes things easier to buy. Some nights I ask myself: easier than they should be? I do not want a slogan. What do you think?", "do": "lean", "shot": "close", "options": [
-   { "text": "Sometimes, yes. So a good button also has to say no, politely, and early enough.", "tone": "bold", "add": { "nerve": 8, "craft": 2 }, "then": "no" },
-   { "text": "Adults know for themselves what they can afford.", "tone": "safe", "add": { "fit": -3, "nerve": -4 }, "then": "adults" },
-   { "text": "It depends on whether they can say afterwards what it cost, and when it ends. If they can, it helped them.", "tone": "honest", "add": { "craft": 4, "fit": 5 }, "then": "ends" },
-   { "text": "I once bought a rowing machine in one payment. The full price did not stop me either.", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "rowing" }] },
-  "no": { "who": "a", "say": "A shop does not like to hear that from me. I tell them: a sale that comes back is not a sale. Then they give me a coffee.", "do": "nod", "shot": "close" },
-  "adults": { "who": "b", "say": "I am an adult. I have three yoghurt makers.", "do": "coffee", "shot": "close" },
-  "ends": { "who": "b", "say": "The date of the last payment. It is the most beautiful line in the whole contract. I always want to make it bigger.", "do": "nod", "shot": "close" },
-  "rowing": { "who": "a", "say": "Where is it now? ... Under shirts. It is always under shirts.", "do": "laugh", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Now I am quiet and you ask. I am good at being quiet. Ornella has to practise.", "do": "sit", "shot": "two", "options": [
-   { "text": "Who pays the extra cent when a hundred is divided by three?", "tone": "funny", "secret": "h_third", "add": { "fit": 7, "craft": 2 }, "sets": ["asked", "laughed", "homework"], "then": "cent" },
-   { "text": "When did a shop last tell you that you were wrong, and it was right?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "wrong" },
-   { "text": "Do you really read the terms out loud, until you are out of breath?", "tone": "honest", "secret": "h_loud", "add": { "craft": 6, "fit": 3 }, "sets": ["asked", "homework"], "then": "breath" },
-   { "text": "What takes four clicks here and should take three?", "tone": "bold", "secret": "h_clicks", "add": { "nerve": 5, "fit": 4 }, "sets": ["asked", "homework"], "then": "four" },
-   { "text": "Is there a chance of promotion?", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "career" }] },
-  "cent": { "who": "b", "say": "The last payment. We tried the first one, and people wrote to us. In the last one nobody minds. They are so happy that it is over.", "do": "laugh", "shot": "close" },
-  "wrong": { "who": "a", "say": "An optician in Reus. \"Your page asks for the date of birth before it says hello.\" She was right. I have her sentence on my screen.", "do": "nod", "shot": "close" },
-  "breath": { "who": "b", "say": "Every time. If I have to breathe in the middle, the customer has stopped reading there. Once I needed a glass of water. We cut that page to a third.", "do": "nod", "shot": "close" },
-  "four": { "who": "a", "say": "... Booking this room. FOUR. You have made an enemy of the facilities team and a friend of me.", "do": "laugh", "shot": "two" },
-  "career": { "who": "a", "say": "There is a chance of ensaïmada. First show us how you cut it.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "We say yes. All at once, not in three parts. Although Ramon would like to read you the conditions first." }, { "who": "b", "say": "Out loud. It takes four minutes. I have practised." } ],
+  {
+   "id": "h_loud",
+   "where": "poster",
+   "text": "\"Read it out loud.\" Beside it a page of terms and conditions, corrected in red. In the margin: \"Ramon ran out of breath here. Two sentences, please.\""
+  },
+  {
+   "id": "h_third",
+   "where": "demo",
+   "text": "The screen splits a pair of glasses into three payments. The last one is a cent more. An arrow: \"Somebody has to take the cent. We tell them who.\""
+  },
+  {
+   "id": "h_clicks",
+   "where": "desk",
+   "text": "Gemma at the desk: \"Ornella times everything with her thumb. If you need four clicks for something, she looks at you as if you had put cream in the carbonara.\""
+  },
+  {
+   "id": "h_letters",
+   "where": "bar",
+   "text": "At the bar: \"Ramon rings people up before he answers a letter. He says the real question is always in the last line, after the greeting.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "You arrive at the right moment. One ensaïmada, three people. Ramon says we cut it. I say one eats now and the others are paid back by Thursday. You decide, you are neutral.",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "I eat it now and pay in three crumbs, without interest.",
+      "tone": "funny",
+      "add": {
+       "fit": 6,
+       "craft": 1
+      },
+      "sets": "laughed",
+      "then": "crumbs"
+     },
+     {
+      "text": "Cut it. But first tell me who paid for it.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 4
+      },
+      "then": "paid"
+     },
+     {
+      "text": "Whoever is hungriest eats it, and signs something.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7
+      },
+      "then": "signs"
+     },
+     {
+      "text": "Oh, please, do not mind me. You two have it.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "mind"
+     }
+    ]
+   },
+   "crumbs": {
+    "who": "b",
+    "say": "And if you lose a crumb on the way? You see, Ornella, that is where my work begins.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "paid": {
+    "who": "a",
+    "say": "I did. Nobody ever asks that. In our whole business nobody asks that until there is a problem.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "signs": {
+    "who": "b",
+    "say": "I will write it. Half a page. No, a line. I am trying to improve.",
+    "do": "write",
+    "shot": "close"
+   },
+   "mind": {
+    "who": "a",
+    "say": "In my family that is how you lose a kitchen.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Sort out the glasses",
+   "flag": "glasses"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A letter. A man bought two pairs of glasses, in three payments, and sent one pair back. The shop has not told us yet. Tomorrow we take the second payment, for both. He writes: \"Is anybody there?\" What first?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "Hold tomorrow's payment and tell him so today. Then ask the shop about the pair that came back.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "glasses",
+      "then": "hold"
+     },
+     {
+      "text": "Wait until the shop confirms it. Without that we know nothing officially.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -2
+      },
+      "then": "wait"
+     },
+     {
+      "text": "Ring him. I would like to know what is behind \"Is anybody there?\" before I calculate anything.",
+      "tone": "bold",
+      "secret": "h_letters",
+      "add": {
+       "craft": 9,
+       "fit": 3,
+       "nerve": 1
+      },
+      "sets": [
+       "glasses",
+       "homework"
+      ],
+      "then": "ring"
+     },
+     {
+      "text": "Take the payment, and refund him later. In the end it comes to the same.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "same"
+     }
+    ]
+   },
+   "hold": {
+    "who": "b",
+    "say": "Yes. The calculation takes a minute. What people remember is the morning when the bank showed something they did not expect.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "wait": {
+    "who": "a",
+    "say": "Officially he has a pair of glasses fewer. He can see that without them.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "ring": {
+    "who": "b",
+    "say": "So somebody told you how I work. I did ring. He had written three times to an address that only sends. That was the real complaint. The glasses were by the way.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "same": {
+    "who": "a",
+    "say": "For the spreadsheet, yes. For him it is one weekend. You can count that, too.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "I sell a button that makes things easier to buy. Some nights I ask myself: easier than they should be? I do not want a slogan. What do you think?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Sometimes, yes. So a good button also has to say no, politely, and early enough.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 2
+      },
+      "then": "no"
+     },
+     {
+      "text": "Adults know for themselves what they can afford.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -4
+      },
+      "then": "adults"
+     },
+     {
+      "text": "It depends on whether they can say afterwards what it cost, and when it ends. If they can, it helped them.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 5
+      },
+      "then": "ends"
+     },
+     {
+      "text": "I once bought a rowing machine in one payment. The full price did not stop me either.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "rowing"
+     }
+    ]
+   },
+   "no": {
+    "who": "a",
+    "say": "A shop does not like to hear that from me. I tell them: a sale that comes back is not a sale. Then they give me a coffee.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "adults": {
+    "who": "b",
+    "say": "I am an adult. I have three yoghurt makers.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "ends": {
+    "who": "b",
+    "say": "The date of the last payment. It is the most beautiful line in the whole contract. I always want to make it bigger.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "rowing": {
+    "who": "a",
+    "say": "Where is it now? ... Under shirts. It is always under shirts.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now I am quiet and you ask. I am good at being quiet. Ornella has to practise.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Who pays the extra cent when a hundred is divided by three?",
+      "tone": "funny",
+      "secret": "h_third",
+      "add": {
+       "fit": 7,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "cent"
+     },
+     {
+      "text": "When did a shop last tell you that you were wrong, and it was right?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "wrong"
+     },
+     {
+      "text": "Do you really read the terms out loud, until you are out of breath?",
+      "tone": "honest",
+      "secret": "h_loud",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "breath"
+     },
+     {
+      "text": "What takes four clicks here and should take three?",
+      "tone": "bold",
+      "secret": "h_clicks",
+      "add": {
+       "nerve": 5,
+       "fit": 4
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "four"
+     },
+     {
+      "text": "Is there a chance of promotion?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "career"
+     }
+    ]
+   },
+   "cent": {
+    "who": "b",
+    "say": "The last payment. We tried the first one, and people wrote to us. In the last one nobody minds. They are so happy that it is over.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "wrong": {
+    "who": "a",
+    "say": "An optician in Reus. \"Your page asks for the date of birth before it says hello.\" She was right. I have her sentence on my screen.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "breath": {
+    "who": "b",
+    "say": "Every time. If I have to breathe in the middle, the customer has stopped reading there. Once I needed a glass of water. We cut that page to a third.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "four": {
+    "who": "a",
+    "say": "... Booking this room. FOUR. You have made an enemy of the facilities team and a friend of me.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "career": {
+    "who": "a",
+    "say": "There is a chance of ensaïmada. First show us how you cut it.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "We say yes. All at once, not in three parts. Although Ramon would like to read you the conditions first."
+  },
+  {
+   "who": "b",
+   "say": "Out loud. It takes four minutes. I have practised."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "I am sorry, not today. You looked at the amount, and the answer was in the date. In our work it is nearly always the date. Go through your own bank statement line by line once. You will see what I mean.", "why": "You saw the sum and missed the order of things. They work with dates." },
-  "fit": { "who": "a", "say": "I will be quick, as with everything: no. You solved the letter, but you forgot that a person had written it. I can teach somebody instalments in a week. The other thing took Ramon twenty years.", "why": "You solved the problem well and lost the person in it." },
-  "nerve": { "who": "a", "say": "No, not yet. In front of me you gave up three good ideas in half an hour, and I am the friendly one. Our shops negotiate for a living. Come back when you hold on to one.", "why": "They liked your ideas, but you let them go too cheaply." } },
+  "craft": {
+   "who": "b",
+   "say": "I am sorry, not today. You looked at the amount, and the answer was in the date. In our work it is nearly always the date. Go through your own bank statement line by line once. You will see what I mean.",
+   "why": "You saw the sum and missed the order of things. They work with dates."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I will be quick, as with everything: no. You solved the letter, but you forgot that a person had written it. I can teach somebody instalments in a week. The other thing took Ramon twenty years.",
+   "why": "You solved the problem well and lost the person in it."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "No, not yet. In front of me you gave up three good ideas in half an hour, and I am the friendly one. Our shops negotiate for a living. Come back when you hold on to one.",
+   "why": "They liked your ideas, but you let them go too cheaply."
+  }
+ },
  "jobs": [
-  { "title": "Senior Engineering Manager (Finance)", "url": "https://sequra.recruitee.com/o/senior-engineering-manager-finance-1", "seen": "2026-12-25", "team": "Tech, hybrid in Barcelona", "family": "software", "must": ["having led engineering teams before", "still being able to judge code", "explaining technology to finance people"], "duties": ["Lead one of the two finance engineering teams", "Modernise the systems that move the money"] },
-  { "title": "Treasury Analyst", "url": "https://sequra.recruitee.com/o/treasury-analyst-1", "seen": "2026-12-25", "team": "Finance, Barcelona", "family": "finance", "must": ["three years in treasury or similar", "questioning how things are done", "attention to the detail"], "duties": ["Match bank transfers and find what is missing", "Follow up the shops that no longer work with us"] },
-  { "title": "Senior Analytics Engineer", "url": "https://sequra.recruitee.com/o/senior-analytics-engineer", "seen": "2026-12-25", "team": "Tech, Barcelona", "family": "data", "must": ["data models that run in production", "real experience with dbt", "definitions nobody can misread"], "duties": ["Make one number mean the same in every report", "Build the models that risk and finance rely on"] },
-  { "title": "Sales Manager, Education Italy", "url": "https://sequra.recruitee.com/o/sales-manager-education-italy-1", "seen": "2026-12-25", "team": "Growth, Barcelona or Italy", "family": "sales", "must": ["seven years of selling to companies", "knowing who decides in Italian education", "native Italian"], "duties": ["Sign up universities, schools and academies", "Represent EduQa at fairs and events"] },
-  { "title": "Senior Platform Engineer", "url": "https://sequra.recruitee.com/o/senior-platform-engineer", "seen": "2026-12-25", "team": "Tech, Barcelona", "family": "software", "must": ["AWS, Kubernetes and Terraform in production", "having lived through real incidents", "not waiting for a ticket"], "duties": ["Build the platform every engineer ships on", "Put agents to work on the routine tasks"] },
-  { "title": "Financial Data Analyst", "url": "https://sequra.recruitee.com/o/financial-data-analyst", "seen": "2026-12-25", "team": "Finance, Barcelona", "family": "data", "must": ["three years in financial planning", "models of cash flow and margins", "using AI tools every day"], "duties": ["Build the one source of financial truth", "Hunt down slow manual work and replace it"] },
-  { "title": "Junior Legal Operations Analyst", "url": "https://sequra.recruitee.com/o/junior-legal-operations-analyst", "seen": "2026-12-25", "team": "Customer Care, three office days in Barcelona", "family": "finance", "must": ["a law degree, finished or on the way", "very clear writing", "keeping calm with demanding customers"], "duties": ["Answer complaints before their legal deadline", "Pass the unusual cases on with a recommendation"] },
-  { "title": "Senior Product Software Engineer, Merchant Area", "url": "https://sequra.recruitee.com/o/senior-product-software-engineer-merchant-area", "seen": "2026-12-25", "team": "Tech, Barcelona", "family": "software", "must": ["seven years of production software", "being at home in backend and frontend", "curiosity about what shops need"], "duties": ["Find out with shops what is worth building", "Build it, ship it and measure it"] } ]
+  {
+   "title": "Senior Engineering Manager (Finance)",
+   "url": "https://sequra.recruitee.com/o/senior-engineering-manager-finance-1",
+   "seen": "2026-12-25",
+   "team": "Tech, hybrid in Barcelona",
+   "family": "software",
+   "must": [
+    "having led engineering teams before",
+    "still being able to judge code",
+    "explaining technology to finance people"
+   ],
+   "duties": [
+    "Lead one of the two finance engineering teams",
+    "Modernise the systems that move the money"
+   ]
+  },
+  {
+   "title": "Treasury Analyst",
+   "url": "https://sequra.recruitee.com/o/treasury-analyst-1",
+   "seen": "2026-12-25",
+   "team": "Finance, Barcelona",
+   "family": "finance",
+   "must": [
+    "three years in treasury or similar",
+    "questioning how things are done",
+    "attention to the detail"
+   ],
+   "duties": [
+    "Match bank transfers and find what is missing",
+    "Follow up the shops that no longer work with us"
+   ]
+  },
+  {
+   "title": "Senior Analytics Engineer",
+   "url": "https://sequra.recruitee.com/o/senior-analytics-engineer",
+   "seen": "2026-12-25",
+   "team": "Tech, Barcelona",
+   "family": "data",
+   "must": [
+    "data models that run in production",
+    "real experience with dbt",
+    "definitions nobody can misread"
+   ],
+   "duties": [
+    "Make one number mean the same in every report",
+    "Build the models that risk and finance rely on"
+   ]
+  },
+  {
+   "title": "Sales Manager, Education Italy",
+   "url": "https://sequra.recruitee.com/o/sales-manager-education-italy-1",
+   "seen": "2026-12-25",
+   "team": "Growth, Barcelona or Italy",
+   "family": "sales",
+   "must": [
+    "seven years of selling to companies",
+    "knowing who decides in Italian education",
+    "native Italian"
+   ],
+   "duties": [
+    "Sign up universities, schools and academies",
+    "Represent EduQa at fairs and events"
+   ]
+  },
+  {
+   "title": "Senior Platform Engineer",
+   "url": "https://sequra.recruitee.com/o/senior-platform-engineer",
+   "seen": "2026-12-25",
+   "team": "Tech, Barcelona",
+   "family": "software",
+   "must": [
+    "AWS, Kubernetes and Terraform in production",
+    "having lived through real incidents",
+    "not waiting for a ticket"
+   ],
+   "duties": [
+    "Build the platform every engineer ships on",
+    "Put agents to work on the routine tasks"
+   ]
+  },
+  {
+   "title": "Financial Data Analyst",
+   "url": "https://sequra.recruitee.com/o/financial-data-analyst",
+   "seen": "2026-12-25",
+   "team": "Finance, Barcelona",
+   "family": "data",
+   "must": [
+    "three years in financial planning",
+    "models of cash flow and margins",
+    "using AI tools every day"
+   ],
+   "duties": [
+    "Build the one source of financial truth",
+    "Hunt down slow manual work and replace it"
+   ]
+  },
+  {
+   "title": "Junior Legal Operations Analyst",
+   "url": "https://sequra.recruitee.com/o/junior-legal-operations-analyst",
+   "seen": "2026-12-25",
+   "team": "Customer Care, three office days in Barcelona",
+   "family": "finance",
+   "must": [
+    "a law degree, finished or on the way",
+    "very clear writing",
+    "keeping calm with demanding customers"
+   ],
+   "duties": [
+    "Answer complaints before their legal deadline",
+    "Pass the unusual cases on with a recommendation"
+   ]
+  },
+  {
+   "title": "Senior Product Software Engineer, Merchant Area",
+   "url": "https://sequra.recruitee.com/o/senior-product-software-engineer-merchant-area",
+   "seen": "2026-12-25",
+   "team": "Tech, Barcelona",
+   "family": "software",
+   "must": [
+    "seven years of production software",
+    "being at home in backend and frontend",
+    "curiosity about what shops need"
+   ],
+   "duties": [
+    "Find out with shops what is worth building",
+    "Build it, ship it and measure it"
+   ]
+  }
+ ],
+ "color": "#03967f"
 }

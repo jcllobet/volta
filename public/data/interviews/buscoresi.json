@@ -1,67 +1,454 @@
 {
- "id": "buscoresi", "name": "buscoresi", "seen": "2026-12-25", "site": "https://buscoresi.es/", "room": "loft", "gift": "bag",
- "facts": ["A search for university halls of residence (buscoresi.es)","The site says that it is about to be launched and collects e-mail addresses (buscoresi.es)"],
- "slots": {"product":"the search for a student room","customer":"a first-year student from Teruel","customers":"students","mishap":"the room is taken and the photograph is still online"},
+ "id": "buscoresi",
+ "name": "buscoresi",
+ "seen": "2026-12-25",
+ "site": "https://buscoresi.es/",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "A search for university halls of residence (buscoresi.es)",
+  "The site says that it is about to be launched and collects e-mail addresses (buscoresi.es)"
+ ],
+ "slots": {
+  "product": "the search for a student room",
+  "customer": "a first-year student from Teruel",
+  "customers": "students",
+  "mishap": "the room is taken and the photograph is still online"
+ },
  "people": {
-  "a": {"cast":"chore_man","name":"Ramon Subirats","title":"Runs the search","voice":{"gender":"m","age":45,"accent":"Tortosa","mood":"thoughtful, walks everywhere, good shoes"}},
-  "b": {"cast":"mum","name":"Lourdes Vilaró","title":"Rings the halls","voice":{"gender":"f","age":53,"accent":"Olot","mood":"motherly, quick, knows every warden"}} },
- "receptionist": {"cast":"office_woman","name":"Assumpta"},
- "posters": ["Who has the key?","Five minutes? Walk it","Bring your own pan"], "board": "Free from September",
+  "a": {
+   "cast": "chore_man",
+   "name": "Ramon Subirats",
+   "title": "Runs the search",
+   "voice": {
+    "gender": "m",
+    "age": 45,
+    "accent": "Tortosa",
+    "mood": "thoughtful, walks everywhere, good shoes"
+   }
+  },
+  "b": {
+   "cast": "mum",
+   "name": "Lourdes Vilaró",
+   "title": "Rings the halls",
+   "voice": {
+    "gender": "f",
+    "age": 53,
+    "accent": "Olot",
+    "mood": "motherly, quick, knows every warden"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Assumpta"
+ },
+ "posters": [
+  "Who has the key?",
+  "Five minutes? Walk it",
+  "Bring your own pan"
+ ],
+ "board": "Free from September",
  "goals": [],
  "hints": [
-  {"id":"h_yog","where":"poster","text":"\"Bring your own pan.\" Below it a photograph of an office fridge. On each single yoghurt, in careful letters: RAMON."},
-  {"id":"h_pins","where":"demo","text":"A map of the city with coloured pins. The key says: blue, own bathroom. Green, kitchen. Red, \"doors close at eleven, ask for Remedios\"."},
-  {"id":"h_cook","where":"desk","text":"Assumpta at the desk: \"Lourdes asks every student only one thing first: do you cook, or do you eat? She says that halves the city.\""},
-  {"id":"h_wall","where":"bar","text":"At the bar: \"We knock on the walls. Really. Ramon has a list: brick, plaster, and \"you can hear him thinking\".\""} ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "One moment, I have just walked in. \"Five minutes from the university\", it says about this hall. It took me twenty-two, and I walk fast. What do we write?", "do": "stand", "shot": "wide", "options": [
-   {"text":"Twenty-two. And \"uphill\", if it is uphill.","tone":"honest","add":{"craft":7,"fit":2},"then":"uphill"},
-   {"text":"Five, as the hall says. It is their text.","tone":"safe","add":{"craft":-5,"nerve":-3},"then":"five"},
-   {"text":"I ring them up and ask them to walk it with me.","tone":"bold","add":{"nerve":6,"craft":2},"then":"walk"},
-   {"text":"Five minutes. By taxi, at night, if all the lights are green.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"taxi"}] },
-  "uphill": {"who":"b","say":"It is uphill! And in the last street there is a dog. Not a bad one. But you have to know him.","do":"laugh","shot":"close"},
-  "five": {"who":"a","say":"In September somebody stands there with two suitcases and counts. And then they think of us.","do":"frown","shot":"close"},
-  "walk": {"who":"b","say":"The warden came along. In slippers. After fifteen minutes she said: \"Fine, write twenty.\"","do":"laugh","shot":"close"},
-  "taxi": {"who":"b","say":"I had a boy who worked it out like that. He arrived for the first lecture in the second week.","do":"laugh","shot":"close"} } },
- "case": { "goal": {"text":"Find out what matters to the student","flag":"room"}, "nodes": {
-  "q": { "who": "b", "say": "A father on the telephone, very loud: \"My daughter has a place to study and no room. It begins on Monday! What have you got?\" There are fourteen halls with something free. What do you ask?", "do": "phone", "shot": "over", "seconds": 20, "options": [
-   {"text":"Nothing. I send him all fourteen, straight away.","tone":"safe","add":{"craft":-5,"fit":-3},"then":"all"},
-   {"text":"\"Does she cook, or does she eat?\" After that there are seven.","tone":"bold","secret":"h_cook","add":{"craft":9,"fit":3},"sets":["homework","room"],"then":"cook"},
-   {"text":"\"Is she standing beside you? May I speak to her for a moment?\"","tone":"bold","add":{"nerve":5,"fit":3},"sets":"room","then":"her"},
-   {"text":"\"What could she not live with for a year: noise, sharing a bathroom, or a long way?\"","tone":"honest","add":{"craft":8,"fit":2},"sets":"room","then":"year"},
-   {"text":"\"Monday? You should have rung in June.\"","tone":"bluff","add":{"fit":-8},"then":"june"}] },
-  "all": {"who":"a","say":"Now he has fourteen problems. An hour ago he had only one.","do":"think","shot":"close"},
-  "cook": {"who":"b","say":"\"She burns water,\" he said, and for the first time he was not shouting. So: full board. Seven. You were listening to Assumpta.","do":"laugh","shot":"close"},
-  "her": {"who":"b","say":"He passed her the phone. She whispered: \"Nowhere with a curfew, please, but do not tell him.\" With that I could work.","do":"laugh","shot":"close"},
-  "year": {"who":"b","say":"Noise. She plays the trumpet. She IS the noise! Then I knew whom to ring.","do":"laugh","shot":"close"},
-  "june": {"who":"b","say":"He knows that. Since Thursday he has known nothing else.","do":"frown","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "I will be open: our page says \"coming soon\". Why should a student trust a search that is coming soon?", "do": "lean", "shot": "close", "options": [
-   {"text":"Not at all yet. Take one district, visit every room in it, and start with that.","tone":"honest","add":{"craft":7,"fit":2},"then":"district"},
-   {"text":"Because the launch will be a great success.","tone":"safe","add":{"fit":-4,"nerve":-4},"then":"success"},
-   {"text":"Find rooms for ten students this week, by telephone. The page can come later.","tone":"bold","add":{"nerve":7,"craft":3},"then":"ten"},
-   {"text":"My family has been saying \"coming soon\" about me for years, and they still believe in it.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"family"}] },
-  "district": {"who":"b","say":"Gràcia. I know every staircase there. I have got my shoes on already.","do":"nod","shot":"close"},
-  "success": {"who":"a","say":"I have a drawer for sentences like that. It hardly closes any more.","do":"coffee","shot":"close"},
-  "ten": {"who":"a","say":"By telephone. ... Lourdes says that every Monday. If two people say it, I suppose I shall have to hear it.","do":"think","shot":"close"},
-  "family": {"who":"b","say":"Come here, you. Have you eaten?","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Now you, please. Ask as if you had to live here.", "do": "sit", "shot": "two", "options": [
-   {"text":"Ramon, do you still write your name on your yoghurts?","tone":"funny","secret":"h_yog","add":{"fit":8},"sets":["asked","laughed","homework"],"then":"yog"},
-   {"text":"Who is Remedios?","tone":"honest","secret":"h_pins","add":{"fit":6,"craft":3},"sets":["asked","homework"],"then":"reme"},
-   {"text":"What do I hear if I knock on this wall here?","tone":"bold","secret":"h_wall","add":{"nerve":4,"craft":4},"sets":["asked","homework"],"then":"wall"},
-   {"text":"Which hall would you not give your own child, and is it on the map?","tone":"bold","add":{"nerve":7,"craft":1},"sets":"asked","then":"child"},
-   {"text":"No, it all sounds very nice.","tone":"safe","add":{"nerve":-5,"fit":-3},"then":"none"}] },
-  "yog": {"who":"a","say":"Five halls in six years. You never get rid of it. At home I live alone, and I do it there, too.","do":"laugh","shot":"close"},
-  "reme": {"who":"b","say":"The best night porter in the city. At eleven she locks up. At five past eleven she opens again, if you can explain it well. They all learn to explain.","do":"nod","shot":"close"},
-  "wall": {"who":"a","say":"Plaster. You can hear next door choosing a font. Go on, knock. ... You see? Somebody has knocked back.","do":"laugh","shot":"close"},
-  "child": {"who":"b","say":"There is one. It is on the map, and it says in the text what I think of it. They have complained. The text has stayed.","do":"nod","shot":"close"},
-  "none": {"who":"a","say":"\"Very nice\" is what it says in the text about the hall with the twenty-two minutes.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"b","say":"I have a place for you. Bright, quiet, nine minutes from the metro. I walked it. Say yes, and then have something to eat."},{"who":"a","say":"There is a shelf in the fridge for you. Label everything. It is nothing personal."}],
+  {
+   "id": "h_yog",
+   "where": "poster",
+   "text": "\"Bring your own pan.\" Below it a photograph of an office fridge. On each single yoghurt, in careful letters: RAMON."
+  },
+  {
+   "id": "h_pins",
+   "where": "demo",
+   "text": "A map of the city with coloured pins. The key says: blue, own bathroom. Green, kitchen. Red, \"doors close at eleven, ask for Remedios\"."
+  },
+  {
+   "id": "h_cook",
+   "where": "desk",
+   "text": "Assumpta at the desk: \"Lourdes asks every student only one thing first: do you cook, or do you eat? She says that halves the city.\""
+  },
+  {
+   "id": "h_wall",
+   "where": "bar",
+   "text": "At the bar: \"We knock on the walls. Really. Ramon has a list: brick, plaster, and \"you can hear him thinking\".\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "One moment, I have just walked in. \"Five minutes from the university\", it says about this hall. It took me twenty-two, and I walk fast. What do we write?",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Twenty-two. And \"uphill\", if it is uphill.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "then": "uphill"
+     },
+     {
+      "text": "Five, as the hall says. It is their text.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "nerve": -3
+      },
+      "then": "five"
+     },
+     {
+      "text": "I ring them up and ask them to walk it with me.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "then": "walk"
+     },
+     {
+      "text": "Five minutes. By taxi, at night, if all the lights are green.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "taxi"
+     }
+    ]
+   },
+   "uphill": {
+    "who": "b",
+    "say": "It is uphill! And in the last street there is a dog. Not a bad one. But you have to know him.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "five": {
+    "who": "a",
+    "say": "In September somebody stands there with two suitcases and counts. And then they think of us.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "walk": {
+    "who": "b",
+    "say": "The warden came along. In slippers. After fifteen minutes she said: \"Fine, write twenty.\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "taxi": {
+    "who": "b",
+    "say": "I had a boy who worked it out like that. He arrived for the first lecture in the second week.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out what matters to the student",
+   "flag": "room"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A father on the telephone, very loud: \"My daughter has a place to study and no room. It begins on Monday! What have you got?\" There are fourteen halls with something free. What do you ask?",
+    "do": "phone",
+    "shot": "over",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Nothing. I send him all fourteen, straight away.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -3
+      },
+      "then": "all"
+     },
+     {
+      "text": "\"Does she cook, or does she eat?\" After that there are seven.",
+      "tone": "bold",
+      "secret": "h_cook",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": [
+       "homework",
+       "room"
+      ],
+      "then": "cook"
+     },
+     {
+      "text": "\"Is she standing beside you? May I speak to her for a moment?\"",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 3
+      },
+      "sets": "room",
+      "then": "her"
+     },
+     {
+      "text": "\"What could she not live with for a year: noise, sharing a bathroom, or a long way?\"",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 2
+      },
+      "sets": "room",
+      "then": "year"
+     },
+     {
+      "text": "\"Monday? You should have rung in June.\"",
+      "tone": "bluff",
+      "add": {
+       "fit": -8
+      },
+      "then": "june"
+     }
+    ]
+   },
+   "all": {
+    "who": "a",
+    "say": "Now he has fourteen problems. An hour ago he had only one.",
+    "do": "think",
+    "shot": "close"
+   },
+   "cook": {
+    "who": "b",
+    "say": "\"She burns water,\" he said, and for the first time he was not shouting. So: full board. Seven. You were listening to Assumpta.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "her": {
+    "who": "b",
+    "say": "He passed her the phone. She whispered: \"Nowhere with a curfew, please, but do not tell him.\" With that I could work.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "year": {
+    "who": "b",
+    "say": "Noise. She plays the trumpet. She IS the noise! Then I knew whom to ring.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "june": {
+    "who": "b",
+    "say": "He knows that. Since Thursday he has known nothing else.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "I will be open: our page says \"coming soon\". Why should a student trust a search that is coming soon?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Not at all yet. Take one district, visit every room in it, and start with that.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "then": "district"
+     },
+     {
+      "text": "Because the launch will be a great success.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -4
+      },
+      "then": "success"
+     },
+     {
+      "text": "Find rooms for ten students this week, by telephone. The page can come later.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 3
+      },
+      "then": "ten"
+     },
+     {
+      "text": "My family has been saying \"coming soon\" about me for years, and they still believe in it.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "family"
+     }
+    ]
+   },
+   "district": {
+    "who": "b",
+    "say": "Gràcia. I know every staircase there. I have got my shoes on already.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "success": {
+    "who": "a",
+    "say": "I have a drawer for sentences like that. It hardly closes any more.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "ten": {
+    "who": "a",
+    "say": "By telephone. ... Lourdes says that every Monday. If two people say it, I suppose I shall have to hear it.",
+    "do": "think",
+    "shot": "close"
+   },
+   "family": {
+    "who": "b",
+    "say": "Come here, you. Have you eaten?",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you, please. Ask as if you had to live here.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Ramon, do you still write your name on your yoghurts?",
+      "tone": "funny",
+      "secret": "h_yog",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "yog"
+     },
+     {
+      "text": "Who is Remedios?",
+      "tone": "honest",
+      "secret": "h_pins",
+      "add": {
+       "fit": 6,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "reme"
+     },
+     {
+      "text": "What do I hear if I knock on this wall here?",
+      "tone": "bold",
+      "secret": "h_wall",
+      "add": {
+       "nerve": 4,
+       "craft": 4
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "wall"
+     },
+     {
+      "text": "Which hall would you not give your own child, and is it on the map?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 1
+      },
+      "sets": "asked",
+      "then": "child"
+     },
+     {
+      "text": "No, it all sounds very nice.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "yog": {
+    "who": "a",
+    "say": "Five halls in six years. You never get rid of it. At home I live alone, and I do it there, too.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "reme": {
+    "who": "b",
+    "say": "The best night porter in the city. At eleven she locks up. At five past eleven she opens again, if you can explain it well. They all learn to explain.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "wall": {
+    "who": "a",
+    "say": "Plaster. You can hear next door choosing a font. Go on, knock. ... You see? Somebody has knocked back.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "child": {
+    "who": "b",
+    "say": "There is one. It is on the map, and it says in the text what I think of it. They have complained. The text has stayed.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "\"Very nice\" is what it says in the text about the hall with the twenty-two minutes.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "I have a place for you. Bright, quiet, nine minutes from the metro. I walked it. Say yes, and then have something to eat."
+  },
+  {
+   "who": "a",
+   "say": "There is a shelf in the fridge for you. Label everything. It is nothing personal."
+  }
+ ],
  "failed": {
-  "craft": {"who":"a","say":"Not this year. You read me the advert, and I had wanted you to walk the way. Go and look at three rooms as if you had to sleep there. Then come and tell us.","why":"You believed in the \"five minutes\" without walking them."},
-  "fit": {"who":"b","say":"Clever you are, my dear. But at that end of the line there is a father who is afraid, and you gave him a list. I cannot do it. No.","why":"The frightened father got a list from you, and no voice."},
-  "nerve": {"who":"a","say":"The hall says five minutes, and you say five minutes. I say ten, and you say ten. Somebody here must have legs of their own. Come again on foot.","why":"You had measured it yourself, and then took over the other number."} },
- "open": ["customers","operations","marketing"],
- "jobs": []
+  "craft": {
+   "who": "a",
+   "say": "Not this year. You read me the advert, and I had wanted you to walk the way. Go and look at three rooms as if you had to sleep there. Then come and tell us.",
+   "why": "You believed in the \"five minutes\" without walking them."
+  },
+  "fit": {
+   "who": "b",
+   "say": "Clever you are, my dear. But at that end of the line there is a father who is afraid, and you gave him a list. I cannot do it. No.",
+   "why": "The frightened father got a list from you, and no voice."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "The hall says five minutes, and you say five minutes. I say ten, and you say ten. Somebody here must have legs of their own. Come again on foot.",
+   "why": "You had measured it yourself, and then took over the other number."
+  }
+ },
+ "open": [
+  "customers",
+  "operations",
+  "marketing"
+ ],
+ "jobs": [],
+ "color": "#24364f"
 }

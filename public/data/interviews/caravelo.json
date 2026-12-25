@@ -1,67 +1,471 @@
 {
- "id": "caravelo", "name": "Caravelo", "seen": "2026-12-25", "site": "https://www.caravelo.com/", "room": "glass", "gift": "cap",
- "facts": [ "Builds the technology with which airlines sell flight subscriptions and memberships (caravelo.com)", "Trip Subscription: a fixed fee for a set number of trips", "Last-Minute Pass: seats that would otherwise stay empty", "Based in Barcelona, customers are airlines around the world (adverts)", "Airline staff should soon be able to put questions to their own numbers (analytics advert)" ],
- "slots": { "product": "the subscription page", "customer": "a subscriber with one trip left", "customers": "airlines", "mishap": "the renewal mail arrives in the middle of a flight" },
+ "id": "caravelo",
+ "name": "Caravelo",
+ "seen": "2026-12-25",
+ "site": "https://www.caravelo.com/",
+ "room": "glass",
+ "gift": "cap",
+ "facts": [
+  "Builds the technology with which airlines sell flight subscriptions and memberships (caravelo.com)",
+  "Trip Subscription: a fixed fee for a set number of trips",
+  "Last-Minute Pass: seats that would otherwise stay empty",
+  "Based in Barcelona, customers are airlines around the world (adverts)",
+  "Airline staff should soon be able to put questions to their own numbers (analytics advert)"
+ ],
+ "slots": {
+  "product": "the subscription page",
+  "customer": "a subscriber with one trip left",
+  "customers": "airlines",
+  "mishap": "the renewal mail arrives in the middle of a flight"
+ },
  "people": {
-  "a": { "cast": "office_woman", "name": "Júlia Isern", "title": "Runs the subscription side", "voice": { "gender": "f", "age": 36, "accent": "Barcelona", "mood": "bright, exact, never misses a deadline" } },
-  "b": { "cast": "tit-marta", "name": "Beatriz Lozano", "title": "Looks after the airlines", "voice": { "gender": "f", "age": 44, "accent": "Seville", "mood": "unhurried, ironic, always packed" } } },
- "receptionist": { "cast": "student_m", "name": "Hugo" },
- "posters": [ "Row 12 is empty", "Two trips left", "Not a loyalty card" ], "board": "Who has not flown yet?",
+  "a": {
+   "cast": "office_woman",
+   "name": "Júlia Isern",
+   "title": "Runs the subscription side",
+   "voice": {
+    "gender": "f",
+    "age": 36,
+    "accent": "Barcelona",
+    "mood": "bright, exact, never misses a deadline"
+   }
+  },
+  "b": {
+   "cast": "tit-marta",
+   "name": "Beatriz Lozano",
+   "title": "Looks after the airlines",
+   "voice": {
+    "gender": "f",
+    "age": 44,
+    "accent": "Seville",
+    "mood": "unhurried, ironic, always packed"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Hugo"
+ },
+ "posters": [
+  "Row 12 is empty",
+  "Two trips left",
+  "Not a loyalty card"
+ ],
+ "board": "Who has not flown yet?",
  "goals": [],
  "hints": [
-  { "id": "h_row", "where": "poster", "text": "\"Row 12 is empty.\" Under it, a line in biro: \"An empty seat cannot be kept in the fridge. When the door closes, it is gone. B.\"" },
-  { "id": "h_sixty", "where": "demo", "text": "The screen shows a curve of subscribers. One group falls away steeply. Next to it: \"Has not booked in the first sixty days.\" Next to that, a small sad aeroplane." },
-  { "id": "h_case", "where": "desk", "text": "Hugo at the desk: \"Beatriz has a packed case under her desk. Since 2019. Twice she has really gone. The second time it was Thursday, in the middle of a meeting.\"" },
-  { "id": "h_mum", "where": "bar", "text": "At the bar, over a plate of olives: \"Júlia is the only person I know who reads the small print aloud. To her friends. At dinner. She says it is only small because somebody is ashamed.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "Quick, we need a third opinion. Beatriz has a test subscription, one trip is left on it, and it runs out tonight at midnight. She cannot decide. Where does she fly?", "do": "stand shake", "shot": "two", "options": [
-   { "text": "Wherever the next one goes. Then she has decided in ten minutes, and we can begin.", "tone": "bold", "add": { "nerve": 5, "fit": 2 }, "then": "next" },
-   { "text": "Where did she nearly go last time? One usually knows. One only wants to hear it from somebody.", "tone": "honest", "add": { "fit": 5, "craft": 3 }, "then": "nearly" },
-   { "text": "The case under the desk has been ready since 2019. Ask the case.", "tone": "funny", "secret": "h_case", "add": { "fit": 6, "nerve": 2 }, "sets": [ "laughed", "homework" ], "then": "case" },
-   { "text": "It depends on her preferences and on her budget.", "tone": "safe", "add": { "fit": -7, "nerve": -2 }, "then": "depends" }] },
-  "next": { "who": "b", "say": "Next is ... Bilbao. In the rain. ... You know what? I like the rain there. It means it.", "do": "phone", "shot": "close" },
-  "nearly": { "who": "b", "say": "Palermo. I had it in the basket and then the phone rang. ... Júlia, I shall be back on Monday.", "do": "phone laugh", "shot": "close" },
-  "case": { "who": "b", "say": "Hugo! There is a swimsuit in there and a jumper. For everything between zero and forty degrees. One calls that preparation.", "do": "laugh", "shot": "two" },
-  "depends": { "who": "a", "say": "That is what the old page said. With sixteen filters. People filtered until it was midnight.", "do": "think", "shot": "close" } } },
- "case": { "goal": { "text": "Spot the people who never fly", "flag": "idle" }, "nodes": {
-  "q": { "who": "b", "say": "An airline rings, one of ours. Their subscribers are leaving in month three. They want us to hide the cancel button a little. \"Only a little.\" What do I tell them?", "do": "phone", "shot": "over", "seconds": 22, "options": [
-   { "text": "First look at who is leaving. If they have never booked a trip, it is not the button's fault.", "tone": "honest", "add": { "craft": 8, "fit": 1 }, "sets": "idle", "then": "never" },
-   { "text": "Write on day thirty to everybody who has not flown yet, with three dates and a price of nothing. After sixty days it is too late.", "tone": "bold", "secret": "h_sixty", "add": { "craft": 9, "nerve": 2 }, "sets": [ "idle", "homework" ], "then": "sixty" },
-   { "text": "No. Whoever has to look for the exit never comes back in. And they tell the whole gate.", "tone": "bold", "add": { "nerve": 6, "fit": 2 }, "then": "exit" },
-   { "text": "The customer is the airline. If they want that, we build it.", "tone": "safe", "add": { "nerve": -8, "craft": -2 }, "then": "build" }] },
-  "never": { "who": "b", "say": "Two thirds had not flown once. They had bought the feeling. A lovely feeling, but it does not renew itself.", "do": "nod", "shot": "close" },
-  "sixty": { "who": "a", "say": "You saw the little sad aeroplane. I drew that one. We have an airline that asks after him in every call.", "do": "laugh", "shot": "close" },
-  "exit": { "who": "b", "say": "I told them that, with more flowers around it. There was a pause, and then somebody said: \"My mother-in-law had that with her gym.\"", "do": "laugh", "shot": "close" },
-  "build": { "who": "a", "say": "And in month four the button is hidden, they are gone all the same, and now they are angry as well.", "do": "frown", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "What does not let me sleep: a subscription earns best when people forget it. We both know that. So do we build something people use, or something people forget?", "do": "lean", "shot": "close", "options": [
-   { "text": "You notice it by what you celebrate. Do you ring a bell when somebody pays, or when somebody takes off?", "tone": "honest", "add": { "fit": 4, "craft": 5 }, "then": "bell" },
-   { "text": "Write to those who forget and give them the way out yourselves. It costs a little, and then nobody has to ask you that again.", "tone": "bold", "add": { "nerve": 7, "craft": 1 }, "then": "way" },
-   { "text": "Then read the small print aloud to the airline. If somebody goes red, it is the wrong line.", "tone": "honest", "secret": "h_mum", "add": { "nerve": 3, "fit": 5 }, "sets": "homework", "then": "print" },
-   { "text": "With a good product, that question does not arise.", "tone": "safe", "add": { "nerve": -5, "fit": -4 }, "then": "good" },
-   { "text": "I forgot a gym for four years. I miss it.", "tone": "funny", "add": { "fit": 3 }, "sets": "laughed", "then": "gym" }] },
-  "bell": { "who": "b", "say": "We look at the money first. Every morning. ... Júlia, tomorrow we shall look at the take-offs first. Just to see how it feels.", "do": "think", "shot": "close" },
-  "way": { "who": "a", "say": "I have calculated that. It costs less than everybody thinks, because half of them then fly. Out of pure surprise.", "do": "nod", "shot": "close" },
-  "print": { "who": "a", "say": "I did that at a wedding. At table nine they still talk about it. ... Yes. It works.", "do": "laugh", "shot": "close" },
-  "good": { "who": "b", "say": "It arises every night at a quarter past two. She sends me messages.", "do": "coffee", "shot": "close" },
-  "gym": { "who": "b", "say": "Everybody has one of those. Mine had a pool. I am told that it was heated.", "do": "laugh", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Now you. But please nothing about free flights, we have a jar for that. One euro per question.", "do": "sit", "shot": "two", "options": [
-   { "text": "Here is a euro. So, about the free flights.", "tone": "funny", "add": { "fit": 6, "nerve": 1 }, "sets": [ "laughed", "asked" ], "then": "jar" },
-   { "text": "How do you explain to an airline that an empty row is worth something, when they have flown it for forty years?", "tone": "honest", "secret": "h_row", "add": { "craft": 8, "fit": 1 }, "sets": [ "asked", "homework" ], "then": "row" },
-   { "text": "Which airline said no to you, and was it right?", "tone": "bold", "add": { "nerve": 6, "craft": 1 }, "sets": "asked", "then": "no" },
-   { "text": "How big is the market for this?", "tone": "safe", "add": { "craft": -3, "nerve": -4 }, "then": "market" }] },
-  "jar": { "who": "b", "say": "The first one who pays in advance! ... No, there are none. But the jar buys lunch in June, and you are now a shareholder.", "do": "laugh", "shot": "two" },
-  "row": { "who": "a", "say": "One does not explain it. One shows them a photo of row twelve, over the sea, with the sun on it. Nobody has ever answered quickly.", "do": "nod", "shot": "close" },
-  "no": { "who": "b", "say": "A small one, with nine aircraft. They said: \"Our passengers all know each other, we only need a notebook.\" They were right. I still get a card at Christmas.", "do": "laugh", "shot": "close" },
-  "market": { "who": "a", "say": "Big. It says so in every presentation, on page two, with an arrow. The arrow always goes up.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "Yes. No trial month, no small print. If there were any, I would read it to you now." }, { "who": "b", "say": "Boarding on Monday. Bring something for zero to forty degrees." } ],
+  {
+   "id": "h_row",
+   "where": "poster",
+   "text": "\"Row 12 is empty.\" Under it, a line in biro: \"An empty seat cannot be kept in the fridge. When the door closes, it is gone. B.\""
+  },
+  {
+   "id": "h_sixty",
+   "where": "demo",
+   "text": "The screen shows a curve of subscribers. One group falls away steeply. Next to it: \"Has not booked in the first sixty days.\" Next to that, a small sad aeroplane."
+  },
+  {
+   "id": "h_case",
+   "where": "desk",
+   "text": "Hugo at the desk: \"Beatriz has a packed case under her desk. Since 2019. Twice she has really gone. The second time it was Thursday, in the middle of a meeting.\""
+  },
+  {
+   "id": "h_mum",
+   "where": "bar",
+   "text": "At the bar, over a plate of olives: \"Júlia is the only person I know who reads the small print aloud. To her friends. At dinner. She says it is only small because somebody is ashamed.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Quick, we need a third opinion. Beatriz has a test subscription, one trip is left on it, and it runs out tonight at midnight. She cannot decide. Where does she fly?",
+    "do": "stand shake",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Wherever the next one goes. Then she has decided in ten minutes, and we can begin.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 2
+      },
+      "then": "next"
+     },
+     {
+      "text": "Where did she nearly go last time? One usually knows. One only wants to hear it from somebody.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "then": "nearly"
+     },
+     {
+      "text": "The case under the desk has been ready since 2019. Ask the case.",
+      "tone": "funny",
+      "secret": "h_case",
+      "add": {
+       "fit": 6,
+       "nerve": 2
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "case"
+     },
+     {
+      "text": "It depends on her preferences and on her budget.",
+      "tone": "safe",
+      "add": {
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "depends"
+     }
+    ]
+   },
+   "next": {
+    "who": "b",
+    "say": "Next is ... Bilbao. In the rain. ... You know what? I like the rain there. It means it.",
+    "do": "phone",
+    "shot": "close"
+   },
+   "nearly": {
+    "who": "b",
+    "say": "Palermo. I had it in the basket and then the phone rang. ... Júlia, I shall be back on Monday.",
+    "do": "phone laugh",
+    "shot": "close"
+   },
+   "case": {
+    "who": "b",
+    "say": "Hugo! There is a swimsuit in there and a jumper. For everything between zero and forty degrees. One calls that preparation.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "depends": {
+    "who": "a",
+    "say": "That is what the old page said. With sixteen filters. People filtered until it was midnight.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Spot the people who never fly",
+   "flag": "idle"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "An airline rings, one of ours. Their subscribers are leaving in month three. They want us to hide the cancel button a little. \"Only a little.\" What do I tell them?",
+    "do": "phone",
+    "shot": "over",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "First look at who is leaving. If they have never booked a trip, it is not the button's fault.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": "idle",
+      "then": "never"
+     },
+     {
+      "text": "Write on day thirty to everybody who has not flown yet, with three dates and a price of nothing. After sixty days it is too late.",
+      "tone": "bold",
+      "secret": "h_sixty",
+      "add": {
+       "craft": 9,
+       "nerve": 2
+      },
+      "sets": [
+       "idle",
+       "homework"
+      ],
+      "then": "sixty"
+     },
+     {
+      "text": "No. Whoever has to look for the exit never comes back in. And they tell the whole gate.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "fit": 2
+      },
+      "then": "exit"
+     },
+     {
+      "text": "The customer is the airline. If they want that, we build it.",
+      "tone": "safe",
+      "add": {
+       "nerve": -8,
+       "craft": -2
+      },
+      "then": "build"
+     }
+    ]
+   },
+   "never": {
+    "who": "b",
+    "say": "Two thirds had not flown once. They had bought the feeling. A lovely feeling, but it does not renew itself.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sixty": {
+    "who": "a",
+    "say": "You saw the little sad aeroplane. I drew that one. We have an airline that asks after him in every call.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "exit": {
+    "who": "b",
+    "say": "I told them that, with more flowers around it. There was a pause, and then somebody said: \"My mother-in-law had that with her gym.\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "build": {
+    "who": "a",
+    "say": "And in month four the button is hidden, they are gone all the same, and now they are angry as well.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "What does not let me sleep: a subscription earns best when people forget it. We both know that. So do we build something people use, or something people forget?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "You notice it by what you celebrate. Do you ring a bell when somebody pays, or when somebody takes off?",
+      "tone": "honest",
+      "add": {
+       "fit": 4,
+       "craft": 5
+      },
+      "then": "bell"
+     },
+     {
+      "text": "Write to those who forget and give them the way out yourselves. It costs a little, and then nobody has to ask you that again.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 1
+      },
+      "then": "way"
+     },
+     {
+      "text": "Then read the small print aloud to the airline. If somebody goes red, it is the wrong line.",
+      "tone": "honest",
+      "secret": "h_mum",
+      "add": {
+       "nerve": 3,
+       "fit": 5
+      },
+      "sets": "homework",
+      "then": "print"
+     },
+     {
+      "text": "With a good product, that question does not arise.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -4
+      },
+      "then": "good"
+     },
+     {
+      "text": "I forgot a gym for four years. I miss it.",
+      "tone": "funny",
+      "add": {
+       "fit": 3
+      },
+      "sets": "laughed",
+      "then": "gym"
+     }
+    ]
+   },
+   "bell": {
+    "who": "b",
+    "say": "We look at the money first. Every morning. ... Júlia, tomorrow we shall look at the take-offs first. Just to see how it feels.",
+    "do": "think",
+    "shot": "close"
+   },
+   "way": {
+    "who": "a",
+    "say": "I have calculated that. It costs less than everybody thinks, because half of them then fly. Out of pure surprise.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "print": {
+    "who": "a",
+    "say": "I did that at a wedding. At table nine they still talk about it. ... Yes. It works.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "good": {
+    "who": "b",
+    "say": "It arises every night at a quarter past two. She sends me messages.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "gym": {
+    "who": "b",
+    "say": "Everybody has one of those. Mine had a pool. I am told that it was heated.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you. But please nothing about free flights, we have a jar for that. One euro per question.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Here is a euro. So, about the free flights.",
+      "tone": "funny",
+      "add": {
+       "fit": 6,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "asked"
+      ],
+      "then": "jar"
+     },
+     {
+      "text": "How do you explain to an airline that an empty row is worth something, when they have flown it for forty years?",
+      "tone": "honest",
+      "secret": "h_row",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "row"
+     },
+     {
+      "text": "Which airline said no to you, and was it right?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 1
+      },
+      "sets": "asked",
+      "then": "no"
+     },
+     {
+      "text": "How big is the market for this?",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "nerve": -4
+      },
+      "then": "market"
+     }
+    ]
+   },
+   "jar": {
+    "who": "b",
+    "say": "The first one who pays in advance! ... No, there are none. But the jar buys lunch in June, and you are now a shareholder.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "row": {
+    "who": "a",
+    "say": "One does not explain it. One shows them a photo of row twelve, over the sea, with the sun on it. Nobody has ever answered quickly.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "no": {
+    "who": "b",
+    "say": "A small one, with nine aircraft. They said: \"Our passengers all know each other, we only need a notebook.\" They were right. I still get a card at Christmas.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "market": {
+    "who": "a",
+    "say": "Big. It says so in every presentation, on page two, with an arrow. The arrow always goes up.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes. No trial month, no small print. If there were any, I would read it to you now."
+  },
+  {
+   "who": "b",
+   "say": "Boarding on Monday. Bring something for zero to forty degrees."
+  }
+ ],
  "failed": {
-  "craft": { "who": "a", "say": "Not today. You talked about the button, and I was waiting for the person who never flew. Look at something you pay for and do not use, and find out why. Then come back.", "why": "They liked you, but you missed the people who had paid and never flown." },
-  "fit": { "who": "b", "say": "I have sat beside many people for eleven hours. With some of them one is sorry when it lands. I would have slept, my dear. It is a no.", "why": "They believe that you can do it. They would have put on their headphones." },
-  "nerve": { "who": "b", "say": "Airlines are used to getting their way, they have their own weather. When I was the airline just now, you brought me a cushion. Not yet.", "why": "They needed somebody who says no to a very big customer." } },
+  "craft": {
+   "who": "a",
+   "say": "Not today. You talked about the button, and I was waiting for the person who never flew. Look at something you pay for and do not use, and find out why. Then come back.",
+   "why": "They liked you, but you missed the people who had paid and never flown."
+  },
+  "fit": {
+   "who": "b",
+   "say": "I have sat beside many people for eleven hours. With some of them one is sorry when it lands. I would have slept, my dear. It is a no.",
+   "why": "They believe that you can do it. They would have put on their headphones."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "Airlines are used to getting their way, they have their own weather. When I was the airline just now, you brought me a cushion. Not yet.",
+   "why": "They needed somebody who says no to a very big customer."
+  }
+ },
  "jobs": [
-  { "title": "Engineering Effectiveness Lead (AI-powered SDLC)", "url": "https://caravelo.jobs.personio.com/job/2897287", "seen": "2026-12-25", "team": "Engineering, Barcelona headquarters", "family": "software", "must": [ "strong foundations as a software engineer", "hands-on work with AI in development", "changing habits without being the boss" ], "duties": [ "Turn AI experiments into ways of working that hold", "Remove the chores that slow every team down" ] },
-  { "title": "Open Application (Find Your Place at Caravelo)", "url": "https://caravelo.jobs.personio.com/job/2787022", "seen": "2026-12-25", "team": "Any team, Barcelona headquarters", "family": "operations", "must": [ "something you can clearly do well", "learning a field you do not know yet", "taking things on without being asked" ], "duties": [ "Show us where you would make a difference", "Take a problem that has no owner yet" ] },
-  { "title": "Senior Analytics Engineer", "url": "https://caravelo.jobs.personio.com/job/2903274", "seen": "2026-12-25", "team": "Product, Barcelona headquarters", "family": "data", "must": [ "building data models with SQL and dbt", "agreeing on what a number really means", "checking what an AI has written" ], "duties": [ "Build tables that people and machines can trust", "Settle what the word \"active\" means, once and for all" ] } ]
+  {
+   "title": "Engineering Effectiveness Lead (AI-powered SDLC)",
+   "url": "https://caravelo.jobs.personio.com/job/2897287",
+   "seen": "2026-12-25",
+   "team": "Engineering, Barcelona headquarters",
+   "family": "software",
+   "must": [
+    "strong foundations as a software engineer",
+    "hands-on work with AI in development",
+    "changing habits without being the boss"
+   ],
+   "duties": [
+    "Turn AI experiments into ways of working that hold",
+    "Remove the chores that slow every team down"
+   ]
+  },
+  {
+   "title": "Senior Analytics Engineer",
+   "url": "https://caravelo.jobs.personio.com/job/2903274",
+   "seen": "2026-12-25",
+   "team": "Product, Barcelona headquarters",
+   "family": "data",
+   "must": [
+    "building data models with SQL and dbt",
+    "agreeing on what a number really means",
+    "checking what an AI has written"
+   ],
+   "duties": [
+    "Build tables that people and machines can trust",
+    "Settle what the word \"active\" means, once and for all"
+   ]
+  }
+ ],
+ "color": "#0187d9"
 }

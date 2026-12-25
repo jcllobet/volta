@@ -1,65 +1,437 @@
 {
- "id": "bejaofit", "name": "bejaofit", "seen": "2026-12-25", "site": "https://www.bejaofit.com/", "room": "loft", "gift": "bag",
- "facts": ["An app with personalised workouts and nutrition (bejao.fit: \"tu APP de entrenos y nutrición personalizada\")", "Fitness and wellbeing online, from Barcelona (company list)"],
- "slots": {"product": "the weekly plan", "customer": "a bus driver with bad knees and good will", "customers": "members", "mishap": "the plan puts leg day after leg day"},
+ "id": "bejaofit",
+ "name": "bejaofit",
+ "seen": "2026-12-25",
+ "site": "https://www.bejaofit.com/",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "An app with personalised workouts and nutrition (bejao.fit: \"tu APP de entrenos y nutrición personalizada\")",
+  "Fitness and wellbeing online, from Barcelona (company list)"
+ ],
+ "slots": {
+  "product": "the weekly plan",
+  "customer": "a bus driver with bad knees and good will",
+  "customers": "members",
+  "mishap": "the plan puts leg day after leg day"
+ },
  "people": {
-  "a": {"cast": "gilet_man", "name": "Toni Ballester", "title": "Runs the training plans", "voice": {"gender": "m", "age": 34, "accent": "Mallorcan, long in Barcelona", "mood": "energetic, honest about his own laziness"}},
-  "b": {"cast": "hs-lena", "name": "Lara Zamora", "title": "Plans what people eat", "voice": {"gender": "f", "age": 31, "accent": "Barcelona", "mood": "practical, hungry, against forbidden food"}} },
- "receptionist": {"cast": "waiter", "name": "Isma"},
- "posters": ["Two is not zero", "Croquetas are allowed", "Shoes by the door"], "board": "Week three. Who is left?",
+  "a": {
+   "cast": "suit_man",
+   "name": "Toni Ballester",
+   "title": "Runs the training plans",
+   "voice": {
+    "gender": "m",
+    "age": 34,
+    "accent": "Mallorcan, long in Barcelona",
+    "mood": "energetic, honest about his own laziness"
+   }
+  },
+  "b": {
+   "cast": "hs-lena",
+   "name": "Lara Zamora",
+   "title": "Plans what people eat",
+   "voice": {
+    "gender": "f",
+    "age": 31,
+    "accent": "Barcelona",
+    "mood": "practical, hungry, against forbidden food"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "waiter",
+  "name": "Isma"
+ },
+ "posters": [
+  "Two is not zero",
+  "Croquetas are allowed",
+  "Shoes by the door"
+ ],
+ "board": "Week three. Who is left?",
  "goals": [],
  "hints": [
-  {"id": "h_two", "where": "poster", "text": "\"Two is not zero.\" Someone has written below it in ballpoint: \"Did two squats while the kettle was boiling. Counted them. Slept like a king.\""},
-  {"id": "h_plan", "where": "demo", "text": "A weekly plan on the screen. Monday strength, Wednesday walk, Friday strength. On Sunday it says: \"Lunch at the in-laws'. Do not fight it. Walk home.\""},
-  {"id": "h_shoes", "where": "desk", "text": "Isma at the desk: \"Toni sleeps badly before every run. So he puts his shoes in front of the door. Then he falls over them, and then he might as well go.\""},
-  {"id": "h_croqueta", "where": "bar", "text": "At the bar Lara is defending a plate: \"I worked out the croquetas of my grandmother. Then I told her the number. She told me a number too, for how many I would get in future.\""} ],
- "hello": { "nodes": {
-  "q": {"who": "a", "say": "Sorry, I cannot shake hands, I am holding a plank. Lara is timing me. Fifty seconds left. Talk to me, please, anything, or I will start to think about it.", "do": "stand", "shot": "wide", "options": [
-   {"text": "Breathe out longer than you breathe in. And tell me what you had for breakfast, then it goes by.", "tone": "honest", "add": {"fit": 5, "craft": 3}, "then": "breathe"},
-   {"text": "I am getting down there with you. There. Now neither of us can leave.", "tone": "bold", "add": {"nerve": 6, "fit": 2}, "then": "down"},
-   {"text": "I have not been timing plank, but I once waited forty minutes for the bus 47.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "slow"},
-   {"text": "Wow, you are really strong.", "tone": "safe", "add": {"fit": -3, "nerve": -2}, "then": "strong"}] },
-  "breathe": {"who": "a", "say": "Toast! ... With oil! ... And ... salt! ... Oh. Is that it already? Lara, write that down, the toast works.", "do": "laugh", "shot": "close"},
-  "down": {"who": "b", "say": "Two of them on the floor and me with the watch. I have never had so much power before noon.", "do": "laugh", "shot": "two"},
-  "slow": {"who": "b", "say": "He is laughing. Do not make him laugh, it does not count then. ... It does count. Actually it counts double.", "do": "laugh", "shot": "close"},
-  "strong": {"who": "a", "say": "I am shaking like a washing machine. But thank you.", "do": "frown", "shot": "close"} } },
- "case": { "goal": {"text": "Keep somebody in week three", "flag": "week3"}, "nodes": {
-  "q": {"who": "b", "say": "Week three. A bus driver. The plan says five times a week. She did two last week and two this week. Now she writes: \"I am no good at this, I am going to stop.\" What does the app do?", "do": "point", "shot": "screen", "seconds": 20, "options": [
-   {"text": "Change the plan and not her. Two times a week, and it was a full week.", "tone": "honest", "add": {"craft": 10, "fit": 2}, "sets": "week3", "then": "two"},
-   {"text": "Show her the four she did. Four in a fortnight, before that it was none. Two is not zero.", "tone": "bold", "secret": "h_two", "add": {"craft": 11, "nerve": 3}, "sets": ["week3", "homework"], "then": "count"},
-   {"text": "Send her something motivating. With a sunrise.", "tone": "safe", "add": {"craft": -3}, "then": "motivate"},
-   {"text": "Remind her that without discipline nothing works.", "tone": "bluff", "add": {"craft": -5, "fit": -3}, "then": "discipline"}] },
-  "two": {"who": "a", "say": "She wrote back: \"Is that allowed?\" It is her plan. Who should forbid it? She has been here for fourteen months now. Two times.", "do": "nod", "shot": "close"},
-  "count": {"who": "b", "say": "You read ballpoint! We have built it in like that: at the end of the week it says what there was, and not what there was not.", "do": "laugh", "shot": "close"},
-  "motivate": {"who": "b", "say": "She starts work at five. She sees a real sunrise every day. It has not helped so far.", "do": "think", "shot": "close"},
-  "discipline": {"who": "a", "say": "She drives a bus through the Eixample in August. She could lend us some discipline.", "do": "frown", "shot": "close"} } },
- "doubt": { "nodes": {
-  "q": {"who": "a", "say": "If we do our work really well, then one day people can do it without us. They cook, they walk, they sleep. And they cancel. My accountant does not find that funny. Do you?", "do": "lean", "shot": "close", "options": [
-   {"text": "Then they go, and tell a friend. I would rather live from that than from people with a bad conscience.", "tone": "honest", "add": {"fit": 5, "craft": 4}, "then": "friend"},
-   {"text": "Put it on the front page: \"You will not need us for ever.\" See who dares to write that.", "tone": "bold", "add": {"nerve": 9}, "then": "button"},
-   {"text": "You could think about more features, so that they stay.", "tone": "safe", "add": {"fit": -4, "nerve": -3}, "then": "retention"},
-   {"text": "How much does your accountant walk?", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "accountant"}] },
-  "friend": {"who": "b", "say": "From a bad conscience one can earn for exactly three weeks, by the way. From January the seventh to about Sant Antoni.", "do": "nod", "shot": "close"},
-  "button": {"who": "a", "say": "... I would be proud of that and would have a stomach ache. That is usually the right sentence.", "do": "think", "shot": "close"},
-  "retention": {"who": "b", "say": "We had an idea like that: a medal for opening the app. My phone gave me one while I was lying in bed.", "do": "think", "shot": "close"},
-  "accountant": {"who": "a", "say": "To the printer. I will send him the plan. Two times a week, there and back.", "do": "laugh", "shot": "close"} } },
- "yours": { "nodes": {
-  "q": {"who": "b", "say": "Your questions. I have my snack while we talk, I hope that is all right. It would be odd if not, in this company.", "do": "coffee sit", "shot": "two", "options": [
-   {"text": "How many croquetas do you get now?", "tone": "funny", "secret": "h_croqueta", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "croqueta"},
-   {"text": "Who thought of putting Sunday lunch into the plan?", "tone": "honest", "secret": "h_plan", "add": {"craft": 7, "fit": 2}, "sets": ["asked", "homework"], "then": "sunday"},
-   {"text": "Toni, how often do you fall over the shoes and go back to bed?", "tone": "honest", "secret": "h_shoes", "add": {"fit": 6}, "sets": ["asked", "homework"], "then": "shoes"},
-   {"text": "Which advice did you give for years, and it was wrong?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "wrong"},
-   {"text": "No, thank you. I live very healthily myself.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
-  "croqueta": {"who": "b", "say": "Six. I have shown her the app since then. She has an account, she gives everything five stars, and she eats what she likes.", "do": "laugh", "shot": "close"},
-  "sunday": {"who": "a", "say": "A member. He wrote: \"Your plan does not know my mother-in-law.\" We have been asking everybody about their Sunday since then.", "do": "nod", "shot": "close"},
-  "shoes": {"who": "a", "say": "Every third time. I have written it into my plan: \"Fall over the shoes.\" At least then I have done something.", "do": "laugh", "shot": "close"},
-  "wrong": {"who": "b", "say": "\"No bread in the evening.\" I made people unhappy with that, with great confidence. Now I ask what goes on it.", "do": "think", "shot": "close"},
-  "none": {"who": "a", "say": "Healthy people have questions, too. Mostly about their knees.", "do": "coffee", "shot": "close"} } },
- "hired": [{"who": "a", "say": "Yes! I would do a somersault now, but I know my plan. Welcome. Start on Monday, and twice in the first week is fine."}, {"who": "b", "say": "Have a croqueta. That is not a test. ... All right, it was one. You took it. Passed."}],
+  {
+   "id": "h_two",
+   "where": "poster",
+   "text": "\"Two is not zero.\" Someone has written below it in ballpoint: \"Did two squats while the kettle was boiling. Counted them. Slept like a king.\""
+  },
+  {
+   "id": "h_plan",
+   "where": "demo",
+   "text": "A weekly plan on the screen. Monday strength, Wednesday walk, Friday strength. On Sunday it says: \"Lunch at the in-laws'. Do not fight it. Walk home.\""
+  },
+  {
+   "id": "h_shoes",
+   "where": "desk",
+   "text": "Isma at the desk: \"Toni sleeps badly before every run. So he puts his shoes in front of the door. Then he falls over them, and then he might as well go.\""
+  },
+  {
+   "id": "h_croqueta",
+   "where": "bar",
+   "text": "At the bar Lara is defending a plate: \"I worked out the croquetas of my grandmother. Then I told her the number. She told me a number too, for how many I would get in future.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Sorry, I cannot shake hands, I am holding a plank. Lara is timing me. Fifty seconds left. Talk to me, please, anything, or I will start to think about it.",
+    "do": "stand",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Breathe out longer than you breathe in. And tell me what you had for breakfast, then it goes by.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "then": "breathe"
+     },
+     {
+      "text": "I am getting down there with you. There. Now neither of us can leave.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "fit": 2
+      },
+      "then": "down"
+     },
+     {
+      "text": "I have not been timing plank, but I once waited forty minutes for the bus 47.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "slow"
+     },
+     {
+      "text": "Wow, you are really strong.",
+      "tone": "safe",
+      "add": {
+       "fit": -3,
+       "nerve": -2
+      },
+      "then": "strong"
+     }
+    ]
+   },
+   "breathe": {
+    "who": "a",
+    "say": "Toast! ... With oil! ... And ... salt! ... Oh. Is that it already? Lara, write that down, the toast works.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "down": {
+    "who": "b",
+    "say": "Two of them on the floor and me with the watch. I have never had so much power before noon.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "slow": {
+    "who": "b",
+    "say": "He is laughing. Do not make him laugh, it does not count then. ... It does count. Actually it counts double.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "strong": {
+    "who": "a",
+    "say": "I am shaking like a washing machine. But thank you.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Keep somebody in week three",
+   "flag": "week3"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Week three. A bus driver. The plan says five times a week. She did two last week and two this week. Now she writes: \"I am no good at this, I am going to stop.\" What does the app do?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "Change the plan and not her. Two times a week, and it was a full week.",
+      "tone": "honest",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": "week3",
+      "then": "two"
+     },
+     {
+      "text": "Show her the four she did. Four in a fortnight, before that it was none. Two is not zero.",
+      "tone": "bold",
+      "secret": "h_two",
+      "add": {
+       "craft": 11,
+       "nerve": 3
+      },
+      "sets": [
+       "week3",
+       "homework"
+      ],
+      "then": "count"
+     },
+     {
+      "text": "Send her something motivating. With a sunrise.",
+      "tone": "safe",
+      "add": {
+       "craft": -3
+      },
+      "then": "motivate"
+     },
+     {
+      "text": "Remind her that without discipline nothing works.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "fit": -3
+      },
+      "then": "discipline"
+     }
+    ]
+   },
+   "two": {
+    "who": "a",
+    "say": "She wrote back: \"Is that allowed?\" It is her plan. Who should forbid it? She has been here for fourteen months now. Two times.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "count": {
+    "who": "b",
+    "say": "You read ballpoint! We have built it in like that: at the end of the week it says what there was, and not what there was not.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "motivate": {
+    "who": "b",
+    "say": "She starts work at five. She sees a real sunrise every day. It has not helped so far.",
+    "do": "think",
+    "shot": "close"
+   },
+   "discipline": {
+    "who": "a",
+    "say": "She drives a bus through the Eixample in August. She could lend us some discipline.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "If we do our work really well, then one day people can do it without us. They cook, they walk, they sleep. And they cancel. My accountant does not find that funny. Do you?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Then they go, and tell a friend. I would rather live from that than from people with a bad conscience.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 4
+      },
+      "then": "friend"
+     },
+     {
+      "text": "Put it on the front page: \"You will not need us for ever.\" See who dares to write that.",
+      "tone": "bold",
+      "add": {
+       "nerve": 9
+      },
+      "then": "button"
+     },
+     {
+      "text": "You could think about more features, so that they stay.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "retention"
+     },
+     {
+      "text": "How much does your accountant walk?",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "accountant"
+     }
+    ]
+   },
+   "friend": {
+    "who": "b",
+    "say": "From a bad conscience one can earn for exactly three weeks, by the way. From January the seventh to about Sant Antoni.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "button": {
+    "who": "a",
+    "say": "... I would be proud of that and would have a stomach ache. That is usually the right sentence.",
+    "do": "think",
+    "shot": "close"
+   },
+   "retention": {
+    "who": "b",
+    "say": "We had an idea like that: a medal for opening the app. My phone gave me one while I was lying in bed.",
+    "do": "think",
+    "shot": "close"
+   },
+   "accountant": {
+    "who": "a",
+    "say": "To the printer. I will send him the plan. Two times a week, there and back.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Your questions. I have my snack while we talk, I hope that is all right. It would be odd if not, in this company.",
+    "do": "coffee sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "How many croquetas do you get now?",
+      "tone": "funny",
+      "secret": "h_croqueta",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "croqueta"
+     },
+     {
+      "text": "Who thought of putting Sunday lunch into the plan?",
+      "tone": "honest",
+      "secret": "h_plan",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "sunday"
+     },
+     {
+      "text": "Toni, how often do you fall over the shoes and go back to bed?",
+      "tone": "honest",
+      "secret": "h_shoes",
+      "add": {
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "shoes"
+     },
+     {
+      "text": "Which advice did you give for years, and it was wrong?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "wrong"
+     },
+     {
+      "text": "No, thank you. I live very healthily myself.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "croqueta": {
+    "who": "b",
+    "say": "Six. I have shown her the app since then. She has an account, she gives everything five stars, and she eats what she likes.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sunday": {
+    "who": "a",
+    "say": "A member. He wrote: \"Your plan does not know my mother-in-law.\" We have been asking everybody about their Sunday since then.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "shoes": {
+    "who": "a",
+    "say": "Every third time. I have written it into my plan: \"Fall over the shoes.\" At least then I have done something.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "wrong": {
+    "who": "b",
+    "say": "\"No bread in the evening.\" I made people unhappy with that, with great confidence. Now I ask what goes on it.",
+    "do": "think",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "Healthy people have questions, too. Mostly about their knees.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes! I would do a somersault now, but I know my plan. Welcome. Start on Monday, and twice in the first week is fine."
+  },
+  {
+   "who": "b",
+   "say": "Have a croqueta. That is not a test. ... All right, it was one. You took it. Passed."
+  }
+ ],
  "failed": {
-  "craft": {"who": "b", "say": "Not this time. When something does not work, it is nearly always the plan and not the person, and I heard too little about the plan. Make somebody a plan for one week, and change it until they do it. Then come.", "why": "They liked your energy, but they heard too little about how a plan is changed."},
-  "fit": {"who": "a", "say": "You are fitter than all of us, and I noticed how I pulled in my stomach. Our members would do that as well, and then they would go. It is a no. No hard feelings, really.", "why": "They believe that you know a lot about it. They were afraid that members would feel watched."},
-  "nerve": {"who": "b", "say": "Toni on the floor, an accountant, a sad bus driver, and I had the feeling that you wanted to agree with all of them. Somebody has to be able to say here: that is wrong, we take it out. Not yet.", "why": "They liked you, but they were not sure that you would throw out a bad idea."} },
- "open": ["product", "marketing", "customers"],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "Not this time. When something does not work, it is nearly always the plan and not the person, and I heard too little about the plan. Make somebody a plan for one week, and change it until they do it. Then come.",
+   "why": "They liked your energy, but they heard too little about how a plan is changed."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You are fitter than all of us, and I noticed how I pulled in my stomach. Our members would do that as well, and then they would go. It is a no. No hard feelings, really.",
+   "why": "They believe that you know a lot about it. They were afraid that members would feel watched."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "Toni on the floor, an accountant, a sad bus driver, and I had the feeling that you wanted to agree with all of them. Somebody has to be able to say here: that is wrong, we take it out. Not yet.",
+   "why": "They liked you, but they were not sure that you would throw out a bad idea."
+  }
+ },
+ "open": [
+  "product",
+  "marketing",
+  "customers"
+ ],
+ "jobs": [],
+ "color": "#24364f"
 }

@@ -1,67 +1,459 @@
 {
- "id": "last-app", "name": "Last.app", "seen": "2026-12-25", "site": "https://www.last.app/", "room": "loft", "gift": "cap",
- "facts": ["A till for restaurants, with tables, kitchen screen, bookings and deliveries (last.app)","Every channel knows what is still in stock (last.app)","It works out what a dish costs, always up to date (last.app)","Guests can order and pay with a QR code (last.app)"],
- "slots": {"product":"the till","customer":"a bar in Poble-sec","customers":"restaurants","mishap":"table six gets the bill of table nine"},
+ "id": "last-app",
+ "name": "Last.app",
+ "seen": "2026-12-25",
+ "site": "https://www.last.app/",
+ "room": "loft",
+ "gift": "cap",
+ "facts": [
+  "A till for restaurants, with tables, kitchen screen, bookings and deliveries (last.app)",
+  "Every channel knows what is still in stock (last.app)",
+  "It works out what a dish costs, always up to date (last.app)",
+  "Guests can order and pay with a QR code (last.app)"
+ ],
+ "slots": {
+  "product": "the till",
+  "customer": "a bar in Poble-sec",
+  "customers": "restaurants",
+  "mishap": "table six gets the bill of table nine"
+ },
  "people": {
-  "a": {"cast":"eng-pol","name":"Biel Torrent","title":"Runs the restaurant team","voice":{"gender":"m","age":33,"accent":"Lleida","mood":"hungry, fast, good-natured"}},
-  "b": {"cast":"mum","name":"Rosario Sandoval","title":"Sets up the tills","voice":{"gender":"f","age":50,"accent":"Sevilla","mood":"loud, exact, fourteen years a waitress"}} },
- "receptionist": {"cast":"linen_woman","name":"Mercè"},
- "posters": ["Hot plates first","What does it cost you?","Hands! Service!"], "board": "Who is waiting for bread?",
+  "a": {
+   "cast": "eng-pol",
+   "name": "Biel Torrent",
+   "title": "Runs the restaurant team",
+   "voice": {
+    "gender": "m",
+    "age": 33,
+    "accent": "Lleida",
+    "mood": "hungry, fast, good-natured"
+   }
+  },
+  "b": {
+   "cast": "mum",
+   "name": "Rosario Sandoval",
+   "title": "Sets up the tills",
+   "voice": {
+    "gender": "f",
+    "age": 50,
+    "accent": "Sevilla",
+    "mood": "loud, exact, fourteen years a waitress"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Mercè"
+ },
+ "posters": [
+  "Hot plates first",
+  "What does it cost you?",
+  "Hands! Service!"
+ ],
+ "board": "Who is waiting for bread?",
  "goals": [],
  "hints": [
-  {"id":"h_croq","where":"poster","text":"\"What does it cost you?\" Below is the sum for one croquette, down to the pinch of nutmeg. Result: minus two cents. Beside it: \"It STAYS. Rosario.\""},
-  {"id":"h_print","where":"demo","text":"In the corner a small kitchen printer. All on its own it prints a slip: \"18:00. Still here.\" The floor is full of slips like that."},
-  {"id":"h_plates","where":"desk","text":"Mercè at the desk: \"Biel can carry four plates at once. He tells everybody. Nobody has ever asked for a fifth.\""},
-  {"id":"h_last","where":"bar","text":"At the bar Rosario is explaining something to a colleague: \"The last portion is never for sale, child. The last portion is for the mistake.\""} ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Table four, two beers, one bravas without the sauce! ... Sorry, we are testing the kitchen screen. Good that you are here. You are the waiter. What do you type in?", "do": "stand talk", "shot": "wide", "options": [
-   {"text":"I tell table four that bravas without the sauce are potatoes.","tone":"bold","add":{"nerve":5,"fit":3},"then":"potatoes"},
-   {"text":"Bravas, sauce on the side. And I ask whether it is taste or an allergy, because the kitchen has to know that.","tone":"honest","add":{"craft":8,"fit":1},"then":"allergy"},
-   {"text":"I would first read the manual for the device.","tone":"safe","add":{"craft":-5,"nerve":-2},"then":"manual"},
-   {"text":"Table four can wait. I know table four.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"wait"}] },
-  "potatoes": {"who":"b","say":"Ole! I said that once, in 2004. He came back every week, just to argue with me.","do":"laugh","shot":"close"},
-  "allergy": {"who":"b","say":"That is the one question that has to come before the beer. You have carried plates before. Or you listen, that is rarer.","do":"nod","shot":"close"},
-  "manual": {"who":"b","say":"The potatoes are cold now. The manual says so as well, on page thirty.","do":"coffee","shot":"close"},
-  "wait": {"who":"a","say":"Everybody knows table four! It is a different one in every restaurant, and it is always table four.","do":"laugh","shot":"close"} } },
- "case": { "goal": {"text":"Decide who gets the last turbot","flag":"turbot"}, "nodes": {
-  "q": { "who": "b", "say": "Saturday, twenty to three, full house. One portion of turbot left. Table six orders it. In the same second somebody at home orders it through a delivery app. Who gets the fish?", "do": "lean", "shot": "over", "seconds": 18, "options": [
-   {"text":"Table six, they can see the kitchen. And the other one gets a call within a minute, not a cancelled order.","tone":"honest","add":{"craft":7,"fit":3},"sets":"turbot","then":"six"},
-   {"text":"First come, first served. The system decides.","tone":"safe","add":{"craft":-4,"fit":-2},"then":"first"},
-   {"text":"Nobody. The last portion is for the mistake. At three somebody gets the wrong plate, and then you will need it.","tone":"bold","secret":"h_last","add":{"craft":8,"nerve":3},"sets":["homework","turbot"],"then":"mistake"},
-   {"text":"It should never come to that. With three left, the fish disappears from the delivery apps.","tone":"bold","add":{"craft":9,"nerve":2},"sets":"turbot","then":"three"},
-   {"text":"Half each. It was a big fish.","tone":"funny","add":{"fit":3,"craft":-3},"then":"half"}] },
-  "six": {"who":"b","say":"The call! Yes. \"We have no turbot, but the cook has something for you.\" They have ordered from us every week since.","do":"nod","shot":"close"},
-  "first": {"who":"a","say":"It was the same second. The system is standing there with two hands up, waiting for you.","do":"think","shot":"close"},
-  "mistake": {"who":"b","say":"Child, who told you that? That was me! Fourteen years, and the first person who has listened at the bar.","do":"laugh","shot":"close"},
-  "three": {"who":"a","say":"That is a switch in the stock page. It took us a month to agree whether it should say three or two. Rosario won. Three.","do":"nod","shot":"close"},
-  "half": {"who":"b","say":"Then you will have two people who write a review. And both of them will write about the bones.","do":"laugh","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "The guests scan a code, order by telephone, pay by telephone. A waiter in Gràcia said to me: \"You have taken my good evening away from me.\" I still think of it. What would you have answered?", "do": "think", "shot": "close", "options": [
-   {"text":"That digital processes are more efficient.","tone":"safe","add":{"fit":-6,"nerve":-1},"then":"digital"},
-   {"text":"Give it back to him. The code is for the second beer. The good evening stays his.","tone":"honest","add":{"craft":4,"fit":5},"then":"second"},
-   {"text":"Did anybody ask the waiters before the owner bought it? If not, that was the mistake.","tone":"bold","add":{"nerve":7,"craft":2},"then":"asked"},
-   {"text":"Does he still have the good night? That is where the tip is.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"night"}] },
-  "digital": {"who":"b","say":"He carries four plates and a high chair through a door that opens the wrong way. Do tell him about efficiency.","do":"frown","shot":"close"},
-  "second": {"who":"b","say":"At the second beer they really do not need me. At the first one they need me to say that the squid is good today.","do":"nod","shot":"close"},
-  "asked": {"who":"a","say":"... No. The owner signed, and the waiters found it on the tables on Thursday. Since then Rosario goes there a day early.","do":"nod","shot":"close"},
-  "night": {"who":"b","say":"Ha! That one has worked for tips.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Now you ask, and quickly, at eight the first guests arrive. Not here, but I have never got out of the habit.", "do": "sit", "shot": "two", "options": [
-   {"text":"Why do you keep a croquette that loses two cents?","tone":"honest","secret":"h_croq","add":{"craft":4,"fit":4},"sets":["asked","homework"],"then":"croq"},
-   {"text":"Biel, could you do five?","tone":"funny","secret":"h_plates","add":{"fit":7,"nerve":1},"sets":["asked","laughed","homework"],"then":"five"},
-   {"text":"Who is the little printer writing to?","tone":"funny","secret":"h_print","add":{"fit":6,"craft":2},"sets":["asked","laughed","homework"],"then":"print"},
-   {"text":"What do cooks hate about your screen? Not the owners, the cooks.","tone":"bold","add":{"nerve":5,"craft":3},"sets":"asked","then":"cooks"},
-   {"text":"No, thank you, everything was very good.","tone":"safe","add":{"nerve":-5,"fit":-3},"then":"none"}] },
-  "croq": {"who":"b","say":"Because after it they order the second vermut. The sum only sees the croquette. I see the table.","do":"nod","shot":"close"},
-  "five": {"who":"a","say":"... Give me that. And that. Now the saucer. Ros, the door, the DOOR! ... Four. Four is a very good number.","do":"laugh","shot":"close"},
-  "print": {"who":"a","say":"To us. It was the test for a kitchen where the line kept dropping. The restaurant has long been fine, but nobody here has the heart to switch it off.","do":"laugh","shot":"close"},
-  "cooks": {"who":"b","say":"That one cannot shout at it. They used to throw the slip on the floor. I asked for a button that makes a noise. They love that button.","do":"laugh","shot":"close"},
-  "none": {"who":"b","say":"That is what guests say who never come back.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"b","say":"Table for one, by the window, for a long time! Child, we would love to have you."},{"who":"a","say":"That means yes. In the first week you will carry plates for a customer of ours. We all did. Bring other shoes."}],
+  {
+   "id": "h_croq",
+   "where": "poster",
+   "text": "\"What does it cost you?\" Below is the sum for one croquette, down to the pinch of nutmeg. Result: minus two cents. Beside it: \"It STAYS. Rosario.\""
+  },
+  {
+   "id": "h_print",
+   "where": "demo",
+   "text": "In the corner a small kitchen printer. All on its own it prints a slip: \"18:00. Still here.\" The floor is full of slips like that."
+  },
+  {
+   "id": "h_plates",
+   "where": "desk",
+   "text": "Mercè at the desk: \"Biel can carry four plates at once. He tells everybody. Nobody has ever asked for a fifth.\""
+  },
+  {
+   "id": "h_last",
+   "where": "bar",
+   "text": "At the bar Rosario is explaining something to a colleague: \"The last portion is never for sale, child. The last portion is for the mistake.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Table four, two beers, one bravas without the sauce! ... Sorry, we are testing the kitchen screen. Good that you are here. You are the waiter. What do you type in?",
+    "do": "stand talk",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "I tell table four that bravas without the sauce are potatoes.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 3
+      },
+      "then": "potatoes"
+     },
+     {
+      "text": "Bravas, sauce on the side. And I ask whether it is taste or an allergy, because the kitchen has to know that.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "then": "allergy"
+     },
+     {
+      "text": "I would first read the manual for the device.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "nerve": -2
+      },
+      "then": "manual"
+     },
+     {
+      "text": "Table four can wait. I know table four.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "wait"
+     }
+    ]
+   },
+   "potatoes": {
+    "who": "b",
+    "say": "Ole! I said that once, in 2004. He came back every week, just to argue with me.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "allergy": {
+    "who": "b",
+    "say": "That is the one question that has to come before the beer. You have carried plates before. Or you listen, that is rarer.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "manual": {
+    "who": "b",
+    "say": "The potatoes are cold now. The manual says so as well, on page thirty.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "wait": {
+    "who": "a",
+    "say": "Everybody knows table four! It is a different one in every restaurant, and it is always table four.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Decide who gets the last turbot",
+   "flag": "turbot"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Saturday, twenty to three, full house. One portion of turbot left. Table six orders it. In the same second somebody at home orders it through a delivery app. Who gets the fish?",
+    "do": "lean",
+    "shot": "over",
+    "seconds": 18,
+    "options": [
+     {
+      "text": "Table six, they can see the kitchen. And the other one gets a call within a minute, not a cancelled order.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": "turbot",
+      "then": "six"
+     },
+     {
+      "text": "First come, first served. The system decides.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -2
+      },
+      "then": "first"
+     },
+     {
+      "text": "Nobody. The last portion is for the mistake. At three somebody gets the wrong plate, and then you will need it.",
+      "tone": "bold",
+      "secret": "h_last",
+      "add": {
+       "craft": 8,
+       "nerve": 3
+      },
+      "sets": [
+       "homework",
+       "turbot"
+      ],
+      "then": "mistake"
+     },
+     {
+      "text": "It should never come to that. With three left, the fish disappears from the delivery apps.",
+      "tone": "bold",
+      "add": {
+       "craft": 9,
+       "nerve": 2
+      },
+      "sets": "turbot",
+      "then": "three"
+     },
+     {
+      "text": "Half each. It was a big fish.",
+      "tone": "funny",
+      "add": {
+       "fit": 3,
+       "craft": -3
+      },
+      "then": "half"
+     }
+    ]
+   },
+   "six": {
+    "who": "b",
+    "say": "The call! Yes. \"We have no turbot, but the cook has something for you.\" They have ordered from us every week since.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "first": {
+    "who": "a",
+    "say": "It was the same second. The system is standing there with two hands up, waiting for you.",
+    "do": "think",
+    "shot": "close"
+   },
+   "mistake": {
+    "who": "b",
+    "say": "Child, who told you that? That was me! Fourteen years, and the first person who has listened at the bar.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "three": {
+    "who": "a",
+    "say": "That is a switch in the stock page. It took us a month to agree whether it should say three or two. Rosario won. Three.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "half": {
+    "who": "b",
+    "say": "Then you will have two people who write a review. And both of them will write about the bones.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The guests scan a code, order by telephone, pay by telephone. A waiter in Gràcia said to me: \"You have taken my good evening away from me.\" I still think of it. What would you have answered?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That digital processes are more efficient.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -1
+      },
+      "then": "digital"
+     },
+     {
+      "text": "Give it back to him. The code is for the second beer. The good evening stays his.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 5
+      },
+      "then": "second"
+     },
+     {
+      "text": "Did anybody ask the waiters before the owner bought it? If not, that was the mistake.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "asked"
+     },
+     {
+      "text": "Does he still have the good night? That is where the tip is.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "night"
+     }
+    ]
+   },
+   "digital": {
+    "who": "b",
+    "say": "He carries four plates and a high chair through a door that opens the wrong way. Do tell him about efficiency.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "second": {
+    "who": "b",
+    "say": "At the second beer they really do not need me. At the first one they need me to say that the squid is good today.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "asked": {
+    "who": "a",
+    "say": "... No. The owner signed, and the waiters found it on the tables on Thursday. Since then Rosario goes there a day early.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "night": {
+    "who": "b",
+    "say": "Ha! That one has worked for tips.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you ask, and quickly, at eight the first guests arrive. Not here, but I have never got out of the habit.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Why do you keep a croquette that loses two cents?",
+      "tone": "honest",
+      "secret": "h_croq",
+      "add": {
+       "craft": 4,
+       "fit": 4
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "croq"
+     },
+     {
+      "text": "Biel, could you do five?",
+      "tone": "funny",
+      "secret": "h_plates",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "five"
+     },
+     {
+      "text": "Who is the little printer writing to?",
+      "tone": "funny",
+      "secret": "h_print",
+      "add": {
+       "fit": 6,
+       "craft": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "print"
+     },
+     {
+      "text": "What do cooks hate about your screen? Not the owners, the cooks.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "cooks"
+     },
+     {
+      "text": "No, thank you, everything was very good.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "croq": {
+    "who": "b",
+    "say": "Because after it they order the second vermut. The sum only sees the croquette. I see the table.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "five": {
+    "who": "a",
+    "say": "... Give me that. And that. Now the saucer. Ros, the door, the DOOR! ... Four. Four is a very good number.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "print": {
+    "who": "a",
+    "say": "To us. It was the test for a kitchen where the line kept dropping. The restaurant has long been fine, but nobody here has the heart to switch it off.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "cooks": {
+    "who": "b",
+    "say": "That one cannot shout at it. They used to throw the slip on the floor. I asked for a button that makes a noise. They love that button.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "That is what guests say who never come back.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "Table for one, by the window, for a long time! Child, we would love to have you."
+  },
+  {
+   "who": "a",
+   "say": "That means yes. In the first week you will carry plates for a customer of ours. We all did. Bring other shoes."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"No, my dear. You asked how it works, and never who is hungry. Do three Saturdays in a dining room, anywhere. Then come, and I will cook something for you.","why":"You saw the screen and not the Saturday."},
-  "fit": {"who":"a","say":"Your answers all arrived at the right table. But in a kitchen people shout, and five minutes later they laugh. I never heard you laugh. It will not be a yes.","why":"In the noise of a kitchen nobody would have heard you laugh."},
-  "nerve": {"who":"b","say":"I shouted a bit, and you put everything down. That is how plates get broken. Learn to say \"behind you!\", loudly. Then you come back.","why":"Somebody was loud, and you put all the plates down."} },
- "open": ["customers","sales","software"],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "No, my dear. You asked how it works, and never who is hungry. Do three Saturdays in a dining room, anywhere. Then come, and I will cook something for you.",
+   "why": "You saw the screen and not the Saturday."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Your answers all arrived at the right table. But in a kitchen people shout, and five minutes later they laugh. I never heard you laugh. It will not be a yes.",
+   "why": "In the noise of a kitchen nobody would have heard you laugh."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "I shouted a bit, and you put everything down. That is how plates get broken. Learn to say \"behind you!\", loudly. Then you come back.",
+   "why": "Somebody was loud, and you put all the plates down."
+  }
+ },
+ "open": [
+  "customers",
+  "sales",
+  "software"
+ ],
+ "jobs": [],
+ "color": "#24364f"
 }

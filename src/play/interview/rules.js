@@ -50,7 +50,7 @@ export class Talk {
 export function grade(t, a) {
   if (t.kind === 'slider') { const [lo, hi] = t.best, [a0, b0] = t.fair || [lo - (hi - lo), hi + (hi - lo)]; return a >= lo && a <= hi ? 1 : a >= a0 && a <= b0 ? .6 : 0; }
   if (t.kind === 'spot') return list(t.right).includes(a) ? 1 : list(t.near).includes(a) ? .5 : 0;
-  if (t.kind === 'match') return t.pairs.filter((p, i) => a[i] === p).length / t.pairs.length;
+  if (t.kind === 'match') { const n = t.pairs.filter((p, i) => a[i] === p).length; return n === 1 && t.pairs.length === 3 && t.right.length === 3 ? .5 : n / t.pairs.length; } // with three answers for three nobody can have two right: one is halfway
   if (t.kind === 'pick') { const R = list(t.right), hit = a.filter(i => R.includes(i)).length, wrong = a.length - hit; return Math.max(0, (hit - wrong * .5) / R.length); }
   let good = 0, all = 0; for (let i = 0; i < t.right.length; i++) for (let j = i + 1; j < t.right.length; j++) { all++; if (a.indexOf(t.right[i]) < a.indexOf(t.right[j])) good++; } return Math.max(0, good / all * 2 - 1); // order: pairs the right way round
 }

@@ -1,65 +1,452 @@
 {
- "id": "fermat", "name": "fermat", "seen": "2026-12-25", "site": "https://www.fermatcommerce.com/", "room": "loft", "gift": "cap",
- "facts": ["Agents that read what shoppers do and suggest changes to the page (fermatcommerce.com)","Changes go live only after somebody has approved them (home page)","Works with more than 100 brands (careers page)","Direct feedback and time with customers are part of how they work (careers page)"],
- "slots": {"product":"the landing page","customer":"a raincoat brand in Vigo","customers":"online brands","mishap":"the red button sells the blue shoes"},
+ "id": "fermat",
+ "name": "fermat",
+ "seen": "2026-12-25",
+ "site": "https://www.fermatcommerce.com/",
+ "room": "loft",
+ "gift": "cap",
+ "facts": [
+  "Agents that read what shoppers do and suggest changes to the page (fermatcommerce.com)",
+  "Changes go live only after somebody has approved them (home page)",
+  "Works with more than 100 brands (careers page)",
+  "Direct feedback and time with customers are part of how they work (careers page)"
+ ],
+ "slots": {
+  "product": "the landing page",
+  "customer": "a raincoat brand in Vigo",
+  "customers": "online brands",
+  "mishap": "the red button sells the blue shoes"
+ },
  "people": {
-  "a": {"cast":"office_man","name":"Oriol Cervera","title":"Runs the brand side","voice":{"gender":"m","age":38,"accent":"Barcelona","mood":"enthusiastic, interrupts himself"}},
-  "b": {"cast":"fac-nuria","name":"Noa Yepes","title":"Tests one thing against another","voice":{"gender":"f","age":30,"accent":"Pamplona","mood":"cool, curious, never says \"I think\""}} },
- "receptionist": {"cast":"suit_man","name":"Valentí"},
- "posters": ["A or B?","The button is not it","Say what the ad said"], "board": "They came for the green one",
+  "a": {
+   "cast": "office_man",
+   "name": "Oriol Cervera",
+   "title": "Runs the brand side",
+   "voice": {
+    "gender": "m",
+    "age": 38,
+    "accent": "Barcelona",
+    "mood": "enthusiastic, interrupts himself"
+   }
+  },
+  "b": {
+   "cast": "fac-nuria",
+   "name": "Noa Yepes",
+   "title": "Tests one thing against another",
+   "voice": {
+    "gender": "f",
+    "age": 30,
+    "accent": "Pamplona",
+    "mood": "cool, curious, never says \"I think\""
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "suit_man",
+  "name": "Valentí"
+ },
+ "posters": [
+  "A or B?",
+  "The button is not it",
+  "Say what the ad said"
+ ],
+ "board": "They came for the green one",
  "goals": [],
  "hints": [
-  {"id":"h_ad","where":"demo","text":"On the left an advert: a green raincoat, rain, a laughing man. On the right the page that opens: summer dresses, 20 % off. Between the two somebody has drawn a cliff."},
-  {"id":"h_bowl","where":"desk","text":"Valentí at the desk points at two bowls of mandarins: \"One has a sign on it, one does not. Do not ask. Just take one, she is counting.\""},
-  {"id":"h_button","where":"poster","text":"\"The button is not it.\" Beneath it eleven little buttons in eleven colours. And in pen: \"Six weeks of my life. Result: no difference. N.\""},
-  {"id":"h_window","where":"bar","text":"At the bar somebody is holding a photograph of a shop window: \"My mother dresses this one. Every Friday. No agent, no data. She stands outside and watches who stops.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"b","say":"Hello. Two bowls of mandarins, out there. Did you take one? And from which?","do":"sit","shot":"close","options": [
-   {"text":"The one with the sign. \"Take one\" is easier than having to decide whether one may.","tone":"honest","add":{"craft":7,"fit":4},"then":"sign"},
-   {"text":"One from each. I did not want to spoil your numbers.","tone":"funny","add":{"craft":1,"fit":6},"sets":"laughed","then":"each"},
-   {"text":"None. I wanted to know first who is counting.","tone":"bold","secret":"h_bowl","add":{"craft":4,"nerve":6},"sets":"homework","then":"who"},
-   {"text":"I do not usually eat in interviews.","tone":"safe","add":{"craft":-2,"fit":-5,"nerve":-2},"then":"eat"} ]},
-  "sign": {"who":"b","say":"Three to one for the sign. For a week now. The fruit is the same, from the same box. I did not expect it either.","do":"nod","shot":"close"},
-  "each": {"who":"b","say":"You have spoiled my numbers.","do":"think","shot":"close"},
-  "who": {"who":"a","say":"There! Somebody who looks at the experiment and not at the fruit. Noa, that is the first one. That one goes in a separate column.","do":"laugh","shot":"two"},
-  "eat": {"who":"a","say":"That is a result as well. She has a column for \"polite\". It is the longest one, and nobody can do anything with it.","do":"laugh","shot":"close"} } },
- "case": { "goal": {"text":"Find out where the raincoat got lost","flag":"coat"}, "nodes": {
-  "q": {"who":"a","say":"A brand from Vigo. They pay for an advert with a green raincoat. Thousands click on it. Nobody buys. They say: we need a better button. What do you look at?","do":"point","shot":"screen","options": [
-   {"text":"What opens after the click. If I come for the green coat and see dresses, I think I am in the wrong shop.","tone":"bold","secret":"h_ad","add":{"craft":11,"fit":1,"nerve":1},"sets":["coat","homework"],"then":"click"},
-   {"text":"I click on it myself, on a telephone, in the rain. Then I know more than from any curve.","tone":"honest","add":{"craft":9,"fit":3,"nerve":1},"sets":"coat","then":"self"},
-   {"text":"A better button. Bigger, and in orange.","tone":"safe","add":{"craft":-7,"fit":-2,"nerve":-2},"then":"orange"},
-   {"text":"Wait for the rain. It is Vigo.","tone":"funny","add":{"craft":1,"fit":6},"sets":"laughed","then":"rain"} ]},
-  "click": {"who":"b","say":"They showed the coat now, first thing, in green, with the man. The button stayed as it was. It is grey. It is an ugly button.","do":"nod","shot":"close"},
-  "self": {"who":"a","say":"Wet fingers! One cannot even scroll. They had two hundred charts, and nobody had been out in the rain.","do":"laugh","shot":"close"},
-  "orange": {"who":"b","say":"I have orange behind me. And mint. Look at the poster, please, it is my biography.","do":"coffee","shot":"close"},
-  "rain": {"who":"a","say":"By Thursday at the latest. It is the only marketing plan up there that has ever worked.","do":"laugh","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"b","say":"A question without a right answer. Our agents can make a hundred new pages in a day. Does the world need a hundred more pages?","do":"think","shot":"close","options": [
-   {"text":"No. It needs one that fits. Ninety-nine you should be ready to throw away, and say so.","tone":"honest","add":{"craft":7,"fit":4,"nerve":1},"then":"one"},
-   {"text":"Then let the agent also suggest: delete this one. If it never does, it is a photocopier.","tone":"bold","add":{"craft":5,"nerve":8},"then":"delete"},
-   {"text":"More content means more reach.","tone":"safe","add":{"craft":-5,"fit":-3,"nerve":-2},"then":"reach"},
-   {"text":"The world no. But my aunt has a lot of time.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"aunt"} ]},
-  "one": {"who":"b","say":"The bin is the most important button. It has never been tested against anything. I would like that.","do":"nod","shot":"close"},
-  "delete": {"who":"a","say":"... Has it ever done that? Noa? ... It has never done that. I need a pen.","do":"think","shot":"two"},
-  "reach": {"who":"b","say":"I reached eleven thousand people with a page about gutters. I do not think that they were happy.","do":"coffee","shot":"close"},
-  "aunt": {"who":"a","say":"We know her. Monday to Thursday, nine till noon. She buys nothing, but she reads everything. A wonderful woman.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"a","say":"Now you. Ask one of us, or both. We then compare the answers.","do":"laugh sit","shot":"two","options": [
-   {"text":"Your colleague's mother and her shop window: would your agent beat her?","tone":"bold","secret":"h_window","add":{"craft":5,"fit":5,"nerve":5},"sets":["asked","homework"],"then":"mother"},
-   {"text":"What did you learn in the six weeks with the buttons?","tone":"honest","secret":"h_button","add":{"craft":7,"fit":3},"sets":["asked","homework"],"then":"weeks"},
-   {"text":"When did you last approve something, and were sorry afterwards?","tone":"honest","add":{"craft":5,"fit":2,"nerve":4},"sets":"asked","then":"sorry"},
-   {"text":"A or B, coffee: who makes the better one?","tone":"funny","add":{"fit":6,"nerve":1},"sets":["asked","laughed"],"then":"coffee"},
-   {"text":"What are the next steps?","tone":"safe","add":{"craft":-1,"fit":-4,"nerve":-3},"then":"steps"} ]},
-  "mother": {"who":"a","say":"We tried. She won. She had turned one shoe a little, as if somebody had just stepped out of it. No machine turns a shoe.","do":"laugh","shot":"close"},
-  "weeks": {"who":"b","say":"That one asks about the button when one does not dare to ask about the coat. I have been asking about the coat ever since.","do":"nod","shot":"close"},
-  "sorry": {"who":"a","say":"A countdown. \"Only four minutes left.\" It worked very well. My sister fell for it, and bought a tent. She does not camp. We took it down.","do":"think","shot":"close"},
-  "coffee": {"who":"b","say":"B. Significantly.","do":"coffee","shot":"close"},
-  "steps": {"who":"b","say":"Out through the door, down the stairs. That is the control group.","do":"think","shot":"close"} } },
- "hired": [{"who":"b","say":"I have measured it. It is significant. Yes. ... That was the emotional version, Oriol will now do the other one."},{"who":"a","say":"YES! Welcome! Take a cap. Take both, one is green. Say which one you wear more often, she will want to know."}],
+  {
+   "id": "h_ad",
+   "where": "demo",
+   "text": "On the left an advert: a green raincoat, rain, a laughing man. On the right the page that opens: summer dresses, 20 % off. Between the two somebody has drawn a cliff."
+  },
+  {
+   "id": "h_bowl",
+   "where": "desk",
+   "text": "Valentí at the desk points at two bowls of mandarins: \"One has a sign on it, one does not. Do not ask. Just take one, she is counting.\""
+  },
+  {
+   "id": "h_button",
+   "where": "poster",
+   "text": "\"The button is not it.\" Beneath it eleven little buttons in eleven colours. And in pen: \"Six weeks of my life. Result: no difference. N.\""
+  },
+  {
+   "id": "h_window",
+   "where": "bar",
+   "text": "At the bar somebody is holding a photograph of a shop window: \"My mother dresses this one. Every Friday. No agent, no data. She stands outside and watches who stops.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Hello. Two bowls of mandarins, out there. Did you take one? And from which?",
+    "do": "sit",
+    "shot": "close",
+    "options": [
+     {
+      "text": "The one with the sign. \"Take one\" is easier than having to decide whether one may.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 4
+      },
+      "then": "sign"
+     },
+     {
+      "text": "One from each. I did not want to spoil your numbers.",
+      "tone": "funny",
+      "add": {
+       "craft": 1,
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "each"
+     },
+     {
+      "text": "None. I wanted to know first who is counting.",
+      "tone": "bold",
+      "secret": "h_bowl",
+      "add": {
+       "craft": 4,
+       "nerve": 6
+      },
+      "sets": "homework",
+      "then": "who"
+     },
+     {
+      "text": "I do not usually eat in interviews.",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "eat"
+     }
+    ]
+   },
+   "sign": {
+    "who": "b",
+    "say": "Three to one for the sign. For a week now. The fruit is the same, from the same box. I did not expect it either.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "each": {
+    "who": "b",
+    "say": "You have spoiled my numbers.",
+    "do": "think",
+    "shot": "close"
+   },
+   "who": {
+    "who": "a",
+    "say": "There! Somebody who looks at the experiment and not at the fruit. Noa, that is the first one. That one goes in a separate column.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "eat": {
+    "who": "a",
+    "say": "That is a result as well. She has a column for \"polite\". It is the longest one, and nobody can do anything with it.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out where the raincoat got lost",
+   "flag": "coat"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A brand from Vigo. They pay for an advert with a green raincoat. Thousands click on it. Nobody buys. They say: we need a better button. What do you look at?",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "What opens after the click. If I come for the green coat and see dresses, I think I am in the wrong shop.",
+      "tone": "bold",
+      "secret": "h_ad",
+      "add": {
+       "craft": 11,
+       "fit": 1,
+       "nerve": 1
+      },
+      "sets": [
+       "coat",
+       "homework"
+      ],
+      "then": "click"
+     },
+     {
+      "text": "I click on it myself, on a telephone, in the rain. Then I know more than from any curve.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3,
+       "nerve": 1
+      },
+      "sets": "coat",
+      "then": "self"
+     },
+     {
+      "text": "A better button. Bigger, and in orange.",
+      "tone": "safe",
+      "add": {
+       "craft": -7,
+       "fit": -2,
+       "nerve": -2
+      },
+      "then": "orange"
+     },
+     {
+      "text": "Wait for the rain. It is Vigo.",
+      "tone": "funny",
+      "add": {
+       "craft": 1,
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "rain"
+     }
+    ]
+   },
+   "click": {
+    "who": "b",
+    "say": "They showed the coat now, first thing, in green, with the man. The button stayed as it was. It is grey. It is an ugly button.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "self": {
+    "who": "a",
+    "say": "Wet fingers! One cannot even scroll. They had two hundred charts, and nobody had been out in the rain.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "orange": {
+    "who": "b",
+    "say": "I have orange behind me. And mint. Look at the poster, please, it is my biography.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "rain": {
+    "who": "a",
+    "say": "By Thursday at the latest. It is the only marketing plan up there that has ever worked.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A question without a right answer. Our agents can make a hundred new pages in a day. Does the world need a hundred more pages?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "No. It needs one that fits. Ninety-nine you should be ready to throw away, and say so.",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 4,
+       "nerve": 1
+      },
+      "then": "one"
+     },
+     {
+      "text": "Then let the agent also suggest: delete this one. If it never does, it is a photocopier.",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 8
+      },
+      "then": "delete"
+     },
+     {
+      "text": "More content means more reach.",
+      "tone": "safe",
+      "add": {
+       "craft": -5,
+       "fit": -3,
+       "nerve": -2
+      },
+      "then": "reach"
+     },
+     {
+      "text": "The world no. But my aunt has a lot of time.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "aunt"
+     }
+    ]
+   },
+   "one": {
+    "who": "b",
+    "say": "The bin is the most important button. It has never been tested against anything. I would like that.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "delete": {
+    "who": "a",
+    "say": "... Has it ever done that? Noa? ... It has never done that. I need a pen.",
+    "do": "think",
+    "shot": "two"
+   },
+   "reach": {
+    "who": "b",
+    "say": "I reached eleven thousand people with a page about gutters. I do not think that they were happy.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "aunt": {
+    "who": "a",
+    "say": "We know her. Monday to Thursday, nine till noon. She buys nothing, but she reads everything. A wonderful woman.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now you. Ask one of us, or both. We then compare the answers.",
+    "do": "laugh sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Your colleague's mother and her shop window: would your agent beat her?",
+      "tone": "bold",
+      "secret": "h_window",
+      "add": {
+       "craft": 5,
+       "fit": 5,
+       "nerve": 5
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "mother"
+     },
+     {
+      "text": "What did you learn in the six weeks with the buttons?",
+      "tone": "honest",
+      "secret": "h_button",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "weeks"
+     },
+     {
+      "text": "When did you last approve something, and were sorry afterwards?",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 2,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "sorry"
+     },
+     {
+      "text": "A or B, coffee: who makes the better one?",
+      "tone": "funny",
+      "add": {
+       "fit": 6,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed"
+      ],
+      "then": "coffee"
+     },
+     {
+      "text": "What are the next steps?",
+      "tone": "safe",
+      "add": {
+       "craft": -1,
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "steps"
+     }
+    ]
+   },
+   "mother": {
+    "who": "a",
+    "say": "We tried. She won. She had turned one shoe a little, as if somebody had just stepped out of it. No machine turns a shoe.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "weeks": {
+    "who": "b",
+    "say": "That one asks about the button when one does not dare to ask about the coat. I have been asking about the coat ever since.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "sorry": {
+    "who": "a",
+    "say": "A countdown. \"Only four minutes left.\" It worked very well. My sister fell for it, and bought a tent. She does not camp. We took it down.",
+    "do": "think",
+    "shot": "close"
+   },
+   "coffee": {
+    "who": "b",
+    "say": "B. Significantly.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "steps": {
+    "who": "b",
+    "say": "Out through the door, down the stairs. That is the control group.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "I have measured it. It is significant. Yes. ... That was the emotional version, Oriol will now do the other one."
+  },
+  {
+   "who": "a",
+   "say": "YES! Welcome! Take a cap. Take both, one is green. Say which one you wear more often, she will want to know."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"Not this time. You had an opinion, and it was a nice one. I needed a guess that can be wrong, and a way to find out. Bring me one of those, and I will be there.","why":"They liked your ideas, but none of them could have been tested."},
-  "fit": {"who":"a","say":"It is a no. You talked about clicks, very cleverly. I kept thinking of the man in the rain who only wants his coat, and he did not appear.","why":"They think that you know the trade. They did not meet the shopper in your answers."},
-  "nerve": {"who":"b","say":"No. I contradicted you twice, on purpose, and both times I was wrong. You agreed with me. That is a clear result, unfortunately.","why":"They were testing whether you would contradict them. You did not."} },
+  "craft": {
+   "who": "b",
+   "say": "Not this time. You had an opinion, and it was a nice one. I needed a guess that can be wrong, and a way to find out. Bring me one of those, and I will be there.",
+   "why": "They liked your ideas, but none of them could have been tested."
+  },
+  "fit": {
+   "who": "a",
+   "say": "It is a no. You talked about clicks, very cleverly. I kept thinking of the man in the rain who only wants his coat, and he did not appear.",
+   "why": "They think that you know the trade. They did not meet the shopper in your answers."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "No. I contradicted you twice, on purpose, and both times I was wrong. You agreed with me. That is a clear result, unfortunately.",
+   "why": "They were testing whether you would contradict them. You did not."
+  }
+ },
  "jobs": [],
- "open": ["marketing","software","product"]
+ "open": [
+  "marketing",
+  "software",
+  "product"
+ ],
+ "color": "#24364f"
 }

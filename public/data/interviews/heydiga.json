@@ -1,65 +1,452 @@
 {
- "id": "heydiga", "name": "Heydiga", "seen": "2026-12-25", "site": "https://heydiga.com/es", "room": "loft", "gift": "mug",
- "facts": ["An AI receptionist that answers calls and WhatsApp day and night (heydiga.com)","From 49 euros a month, in 50 languages, one keeps the old number (home page)","When it does not know something, it says so and passes the call to a person (home page)","Recognises who is calling and looks up their history (home page)"],
- "slots": {"product":"the telephone receptionist","customer":"a hairdresser in Sant Andreu","customers":"small businesses","mishap":"the table for two is booked for two in the morning"},
+ "id": "heydiga",
+ "name": "Heydiga",
+ "seen": "2026-12-25",
+ "site": "https://heydiga.com/es",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "An AI receptionist that answers calls and WhatsApp day and night (heydiga.com)",
+  "From 49 euros a month, in 50 languages, one keeps the old number (home page)",
+  "When it does not know something, it says so and passes the call to a person (home page)",
+  "Recognises who is calling and looks up their history (home page)"
+ ],
+ "slots": {
+  "product": "the telephone receptionist",
+  "customer": "a hairdresser in Sant Andreu",
+  "customers": "small businesses",
+  "mishap": "the table for two is booked for two in the morning"
+ },
  "people": {
-  "a": {"cast":"student_m","name":"Eloi Canals","title":"Runs the first week of new customers","voice":{"gender":"m","age":30,"accent":"Barcelona","mood":"fast, boyish, cannot let a phone ring"}},
-  "b": {"cast":"pre-ola","name":"Irina Dimitrova","title":"Gives the receptionist her manners","voice":{"gender":"f","age":36,"accent":"Sofia, long in Barcelona","mood":"low voice, exact about small words"}} },
- "receptionist": {"cast":"linen_woman","name":"Paquita"},
- "posters": ["It is ringing","One question at a time","Hands full of dye"], "board": "\"The usual, please\"",
+  "a": {
+   "cast": "student_m",
+   "name": "Eloi Canals",
+   "title": "Runs the first week of new customers",
+   "voice": {
+    "gender": "m",
+    "age": 30,
+    "accent": "Barcelona",
+    "mood": "fast, boyish, cannot let a phone ring"
+   }
+  },
+  "b": {
+   "cast": "pre-ola",
+   "name": "Irina Dimitrova",
+   "title": "Gives the receptionist her manners",
+   "voice": {
+    "gender": "f",
+    "age": 36,
+    "accent": "Sofia, long in Barcelona",
+    "mood": "low voice, exact about small words"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Paquita"
+ },
+ "posters": [
+  "It is ringing",
+  "One question at a time",
+  "Hands full of dye"
+ ],
+ "board": "\"The usual, please\"",
  "goals": [],
  "hints": [
-  {"id":"h_one","where":"poster","text":"\"One question at a time.\" Someone has added: \"Nobody can answer three questions with foils in their hair. I.\""},
-  {"id":"h_paquita","where":"desk","text":"Paquita at the desk: \"I was a receptionist at a dental practice for thirty years. Irina comes to me each morning with a sentence, and I tell her whether I would have said it.\""},
-  {"id":"h_missed","where":"demo","text":"A clock on the screen, a day at a hair salon. Between eleven and one it lights up nine times. Under it: \"Nine calls while she was washing hair. Seven did not try again.\""},
-  {"id":"h_goodbye","where":"bar","text":"At the bar two colleagues are listening to a recording. A woman's voice: \"Bye. Bye-bye. Bye, dear. Bye.\" One of them: \"Four. The record is seven.\""} ],
- "hello": { "nodes": {
-  "q": {"who":"a","say":"Sit do... it is ringing. Do not look at me, nobody here is allowed to answer it. We are testing how long a person can stand it. How are you?","do":"sit phone","shot":"two","seconds":14,"options": [
-   {"text":"I pick it up. \"Good morning, I do not work here yet. How can I help?\"","tone":"bold","add":{"craft":4,"fit":4,"nerve":6},"then":"pick"},
-   {"text":"Terrible. Who is it? Somebody is standing somewhere, waiting.","tone":"honest","add":{"craft":3,"fit":5},"then":"who"},
-   {"text":"Fine. At home I have a mother-in-law, I can do that for hours.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"hours"},
-   {"text":"I shall wait until you have finished.","tone":"safe","add":{"craft":-3,"fit":-5,"nerve":-4},"then":"wait"} ]},
-  "pick": {"who":"b","say":"Six seconds. And you said \"yet\". ... It was me, by the way, from under the table. You have a good telephone voice.","do":"laugh","shot":"close"},
-  "who": {"who":"b","say":"That is the right pain. Most of them say that it is loud. You said that somebody is waiting.","do":"nod","shot":"close"},
-  "hours": {"who":"a","say":"I last eleven seconds. My record. After that my hands do it by themselves.","do":"laugh","shot":"close"},
-  "wait": {"who":"a","say":"It was a test, and the phone waited, too. The two of you got on very well.","do":"think","shot":"close"} } },
- "case": { "goal": {"text":"Get the lady her usual appointment","flag":"usual"}, "nodes": {
-  "q": {"who":"b","say":"A real call at a hair salon. A lady says: \"Hello dear, the usual, with the girl from last time, but not when it is full.\" What should our receptionist answer?","do":"talk","shot":"close","seconds":18,"options": [
-   {"text":"\"Gladly. What is your name?\" The rest she already knows, or she can look it up. One question.","tone":"bold","secret":"h_one","add":{"craft":10,"fit":3,"nerve":1},"sets":["usual","homework"],"then":"name"},
-   {"text":"First recognise the number, then say: \"With Laura again? Wednesday at ten it is quiet.\"","tone":"honest","add":{"craft":8,"fit":2},"sets":"usual","then":"laura"},
-   {"text":"\"Please state the service, the date and the desired time.\"","tone":"safe","add":{"craft":-4,"fit":-7,"nerve":-2},"then":"state"},
-   {"text":"\"The girl from last time is forty-six and would like to thank you.\"","tone":"funny","add":{"fit":5},"sets":"laughed","then":"girl"} ]},
-  "name": {"who":"b","say":"Four words. I had a version with thirty. Each of them very polite, and at the end the lady had hung up.","do":"nod","shot":"close"},
-  "laura": {"who":"a","say":"And she says: \"Oh, you remember!\" We have that on tape. We play it when somebody has a bad day.","do":"nod","shot":"close"},
-  "state": {"who":"a","say":"That is how the tax office talks. The lady rang the tax office once. Since then she writes letters.","do":"think","shot":"close"},
-  "girl": {"who":"b","say":"Laura would frame that sentence.","do":"laugh","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"b","say":"She sounds friendly. She sounds so friendly that some people do not notice that nobody is there. Does she have to say it? And when?","do":"lean","shot":"over","options": [
-   {"text":"In the first sentence, and just as friendly as the rest. Who hides it is ashamed of it.","tone":"bold","add":{"craft":2,"fit":3,"nerve":8},"then":"first"},
-   {"text":"Yes. And right after it: \"If you would rather have a person, just say so.\" And then it has to work.","tone":"honest","add":{"craft":4,"fit":6},"then":"person"},
-   {"text":"Only if somebody asks.","tone":"safe","add":{"craft":-3,"fit":-8,"nerve":-3},"then":"asks"},
-   {"text":"She could sigh now and then. That is how one would recognise the person.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"sigh"} ]},
-  "first": {"who":"a","say":"We counted. Fewer hang up than we were afraid of. Most of them say: \"Ah. Well then. So, a table for four.\"","do":"nod","shot":"close"},
-  "person": {"who":"b","say":"The second half is the hard one. The person is standing there with hands full of dye. So we ring once, briefly, like a knock.","do":"nod","shot":"close"},
-  "asks": {"who":"b","say":"They ask when they already have a feeling. Then it is too late, then you have been caught.","do":"think","shot":"close"},
-  "sigh": {"who":"a","say":"Paquita sighs before every \"good morning\". We have never been able to build that.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"a","say":"Your questions. If it rings, we ignore it. I ignore it. I am trying to ignore it.","do":"sit","shot":"two","options": [
-   {"text":"Which of your sentences did Paquita throw out?","tone":"honest","secret":"h_paquita","add":{"craft":6,"fit":7},"sets":["asked","homework"],"then":"paquita"},
-   {"text":"Seven did not try again. What does the hairdresser say when you show her that?","tone":"honest","secret":"h_missed","add":{"craft":8,"fit":3},"sets":["asked","homework"],"then":"seven"},
-   {"text":"Who holds the record, with the seven goodbyes?","tone":"funny","secret":"h_goodbye","add":{"craft":1,"fit":8,"nerve":1},"sets":["asked","laughed","homework"],"then":"bye"},
-   {"text":"For whom would you say: do not take us, pick up the phone yourself?","tone":"bold","add":{"craft":3,"fit":1,"nerve":7},"sets":"asked","then":"self"},
-   {"text":"In which 50 languages?","tone":"safe","add":{"craft":-2,"fit":-4,"nerve":-2},"then":"fifty"} ]},
-  "paquita": {"who":"b","say":"\"I understand your concern.\" She looked at me and said: child, nobody has ever understood a concern. Ask her where it hurts.","do":"laugh","shot":"close"},
-  "seven": {"who":"a","say":"Nothing, at first. Then she counts. Then she asks whether the ninth was Mrs Puig. It always was Mrs Puig.","do":"think","shot":"close"},
-  "bye": {"who":"b","say":"A gentleman in Lugo, and a baker. Neither wanted to be the first one to hang up. She is polite, she goes along with it. We had to teach her to stop.","do":"laugh","shot":"close"},
-  "self": {"who":"a","say":"For a man in the Raval who mends watches. Three calls a week. He is glad about each one. I told him so, and had my watch repaired.","do":"nod","shot":"close"},
-  "fifty": {"who":"b","say":"I can say hello in all of them. That takes four minutes. Would you like that?","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"It is ringing. For you. No, really, pick it up! ... It is Irina. She is sitting next to me. She says yes, I say yes, now say something!"},{"who":"b","say":"Good. He would have burst. Welcome. Bye. Bye-bye. Bye, dear."}],
+  {
+   "id": "h_one",
+   "where": "poster",
+   "text": "\"One question at a time.\" Someone has added: \"Nobody can answer three questions with foils in their hair. I.\""
+  },
+  {
+   "id": "h_paquita",
+   "where": "desk",
+   "text": "Paquita at the desk: \"I was a receptionist at a dental practice for thirty years. Irina comes to me each morning with a sentence, and I tell her whether I would have said it.\""
+  },
+  {
+   "id": "h_missed",
+   "where": "demo",
+   "text": "A clock on the screen, a day at a hair salon. Between eleven and one it lights up nine times. Under it: \"Nine calls while she was washing hair. Seven did not try again.\""
+  },
+  {
+   "id": "h_goodbye",
+   "where": "bar",
+   "text": "At the bar two colleagues are listening to a recording. A woman's voice: \"Bye. Bye-bye. Bye, dear. Bye.\" One of them: \"Four. The record is seven.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Sit do... it is ringing. Do not look at me, nobody here is allowed to answer it. We are testing how long a person can stand it. How are you?",
+    "do": "sit phone",
+    "shot": "two",
+    "seconds": 14,
+    "options": [
+     {
+      "text": "I pick it up. \"Good morning, I do not work here yet. How can I help?\"",
+      "tone": "bold",
+      "add": {
+       "craft": 4,
+       "fit": 4,
+       "nerve": 6
+      },
+      "then": "pick"
+     },
+     {
+      "text": "Terrible. Who is it? Somebody is standing somewhere, waiting.",
+      "tone": "honest",
+      "add": {
+       "craft": 3,
+       "fit": 5
+      },
+      "then": "who"
+     },
+     {
+      "text": "Fine. At home I have a mother-in-law, I can do that for hours.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "hours"
+     },
+     {
+      "text": "I shall wait until you have finished.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -5,
+       "nerve": -4
+      },
+      "then": "wait"
+     }
+    ]
+   },
+   "pick": {
+    "who": "b",
+    "say": "Six seconds. And you said \"yet\". ... It was me, by the way, from under the table. You have a good telephone voice.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "who": {
+    "who": "b",
+    "say": "That is the right pain. Most of them say that it is loud. You said that somebody is waiting.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "hours": {
+    "who": "a",
+    "say": "I last eleven seconds. My record. After that my hands do it by themselves.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "wait": {
+    "who": "a",
+    "say": "It was a test, and the phone waited, too. The two of you got on very well.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Get the lady her usual appointment",
+   "flag": "usual"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A real call at a hair salon. A lady says: \"Hello dear, the usual, with the girl from last time, but not when it is full.\" What should our receptionist answer?",
+    "do": "talk",
+    "shot": "close",
+    "seconds": 18,
+    "options": [
+     {
+      "text": "\"Gladly. What is your name?\" The rest she already knows, or she can look it up. One question.",
+      "tone": "bold",
+      "secret": "h_one",
+      "add": {
+       "craft": 10,
+       "fit": 3,
+       "nerve": 1
+      },
+      "sets": [
+       "usual",
+       "homework"
+      ],
+      "then": "name"
+     },
+     {
+      "text": "First recognise the number, then say: \"With Laura again? Wednesday at ten it is quiet.\"",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 2
+      },
+      "sets": "usual",
+      "then": "laura"
+     },
+     {
+      "text": "\"Please state the service, the date and the desired time.\"",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -7,
+       "nerve": -2
+      },
+      "then": "state"
+     },
+     {
+      "text": "\"The girl from last time is forty-six and would like to thank you.\"",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "girl"
+     }
+    ]
+   },
+   "name": {
+    "who": "b",
+    "say": "Four words. I had a version with thirty. Each of them very polite, and at the end the lady had hung up.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "laura": {
+    "who": "a",
+    "say": "And she says: \"Oh, you remember!\" We have that on tape. We play it when somebody has a bad day.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "state": {
+    "who": "a",
+    "say": "That is how the tax office talks. The lady rang the tax office once. Since then she writes letters.",
+    "do": "think",
+    "shot": "close"
+   },
+   "girl": {
+    "who": "b",
+    "say": "Laura would frame that sentence.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "She sounds friendly. She sounds so friendly that some people do not notice that nobody is there. Does she have to say it? And when?",
+    "do": "lean",
+    "shot": "over",
+    "options": [
+     {
+      "text": "In the first sentence, and just as friendly as the rest. Who hides it is ashamed of it.",
+      "tone": "bold",
+      "add": {
+       "craft": 2,
+       "fit": 3,
+       "nerve": 8
+      },
+      "then": "first"
+     },
+     {
+      "text": "Yes. And right after it: \"If you would rather have a person, just say so.\" And then it has to work.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 6
+      },
+      "then": "person"
+     },
+     {
+      "text": "Only if somebody asks.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -8,
+       "nerve": -3
+      },
+      "then": "asks"
+     },
+     {
+      "text": "She could sigh now and then. That is how one would recognise the person.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "sigh"
+     }
+    ]
+   },
+   "first": {
+    "who": "a",
+    "say": "We counted. Fewer hang up than we were afraid of. Most of them say: \"Ah. Well then. So, a table for four.\"",
+    "do": "nod",
+    "shot": "close"
+   },
+   "person": {
+    "who": "b",
+    "say": "The second half is the hard one. The person is standing there with hands full of dye. So we ring once, briefly, like a knock.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "asks": {
+    "who": "b",
+    "say": "They ask when they already have a feeling. Then it is too late, then you have been caught.",
+    "do": "think",
+    "shot": "close"
+   },
+   "sigh": {
+    "who": "a",
+    "say": "Paquita sighs before every \"good morning\". We have never been able to build that.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your questions. If it rings, we ignore it. I ignore it. I am trying to ignore it.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Which of your sentences did Paquita throw out?",
+      "tone": "honest",
+      "secret": "h_paquita",
+      "add": {
+       "craft": 6,
+       "fit": 7
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "paquita"
+     },
+     {
+      "text": "Seven did not try again. What does the hairdresser say when you show her that?",
+      "tone": "honest",
+      "secret": "h_missed",
+      "add": {
+       "craft": 8,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "seven"
+     },
+     {
+      "text": "Who holds the record, with the seven goodbyes?",
+      "tone": "funny",
+      "secret": "h_goodbye",
+      "add": {
+       "craft": 1,
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "bye"
+     },
+     {
+      "text": "For whom would you say: do not take us, pick up the phone yourself?",
+      "tone": "bold",
+      "add": {
+       "craft": 3,
+       "fit": 1,
+       "nerve": 7
+      },
+      "sets": "asked",
+      "then": "self"
+     },
+     {
+      "text": "In which 50 languages?",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -4,
+       "nerve": -2
+      },
+      "then": "fifty"
+     }
+    ]
+   },
+   "paquita": {
+    "who": "b",
+    "say": "\"I understand your concern.\" She looked at me and said: child, nobody has ever understood a concern. Ask her where it hurts.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "seven": {
+    "who": "a",
+    "say": "Nothing, at first. Then she counts. Then she asks whether the ninth was Mrs Puig. It always was Mrs Puig.",
+    "do": "think",
+    "shot": "close"
+   },
+   "bye": {
+    "who": "b",
+    "say": "A gentleman in Lugo, and a baker. Neither wanted to be the first one to hang up. She is polite, she goes along with it. We had to teach her to stop.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "self": {
+    "who": "a",
+    "say": "For a man in the Raval who mends watches. Three calls a week. He is glad about each one. I told him so, and had my watch repaired.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "fifty": {
+    "who": "b",
+    "say": "I can say hello in all of them. That takes four minutes. Would you like that?",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "It is ringing. For you. No, really, pick it up! ... It is Irina. She is sitting next to me. She says yes, I say yes, now say something!"
+  },
+  {
+   "who": "b",
+   "say": "Good. He would have burst. Welcome. Bye. Bye-bye. Bye, dear."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"I will not connect you today. You asked the lady for three things, and she had her answer ready for one. Sit in a hair salon for a morning, and listen. Only listen. Then ring.","why":"They liked your voice, but you asked too much at once."},
-  "fit": {"who":"b","say":"No, sadly. The appointment was correct. But the lady said \"dear\" to you, and you gave her a booking number.","why":"They know that you would do it correctly. They missed the tone."},
-  "nerve": {"who":"a","say":"We are going to say no. It was ringing, and you looked at us. With our customers nobody else is in the room when it rings.","why":"They thought you kind, but you waited for somebody else to pick up."} },
+  "craft": {
+   "who": "b",
+   "say": "I will not connect you today. You asked the lady for three things, and she had her answer ready for one. Sit in a hair salon for a morning, and listen. Only listen. Then ring.",
+   "why": "They liked your voice, but you asked too much at once."
+  },
+  "fit": {
+   "who": "b",
+   "say": "No, sadly. The appointment was correct. But the lady said \"dear\" to you, and you gave her a booking number.",
+   "why": "They know that you would do it correctly. They missed the tone."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "We are going to say no. It was ringing, and you looked at us. With our customers nobody else is in the room when it rings.",
+   "why": "They thought you kind, but you waited for somebody else to pick up."
+  }
+ },
  "jobs": [],
- "open": ["customers","sales","software"]
+ "open": [
+  "customers",
+  "sales",
+  "software"
+ ],
+ "color": "#24364f"
 }

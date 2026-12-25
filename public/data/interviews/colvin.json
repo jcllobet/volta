@@ -1,67 +1,454 @@
 {
- "id": "colvin", "name": "Colvin", "seen": "2026-12-25", "site": "https://www.thecolvinco.com/", "room": "garden", "gift": "bag",
- "facts": [ "Sends flowers, plants and arrangements, in 24 to 48 hours (thecolvinco.com)", "Shortened the journey of the flowers from 15 to 5 days (site)", "30 per cent less waste, according to the site", "Flower subscriptions, and flowers for companies" ],
- "slots": { "product": "the card in the bouquet", "customer": "a grandson in Burgos", "customers": "people who send flowers", "mishap": "the tulips arrive before the apology" },
+ "id": "colvin",
+ "name": "Colvin",
+ "seen": "2026-12-25",
+ "site": "https://www.thecolvinco.com/",
+ "room": "garden",
+ "gift": "bag",
+ "facts": [
+  "Sends flowers, plants and arrangements, in 24 to 48 hours (thecolvinco.com)",
+  "Shortened the journey of the flowers from 15 to 5 days (site)",
+  "30 per cent less waste, according to the site",
+  "Flower subscriptions, and flowers for companies"
+ ],
+ "slots": {
+  "product": "the card in the bouquet",
+  "customer": "a grandson in Burgos",
+  "customers": "people who send flowers",
+  "mishap": "the tulips arrive before the apology"
+ },
  "people": {
-  "a": { "cast": "tit-marta", "name": "Teresa Juncosa", "title": "Runs flowers and people", "voice": { "gender": "f", "age": 45, "accent": "Maresme coast", "mood": "energetic, tender, smells of eucalyptus" } },
-  "b": { "cast": "polo_man", "name": "Imran Hussain", "title": "Answers for the bouquets", "voice": { "gender": "m", "age": 33, "accent": "Barcelona, el Raval", "mood": "gentle, quick-witted, scissors in his pocket" } } },
- "receptionist": { "cast": "recep_woman", "name": "Olga" },
- "posters": [ "Cut them at an angle", "Who is it from?", "Five days, not fifteen" ], "board": "Nobody was at home",
+  "a": {
+   "cast": "tit-marta",
+   "name": "Teresa Juncosa",
+   "title": "Runs flowers and people",
+   "voice": {
+    "gender": "f",
+    "age": 45,
+    "accent": "Maresme coast",
+    "mood": "energetic, tender, smells of eucalyptus"
+   }
+  },
+  "b": {
+   "cast": "polo_man",
+   "name": "Imran Hussain",
+   "title": "Answers for the bouquets",
+   "voice": {
+    "gender": "m",
+    "age": 33,
+    "accent": "Barcelona, el Raval",
+    "mood": "gentle, quick-witted, scissors in his pocket"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "recep_woman",
+  "name": "Olga"
+ },
+ "posters": [
+  "Cut them at an angle",
+  "Who is it from?",
+  "Five days, not fifteen"
+ ],
+ "board": "Nobody was at home",
  "goals": [],
  "hints": [
-  { "id": "h_card", "where": "poster", "text": "\"Who is it from?\" Below it are copies of cards without a name. One says: \"You know why.\" In another handwriting beneath it: \"She did not. She rang us. Three times.\"" },
-  { "id": "h_green", "where": "demo", "text": "The screen shows a rose on its journey, hour by hour. At one point the line turns red: \"Six hours on a ramp in the sun. Everything we saved before that is gone here.\"" },
-  { "id": "h_sorry", "where": "desk", "text": "Olga at the desk: \"Imran sees by the order what has happened. Forty red tulips, delivery today, before six, no card: that is not a birthday.\"" },
-  { "id": "h_vase", "where": "bar", "text": "At the bar a woman with soil under her nails: \"Teresa has no flowers at home. Cats. Three of them. She visits the bouquets here before she goes home.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Good that you have hands. Hold this. ... And now quickly, the peonies have been without water for an hour. What do I do first: cut, water, or shout?", "do": "stand point", "shot": "wide", "options": [
-   { "text": "Cut, then water. The shouting can run alongside.", "tone": "honest", "add": { "craft": 5, "fit": 3 }, "then": "cut" },
-   { "text": "Shout. The flowers know then that somebody cares.", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "shout" },
-   { "text": "Give me the second pair of scissors. We can talk while we do it.", "tone": "bold", "add": { "nerve": 5, "fit": 3 }, "then": "scissors" },
-   { "text": "I would first ask who is responsible for them.", "tone": "safe", "add": { "craft": -4, "nerve": -4 }, "then": "who" }] },
-  "cut": { "who": "a", "say": "At an angle! Look at that, Imran, at an angle, without being asked. I am nearly in tears. No, that is the eucalyptus.", "do": "laugh", "shot": "two" },
-  "shout": { "who": "b", "say": "Teresa talks to them. In the afternoon, when she thinks that we are all on the phone.", "do": "laugh", "shot": "close" },
-  "scissors": { "who": "a", "say": "Somebody who takes the scissors out of his hand. He never lets anybody do that. Look at him. He is letting you.", "do": "nod", "shot": "close" },
-  "who": { "who": "b", "say": "At the moment: whoever is standing nearest. So, you.", "do": "frown", "shot": "close" } } },
- "case": { "goal": { "text": "Keep the secret and still help", "flag": "secret" }, "nodes": {
-  "q": { "who": "b", "say": "Phone call. A lady has got a big bouquet, and the card has no name. She is beside herself: \"Who is it from? You must know that!\" And I do know it. It is on my screen. What do I say to her?", "do": "phone", "shot": "close", "seconds": 22, "options": [
-   { "text": "That I may not say it. But that I will write to the sender this minute: she would love to know.", "tone": "honest", "add": { "craft": 9, "fit": 3 }, "sets": "secret", "then": "write" },
-   { "text": "\"What would you like it to be?\" And then I am quiet. Perhaps she knows already.", "tone": "bold", "add": { "nerve": 5, "fit": 4 }, "sets": "secret", "then": "like" },
-   { "text": "That data protection does not allow me to give out information. Goodbye.", "tone": "safe", "add": { "fit": -8 }, "then": "data" },
-   { "text": "I tell her. It is something nice, after all.", "tone": "bluff", "add": { "craft": -8, "fit": -1 }, "then": "tell" },
-   { "text": "I write to the sender. \"You know why\" did not work, she has rung three times now.", "tone": "honest", "secret": "h_card", "add": { "craft": 9, "fit": 3 }, "sets": [ "secret", "homework" ], "then": "why" }] },
-  "write": { "who": "a", "say": "He answered after four minutes. \"Tell her it is the man from the choir.\" She said nothing at all. And then: \"The bass?\"", "do": "laugh", "shot": "close" },
-  "like": { "who": "b", "say": "She said a name straight away. It was the wrong one. That was a long afternoon, but I would do it again.", "do": "laugh", "shot": "close" },
-  "data": { "who": "b", "say": "It is correct. And now a woman is standing in her kitchen with forty roses, and she is sad. How did you manage that?", "do": "frown", "shot": "close" },
-  "tell": { "who": "a", "say": "And if he did not want it? Some people practise for weeks to be brave. You cannot do it for them in one sentence.", "do": "think", "shot": "close" },
-  "why": { "who": "b", "say": "The poster! Yes, that was her. They are together now. The next card had a name on it, and an address, and a telephone number.", "do": "laugh", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "A friend of mine says: \"You sell something that is dead in a week, and in February it flies round half the world for that.\" I love this work. And I had to swallow. What do you say to my friend?", "do": "lean", "shot": "close", "options": [
-   { "text": "That she is right about February. So sell what is growing now, and say so: \"There are no peonies today.\"", "tone": "honest", "add": { "craft": 5, "nerve": 5 }, "then": "today" },
-   { "text": "That a week is long. How long does she remember who came with nothing?", "tone": "bold", "add": { "nerve": 4, "fit": 5 }, "then": "week" },
-   { "text": "Show her the red spot on the line. Ten days less on the road is something, and those six hours on the ramp are the next thing.", "tone": "honest", "secret": "h_green", "add": { "craft": 8, "fit": 1 }, "sets": "homework", "then": "ramp" },
-   { "text": "That flowers bring joy into the world.", "tone": "safe", "add": { "fit": -5, "nerve": -3 }, "then": "joy" }] },
-  "today": { "who": "b", "say": "\"There are no peonies today.\" I would like to say that once on the fourteenth of February. With a helmet on.", "do": "laugh", "shot": "close" },
-  "week": { "who": "a", "say": "... She came to my mother's birthday with a crossword puzzle. I will remind her of that. Lovingly.", "do": "laugh", "shot": "close" },
-  "ramp": { "who": "a", "say": "I rang that ramp. A very nice man. He had no roof. Now he has a roof. Sometimes the whole of sustainability is a roof.", "do": "nod", "shot": "close" },
-  "joy": { "who": "b", "say": "That is on the cards for people who could not think of anything.", "do": "coffee", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Now you. Carry on cutting while you ask, please, there are still a dozen.", "do": "point", "shot": "two", "options": [
-   { "text": "What was the worst mistake that ever went out of this door with a ribbon round it?", "tone": "bold", "add": { "nerve": 7, "craft": 1 }, "sets": "asked", "then": "ribbon" },
-   { "text": "Forty tulips, before six, no card. Do you do anything special with an order like that?", "tone": "honest", "secret": "h_sorry", "add": { "fit": 6, "craft": 3 }, "sets": [ "asked", "homework" ], "then": "tulips" },
-   { "text": "What happens to the ones that are not beautiful enough?", "tone": "honest", "add": { "craft": 4, "fit": 4 }, "sets": "asked", "then": "ugly" },
-   { "text": "Teresa, are the cats allowed to know about all this here?", "tone": "funny", "secret": "h_vase", "add": { "fit": 8 }, "sets": [ "laughed", "asked", "homework" ], "then": "cats" },
-   { "text": "What does a normal day look like?", "tone": "safe", "add": { "nerve": -5, "craft": -2 }, "then": "day" }] },
-  "ribbon": { "who": "b", "say": "Two cards swapped. The aunt got \"I cannot stop thinking about your shoulders\". The aunt has been a regular customer ever since.", "do": "laugh", "shot": "close" },
-  "tulips": { "who": "b", "say": "It goes out first. And I put in the feeding sachet twice. More I cannot do for him. The rest he has to say himself.", "do": "nod", "shot": "close" },
-  "ugly": { "who": "a", "say": "They stand on our tables. We are the best decorated office in the city, and there is not one straight stem in it.", "do": "nod", "shot": "close" },
-  "cats": { "who": "a", "say": "They smell it. Every evening I am questioned, by three of them, in the hall. ... Olga! That was private!", "do": "laugh", "shot": "close" },
-  "day": { "who": "b", "say": "Water, scissors, phone, water. And at five somebody falls in love and wants it by six.", "do": "laugh", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "Yes! Put the scissors down, no, keep them. They are yours now." }, { "who": "b", "say": "Take the crooked one home with you. Cut it at an angle. And if anybody asks who it is from: you may tell them." } ],
+  {
+   "id": "h_card",
+   "where": "poster",
+   "text": "\"Who is it from?\" Below it are copies of cards without a name. One says: \"You know why.\" In another handwriting beneath it: \"She did not. She rang us. Three times.\""
+  },
+  {
+   "id": "h_green",
+   "where": "demo",
+   "text": "The screen shows a rose on its journey, hour by hour. At one point the line turns red: \"Six hours on a ramp in the sun. Everything we saved before that is gone here.\""
+  },
+  {
+   "id": "h_sorry",
+   "where": "desk",
+   "text": "Olga at the desk: \"Imran sees by the order what has happened. Forty red tulips, delivery today, before six, no card: that is not a birthday.\""
+  },
+  {
+   "id": "h_vase",
+   "where": "bar",
+   "text": "At the bar a woman with soil under her nails: \"Teresa has no flowers at home. Cats. Three of them. She visits the bouquets here before she goes home.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Good that you have hands. Hold this. ... And now quickly, the peonies have been without water for an hour. What do I do first: cut, water, or shout?",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Cut, then water. The shouting can run alongside.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 3
+      },
+      "then": "cut"
+     },
+     {
+      "text": "Shout. The flowers know then that somebody cares.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "shout"
+     },
+     {
+      "text": "Give me the second pair of scissors. We can talk while we do it.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 3
+      },
+      "then": "scissors"
+     },
+     {
+      "text": "I would first ask who is responsible for them.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "nerve": -4
+      },
+      "then": "who"
+     }
+    ]
+   },
+   "cut": {
+    "who": "a",
+    "say": "At an angle! Look at that, Imran, at an angle, without being asked. I am nearly in tears. No, that is the eucalyptus.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "shout": {
+    "who": "b",
+    "say": "Teresa talks to them. In the afternoon, when she thinks that we are all on the phone.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "scissors": {
+    "who": "a",
+    "say": "Somebody who takes the scissors out of his hand. He never lets anybody do that. Look at him. He is letting you.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "who": {
+    "who": "b",
+    "say": "At the moment: whoever is standing nearest. So, you.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Keep the secret and still help",
+   "flag": "secret"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Phone call. A lady has got a big bouquet, and the card has no name. She is beside herself: \"Who is it from? You must know that!\" And I do know it. It is on my screen. What do I say to her?",
+    "do": "phone",
+    "shot": "close",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "That I may not say it. But that I will write to the sender this minute: she would love to know.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "secret",
+      "then": "write"
+     },
+     {
+      "text": "\"What would you like it to be?\" And then I am quiet. Perhaps she knows already.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 4
+      },
+      "sets": "secret",
+      "then": "like"
+     },
+     {
+      "text": "That data protection does not allow me to give out information. Goodbye.",
+      "tone": "safe",
+      "add": {
+       "fit": -8
+      },
+      "then": "data"
+     },
+     {
+      "text": "I tell her. It is something nice, after all.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8,
+       "fit": -1
+      },
+      "then": "tell"
+     },
+     {
+      "text": "I write to the sender. \"You know why\" did not work, she has rung three times now.",
+      "tone": "honest",
+      "secret": "h_card",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": [
+       "secret",
+       "homework"
+      ],
+      "then": "why"
+     }
+    ]
+   },
+   "write": {
+    "who": "a",
+    "say": "He answered after four minutes. \"Tell her it is the man from the choir.\" She said nothing at all. And then: \"The bass?\"",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "like": {
+    "who": "b",
+    "say": "She said a name straight away. It was the wrong one. That was a long afternoon, but I would do it again.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "data": {
+    "who": "b",
+    "say": "It is correct. And now a woman is standing in her kitchen with forty roses, and she is sad. How did you manage that?",
+    "do": "frown",
+    "shot": "close"
+   },
+   "tell": {
+    "who": "a",
+    "say": "And if he did not want it? Some people practise for weeks to be brave. You cannot do it for them in one sentence.",
+    "do": "think",
+    "shot": "close"
+   },
+   "why": {
+    "who": "b",
+    "say": "The poster! Yes, that was her. They are together now. The next card had a name on it, and an address, and a telephone number.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A friend of mine says: \"You sell something that is dead in a week, and in February it flies round half the world for that.\" I love this work. And I had to swallow. What do you say to my friend?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "That she is right about February. So sell what is growing now, and say so: \"There are no peonies today.\"",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "nerve": 5
+      },
+      "then": "today"
+     },
+     {
+      "text": "That a week is long. How long does she remember who came with nothing?",
+      "tone": "bold",
+      "add": {
+       "nerve": 4,
+       "fit": 5
+      },
+      "then": "week"
+     },
+     {
+      "text": "Show her the red spot on the line. Ten days less on the road is something, and those six hours on the ramp are the next thing.",
+      "tone": "honest",
+      "secret": "h_green",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": "homework",
+      "then": "ramp"
+     },
+     {
+      "text": "That flowers bring joy into the world.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -3
+      },
+      "then": "joy"
+     }
+    ]
+   },
+   "today": {
+    "who": "b",
+    "say": "\"There are no peonies today.\" I would like to say that once on the fourteenth of February. With a helmet on.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "week": {
+    "who": "a",
+    "say": "... She came to my mother's birthday with a crossword puzzle. I will remind her of that. Lovingly.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "ramp": {
+    "who": "a",
+    "say": "I rang that ramp. A very nice man. He had no roof. Now he has a roof. Sometimes the whole of sustainability is a roof.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "joy": {
+    "who": "b",
+    "say": "That is on the cards for people who could not think of anything.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you. Carry on cutting while you ask, please, there are still a dozen.",
+    "do": "point",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What was the worst mistake that ever went out of this door with a ribbon round it?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 1
+      },
+      "sets": "asked",
+      "then": "ribbon"
+     },
+     {
+      "text": "Forty tulips, before six, no card. Do you do anything special with an order like that?",
+      "tone": "honest",
+      "secret": "h_sorry",
+      "add": {
+       "fit": 6,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "tulips"
+     },
+     {
+      "text": "What happens to the ones that are not beautiful enough?",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 4
+      },
+      "sets": "asked",
+      "then": "ugly"
+     },
+     {
+      "text": "Teresa, are the cats allowed to know about all this here?",
+      "tone": "funny",
+      "secret": "h_vase",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "laughed",
+       "asked",
+       "homework"
+      ],
+      "then": "cats"
+     },
+     {
+      "text": "What does a normal day look like?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "craft": -2
+      },
+      "then": "day"
+     }
+    ]
+   },
+   "ribbon": {
+    "who": "b",
+    "say": "Two cards swapped. The aunt got \"I cannot stop thinking about your shoulders\". The aunt has been a regular customer ever since.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "tulips": {
+    "who": "b",
+    "say": "It goes out first. And I put in the feeding sachet twice. More I cannot do for him. The rest he has to say himself.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "ugly": {
+    "who": "a",
+    "say": "They stand on our tables. We are the best decorated office in the city, and there is not one straight stem in it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cats": {
+    "who": "a",
+    "say": "They smell it. Every evening I am questioned, by three of them, in the hall. ... Olga! That was private!",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "day": {
+    "who": "b",
+    "say": "Water, scissors, phone, water. And at five somebody falls in love and wants it by six.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes! Put the scissors down, no, keep them. They are yours now."
+  },
+  {
+   "who": "b",
+   "say": "Take the crooked one home with you. Cut it at an angle. And if anybody asks who it is from: you may tell them."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "Not today. You had the rule, or you had the heart, but one needs both within one phone call. Stand in a flower shop for a Saturday. Then come back to us.", "why": "They liked you, but you could not keep the secret and help at the same time." },
-  "fit": { "who": "a", "say": "You are good, and you held the flowers like a file. I cannot explain it any better. It is a no, and please take one with you.", "why": "They believe in you. They saw how you held the flowers." },
-  "nerve": { "who": "b", "say": "In February everybody shouts: customers, growers, drivers. One of us has to say \"not before noon\" and stay with it. You would have promised them eleven.", "why": "They needed somebody who does not promise what the flowers cannot do." } },
- "open": [ "operations", "customers", "marketing" ],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "Not today. You had the rule, or you had the heart, but one needs both within one phone call. Stand in a flower shop for a Saturday. Then come back to us.",
+   "why": "They liked you, but you could not keep the secret and help at the same time."
+  },
+  "fit": {
+   "who": "a",
+   "say": "You are good, and you held the flowers like a file. I cannot explain it any better. It is a no, and please take one with you.",
+   "why": "They believe in you. They saw how you held the flowers."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "In February everybody shouts: customers, growers, drivers. One of us has to say \"not before noon\" and stay with it. You would have promised them eleven.",
+   "why": "They needed somebody who does not promise what the flowers cannot do."
+  }
+ },
+ "open": [
+  "operations",
+  "customers",
+  "marketing"
+ ],
+ "jobs": [],
+ "color": "#033741"
 }

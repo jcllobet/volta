@@ -1,63 +1,424 @@
 {
- "id": "badi", "name": "Badi", "seen": "2026-12-25", "site": "https://badi.com/", "room": "loft", "gift": "mug",
- "facts": [ "Finds rooms in shared flats and flats to rent (badi.com)", "Putting a listing online is free", "Advice for listings: six pictures or more, and the room itself as the cover", "The rent can be paid through the platform, as a protection against fraud", "Rooms in Barcelona, Madrid, Valencia, Granada and other cities" ],
- "slots": { "product": "the room listing", "customer": "a student with two suitcases", "customers": "flatmates", "mishap": "the photo shows everything except the room" },
+ "id": "badi",
+ "name": "Badi",
+ "seen": "2026-12-25",
+ "site": "https://badi.com/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "Finds rooms in shared flats and flats to rent (badi.com)",
+  "Putting a listing online is free",
+  "Advice for listings: six pictures or more, and the room itself as the cover",
+  "The rent can be paid through the platform, as a protection against fraud",
+  "Rooms in Barcelona, Madrid, Valencia, Granada and other cities"
+ ],
+ "slots": {
+  "product": "the room listing",
+  "customer": "a student with two suitcases",
+  "customers": "flatmates",
+  "mishap": "the photo shows everything except the room"
+ },
  "people": {
-  "a": { "cast": "student_m", "name": "Leo Kim", "title": "Runs the rooms side", "voice": { "gender": "m", "age": 27, "accent": "Barcelona", "mood": "open, quick, has lived in nine flats" } },
-  "b": { "cast": "office_woman", "name": "Gemma Lorente", "title": "Reads every listing", "voice": { "gender": "f", "age": 35, "accent": "Castellón", "mood": "motherly for four minutes, then strict" } } },
- "receptionist": { "cast": "student_f", "name": "Abril" },
- "posters": [ "Whose cheese is this?", "Has a window: yes/no", "Quiet after eleven" ], "board": "Why does nobody write?",
+  "a": {
+   "cast": "student_m",
+   "name": "Leo Kim",
+   "title": "Runs the rooms side",
+   "voice": {
+    "gender": "m",
+    "age": 27,
+    "accent": "Barcelona",
+    "mood": "open, quick, has lived in nine flats"
+   }
+  },
+  "b": {
+   "cast": "office_woman",
+   "name": "Gemma Lorente",
+   "title": "Reads every listing",
+   "voice": {
+    "gender": "f",
+    "age": 35,
+    "accent": "Castellón",
+    "mood": "motherly for four minutes, then strict"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Abril"
+ },
+ "posters": [
+  "Whose cheese is this?",
+  "Has a window: yes/no",
+  "Quiet after eleven"
+ ],
+ "board": "Why does nobody write?",
  "goals": [],
  "hints": [
-  { "id": "h_cheese", "where": "poster", "text": "\"Whose cheese is this?\" It is the oldest poster in the house. Below it hang seven answers in seven handwritings. The last one: \"It was good. Sorry. Leo\"" },
-  { "id": "h_window", "where": "demo", "text": "On the screen is a listing with nine pictures: sofa, balcony, cat, sunset, cat. Gemma's note in red: \"Nine pictures, and not a word about the window. So there is none.\"" },
-  { "id": "h_nine", "where": "desk", "text": "Abril at the desk: \"Leo has lived in nine shared flats. He still has all nine keys on one ring. He says that he will give them back when somebody asks.\"" },
-  { "id": "h_plant", "where": "bar", "text": "At the bar somebody tells you: \"Gemma found her flatmate with us. Twelve years ago she only wanted somebody who waters plants. Now they own a dog. And a van.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "Hi! The chair is yours, that shelf in the fridge is yours, and this is the only rule: you describe yourself in one line, as you would for a room. An honest one. Gemma has seen all the others.", "do": "sit", "shot": "two", "options": [
-   { "text": "Tidy in the kitchen, untidy in my room. I close the door, then it is nobody's problem.", "tone": "honest", "add": { "fit": 5, "craft": 2 }, "then": "door" },
-   { "text": "I pay on the first of the month, and I say so when something bothers me. On the same day.", "tone": "bold", "add": { "nerve": 5, "fit": 3 }, "then": "day" },
-   { "text": "Looking for a room with cheese. Any cheese.", "tone": "funny", "secret": "h_cheese", "add": { "fit": 7 }, "sets": [ "laughed", "homework" ], "then": "cheese" },
-   { "text": "Easy-going, sociable, clean.", "tone": "safe", "add": { "fit": -7 }, "then": "easy" }] },
-  "door": { "who": "b", "say": "That one I would ring. A person who knows where their mess is.", "do": "nod", "shot": "close" },
-  "day": { "who": "a", "say": "On the same day! In flat number four we did not talk to each other for five weeks. Because of a pan. I still think of that pan.", "do": "laugh", "shot": "close" },
-  "cheese": { "who": "a", "say": "I have apologised for that cheese! In writing! It is on the wall!", "do": "laugh", "shot": "two" },
-  "easy": { "who": "b", "say": "\"Easy-going, sociable, clean.\" Four hundred thousand people are exactly that. And then I see the photos.", "do": "coffee", "shot": "close" } } },
- "case": { "goal": { "text": "Find what the listing does not say", "flag": "gap" }, "nodes": {
-  "q": { "who": "b", "say": "A real listing. Room in Gràcia, fair price, very friendly text, nine nice pictures. After ten days: not a single message. The owner thinks that our app is broken. Where do you look?", "do": "point", "shot": "screen", "seconds": 22, "options": [
-   { "text": "At what is not there. Is there a photo of the room itself? People notice that something is missing before they know what.", "tone": "honest", "add": { "craft": 9, "fit": 1 }, "sets": "gap", "then": "room" },
-   { "text": "I ask her straight out if the room has a window. Nine pictures and not a word about it.", "tone": "bold", "secret": "h_window", "add": { "craft": 9, "nerve": 4 }, "sets": [ "gap", "homework" ], "then": "window" },
-   { "text": "I show it to somebody who needs a room, and let them read it aloud. Where they stop, there it is.", "tone": "honest", "add": { "craft": 6, "fit": 3 }, "sets": "gap", "then": "aloud" },
-   { "text": "I push it to the top of the list for a week.", "tone": "safe", "add": { "craft": -7 }, "then": "top" }] },
-  "room": { "who": "b", "say": "The living room, the balcony, the cat, the cat again. The room only came in the text: \"cosy\". In my job that word is a fire alarm.", "do": "laugh", "shot": "close" },
-  "window": { "who": "a", "say": "She wrote back: \"It has a window on to the stairwell.\" We put that in the title. Three people wrote on the same day. One works nights, he was delighted.", "do": "nod", "shot": "close" },
-  "aloud": { "who": "b", "say": "They stopped at \"cosy\". They always stop at \"cosy\".", "do": "nod", "shot": "close" },
-  "top": { "who": "a", "say": "Then twice as many people see that something is missing.", "do": "frown", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "My cousin is looking for a room here. She sent me a listing, no name, no comment, only the price. I work here, and I had no answer. We make the search easier. Not the rent. What would you write to her?", "do": "phone", "shot": "close", "options": [
-   { "text": "\"It is too much. I cannot change that. But I can tell you which ones are fair, and which one is a fraud.\"", "tone": "honest", "add": { "fit": 6, "craft": 4 }, "then": "fair" },
-   { "text": "Nothing to her. To your boss: we should show what is normal in that street, right beside the price.", "tone": "bold", "add": { "nerve": 7, "craft": 2 }, "then": "street" },
-   { "text": "\"I have nine keys. Take one.\"", "tone": "funny", "secret": "h_nine", "add": { "fit": 7, "nerve": 1 }, "sets": [ "laughed", "homework" ], "then": "keys" },
-   { "text": "That the market is unfortunately difficult at the moment.", "tone": "safe", "add": { "fit": -6, "nerve": -2 }, "then": "market" }] },
-  "fair": { "who": "a", "say": "I wrote something like that, at midnight. She answered with a thumb. In my family that is a letter.", "do": "nod", "shot": "close" },
-  "street": { "who": "b", "say": "Some owners will be cross. ... I know which ones. I would like to be there when they read it.", "do": "laugh", "shot": "close" },
-  "keys": { "who": "a", "say": "Two of them still work, I believe. ... That is not a joke, I ought to do something about it.", "do": "laugh", "shot": "close" },
-  "market": { "who": "b", "say": "She lives in the market, thank you. She wanted to know if anybody was at home.", "do": "frown", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Now you may look round the flat. So to speak. What does one ask before one moves in?", "do": "point", "shot": "two", "options": [
-   { "text": "Why did the last person move out?", "tone": "bold", "add": { "nerve": 8 }, "sets": "asked", "then": "last" },
-   { "text": "What do two people have to have in common so that it works? You see it every day.", "tone": "honest", "add": { "fit": 4, "craft": 4 }, "sets": "asked", "then": "common" },
-   { "text": "Gemma, what did your own listing say, twelve years ago?", "tone": "honest", "secret": "h_plant", "add": { "fit": 8 }, "sets": [ "asked", "homework" ], "then": "own" },
-   { "text": "Is there anything that you still need from me?", "tone": "safe", "add": { "nerve": -5, "fit": -1 }, "then": "need" }] },
-  "last": { "who": "a", "say": "She went to Granada, for love and a terrace. She still writes. She wants to know if the plant is alive. ... Gemma, is it alive?", "do": "think", "shot": "two" },
-  "common": { "who": "b", "say": "The same idea of \"I will do it tomorrow\". Everything else can be learnt. Even drums, if somebody says when.", "do": "laugh", "shot": "close" },
-  "own": { "who": "b", "say": "\"Ficus, one metre forty, needs company. So do I.\" ... One was allowed to write like that then. One still is! Nobody does it.", "do": "laugh", "shot": "close" },
-  "need": { "who": "b", "say": "A deposit. ... No! Joke! Oh, look at that face, Leo.", "do": "laugh", "shot": "close" } } },
- "hired": [ { "who": "b", "say": "We have talked it over, with our eyes, you will learn that. The room is yours." }, { "who": "a", "say": "Here is a key. This one really works. And the shelf in the fridge stays yours, whatever anybody tells you." } ],
+  {
+   "id": "h_cheese",
+   "where": "poster",
+   "text": "\"Whose cheese is this?\" It is the oldest poster in the house. Below it hang seven answers in seven handwritings. The last one: \"It was good. Sorry. Leo\""
+  },
+  {
+   "id": "h_window",
+   "where": "demo",
+   "text": "On the screen is a listing with nine pictures: sofa, balcony, cat, sunset, cat. Gemma's note in red: \"Nine pictures, and not a word about the window. So there is none.\""
+  },
+  {
+   "id": "h_nine",
+   "where": "desk",
+   "text": "Abril at the desk: \"Leo has lived in nine shared flats. He still has all nine keys on one ring. He says that he will give them back when somebody asks.\""
+  },
+  {
+   "id": "h_plant",
+   "where": "bar",
+   "text": "At the bar somebody tells you: \"Gemma found her flatmate with us. Twelve years ago she only wanted somebody who waters plants. Now they own a dog. And a van.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Hi! The chair is yours, that shelf in the fridge is yours, and this is the only rule: you describe yourself in one line, as you would for a room. An honest one. Gemma has seen all the others.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Tidy in the kitchen, untidy in my room. I close the door, then it is nobody's problem.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 2
+      },
+      "then": "door"
+     },
+     {
+      "text": "I pay on the first of the month, and I say so when something bothers me. On the same day.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "fit": 3
+      },
+      "then": "day"
+     },
+     {
+      "text": "Looking for a room with cheese. Any cheese.",
+      "tone": "funny",
+      "secret": "h_cheese",
+      "add": {
+       "fit": 7
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "cheese"
+     },
+     {
+      "text": "Easy-going, sociable, clean.",
+      "tone": "safe",
+      "add": {
+       "fit": -7
+      },
+      "then": "easy"
+     }
+    ]
+   },
+   "door": {
+    "who": "b",
+    "say": "That one I would ring. A person who knows where their mess is.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "day": {
+    "who": "a",
+    "say": "On the same day! In flat number four we did not talk to each other for five weeks. Because of a pan. I still think of that pan.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "cheese": {
+    "who": "a",
+    "say": "I have apologised for that cheese! In writing! It is on the wall!",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "easy": {
+    "who": "b",
+    "say": "\"Easy-going, sociable, clean.\" Four hundred thousand people are exactly that. And then I see the photos.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find what the listing does not say",
+   "flag": "gap"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A real listing. Room in Gràcia, fair price, very friendly text, nine nice pictures. After ten days: not a single message. The owner thinks that our app is broken. Where do you look?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "At what is not there. Is there a photo of the room itself? People notice that something is missing before they know what.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 1
+      },
+      "sets": "gap",
+      "then": "room"
+     },
+     {
+      "text": "I ask her straight out if the room has a window. Nine pictures and not a word about it.",
+      "tone": "bold",
+      "secret": "h_window",
+      "add": {
+       "craft": 9,
+       "nerve": 4
+      },
+      "sets": [
+       "gap",
+       "homework"
+      ],
+      "then": "window"
+     },
+     {
+      "text": "I show it to somebody who needs a room, and let them read it aloud. Where they stop, there it is.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "sets": "gap",
+      "then": "aloud"
+     },
+     {
+      "text": "I push it to the top of the list for a week.",
+      "tone": "safe",
+      "add": {
+       "craft": -7
+      },
+      "then": "top"
+     }
+    ]
+   },
+   "room": {
+    "who": "b",
+    "say": "The living room, the balcony, the cat, the cat again. The room only came in the text: \"cosy\". In my job that word is a fire alarm.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "window": {
+    "who": "a",
+    "say": "She wrote back: \"It has a window on to the stairwell.\" We put that in the title. Three people wrote on the same day. One works nights, he was delighted.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "aloud": {
+    "who": "b",
+    "say": "They stopped at \"cosy\". They always stop at \"cosy\".",
+    "do": "nod",
+    "shot": "close"
+   },
+   "top": {
+    "who": "a",
+    "say": "Then twice as many people see that something is missing.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "My cousin is looking for a room here. She sent me a listing, no name, no comment, only the price. I work here, and I had no answer. We make the search easier. Not the rent. What would you write to her?",
+    "do": "phone",
+    "shot": "close",
+    "options": [
+     {
+      "text": "\"It is too much. I cannot change that. But I can tell you which ones are fair, and which one is a fraud.\"",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "fair"
+     },
+     {
+      "text": "Nothing to her. To your boss: we should show what is normal in that street, right beside the price.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "street"
+     },
+     {
+      "text": "\"I have nine keys. Take one.\"",
+      "tone": "funny",
+      "secret": "h_nine",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "keys"
+     },
+     {
+      "text": "That the market is unfortunately difficult at the moment.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "nerve": -2
+      },
+      "then": "market"
+     }
+    ]
+   },
+   "fair": {
+    "who": "a",
+    "say": "I wrote something like that, at midnight. She answered with a thumb. In my family that is a letter.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "street": {
+    "who": "b",
+    "say": "Some owners will be cross. ... I know which ones. I would like to be there when they read it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "keys": {
+    "who": "a",
+    "say": "Two of them still work, I believe. ... That is not a joke, I ought to do something about it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "market": {
+    "who": "b",
+    "say": "She lives in the market, thank you. She wanted to know if anybody was at home.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Now you may look round the flat. So to speak. What does one ask before one moves in?",
+    "do": "point",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Why did the last person move out?",
+      "tone": "bold",
+      "add": {
+       "nerve": 8
+      },
+      "sets": "asked",
+      "then": "last"
+     },
+     {
+      "text": "What do two people have to have in common so that it works? You see it every day.",
+      "tone": "honest",
+      "add": {
+       "fit": 4,
+       "craft": 4
+      },
+      "sets": "asked",
+      "then": "common"
+     },
+     {
+      "text": "Gemma, what did your own listing say, twelve years ago?",
+      "tone": "honest",
+      "secret": "h_plant",
+      "add": {
+       "fit": 8
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "own"
+     },
+     {
+      "text": "Is there anything that you still need from me?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -1
+      },
+      "then": "need"
+     }
+    ]
+   },
+   "last": {
+    "who": "a",
+    "say": "She went to Granada, for love and a terrace. She still writes. She wants to know if the plant is alive. ... Gemma, is it alive?",
+    "do": "think",
+    "shot": "two"
+   },
+   "common": {
+    "who": "b",
+    "say": "The same idea of \"I will do it tomorrow\". Everything else can be learnt. Even drums, if somebody says when.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "own": {
+    "who": "b",
+    "say": "\"Ficus, one metre forty, needs company. So do I.\" ... One was allowed to write like that then. One still is! Nobody does it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "need": {
+    "who": "b",
+    "say": "A deposit. ... No! Joke! Oh, look at that face, Leo.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "We have talked it over, with our eyes, you will learn that. The room is yours."
+  },
+  {
+   "who": "a",
+   "say": "Here is a key. This one really works. And the shelf in the fridge stays yours, whatever anybody tells you."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "Not today. You wanted more people to see it, and I wanted to know what they do not see. Read thirty listings and write down what is missing in each. Then show me.", "why": "They liked you, but you did not see what the listing left out." },
-  "fit": { "who": "a", "say": "I have lived with many people, and one knows it in the hall already. You would be a very correct flatmate. And I would eat in my room. Sorry.", "why": "They believe that you are good. They could not see the evening in the kitchen." },
-  "nerve": { "who": "b", "say": "When something bothers you, you smile. I saw it, twice. In a shared flat that goes well for five weeks, and then somebody throws a pan. Not yet.", "why": "They noticed that you keep it to yourself when something bothers you." } },
- "open": [ "customers", "software", "marketing" ],
- "jobs": []
+  "craft": {
+   "who": "b",
+   "say": "Not today. You wanted more people to see it, and I wanted to know what they do not see. Read thirty listings and write down what is missing in each. Then show me.",
+   "why": "They liked you, but you did not see what the listing left out."
+  },
+  "fit": {
+   "who": "a",
+   "say": "I have lived with many people, and one knows it in the hall already. You would be a very correct flatmate. And I would eat in my room. Sorry.",
+   "why": "They believe that you are good. They could not see the evening in the kitchen."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "When something bothers you, you smile. I saw it, twice. In a shared flat that goes well for five weeks, and then somebody throws a pan. Not yet.",
+   "why": "They noticed that you keep it to yourself when something bothers you."
+  }
+ },
+ "open": [
+  "customers",
+  "software",
+  "marketing"
+ ],
+ "jobs": [],
+ "color": "#1a2e56"
 }

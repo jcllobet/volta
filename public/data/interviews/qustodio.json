@@ -1,68 +1,485 @@
 {
- "id": "qustodio", "name": "Qustodio", "seen": "2026-12-25", "site": "https://www.qustodio.com/en/", "room": "loft", "gift": "mug",
- "facts": ["Tools for parents: screen time, filters and reports of a child's devices (qustodio.com)","Over nine million parents (qustodio.com)","Part of Qoria, which also works with schools (adverts)","The Ops team in Barcelona is looking for its third member (DevOps advert)"],
- "slots": {"product":"the parental control app","customer":"a father of two in Mataró","customers":"parents","mishap":"the homework page is blocked and the game is not"},
+ "id": "qustodio",
+ "name": "Qustodio",
+ "seen": "2026-12-25",
+ "site": "https://www.qustodio.com/en/",
+ "room": "loft",
+ "gift": "mug",
+ "facts": [
+  "Tools for parents: screen time, filters and reports of a child's devices (qustodio.com)",
+  "Over nine million parents (qustodio.com)",
+  "Part of Qoria, which also works with schools (adverts)",
+  "The Ops team in Barcelona is looking for its third member (DevOps advert)"
+ ],
+ "slots": {
+  "product": "the parental control app",
+  "customer": "a father of two in Mataró",
+  "customers": "parents",
+  "mishap": "the homework page is blocked and the game is not"
+ },
  "people": {
-  "a": {"cast":"fac-nuria","name":"Montse Vergés","title":"Runs the family team","voice":{"gender":"f","age":47,"accent":"Igualada","mood":"warm, direct, laughs at herself"}},
-  "b": {"cast":"dad","name":"Pau Segura","title":"Looks after the blocking rules","voice":{"gender":"m","age":45,"accent":"Barcelona","mood":"patient, ironic, beaten daily by his daughter"}} },
- "receptionist": {"cast":"office_woman","name":"Neus"},
- "posters": ["Dinner is offline","Ask the child, too","Rules have a why"], "board": "What does the child see?",
+  "a": {
+   "cast": "fac-nuria",
+   "name": "Montse Vergés",
+   "title": "Runs the family team",
+   "voice": {
+    "gender": "f",
+    "age": 47,
+    "accent": "Igualada",
+    "mood": "warm, direct, laughs at herself"
+   }
+  },
+  "b": {
+   "cast": "dad",
+   "name": "Pau Segura",
+   "title": "Looks after the blocking rules",
+   "voice": {
+    "gender": "m",
+    "age": 45,
+    "accent": "Barcelona",
+    "mood": "patient, ironic, beaten daily by his daughter"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Neus"
+ },
+ "posters": [
+  "Dinner is offline",
+  "Ask the child, too",
+  "Rules have a why"
+ ],
+ "board": "What does the child see?",
  "goals": [],
  "hints": [
-  {"id":"h_pau","where":"poster","text":"\"Dinner is offline.\" Under it in another hand: \"Except when Pau cooks. Then we look for a restaurant.\""},
-  {"id":"h_time","where":"demo","text":"On the screen: \"Montse, today: four hours and twelve minutes.\" In her own handwriting on a note beside it: \"That was WORK.\""},
-  {"id":"h_five","where":"desk","text":"Neus at the desk: \"Pau's daughter has found four ways around his rules. He pays her five euros for each. He says she is his best tester.\""},
-  {"id":"h_xmas","where":"bar","text":"At the bar, a colleague with rings under the eyes: \"On the 25th of December everybody else unpacks presents. We watch the presents being switched on.\""} ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "Before you sit down: telephones go in the bread tin. Ours are already inside. We ask it of other people's children all day long, so it is only fair.", "do": "stand point", "shot": "wide", "options": [
-   {"text":"Of course. I hardly ever use it.","tone":"bluff","add":{"fit":-5,"nerve":-1},"then":"hardly"},
-   {"text":"Here. That feels strange. I suppose that is how it feels at thirteen, only with witnesses.","tone":"honest","add":{"fit":5,"craft":3},"then":"strange"},
-   {"text":"Who decides when I get it back, and can I negotiate? If there is a rule, I would like to know the reason.","tone":"bold","add":{"nerve":6,"craft":2},"then":"who"},
-   {"text":"Here you are. If my mother rings, one of you has to talk to her.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"mother"}] },
-  "hardly": {"who":"b","say":"The tin has just hummed. Three times. I say nothing.","do":"laugh","shot":"close"},
-  "strange": {"who":"a","say":"With witnesses! Yes. That is half of the trouble. Not the telephone, the witnesses.","do":"nod","shot":"close"},
-  "who": {"who":"b","say":"Exactly what my daughter said. She got it in writing. I still have to stick to it.","do":"laugh","shot":"close"},
-  "mother": {"who":"a","say":"Gladly. We talk to mothers for a living.","do":"laugh","shot":"close"} } },
- "case": { "goal": {"text":"Answer a thirteen-year-old honestly","flag":"boy"}, "nodes": {
-  "q": { "who": "b", "say": "This one did not come from a parent. A boy, thirteen, writes to support: \"You block the app where my team says when training is. I am the only one who does not know. Can you open it?\" What do you answer?", "do": "lean", "shot": "over", "seconds": 20, "options": [
-   {"text":"\"Please ask a parent or guardian to contact us.\"","tone":"safe","add":{"fit":-6,"craft":-2},"then":"guardian"},
-   {"text":"\"I may not, only your parents can. But here are three sentences you can show them, and they are good ones.\"","tone":"honest","add":{"craft":7,"fit":4},"sets":"boy","then":"three"},
-   {"text":"I open it. The poor boy.","tone":"bluff","add":{"craft":-8},"then":"open"},
-   {"text":"\"We work for your mother, and still you have a point.\" Both, in that order.","tone":"bold","add":{"nerve":5,"craft":4},"sets":"boy","then":"point"},
-   {"text":"First: how did he write to us if everything is blocked? That may be worth five euros.","tone":"funny","secret":"h_five","add":{"fit":4,"craft":5},"sets":["laughed","homework"],"then":"five"}] },
-  "guardian": {"who":"a","say":"He has two of those. That is precisely his problem. He had hoped for a person.","do":"think","shot":"close"},
-  "three": {"who":"a","say":"The mother answered. \"He has never explained it to me so calmly.\" We had written it. Do not tell anybody.","do":"laugh","shot":"close"},
-  "open": {"who":"b","say":"And tomorrow nine million parents ask themselves who else can open it. Kind, and out.","do":"frown","shot":"close"},
-  "point": {"who":"b","say":"He wrote back: \"OK. Fair.\" From a boy of thirteen that is a declaration of love.","do":"laugh","shot":"close"},
-  "five": {"who":"b","say":"From the smart fridge of his grandmother. I swear it. I sent him the five euros, through the mother.","do":"laugh","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": { "who": "b", "say": "My sister says it without mincing words: \"What you make is spying with a friendly logo.\" She is a teacher, she says it over the paella. What do you say to her?", "do": "think", "shot": "close", "options": [
-   {"text":"If the child knows what is being looked at, and why, it is a rule. If not, she is right.","tone":"honest","add":{"craft":4,"fit":5},"then":"rule"},
-   {"text":"Safety comes first.","tone":"safe","add":{"fit":-4,"nerve":-4},"then":"first"},
-   {"text":"At eight she is wrong, at sixteen she may be right. On which birthday do you tell parents to switch it off?","tone":"bold","add":{"nerve":7,"craft":3},"then":"birthday"},
-   {"text":"That there is a bread tin she should see.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"tin"}] },
-  "rule": {"who":"a","say":"The first conversation is worth more than our whole program. It is a pity that we cannot sell it.","do":"nod","shot":"close"},
-  "first": {"who":"b","say":"She teaches teenagers. She eats sentences like that for breakfast, with their crusts.","do":"coffee","shot":"close"},
-  "birthday": {"who":"a","say":"... We argue about that every spring. It should end with a handshake, not with a password that somebody has guessed.","do":"think","shot":"close"},
-  "tin": {"who":"b","say":"She put hers in. After ten minutes she asked for it back. I have a photograph. On my telephone, in the tin.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": { "who": "a", "say": "Now you. No filter, nothing is blocked.", "do": "sit", "shot": "two", "options": [
-   {"text":"Four hours and twelve minutes. How much of it really was work?","tone":"bold","secret":"h_time","add":{"nerve":6,"fit":3},"sets":["asked","homework"],"then":"time"},
-   {"text":"What does the morning of the 25th of December look like here?","tone":"honest","secret":"h_xmas","add":{"craft":6,"fit":3},"sets":["asked","homework"],"then":"xmas"},
-   {"text":"How bad is Pau's cooking?","tone":"funny","secret":"h_pau","add":{"fit":7,"nerve":1},"sets":["asked","laughed","homework"],"then":"cooking"},
-   {"text":"What do parents ask you for that you refuse?","tone":"bold","add":{"nerve":4,"craft":4},"sets":"asked","then":"refuse"},
-   {"text":"I think it is wonderful, really. No questions.","tone":"safe","add":{"nerve":-4,"fit":-4},"then":"none"}] },
-  "time": {"who":"a","say":"Three hours. ... Two and a half. There is a man in Oregon who restores tractors, without speaking. You would understand if you saw it.","do":"laugh","shot":"close"},
-  "xmas": {"who":"b","say":"At nine the first tablets, at eleven the consoles. At one comes the wave: fathers with a glass of cava who want to set it up \"quickly\".","do":"nod","shot":"close"},
-  "cooking": {"who":"a","say":"He blocked the smoke detector. That is all I am going to say.","do":"laugh","shot":"close"},
-  "refuse": {"who":"b","say":"\"Can I see it without him noticing?\" Once a week. We answer with another question: \"What are you afraid of?\" That usually takes longer.","do":"nod","shot":"close"},
-  "none": {"who":"b","say":"My daughter also says \"wonderful\" when she wants to get out of the room.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"You can have your telephone back. And a yes as well. In that order, or you would not have listened."},{"who":"b","say":"Three missed calls from your mother. Tell her we were nice."}],
+  {
+   "id": "h_pau",
+   "where": "poster",
+   "text": "\"Dinner is offline.\" Under it in another hand: \"Except when Pau cooks. Then we look for a restaurant.\""
+  },
+  {
+   "id": "h_time",
+   "where": "demo",
+   "text": "On the screen: \"Montse, today: four hours and twelve minutes.\" In her own handwriting on a note beside it: \"That was WORK.\""
+  },
+  {
+   "id": "h_five",
+   "where": "desk",
+   "text": "Neus at the desk: \"Pau's daughter has found four ways around his rules. He pays her five euros for each. He says she is his best tester.\""
+  },
+  {
+   "id": "h_xmas",
+   "where": "bar",
+   "text": "At the bar, a colleague with rings under the eyes: \"On the 25th of December everybody else unpacks presents. We watch the presents being switched on.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Before you sit down: telephones go in the bread tin. Ours are already inside. We ask it of other people's children all day long, so it is only fair.",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Of course. I hardly ever use it.",
+      "tone": "bluff",
+      "add": {
+       "fit": -5,
+       "nerve": -1
+      },
+      "then": "hardly"
+     },
+     {
+      "text": "Here. That feels strange. I suppose that is how it feels at thirteen, only with witnesses.",
+      "tone": "honest",
+      "add": {
+       "fit": 5,
+       "craft": 3
+      },
+      "then": "strange"
+     },
+     {
+      "text": "Who decides when I get it back, and can I negotiate? If there is a rule, I would like to know the reason.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "then": "who"
+     },
+     {
+      "text": "Here you are. If my mother rings, one of you has to talk to her.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "mother"
+     }
+    ]
+   },
+   "hardly": {
+    "who": "b",
+    "say": "The tin has just hummed. Three times. I say nothing.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "strange": {
+    "who": "a",
+    "say": "With witnesses! Yes. That is half of the trouble. Not the telephone, the witnesses.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "who": {
+    "who": "b",
+    "say": "Exactly what my daughter said. She got it in writing. I still have to stick to it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "mother": {
+    "who": "a",
+    "say": "Gladly. We talk to mothers for a living.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Answer a thirteen-year-old honestly",
+   "flag": "boy"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "This one did not come from a parent. A boy, thirteen, writes to support: \"You block the app where my team says when training is. I am the only one who does not know. Can you open it?\" What do you answer?",
+    "do": "lean",
+    "shot": "over",
+    "seconds": 20,
+    "options": [
+     {
+      "text": "\"Please ask a parent or guardian to contact us.\"",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "craft": -2
+      },
+      "then": "guardian"
+     },
+     {
+      "text": "\"I may not, only your parents can. But here are three sentences you can show them, and they are good ones.\"",
+      "tone": "honest",
+      "add": {
+       "craft": 7,
+       "fit": 4
+      },
+      "sets": "boy",
+      "then": "three"
+     },
+     {
+      "text": "I open it. The poor boy.",
+      "tone": "bluff",
+      "add": {
+       "craft": -8
+      },
+      "then": "open"
+     },
+     {
+      "text": "\"We work for your mother, and still you have a point.\" Both, in that order.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 4
+      },
+      "sets": "boy",
+      "then": "point"
+     },
+     {
+      "text": "First: how did he write to us if everything is blocked? That may be worth five euros.",
+      "tone": "funny",
+      "secret": "h_five",
+      "add": {
+       "fit": 4,
+       "craft": 5
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "five"
+     }
+    ]
+   },
+   "guardian": {
+    "who": "a",
+    "say": "He has two of those. That is precisely his problem. He had hoped for a person.",
+    "do": "think",
+    "shot": "close"
+   },
+   "three": {
+    "who": "a",
+    "say": "The mother answered. \"He has never explained it to me so calmly.\" We had written it. Do not tell anybody.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "open": {
+    "who": "b",
+    "say": "And tomorrow nine million parents ask themselves who else can open it. Kind, and out.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "point": {
+    "who": "b",
+    "say": "He wrote back: \"OK. Fair.\" From a boy of thirteen that is a declaration of love.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "five": {
+    "who": "b",
+    "say": "From the smart fridge of his grandmother. I swear it. I sent him the five euros, through the mother.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "My sister says it without mincing words: \"What you make is spying with a friendly logo.\" She is a teacher, she says it over the paella. What do you say to her?",
+    "do": "think",
+    "shot": "close",
+    "options": [
+     {
+      "text": "If the child knows what is being looked at, and why, it is a rule. If not, she is right.",
+      "tone": "honest",
+      "add": {
+       "craft": 4,
+       "fit": 5
+      },
+      "then": "rule"
+     },
+     {
+      "text": "Safety comes first.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -4
+      },
+      "then": "first"
+     },
+     {
+      "text": "At eight she is wrong, at sixteen she may be right. On which birthday do you tell parents to switch it off?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 3
+      },
+      "then": "birthday"
+     },
+     {
+      "text": "That there is a bread tin she should see.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "tin"
+     }
+    ]
+   },
+   "rule": {
+    "who": "a",
+    "say": "The first conversation is worth more than our whole program. It is a pity that we cannot sell it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "first": {
+    "who": "b",
+    "say": "She teaches teenagers. She eats sentences like that for breakfast, with their crusts.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "birthday": {
+    "who": "a",
+    "say": "... We argue about that every spring. It should end with a handshake, not with a password that somebody has guessed.",
+    "do": "think",
+    "shot": "close"
+   },
+   "tin": {
+    "who": "b",
+    "say": "She put hers in. After ten minutes she asked for it back. I have a photograph. On my telephone, in the tin.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Now you. No filter, nothing is blocked.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "Four hours and twelve minutes. How much of it really was work?",
+      "tone": "bold",
+      "secret": "h_time",
+      "add": {
+       "nerve": 6,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "time"
+     },
+     {
+      "text": "What does the morning of the 25th of December look like here?",
+      "tone": "honest",
+      "secret": "h_xmas",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "xmas"
+     },
+     {
+      "text": "How bad is Pau's cooking?",
+      "tone": "funny",
+      "secret": "h_pau",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "cooking"
+     },
+     {
+      "text": "What do parents ask you for that you refuse?",
+      "tone": "bold",
+      "add": {
+       "nerve": 4,
+       "craft": 4
+      },
+      "sets": "asked",
+      "then": "refuse"
+     },
+     {
+      "text": "I think it is wonderful, really. No questions.",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -4
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "time": {
+    "who": "a",
+    "say": "Three hours. ... Two and a half. There is a man in Oregon who restores tractors, without speaking. You would understand if you saw it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "xmas": {
+    "who": "b",
+    "say": "At nine the first tablets, at eleven the consoles. At one comes the wave: fathers with a glass of cava who want to set it up \"quickly\".",
+    "do": "nod",
+    "shot": "close"
+   },
+   "cooking": {
+    "who": "a",
+    "say": "He blocked the smoke detector. That is all I am going to say.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "refuse": {
+    "who": "b",
+    "say": "\"Can I see it without him noticing?\" Once a week. We answer with another question: \"What are you afraid of?\" That usually takes longer.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "none": {
+    "who": "b",
+    "say": "My daughter also says \"wonderful\" when she wants to get out of the room.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "You can have your telephone back. And a yes as well. In that order, or you would not have listened."
+  },
+  {
+   "who": "b",
+   "say": "Three missed calls from your mother. Tell her we were nice."
+  }
+ ],
  "failed": {
-  "craft": {"who":"b","say":"Not this time. You wanted to protect everybody, and in the end nobody knew the rule. Explain one to a twelve-year-old, one that he keeps. Then you know our trade. Until then.","why":"You wanted to protect everybody, and nobody knew the rule afterwards."},
-  "fit": {"who":"a","say":"Sensible, all of it. But I did not once see you wonder what it is like for the child. And that is the chair that is always empty here. No, sorry.","why":"You forgot the person who was not in the room: the child."},
-  "nerve": {"who":"a","say":"I contradicted you three times to see what you would do. Three times you said \"that is true as well\". Any child would eat you alive. Practise at home and come back.","why":"Three objections, and three times you said that this was true as well."} },
+  "craft": {
+   "who": "b",
+   "say": "Not this time. You wanted to protect everybody, and in the end nobody knew the rule. Explain one to a twelve-year-old, one that he keeps. Then you know our trade. Until then.",
+   "why": "You wanted to protect everybody, and nobody knew the rule afterwards."
+  },
+  "fit": {
+   "who": "a",
+   "say": "Sensible, all of it. But I did not once see you wonder what it is like for the child. And that is the chair that is always empty here. No, sorry.",
+   "why": "You forgot the person who was not in the room: the child."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "I contradicted you three times to see what you would do. Three times you said \"that is true as well\". Any child would eat you alive. Practise at home and come back.",
+   "why": "Three objections, and three times you said that this was true as well."
+  }
+ },
  "jobs": [
-  {"title":"CRM Manager","url":"https://ats.rippling.com/qoria/jobs/16d3716b-7131-4abe-a79e-0e293f9e5ea6","seen":"2026-12-25","team":"Product, Barcelona","family":"marketing","must":["a grip on Braze and its data","testing messages again and again","keeping several priorities in order"],"duties":["Guide new parents until the first device is protected","Decide which message is sent when, and which never"]},
-  {"title":"DevOps Engineer","url":"https://ats.rippling.com/qoria/jobs/9fc2b953-00fa-4c25-b780-d2f8b7241007","seen":"2026-12-25","team":"Ops, Barcelona","family":"software","must":["Kubernetes that you ran in production","strong AWS across the core services","infrastructure written as code"],"duties":["Move the services from EC2 to Kubernetes","Follow an incident down to its root, not to a restart"]} ]
+  {
+   "title": "CRM Manager",
+   "url": "https://ats.rippling.com/qoria/jobs/16d3716b-7131-4abe-a79e-0e293f9e5ea6",
+   "seen": "2026-12-25",
+   "team": "Product, Barcelona",
+   "family": "marketing",
+   "must": [
+    "a grip on Braze and its data",
+    "testing messages again and again",
+    "keeping several priorities in order"
+   ],
+   "duties": [
+    "Guide new parents until the first device is protected",
+    "Decide which message is sent when, and which never"
+   ]
+  },
+  {
+   "title": "DevOps Engineer",
+   "url": "https://ats.rippling.com/qoria/jobs/9fc2b953-00fa-4c25-b780-d2f8b7241007",
+   "seen": "2026-12-25",
+   "team": "Ops, Barcelona",
+   "family": "software",
+   "must": [
+    "Kubernetes that you ran in production",
+    "strong AWS across the core services",
+    "infrastructure written as code"
+   ],
+   "duties": [
+    "Move the services from EC2 to Kubernetes",
+    "Follow an incident down to its root, not to a restart"
+   ]
+  }
+ ],
+ "color": "#298962"
 }

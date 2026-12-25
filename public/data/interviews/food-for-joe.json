@@ -1,62 +1,427 @@
 {
- "id": "food-for-joe", "name": "Food for Joe", "seen": "2026-12-25", "site": "https://www.foodforjoe.es/", "room": "garden", "gift": "mug",
- "facts": ["Cooked meals for dogs and cats, portions worked out for each animal (foodforjoe.es)", "Recipes by a nutritionist, cooked at a low temperature, vacuum packed (foodforjoe.es)", "The recipes have names: Roosterbooster, Bigfish, Turkeat, Beefit, Porkilicious (foodforjoe.es)", "It is delivered monthly and kept in the freezer; the plan can be paused (foodforjoe.es)"],
- "slots": { "product": "the monthly box for the dog", "customer": "the owner of a dachshund in Sarrià", "customers": "dog owners", "mishap": "the cat gets the dog's dinner and will not hear of anything else" },
+ "id": "food-for-joe",
+ "name": "Food for Joe",
+ "seen": "2026-12-25",
+ "site": "https://www.foodforjoe.es/",
+ "room": "garden",
+ "gift": "mug",
+ "facts": [
+  "Cooked meals for dogs and cats, portions worked out for each animal (foodforjoe.es)",
+  "Recipes by a nutritionist, cooked at a low temperature, vacuum packed (foodforjoe.es)",
+  "The recipes have names: Roosterbooster, Bigfish, Turkeat, Beefit, Porkilicious (foodforjoe.es)",
+  "It is delivered monthly and kept in the freezer; the plan can be paused (foodforjoe.es)"
+ ],
+ "slots": {
+  "product": "the monthly box for the dog",
+  "customer": "the owner of a dachshund in Sarrià",
+  "customers": "dog owners",
+  "mishap": "the cat gets the dog's dinner and will not hear of anything else"
+ },
  "people": {
-  "a": { "cast": "eng-pol", "name": "Nil Mundó", "title": "Runs the bowls", "voice": { "gender": "m", "age": 34, "accent": "Barcelona", "mood": "good-natured, organised, always hungry" } },
-  "b": { "cast": "linen_woman", "name": "Aurélie Monnier", "title": "Works out the portions", "voice": { "gender": "f", "age": 39, "accent": "French", "mood": "exact, tender with animals, less so with owners" } } },
- "receptionist": { "cast": "student_f", "name": "Cira" },
- "posters": ["He looked at me", "Is there room? Really?", "No, that is his ham"], "board": "What the owner did not say",
+  "a": {
+   "cast": "eng-pol",
+   "name": "Nil Mundó",
+   "title": "Runs the bowls",
+   "voice": {
+    "gender": "m",
+    "age": 34,
+    "accent": "Barcelona",
+    "mood": "good-natured, organised, always hungry"
+   }
+  },
+  "b": {
+   "cast": "linen_woman",
+   "name": "Aurélie Monnier",
+   "title": "Works out the portions",
+   "voice": {
+    "gender": "f",
+    "age": 39,
+    "accent": "French",
+    "mood": "exact, tender with animals, less so with owners"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Cira"
+ },
+ "posters": [
+  "He looked at me",
+  "Is there room? Really?",
+  "No, that is his ham"
+ ],
+ "board": "What the owner did not say",
  "goals": [],
  "hints": [
-  { "id": "h_ham", "where": "poster", "text": "\"He looked at me.\" A hall of fame of excuses: \"it fell down\", \"grandpa does not count\", \"it was his birthday (the third this year)\". Aurélie has added the calories to each one." },
-  { "id": "h_freezer", "where": "demo", "text": "The screen shows an order for a Great Dane, for a month. Next to it is a drawing of a normal freezer. The box is bigger. A question mark, and then a small dog, crying." },
-  { "id": "h_test", "where": "desk", "text": "Cira at the desk: \"They all taste it. Everybody does it once, and nobody speaks about it. Nil had seconds of the turkey.\"" },
-  { "id": "h_joe", "where": "bar", "text": "At the bar: \"A greyhound comes in every Friday and stands in front of the scales. Nobody has taught him that. Aurélie says he is the only honest customer.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Bonjour. Three bowls. One is for a dog, one is for a cat, and one is Nil's lunch. He has forgotten which one it was. You do not have to taste anything. How would you find out?", "do": "stand point", "shot": "wide", "options": [
-   { "text": "I taste it. That one, with the pumpkin. ... Needs salt.", "tone": "bold", "add": { "nerve": 6, "fit": 2 }, "then": "taste" },
-   { "text": "The one with salt and onion is his. You would never give those to an animal.", "tone": "honest", "add": { "craft": 6, "fit": 2 }, "then": "salt" },
-   { "text": "I put all three on the floor and watch who comes.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "floor" },
-   { "text": "I would rather not say anything wrong.", "tone": "safe", "add": { "craft": -2, "fit": -3 }, "then": "rather" }] },
-  "taste": { "who": "b", "say": "Cat. That was the cat's. But you are right, it does need salt, and the cat must never find out.", "do": "laugh", "shot": "close" },
-  "salt": { "who": "b", "say": "Voilà. Onion. That is the first thing I ask everybody. You may sit beside me.", "do": "nod", "shot": "close" },
-  "floor": { "who": "a", "say": "I would come. I am really hungry.", "do": "laugh", "shot": "close" },
-  "rather": { "who": "a", "say": "Then I have to try all three again. You have that on your conscience.", "do": "think", "shot": "close" } } },
- "case": { "goal": { "text": "Find out what Bruno really eats", "flag": "bruno" }, "nodes": {
-  "q": { "who": "b", "say": "Bruno, a beagle, has been on our plan for two months. The portion is calculated to the gram. He has put on weight. The owner is cross: \"You have miscalculated.\" On his form it says: snacks, none. What do you ask?", "do": "point", "shot": "screen", "seconds": 22, "options": [
-   { "text": "Nothing. We cut the portion by a fifth.", "tone": "bluff", "add": { "craft": -5 }, "then": "fifth" },
-   { "text": "Who else lives with Bruno, and what do they do when he looks at them?", "tone": "honest", "add": { "craft": 9, "fit": 3 }, "sets": "bruno", "then": "who" },
-   { "text": "Whether he has filled in the form correctly.", "tone": "safe", "add": { "craft": -3, "fit": -2 }, "then": "form" },
-   { "text": "Whether it was perhaps Bruno's birthday. And how many times this year.", "tone": "bold", "secret": "h_ham", "add": { "craft": 8, "fit": 5 }, "sets": ["bruno", "homework", "laughed"], "then": "birthday" }] },
-  "fifth": { "who": "b", "say": "Then he is hungry and looks even harder. A beagle! That is not a dog, that is a lawyer.", "do": "frown", "shot": "close" },
-  "who": { "who": "b", "say": "A grandfather, on the ground floor. Every day at eleven a slice of ham, \"very thin\". Three hundred and sixty-five very thin slices. We have put the ham into the plan.", "do": "laugh", "shot": "close" },
-  "form": { "who": "a", "say": "He has. He believes it. Nobody lies on that form, they just do not look down to the ground floor.", "do": "think", "shot": "close" },
-  "birthday": { "who": "a", "say": "Silence on the line. Then: \"Four times.\" ... You get further with that than with any formula.", "do": "laugh", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "I cook fresh turkey with vegetables for a dachshund, and at noon I eat a sandwich from the petrol station. When I see the two side by side, I think that something has gone wrong with the world. Has it?", "do": "coffee", "shot": "close", "options": [
-   { "text": "With your lunch, yes. The dachshund cannot buy anything for himself, he has to rely on somebody.", "tone": "honest", "add": { "fit": 6, "craft": 3 }, "then": "lunch" },
-   { "text": "A bit. So say honestly what it costs, and who also does well on something simpler.", "tone": "bold", "add": { "nerve": 7, "craft": 2 }, "then": "simpler" },
-   { "text": "Pets are full members of the family today.", "tone": "safe", "add": { "fit": -4, "nerve": -3 }, "then": "family" },
-   { "text": "I hear that you had seconds of the turkey. So the world is in order.", "tone": "funny", "secret": "h_test", "add": { "fit": 8, "nerve": 1 }, "sets": ["laughed", "homework"], "then": "seconds" }] },
-  "lunch": { "who": "b", "say": "I have been telling him that for three years. I could calculate him a plan. Male, thirty-four, neutral in character, moves little.", "do": "laugh", "shot": "two" },
-  "simpler": { "who": "b", "say": "I have sent people away. \"Your dog is well, change nothing, stroke him.\" They stood there as if I had given them their money back.", "do": "nod", "shot": "close" },
-  "family": { "who": "a", "say": "Then he should empty the dishwasher now and then.", "do": "coffee", "shot": "close" },
-  "seconds": { "who": "a", "say": "Cira! ... It was a very small second helping. And with a little mustard it is, honestly, excellent.", "do": "laugh", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Et voilà, you ask. If a dog comes in, we interrupt. That is not impolite, that is the order of things here.", "do": "sit", "shot": "two", "options": [
-   { "text": "A month of food for a Great Dane: where does the owner put it?", "tone": "honest", "secret": "h_freezer", "add": { "craft": 8, "fit": 1 }, "sets": ["asked", "homework"], "then": "dane" },
-   { "text": "What do you tell an owner who loves the dog and does everything wrong?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "wrong" },
-   { "text": "Will the greyhound be in on Friday? I would like to be there.", "tone": "funny", "secret": "h_joe", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "greyhound" },
-   { "text": "Do I have to like dogs?", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "like" }] },
-  "dane": { "who": "a", "say": "In the neighbour's freezer. Really. He got to know his whole staircase that way. Now we ask about the freezer before we ask about the dog.", "do": "laugh", "shot": "close" },
-  "wrong": { "who": "b", "say": "First: \"How he looks at you!\" That is true, and he breathes out. Then the ham. Never the other way round.", "do": "nod", "shot": "close" },
-  "greyhound": { "who": "a", "say": "At ten. He stands on the scales and looks at the wall, like all of us. 28.4. Always 28.4.", "do": "laugh", "shot": "close" },
-  "like": { "who": "b", "say": "No. You have to like people who like dogs. That is much harder.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "Yes! And you begin with lunch. With us, not from the petrol station. Aurélie has calculated it." }, { "who": "b", "say": "Six hundred grams, with salt. Bienvenue." } ],
+  {
+   "id": "h_ham",
+   "where": "poster",
+   "text": "\"He looked at me.\" A hall of fame of excuses: \"it fell down\", \"grandpa does not count\", \"it was his birthday (the third this year)\". Aurélie has added the calories to each one."
+  },
+  {
+   "id": "h_freezer",
+   "where": "demo",
+   "text": "The screen shows an order for a Great Dane, for a month. Next to it is a drawing of a normal freezer. The box is bigger. A question mark, and then a small dog, crying."
+  },
+  {
+   "id": "h_test",
+   "where": "desk",
+   "text": "Cira at the desk: \"They all taste it. Everybody does it once, and nobody speaks about it. Nil had seconds of the turkey.\""
+  },
+  {
+   "id": "h_joe",
+   "where": "bar",
+   "text": "At the bar: \"A greyhound comes in every Friday and stands in front of the scales. Nobody has taught him that. Aurélie says he is the only honest customer.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Bonjour. Three bowls. One is for a dog, one is for a cat, and one is Nil's lunch. He has forgotten which one it was. You do not have to taste anything. How would you find out?",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "I taste it. That one, with the pumpkin. ... Needs salt.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "fit": 2
+      },
+      "then": "taste"
+     },
+     {
+      "text": "The one with salt and onion is his. You would never give those to an animal.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 2
+      },
+      "then": "salt"
+     },
+     {
+      "text": "I put all three on the floor and watch who comes.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "floor"
+     },
+     {
+      "text": "I would rather not say anything wrong.",
+      "tone": "safe",
+      "add": {
+       "craft": -2,
+       "fit": -3
+      },
+      "then": "rather"
+     }
+    ]
+   },
+   "taste": {
+    "who": "b",
+    "say": "Cat. That was the cat's. But you are right, it does need salt, and the cat must never find out.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "salt": {
+    "who": "b",
+    "say": "Voilà. Onion. That is the first thing I ask everybody. You may sit beside me.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "floor": {
+    "who": "a",
+    "say": "I would come. I am really hungry.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "rather": {
+    "who": "a",
+    "say": "Then I have to try all three again. You have that on your conscience.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out what Bruno really eats",
+   "flag": "bruno"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Bruno, a beagle, has been on our plan for two months. The portion is calculated to the gram. He has put on weight. The owner is cross: \"You have miscalculated.\" On his form it says: snacks, none. What do you ask?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "Nothing. We cut the portion by a fifth.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5
+      },
+      "then": "fifth"
+     },
+     {
+      "text": "Who else lives with Bruno, and what do they do when he looks at them?",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "bruno",
+      "then": "who"
+     },
+     {
+      "text": "Whether he has filled in the form correctly.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "fit": -2
+      },
+      "then": "form"
+     },
+     {
+      "text": "Whether it was perhaps Bruno's birthday. And how many times this year.",
+      "tone": "bold",
+      "secret": "h_ham",
+      "add": {
+       "craft": 8,
+       "fit": 5
+      },
+      "sets": [
+       "bruno",
+       "homework",
+       "laughed"
+      ],
+      "then": "birthday"
+     }
+    ]
+   },
+   "fifth": {
+    "who": "b",
+    "say": "Then he is hungry and looks even harder. A beagle! That is not a dog, that is a lawyer.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "who": {
+    "who": "b",
+    "say": "A grandfather, on the ground floor. Every day at eleven a slice of ham, \"very thin\". Three hundred and sixty-five very thin slices. We have put the ham into the plan.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "form": {
+    "who": "a",
+    "say": "He has. He believes it. Nobody lies on that form, they just do not look down to the ground floor.",
+    "do": "think",
+    "shot": "close"
+   },
+   "birthday": {
+    "who": "a",
+    "say": "Silence on the line. Then: \"Four times.\" ... You get further with that than with any formula.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "I cook fresh turkey with vegetables for a dachshund, and at noon I eat a sandwich from the petrol station. When I see the two side by side, I think that something has gone wrong with the world. Has it?",
+    "do": "coffee",
+    "shot": "close",
+    "options": [
+     {
+      "text": "With your lunch, yes. The dachshund cannot buy anything for himself, he has to rely on somebody.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 3
+      },
+      "then": "lunch"
+     },
+     {
+      "text": "A bit. So say honestly what it costs, and who also does well on something simpler.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "simpler"
+     },
+     {
+      "text": "Pets are full members of the family today.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -3
+      },
+      "then": "family"
+     },
+     {
+      "text": "I hear that you had seconds of the turkey. So the world is in order.",
+      "tone": "funny",
+      "secret": "h_test",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "laughed",
+       "homework"
+      ],
+      "then": "seconds"
+     }
+    ]
+   },
+   "lunch": {
+    "who": "b",
+    "say": "I have been telling him that for three years. I could calculate him a plan. Male, thirty-four, neutral in character, moves little.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "simpler": {
+    "who": "b",
+    "say": "I have sent people away. \"Your dog is well, change nothing, stroke him.\" They stood there as if I had given them their money back.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "family": {
+    "who": "a",
+    "say": "Then he should empty the dishwasher now and then.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "seconds": {
+    "who": "a",
+    "say": "Cira! ... It was a very small second helping. And with a little mustard it is, honestly, excellent.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Et voilà, you ask. If a dog comes in, we interrupt. That is not impolite, that is the order of things here.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "A month of food for a Great Dane: where does the owner put it?",
+      "tone": "honest",
+      "secret": "h_freezer",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "dane"
+     },
+     {
+      "text": "What do you tell an owner who loves the dog and does everything wrong?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "wrong"
+     },
+     {
+      "text": "Will the greyhound be in on Friday? I would like to be there.",
+      "tone": "funny",
+      "secret": "h_joe",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "greyhound"
+     },
+     {
+      "text": "Do I have to like dogs?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "like"
+     }
+    ]
+   },
+   "dane": {
+    "who": "a",
+    "say": "In the neighbour's freezer. Really. He got to know his whole staircase that way. Now we ask about the freezer before we ask about the dog.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "wrong": {
+    "who": "b",
+    "say": "First: \"How he looks at you!\" That is true, and he breathes out. Then the ham. Never the other way round.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "greyhound": {
+    "who": "a",
+    "say": "At ten. He stands on the scales and looks at the wall, like all of us. 28.4. Always 28.4.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "like": {
+    "who": "b",
+    "say": "No. You have to like people who like dogs. That is much harder.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes! And you begin with lunch. With us, not from the petrol station. Aurélie has calculated it."
+  },
+  {
+   "who": "b",
+   "say": "Six hundred grams, with salt. Bienvenue."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "Non. You believed the form. I believe the dog. A form is what people would like to be. Look into three fridges of friends and then ask them what they eat. You will understand my profession.", "why": "You trusted what was on the paper. In this trade the truth is on the ground floor." },
-  "fit": { "who": "a", "say": "No, I am sorry. You were right about the owner, and you let him feel it. He rings again tomorrow, and he should like to ring. Those are my people, with the hair and the ham.", "why": "You were right, and a bit hard on somebody who loves his dog." },
-  "nerve": { "who": "b", "say": "Not today. When a beagle looks at you, you have to be able to say no. I looked at you a little in the same way, and you gave me the ham at once.", "why": "You could be talked round too easily. Beagles would notice." } },
- "jobs": [], "open": ["customers", "operations", "science"]
+  "craft": {
+   "who": "b",
+   "say": "Non. You believed the form. I believe the dog. A form is what people would like to be. Look into three fridges of friends and then ask them what they eat. You will understand my profession.",
+   "why": "You trusted what was on the paper. In this trade the truth is on the ground floor."
+  },
+  "fit": {
+   "who": "a",
+   "say": "No, I am sorry. You were right about the owner, and you let him feel it. He rings again tomorrow, and he should like to ring. Those are my people, with the hair and the ham.",
+   "why": "You were right, and a bit hard on somebody who loves his dog."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "Not today. When a beagle looks at you, you have to be able to say no. I looked at you a little in the same way, and you gave me the ham at once.",
+   "why": "You could be talked round too easily. Beagles would notice."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "customers",
+  "operations",
+  "science"
+ ],
+ "color": "#24364f"
 }

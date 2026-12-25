@@ -1,65 +1,441 @@
 {
- "id": "neural-fashion", "name": "neural fashion", "seen": "2026-12-25", "site": "https://neuralfashion.ai/", "room": "loft", "gift": "bag",
- "facts": ["An agency only for fashion that makes campaigns, shop pictures and video with AI (neuralfashion.ai)","\"Need 150 e-commerce photos by tomorrow?\" (neuralfashion.ai)","Packshots, pictures on a model and lifestyle are its three kinds of product picture (neuralfashion.ai)","Has a platform of its own, built in-house (neuralfashion.ai)"],
- "slots": {"product":"the picture of the coat","customer":"a knitwear brand from Igualada","customers":"fashion brands","mishap":"the left sleeve goes into the right pocket"},
+ "id": "neural-fashion",
+ "name": "neural fashion",
+ "seen": "2026-12-25",
+ "site": "https://neuralfashion.ai/",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "An agency only for fashion that makes campaigns, shop pictures and video with AI (neuralfashion.ai)",
+  "\"Need 150 e-commerce photos by tomorrow?\" (neuralfashion.ai)",
+  "Packshots, pictures on a model and lifestyle are its three kinds of product picture (neuralfashion.ai)",
+  "Has a platform of its own, built in-house (neuralfashion.ai)"
+ ],
+ "slots": {
+  "product": "the picture of the coat",
+  "customer": "a knitwear brand from Igualada",
+  "customers": "fashion brands",
+  "mishap": "the left sleeve goes into the right pocket"
+ },
  "people": {
-  "a": {"cast":"mum","name":"Glenda Ortega","title":"Runs the pictures","voice":{"gender":"f","age":44,"accent":"Caracas, in Barcelona","mood":"elegant, strict about cloth, generous with praise"}},
-  "b": {"cast":"perk-tom","name":"Iker Pastor","title":"Looks for the sixth button","voice":{"gender":"m","age":30,"accent":"Bilbao","mood":"concentrated, ironic, wears one jumper"}} },
- "receptionist": {"cast":"linen_woman","name":"Blanca"},
- "posters": ["Count the buttons","Linen creases. Good.","Who sewed that?"], "board": "Impossible pockets",
+  "a": {
+   "cast": "mum",
+   "name": "Glenda Ortega",
+   "title": "Runs the pictures",
+   "voice": {
+    "gender": "f",
+    "age": 44,
+    "accent": "Caracas, in Barcelona",
+    "mood": "elegant, strict about cloth, generous with praise"
+   }
+  },
+  "b": {
+   "cast": "perk-tom",
+   "name": "Iker Pastor",
+   "title": "Looks for the sixth button",
+   "voice": {
+    "gender": "m",
+    "age": 30,
+    "accent": "Bilbao",
+    "mood": "concentrated, ironic, wears one jumper"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "linen_woman",
+  "name": "Blanca"
+ },
+ "posters": [
+  "Count the buttons",
+  "Linen creases. Good.",
+  "Who sewed that?"
+ ],
+ "board": "Impossible pockets",
  "goals": [],
  "hints": [
-  {"id":"h_linen","where":"poster","text":"\"Linen creases. Good.\" Pinned next to it is a real scrap, crumpled, and written on it in felt pen: \"Touch me before you make me smooth.\""},
-  {"id":"h_table","where":"demo","text":"A coat on a table, a coat on the screen. A thread is stretched from one to the other, and on it hang little cards: \"weight?\", \"back?\", \"what does it do when she sits down?\""},
-  {"id":"h_jumper","where":"desk","text":"Blanca, quietly: \"Iker always wears the same jumper. He says that he looks at nine hundred pieces of clothing a day, and in the evening he can only bear one.\""},
-  {"id":"h_pocket","where":"bar","text":"Somebody shows a picture around: \"Look, a pocket in the back of the knee! The client wanted to keep it. They have ordered it. It is going to be made!\""} ],
- "hello": { "nodes": {
-  "q": {"who":"b","say":"Stop, do not move. Look at that coat on the wall. It is going out in ten minutes. I have been looking at it since seven, I cannot see anything any more. What is wrong with it?","do":"point","shot":"screen", "options": [
-   {"text":"It buttons on both sides. She could never get out of it.","tone":"bold","add":{"craft":7,"nerve":2},"then":"button"},
-   {"text":"I do not know yet. Something about how it hangs. As if it did not weigh anything.","tone":"honest","add":{"fit":4,"craft":3},"then":"hangs"},
-   {"text":"The price?","tone":"funny","add":{"fit":6},"sets":"laughed","then":"price"},
-   {"text":"It is perfect. Very aesthetic.","tone":"safe","add":{"craft":-4,"fit":-1},"then":"perfect"}] },
-  "button": {"who":"b","say":"Both ... BOTH! Glenda! It is buttoned up like an envelope! Thank you. Ten minutes. Thank you.","do":"write","shot":"close"},
-  "hangs": {"who":"a","say":"Come here. \"As if it did not weigh anything.\" It is two kilos of wool! Iker, make it tired. It must pull at the shoulders.","do":"nod","shot":"close"},
-  "price": {"who":"a","say":"The price is the only thing that is right. I have checked it three times.","do":"laugh","shot":"close"},
-  "perfect": {"who":"b","say":"That is what I am afraid of. When something is perfect, I start counting fingers.","do":"think","shot":"close"} } },
- "case": { "goal": {"text":"Keep the picture honest","flag":"honestpic"}, "nodes": {
-  "q": {"who":"a","say":"A brand, linen trousers. They write: \"Lovely, but please take out the creases.\" We can do that, one click. Then they look like a dream, and in the parcel there is linen. What do you do?","do":"think","shot":"over","seconds":22, "options": [
-   {"text":"Leave the creases. Ask how many pairs came back last summer, and why.","tone":"honest","add":{"craft":8,"fit":4},"sets":"honestpic","then":"back"},
-   {"text":"Send them a piece of linen in an envelope: \"Touch me.\" And two pictures, one smooth, one true.","tone":"bold","secret":"h_linen","add":{"craft":10,"nerve":3},"sets":["honestpic","homework"],"then":"touch"},
-   {"text":"Take them out. The client is king.","tone":"safe","add":{"craft":-4,"nerve":-3},"then":"king"},
-   {"text":"Take them out, and add some more light so that nobody notices.","tone":"bluff","add":{"craft":-5,"fit":-1},"then":"light"}] },
-  "back": {"who":"a","say":"A third! \"Looks different from the photo.\" That is the most expensive sentence in our whole business, and it does not cost one click.","do":"nod","shot":"close"},
-  "touch": {"who":"a","say":"They hung it up in their office! Now they write to me: \"More creases, please!\" One cannot do right by people.","do":"laugh","shot":"close"},
-  "king": {"who":"b","say":"The king gets everything sent back in August. In a very large carriage.","do":"coffee","shot":"close"},
-  "light": {"who":"a","say":"The customer notices. At home, in front of the mirror, in the evening. And there is no light like that there.","do":"frown","shot":"close"} } },
- "doubt": { "nodes": {
-  "q": {"who":"b","say":"A girl wrote to a brand: \"Who is the model? I would like to look like that.\" Nobody. I put her together on a Thursday. I did not answer for two days. What do you say to the girl?","do":"lean","shot":"close", "options": [
-   {"text":"The truth: she does not exist, not even she looks like that. And next to the picture it should say so, too.","tone":"honest","add":{"fit":8,"craft":2},"then":"truth"},
-   {"text":"Nothing yet. First I ask you why you built somebody nobody can look like.","tone":"bold","add":{"nerve":8},"then":"why"},
-   {"text":"That beauty comes from within.","tone":"safe","add":{"fit":-6},"then":"within"},
-   {"text":"That she is very shy and has no elbows.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"elbows"}] },
-  "truth": {"who":"a","say":"That is how we answered. She wrote back: \"Phew.\" Just that. I have the mail on my refrigerator.","do":"nod","shot":"close"},
-  "why": {"who":"b","say":"Because nobody had asked me to do it differently. ... The next one had my sister's knees. Real knees. Best picture of the year.","do":"nod","shot":"close"},
-  "within": {"who":"b","say":"I sent that to nobody. But I did type it. I am not proud of it.","do":"think","shot":"close"},
-  "elbows": {"who":"b","say":"You are laughing, but that was version one.","do":"laugh","shot":"close"} } },
- "yours": { "nodes": {
-  "q": {"who":"a","say":"Your questions, tresor. Iker, put the coat away, it is looking at us.","do":"sit","shot":"two", "options": [
-   {"text":"When do you say to a brand: for this one you need a real photographer?","tone":"bold","add":{"craft":5,"nerve":4},"sets":"asked","then":"real"},
-   {"text":"Who is going to wear the pocket in the back of the knee?","tone":"funny","secret":"h_pocket","add":{"fit":8,"craft":1},"sets":["asked","homework","laughed"],"then":"knee"},
-   {"text":"What does the coat do when she sits down? That was on the thread.","tone":"honest","secret":"h_table","add":{"craft":7,"fit":2},"sets":["asked","homework"],"then":"sits"},
-   {"text":"How many of those jumpers do you own, honestly?","tone":"funny","secret":"h_jumper","add":{"fit":7,"nerve":1},"sets":["asked","homework","laughed"],"then":"jumper"},
-   {"text":"Which trends do you see for next season?","tone":"safe","add":{"nerve":-5,"craft":-2},"then":"trends"}] },
-  "real": {"who":"a","say":"When something happens that nobody ordered. A gust of wind, a laugh. I cannot order that. I have tried: \"laugh, but by accident\".","do":"nod","shot":"close"},
-  "knee": {"who":"b","say":"Cyclists. It sold out. I invented it by mistake at two in the morning. It is the most successful thing I have ever done.","do":"laugh","shot":"close"},
-  "sits": {"who":"a","say":"It opens at the third button and shows the lining. The whole coat was made for that moment. You only see that if you sit down in it.","do":"nod","shot":"close"},
-  "jumper": {"who":"b","say":"One. ... Four. But they are the same one.","do":"laugh","shot":"close"},
-  "trends": {"who":"b","say":"Pockets.","do":"laugh","shot":"close"} } },
- "hired": [{"who":"a","say":"Yes! I am so pleased, come, turn round once, no, not for the picture. For me. You begin on Monday, and you begin at the fabric shop."},{"who":"b","say":"Two hands, five fingers on each. I counted during the conversation. You are real, congratulations."}],
+  {
+   "id": "h_linen",
+   "where": "poster",
+   "text": "\"Linen creases. Good.\" Pinned next to it is a real scrap, crumpled, and written on it in felt pen: \"Touch me before you make me smooth.\""
+  },
+  {
+   "id": "h_table",
+   "where": "demo",
+   "text": "A coat on a table, a coat on the screen. A thread is stretched from one to the other, and on it hang little cards: \"weight?\", \"back?\", \"what does it do when she sits down?\""
+  },
+  {
+   "id": "h_jumper",
+   "where": "desk",
+   "text": "Blanca, quietly: \"Iker always wears the same jumper. He says that he looks at nine hundred pieces of clothing a day, and in the evening he can only bear one.\""
+  },
+  {
+   "id": "h_pocket",
+   "where": "bar",
+   "text": "Somebody shows a picture around: \"Look, a pocket in the back of the knee! The client wanted to keep it. They have ordered it. It is going to be made!\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Stop, do not move. Look at that coat on the wall. It is going out in ten minutes. I have been looking at it since seven, I cannot see anything any more. What is wrong with it?",
+    "do": "point",
+    "shot": "screen",
+    "options": [
+     {
+      "text": "It buttons on both sides. She could never get out of it.",
+      "tone": "bold",
+      "add": {
+       "craft": 7,
+       "nerve": 2
+      },
+      "then": "button"
+     },
+     {
+      "text": "I do not know yet. Something about how it hangs. As if it did not weigh anything.",
+      "tone": "honest",
+      "add": {
+       "fit": 4,
+       "craft": 3
+      },
+      "then": "hangs"
+     },
+     {
+      "text": "The price?",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "price"
+     },
+     {
+      "text": "It is perfect. Very aesthetic.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "fit": -1
+      },
+      "then": "perfect"
+     }
+    ]
+   },
+   "button": {
+    "who": "b",
+    "say": "Both ... BOTH! Glenda! It is buttoned up like an envelope! Thank you. Ten minutes. Thank you.",
+    "do": "write",
+    "shot": "close"
+   },
+   "hangs": {
+    "who": "a",
+    "say": "Come here. \"As if it did not weigh anything.\" It is two kilos of wool! Iker, make it tired. It must pull at the shoulders.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "price": {
+    "who": "a",
+    "say": "The price is the only thing that is right. I have checked it three times.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "perfect": {
+    "who": "b",
+    "say": "That is what I am afraid of. When something is perfect, I start counting fingers.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Keep the picture honest",
+   "flag": "honestpic"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "A brand, linen trousers. They write: \"Lovely, but please take out the creases.\" We can do that, one click. Then they look like a dream, and in the parcel there is linen. What do you do?",
+    "do": "think",
+    "shot": "over",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "Leave the creases. Ask how many pairs came back last summer, and why.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 4
+      },
+      "sets": "honestpic",
+      "then": "back"
+     },
+     {
+      "text": "Send them a piece of linen in an envelope: \"Touch me.\" And two pictures, one smooth, one true.",
+      "tone": "bold",
+      "secret": "h_linen",
+      "add": {
+       "craft": 10,
+       "nerve": 3
+      },
+      "sets": [
+       "honestpic",
+       "homework"
+      ],
+      "then": "touch"
+     },
+     {
+      "text": "Take them out. The client is king.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "nerve": -3
+      },
+      "then": "king"
+     },
+     {
+      "text": "Take them out, and add some more light so that nobody notices.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "fit": -1
+      },
+      "then": "light"
+     }
+    ]
+   },
+   "back": {
+    "who": "a",
+    "say": "A third! \"Looks different from the photo.\" That is the most expensive sentence in our whole business, and it does not cost one click.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "touch": {
+    "who": "a",
+    "say": "They hung it up in their office! Now they write to me: \"More creases, please!\" One cannot do right by people.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "king": {
+    "who": "b",
+    "say": "The king gets everything sent back in August. In a very large carriage.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "light": {
+    "who": "a",
+    "say": "The customer notices. At home, in front of the mirror, in the evening. And there is no light like that there.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A girl wrote to a brand: \"Who is the model? I would like to look like that.\" Nobody. I put her together on a Thursday. I did not answer for two days. What do you say to the girl?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "The truth: she does not exist, not even she looks like that. And next to the picture it should say so, too.",
+      "tone": "honest",
+      "add": {
+       "fit": 8,
+       "craft": 2
+      },
+      "then": "truth"
+     },
+     {
+      "text": "Nothing yet. First I ask you why you built somebody nobody can look like.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8
+      },
+      "then": "why"
+     },
+     {
+      "text": "That beauty comes from within.",
+      "tone": "safe",
+      "add": {
+       "fit": -6
+      },
+      "then": "within"
+     },
+     {
+      "text": "That she is very shy and has no elbows.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "elbows"
+     }
+    ]
+   },
+   "truth": {
+    "who": "a",
+    "say": "That is how we answered. She wrote back: \"Phew.\" Just that. I have the mail on my refrigerator.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "why": {
+    "who": "b",
+    "say": "Because nobody had asked me to do it differently. ... The next one had my sister's knees. Real knees. Best picture of the year.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "within": {
+    "who": "b",
+    "say": "I sent that to nobody. But I did type it. I am not proud of it.",
+    "do": "think",
+    "shot": "close"
+   },
+   "elbows": {
+    "who": "b",
+    "say": "You are laughing, but that was version one.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Your questions, tresor. Iker, put the coat away, it is looking at us.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "When do you say to a brand: for this one you need a real photographer?",
+      "tone": "bold",
+      "add": {
+       "craft": 5,
+       "nerve": 4
+      },
+      "sets": "asked",
+      "then": "real"
+     },
+     {
+      "text": "Who is going to wear the pocket in the back of the knee?",
+      "tone": "funny",
+      "secret": "h_pocket",
+      "add": {
+       "fit": 8,
+       "craft": 1
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "knee"
+     },
+     {
+      "text": "What does the coat do when she sits down? That was on the thread.",
+      "tone": "honest",
+      "secret": "h_table",
+      "add": {
+       "craft": 7,
+       "fit": 2
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "sits"
+     },
+     {
+      "text": "How many of those jumpers do you own, honestly?",
+      "tone": "funny",
+      "secret": "h_jumper",
+      "add": {
+       "fit": 7,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "homework",
+       "laughed"
+      ],
+      "then": "jumper"
+     },
+     {
+      "text": "Which trends do you see for next season?",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "craft": -2
+      },
+      "then": "trends"
+     }
+    ]
+   },
+   "real": {
+    "who": "a",
+    "say": "When something happens that nobody ordered. A gust of wind, a laugh. I cannot order that. I have tried: \"laugh, but by accident\".",
+    "do": "nod",
+    "shot": "close"
+   },
+   "knee": {
+    "who": "b",
+    "say": "Cyclists. It sold out. I invented it by mistake at two in the morning. It is the most successful thing I have ever done.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "sits": {
+    "who": "a",
+    "say": "It opens at the third button and shows the lining. The whole coat was made for that moment. You only see that if you sit down in it.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "jumper": {
+    "who": "b",
+    "say": "One. ... Four. But they are the same one.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "trends": {
+    "who": "b",
+    "say": "Pockets.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "Yes! I am so pleased, come, turn round once, no, not for the picture. For me. You begin on Monday, and you begin at the fabric shop."
+  },
+  {
+   "who": "b",
+   "say": "Two hands, five fingers on each. I counted during the conversation. You are real, congratulations."
+  }
+ ],
  "failed": {
-  "craft": {"who":"a","say":"It is a no, tresor. You looked at the picture and not at the cloth. Go into a shop, close your eyes, and touch everything for an hour. They will think it odd. Then come and tell me about it.","why":"They liked you, but you saw the picture and not the fabric."},
-  "fit": {"who":"b","say":"I say no, although your eye is good. We look at each other's mistakes here all day long, close up. It only works with somebody who laughs along. I was not sure if you were allowed to.","why":"They like your eye. They did not know if you could laugh at a sixth button."},
-  "nerve": {"who":"a","say":"\"Take out the creases\", and you were already reaching for the mouse. I need one more person who says to a client: feel this first. Come again, and bring a crease that you will defend.","why":"You saw what was right, and you did what the client wanted."} },
- "open": ["design","marketing","sales"],
- "jobs": []
+  "craft": {
+   "who": "a",
+   "say": "It is a no, tresor. You looked at the picture and not at the cloth. Go into a shop, close your eyes, and touch everything for an hour. They will think it odd. Then come and tell me about it.",
+   "why": "They liked you, but you saw the picture and not the fabric."
+  },
+  "fit": {
+   "who": "b",
+   "say": "I say no, although your eye is good. We look at each other's mistakes here all day long, close up. It only works with somebody who laughs along. I was not sure if you were allowed to.",
+   "why": "They like your eye. They did not know if you could laugh at a sixth button."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "\"Take out the creases\", and you were already reaching for the mouse. I need one more person who says to a client: feel this first. Come again, and bring a crease that you will defend.",
+   "why": "You saw what was right, and you did what the client wanted."
+  }
+ },
+ "open": [
+  "design",
+  "marketing",
+  "sales"
+ ],
+ "jobs": [],
+ "color": "#24364f"
 }

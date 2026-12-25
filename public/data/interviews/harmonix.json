@@ -1,64 +1,441 @@
 {
- "id": "harmonix", "name": "Harmonix", "seen": "2026-12-25", "site": "https://harmonixai.com/", "room": "lab", "gift": "mug",
- "facts": ["Automates work with documents and data, and replaces fragile spreadsheets (harmonixai.com)", "Fixed prices; the tests that decide when it is finished are agreed before the start (harmonixai.com)", "Everything they sell runs in their own online shop first (harmonixai.com)", "Half of the ten AI models they tested on their own work were retired (harmonixai.com)"],
- "slots": { "product": "the software that reads the paperwork", "customer": "a wholesaler in Granollers", "customers": "offices full of paper", "mishap": "the date of the invoice lands in the column for the price" },
+ "id": "harmonix",
+ "name": "Harmonix",
+ "seen": "2026-12-25",
+ "site": "https://harmonixai.com/",
+ "room": "lab",
+ "gift": "mug",
+ "facts": [
+  "Automates work with documents and data, and replaces fragile spreadsheets (harmonixai.com)",
+  "Fixed prices; the tests that decide when it is finished are agreed before the start (harmonixai.com)",
+  "Everything they sell runs in their own online shop first (harmonixai.com)",
+  "Half of the ten AI models they tested on their own work were retired (harmonixai.com)"
+ ],
+ "slots": {
+  "product": "the software that reads the paperwork",
+  "customer": "a wholesaler in Granollers",
+  "customers": "offices full of paper",
+  "mishap": "the date of the invoice lands in the column for the price"
+ },
  "people": {
-  "a": { "cast": "eng_man", "name": "Pere Nicolau", "title": "Runs the test bench", "voice": { "gender": "m", "age": 43, "accent": "Barcelona", "mood": "quiet, thorough, wickedly dry" } },
-  "b": { "cast": "sat-aina", "name": "Laia Munné", "title": "Frees people from spreadsheets", "voice": { "gender": "f", "age": 31, "accent": "Vic", "mood": "energetic, frank, fond of old files" } } },
- "receptionist": { "cast": "office_woman", "name": "Consol" },
- "posters": ["FINAL_v7_REAL_ok2", "Finished means: green", "Do not sort column F"], "board": "What does \"done\" mean?",
+  "a": {
+   "cast": "eng_man",
+   "name": "Pere Nicolau",
+   "title": "Runs the test bench",
+   "voice": {
+    "gender": "m",
+    "age": 43,
+    "accent": "Barcelona",
+    "mood": "quiet, thorough, wickedly dry"
+   }
+  },
+  "b": {
+   "cast": "sat-aina",
+   "name": "Laia Munné",
+   "title": "Frees people from spreadsheets",
+   "voice": {
+    "gender": "f",
+    "age": 31,
+    "accent": "Vic",
+    "mood": "energetic, frank, fond of old files"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "office_woman",
+  "name": "Consol"
+ },
+ "posters": [
+  "FINAL_v7_REAL_ok2",
+  "Finished means: green",
+  "Do not sort column F"
+ ],
+ "board": "What does \"done\" mean?",
  "goals": [],
  "hints": [
-  { "id": "h_columnf", "where": "poster", "text": "\"Do not sort column F.\" The note was found in a real file, in red, from 2011. The person who wrote it has retired. Laia rang the number beside it. It was a bakery." },
-  { "id": "h_retired", "where": "demo", "text": "Ten names on the screen, five of them crossed out. \"Retired,\" it says, and the reason for each one. The third: \"Very polite. Invented a supplier.\"" },
-  { "id": "h_pere", "where": "desk", "text": "Consol at the desk: \"Pere tests everything. He came to my wedding and tried the emergency exit first. It was locked. He was right to.\"" },
-  { "id": "h_comma", "where": "bar", "text": "At the bar two people are whispering about a comma: \"In Hamburg 1.250 is a lot. In Boston it is one and a bit. Pere lost a whole weekend to that dot.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "b", "say": "Come and stand here. This is a printout of one single spreadsheet, four metres long. A whole company has hung on it for fourteen years. Nobody dares to touch it. What do you do first?", "do": "stand point", "shot": "wide", "options": [
-   { "text": "I look for the person who opens it every morning. They know where it hurts.", "tone": "honest", "add": { "craft": 6, "fit": 3 }, "then": "person" },
-   { "text": "Make a copy, and then break the copy on purpose, cell by cell.", "tone": "bold", "add": { "nerve": 6, "craft": 2 }, "then": "break" },
-   { "text": "Rewrite the whole thing. Give me a weekend.", "tone": "bluff", "add": { "craft": -5 }, "then": "weekend" },
-   { "text": "Take off my hat. Fourteen years. There are marriages with fewer formulas.", "tone": "funny", "add": { "fit": 6 }, "sets": "laughed", "then": "hat" }] },
-  "person": { "who": "b", "say": "Her name is Encarna. She opens it at 7:55, before the others, because it \"needs to warm up\". I love Encarna. She is the real documentation.", "do": "laugh", "shot": "close" },
-  "break": { "who": "a", "say": "Good. The original is somebody's salary. The copy is a playground. Many people get those two the wrong way round.", "do": "nod", "shot": "close" },
-  "weekend": { "who": "a", "say": "The last one who said that has been on that weekend since March.", "do": "coffee", "shot": "close" },
-  "hat": { "who": "b", "say": "In row 900 there is a comment: \"Happy birthday Encarna\". It is part of a formula. If you delete it, the VAT goes.", "do": "laugh", "shot": "two" } } },
- "case": { "goal": { "text": "Read the amount correctly", "flag": "comma" }, "nodes": {
-  "q": { "who": "a", "say": "Two invoices for the same wholesaler. One is from Hamburg, one from Boston. On both it says: 1.250. The machine has read both perfectly. It has booked twice one thousand two hundred and fifty. What is wrong?", "do": "point", "shot": "screen", "seconds": 22, "options": [
-   { "text": "Nothing, if it has read both correctly.", "tone": "safe", "add": { "craft": -3, "nerve": -1 }, "then": "nothing" },
-   { "text": "In Boston the dot is a decimal point. It is one dollar twenty-five. I look at how that sender writes other numbers.", "tone": "honest", "add": { "craft": 9, "fit": 1 }, "sets": "comma", "then": "sender" },
-   { "text": "You need a more expensive model.", "tone": "bluff", "add": { "craft": -6 }, "then": "model" },
-   { "text": "The dot. In Hamburg it is a lot, in Boston it is one and a bit. And there should be a test that has its name.", "tone": "bold", "secret": "h_comma", "add": { "craft": 10, "nerve": 2 }, "sets": ["comma", "homework"], "then": "dot" }] },
-  "nothing": { "who": "a", "say": "It has read correctly and understood nothing. I had a teacher like that.", "do": "think", "shot": "close" },
-  "sender": { "who": "a", "say": "Not the number. The sender. Yes. People are consistent in their bad habits, and that is what I live on.", "do": "nod", "shot": "close" },
-  "model": { "who": "b", "say": "We had one. It wrote us a wonderful paragraph about the history of the comma, and booked the amount wrong.", "do": "laugh", "shot": "close" },
-  "dot": { "who": "a", "say": "It exists. It is called \"Boston\". It has failed four times since then, and four times it saved a Monday for somebody.", "do": "nod", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "b", "say": "Fixed price. We say: this is what it costs, and we are finished when these tests are green. Lovely. But sometimes the tests are green, and the customer is still sad. Are we finished then?", "do": "lean", "shot": "close", "options": [
-   { "text": "Yes. And you say so. And then you sit down with them and write the test that was missing, as a new job.", "tone": "bold", "add": { "nerve": 8, "craft": 1 }, "then": "new" },
-   { "text": "The first question is whether Encarna was there when you wrote the tests. If not, you tested the wrong sadness.", "tone": "honest", "add": { "craft": 5, "fit": 5 }, "then": "encarna" },
-   { "text": "The customer is only satisfied when he is satisfied.", "tone": "safe", "add": { "fit": -2, "nerve": -5 }, "then": "satisfied" },
-   { "text": "Write a test for sadness. I am afraid it will be green here all day.", "tone": "funny", "add": { "fit": 5 }, "sets": "laughed", "then": "sad" }] },
-  "new": { "who": "a", "say": "I agree, and I have lost dinners over it. A line you may move is not a line, it is a mood.", "do": "nod", "shot": "close" },
-  "encarna": { "who": "b", "say": "She was not there. Twice she was not there! Now it says in the offer, under point one: Encarna. We put in her real name each time.", "do": "write", "shot": "close" },
-  "satisfied": { "who": "a", "say": "That sentence has no end. I mean it technically. The loop does not terminate.", "do": "think", "shot": "close" },
-  "sad": { "who": "a", "say": "I am not sad. This is my face when everything is green.", "do": "laugh", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "a", "say": "You may question us. I would appreciate questions with an answer that can be checked.", "do": "sit", "shot": "two", "options": [
-   { "text": "What did the polite one invent, and how did you notice?", "tone": "honest", "secret": "h_retired", "add": { "craft": 8, "fit": 1 }, "sets": ["asked", "homework"], "then": "polite" },
-   { "text": "What did the bakery say about column F?", "tone": "funny", "secret": "h_columnf", "add": { "fit": 8, "craft": 1 }, "sets": ["asked", "laughed", "homework"], "then": "bakery" },
-   { "text": "What do you do here by hand, although you could automate it?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "hand" },
-   { "text": "Have you already tried the emergency exit in here?", "tone": "funny", "secret": "h_pere", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "exit" },
-   { "text": "Do you use the newest technology?", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "newest" }] },
-  "polite": { "who": "a", "say": "A company called \"Services and Sons\". Very plausible. It had even given it a tax number. I noticed because the number ended in a smile, so to speak. All its numbers were too nice.", "do": "nod", "shot": "close" },
-  "bakery": { "who": "b", "say": "That he sometimes comes in, the man from column F. For ensaïmades. I left him a message. He wrote back: \"ALPHABETICALLY? NEVER.\" Nothing else.", "do": "laugh", "shot": "close" },
-  "hand": { "who": "b", "say": "The call after the first week. \"And, how is it really?\" There was an idea to have it done by a machine. Pere tested it. It asked him how he was, and he hung up.", "do": "laugh", "shot": "two" },
-  "exit": { "who": "a", "say": "It opens outwards, it sticks at first. Eleven seconds to the street. You sit in a good place.", "do": "nod", "shot": "close" },
-  "newest": { "who": "a", "say": "The oldest that passes the test.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "a", "say": "All the tests are green. I had written them down before you came, that is only fair. We would like to have you." }, { "who": "b", "say": "He is smiling. I know that you cannot see it. Encarna says hello, I have been texting her all this time." } ],
+  {
+   "id": "h_columnf",
+   "where": "poster",
+   "text": "\"Do not sort column F.\" The note was found in a real file, in red, from 2011. The person who wrote it has retired. Laia rang the number beside it. It was a bakery."
+  },
+  {
+   "id": "h_retired",
+   "where": "demo",
+   "text": "Ten names on the screen, five of them crossed out. \"Retired,\" it says, and the reason for each one. The third: \"Very polite. Invented a supplier.\""
+  },
+  {
+   "id": "h_pere",
+   "where": "desk",
+   "text": "Consol at the desk: \"Pere tests everything. He came to my wedding and tried the emergency exit first. It was locked. He was right to.\""
+  },
+  {
+   "id": "h_comma",
+   "where": "bar",
+   "text": "At the bar two people are whispering about a comma: \"In Hamburg 1.250 is a lot. In Boston it is one and a bit. Pere lost a whole weekend to that dot.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Come and stand here. This is a printout of one single spreadsheet, four metres long. A whole company has hung on it for fourteen years. Nobody dares to touch it. What do you do first?",
+    "do": "stand point",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "I look for the person who opens it every morning. They know where it hurts.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 3
+      },
+      "then": "person"
+     },
+     {
+      "text": "Make a copy, and then break the copy on purpose, cell by cell.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "then": "break"
+     },
+     {
+      "text": "Rewrite the whole thing. Give me a weekend.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5
+      },
+      "then": "weekend"
+     },
+     {
+      "text": "Take off my hat. Fourteen years. There are marriages with fewer formulas.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "hat"
+     }
+    ]
+   },
+   "person": {
+    "who": "b",
+    "say": "Her name is Encarna. She opens it at 7:55, before the others, because it \"needs to warm up\". I love Encarna. She is the real documentation.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "break": {
+    "who": "a",
+    "say": "Good. The original is somebody's salary. The copy is a playground. Many people get those two the wrong way round.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "weekend": {
+    "who": "a",
+    "say": "The last one who said that has been on that weekend since March.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "hat": {
+    "who": "b",
+    "say": "In row 900 there is a comment: \"Happy birthday Encarna\". It is part of a formula. If you delete it, the VAT goes.",
+    "do": "laugh",
+    "shot": "two"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Read the amount correctly",
+   "flag": "comma"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Two invoices for the same wholesaler. One is from Hamburg, one from Boston. On both it says: 1.250. The machine has read both perfectly. It has booked twice one thousand two hundred and fifty. What is wrong?",
+    "do": "point",
+    "shot": "screen",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "Nothing, if it has read both correctly.",
+      "tone": "safe",
+      "add": {
+       "craft": -3,
+       "nerve": -1
+      },
+      "then": "nothing"
+     },
+     {
+      "text": "In Boston the dot is a decimal point. It is one dollar twenty-five. I look at how that sender writes other numbers.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 1
+      },
+      "sets": "comma",
+      "then": "sender"
+     },
+     {
+      "text": "You need a more expensive model.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6
+      },
+      "then": "model"
+     },
+     {
+      "text": "The dot. In Hamburg it is a lot, in Boston it is one and a bit. And there should be a test that has its name.",
+      "tone": "bold",
+      "secret": "h_comma",
+      "add": {
+       "craft": 10,
+       "nerve": 2
+      },
+      "sets": [
+       "comma",
+       "homework"
+      ],
+      "then": "dot"
+     }
+    ]
+   },
+   "nothing": {
+    "who": "a",
+    "say": "It has read correctly and understood nothing. I had a teacher like that.",
+    "do": "think",
+    "shot": "close"
+   },
+   "sender": {
+    "who": "a",
+    "say": "Not the number. The sender. Yes. People are consistent in their bad habits, and that is what I live on.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "model": {
+    "who": "b",
+    "say": "We had one. It wrote us a wonderful paragraph about the history of the comma, and booked the amount wrong.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "dot": {
+    "who": "a",
+    "say": "It exists. It is called \"Boston\". It has failed four times since then, and four times it saved a Monday for somebody.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Fixed price. We say: this is what it costs, and we are finished when these tests are green. Lovely. But sometimes the tests are green, and the customer is still sad. Are we finished then?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "Yes. And you say so. And then you sit down with them and write the test that was missing, as a new job.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "new"
+     },
+     {
+      "text": "The first question is whether Encarna was there when you wrote the tests. If not, you tested the wrong sadness.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 5
+      },
+      "then": "encarna"
+     },
+     {
+      "text": "The customer is only satisfied when he is satisfied.",
+      "tone": "safe",
+      "add": {
+       "fit": -2,
+       "nerve": -5
+      },
+      "then": "satisfied"
+     },
+     {
+      "text": "Write a test for sadness. I am afraid it will be green here all day.",
+      "tone": "funny",
+      "add": {
+       "fit": 5
+      },
+      "sets": "laughed",
+      "then": "sad"
+     }
+    ]
+   },
+   "new": {
+    "who": "a",
+    "say": "I agree, and I have lost dinners over it. A line you may move is not a line, it is a mood.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "encarna": {
+    "who": "b",
+    "say": "She was not there. Twice she was not there! Now it says in the offer, under point one: Encarna. We put in her real name each time.",
+    "do": "write",
+    "shot": "close"
+   },
+   "satisfied": {
+    "who": "a",
+    "say": "That sentence has no end. I mean it technically. The loop does not terminate.",
+    "do": "think",
+    "shot": "close"
+   },
+   "sad": {
+    "who": "a",
+    "say": "I am not sad. This is my face when everything is green.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "You may question us. I would appreciate questions with an answer that can be checked.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What did the polite one invent, and how did you notice?",
+      "tone": "honest",
+      "secret": "h_retired",
+      "add": {
+       "craft": 8,
+       "fit": 1
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "polite"
+     },
+     {
+      "text": "What did the bakery say about column F?",
+      "tone": "funny",
+      "secret": "h_columnf",
+      "add": {
+       "fit": 8,
+       "craft": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "bakery"
+     },
+     {
+      "text": "What do you do here by hand, although you could automate it?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "hand"
+     },
+     {
+      "text": "Have you already tried the emergency exit in here?",
+      "tone": "funny",
+      "secret": "h_pere",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "exit"
+     },
+     {
+      "text": "Do you use the newest technology?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "newest"
+     }
+    ]
+   },
+   "polite": {
+    "who": "a",
+    "say": "A company called \"Services and Sons\". Very plausible. It had even given it a tax number. I noticed because the number ended in a smile, so to speak. All its numbers were too nice.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bakery": {
+    "who": "b",
+    "say": "That he sometimes comes in, the man from column F. For ensaïmades. I left him a message. He wrote back: \"ALPHABETICALLY? NEVER.\" Nothing else.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hand": {
+    "who": "b",
+    "say": "The call after the first week. \"And, how is it really?\" There was an idea to have it done by a machine. Pere tested it. It asked him how he was, and he hung up.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "exit": {
+    "who": "a",
+    "say": "It opens outwards, it sticks at first. Eleven seconds to the street. You sit in a good place.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "newest": {
+    "who": "a",
+    "say": "The oldest that passes the test.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "All the tests are green. I had written them down before you came, that is only fair. We would like to have you."
+  },
+  {
+   "who": "b",
+   "say": "He is smiling. I know that you cannot see it. Encarna says hello, I have been texting her all this time."
+  }
+ ],
  "failed": {
-  "craft": { "who": "a", "say": "Not this time. You trusted what looked right, and those are the dangerous mistakes. The others get noticed by themselves. Check one nice-looking number every day for a month. And come back.", "why": "You believed results that looked plausible. Their job is not to do that." },
-  "fit": { "who": "b", "say": "One test stayed red, and it was mine. You wanted to throw the old file away before you had met the person who built it. There is a whole working life in there, with a birthday in row 900.", "why": "You were hard on old systems, and so also on the people who made them." },
-  "nerve": { "who": "a", "say": "I am sorry, no. I asked you when it is finished, and you gave me three answers, depending on how I looked. With a fixed price that is an expensive habit.", "why": "You moved the finishing line whenever they looked doubtful." } },
- "jobs": [], "open": ["software", "data", "deploy"]
+  "craft": {
+   "who": "a",
+   "say": "Not this time. You trusted what looked right, and those are the dangerous mistakes. The others get noticed by themselves. Check one nice-looking number every day for a month. And come back.",
+   "why": "You believed results that looked plausible. Their job is not to do that."
+  },
+  "fit": {
+   "who": "b",
+   "say": "One test stayed red, and it was mine. You wanted to throw the old file away before you had met the person who built it. There is a whole working life in there, with a birthday in row 900.",
+   "why": "You were hard on old systems, and so also on the people who made them."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "I am sorry, no. I asked you when it is finished, and you gave me three answers, depending on how I looked. With a fixed price that is an expensive habit.",
+   "why": "You moved the finishing line whenever they looked doubtful."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "software",
+  "data",
+  "deploy"
+ ],
+ "color": "#24364f"
 }

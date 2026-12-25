@@ -1,65 +1,439 @@
 {
- "id": "apartool", "name": "Apartool", "seen": "2026-12-25", "site": "https://www.apartool.com/en", "room": "loft", "gift": "bag",
- "facts": ["Finds serviced flats for companies: 300,000 of them in more than 85 countries (apartool.com)", "Works for businesses, relocation firms, film productions, events and groups (apartool.com)", "Stays from one week to one year, proposed by a team of booking managers (apartool.com)"],
- "slots": {"product": "the list of three good flats", "customer": "a project manager with twenty-four fitters", "customers": "travelling teams", "mishap": "the washing machine only speaks German"},
+ "id": "apartool",
+ "name": "Apartool",
+ "seen": "2026-12-25",
+ "site": "https://www.apartool.com/en",
+ "room": "loft",
+ "gift": "bag",
+ "facts": [
+  "Finds serviced flats for companies: 300,000 of them in more than 85 countries (apartool.com)",
+  "Works for businesses, relocation firms, film productions, events and groups (apartool.com)",
+  "Stays from one week to one year, proposed by a team of booking managers (apartool.com)"
+ ],
+ "slots": {
+  "product": "the list of three good flats",
+  "customer": "a project manager with twenty-four fitters",
+  "customers": "travelling teams",
+  "mishap": "the washing machine only speaks German"
+ },
  "people": {
-  "a": {"cast": "mum", "name": "Pilar Arenas", "title": "Runs the booking team", "voice": {"gender": "f", "age": 50, "accent": "Aragonese, long in Barcelona", "mood": "motherly, unshockable, bargains like at a market"}},
-  "b": {"cast": "bomber_man", "name": "Samir Benali", "title": "Finds flats for groups", "voice": {"gender": "m", "age": 33, "accent": "Barcelona", "mood": "inventive, polite, a map in his head"}} },
- "receptionist": {"cast": "student_m", "name": "Gerard"},
- "posters": ["One kitchen each", "How far is the plant?", "Ask about the dog"], "board": "24 people, Monday",
+  "a": {
+   "cast": "mum",
+   "name": "Pilar Arenas",
+   "title": "Runs the booking team",
+   "voice": {
+    "gender": "f",
+    "age": 50,
+    "accent": "Aragonese, long in Barcelona",
+    "mood": "motherly, unshockable, bargains like at a market"
+   }
+  },
+  "b": {
+   "cast": "perk-tom",
+   "name": "Samir Benali",
+   "title": "Finds flats for groups",
+   "voice": {
+    "gender": "m",
+    "age": 33,
+    "accent": "Barcelona",
+    "mood": "inventive, polite, a map in his head"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_m",
+  "name": "Gerard"
+ },
+ "posters": [
+  "One kitchen each",
+  "How far is the plant?",
+  "Ask about the dog"
+ ],
+ "board": "24 people, Monday",
  "goals": [],
  "hints": [
-  {"id": "h_dog", "where": "poster", "text": "\"Ask about the dog.\" Underneath, a photo from a film shoot: eleven actors, one falcon, and a landlord with his hands over his face."},
-  {"id": "h_map", "where": "demo", "text": "A map with coloured circles on the screen. Not around the flats, but around the places where people work. Each circle: \"25 minutes, door to door, at six in the morning.\""},
-  {"id": "h_pans", "where": "desk", "text": "Gerard at the desk: \"Pilar's first question to every landlord is how many pans there are. If he has to go and look, she knows everything about the flat.\""},
-  {"id": "h_german", "where": "bar", "text": "At the bar somebody is drying a shirt with a hairdryer: \"We wrote a dictionary for washing machines. Schleudern means spin. It is our most widely read document.\""} ],
- "hello": { "nodes": {
-  "q": {"who": "b", "say": "One second, I am on the line with a film crew. ... Yes, eleven people. And a falcon. ... Pilar, they are asking whether the falcon counts as a guest. You there, quickly: does it?", "do": "phone", "shot": "wide", "options": [
-   {"text": "Ask what it needs. Does it sleep at night, does it need a balcony, and who lives next door?", "tone": "honest", "add": {"craft": 6, "fit": 4}, "then": "noise"},
-   {"text": "It does, and the landlord hears about it from us, today. Not on Monday from the falcon.", "tone": "bold", "add": {"nerve": 6, "craft": 2}, "then": "tell"},
-   {"text": "Only if it takes breakfast.", "tone": "funny", "add": {"fit": 7}, "sets": "laughed", "then": "breakfast"},
-   {"text": "I would have to look at the rules for that.", "tone": "safe", "add": {"nerve": -3, "fit": -2}, "then": "rules"}] },
-  "noise": {"who": "a", "say": "\"What does it need.\" There you have our whole profession. Samir, write down the balcony.", "do": "nod", "shot": "close"},
-  "tell": {"who": "a", "say": "I had a landlord who found out on the stairs. He is still a friend, but he now asks me about wings every time.", "do": "nod", "shot": "close"},
-  "breakfast": {"who": "b", "say": "One moment. ... Yes. It does. It brings its own, and I would rather not know any more about it.", "do": "laugh", "shot": "close"},
-  "rules": {"who": "b", "say": "There are eleven pages about dogs in them. I am afraid that the falcon has slipped through.", "do": "think", "shot": "close"} } },
- "case": { "goal": {"text": "Find out what the twenty-four really need", "flag": "need"}, "nodes": {
-  "q": {"who": "a", "say": "New request, came in at noon. \"Twenty-four fitters, three months, near the plant in Martorell, everybody their own kitchen, from Monday.\" There are not twenty-four flats in Martorell. What do you ask first?", "do": "point", "shot": "board", "seconds": 25, "options": [
-   {"text": "When does the shift begin, and how do they get there? \"Near\" is a time and not a place.", "tone": "honest", "add": {"craft": 9, "fit": 3}, "sets": "need", "then": "shift"},
-   {"text": "Nothing about flats. First I draw the circle: twenty-five minutes at six in the morning. Then we shall see.", "tone": "bold", "secret": "h_map", "add": {"craft": 11, "nerve": 3}, "sets": ["need", "homework"], "then": "circle"},
-   {"text": "Whether a hotel would be all right for them as well.", "tone": "safe", "add": {"craft": -4}, "then": "hotel"},
-   {"text": "Nothing. Confirm it first, and then start looking.", "tone": "bluff", "add": {"craft": -5, "nerve": -2}, "then": "yes"}] },
-  "shift": {"who": "b", "say": "Two shifts and a company bus. So: one half in Sant Andreu, the other half along the bus line. Nobody met anybody in the bathroom.", "do": "nod", "shot": "close"},
-  "circle": {"who": "a", "say": "Samir, somebody has looked at your circles! He draws them at home, too. His children know how far away the ice cream is in minutes.", "do": "laugh", "shot": "close"},
-  "hotel": {"who": "a", "say": "Three months of buffet. In week two they start cooking on the iron. I have seen it. It was an omelette.", "do": "think", "shot": "close"},
-  "yes": {"who": "b", "say": "It is a wonderful feeling until Sunday evening.", "do": "frown", "shot": "close"} } },
- "doubt": { "nodes": {
-  "q": {"who": "a", "say": "We have three hundred thousand flats in the catalogue, and not one of them belongs to us. My cousin says: \"Then you are a telephone with a chair.\" What are we, in your opinion?", "do": "lean", "shot": "close", "options": [
-   {"text": "The ones who get the call when the heating is off. The owner has one flat, and you have all the calls.", "tone": "honest", "add": {"fit": 6, "craft": 4}, "then": "call"},
-   {"text": "A telephone with a chair, yes. But one that knows which landlord does not pick up.", "tone": "bold", "add": {"nerve": 8, "craft": 1}, "then": "chair"},
-   {"text": "A leading platform.", "tone": "safe", "add": {"fit": -5, "nerve": -2}, "then": "platform"},
-   {"text": "What does your cousin do? ... A lawyer? Then he is a chair without a telephone.", "tone": "funny", "add": {"fit": 6}, "sets": "laughed", "then": "cousin"}] },
-  "call": {"who": "a", "say": "In January, at eleven at night, in Kraków. I got a stove for them out of bed. I mean, a man with a stove.", "do": "nod", "shot": "close"},
-  "chair": {"who": "b", "say": "There are fourteen who do not pick up. I have the list by heart. I could sing it.", "do": "laugh", "shot": "close"},
-  "platform": {"who": "a", "say": "On a platform one waits for trains. I am never waiting, I am always running along behind.", "do": "coffee", "shot": "close"},
-  "cousin": {"who": "a", "say": "A notary! Even better. I will ring him right away. No, on Sunday, in front of everybody.", "do": "laugh", "shot": "close"} } },
- "yours": { "nodes": {
-  "q": {"who": "a", "say": "And you? Ask, love. In this job the ones who do not ask end up in a flat without a door.", "do": "sit", "shot": "two", "options": [
-   {"text": "How did it end with the landlord and the falcon?", "tone": "funny", "secret": "h_dog", "add": {"fit": 7, "nerve": 2}, "sets": ["asked", "laughed", "homework"], "then": "falcon"},
-   {"text": "How many pans does a good flat have?", "tone": "honest", "secret": "h_pans", "add": {"craft": 7, "fit": 3}, "sets": ["asked", "homework"], "then": "pans"},
-   {"text": "What do you do when the flat is not what the photos promised, and it is midnight?", "tone": "bold", "add": {"nerve": 7, "craft": 2}, "sets": "asked", "then": "bad"},
-   {"text": "Which word in the washing machine dictionary took you the longest?", "tone": "honest", "secret": "h_german", "add": {"fit": 6}, "sets": ["asked", "homework"], "then": "german"},
-   {"text": "No questions. It all sounds very well organised.", "tone": "safe", "add": {"nerve": -5, "fit": -3}, "then": "none"}] },
-  "falcon": {"who": "b", "say": "It caught two pigeons that had been annoying him for six years. He asked whether it could stay for another week.", "do": "laugh", "shot": "close"},
-  "pans": {"who": "a", "say": "Three. One is a lie, and with ten somebody has cleared out a cellar. Three pans and a sharp knife: somebody has cooked there who was happy.", "do": "nod", "shot": "close"},
-  "bad": {"who": "a", "say": "First a bed, the nearest one, at our expense. Then an apology. The landlord gets his turn in the morning, when I have slept. That is better for him.", "do": "think", "shot": "close"},
-  "german": {"who": "b", "say": "\"Pflegeleicht.\" It means that one should not think about it any more. I would like to have a job with that button.", "do": "laugh", "shot": "close"},
-  "none": {"who": "a", "say": "Organised! Samir, did you hear that? Quickly, close the door, so that nobody sees the board.", "do": "laugh", "shot": "close"} } },
- "hired": [{"who": "a", "say": "You are staying with us. Not a week, not three months. And you have a kitchen, over there. Three pans."}, {"who": "b", "say": "Twenty-five minutes, door to door? ... Good. Then you are inside the circle. Till Monday!"}],
+  {
+   "id": "h_dog",
+   "where": "poster",
+   "text": "\"Ask about the dog.\" Underneath, a photo from a film shoot: eleven actors, one falcon, and a landlord with his hands over his face."
+  },
+  {
+   "id": "h_map",
+   "where": "demo",
+   "text": "A map with coloured circles on the screen. Not around the flats, but around the places where people work. Each circle: \"25 minutes, door to door, at six in the morning.\""
+  },
+  {
+   "id": "h_pans",
+   "where": "desk",
+   "text": "Gerard at the desk: \"Pilar's first question to every landlord is how many pans there are. If he has to go and look, she knows everything about the flat.\""
+  },
+  {
+   "id": "h_german",
+   "where": "bar",
+   "text": "At the bar somebody is drying a shirt with a hairdryer: \"We wrote a dictionary for washing machines. Schleudern means spin. It is our most widely read document.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "One second, I am on the line with a film crew. ... Yes, eleven people. And a falcon. ... Pilar, they are asking whether the falcon counts as a guest. You there, quickly: does it?",
+    "do": "phone",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Ask what it needs. Does it sleep at night, does it need a balcony, and who lives next door?",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 4
+      },
+      "then": "noise"
+     },
+     {
+      "text": "It does, and the landlord hears about it from us, today. Not on Monday from the falcon.",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 2
+      },
+      "then": "tell"
+     },
+     {
+      "text": "Only if it takes breakfast.",
+      "tone": "funny",
+      "add": {
+       "fit": 7
+      },
+      "sets": "laughed",
+      "then": "breakfast"
+     },
+     {
+      "text": "I would have to look at the rules for that.",
+      "tone": "safe",
+      "add": {
+       "nerve": -3,
+       "fit": -2
+      },
+      "then": "rules"
+     }
+    ]
+   },
+   "noise": {
+    "who": "a",
+    "say": "\"What does it need.\" There you have our whole profession. Samir, write down the balcony.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "tell": {
+    "who": "a",
+    "say": "I had a landlord who found out on the stairs. He is still a friend, but he now asks me about wings every time.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "breakfast": {
+    "who": "b",
+    "say": "One moment. ... Yes. It does. It brings its own, and I would rather not know any more about it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "rules": {
+    "who": "b",
+    "say": "There are eleven pages about dogs in them. I am afraid that the falcon has slipped through.",
+    "do": "think",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Find out what the twenty-four really need",
+   "flag": "need"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "New request, came in at noon. \"Twenty-four fitters, three months, near the plant in Martorell, everybody their own kitchen, from Monday.\" There are not twenty-four flats in Martorell. What do you ask first?",
+    "do": "point",
+    "shot": "board",
+    "seconds": 25,
+    "options": [
+     {
+      "text": "When does the shift begin, and how do they get there? \"Near\" is a time and not a place.",
+      "tone": "honest",
+      "add": {
+       "craft": 9,
+       "fit": 3
+      },
+      "sets": "need",
+      "then": "shift"
+     },
+     {
+      "text": "Nothing about flats. First I draw the circle: twenty-five minutes at six in the morning. Then we shall see.",
+      "tone": "bold",
+      "secret": "h_map",
+      "add": {
+       "craft": 11,
+       "nerve": 3
+      },
+      "sets": [
+       "need",
+       "homework"
+      ],
+      "then": "circle"
+     },
+     {
+      "text": "Whether a hotel would be all right for them as well.",
+      "tone": "safe",
+      "add": {
+       "craft": -4
+      },
+      "then": "hotel"
+     },
+     {
+      "text": "Nothing. Confirm it first, and then start looking.",
+      "tone": "bluff",
+      "add": {
+       "craft": -5,
+       "nerve": -2
+      },
+      "then": "yes"
+     }
+    ]
+   },
+   "shift": {
+    "who": "b",
+    "say": "Two shifts and a company bus. So: one half in Sant Andreu, the other half along the bus line. Nobody met anybody in the bathroom.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "circle": {
+    "who": "a",
+    "say": "Samir, somebody has looked at your circles! He draws them at home, too. His children know how far away the ice cream is in minutes.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "hotel": {
+    "who": "a",
+    "say": "Three months of buffet. In week two they start cooking on the iron. I have seen it. It was an omelette.",
+    "do": "think",
+    "shot": "close"
+   },
+   "yes": {
+    "who": "b",
+    "say": "It is a wonderful feeling until Sunday evening.",
+    "do": "frown",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "We have three hundred thousand flats in the catalogue, and not one of them belongs to us. My cousin says: \"Then you are a telephone with a chair.\" What are we, in your opinion?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "The ones who get the call when the heating is off. The owner has one flat, and you have all the calls.",
+      "tone": "honest",
+      "add": {
+       "fit": 6,
+       "craft": 4
+      },
+      "then": "call"
+     },
+     {
+      "text": "A telephone with a chair, yes. But one that knows which landlord does not pick up.",
+      "tone": "bold",
+      "add": {
+       "nerve": 8,
+       "craft": 1
+      },
+      "then": "chair"
+     },
+     {
+      "text": "A leading platform.",
+      "tone": "safe",
+      "add": {
+       "fit": -5,
+       "nerve": -2
+      },
+      "then": "platform"
+     },
+     {
+      "text": "What does your cousin do? ... A lawyer? Then he is a chair without a telephone.",
+      "tone": "funny",
+      "add": {
+       "fit": 6
+      },
+      "sets": "laughed",
+      "then": "cousin"
+     }
+    ]
+   },
+   "call": {
+    "who": "a",
+    "say": "In January, at eleven at night, in Kraków. I got a stove for them out of bed. I mean, a man with a stove.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "chair": {
+    "who": "b",
+    "say": "There are fourteen who do not pick up. I have the list by heart. I could sing it.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "platform": {
+    "who": "a",
+    "say": "On a platform one waits for trains. I am never waiting, I am always running along behind.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "cousin": {
+    "who": "a",
+    "say": "A notary! Even better. I will ring him right away. No, on Sunday, in front of everybody.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "And you? Ask, love. In this job the ones who do not ask end up in a flat without a door.",
+    "do": "sit",
+    "shot": "two",
+    "options": [
+     {
+      "text": "How did it end with the landlord and the falcon?",
+      "tone": "funny",
+      "secret": "h_dog",
+      "add": {
+       "fit": 7,
+       "nerve": 2
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "falcon"
+     },
+     {
+      "text": "How many pans does a good flat have?",
+      "tone": "honest",
+      "secret": "h_pans",
+      "add": {
+       "craft": 7,
+       "fit": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "pans"
+     },
+     {
+      "text": "What do you do when the flat is not what the photos promised, and it is midnight?",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "sets": "asked",
+      "then": "bad"
+     },
+     {
+      "text": "Which word in the washing machine dictionary took you the longest?",
+      "tone": "honest",
+      "secret": "h_german",
+      "add": {
+       "fit": 6
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "german"
+     },
+     {
+      "text": "No questions. It all sounds very well organised.",
+      "tone": "safe",
+      "add": {
+       "nerve": -5,
+       "fit": -3
+      },
+      "then": "none"
+     }
+    ]
+   },
+   "falcon": {
+    "who": "b",
+    "say": "It caught two pigeons that had been annoying him for six years. He asked whether it could stay for another week.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "pans": {
+    "who": "a",
+    "say": "Three. One is a lie, and with ten somebody has cleared out a cellar. Three pans and a sharp knife: somebody has cooked there who was happy.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "bad": {
+    "who": "a",
+    "say": "First a bed, the nearest one, at our expense. Then an apology. The landlord gets his turn in the morning, when I have slept. That is better for him.",
+    "do": "think",
+    "shot": "close"
+   },
+   "german": {
+    "who": "b",
+    "say": "\"Pflegeleicht.\" It means that one should not think about it any more. I would like to have a job with that button.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "none": {
+    "who": "a",
+    "say": "Organised! Samir, did you hear that? Quickly, close the door, so that nobody sees the board.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "You are staying with us. Not a week, not three months. And you have a kitchen, over there. Three pans."
+  },
+  {
+   "who": "b",
+   "say": "Twenty-five minutes, door to door? ... Good. Then you are inside the circle. Till Monday!"
+  }
+ ],
  "failed": {
-  "craft": {"who": "a", "say": "No, love, not this time. You begin to look before you have finished asking. Plan a holiday for eight friends. If you still have eight afterwards, come back at once.", "why": "They liked you, but you began to look before you had finished asking."},
-  "fit": {"who": "b", "say": "It was all correct, only it was very neat. Our people sit on their suitcases in the rain, and want to hear that somebody is laughing with them. I missed that. So no, and no hard feelings.", "why": "They believe that you can do it. They were not sure that you would comfort somebody at midnight."},
-  "nerve": {"who": "a", "say": "The landlord says no, the customer says now, the falcon wants a balcony. And in the middle there has to be somebody who does not wobble. You wobbled a bit. Not yet, love.", "why": "They liked your friendly way, but you gave way to everybody at once."} },
- "open": ["operations", "customers", "sales"],
- "jobs": []
+  "craft": {
+   "who": "a",
+   "say": "No, love, not this time. You begin to look before you have finished asking. Plan a holiday for eight friends. If you still have eight afterwards, come back at once.",
+   "why": "They liked you, but you began to look before you had finished asking."
+  },
+  "fit": {
+   "who": "b",
+   "say": "It was all correct, only it was very neat. Our people sit on their suitcases in the rain, and want to hear that somebody is laughing with them. I missed that. So no, and no hard feelings.",
+   "why": "They believe that you can do it. They were not sure that you would comfort somebody at midnight."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "The landlord says no, the customer says now, the falcon wants a balcony. And in the middle there has to be somebody who does not wobble. You wobbled a bit. Not yet, love.",
+   "why": "They liked your friendly way, but you gave way to everybody at once."
+  }
+ },
+ "open": [
+  "operations",
+  "customers",
+  "sales"
+ ],
+ "jobs": [],
+ "color": "#29886c"
 }

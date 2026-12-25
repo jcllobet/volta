@@ -1,59 +1,430 @@
 {
- "id": "mundimoto", "name": "Mundimoto", "seen": "2026-12-25", "site": "https://mundimoto.com/es", "room": "factory", "gift": "cap",
- "facts": ["Buys and sells used motorbikes, with a check by professionals and a guarantee (mundimoto.com)", "More than 1,000 bikes to choose from, delivered to your door (mundimoto.com)", "Renting, transport, maintenance and paperwork as well (mundimoto.com)", "The address is in the industrial quarter by Carrer Binéfar (address)"],
- "slots": { "product": "the used scooter with the honest report", "customer": "a pizza cook who is selling his Vespa", "customers": "riders", "mishap": "the bike arrives and the key is still in the kitchen in Vigo" },
+ "id": "mundimoto",
+ "name": "Mundimoto",
+ "seen": "2026-12-25",
+ "site": "https://mundimoto.com/es",
+ "room": "factory",
+ "gift": "cap",
+ "facts": [
+  "Buys and sells used motorbikes, with a check by professionals and a guarantee (mundimoto.com)",
+  "More than 1,000 bikes to choose from, delivered to your door (mundimoto.com)",
+  "Renting, transport, maintenance and paperwork as well (mundimoto.com)",
+  "The address is in the industrial quarter by Carrer Binéfar (address)"
+ ],
+ "slots": {
+  "product": "the used scooter with the honest report",
+  "customer": "a pizza cook who is selling his Vespa",
+  "customers": "riders",
+  "mishap": "the bike arrives and the key is still in the kitchen in Vigo"
+ },
  "people": {
-  "a": { "cast": "student_m", "name": "Iker Merino", "title": "Runs the buying", "voice": { "gender": "m", "age": 32, "accent": "Bilbao", "mood": "sly, friendly, never surprised" } },
-  "b": { "cast": "seq-ines", "name": "Sònia Morell", "title": "Reads bikes in the workshop", "voice": { "gender": "f", "age": 38, "accent": "Barcelona", "mood": "concentrated, blunt, sentimental about engines" } } },
- "receptionist": { "cast": "student_f", "name": "Paula" },
- "posters": ["Only on Sundays", "One owner (and son)", "Look at the pedal"], "board": "What does the bike say?",
+  "a": {
+   "cast": "student_m",
+   "name": "Iker Merino",
+   "title": "Runs the buying",
+   "voice": {
+    "gender": "m",
+    "age": 32,
+    "accent": "Bilbao",
+    "mood": "sly, friendly, never surprised"
+   }
+  },
+  "b": {
+   "cast": "seq-ines",
+   "name": "Sònia Morell",
+   "title": "Reads bikes in the workshop",
+   "voice": {
+    "gender": "f",
+    "age": 38,
+    "accent": "Barcelona",
+    "mood": "concentrated, blunt, sentimental about engines"
+   }
+  }
+ },
+ "receptionist": {
+  "cast": "student_f",
+  "name": "Paula"
+ },
+ "posters": [
+  "Only on Sundays",
+  "One owner (and son)",
+  "Look at the pedal"
+ ],
+ "board": "What does the bike say?",
  "goals": [],
  "hints": [
-  { "id": "h_son", "where": "poster", "text": "\"One owner (and son).\" A collection of sentences from adverts: \"driven by a lady\", \"small scratch, see photo\" (no photo), \"I sell it with pain in my heart\". The last one is on four different bikes." },
-  { "id": "h_rubber", "where": "demo", "text": "Two photos side by side on the screen: the rubber of a gear pedal, new and after 60,000 kilometres. Under them: \"The clock can forget. The left boot cannot.\"" },
-  { "id": "h_tears", "where": "desk", "text": "Paula at the desk: \"People cry when they hand it over. Sònia always asks the same thing then: where was the best trip? She writes it down, and the buyer gets it.\"" },
-  { "id": "h_vigo", "where": "bar", "text": "At the bar: \"Last summer somebody drove a key to Vigo. Not a bike. A key. 1,150 kilometres. He says it was the best day of his life.\"" } ],
- "hello": { "nodes": {
-  "q": { "who": "a", "say": "Three scooters, just in. For two of them the seller has told us everything. One of them has a secret. It is only a small one. You have half a minute and may walk round them. Which line in the reports do you not believe?", "do": "stand point", "shot": "wide", "task": { "kind": "spot", "ask": "Which line is not quite true?", "lines": ["Kymco, 125: 31,000 km, scratches on both sides, \"my nephew learnt on it\"", "Vespa, 300: 9,000 km, new tyres, both keys, service book", "Honda, 125: 4,000 km, always in the garage, seat bleached by the sun"], "right": [2], "good": { "add": { "craft": 8, "nerve": 2 }, "then": "sun" }, "ok": { "add": { "craft": 1 }, "then": "near" }, "bad": { "add": { "craft": -4 }, "then": "nephew" } } },
-  "sun": { "who": "b", "say": "Always in the garage, and bleached by the sun. A garage with a view of the sea, probably. You read. Most people only look at the kilometres.", "do": "nod", "shot": "close" },
-  "near": { "who": "b", "say": "You hesitated in the right place. The seat. Touch it: baked. That is not a garage, that is a balcony in Castelldefels.", "do": "point", "shot": "close" },
-  "nephew": { "who": "a", "say": "No, no, that one is honest. Somebody who admits to a nephew is not hiding anything. It is the Honda: a garage with sunshine.", "do": "laugh", "shot": "close" } } },
- "case": { "goal": { "text": "Offer an honest price", "flag": "price" }, "nodes": {
-  "q": { "who": "b", "say": "A man is selling his bike. 12,000 kilometres on the clock, \"only on Sundays\". The papers are in order. But the gear pedal is worn smooth, and the footrests, too. He is standing beside it. What do you say to him?", "do": "point", "shot": "over", "seconds": 22, "options": [
-   { "text": "That he is lying, and that we do not buy from people like that.", "tone": "bluff", "add": { "craft": -3, "fit": -7 }, "then": "lying" },
-   { "text": "Nothing. It says 12,000, so we pay for 12,000.", "tone": "safe", "add": { "craft": -6 }, "then": "nothing" },
-   { "text": "I show him the pedal and ask whether the clock was ever changed. There may be an old invoice in some drawer.", "tone": "honest", "add": { "craft": 8, "fit": 4 }, "sets": "price", "then": "drawer" },
-   { "text": "The clock can forget. The left boot cannot. Then I put my own boot on it, and wait.", "tone": "bold", "secret": "h_rubber", "add": { "craft": 10, "fit": 2 }, "sets": ["price", "homework"], "then": "boot" }] },
-  "lying": { "who": "a", "say": "He had bought it like that himself, and had no idea. You have just insulted a man who polishes his spokes.", "do": "frown", "shot": "close" },
-  "nothing": { "who": "b", "say": "And the next one rings me in March, on a mountain pass, in the rain. He has my number. It is on the guarantee.", "do": "think", "shot": "close" },
-  "drawer": { "who": "a", "say": "A drawer in Rubí! New clock in 2019, at 41,000. He was more shocked than we were. He got a fair price, and he sends us his cousins now.", "do": "nod", "shot": "close" },
-  "boot": { "who": "b", "say": "My sentence. In my workshop. ... He looked at the pedal for a long time. Then he said: \"I have been wondering about that myself.\"", "do": "laugh", "shot": "close" } } },
- "doubt": { "nodes": {
-  "q": { "who": "a", "say": "People buy a motorbike with the ear and with the stomach. We sell it to them with twenty photos and a report. My uncle sold bikes for thirty years, and he says: \"You are selling washing machines.\" Is he right?", "do": "lean", "shot": "close", "options": [
-   { "text": "As long as nobody hears the engine on your page, yes.", "tone": "bold", "add": { "nerve": 7, "craft": 2 }, "then": "hear" },
-   { "text": "The stomach buys it. The report is for the night afterwards, when the stomach asks what it has done.", "tone": "honest", "add": { "craft": 5, "fit": 4 }, "then": "night" },
-   { "text": "Everything is moving online, he has to accept that.", "tone": "safe", "add": { "fit": -4, "nerve": -2 }, "then": "online" },
-   { "text": "A washing machine that you miss when it is at the repair shop. That is not a bad business.", "tone": "funny", "add": { "fit": 5, "craft": 1 }, "sets": "laughed", "then": "miss" }] },
-  "hear": { "who": "b", "say": "I record them. Cold start, ten seconds. I have 140 of them on my telephone. I listen to them on the metro. Please do not tell anybody.", "do": "laugh", "shot": "close" },
-  "night": { "who": "a", "say": "Three in the morning, that is when they open the report again. You can see it. Page four, brakes. And then they sleep.", "do": "nod", "shot": "close" },
-  "online": { "who": "a", "say": "He sold eleven bikes on one single Saturday, with a cigar. He does not have to accept anything.", "do": "coffee", "shot": "close" },
-  "miss": { "who": "b", "say": "Nobody has ever given a washing machine a name. Every third bike that comes in here has got one. I use it. They like that.", "do": "nod", "shot": "close" } } },
- "yours": { "nodes": {
-  "q": { "who": "b", "say": "Ask. I will go on looking at this chain while you do. I listen better like that.", "do": "talk", "shot": "two", "options": [
-   { "text": "What was the best trip somebody told you when they handed it over?", "tone": "honest", "secret": "h_tears", "add": { "fit": 7, "craft": 3 }, "sets": ["asked", "homework"], "then": "trip" },
-   { "text": "Which bike did you two argue about, and who was right?", "tone": "bold", "add": { "nerve": 6, "craft": 3 }, "sets": "asked", "then": "argue" },
-   { "text": "Who is selling four bikes with pain in his heart?", "tone": "funny", "secret": "h_son", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "pain" },
-   { "text": "The key to Vigo: did he come back by train?", "tone": "funny", "secret": "h_vigo", "add": { "fit": 8, "nerve": 1 }, "sets": ["asked", "laughed", "homework"], "then": "vigo" },
-   { "text": "Is there a staff discount?", "tone": "safe", "add": { "nerve": -4, "fit": -3 }, "then": "discount" }] },
-  "trip": { "who": "b", "say": "Two people, a 125, from here to Lisbon, for their honeymoon, at sixty kilometres an hour. Eleven days. The new owner has it written on a card under the seat.", "do": "nod", "shot": "close" },
-  "argue": { "who": "a", "say": "A yellow one. I said that nobody buys yellow. She said nothing, and rolled it out to the front. It was gone by noon. I still pass by there with my head down.", "do": "laugh", "shot": "two" },
-  "pain": { "who": "a", "say": "We call him the poet. He buys them, falls in love, and there is no more room. He cried at all four. The tears are real, we checked.", "do": "laugh", "shot": "close" },
-  "vigo": { "who": "a", "say": "On the customer's bike! She was so touched that she lent it to him. He came back four days later, with mussels.", "do": "laugh", "shot": "close" },
-  "discount": { "who": "b", "say": "There is. It has never helped anybody. We only buy the ones that are not reasonable.", "do": "coffee", "shot": "close" } } },
- "hired": [ { "who": "b", "say": "The chain is good. You are, too. I am not one for speeches." }, { "who": "a", "say": "That WAS the speech. Yes, come on Monday. Take whatever you like for the test ride. Not the yellow one." } ],
+  {
+   "id": "h_son",
+   "where": "poster",
+   "text": "\"One owner (and son).\" A collection of sentences from adverts: \"driven by a lady\", \"small scratch, see photo\" (no photo), \"I sell it with pain in my heart\". The last one is on four different bikes."
+  },
+  {
+   "id": "h_rubber",
+   "where": "demo",
+   "text": "Two photos side by side on the screen: the rubber of a gear pedal, new and after 60,000 kilometres. Under them: \"The clock can forget. The left boot cannot.\""
+  },
+  {
+   "id": "h_tears",
+   "where": "desk",
+   "text": "Paula at the desk: \"People cry when they hand it over. Sònia always asks the same thing then: where was the best trip? She writes it down, and the buyer gets it.\""
+  },
+  {
+   "id": "h_vigo",
+   "where": "bar",
+   "text": "At the bar: \"Last summer somebody drove a key to Vigo. Not a bike. A key. 1,150 kilometres. He says it was the best day of his life.\""
+  }
+ ],
+ "hello": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Three scooters, just in. For two of them the seller has told us everything. One of them has a secret. It is only a small one. You have half a minute and may walk round them. Which line in the reports do you not believe?",
+    "do": "stand point",
+    "shot": "wide",
+    "task": {
+     "kind": "spot",
+     "ask": "Which line is not quite true?",
+     "lines": [
+      "Kymco, 125: 31,000 km, scratches on both sides, \"my nephew learnt on it\"",
+      "Vespa, 300: 9,000 km, new tyres, both keys, service book",
+      "Honda, 125: 4,000 km, always in the garage, seat bleached by the sun"
+     ],
+     "right": [
+      2
+     ],
+     "good": {
+      "add": {
+       "craft": 8,
+       "nerve": 2
+      },
+      "then": "sun"
+     },
+     "ok": {
+      "add": {
+       "craft": 1
+      },
+      "then": "near"
+     },
+     "bad": {
+      "add": {
+       "craft": -4
+      },
+      "then": "nephew"
+     }
+    }
+   },
+   "sun": {
+    "who": "b",
+    "say": "Always in the garage, and bleached by the sun. A garage with a view of the sea, probably. You read. Most people only look at the kilometres.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "near": {
+    "who": "b",
+    "say": "You hesitated in the right place. The seat. Touch it: baked. That is not a garage, that is a balcony in Castelldefels.",
+    "do": "point",
+    "shot": "close"
+   },
+   "nephew": {
+    "who": "a",
+    "say": "No, no, that one is honest. Somebody who admits to a nephew is not hiding anything. It is the Honda: a garage with sunshine.",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "text": "Offer an honest price",
+   "flag": "price"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "A man is selling his bike. 12,000 kilometres on the clock, \"only on Sundays\". The papers are in order. But the gear pedal is worn smooth, and the footrests, too. He is standing beside it. What do you say to him?",
+    "do": "point",
+    "shot": "over",
+    "seconds": 22,
+    "options": [
+     {
+      "text": "That he is lying, and that we do not buy from people like that.",
+      "tone": "bluff",
+      "add": {
+       "craft": -3,
+       "fit": -7
+      },
+      "then": "lying"
+     },
+     {
+      "text": "Nothing. It says 12,000, so we pay for 12,000.",
+      "tone": "safe",
+      "add": {
+       "craft": -6
+      },
+      "then": "nothing"
+     },
+     {
+      "text": "I show him the pedal and ask whether the clock was ever changed. There may be an old invoice in some drawer.",
+      "tone": "honest",
+      "add": {
+       "craft": 8,
+       "fit": 4
+      },
+      "sets": "price",
+      "then": "drawer"
+     },
+     {
+      "text": "The clock can forget. The left boot cannot. Then I put my own boot on it, and wait.",
+      "tone": "bold",
+      "secret": "h_rubber",
+      "add": {
+       "craft": 10,
+       "fit": 2
+      },
+      "sets": [
+       "price",
+       "homework"
+      ],
+      "then": "boot"
+     }
+    ]
+   },
+   "lying": {
+    "who": "a",
+    "say": "He had bought it like that himself, and had no idea. You have just insulted a man who polishes his spokes.",
+    "do": "frown",
+    "shot": "close"
+   },
+   "nothing": {
+    "who": "b",
+    "say": "And the next one rings me in March, on a mountain pass, in the rain. He has my number. It is on the guarantee.",
+    "do": "think",
+    "shot": "close"
+   },
+   "drawer": {
+    "who": "a",
+    "say": "A drawer in Rubí! New clock in 2019, at 41,000. He was more shocked than we were. He got a fair price, and he sends us his cousins now.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "boot": {
+    "who": "b",
+    "say": "My sentence. In my workshop. ... He looked at the pedal for a long time. Then he said: \"I have been wondering about that myself.\"",
+    "do": "laugh",
+    "shot": "close"
+   }
+  }
+ },
+ "doubt": {
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "People buy a motorbike with the ear and with the stomach. We sell it to them with twenty photos and a report. My uncle sold bikes for thirty years, and he says: \"You are selling washing machines.\" Is he right?",
+    "do": "lean",
+    "shot": "close",
+    "options": [
+     {
+      "text": "As long as nobody hears the engine on your page, yes.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 2
+      },
+      "then": "hear"
+     },
+     {
+      "text": "The stomach buys it. The report is for the night afterwards, when the stomach asks what it has done.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "fit": 4
+      },
+      "then": "night"
+     },
+     {
+      "text": "Everything is moving online, he has to accept that.",
+      "tone": "safe",
+      "add": {
+       "fit": -4,
+       "nerve": -2
+      },
+      "then": "online"
+     },
+     {
+      "text": "A washing machine that you miss when it is at the repair shop. That is not a bad business.",
+      "tone": "funny",
+      "add": {
+       "fit": 5,
+       "craft": 1
+      },
+      "sets": "laughed",
+      "then": "miss"
+     }
+    ]
+   },
+   "hear": {
+    "who": "b",
+    "say": "I record them. Cold start, ten seconds. I have 140 of them on my telephone. I listen to them on the metro. Please do not tell anybody.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "night": {
+    "who": "a",
+    "say": "Three in the morning, that is when they open the report again. You can see it. Page four, brakes. And then they sleep.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "online": {
+    "who": "a",
+    "say": "He sold eleven bikes on one single Saturday, with a cigar. He does not have to accept anything.",
+    "do": "coffee",
+    "shot": "close"
+   },
+   "miss": {
+    "who": "b",
+    "say": "Nobody has ever given a washing machine a name. Every third bike that comes in here has got one. I use it. They like that.",
+    "do": "nod",
+    "shot": "close"
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Ask. I will go on looking at this chain while you do. I listen better like that.",
+    "do": "talk",
+    "shot": "two",
+    "options": [
+     {
+      "text": "What was the best trip somebody told you when they handed it over?",
+      "tone": "honest",
+      "secret": "h_tears",
+      "add": {
+       "fit": 7,
+       "craft": 3
+      },
+      "sets": [
+       "asked",
+       "homework"
+      ],
+      "then": "trip"
+     },
+     {
+      "text": "Which bike did you two argue about, and who was right?",
+      "tone": "bold",
+      "add": {
+       "nerve": 6,
+       "craft": 3
+      },
+      "sets": "asked",
+      "then": "argue"
+     },
+     {
+      "text": "Who is selling four bikes with pain in his heart?",
+      "tone": "funny",
+      "secret": "h_son",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "pain"
+     },
+     {
+      "text": "The key to Vigo: did he come back by train?",
+      "tone": "funny",
+      "secret": "h_vigo",
+      "add": {
+       "fit": 8,
+       "nerve": 1
+      },
+      "sets": [
+       "asked",
+       "laughed",
+       "homework"
+      ],
+      "then": "vigo"
+     },
+     {
+      "text": "Is there a staff discount?",
+      "tone": "safe",
+      "add": {
+       "nerve": -4,
+       "fit": -3
+      },
+      "then": "discount"
+     }
+    ]
+   },
+   "trip": {
+    "who": "b",
+    "say": "Two people, a 125, from here to Lisbon, for their honeymoon, at sixty kilometres an hour. Eleven days. The new owner has it written on a card under the seat.",
+    "do": "nod",
+    "shot": "close"
+   },
+   "argue": {
+    "who": "a",
+    "say": "A yellow one. I said that nobody buys yellow. She said nothing, and rolled it out to the front. It was gone by noon. I still pass by there with my head down.",
+    "do": "laugh",
+    "shot": "two"
+   },
+   "pain": {
+    "who": "a",
+    "say": "We call him the poet. He buys them, falls in love, and there is no more room. He cried at all four. The tears are real, we checked.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "vigo": {
+    "who": "a",
+    "say": "On the customer's bike! She was so touched that she lent it to him. He came back four days later, with mussels.",
+    "do": "laugh",
+    "shot": "close"
+   },
+   "discount": {
+    "who": "b",
+    "say": "There is. It has never helped anybody. We only buy the ones that are not reasonable.",
+    "do": "coffee",
+    "shot": "close"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "b",
+   "say": "The chain is good. You are, too. I am not one for speeches."
+  },
+  {
+   "who": "a",
+   "say": "That WAS the speech. Yes, come on Monday. Take whatever you like for the test ride. Not the yellow one."
+  }
+ ],
  "failed": {
-  "craft": { "who": "b", "say": "No. You looked at the number and I looked at the rubber. Go round any parked bike in your street and tell yourself its life. If the owner comes and it is true, then ring here.", "why": "You believed the number on the clock. They need somebody who reads the traces." },
-  "fit": { "who": "a", "say": "It will not work, sorry. For you it was a deal, and he was saying goodbye to eight summers. A good price is half of it. The other half is a minute of silence beside the thing.", "why": "You saw the purchase and not the farewell." },
-  "nerve": { "who": "b", "say": "Not today. You saw the pedal. I saw you see it. And then you said \"looks good\". If you do not say it, I have to say it in March, in the rain.", "why": "You noticed what was wrong and did not say it out loud." } },
- "jobs": [], "open": ["hands", "sales", "operations"]
+  "craft": {
+   "who": "b",
+   "say": "No. You looked at the number and I looked at the rubber. Go round any parked bike in your street and tell yourself its life. If the owner comes and it is true, then ring here.",
+   "why": "You believed the number on the clock. They need somebody who reads the traces."
+  },
+  "fit": {
+   "who": "a",
+   "say": "It will not work, sorry. For you it was a deal, and he was saying goodbye to eight summers. A good price is half of it. The other half is a minute of silence beside the thing.",
+   "why": "You saw the purchase and not the farewell."
+  },
+  "nerve": {
+   "who": "b",
+   "say": "Not today. You saw the pedal. I saw you see it. And then you said \"looks good\". If you do not say it, I have to say it in March, in the rain.",
+   "why": "You noticed what was wrong and did not say it out loud."
+  }
+ },
+ "jobs": [],
+ "open": [
+  "hands",
+  "sales",
+  "operations"
+ ],
+ "color": "#ec0325"
 }
