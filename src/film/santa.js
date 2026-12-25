@@ -121,15 +121,16 @@ const skinny = () => { const m = under('brows'); m.color.setRGB(.42, .25, .19); 
 const STRAND = { beard: { mode: 'head', c: [.92, .895, .85], root: .30 }, moustache: { mode: 'head', c: [.94, .91, .86], root: .34 }, hair: { mode: 'head', c: [.89, .865, .82], root: .30 }, brows: { mode: 'head', c: [.90, .87, .82], root: .6 }, band: { mode: 'cap', root: .26 }, bobble: { mode: 'cap', root: .30 }, woolcap: { mode: 'cap', c: [.145, .0046, .0085], root: .85, gloss: 0 }, woolcoat: { mode: 'body', c: [.145, .0046, .0085], root: .85, gloss: 0 }, placket: { mode: 'body', root: .26 } };
 const TRAY = V(0, .916, -.495); // the floor of the tray
 
-/** Where his hands may be besides the bars: at [out from his middle, up, ahead] of the bike in metres, stopped with a foot down; d: where the fingers point and n: where the palm looks, both [out, up, ahead]; pole: the elbow's side. */
+/** Where his hands may be besides the bars: at [out from his middle, up, ahead] of the bike in metres, stopped with a foot down; d: where the fingers point and n: where the palm looks, both [out, up, ahead]; pole: the elbow's side; sway: it waves, so many metres to each side. */
 const HANDS = {
   lapel: { at: [.11, 1.36, .30], d: [-.55, .75, .15], n: [0, -.1, -1], pole: [1, -.35, -.1], grip: FIST }, wide: { at: [.50, 1.40, .20], d: [.15, .55, .8], n: [-1, 0, .2], pole: [.8, -.5, -.6], grip: FIST },
   shed: { at: [.40, .98, -.20], d: [.15, -.95, -.25], n: [-1, -.1, 0], pole: [.7, .1, -1], grip: RELAX }, fling: { at: [.66, 1.42, .38], d: [.7, .25, .65], n: [.2, -1, .1], pole: [.5, -1, -.2], grip: FLAT },
   helmet: { at: [.03, 1.77, .06], d: [-.25, .9, -.2], n: [-1, -.1, -.15], pole: [1, -.4, .3], grip: RELAX }, away: { at: [.60, 1.66, .02], d: [.55, .8, -.1], n: [-.3, .2, 1], pole: [.8, -.8, -.2], grip: FLAT },
+  high: { at: [.50, 1.99, -.12], d: [.15, 1, 0], n: [1, 0, -.3], pole: [.9, -.6, .2], grip: FLAT, sway: .10 },
 };
 /** A hand on its way from one place of HANDS (or 'bars') to the next. */
 function handAt(keys, s, t, bars) {
-  const m = s === 'L' ? -1 : 1, w = ([a, b, c]) => V(a * m, b, -c), get = n => { if (n === 'bars') return bars; const h = HANDS[n]; return { p: w(h.at), q: turn(SIDE[s].d, SIDE[s].n, w(h.d), w(h.n)), pole: w(h.pole), grip: h.grip, lift: 0 }; };
+  const m = s === 'L' ? -1 : 1, w = ([a, b, c]) => V(a * m, b, -c), get = n => { if (n === 'bars') return bars; const h = HANDS[n]; const e = h.sway ? Math.sin(t * 10.5) * h.sway : 0; return { p: w([h.at[0], h.at[1] - Math.abs(e) * .3, h.at[2] + e]), q: turn(SIDE[s].d, SIDE[s].n, w([h.d[0], h.d[1], h.d[2] + e * 4]), w(h.n)), pole: w(h.pole), grip: h.grip, lift: 0 }; };
   let i = 0; while (i + 1 < keys.length && keys[i + 1][0] <= t) i++; const a = keys[i], b = keys[i + 1]; if (!b || t <= a[0]) return get(a[1]); const u = smooth((t - a[0]) / (b[0] - a[0])), A = get(a[1]), B = get(b[1]);
   return { p: A.p.clone().lerp(B.p, u), q: A.q.clone().slerp(B.q, u), pole: A.pole.clone().lerp(B.pole, u), grip: mixGrip(A.grip, B.grip, u), lift: (A.lift || 0) * (1 - u) + (B.lift || 0) * u };
 }
