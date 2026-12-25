@@ -4,6 +4,9 @@ import { emit, on } from '../play/bus.js'; import { T, departures, runs, place, 
 import * as Say from './say.js'; import { survey } from './kit/platform.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, esc = s => String(s).replace(/[<&]/g, '');
 
+/** A floor that is nothing but what she stands on. */
+const HOLD = { place() {}, tread() {}, piece: () => null, height: () => null, resolve: () => false, room: (x, y, z, dx, dz, far) => far, sound: () => 'rubber', gates: [], pieces: [], walls: [] };
+
 export class Ride {
   constructor(trains) {
     this.trains = trains; this.below = trains.below; this.G = trains.G; this.foot = this.G.foot; this.got = new Map(); this.none = new Set(); this.t = 9; this.said = ''; this.sound = new Rail(this.G.sound); trains.ride = this; trains.lost = v => this.out(v);
@@ -40,8 +43,8 @@ export class Ride {
   out(v) { const F = this.foot, r = v.run, s = r.pattern.stops[r.i]?.station, S = this.station(s) || [...this.below.here][0]; if (!S) { F.alight(null); return; } const c = v.cars[F.car.i], side = c.turned ? -v.side : v.side, z = v.S.kinds[c.kind].doors.reduce((a, b) => Math.abs(b - F.at.z) < Math.abs(a - F.at.z) ? b : a), p = new THREE.Vector3(side * (v.F.w + 1), v.F.floor, z).applyMatrix4(c.M); F.from = S.floors; F.alight(S.floors); F.land(S.floors, p.x, p.z, p.y - .05); }
   /** From the live map into that very train. */
   async along(id) {
-    const F = this.foot, r = runs(now()).find(q => q.id === (id?.id || id)); if (!r || r.line.kind === 'bus') return false; if (!F.active) F.leave('drop'); this.trains.keep = true; const o = place(r, 20), y = o.y + 1.2; this.veil.style.opacity = 1; await new Promise(q => setTimeout(q, 230)); const go = r.stop?.station || r.pattern.stops[Math.min(r.i + 1, r.pattern.stops.length - 1)].station; if (go) this.need(go); F.pos.set(o.x, 0, o.z);
-    for (let i = 0; i < 400; i++) { const v = this.trains.views.get(r.id); if (v) { const q = place(r, 20); F.pos.set(q.x, 0, q.z); const c = v.carriers[1] || v.carriers[0], e = c.matrix.elements; F.act = F.arm = null; F.floor = { place() {}, tread() {}, piece: () => null, height: () => e[13], resolve: () => false, room: (a, b, d, f, g, h) => h, sound: () => 'rubber', gates: [] }; F.pos.set(e[12], 0, e[14]); F.y = F.eyeY = e[13]; F.yaw = F.bike.camYaw = F.carYaw(c); F.board(c); F.from = null; this.t = 9; break; } F.pos.set(place(r, 20, o).x, 0, o.z); await new Promise(q => setTimeout(q, 50)); }
+    const F = this.foot, r = runs(now()).find(q => q.id === (id?.id || id)); if (!r || r.line.kind === 'bus') return false; if (!F.active) F.leave('drop'); this.trains.keep = true; const o = place(r, 20), y = o.y + 1.2; this.veil.style.opacity = 1; await new Promise(q => setTimeout(q, 230)); const go = r.stop?.station || r.pattern.stops[Math.min(r.i + 1, r.pattern.stops.length - 1)].station; if (go) this.need(go); F.land(HOLD); F.pos.set(o.x, 0, o.z); F.y = F.eyeY = y; // out of any other train, and nowhere for a moment
+    for (let i = 0; i < 400; i++) { const v = this.trains.views.get(r.id); if (v) { const q = place(r, 20); F.pos.set(q.x, 0, q.z); const c = v.carriers[1] || v.carriers[0], e = c.matrix.elements; F.act = F.arm = null; F.pos.set(e[12], 0, e[14]); F.y = F.eyeY = e[13]; F.yaw = F.bike.camYaw = F.carYaw(c); F.board(c); F.from = null; this.t = 9; break; } F.pos.set(place(r, 20, o).x, 0, o.z); await new Promise(q => setTimeout(q, 50)); }
     this.trains.keep = false; this.veil.style.opacity = 0; emit('below', { on: true, station: null }); return !!F.car;
   }
 }
