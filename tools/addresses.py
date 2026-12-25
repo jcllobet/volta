@@ -63,6 +63,6 @@ if __name__ == '__main__':
         elif near(*at)[2] > 150: c['out'] = True; none.append((c['id'], 'outside the city'))
         else: s, n, d = near(*at); c['near'] = True; c['precise'] = False; c['address'] = f'{s} {n}, Barcelona'; guess.append((c['id'], c['address'], round(d)))
         for k in ('floor',): c.pop(k, None); a.get(k) and c.update({k: a[k]})
-        if q.get('level') is not None: c['level'] = q['level']
+        for k in ('level', 'house'): c.pop(k, None); q.get(k) is not None and c.update({k: q[k]})
     print('moved more than 60 m:', [o for o in sorted(off, reverse=True) if o[0] > 60]); print('number not exact:', [o for o in off if o[3] >= 1]); print('outside the city, not on the map:', none); print('nearest number taken:', guess); print(len(off), 'placed by address,', len(guess), 'by pin,', len(none), 'open')
     if '--dry' not in sys.argv: open(D, 'w').write('[\n' + ',\n'.join(json.dumps(c, ensure_ascii=False, separators=(',', ':')) for c in C) + '\n]\n')
