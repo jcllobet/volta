@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { hash } from '../data.js';
+import { cutGeometry, lies } from '../land.js';
 import { box, cyl, lathe, ball, merge, rod } from '../shapes.js';
 import { decal, card, put, FONT } from '../kit.js';
 import { folk, gulls, slip } from './folk.js';
@@ -45,7 +46,7 @@ export const PROPS = {
   },
   /** Cobbles laid over a square: corners [[x, z], ...], and the compass direction of the courses. */
   cobbles(L, P, yaw = 0) {
-    const s = new THREE.Shape(P.map(p => new THREE.Vector2(p[0], -p[1]))), g = new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), a = g.attributes.position, uv = g.attributes.uv, c = Math.cos(yaw * RAD), k = Math.sin(yaw * RAD); for (let i = 0; i < a.count; i++) { a.setY(i, .132); uv.setXY(i, (a.getX(i) * c + a.getZ(i) * k) / 2, (a.getX(i) * k - a.getZ(i) * c) / 2); } const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ ...setts(), roughness: .78, color: 0xe6ddd2, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; return m;
+    const s = new THREE.Shape(P.map(p => new THREE.Vector2(p[0], -p[1]))), g = new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), a = g.attributes.position, uv = g.attributes.uv, c = Math.cos(yaw * RAD), k = Math.sin(yaw * RAD); for (let i = 0; i < a.count; i++) { a.setY(i, .132); uv.setXY(i, (a.getX(i) * c + a.getZ(i) * k) / 2, (a.getX(i) * k - a.getZ(i) * c) / 2); } const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ ...setts(), roughness: .78, color: 0xe6ddd2, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.geometry = cutGeometry(g, 0, 0); lies(m.material); m.receiveShadow = true; m.frustumCulled = false; return m;
   },
   /** Rain on the road: a true mirror of the street, drawn out downwards as wet tar does, sharp in the puddles. y: height of the road. */
   shine(L, x, z, size = 90, y = .022, k = 1) {
