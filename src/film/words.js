@@ -1,6 +1,6 @@
 // Words on the screen, drawn at the size of the final picture (never scaled up), so that they stay sharp in 4K.
 // A shot lists them: words: [{ t, len, kind, text, ... }, ...]. Kinds:
-//   combo  { text, times }  the name of a trick and its multiplier      points { text, at }     "+250", jumps up and floats off
+//   combo  { text, times, at }  the name of a trick and its multiplier      points { text, at }     "+250", jumps up and floats off
 //   passed { text, under }  MISSION PASSED across the picture           stamp  { text, at }     HIRED, comes down hard and a little askew
 //   say    { text, who }    a spoken line at the foot of the picture    meter  { text }         the fare, top right
 //   title  { text, under }  the film's name and address
@@ -13,7 +13,7 @@ const NARROW = "'Archivo Narrow', 'Arial Narrow', sans-serif", ROUND = "Cabin, '
 const spring = (t, d = .28) => { const u = clamp(t / d, 0, 1); return u >= 1 ? 1 : 1 - Math.exp(-5.5 * u) * Math.cos(7.5 * u) * (1 - u); };
 
 const DRAW = {
-  combo(g, q, t, out, X) { const k = spring(t), s = 1 + 1.4 * (1 - k); g.translate(X(.5), X(.5625 * .8)); g.scale(s, s); g.rotate(-.035); g.globalAlpha *= clamp(t / .06, 0, 1); g.textAlign = 'center'; edged(g, q.text, 0, 0, X(.047), NARROW, '#ffd23f', X); if (q.times) { const j = spring(t - .18, .3); if (j > 0) { g.save(); g.translate(0, X(.047)); g.scale(2.2 - 1.2 * j, 2.2 - 1.2 * j); edged(g, `x${q.times}`, 0, 0, X(.04), NARROW, '#fff', X); g.restore(); } } },
+  combo(g, q, t, out, X) { const k = spring(t), s = 1 + 1.4 * (1 - k); const [x, y] = q.at || [.5, .8]; g.translate(X(x), X(.5625 * y)); g.scale(s, s); g.rotate(-.035); g.globalAlpha *= clamp(t / .06, 0, 1); g.textAlign = 'center'; edged(g, q.text, 0, 0, X(.047), NARROW, '#ffd23f', X); if (q.times) { const j = spring(t - .18, .3); if (j > 0) { g.save(); g.translate(0, X(.047)); g.scale(2.2 - 1.2 * j, 2.2 - 1.2 * j); edged(g, `x${q.times}`, 0, 0, X(.04), NARROW, '#fff', X); g.restore(); } } },
   points(g, q, t, out, X) { const [x, y] = q.at || [.5, .4], k = spring(t, .22); g.translate(X(x), X(y * .5625) - X(.03) * smooth(t / 1.2)); g.scale(k, k); g.textAlign = 'center'; edged(g, q.text, 0, 0, X(.036), NARROW, '#8df06a', X); },
   passed(g, q, t, out, X) { const k = smooth(t / .22), y = X(.5625 * .5); g.fillStyle = `rgba(8, 9, 12, ${.62 * k})`; g.fillRect(0, y - X(.075) * k, X(1), X(.15) * k); g.textAlign = 'center'; g.globalAlpha *= clamp(t / .12, 0, 1); const s = 1.35 - .35 * spring(t, .35); g.translate(X(.5), y + X(q.under ? .012 : .024)); g.scale(s, s); edged(g, q.text || 'MISSION PASSED', 0, 0, X(.074), NARROW, '#ffc93c', X); if (q.under) { g.font = `600 ${X(.021)}px ${ROUND}`; g.fillStyle = '#fff'; g.fillText(q.under, 0, X(.042)); } },
   stamp(g, q, t, out, X) { const [x, y] = q.at || [.5, .5], k = smooth(t / .11), s = 2.6 - 1.6 * k, f = X(.07); g.translate(X(x), X(y * .5625)); g.rotate(-.16); g.scale(s, s); g.globalAlpha *= k * .93; g.font = `700 ${f}px ${NARROW}`; g.textAlign = 'center'; const w = g.measureText(q.text).width / 2 + X(.018); g.strokeStyle = g.fillStyle = '#c8201c'; g.lineWidth = X(.0052); g.strokeRect(-w, -f * .68, w * 2, f * 1.02); g.fillText(q.text, 0, f * .13); },

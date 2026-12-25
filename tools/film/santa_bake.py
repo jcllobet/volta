@@ -711,6 +711,9 @@ def main():
     fur("hair", "hair", 26000, ([y(1.48), y(1.56), y(1.68)], [3.6, 7., 11.]), only("head"), fall=.92, comb=(0, -.99, -.12), curl=.7, clump=1.2, tangle=.2, gather=.5, thick=.026, keep=lambda m, n: ((m[:, 1] < y(1.69)) & (n[:, 1] > -.6)) * 1.)
     fur("moustache", "moustache", 11000, 3.4, only("head"), fall=.92, comb=lambda v: side(v, .88, -.40, -.10), curl=.2, clump=.75, tangle=.12, gather=.45, thick=.022)
     fur("brows", "brows", 4200, 1.05, sided("brow"), fall=.93, comb=lambda v: side(v, .93, .02, .05), clump=.45, tangle=.16, gather=.2, thick=.02, keep=lambda m, n: (n[:, 2] > .2) * 1.)
+    nap = dict(fall=.55, thick=.013, clump=.5, tangle=1.3, gather=.1)  # the nap of the wool, which catches light at the edge of him
+    fur("woolcoat", "coat", 56000, .42, coat_weights, **nap)
+    fur("woolcap", "cap", 20000, .42, only("head"), sway=swing, **nap)
     front = np.arange(10, 48, .02)
     line = np.stack([np.zeros_like(front), 105 - .13 * front, front], -1)
     OUT["buckle"] = [round(float(q), 3) for q in line[np.flatnonzero(belt(line[:, None])[:, 0] < 0)[-1]]]
