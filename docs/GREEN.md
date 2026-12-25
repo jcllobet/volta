@@ -89,7 +89,7 @@ Collserola, Montjuïc and the parks on the hills are not planted by `place.js`. 
 | to 12 m | the whole tree; bushes (`scrub`) to 29 m |
 | to 38 m (`WOOD` in `mat.js`) | the same tree with a quarter of its cards, each larger |
 | to 230 m, from the air 575 m round the spot looked at | its picture, placed by the vertex shader out of the texture (`woodTree()`): no work for the processor |
-| everywhere beyond, to the rim of the file | the canopy: one skin over the crowns, in squares of 64 m to 1 km. Under the pictures it lies lower and is the shade between them |
+| everywhere beyond, to the rim of the file | the canopy: one skin over the crowns, in squares of 64 m to 1 km. Under the pictures it lies lower and is the dark between the trunks for a rider; whoever is more than 4 to 14 m up sees the ground there instead |
 
 - `crown()` in the shader, `crownOf()` and `CROWN` in `woods.js`, and `CROWN` in `tools/woods.py` say how wide a crown is. Change all or none.
 - `groundAt(x, z)` is 0 where the woods are not ours. Elsewhere the city's own trees are left out, except those in a pit in the pavement.

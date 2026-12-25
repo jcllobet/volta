@@ -2,6 +2,7 @@
 import { unpack } from './data.js';
 import { CELL } from './pack.js';
 import { PATCH } from './outline.js';
+import { sandShape } from './road/sand.js';
 const LIT = 200, DOT = CELL / LIT, HIGH = 64; // dots a cell: for src/light/town.js, and for src/sound/ears.js
 let board = null; const draw = n => { board ??= new OffscreenCanvas(512, 512); const g = board.getContext('2d', { willReadFrequently: true }); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, n, n); return g; };
 const bytes = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return [new Uint8Array(await r.arrayBuffer())]; };
@@ -24,7 +25,7 @@ function fromAbove(p, cx, cz, { top, col }) {
 function tall(p, cx, cz) { const a = new Uint8Array(HIGH * HIGH), R = p.lines('ring'), rs = p.get('rings'), h = p.get('h'), E = CELL / HIGH; for (let i = 0; i < h.length; i++) { const q = R.of(rs[i]), y = Math.min(255, h[i]), n = q.length / 2; if (y > 3) for (let j = 0; j < n; j++) { const k = (j + 1) % n, dx = q[k * 2] - q[j * 2], dz = q[k * 2 + 1] - q[j * 2 + 1], c = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 6)); for (let u = 0; u < c; u++) { const X = Math.floor((q[j * 2] + dx * u / c) / E) - cx * HIGH, Z = Math.floor((q[j * 2 + 1] + dz * u / c) / E) - cz * HIGH; if (X >= 0 && Z >= 0 && X < HIGH && Z < HIGH && a[Z * HIGH + X] < y) a[Z * HIGH + X] = y; } } } return a; }
 self.onmessage = async e => {
   const { base, cx, cz, street, light } = e.data, name = `${base}cells/${cx}_${cz}`; try {
-    const [b, s] = await Promise.all([bytes(name + '.json'), street ? fetch(name + '.street.json').then(r => r.ok ? r.json() : null) : null]), p = await unpack(b, name), V = p.get('v'), I = p.get('i'), rasters = p.head.tiles.map(t => [t[0] + ',' + t[1], underfoot(t, V, I)]), above = fromAbove(p, cx, cz, light), high = tall(p, cx, cz), ground = filled(p, cx, cz);
-    self.postMessage({ cx, cz, head: p.head, buffer: p.buffer, base: p.base, street: s, rasters, above, high, ground }, [p.buffer, above.buffer, high.buffer, ...rasters.map(r => r[1].buffer)]);
+    const [b, s] = await Promise.all([bytes(name + '.json'), street ? fetch(name + '.street.json').then(r => r.ok ? r.json() : null) : null]), p = await unpack(b, name), V = p.get('v'), I = p.get('i'), rasters = p.head.tiles.map(t => [t[0] + ',' + t[1], underfoot(t, V, I)]), above = fromAbove(p, cx, cz, light), high = tall(p, cx, cz), ground = filled(p, cx, cz), sand = sandShape(p);
+    self.postMessage({ cx, cz, head: p.head, buffer: p.buffer, base: p.base, street: s, rasters, above, high, ground, sand }, [p.buffer, above.buffer, high.buffer, ...rasters.map(r => r[1].buffer), ...(sand ? [sand.pos, sand.nor, sand.ad, ...sand.blocks.map(b => b.index)].map(a => a.buffer) : [])]);
   } catch (err) { self.postMessage({ cx, cz, error: String(err?.message || err) }); }
 };

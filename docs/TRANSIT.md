@@ -1,0 +1,60 @@
+# On foot, underground and on board
+
+She can walk everywhere, go down into every metro and FGC station, tap her card, and ride trains and buses that run by the real timetable. Cards cost nothing. This page is the agreement between the parts: names and shapes here are fixed; whoever must change one changes this page in the same commit and says so.
+
+## One clock
+`src/transit/clock.js`. The city's clock is the real time in Barcelona (`Europe/Madrid`), second by second, never faster: a train that takes 90 s takes 90 s.
+- `now()` gives `{ day: 'YYYYMMDD', s }`: the service day and seconds since its midnight. A service day ends about 04:00, so `s` may pass 86400 as in GTFS.
+- `at(day, s)`, `skip(seconds)`, `real()` go to another moment and back; `emit('clock', ...)` tells everybody. Everything that moves by timetable is a pure function of this clock: after a jump all stands where it should.
+- The menu's times of day are places on this clock: `Now` (standard), morning 08:30, noon 12:30, golden hour, night 22:00, always today's date. Light and rain follow it.
+- Waiting is no fun: on a platform or at a stop a key brings the next departure near (`skip` to 20 s before it, with a short fade). When nothing runs, the sign says when the first one goes, and the same key goes there.
+- The hire meter of the bike keeps its own compressed hours (1 s = 30 s); it no longer shows the time of day.
+
+## The data: `public/data/transit/`, made by `tools/transit.py`
+From the GTFS files of TMB, AMB and FGC and from OpenStreetMap; packed as the other data. Never shown in one file: rails 60 kB, buses 200 kB, each station on its own.
+- `net.json`: lines `{ id: 'L3', op: 'tmb' | 'fgc' | 'amb', kind: 'metro' | 'rail' | 'funicular' | 'bus', name, color, text, stock }`; stops `{ id, name, x, z, y, station?, heading }` in game metres, `y` true metres above the sea of the platform edge (rails) or of the ground; stations `{ id: 'liceu', name, lines, x, z, inside }`, `inside: false` beyond the city's edge; entrances `{ id, station, x, z, yaw, street, kind }`; feeds with name, date of the data and licence, for the credits.
+- `rail.json`, `bus.json`: stop lists, run profiles (seconds from the first departure to each arrival and departure), departures of each pattern by service, services by date. Days outside the feed take the same weekday of its last full week.
+- `track.json`: for each line and direction the real centre line of its own track, `[x, z, y]` every 10 m or finer in curves, with the metre at which each stop stands, and what surrounds it: `tube`, `box`, `open`, `viaduct`, `cutting`. Depth: ground (`H`) less the known depth of each station, joined with real gradients (metro at most 45 in 1000).
+- `stations/<id>.json`: see "A station" below.
+
+## Who is where: `src/transit/timetable.js`
+- `await net()`; `runs(clock, filter?)` gives `[{ id, line, dir, headsign, to, m, v, stop?, open, next: [{ stop, s }], pattern }]`: every vehicle under way, `m` metres along its track with real acceleration (metro 1.0, brakes 1.0, FGC .9, bus 1.1 m/s2), `open` 0..1 how far its doors stand open, `stop` while it stands. The same id for the same trip on every computer.
+- `departures(stopOrStation, clock, n)` for boards; `place(run, back = 0)` gives `{ x, z, y, yaw, pitch }` of a point `back` metres behind its front.
+- No frame may take more than .3 ms for this. No drawing here, and no three.js: it runs in tests and in a worker.
+
+## Two worlds: `src/transit/below.js`
+Under the street a second scene, `below.scene`, stands in **true height** (metres above the sea) and in the same x and z. Materials there are `aloof` (`docs/LAND.md`). While the eye is under the ground only this scene is drawn, with the same renderer and `Finish`: the street costs nothing then, and 60 frames hold. On open tracks and viaducts the train is drawn in the street's scene.
+- `below.enter(entrance)`, `below.leave(entrance)`, `below.on`, `below.need(stationId)` (loads and builds beside the game, resolves when it can be walked), `below.drop(id)`. At most three stations and the tunnels between them stand at once.
+- No black screen, no loading screen: she walks down real steps from the pavement, and light and sound change on the way.
+
+## Floors: `src/transit/floor.js`
+`Foot` (`src/play/foot.js`) asks a **floor** what is underfoot instead of the streets while she is not in the street:
+`{ height(x, z, y) , resolve(p, r, y), sound(x, z, y) }`: the walking height nearest below `y + .6`, pushing `p` out of walls, and what a step sounds like (`stone`, `metal`, `rubber`, `wood`). `Floors` is made of flat pieces, ramps, stairs, escalators (`carry`: metres a second along them), walls as segments with a bottom and a top, and `gates` that open.
+A **carrier** is a floor that moves: `{ matrix, floor, seats: [{ x, y, z, yaw }], doors: [{ x, z, w, side, open }] }` in its own frame. `foot.board(carrier)`, `foot.alight(floor)`; while aboard her place is kept in the carrier's frame, so that she stands still in a moving train, walks through it, sits (`E` at a seat) and holds a bar. One step over a door's threshold passes from one floor to the other.
+
+## The card: `src/transit/card.js`
+A T-mobilitat card in her hand. `await tap(reader)`: the hand lifts the card to the reader, one beep, green light, glass opens. No money, no balance, no way to fail. TMB: in only; the way out opens by itself. FGC: in and out. Bus: the reader beside the driver. `emit('tap', { op, station | line })`.
+
+## A station: `stations/<id>.json` and the kit `src/transit/kit/`
+The survey writes the facts (`work/transit/facts/<id>.json`), the kit builds from them, and what is unique gets a file of its own, `src/transit/special/<id>.js`, exporting `add(k, S)`.
+```
+{ "id": "liceu", "name": "Liceu",
+  "parts": [{ "line": "L3", "layout": "side | island | both | single | stacked", "shape": "vault | box | columns | shaft | open | viaduct", "length": 90, "platform": [3.2, 3.4], "depth": 7, "columns": null | { "every": 5, "size": .5, "round": true, "color": "#..." },
+     "wall": [{ "from": 0, "to": 2.4, "kind": "tile | panel | enamel | mosaic | stone | concrete | brick | glass | paint", "color": "#...", "size": [30, 60], "joint": "#...", "gloss": .6 }],
+     "ceiling": { ... }, "floor": { ... }, "band": { "at": 2.3, "color": "#...", "style": "how the name stands on the wall" }, "bench": { "kind": "...", "color": "#..." }, "lights": "two rows over the edges", "doors": false }],
+  "halls": [{ "id": "nord", "at": "end | middle", "depth": 4, "gates": 4, "entrances": ["E.32801"], "wall": [ ... ], "note": "" }],
+  "entrances": [{ "id": "E.32801", "lat": 0, "lon": 0, "street": "", "kind": "stairs | escalator | lift | building | canopy", "rail": "how its parapet looks", "direction": "which way the steps go down, degrees" }],
+  "links": [{ "from": "L3", "to": "L4", "length": 170, "note": "corridor under Passeig de Gracia" }],
+  "own": ["what makes this station itself, one sentence each: art, murals, odd corners, colours"], "sources": [{ "url": "", "what": "" }], "sure": { "depth": .8, "layout": 1, "finish": .9 } }
+```
+
+## Files and who owns them
+| Part | Files |
+|---|---|
+| CORE | `src/transit/{below,floor,card,entrance}.js`, `src/transit/kit/`, movement in `src/play/foot.js` |
+| TIME | `tools/transit.py`, `public/data/transit/`, `src/transit/{clock,timetable,live}.js`, the line on the map |
+| TRAINS | `src/transit/{trains,tunnel,ride}.js`, `src/transit/stock/` |
+| BUSES | `src/transit/{buses,busride}.js`, `src/transit/bus/`, buses in `src/traffic.js`, `src/models/parada_bus.js` |
+| WALK | how a walk begins and ends (`src/play/walk.js`, the menu, the first screen), `src/play/edge.js` (the city's edge), `src/play/spawn.js` |
+
+Everything of this folder loads after the first ride has begun, never before: the start may not grow by more than 100 kB.

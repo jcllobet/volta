@@ -4,6 +4,9 @@
 import { emit, on } from './bus.js';
 import { Blips, ICONS } from './blips.js';
 import { at, onWay, wrap } from './ways.js';
+import { plain } from './map-search.js';
+import { landmarks } from '../world.js';
+import { project } from '../city.js';
 const KEY = 'barcelona-by-bike-gps', GO = '#1a7bff', WALK = '#12a5a0', THERE = { bike: 16, foot: 7 };
 const el = (t, c, h, p) => { const e = document.createElement(t); if (c) e.className = c; if (h) e.innerHTML = h; p?.append(e); return e; };
 /** The looks: a plain link, so that it works with and without a bundler. */
@@ -55,7 +58,7 @@ export class Gps {
   /** The companies of public/data/companies.json; without the file the map has none. */
   async firms() {
     let L; try { const r = await fetch('./data/companies.json'); L = await r.json(); } catch { return; } L = Array.isArray(L) ? L : L.companies || Object.values(L); this.companies = new Map(); const B = this.game?.bounds;
-    for (const c of L) { if (!Number.isFinite(c.x) || !Number.isFinite(c.z) || B && (c.x < B[0] || c.x > B[2] || c.z < B[1] || c.z > B[3])) continue; /* where nobody can ride there is no door to ring at */ this.companies.set(c.id, c); this.blips.add({ id: 'company ' + c.id, x: c.x, z: c.z, icon: 'company', label: c.name, vague: c.precise === false, logo: this.logo?.(c) || (typeof c.logo === 'string' && /[./]/.test(c.logo) ? c.logo : undefined), data: c }); }
+    for (const c of L) { if (!Number.isFinite(c.x) || !Number.isFinite(c.z) || B && (c.x < B[0] || c.x > B[2] || c.z < B[1] || c.z > B[3])) continue; /* where nobody can ride there is no door to ring at */ this.companies.set(c.id, c); this.blips.add({ id: 'company ' + c.id, x: c.x, z: c.z, icon: 'company', label: c.name, vague: c.precise === false, logo: c.logo ? `./data/logos/${c.logo}` : undefined, data: c }); }
   }
   /** Stations stay the same, but their bikes come and go with the streets around the rider: looked up anew each time. */
   docks() { for (const d of this.props?.docks || []) { const id = 'dock ' + d.name, b = this.blips.get(id); if (b) { b.dock = d; continue; } this.blips.add({ id, x: d.x, z: d.z, icon: 'dock', label: d.name, dock: d }).count = undefined; } }
@@ -88,5 +91,5 @@ export class Gps {
   arrive(G) { this.drop(); this.ui?.toast?.(G.name, 'You are there.', '', 2600); [659, 880, 1319].forEach((f, i) => this.sound?.ping?.(f, .5, .06, 'triangle', i * .1)); emit('arrived', { name: G.name, kind: G.kind, id: G.id }); }
 }
 /** What the search knows beside streets and shops. */
-function* known(blips) { for (const b of blips.all.values()) if (['sight', 'house', 'dock', 'company', 'police'].includes(b.kind)) yield { id: b.id, name: b.label, x: b.x, z: b.z, kind: b.kind, note: b.data?.industry ? [].concat(b.data.industry).join(', ') : '' }; }
+function* known(blips) { for (const b of blips.all.values()) if (['sight', 'house', 'dock', 'company', 'police'].includes(b.kind)) yield { id: b.id, name: b.label, x: b.x, z: b.z, kind: b.kind, note: b.data?.industry ? [].concat(b.data.industry).join(', ') : '' }; const had = new Set([...blips.all.values()].map(b => plain(b.label || ''))); for (const m of landmarks()) if (!had.has(plain(m.meta.name))) { const [x, z] = project(...m.meta.at); yield { id: 'l' + m.meta.id, name: m.meta.name, x, z, kind: 'sight', note: '' }; } /* great buildings without a sign of their own */ }
 

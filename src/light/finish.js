@@ -44,7 +44,9 @@ export class Finish {
           float open = pow(s.x, 2.1 + night * .7), share = wet > .3 ? 1. : a; vec3 tint = vec3(open) * (1. - vec3(.10, .07, .05) * (1. - open)); c *= mix(vec3(1.), tint, clamp(share * 1.05 + .1, 0., 1.) * (1. - .8 * own)) * (wet > .3 ? 1. : mix(1., s.y, (1. - a) * .9)); }
         if (wet > .3 && ao > .5) { vec4 m = texture2D(tM, u); if (m.a > .01) c = mix(c, m.rgb / m.a * (1. + night * .8), clamp((1. - a) * 1.25, 0., .9) * min(m.a * 1.15, 1.)); }
         vec3 g = texture2D(tB, u).rgb; c = mix(c, g, bl) + g * bl * night * .9; c *= ex * (ao > .5 ? texture2D(tE, vec2(.5)).r : 1.25); vec2 q = (u - .5) * vec2(1., .8); float vg = 1. - dot(q, q) * .5; c *= vg;
-        if (texture2D(tD, u).r > .99999) c *= pow(clamp(dot(texture2D(tL, u).rgb, vec3(.3, .59, .11)) * ex * (ao > .5 ? texture2D(tE, vec2(.5)).r : 1.), .5, 1.7) * 2., -.4); // the sky is held back as a whole, the way a camera joins two exposures: clouds keep their shape, the street stays as it is, and round the sun it still burns out
+        float around = dot(texture2D(tL, u).rgb, vec3(.3, .59, .11)) * ex * (ao > .5 ? texture2D(tE, vec2(.5)).r : 1.); // how bright it is hereabouts
+        if (texture2D(tD, u).r > .99999) c *= pow(clamp(around, .5, 1.7) * 2., -.4); // the sky is held back as a whole, the way a camera joins two exposures: clouds keep their shape, the street stays as it is, and round the sun it still burns out
+        else c *= mix(clamp(pow(.22 / max(around, .01), .62), 1., 3.2), 1., night * .8); // and deep shade is opened in the same way: a street at golden hour was nearly black
         
         c = film(c); float l = dot(c, vec3(.3, .59, .11)); c += look.z * vec3(-.012, .003, .015) * (1. - l) * smoothstep(0., .25, l) + look.w * vec3(.018, .005, -.02) * l * (1. - l * l * l * .9); gl_FragColor = vec4(clamp(c, 0., 1.) * (1. - fade), 1.); }`);
     // last: smooth the stair-steps that survive (in the manner of Timothy Lottes' FXAA), a little sharpness that fades to a slight softness and a hair of colour fringe at the edges of the lens, and grain where it is dark
