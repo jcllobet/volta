@@ -4,7 +4,7 @@ const A = 142 * Math.PI / 180, ORIGIN = [-249, 441.12], at = (s, u) => [ORIGIN[0
 const both = { L: 'cheer', R: 'cheer' }, P = (who, s, u, yaw, x) => ({ who, at: at(s, u), yaw, see: t => at(2.5 + 7 * t, -.4), ...x });
 export default {
   id: 'macba', file: '10_macba', beats: 4, sea: 1, time: [[0, 'late']], sun: { az: 206, el: 24 }, take: 4, clear: false, traffic: .4, empty: [[...at(10, 0), 14, 'people', 1]],
-  build: [['grade', { con: 1.66, sat: 1.12, cool: 1.3, warm: .6, bloom: .04, key: .36 }], ['macba', { at: ORIGIN, bearing: 142 }],
+  build: [['grade', { con: 1.52, sat: 1.12, cool: 1.3, warm: .6, bloom: .04, key: .48 }], ['macba', { at: ORIGIN, bearing: 142 }],
     ['folk', [P('skater', 10.2, 3.5, 300, { has: t => t < DROP ? ['skateboard'] : [], R: t => t < DROP ? 'arm' : 'head', L: t => t < DROP + .12 ? 'hip' : 'head', lean: -.05 }), P('teen', 9.8, 5.0, 285, { ...both }), P('student_f', 10.6, 6.3, 280, { R: 'film', has: ['phone'] }), P('skater', 9.6, -4.6, 60, { pal: 1, ...both }), P('student_m', 10.4, -5.9, 70, { R: 'clap', L: 'clap' }), P('linen_woman', 9.9, -7.3, 75, { R: 'up' }), P('tourist_man', 10.8, 8.2, 280, { R: 'film', has: ['phone'] }), P('office_woman', 10.2, -9.2, 75, { L: 'arm' })]],
     ['slip', { from: (([x, z]) => [x, .74, z])(at(10.45, 3.2)), t: DROP, way: 160, roll: 1.5 }]],
   lead: { who: 'hidden', tray: ['parcel'], wind: .6, cadence: 0, sea: 1,
