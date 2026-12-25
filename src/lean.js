@@ -1,5 +1,5 @@
 // Shapes and pictures live on the graphics card. Once they are there, the game's own copy is let go, or London would sit in memory twice.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { keep } from './pigeon/keep.js';
 /** Phones and tablets: the largest pictures come in half size there, where the difference is too small to see. */
 export const phone = typeof matchMedia === 'function' && (matchMedia('(pointer: coarse)').matches || /[?&]phone/.test(location.search));
 /** A shadow map is read from its depth. The colour picture that must come with it is never looked at: keep it to one byte a dot. */
@@ -14,7 +14,7 @@ const gone = function () { this.array = null; };
 /** Lets go of a shape's numbers as soon as they are drawn for the first time. Not for shapes that change later, or that anything still measures. */
 export function shed(g) {
   if (!g || g.userData.shed || Object.values(g.attributes).some(a => a.usage === THREE.DynamicDrawUsage)) return g; g.userData.shed = true; if (Object.values(g.attributes).some(a => !a.array) || (g.index && !g.index.array)) return g; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox();
-  for (const a of [...Object.values(g.attributes), g.index]) if (a && a.isBufferAttribute && !a.isInstancedBufferAttribute && !a.isInterleavedBufferAttribute && a.usage === THREE.StaticDrawUsage) a.onUpload(gone); return g;
+  g.userData.solid = keep(g); for (const a of [...Object.values(g.attributes), g.index]) if (a && a.isBufferAttribute && !a.isInstancedBufferAttribute && !a.isInterleavedBufferAttribute && a.usage === THREE.StaticDrawUsage) a.onUpload(gone); return g;
 }
 /** The same for a picture made of plain numbers. It may be given new numbers later; those are let go too. */
 export function drop(t) { t.onUpdate = () => { if (t.image?.data) t.image.data = null; if (t.mipmaps?.length) t.mipmaps = []; }; return t; }

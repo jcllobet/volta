@@ -1,6 +1,7 @@
 // Cuts a level place into public/data/land.json under every landmark, whose model is level: node tools/land-level.mjs     once after every tools/land.py
 // The place has the height of the outline where a street runs by, or the middle height of the whole outline, and runs out over 15 m. Streets keep their profile: the nearer to one, the less is changed.
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { unpack, heightOf } from '../src/land-grid.js'; import { project } from '../src/city.js';
+globalThis.self ??= globalThis; // some models ask for the window
 const ROOT = path.resolve(import.meta.dirname, '..'), F = path.join(ROOT, 'public/data/land.json'), J = JSON.parse(fs.readFileSync(F)); if (J.levelled) { console.log('done already: run tools/land.py first'); process.exit(1); }
 /** Gardens, squares, water and bridges follow the ground themselves. */
 const OPEN = /^(pont_|rambla_de_mar|park_guell|laberint|placa_catalunya|parc_|font_|cascada)/, FLAT = 7, EASE = 15, MOST = 8; // metres round the outline that are level too (a square of the grid is 8 m), and over which it runs out; the most that is dug away or heaped up (src/footing.js builds a wall for the rest)
@@ -13,7 +14,7 @@ for (let e = 0; e < E.length / 8; e++) { if (E[e * 8 + 3] > 10) continue; const 
 const kerb = (x, z) => { let m = 32; for (const [a, b, c, d, w] of grid.get(Math.floor(x / 32) * 8192 + Math.floor(z / 32)) || []) { const dx = c - a, dz = d - b, t = clamp(((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1)); m = Math.min(m, Math.hypot(a + dx * t - x, b + dz * t - z) - w); } return m; };
 const report = [];
 for (const f of fs.readdirSync(path.join(ROOT, 'src/models')).sort()) {
-  const meta = (await import('../src/models/' + f).catch(() => ({}))).meta; if (meta?.kind !== 'landmark' || !meta.at || !meta.covers?.length || OPEN.test(meta.id)) continue; const [x0, z0] = project(...meta.at), R = meta.covers.map(r => r.map(([a, b]) => [a + x0, b + z0]));
+  const meta = (await import('../src/models/' + f)).meta; if (meta?.kind !== 'landmark' || !meta.at || !meta.covers?.length || OPEN.test(meta.id)) continue; const [x0, z0] = project(...meta.at), R = meta.covers.map(r => r.map(([a, b]) => [a + x0, b + z0]));
   const rim = []; for (const r of R) r.forEach((p, i) => { const q = r[(i + 1) % r.length], n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3)); for (let k = 0; k < n; k++) { const x = p[0] + (q[0] - p[0]) * k / n, z = p[1] + (q[1] - p[1]) * k / n; rim.push([heightOf(was, x, z), kerb(x, z)]); } });
   const by = rim.filter(q => q[1] < 14), L = (by.length > 5 ? by : rim).map(q => q[0]).sort((a, b) => a - b), base = L[L.length >> 1];
   const inside = (x, z) => R.some(r => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; });

@@ -3,7 +3,7 @@
 import { wallSurface } from './facade/surface.js';
 import * as THREE from 'three';
 import { U, hash, clamp } from './data.js';
-import { wallMat, wallDepth } from './facade/shader.js';
+import { wallMat, wallDepth, settle } from './facade/shader.js';
 import { H as groundAt, follow } from './land.js';
 import { Survey } from './facade/survey.js';
 import { district, material, age, era, grand, trades, plotWidth, MATS, loadFronts, frontsReady, readFront, styleOf, lastStyle } from './facade/place.js';
@@ -246,7 +246,7 @@ function* buildHouses(cell, H) { let undo = null; const pack = cell.pack, S = H.
   const at = H.book.take(cell, records); yield; cell.houses = [];
   for (const [key, { o }] of tiles) { // fronts say where their record starts, which is known only now
     const c = o.n; for (let i = 0; i < c; i++) if (o.s[i * 4] === 40) { const r = o.id[i * 2] * 65536 + o.id[i * 2 + 1] + at; o.id[i * 2] = r >> 16; o.id[i * 2 + 1] = r & 65535; } yield; if (!c) continue;
-    const g = new THREE.BufferGeometry(), put = (nm, a, s, norm) => g.setAttribute(nm, new THREE.BufferAttribute(a.slice(0, c * s), s, norm)); put('position', o.p, 3); put('normal', o.nr, 4, true); put('aUv', o.uv, 2); put('aW', o.w, 3); yield; put('aS', o.s, 4); put('aId', o.id, 2); put('aC', o.c, 4, true); put('aLand', o.l, 2); g.setIndex(new THREE.BufferAttribute(c > 65535 ? new Uint32Array(o.ix) : new Uint16Array(o.ix), 1)); yield; g.computeBoundingSphere(); g.computeBoundingBox(); shed(g);
+    const g = new THREE.BufferGeometry(), put = (nm, a, s, norm) => g.setAttribute(nm, new THREE.BufferAttribute(a.slice(0, c * s), s, norm)); put('position', o.p, 3); put('normal', o.nr, 4, true); put('aUv', o.uv, 2); put('aW', o.w, 3); yield; put('aS', o.s, 4); put('aId', o.id, 2); put('aC', o.c, 4, true); put('aLand', o.l, 2); g.setIndex(new THREE.BufferAttribute(c > 65535 ? new Uint32Array(o.ix) : new Uint16Array(o.ix), 1)); yield; g.computeBoundingSphere(); g.computeBoundingBox(); shed(g); yield; { const L = o.l, q = g.userData.solid, Y = q?.q, n = c * 3; if (Y) { let lo = 1e9, hi = -1e9; const y = new Float32Array(c); for (let i = 0; i < c; i++) { const d = L[i * 2 + 1], v = y[i] = settle(o.p[i * 3 + 1], d) - d; if (v < lo) lo = v; if (v > hi) hi = v; } const k = (hi - lo) / 65535 || 1e-9; for (let i = 0, j = 1; j < n; i++, j += 3) Y[j] = (y[i] - lo) / k + .5; q.at[1] = lo; q.k[1] = k; } } /* for the pigeon: the walls as they stand over the ground beside them, see src/pigeon/world.js */
     const mesh = new THREE.Mesh(g, mat); mesh.customDepthMaterial = wallDepth(); mesh.castShadow = mesh.receiveShadow = true; mesh.onBeforeRender = names; mesh.name = key; cell.put(mesh); cell.houses.push(mesh); H.meshes.add(mesh); Buf.free.push(o); yield;
   }
   cell.roofs = sortBits(bits); records.a = survey.b = survey.r = survey.host = null;

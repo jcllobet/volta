@@ -35,9 +35,11 @@ export async function fresh(id) { if (!CAT[id]) return null; const c = await com
 export const has = id => !!CAT[id];
 export const landmarks = () => Object.values(CAT).filter(m => m.meta?.kind === 'landmark' && m.meta.at);
 const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, az] = P[i], [bx, bz] = P[j]; if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) c = !c; } return c; };
+/** The outlines of [x, z] in game metres that landmarks cover, wherever they stand: { P, x0, x1, z0, z1 }. */
+export const footprints = (marks = landmarks()) => marks.flatMap(m => { const [x, z] = project(...m.meta.at); return (m.meta.covers || []).map(L => { const P = L.map(q => [q[0] + x, q[1] + z]), X = P.map(q => q[0]), Z = P.map(q => q[1]); return { P, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; }); });
 /** Ids of the map buildings whose middle (mean of the outer ring) lies in a landmark's `covers`: outlines of [x, z] in metres from its meta.at. */
 export function covered(pack, marks = landmarks()) {
-  const areas = marks.flatMap(m => { const [x, z] = project(...m.meta.at); return (m.meta.covers || []).map(L => { const P = L.map(q => [q[0] + x, q[1] + z]), X = P.map(q => q[0]), Z = P.map(q => q[1]); return { P, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; }); }), out = [];
+  const areas = footprints(marks), out = [];
   if (!areas.length) return out; const ring = pack.lines('ring'), rings = pack.get('rings'), n = pack.get('h').length;
   for (let i = 0; i < n; i++) { const p = ring.of(rings[i]), k = p.length / 2; let x = 0, z = 0; for (let j = 0; j < k; j++) { x += p[j * 2]; z += p[j * 2 + 1]; } x /= k; z /= k; if (areas.some(a => x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && inside(a.P, x, z))) out.push(i); }
   return out;

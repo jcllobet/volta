@@ -19,10 +19,10 @@ function boxes(f) { // -> x, z, bearing, length, width, base, height, kind
 }
 const alone = typeof document === 'undefined'; let send = alone ? (m, t) => postMessage(m, t) : null, rest = () => {}; const post = (kind, o, t) => send({ kind, ...o }, t || []);
 /** The same work inside the page, for hosts that allow no workers: one section at a time, with a breath between them. */
-export async function here(base, to, flat) { send = m => to(m); rest = () => new Promise(ok => setTimeout(ok, 60)); try { await run(base, flat); } catch (err) { post('error', { message: String(err?.stack || err) }); } }
+export async function here(base, to, flat, holes) { send = m => to(m); rest = () => new Promise(ok => setTimeout(ok, 60)); try { await run(base, flat, holes); } catch (err) { post('error', { message: String(err?.stack || err) }); } }
 
-if (alone) onmessage = async e => { try { await run(e.data.base, e.data.flat); } catch (err) { post('error', { message: String(err?.stack || err) }); } };
-async function run(base, flat) {
+if (alone) onmessage = async e => { try { await run(e.data.base, e.data.flat, e.data.holes); } catch (err) { post('error', { message: String(err?.stack || err) }); } };
+async function run(base, flat, holes = []) {
   const M = await load(base + 'hz-map.json'), [NB, FB] = await Promise.all([load(base + 'hz-near.json'), load(base + 'hz-far.json')]), { box: B, fine: F, ride: R, far: W, cells: CELL } = M;
   await rest(); // ---- the lie of the land: heights every 25 m close by, 100 m farther out, 500 m to the end of the world; each grid meets the next without a step
   const grid = (k, b, c) => { const w = Math.round((b[2] - b[0]) / c) + 1, h = Math.round((b[3] - b[1]) / c) + 1, q = M.get(k), n = w * h, g = new Float32Array(n); for (let j = 0, i = 0; j < h; j++) for (let x = 0, v = 0; x < w; x++, i++) { const d = q[i] | q[n + i] << 8; v += d & 1 ? -(d + 1) / 2 : d / 2; g[i] = v / 4 - 20; } return { g, w, h, b, c }; }, G = [grid('hill.fine', F, CELL[0]), grid('hill.mid', B, CELL[1]), grid('hill.far', W, CELL[2])];
@@ -31,6 +31,7 @@ async function run(base, flat) {
   const within = (b, x, z) => x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3], land = (x, z) => read(within(F, x, z) ? G[0] : within(B, x, z) ? G[1] : G[2], x, z);
   const inFine = (x, z) => x > F[0] && x < F[2] && z > F[1] && z < F[3];
   const roads = lines(M, 'road'), rails = lines(M, 'rail'), areas = lines(M, 'area'), near = boxes(NB); let far = boxes(FB);
+  for (const o of [near, far]) for (let d = 0; d < o.length; d += 8) { const x = o[d], z = o[d + 1]; for (const a of holes) { if (x < a.x0 || x > a.x1 || z < a.z0 || z > a.z1) continue; let c = false; const P = a.P; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; if (c) { o[d + 3] = o[d + 4] = o[d + 6] = 0; break; } } }
   for (const [x, z, r, top] of CLEAR) for (const o of [near, far]) for (let d = 0; d < o.length; d += 8) if (Math.hypot(o[d] - x, o[d + 1] - z) < r) { o[d + 6] = Math.min(o[d + 6], top); if (!top) o[d + 3] = o[d + 4] = 0; }
   for (const o of [near, far]) for (let d = 0; d < o.length; d += 8) if (o[d + 6] > 16 && land(o[d], o[d + 1]) > 330) o[d + 6] = 9 + o[d + 6] % 6; // no tall houses on the ridge: the map's guesses there come from masts and churches
   terrain(); const width = c => 4 + (c >> 5) * 2.4;

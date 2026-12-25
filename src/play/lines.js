@@ -62,6 +62,18 @@ export const LINES = {
     ...L('es', [['y', '[amazed] ¡Toma ya! ¡Con una Bicing!'], ['m', '[cheering] ¡Ole tú!'], ['w', '[worried] ¡Que te vas a partir la crisma!']]),
     ...L('en', [['y', '[amazed] No way! On a rental bike!'], ['m', '[impressed] Somebody call Tony!'], ['f', '[cheering] Yes! Do a wheelie!']]),
   ],
+  // a pigeon's present lands on them
+  splat: [
+    ...L('ca', [['m', '[disgusted] No fotis! Al cap! Al cap, tu!'], ['w', '[resigned] Diuen que porta sort. Doncs vinga, a comprar loteria.'], ['f', '[screaming] La jaqueta! Que és nova!'], ['o', '[furious, at the sky] Us conec! Us conec a tots!'], ['y', '[laughing] Bua, quina punteria!']]),
+    ...L('es', [['m', '[disgusted] ¡Me cago en la paloma! ¡No, ella en mí!'], ['f', '[screaming] ¡Recién salida de la peluquería!'], ['w', '[solemn] Eso es dinero, hija. Eso es dinero.'], ['o', '[furious, at the sky] ¡Baja aquí si tienes plumas!'], ['y', '[laughing] ¡En toda la calva, qué crack!']]),
+    ...L('en', [['m', '[disgusted] Is that. Oh no. Oh, that is warm.'], ['f', '[screaming] My hair! It’s in my hair!'], ['w', '[stately] I have been anointed.'], ['o', '[furious, at the sky] I know it was you! The grey one!'], ['y', '[laughing] Five stars. Authentic local experience.']]),
+  ],
+  // a pigeon takes the food out of their hand
+  snatch: [
+    ...L('ca', [['f', '[shouting] El meu croissant! Torna aquí, lladre!'], ['m', '[amazed] Se m’ha endut el fuet! Sencer!'], ['w', '[scolding] Mal educat! Demana-ho, com a mínim!']]),
+    ...L('es', [['m', '[shouting] ¡Mi bocadillo de calamares! ¡Será posible!'], ['f', '[outraged] ¡Cuatro euros de helado! ¡Cuatro!'], ['o', '[threatening] ¡Te voy a hacer en pepitoria!']]),
+    ...L('en', [['m', '[devastated] My sandwich! That bird has my sandwich!'], ['f', '[impressed] It looked me in the eyes. It knew.'], ['y', '[delighted] Mum! The pigeon likes churros!']]),
+  ],
   // you fall
   fall: [
     ...L('ca', [['m', '[wincing] Ui! Això ha de fer mal!'], ['y', '[laughing] Un deu! Un deu a la castanya!']]),

@@ -35,7 +35,8 @@ const WARM = 'vec3 warm(float k) { return k < 2.5 ? vec3(1., .46, .12) : k < 5.5
 function half(a, w, h, n) { const W = w >> 1, H = h >> 1, o = new Uint8Array(W * H * n), r = w * n; for (let y = 0; y < H; y++) for (let x = 0, i = y * 2 * r, j = y * W * n; x < W; x++, i += n) for (let k = 0; k < n; k++, i++, j++) o[j] = a[i] + a[i + n] + a[i + r] + a[i + r + n] + 2 >> 2; return o; }
 
 export class Horizon {
-  constructor(scene, sky, { renderer, ground, base = './data/' } = {}) {
+  constructor(scene, sky, { renderer, ground, base = './data/', holes = [] } = {}) {
+    this.holes = holes; // where landmarks stand (footprints() of world.js): no plain box there
     this.scene = scene; this.sky = sky; this.r = renderer; this.base = base; this.queue = []; this.fresh = []; this.tiles = []; this.done = false; this.loaded = new Promise(r => this.ok = r); this.group = new THREE.Group(); this.group.name = 'horizon'; this.air = new THREE.Group(); this.air.visible = false; this.group.add(this.air); scene.add(this.group); scene.userData.horizon = this;
     const tex = (w, h, f, c) => { if (phone) { w >>= 1; h >>= 1; } const t = new THREE.DataTexture(null, w, h, f, THREE.UnsignedByteType); t.colorSpace = c || THREE.NoColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.source.dataReady = false; t.needsUpdate = true; renderer?.initTexture(t); return t; };
     const fh = Math.round((FINE[3] - FINE[1]) / ((FINE[2] - FINE[0]) / FW)), ch = Math.round((BOX[3] - BOX[1]) * 4096 / (BOX[2] - BOX[0])); this.tex = { fine: tex(FW, fh, THREE.RGBAFormat), coarse: tex(4096, ch, THREE.RGBAFormat, THREE.SRGBColorSpace), light: tex(4096, ch, THREE.RedFormat) };
@@ -151,8 +152,8 @@ export class Horizon {
   start() {
     this.started = true; const base = new URL(this.base, location.href).href; let own = false, heard = false;
     const get = m => { heard = true; if (m.kind === 'error') { console.warn('horizon: ' + m.message); this.ok(false); } else this.queue.push(m); };
-    const alone = () => { if (own || heard) return; own = true; this.worker?.terminate(); this.worker = null; import('./horizon-worker.js').then(m => m.here(base, get, FLAT)).catch(e => { console.warn('horizon: ' + e.message); this.ok(false); }); }; // no workers here: the page does it itself
-    try { const w = this.worker = new Worker(new URL('./horizon-worker.js', import.meta.url), { type: 'module' }); w.onmessage = e => { if (!own) get(e.data); }; w.onerror = e => { e.preventDefault?.(); if (heard) this.ok(false); else alone(); }; w.postMessage({ base, flat: FLAT }); } catch { alone(); }
+    const alone = () => { if (own || heard) return; own = true; this.worker?.terminate(); this.worker = null; import('./horizon-worker.js').then(m => m.here(base, get, FLAT, this.holes)).catch(e => { console.warn('horizon: ' + e.message); this.ok(false); }); }; // no workers here: the page does it itself
+    try { const w = this.worker = new Worker(new URL('./horizon-worker.js', import.meta.url), { type: 'module' }); w.onmessage = e => { if (!own) get(e.data); }; w.onerror = e => { e.preventDefault?.(); if (heard) this.ok(false); else alone(); }; w.postMessage({ base, flat: FLAT, holes: this.holes }); } catch { alone(); }
   }
   take(ms = 4) {
     const t = performance.now(); for (const o of this.fresh) { o.frustumCulled = o.userData.cull; if (o.userData.n) o.geometry.instanceCount = o.userData.n; } this.fresh.length = 0;
