@@ -9,7 +9,7 @@ export const TILE = Object.fromEntries(['planeA', 'planeB', 'planeC', 'lime', 'c
 export const BARK = { plane: 1, ridged: 2, cherry: 3, birch: 4, scaly: 5, smooth: 6, plain: 7, leafy: 8 }, ROWS = 5, SOLID = [.96875, 3.875 / ROWS]; // ROWS: tiles down the leaf sheet, four across. SOLID: a white spot on it
 export const FAR = { a: 36, b: 84, band: 8, keep: .74, less: .36, shade: .3 }; // full tree up to a, thinned tree up to b, then a picture; share of cards kept by the thinned tree at high quality, and below
 /** Trees of the woods stand close and are many: full to a, a few large cards to b, then a picture to c, then only the canopy (woods.js). keep: share of cards from a on. */
-export const WOOD = { a: 20, b: 58, c: 320, keep: .26 };
+export const WOOD = { a: 20, b: 54, c: 320, keep: .26 };
 export const G = { uEye: { value: new THREE.Vector4(0, 0, 0, 0) }, tLeaf: { value: null }, tTilt: { value: null }, tBark: { value: null }, uFull: { value: 1 } }; // uEye: rider x, z; w: 1 = seen from high above. uFull: 1 at high quality, 0 below
 
 // ---------- pictures. A plain colour stands in until they have loaded
