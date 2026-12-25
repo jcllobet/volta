@@ -5,6 +5,8 @@ globalThis.self ??= globalThis; // some models ask for the window
 const ROOT = path.resolve(import.meta.dirname, '..'), F = path.join(ROOT, 'public/data/land.json'), J = JSON.parse(fs.readFileSync(F)); if (J.levelled) { console.log('done already: run tools/land.py first'); process.exit(1); }
 /** Gardens, squares, water and bridges follow the ground themselves. */
 const DEEP = new Set(['castell_montjuic']); // their own walls go down into the hill: here the land is only dug away
+const OWN = new Set(['tibidabo_temple']); // the height of their own point is that of their front door
+const KNOWN = { palau_nacional: 74 }; // the terrace, 32.2 m above the square below, as its file says
 const OPEN = /^(pont_|rambla_de_mar|park_guell|laberint|placa_catalunya|parc_|font_|cascada)/, FLAT = 7, EASE = 15, MOST = 8; // metres round the outline that are level too (a square of the grid is 8 m), and over which it runs out; the most that is dug away or heaped up (src/footing.js builds a wall for the rest)
 const G = await unpack(J), H = (x, z) => heightOf(G, x, z), old = G.h.slice(), was = { ...G, h: old }, clamp = v => Math.min(1, Math.max(0, v)), soft = v => { v = clamp(v); return v * v * (3 - 2 * v); };
 // the streets, in squares of 32 m
@@ -17,13 +19,13 @@ const report = [];
 for (const f of fs.readdirSync(path.join(ROOT, 'src/models')).sort()) {
   const meta = (await import('../src/models/' + f)).meta; if (meta?.kind !== 'landmark' || !meta.at || !meta.covers?.length || OPEN.test(meta.id)) continue; const [x0, z0] = project(...meta.at), R = meta.covers.map(r => r.map(([a, b]) => [a + x0, b + z0]));
   const rim = []; for (const r of R) r.forEach((p, i) => { const q = r[(i + 1) % r.length], n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3)); for (let k = 0; k < n; k++) { const x = p[0] + (q[0] - p[0]) * k / n, z = p[1] + (q[1] - p[1]) * k / n; rim.push([heightOf(was, x, z), kerb(x, z)]); } });
-  const by = rim.filter(q => q[1] < 14), L = (by.length > 5 ? by : rim).map(q => q[0]).sort((a, b) => a - b), base = DEEP.has(meta.id) ? heightOf(was, x0, z0) : L[L.length >> 1];
+  const by = rim.filter(q => q[1] < 14), L = (by.length > 5 ? by : rim).map(q => q[0]).sort((a, b) => a - b), base = KNOWN[meta.id] ?? (DEEP.has(meta.id) || OWN.has(meta.id) ? heightOf(was, x0, z0) : L[L.length >> 1]);
   const inside = (x, z) => R.some(r => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; });
   const off = (x, z) => { let m = 1e9; for (const r of R) r.forEach((p, i) => { const q = r[(i + 1) % r.length], dx = q[0] - p[0], dz = q[1] - p[1], t = clamp(((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1)); m = Math.min(m, Math.hypot(p[0] + dx * t - x, p[1] + dz * t - z)); }); return m; };
   const X = R.flat().map(p => p[0]), Z = R.flat().map(p => p[1]), S = G.step, far = FLAT + EASE; let cut = 0, fill = 0;
   for (let j = Math.max(0, Math.floor((Math.min(...Z) - far - G.z0) / S)); j <= Math.min(G.nz - 1, Math.ceil((Math.max(...Z) + far - G.z0) / S)); j++) for (let i = Math.max(0, Math.floor((Math.min(...X) - far - G.x0) / S)); i <= Math.min(G.nx - 1, Math.ceil((Math.max(...X) + far - G.x0) / S)); i++) {
     const x = G.x0 + i * S, z = G.z0 + j * S, d = inside(x, z) ? 0 : off(x, z), w = soft(1 - (d - FLAT) / EASE) * soft((kerb(x, z) - 1) / 8); if (w <= 0) continue; const k = j * G.nx + i, v = G.h[k] + Math.max(-MOST, Math.min(DEEP.has(meta.id) ? 0 : MOST, base - G.h[k])) * w; cut = Math.max(cut, G.h[k] - v); fill = Math.max(fill, v - G.h[k]); G.h[k] = v; }
-  if (Math.max(cut, fill) > 1) report.push([meta.id, base.toFixed(1), 'cut ' + cut.toFixed(1), 'filled ' + fill.toFixed(1)].join(' '));
+  if (Math.max(cut, fill) > 1) report.push([meta.id, base.toFixed(1), 'own point ' + (heightOf(was, x0, z0) - base).toFixed(1), 'cut ' + cut.toFixed(1), 'filled ' + fill.toFixed(1)].join(' '));
 }
 let sum = 0, n = 0; const moved = []; for (let e = 0; e < E.length / 8; e++) for (let i = at[e]; i < at[e + 1]; i++) { const x = xy[i * 2], z = xy[i * 2 + 1], d = Math.abs(H(x, z) - heightOf(was, x, z)); sum += d; n++; if (d > .5) moved.push([d.toFixed(1), 'rank ' + E[e * 8 + 3], head.names[E[e * 8 + 2] - 1] || head.names[E[e * 8 + 2]] || '', Math.round(x), Math.round(z)].join(' ')); }
 const q = Uint16Array.from(G.h, v => Math.round((v + 20) * 64)), d = new Uint16Array(q.length); for (let j = 0; j < G.nz; j++) for (let i = 0; i < G.nx; i++) { const k = j * G.nx + i; d[k] = k ? q[k] - q[i ? k - 1 : k - G.nx] : q[k]; }
