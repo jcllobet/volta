@@ -57,4 +57,16 @@ export default {
   },
   ends: { hired: [{ then: 'hired' }], failed: [{ low: 'craft', then: 'kindno', why: 'They liked you, but Pol wants to see you find the line that does the damage. Practise on something real.' }, { low: 'fit', then: 'kindno', why: 'They liked the work, but you never asked who lives behind the doors.' }, { then: 'kindno', why: 'They liked you, but you let go of every idea as soon as somebody frowned.' }] },
   pass: { total: 60, floor: 35 },
+  // played as the last challenge: these nodes lie over the others, and it is harder
+  dream: { start: 'd_hello', goals: [{ text: 'Say what you would change first', flag: 'change' }, { text: 'Do not say synergy', flag: '!synergy' }], nodes: {
+    d_hello: { who: 'both', say: 'So you came back. For the big chair this time.', do: 'stand shake', shot: 'wide', then: 'd_why' },
+    d_why: { who: 'ana', say: 'You could work anywhere now. Three companies said yes. Why these stairs?', do: 'lean', shot: 'close', seconds: 12, options: [
+      { text: 'Because this is the only product my grandmother has ever asked me about.', tone: 'honest', add: { fit: 9, nerve: 3 }, then: 'd_change' },
+      { text: 'Because you are losing, and I like the last ten minutes of a match.', tone: 'bold', add: { nerve: 9, fit: -2 }, then: 'd_change' },
+      { text: 'Because it is my dream and I believe in dreams.', tone: 'safe', add: { fit: -3, nerve: -6 }, then: 'd_change' }] },
+    d_change: { who: 'pol', say: 'And what do you break first?', do: 'frown', shot: 'close', options: [
+      { text: 'Friday releases.', tone: 'funny', add: { fit: 6, craft: 4 }, sets: ['change', 'laughed'], then: 'bug' },
+      { text: 'Nothing for a month. I want to know why each thing is there.', tone: 'honest', add: { craft: 7 }, then: 'bug' },
+      { text: 'The list of neighbours. All of it. It should be a map.', tone: 'bold', add: { craft: 6, nerve: 5 }, sets: 'change', then: 'bug' }] },
+  } },
 };
