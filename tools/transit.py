@@ -214,6 +214,24 @@ class Rails:
             if any({p, q} == {a, b} for p, q in zip(g, g[1:])): t = s.W[w][0]; lay = int(re.match(r'-?\d+', t.get('layer', '0') or '0')[0] if re.match(r'-?\d+', t.get('layer', '0') or '0') else 0); return ('tube' if t.get('tunnel') not in (None, 'no') else 'viaduct' if t.get('bridge') not in (None, 'no') else 'cutting' if t.get('cutting') not in (None, 'no') else 'open', lay)
         return ('open', 0)
 
+    def middle(s, pairs, two):
+        """Tracks one above the other lie on one line; the map draws them side by side to be seen."""
+        new = {}
+        for A, B in pairs:
+            for U, V in ((A, B), (B, A)):
+                V = [n for q in V for n in q]; near = defaultdict(list)
+                for a, b in zip(V, V[1:]):
+                    p, q = s.xy[a], s.xy[b]
+                    for k in range(int(math.dist(p, q) // 40) + 2): u = min(1, k * 40 / (math.dist(p, q) or 1)); near[int((p[0] + (q[0] - p[0]) * u) // 60), int((p[1] + (q[1] - p[1]) * u) // 60)].append((p, q))
+                for n in {n for q in U for n in q}:
+                    x = s.xy[n]; best = (13., None)
+                    if not two(x): continue
+                    for i in (-1, 0, 1):
+                        for j in (-1, 0, 1):
+                            for p, q in near[int(x[0] // 60) + i, int(x[1] // 60) + j]: l = math.dist(p, q) or 1; w = max(0, min(1, ((x[0] - p[0]) * (q[0] - p[0]) + (x[1] - p[1]) * (q[1] - p[1])) / l / l)); c = (p[0] + (q[0] - p[0]) * w, p[1] + (q[1] - p[1]) * w); best = min(best, (math.dist(c, x), c), key=lambda v: v[0])
+                    if best[1]: new[n] = ((x[0] + best[1][0]) / 2, (x[1] + best[1][1]) / 2)
+        s.xy.update(new)
+
     def lay(s, nodes, halts):
         """A whole line, eased as rails lie (OpenStreetMap's corners are up to a metre off), then cut at its stops. Gives the numbers of its pieces."""
         import numpy as np
@@ -286,6 +304,8 @@ def middles(R, t, run):
 
 OVER = [('L1', 'L2'), ('L3', 'L5'), ('L6', 'L2'), ('L7', 'L2'), ('S1', 'L2'), ('S2', 'L2'), ('L6', 'L1'), ('L7', 'L1'), ('S1', 'L1'), ('S2', 'L1'), ('L5', 'L9S')]  # who passes over whom where OpenStreetMap does not say (trenscat.cat: Universitat, Diagonal; the others by their age)
 LEVELS = 5.5  # between the two tracks of a tube with two floors
+TUBE = ('L9N', 'L9S', 'L10N', 'L10S')
+upper = lambda line, d: (d == 0) != (line == 'L10S')  # the direction taken to run on the upper floor of L9 and L10; no source was found that names it
 
 
 def heights(R, tr, known, stacked):
@@ -321,7 +341,7 @@ def heights(R, tr, known, stacked):
         r, m, sort = t['run'], t['m'], t['sort']; n = len(r); kind = [q[0] for q in sort]; portal = [m[i] for i in range(1, n) if (kind[i] == 'tube') != (kind[i - 1] == 'tube')]
         for i in range(1, n - 1):
             if (r[i - 1], r[i], r[i + 1]) in done: continue
-            done.add((r[i - 1], r[i], r[i + 1])); u, v = m[i] - m[i - 1], m[i + 1] - m[i]; eq([(r[i - 1], 1 / u), (r[i], -1 / u - 1 / v), (r[i + 1], 1 / v)], 0, 45.)
+            done.add((r[i - 1], r[i], r[i + 1])); u, v = m[i] - m[i - 1], m[i + 1] - m[i]; eq([(r[i - 1], 1 / u), (r[i], -1 / u - 1 / v), (r[i + 1], 1 / v)], 0, 45. if kind[i] == 'tube' else 110.)
         for i in range(n - 1):
             k = (r[i], r[i + 1])
             if k in done: continue
@@ -512,25 +532,26 @@ def main(raw, rails, facts=None, tiles=None):
         t = tr[use[k]]; p['way'] = use[k]
         if lines[li]['id'] not in t['lines']: t['lines'].append(lines[li]['id'])
         t.setdefault('stop', {}).update({j: q for j, q in zip(p['at'], p['stops'])})
+    level = [(stations[i]['x'], stations[i]['z'], any(v[1] for k, v in depth.get(i, {}).items() if k[:2] in ('L9', 'L1') and k[:2] != 'L1' or k[:3] == 'L10') if any(k[:2] == 'L9' or k[:3] == 'L10' for k in depth.get(i, {})) else i not in ('can-zam', 'aeroport-t1')) for i in stations if set(stations[i]['lines']) & set(TUBE)]
+    two = lambda xy: min(level, key=lambda q: math.dist(q[:2], xy))[2]  # has the tube two floors here? As at the nearest station
+    R.middle([(named[a], named[b]) for a, b in (RAIL[l][0] for l in TUBE)], two)
     for t in tr:
         t['pieces'] = R.lay([named[t['rel']][0][0]] + [n for q in named[t['rel']] for n in q[1:]], halts); far_ = t['length'] / 2 + 80  # behind the ends the rails go on
         for name, nodes in (('tail', named[t['rel']][0][::-1]), ('head', named[t['rel']][-1])): P, k = R.beyond(nodes, far_, None); t[name] = len(R.pieces); R.pieces.append(dict(a=None, b=None, **even(P, k)))
     for p in R.pieces: p['at'] = [0.]; [p['at'].append(p['at'][-1] + math.dist(a, b)) for a, b in zip(p['xz'], p['xz'][1:])]
-    known, floors = {}, set()
+    known = {}
     for t in tr:
         run = [R.pieces[t['tail']]['at'][-1]]
         for i in t['pieces']: run.append(run[-1] + R.pieces[i]['at'][-1])
         t['at'] = middles(R, t, run); t['mid'] = {j: t['at'][j] for j in t['stop']}
         for j, q in t['stop'].items():
             F = depth.get(stops[q]['station'], {}); d = next((F[k] for l in t['lines'] for k in F if l in k.split(':')[0].split('/') or l.rstrip('NS') in k.split(':')[0].split('/') and l[-1] in 'NS'), None)
-            if d: known[t['rel'], j] = d[0] - (LEVELS if d[1] and t['dir'] == 0 else 0); d[1] and floors.add((t['rel'], j))
+            if d: known[t['rel'], j] = d[0] - (LEVELS if d[1] and upper(t['lines'][0], t['dir']) else 0)
     def stacked(t, i, o, j, d, xy):
         """How much higher the first of two tracks of one line lies. L1 at Universitat: Hospital de Bellvitge above, Fondo below. L9 and L10: one above the other wherever both stations are."""
         a = t['lines'][0]
         if a == 'L1': return (-LEVELS if t['dir'] == 0 else LEVELS) if d < 2.6 and math.dist((stations['universitat']['x'], stations['universitat']['z']), xy) < 400 else 0
-        if a[:2] != 'L9' and a[:3] != 'L10': return 0
-        c = t['m'][i] + R.pieces[t['tail']]['at'][-1]; S = sorted(t['mid'].items(), key=lambda q: abs(q[1] - c)); before = max((q for q in S if q[1] <= c), key=lambda q: q[1], default=S[0]); after = min((q for q in S if q[1] > c), key=lambda q: q[1], default=S[0])
-        return (LEVELS if t['dir'] == 0 else -LEVELS) if (t['rel'], before[0]) in floors and (t['rel'], after[0]) in floors or d < 1.6 else 0
+        return 0 if a not in TUBE or not two(xy) else LEVELS if upper(a, t['dir']) else -LEVELS
     cross = heights(R, tr, known, stacked); print('rails eased by at most %.1f m' % R.moved)
     kinds = ['tube', 'box', 'open', 'viaduct', 'cutting']; pieces = []
     for p in R.pieces:
