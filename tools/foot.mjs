@@ -7,7 +7,7 @@ const pic = n => p.screenshot({ path: path.join(out, n + '.jpg'), type: 'jpeg', 
 const run = (f, a) => p.evaluate(f, a), step = (sec, keys = {}) => p.evaluate(([sec, keys]) => { const L = LDN; for (const k in L.K) L.K[k] = false; Object.assign(L.K, keys); L.step(sec, 1 / 60); for (const k in L.K) L.K[k] = false; L.step(1 / 60, 1 / 60); }, [sec, keys]);
 const show = async n => { await p.evaluate(async () => { LDN.hold(false); for (let i = 0; i < 2; i++) await new Promise(r => requestAnimationFrame(r)); LDN.hold(true); }); await pic(n); };
 const place = (lat, lon, yaw) => p.evaluate(async ([a, b, c]) => { const L = LDN; L.hold(true); L.ui.saved.time = 'noon'; L.A.weather(); L.go(a, b, c); L.step(2, 1 / 30); await new Promise(r => setTimeout(r, 1200)); }, [lat, lon, yaw]);
-const act = k => p.evaluate(k => LDN.act(k), k), say = f => p.evaluate(f), results = {};
+const act = k => p.evaluate(k => LDN.act(k), k), say = (f, a) => p.evaluate(f, a), results = {};
 const RUNS = {
   async moves() {
     await place(41.38695, 2.1691, 326); await act('use'); await show('01-ask'); await say(() => LDN.foot.ask.pick(0)); for (const [i, t] of [.3, .35, .35].entries()) { await step(t); await show('02-off-' + i); } await step(.4); await show('03-lay-0'); await step(.4); await show('03-lay-1'); await step(.6); await show('04-stand');
