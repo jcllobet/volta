@@ -8,6 +8,7 @@ import { now } from './clock.js';
 import { LED } from '../models/tmb_bus.js';
 import { Real } from './bus/real.js';
 import { BusRide } from './busride.js';
+import { Stops } from './bus/stops.js';
 const NOSE = 1.3, FAR = 262, LATE = 55; // metres from the stop's post to the front of the bus; how far away buses are kept; seconds
 /** Lines that run with the long bus. The timetable does not say it. */
 const LONG = new Set(['H8', 'H10', 'H12', 'H16', 'D20', 'D50', 'V15', 'X1']);
@@ -47,7 +48,7 @@ export class Buses {
   metre(v) { return v.rm !== undefined ? v.rm : v.route.seq[v.ri].m + v.s; }
   /** Before the traffic moves: how fast it should be, and how far it is to the stop. */
   tend(v, dt, s, B) {
-    const T = this.t, k = T.types[v.t], m = this.metre(v), front = m + k.L / 2 - NOSE; v.metre = m; v.late = this.late(v.run, front, s); v.hurry = clamp(1 + v.late / 150, .62, 1.3); v.halt = this.serve(v, front, dt, s);
+    const T = this.t, k = T.types[v.t], m = this.metre(v), front = m + k.L / 2 - NOSE; v.metre = m; v.late = this.late(v.run, front, s); v.hurry = clamp(1 + v.late / 150, .62, 1.3); v.halt = this.serve(v, front, dt, s); if (!v.route) return;
     if (Math.abs(v.late) > LATE && v !== T.aboard && !v.called && T.unseen(v, B) && v.next < v.route.stops.length) { const w = v.route.at(this.target(v.run, s), F); if (T.unseen({ x: w.x, z: w.z }, B)) { this.stats.right++; return this.away(v); } }
     const next = v.route.seq[v.ri + 1]; if (v.end && !v.way.length && v.route.seq[v.ri].L - v.s < k.L / 2 + 4) { if (next?.P) { T.v.splice(T.v.indexOf(v), 1); k.n--; v.rm = m; this.rails.push(v); } else if (v !== T.aboard && !next) this.rest(v); }
   }
@@ -76,11 +77,11 @@ export class Buses {
     let dx = v.fx - v.rx, dz = v.fz - v.rz; const l = Math.hypot(dx, dz); if (l < .01) { dx = f.dx; dz = f.dz; } else { dx /= l; dz /= l; } v.rx = v.fx - dx * h * 2; v.rz = v.fz - dz * h * 2; v.x = (v.fx + v.rx) / 2; v.z = (v.fz + v.rz) / 2; v.yaw = Math.atan2(dx, -dz); v.B = T.box(v); v.hidden = !this.s.nearest(v.x, v.z, 22, 8); // under the hill, as in the Túnel de la Rovira
   }
   /** After the traffic has moved: doors, kneeling, and the buses off the street join the picture. */
-  after(dt) { const T = this.t, V = [...T.v.filter(v => v.row !== undefined), ...this.rails], at = this.here || T.v[0]; this.board.tick(V); for (const v of V) this.lean(v, dt); if (!this.real || !at) return; this.real.choose(V, at.x, at.z, this.ride.v || this.keep); this.real.draw(this.clock = (this.clock || 0) + dt); this.ride.after(dt); }
+  after(dt) { const T = this.t, V = [...T.v.filter(v => v.row !== undefined), ...this.rails], at = this.here || T.v[0]; this.board.tick(V); for (const v of V) this.lean(v, dt); if (!this.real || !at) return; this.real.choose(V, at.x, at.z, this.ride.v || this.keep); this.real.draw(this.clock = (this.clock || 0) + dt); this.ride.after(dt); this.stops?.update(dt, at.x, at.z); }
   /** The clock has jumped, or she is somewhere else: all buses near p go to where they ought to be now, also those in sight. run: one that must be there. */
   reset(p, run) { const T = this.t; for (let i = T.v.length - 1; i >= 0; i--) if (T.v[i].row !== undefined) T.drop(i); for (const v of this.rails) v.gone = 1; this.rails.length = 0; this.by.clear(); this.runs = runs(now(), { kind: ['bus'] }); this.age = 0; const s = now().s; if (run) this.bring(this.runs.find(r => r.id === run.id) || run, p, s, 0); for (const r of this.runs) if (this.way(r) && !(run && r.id === run.id)) this.bring(r, p, s, 12); }
   lean(v, dt) { v.kneel = damp(v.kneel || 0, v.open > .05 && !v.shut ? 1 : 0, 2.2, dt); v.roll = -.022 * v.kneel; v.y = -.028 * v.kneel; v.state.open = v.open; }
 }
 
 /** Called once by src/transit/index.js. G: window.LDN */
-export async function buses(G) { await net(); const B = G.buses = new Buses(G); await B.load(); G.traffic.lines = null; B.real = new Real(G); B.ride = new BusRide(G, B); return B; }
+export async function buses(G) { await net(); const B = G.buses = new Buses(G); await B.load(); G.traffic.lines = null; B.real = new Real(G); B.ride = new BusRide(G, B); B.stops = await new Stops(G).load(); return B; }
