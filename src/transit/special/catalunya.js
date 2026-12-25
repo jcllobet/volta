@@ -1,5 +1,5 @@
 // Catalunya: L3 under a white vault with black counters and steel benches, L1 between brown glazed tiles and a black arcade through which one sees the railway, and the terminus of FGC whose vaults carry painted arches like the borders of a carpet.
-import { clone } from './clones/platform.js'; import { toward } from './clones/tools.js'; import { dressing } from './clones/halls.js'; import { SANS } from '../kit/signs.js';
+import { clone } from './clones/platform.js'; import { toward } from './clones/tools.js'; import { dressing } from './clones/halls.js'; import { rhomb } from './clones/signs.js';
 
 export function facts(f) {
   const [l3, l1] = f.parts; l3.high = 4.8; l1.high = 4.3; // the tracks of the timetable lie S1 | 5.4 m | L6 and, 20 m on, L7: a nave with an island and one for itself
@@ -40,10 +40,8 @@ async function l1(b) {
 
 /** The painted border of the arches: lozenges in ochre on brown between two lines, as on a carpet. */
 const carpet = (g, w, h) => { g.fillStyle = '#211a13'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a8823c'; g.lineWidth = 5; for (const y of [12, h - 12]) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } for (let i = 0; i < 4; i++) { const x = (i + .5) * w / 4, m = h / 2, z = (a, c) => { g.beginPath(); g.moveTo(x - a, m); g.lineTo(x, m - a * .72); g.lineTo(x + a, m); g.lineTo(x, m + a * .72); g.closePath(); g.fillStyle = c; g.fill(); }; z(60, '#8a6528'); z(47, '#2a2017'); z(34, '#b8904a'); z(20, '#3a2a18'); z(9, '#c9a45c'); } };
-/** The rhomb with the name, as FGC had it from 1929: red frame, blue bar. */
-const rhomb = (g, w, h) => { g.fillStyle = '#4b4640'; g.fillRect(0, 0, w, h); const z = (a, c) => { g.beginPath(); g.moveTo(w / 2 - w / 2 * a, h / 2); g.lineTo(w / 2, h / 2 - h / 2 * a); g.lineTo(w / 2 + w / 2 * a, h / 2); g.lineTo(w / 2, h / 2 + h / 2 * a); g.fillStyle = c; g.fill(); }; z(1, '#b3202c'); z(.8, '#efeee9'); g.fillStyle = '#23406f'; g.fillRect(w * .06, h * .37, w * .88, h * .26); g.fillStyle = '#fff'; g.font = `600 ${h * .17}px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Pl. Catalunya', w / 2, h * .51); };
 const LEDGE = { kind: 'panel', color: '#77797a', joint: '#4b4c4d', gloss: .55, size: [200, 60] };
-const fgcWall = (b, wide) => { const bench = (e, i) => { const d = -.35; e.face(0, e.w, 0, 2.6, STONE, d).cheek(0, [[d, 0], [d, 2.6]], 0, STONE, 1).cheek(e.w, [[d, 0], [d, 2.6]], 0, STONE, -1).box(0, e.w, -.02, 0, d, 0, GREY, 'y').box(.25, e.w - .25, .38, .5, d, d + .5, 'white').sits(.4, e.w - .4, d + .3, .5); }, flat = (e, i) => { e.layers([[0, 2.6, STONE]]); const r = e.b.P.sheet.put('rhomb', 512, 256, rhomb); if (i % 2) e.pic(r, e.w / 2 - .62, 1.25, 1.24, .62, .02, .3); else e.poster(.7, .4, 1.25, 1.8, i).plan(2.4, .8, 1.3, .95); }; return [[4.4, flat], [3.4, bench]]; };
+const fgcWall = (b, wide) => { const bench = (e, i) => { const d = -.35; e.face(0, e.w, 0, 2.6, STONE, d).cheek(0, [[d, 0], [d, 2.6]], 0, STONE, 1).cheek(e.w, [[d, 0], [d, 2.6]], 0, STONE, -1).box(0, e.w, -.02, 0, d, 0, GREY, 'y').box(.25, e.w - .25, .38, .5, d, d + .5, 'white').sits(.4, e.w - .4, d + .3, .5); }, flat = (e, i) => { e.layers([[0, 2.6, STONE]]); const r = rhomb(e.b.P.sheet, 'Pl. Catalunya', '#4b4640'); if (i % 2) e.pic(r, e.w / 2 - .62, 1.25, 1.24, .62, .02, .3); else e.poster(.7, .4, 1.25, 1.8, i).plan(2.4, .8, 1.3, .95); }; return [[4.4, flat], [3.4, bench]]; };
 
 async function nave(b) {
   const { X0, X1 } = b.P, S = b.sides, H = b.half, isl = b.P.strips.find(q => !q.wall), im = (isl.x0 + isl.x1) / 2, V = { x0: X0 - .2, x1: X1 + .2, spring: 2.7, top: 5.6, pow: 2.05 };
@@ -67,3 +65,4 @@ export const platform = clone((b, part) => ({ L3: l3, L1: l1, 'L6/S1': nave, L7:
 const scatter = (k, d, fin) => { const w = fin({ kind: 'stone', color: '#cfc9bb', joint: '#cfc9bb', gloss: 1.2, size: [400, 400] }), s = fin({ kind: 'slats', color: '#b8ad93', gloss: .3, size: [16, 8] }); k.ceil(d.x0, -d.Lh, d.x1, 0, d.y + d.hh - .015, s); let a = 9; const r = () => (a = (a * 16807 + 11) % 2147483647) / 2147483647; for (let z = -.8; z > -d.Lh + .8; z -= 1.15) for (let x = d.x0 + .5 + r(); x < d.x1 - 1; x += 1.5 + r() * 1.3) k.floor(x, z - .19, x + .85, z + .19, d.y + .004, w); };
 const yellow = { f: { kind: 'paint', color: '#d9bd7c', gloss: .8 }, r: .24, collar: { kind: 'paint', color: '#cfae66', gloss: .7 }, at: [[.2, .56], [.265, .56], [.735, .56], [.8, .56]] };
 export const dress = dressing({ rambla: { more: scatter }, universitat: { columns: { f: 'steelcol', r: .24, at: [[.15, .75], [.85, .75]] } }, urquinaona: { columns: { f: 'steelcol', r: .24, at: [[.15, .75], [.85, .75]] } }, 'fgc-bergara': { columns: yellow }, 'fgc-rambla': { spots: 4 } });
+export const pictures = {}; // a longer sheet for the lettering of all lines
