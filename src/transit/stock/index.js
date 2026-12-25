@@ -52,7 +52,7 @@ export class Train {
   }
   detail(near) { this.near.visible = near; this.far.visible = !near; }
   /** Map over the doors, screens, number in front: drawn only when something on them changes. */
-  tell(s) { const k = [s.i, s.at, s.beat, s.to, s.side, s.clock].join(); if (k === this.told) return; this.told = k; live(this.canvas, { ...this.line, line: this.line.id, ...s }); this.pic.needsUpdate = true; }
+  tell(s) { const k = [s.i, s.at, s.beat, s.to, s.side, s.clock].join(); if (k === this.told) return; this.told = k; live(this.canvas, { ...this.line, name: this.line.id.replace(/^(L\d+)[NS]$/, '$1'), ...s }); this.pic.needsUpdate = true; }
   dispose() { for (const s of this.sets) for (const m of s.meshes) { m.material.dispose(); m.dispose(); } this.pic.dispose(); this.group.removeFromParent(); }
 }
 /** For the live map: a whole train as one plain shape in the colour of its line, `cars` long pieces with their middle at 0. */
