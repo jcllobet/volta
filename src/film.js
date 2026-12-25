@@ -16,7 +16,8 @@ import { PROPS } from './film/props.js';
 import { H as ground } from './land.js';
 import { FILM as TEMPLE } from './models/sagrada_familia.js';
 /** Stages of their own, away from the city: a shot names one with `set`. */
-const SETS = { office: async (...a) => (await import('./film/office.js')).office(...a), metro: async (...a) => (await import('./film/metro.js')).metro(...a), paving: async (...a) => (await import('./film/paving.js')).paving(...a) };
+const SETS = { office: async (...a) => (await import('./film/office.js')).office(...a), metro: async (...a) => (await import('./film/metro.js')).metro(...a), paving: async (...a) => (await import('./film/paving.js')).paving(...a),
+  panel: async (...a) => (await import('./film/bell_panel.js')).panel(...a), well: async (...a) => (await import('./film/bell_well.js')).well(...a), phone: async (...a) => (await import('./film/bell_phone.js')).phone(...a) };
 
 export class Film {
   constructor(L) { this.L = L; this.shots = SHOTS; this.beat = BEAT; }

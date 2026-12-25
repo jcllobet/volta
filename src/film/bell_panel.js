@@ -1,0 +1,54 @@
+// PROTOTYPE 4a: the brass panel at a portal of the Eixample, and a finger a centimetre before the bell of amazon.
+import * as THREE from 'three';
+import { hash } from '../data.js';
+import { rbox, rod, box, torus, cyl } from '../kit.js';
+import { walk } from '../hero/acts.js';
+import { Place, put } from '../play/interview/room.js';
+import { Pigeon } from './pigeon.js';
+import { STAND } from '../pigeon/model.js';
+import { alone } from './office.js';
+import { mark } from './amazon.js';
+import { V, E, guest, press, picture, plate, mirrored, spot } from './bell_kit.js';
+const FIRMS = ['supersonik', 'factorial', 'perk', 'preply', 'glovo', 'amazon', 'wallapop', 'holded', 'typeform', 'happy-scribe'];
+const PX = .17, PY = 1.46, W = .52, H = .275, COL = i => PX + (i % 5 - 2) * .097, ROW = i => PY + (i < 5 ? .064 : -.062), FACE = .021; // middle of the panel, columns, rows, height of its face over the stone
+
+/** Brass that has been polished every Saturday for a hundred years: long wipes, scratches, darker where no cloth gets to. */
+function polish(kind) {
+  const c = document.createElement('canvas'); c.width = 4096; c.height = 2166; const g = c.getContext('2d'), w = c.width, h = c.height, rough = kind === 'rough', q = g.createLinearGradient(0, 0, w, h); if (rough) { g.fillStyle = 'rgb(0,92,0)'; g.fillRect(0, 0, w, h); } else { q.addColorStop(0, '#e6bf6c'); q.addColorStop(.5, '#d0a452'); q.addColorStop(1, '#dcb260'); g.fillStyle = q; g.fillRect(0, 0, w, h); }
+  for (let i = 0; i < 260; i++) { const x = hash(i, 1) * w, y = hash(i, 2) * h, r = 120 + 420 * hash(i, 3), a = -.35 + .5 * hash(i, 4), d = hash(i, 5) < .5; g.save(); g.translate(x, y); g.rotate(a); g.scale(1, .18); const e = g.createRadialGradient(0, 0, 0, 0, 0, r), col = rough ? (d ? '0,150,0' : '0,50,0') : (d ? '120,78,30' : '255,226,150'); e.addColorStop(0, `rgba(${col},${rough ? .22 : .07})`); e.addColorStop(1, `rgba(${col},0)`); g.fillStyle = e; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); }
+  for (let i = 0; i < 1500; i++) { const x = hash(i, 11) * w, y = hash(i, 12) * h, l = 40 + 520 * hash(i, 13) ** 3, a = -.25 + .5 * hash(i, 14) + (hash(i, 15) < .12 ? 1.2 : 0); g.strokeStyle = rough ? `rgba(0,${hash(i, 16) < .5 ? 190 : 30},0,${.10 + .3 * hash(i, 17)})` : `rgba(${hash(i, 16) < .5 ? '80,50,18' : '255,240,190'},${.05 + .17 * hash(i, 17)})`; g.lineWidth = .8 + 2.2 * hash(i, 18) ** 4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l / 2, y + Math.sin(a) * l / 2 + 8 * hash(i, 19), x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  // dark in the corners between plate and enamel
+  FIRMS.forEach((f, i) => { const x = ((COL(i) - PX) / W + .5) * w, y = (.5 - (ROW(i) - PY) / H) * h; for (const [dy, rx, ry] of [[-.018, .043, .037], [.041, .022, .022]]) { const X = x, Y = y + dy / H * h, R = rx / W * w; g.save(); g.translate(X, Y); g.scale(1, ry / rx); const e = g.createRadialGradient(0, 0, R * .6, 0, 0, R * 1.35); e.addColorStop(0, rough ? 'rgba(0,200,0,.8)' : 'rgba(58,34,10,.72)'); e.addColorStop(1, rough ? 'rgba(0,200,0,0)' : 'rgba(58,34,10,0)'); g.fillStyle = e; g.fillRect(-R * 1.4, -R * 1.4, R * 2.8, R * 2.8); g.restore(); } });
+  g.strokeStyle = rough ? 'rgba(0,230,0,.9)' : 'rgba(60,36,12,.85)'; g.lineWidth = 7; g.beginPath(); g.roundRect(64, 64, w - 128, h - 128, 60); g.stroke(); g.strokeStyle = rough ? 'rgba(0,40,0,.6)' : 'rgba(255,236,180,.6)'; g.lineWidth = 3; g.beginPath(); g.roundRect(70, 70, w - 128, h - 128, 60); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 16; if (!rough) t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+/** The enamel plate of one firm. */
+async function enamel(id) { const c = document.createElement('canvas'); c.width = 640; c.height = 520; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#f7f3e8'; g.fillRect(0, 0, 640, 520); if (id === 'amazon') mark(g, 'amazon', 320, 268, 520, '#18202a', '#ff9a1f'); else if (id) { const i = await new Promise((ok, no) => { const q = new Image(); q.onload = () => ok(q); q.onerror = no; q.src = `./data/logos/${id}.webp`; }); g.save(); g.beginPath(); g.roundRect(120, 60, 400, 400, 84); g.clip(); g.drawImage(i, 120, 60, 400, 400); g.restore(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; }
+
+export async function panel(L, S) {
+  const back = alone(), scene = new THREE.Scene(), P = new Place('bell-panel'); scene.background = new THREE.Color(.012, .018, .045); const [street, stone, stoneH, G] = await Promise.all([picture('./data/proto/street.webp'), picture('./data/tx-ashlar.webp'), picture('./data/tx-ashlar-h.webp', false), guest(scene)]);
+  scene.add(plate(street, 27.2, 26.2, -9.9, 4.2, -26, { k: .8, lamp: 9 }));
+  // the jamb of the portal: ashlar with a rounded edge and a carved roll beside it
+  for (const t of [stone, stoneH]) t.wrapS = t.wrapT = THREE.RepeatWrapping; const sm = new THREE.MeshStandardMaterial({ map: stone, bumpMap: stoneH, bumpScale: 3, roughness: .92, color: 0xe9d8ba }), wall = (w, h, d, r, x, y, z) => { const g = rbox(w, h, d, r, 0xffffff), p = g.attributes.position, n = g.attributes.normal, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const side = Math.abs(n.getX(i)) > .7; u[i * 2] = ((side ? p.getZ(i) : p.getX(i)) + x) / 1.7 + .13; u[i * 2 + 1] = (p.getY(i) + y) / 1.7; } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); const m = new THREE.Mesh(g, sm); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
+  wall(1.6, 3.4, .5, .014, .60, 1.5, -.25); wall(.045, 3.4, .5, .016, -.226, 1.5, -.29); wall(.7, 3.4, .05, .012, 1.0, 1.5, .012);
+  // the brass
+  const bm = new THREE.MeshPhysicalMaterial({ map: polish('map'), roughnessMap: polish('rough'), roughness: 1, metalness: 1, clearcoat: .15, clearcoatRoughness: .3 }), plain = new THREE.MeshStandardMaterial({ color: 0xd2a653, roughness: .3, metalness: 1 }), body = new THREE.Mesh(rbox(W, H, FACE, .012, 0xffffff), bm); { const p = body.geometry.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { u[i * 2] = p.getX(i) / W + .5; u[i * 2 + 1] = p.getY(i) / H + .5; } body.geometry.setAttribute('uv', new THREE.BufferAttribute(u, 2)); } body.position.set(PX, PY, FACE / 2); body.castShadow = body.receiveShadow = true; scene.add(body);
+  const add = (g, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; scene.add(q); return q; };
+  const HOOD = PY + H / 2 + .017; add(rbox(W + .05, .016, .085, .006, 0xffffff), plain, PX, HOOD, .040); add(rbox(W + .02, .012, .012, .004, 0xffffff), plain, PX, HOOD - .012, .070); const tube = new THREE.MeshBasicMaterial({ color: new THREE.Color(7, 4.6, 2.3) }); add(rod([PX - .21, 0, 0], [PX + .21, 0, 0], .0035, 0xffffff), tube, 0, HOOD - .014, .058).castShadow = false; // a hood with a thin lamp under it
+  for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const s = add(new THREE.SphereGeometry(.0062, 24, 12).scale(1, 1, .45), plain, PX + sx * (W / 2 - .0165), PY + sy * (H / 2 - .0165), FACE); s.rotation.z = hash(sx + 2, sy + 4) * 3; const k = add(new THREE.BoxGeometry(.011, .0014, .002), new THREE.MeshStandardMaterial({ color: 0x3a2610, roughness: .8 }), s.position.x, s.position.y, FACE + .0024); k.rotation.z = s.rotation.z; }
+  const ivory = new THREE.MeshPhysicalMaterial({ color: 0xf3e8cf, roughness: .25, clearcoat: .8, emissive: 0xffb45a, emissiveIntensity: .35 }), dark = new THREE.MeshStandardMaterial({ color: 0x1b140c, roughness: .5, metalness: .4 }), warm = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 1.9, .75) }), green = new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, 6.2, 1.9) }), mint = new THREE.MeshPhysicalMaterial({ color: 0xeefbe8, roughness: .25, clearcoat: .8, emissive: 0x38ff90, emissiveIntensity: .55 });
+  let bell = null; await Promise.all(FIRMS.map(async (id, i) => {
+    const x = COL(i), y = ROW(i), py = y + .018, by = y - .041; add(rbox(.076, .063, .008, .005, 0xffffff), plain, x, py, FACE + .002); const f = add(new THREE.PlaneGeometry(.0665, .054), new THREE.MeshPhysicalMaterial({ map: await enamel(id), roughness: .32, clearcoat: .6, clearcoatRoughness: .12, emissive: 0xffffff, emissiveMap: null, emissiveIntensity: 0 }), x, py, FACE + .0063); f.castShadow = false;
+    const on = id === 'amazon'; add(new THREE.CylinderGeometry(.0185, .0195, .007, 48).rotateX(Math.PI / 2), plain, x, by, FACE + .002); add(new THREE.CylinderGeometry(.0162, .0162, .008, 48).rotateX(Math.PI / 2), dark, x, by, FACE + .0022); const r = add(new THREE.TorusGeometry(.0136, on ? .0021 : .0014, 14, 64), on ? green : warm, x, by, FACE + .0066); r.castShadow = false; add(new THREE.SphereGeometry(.0108, 40, 20).scale(1, 1, .5), on ? mint : ivory, x, by, FACE + .0055); if (on) bell = V(x, by, FACE + .011);
+  }));
+  const glow = new THREE.PointLight(0x3dff94, .035, .5, 2); glow.position.copy(bell).add(V(0, 0, .018)); scene.add(glow);
+  // light: the last blue of the sky, a lantern over the door, the strip under the hood, a lamp in the street behind his sleeve
+  scene.add(new THREE.HemisphereLight(0x6f90dc, 0x4a3a34, .85)); spot(scene, 0xffb468, 7, [1.1, 2.9, 1.5], [.1, 1.45, 0], .5, 0, .8, true); for (const x of [-.2, -.07, .07, .2]) spot(scene, 0xffcf8e, .075, [PX + x, HOOD + .01, .17], [PX + x, PY - .12, 0], 1.0, 1.2, 1); spot(scene, 0xff9c4a, 9, [-2.2, 2.3, -1.6], [-.25, 1.4, .3], .5, 0, .8); spot(scene, 0x7ea2ff, 3, [-2.0, 2.2, 1.6], [-.1, 1.45, .1], .6, 0, .8);
+  spot(scene, 0xffd9a8, 2.2, [-.25, 2.05, .75], [-.12, 1.36, .06], .22, 0, .9); // on the glove
+  const env = mirrored(L.renderer, [[0, 0, 0, 60, 40, 60, [.030, .045, .10]], [0, -8, 0, 58, .5, 58, [.05, .036, .024]], [-9, 3, 9, 1.4, 1.4, 1.4, [30, 17, 7]], [6, 4, 10, 5, 1.0, .5, [6, 3.6, 1.7]], [-4, 1.2, 13, 7, 3, .5, [.8, .52, .28]], [11, 1, 6, .5, 5, 4, [.5, .3, .16]], [-13, 1, -4, 1, 1, 1, [26, 15, 6]], [0, 13, 8, 18, .5, 10, [.16, .24, .5]]]); scene.environment = env.texture; scene.environmentIntensity = 1;
+  const bird = new Pigeon(scene); bird.role(S.play.bird);
+  return { scene, dispose() { back(); env.dispose(); scene.clear(); }, arrange(t, cam) {
+    const Q = S.play, root = V(Q.at[0], 0, Q.at[1]), y = -Q.yaw * Math.PI / 180, inv = E(0, y, 0).invert(), own = p => p.clone().sub(root).applyQuaternion(inv), dir = d => V(...d).applyQuaternion(inv), W0 = walk(0, () => [0, 0, 0], .5); W0.handR = press('R', own(bell.clone().add(V(...Q.gap))), dir(Q.finger), dir(Q.palm), dir(Q.elbow)); W0.head = E(-.05, .1, 0); G.place(W0, root.x, 0, root.z, Q.yaw * Math.PI / 180, t, 0); G.sharp(cam, L.film.print.H);
+    const b = Q.bird; bird.set({ x: b.at[0], y: HOOD + (b.up ?? .002) + STAND * (b.size ?? 1), z: b.at[1], yaw: b.yaw * Math.PI / 180, pitch: 0, lean: 0, v: 0, t });
+  } };
+}
