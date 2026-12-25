@@ -1,10 +1,10 @@
 // Builds the Sagrada Família as it stands in December 2026 and writes public/data/m/sagrada_<piece>.bin, sagrada_mid.bin and sagrada_far.bin.
-//   node tools/sagrada_bake.mjs [--quick] [--only piece,piece]       about a minute
+//   node tools/sagrada_bake.mjs [--quick] [--only piece,piece]       one to three minutes
 // Frame: x along the nave to the Glory front (south-east), z to the Passion front (south-west), 0,0 under the tower of Jesus, y = 0 the floor of
 // the temple, 34.85 m above the sea. Plan and heights are measured in the laser scan of the ICGC (LiDAR Territorial, 2021-2023, CC BY 4.0);
 // what was built after the scan (Jesus, Matthew, John, the cross) follows the published 172.5, 135 and 17 x 13.5 m and photographs of 2026.
 import fs from 'node:fs'; import path from 'node:path'; import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js';
-import { Bench, K, PI, TAU, clamp, lerp, smooth, hash, noise, curve, arch, sculpt, rcone, slab, ell, smin, ready, shrink, weld, thin, shade, pack } from './sagrada_mesh.mjs'; import { figure, beast, clump, drip } from './sagrada_figures.mjs';
+import { Bench, K, TAU, lerp, hash, ready, shrink, weld, thin, shade, pack } from './sagrada_mesh.mjs'; import { figure, beast, clump, drip } from './sagrada_figures.mjs';
 import { nativity } from './sagrada_nativity.mjs'; import { passion } from './sagrada_passion.mjs'; import { towers } from './sagrada_towers.mjs'; import { body } from './sagrada_body.mjs';
 const ROOT = path.join(import.meta.dirname, '..'), OUT = path.join(ROOT, 'public/data/m'), quick = process.argv.includes('--quick'), only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 await ready; const LETTERS = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'sagrada_letters.json'))), F = n => new FontLoader().parse(LETTERS[n]), serif = F('serif'), sans = F('sans');
@@ -28,10 +28,10 @@ function kit(L) {
 const build = L => { const k = kit(L); nativity(k); passion(k); towers(k); body(k); return k.b.pieces; };
 
 const t0 = Date.now(), say = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ...a), T = g => g.i.length / 3;
-const near = {}; for (const [n, o] of Object.entries(build(0))) if (o.p.length) near[n] = weld(o); const MAX = { nat: 78000, natF: 66000, natT: 46000, pas: 30000, pasF: 54000, pasT: 46000, centre: 45000, body: 36000, court: 26000, site: 15000 }; say('near built', Object.entries(near).map(([n, g]) => `${n} ${T(g)}`).join(', '));
+const near = {}; for (const [n, o] of Object.entries(build(0))) if (o.p.length) near[n] = weld(o); const MAX = { nat: 74000, natF: 62000, natT: 44800, pas: 29500, pasF: 50000, pasT: 44800, centre: 45000, body: 34000, court: 26000, site: 15000 }; say('near built', Object.entries(near).map(([n, g]) => `${n} ${T(g)}`).join(', '));
 for (const n in near) if (MAX[n] && T(near[n]) > MAX[n]) for (const e of [.05, .1, .2]) if (T(near[n]) > MAX[n] * 1.02) near[n] = thin(near[n], MAX[n], e); const cast = Object.values(near); await shade(cast, cast); say('near shaded', cast.reduce((s, g) => s + T(g), 0), 'triangles:', Object.entries(near).map(([n, g]) => `${n} ${T(g)}`).join(', '));
 const join = P => { const o = { p: [], n: [], c: [], k: [] }; for (const q of Object.values(P)) for (const a in o) for (let i = 0; i < q[a].length; i++) o[a].push(q[a][i]); return o; };
-const mids = {}; for (const [n, o] of Object.entries(build(1))) if (o.p.length) mids[n] = weld(o); say('middle built', Object.entries(mids).map(([n, g]) => `${n} ${T(g)}`).join(', ')); const all = Object.values(mids).reduce((s, g) => s + T(g), 0); for (const n in mids) mids[n] = thin(mids[n], Math.round(T(mids[n]) * Math.min(1, 25000 / all)), .6); await shade(Object.values(mids), Object.values(mids)); say('middle', Object.values(mids).reduce((s, g) => s + T(g), 0));
+const mids = {}; for (const [n, o] of Object.entries(build(1))) if (o.p.length) mids[n] = weld(o); say('middle built', Object.entries(mids).map(([n, g]) => `${n} ${T(g)}`).join(', ')); const all = Object.values(mids).reduce((s, g) => s + T(g), 0); const whole = T(mids.centre); for (const n in mids) if (n !== 'centre') mids[n] = thin(mids[n], Math.floor(T(mids[n]) * Math.min(1, (24980 - whole) / (all - whole))), .6); // the six middle towers are the skyline: they stay whole await shade(Object.values(mids), Object.values(mids)); say('middle', Object.values(mids).reduce((s, g) => s + T(g), 0));
 let far = weld(join(build(2))); say('far built', T(far)); far = thin(far, 4000, 1.2); await shade([far], [far]); say('far', T(far));
 fs.mkdirSync(OUT, { recursive: true }); let kb = 0; const save = (n, p) => { const a = pack(p); fs.writeFileSync(path.join(OUT, `sagrada_${n}.bin`), a); kb += a.length / 1024; };
 for (const n in near) if (!only || only.includes(n)) save(n, { [n]: near[n] }); save('mid', mids); save('far', { far }); say('written', Math.round(kb), 'KB'); process.exit();
