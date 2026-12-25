@@ -134,7 +134,7 @@
    },
    "stairs": {
     "who": "a",
-    "say": "Six bags, fourth floor. That is a farmer's walk. It is in the exercise library. You could log it.",
+    "say": "Six bags, fifth floor. That is a farmer's walk. It is in the exercise library. You could log it.",
     "do": "nod",
     "shot": "close"
    },

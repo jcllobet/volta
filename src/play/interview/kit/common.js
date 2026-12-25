@@ -36,7 +36,7 @@ export const COMMON = {
       two: { who: 'a', say: 'Last month it was three people. All three were very relieved.', do: 'laugh', shot: 'close' },
       red: { who: 'b', say: '... Some time I would like to go through my own week with you. With a red pen.', do: 'think', shot: 'close' },
       folder: { who: 'b', say: 'I am well organised. I have a folder for the things that went wrong. It is in its second volume.', do: 'coffee', shot: 'close' },
-      printer: { who: 'a', say: 'Ours only prints on the ground floor. We are on the fourth. One stays fit.', do: 'laugh', shot: 'close' } } },
+      printer: { who: 'a', say: 'Ours stands two storeys away from everybody who uses it. One stays fit.', do: 'laugh', shot: 'close' } } },
     { goal: { text: 'Give them a date, not a "soon"', flag: 'date' }, nodes: {
       q: { who: 'a', say: 'Monday, nine o\'clock. "{duty1}", and at the same time: "{duty2}". Both for today. You have one morning, and I am not going to help you.', do: 'write', shot: 'board', seconds: 18, options: [
         { text: 'Which of the two is somebody waiting for? That one first. The other gets a new date, and it gets it now.', tone: 'honest', add: { craft: 8, fit: 2 }, sets: 'date', then: 'date' },
@@ -116,7 +116,7 @@ export const COMMON = {
     { goal: { text: 'Say a number before they do', flag: 'number' }, nodes: {
       q: { who: 'a', say: 'Money. I do not like this part either. What do you think we are going to offer you? Say a number, and look at our faces.', do: 'lean', shot: 'two', options: [
         { text: 'I say the number I want, once, and then I stop talking.', tone: 'bold', add: { nerve: 9 }, sets: 'number', then: 'quiet' },
-        { text: 'First tell me the range that you wrote down upstairs. Then I will tell you where I am in it.', tone: 'honest', add: { nerve: 6, fit: 4 }, sets: 'number', then: 'range' },
+        { text: 'First tell me the range that you wrote down before I came. Then I will tell you where I am in it.', tone: 'honest', add: { nerve: 6, fit: 4 }, sets: 'number', then: 'range' },
         { text: 'Money is not so important to me.', tone: 'safe', add: { nerve: -8 }, then: 'poor' },
         { text: 'The number plus the menu of the day, for life.', tone: 'funny', add: { fit: 5, nerve: 2 }, sets: 'laughed', then: 'menu' }] },
       quiet: { who: 'b', say: '... {A} always loses this one. {AHe} starts talking after four seconds. Look. Now.', do: 'laugh', shot: 'two' },
