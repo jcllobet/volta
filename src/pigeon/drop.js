@@ -20,15 +20,18 @@ function splash(seed) {
 }
 const soup = () => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .32, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); m.name = 'splash'; return m; };
 
+const BEND = .4; // how round a head is under a splash of size 1
+/** The same splash, bent over a head. */
+const bent = g => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), a = r / BEND, h = BEND + p.getY(i), k = r ? Math.sin(a) * h / r : 0; p.setXYZ(i, x * k, Math.cos(a) * h - BEND, z * k); } g.computeVertexNormals(); return g; };
 /** All splashes that lie about, and those that ride along on somebody. */
 export class Marks {
   constructor(scene, max = 60) {
-    this.max = max; this.k = 0; this.moving = []; const m = soup(); this.sets = Array.from({ length: SHAPES }, (_, i) => { const q = new THREE.InstancedMesh(splash(i + 1), m, max); q.name = 'splash-' + i; q.count = max; q.frustumCulled = false; q.receiveShadow = true; for (let j = 0; j < max; j++) q.setMatrixAt(j, NONE); q.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(q); return q; });
+    this.max = max; this.k = 0; this.moving = []; const m = soup(); this.sets = Array.from({ length: SHAPES + 2 }, (_, i) => { const q = new THREE.InstancedMesh(i < SHAPES ? splash(i + 1) : bent(splash(i + 1)), m, max); q.name = 'splash-' + i; q.count = max; q.frustumCulled = false; q.receiveShadow = true; for (let j = 0; j < max; j++) q.setMatrixAt(j, NONE); q.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(q); return q; });
     this.M = new THREE.Matrix4(); this.N = new THREE.Matrix4(); this.C = new THREE.Color(); this.Q = new THREE.Quaternion(); this.P = new THREE.Vector3(); this.S = new THREE.Vector3(); this.U = new THREE.Vector3(0, 1, 0);
   }
-  /** Lays a splash. at: Vector3, normal: Vector3, size in metres across; on: fn(matrix) that says where the thing it sticks to is now, or false once it is gone. */
-  lay(at, normal, size, hex = 0xf6f4ec, on = null) {
-    const k = this.k++, set = this.sets[k % SHAPES], i = Math.floor(k / SHAPES) % this.max; this.moving = this.moving.filter(m => m.set !== set || m.i !== i); this.Q.setFromUnitVectors(this.U, normal).multiply(new THREE.Quaternion().setFromAxisAngle(this.U, hash(k, 3) * 6.283)); const mark = { set, i, on, local: null, size, t: 0, at: at.clone(), q: this.Q.clone() };
+  /** Lays a splash. at: Vector3, normal: Vector3, size in metres across; on: fn(matrix) that says where the thing it sticks to is now, or false once it is gone; round: bent over a head. */
+  lay(at, normal, size, hex = 0xf6f4ec, on = null, round = false) {
+    const k = this.k++, n = this.used ||= this.sets.map(() => 0), j = round ? SHAPES + k % 2 : k % SHAPES, set = this.sets[j], i = n[j]++ % this.max; this.moving = this.moving.filter(m => m.set !== set || m.i !== i); this.Q.setFromUnitVectors(this.U, normal).multiply(new THREE.Quaternion().setFromAxisAngle(this.U, hash(k, 3) * 6.283)); const mark = { set, i, on, local: null, size, t: 0, at: at.clone(), q: this.Q.clone() };
     set.setColorAt(i, this.C.set(hex)); set.instanceColor.needsUpdate = true; if (on) { if (on(this.M) === false) return null; mark.local = this.N.copy(this.M).invert().clone(); this.moving.push(mark); } this.fresh = this.fresh || []; this.fresh.push(mark); this.put(mark, .3); return mark;
   }
   put(m, k) { this.M.compose(m.at, m.q, this.S.setScalar(Math.max(1e-4, m.size * k))); if (m.local) { this.M.premultiply(m.local); if (m.on(this.N) === false) return this.wipe(m); this.M.premultiply(this.N); } m.set.setMatrixAt(m.i, this.M); m.set.instanceMatrix.needsUpdate = true; }
