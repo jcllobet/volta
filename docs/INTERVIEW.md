@@ -8,16 +8,20 @@ A job interview is played as a small film: a script of nodes, people at a table,
 | `src/play/interview/rules.js` | The rules: meters, memory, tasks, verdict; the checker; runs without a picture |
 | `src/play/interview/engine.js` | `play(companyId)`: the whole film from the door to the big words |
 | `room.js`, `sets.js` | The five rooms; street door, stairs, reception, bar, terrace |
+| `view.js`, `public/data/skyline.json` | The city outside the window: 9,000 real houses as seen from the 22@ (made by `tools/skyline.mjs`) |
 | `actors.js`, `camera.js`, `ui.js`, `score.js` | People, shots and lens, words and choices, sound |
+| `after.js`, `progress.js` | Afterwards: greetings in the street, the bag on the handlebars; what is remembered in the browser |
 | `src/play/interview/people.js` | `REAL`: the one switch between real and made-up names |
 | `tools/interview.mjs`, `tools/interview.html` | Checks, reads, photographs and plays a script |
+| `tools/interview-play.mjs` | Plays a script in the browser with keys alone or `--pad`; frames a second, memory after leaving |
+| `tools/interview-test.mjs` | Tests of the rules, the checker, the switch and all scripts; no browser |
 
 ## Try a script
 
     node tools/interview.mjs <script>                 mistakes, dead ends, nodes nobody reaches, share of blind players hired (aim: 25 to 45 %)
     node tools/interview.mjs <script> --read --seed 3 one way through as text; --tone honest,bold prefers those answers
     node tools/interview.mjs <script> --serve         prints an address where you can play it (&from=node begins there)
-    node tools/interview.mjs <script> --shots a,b     photographs nodes into work/interview/<script>/ (--shots all; also door, title, reception, bar, passed, failed, desk)
+    node tools/interview.mjs <script> --shots a,b     photographs nodes into work/interview/<script>/ (--shots all; also title door lift reception bar mate contract passed failed desk; with --dream also roof city)
 
 `<script>` is a name in `src/play/interview/scripts/` or a path. Code 1 means something is wrong.
 
@@ -33,7 +37,8 @@ export default {
   receptionist: { cast, name },                                     // optional
   goals: [{ text: 'Do not say synergy', flag: '!synergy' }],        // shown at the start, ticked at the end; '!' = must not have happened
   hints: [{ id: 'knows_lift', where: 'poster' | 'demo' | 'desk' | 'bar', text }],   // what somebody prepared finds out before; each opens options with secret: 'knows_lift'
-  start: 'hello', pass: { total: 60, floor: 35 },
+  start: 'hello',                                                   // or a list: another beginning at each try
+  pass: { total: 60, floor: 35 },
   nodes: { ... }, ends: { ... }, dream: { ... },
 }
 ```
@@ -54,6 +59,8 @@ export default {
 | `seconds`, `late`, `lateAdd` | a clock on the choice; where silence leads (default: like the last option, nerve -8; the flag `silent` is set) |
 | `task` | instead of options, see below |
 | `end: 'hired'` or `'failed'`, `why` | ends the interview there and then, whatever the meters say |
+
+The engine sets flags too: `lift` or `stairs` (how the player came up), `again` (not the first try), `silent` (let a clock run out).
 
 `needs`: `'flag'`, `'!flag'`, `{ craft: 55 }` (at least), `{ nerve: -40 }` (at most), or a list of these (all). Meters begin at 50 and stay between 0 and 100; steps of 3 to 9 are usual. Hired: the average is `pass.total` or more and no meter is under `pass.floor`.
 
@@ -80,3 +87,19 @@ export default {
 ### Voices
 
 `public/data/voices/int/<company>/<node>.mp3`; words from `says` number k: `<node>.<k>.mp3`; what you say for option k: `<node>-<k>.mp3`. List the names without `.mp3` in `public/data/voices/int/<company>/index.json`. Lines without a file are timed subtitles, and the lips follow the letters.
+
+## In the game
+
+`LDN.A.interview(companyId, { dream })` (in `src/main.js`) puts the city to sleep, uses its renderer and resolves to `{ hired, craft, fit, nerve, total, points, why }`, or `{ hired: false, left: true }` when the player walked out (Esc, B, or "Leave" on a phone). Elsewhere: `setStage({ renderer, host, pause, resume, volume, you, face })`, then `play(companyId)`.
+
+- Events on `src/play/bus.js`: `interview { company, on }`, `hired { company, role, dream, points, people, gift }`, `rejected { company, why }`. Walking out sends neither of the last two and does not count as a try.
+- `dreamOpen()` in `progress.js` is true after three interviews passed; `chooseDream([{ id, name }])` in `engine.js` lets the player pick the company.
+- `face` is `face()` of `src/people/face.js`. With it everybody whose `cast` is not in `src/people/cast.js` appears with a face made for close shots; without it, or when a file is missing, somebody of the street cast takes the part. On leaving the stage calls `face.forget(id)` if there is one: without it every person stays in memory.
+- The notice about founders is shown before the first interview (`NOTICE` in `people.js`; the credits should say it too).
+
+## Good to know
+
+- One place is shown at a time, all with the same number of lights: another number would make every shader compile again at a cut.
+- Bodies need an attribute called `normal`, or three.js shades every triangle flat.
+- The line between the lips is found by itself (`lips()` in `actors.js`): most edges cross the middle of the face there.
+- `explore()` follows all ways at once. When there are too many it draws a fair sample; dropping the rarest instead overstated the hired by 4 to 6 points.
