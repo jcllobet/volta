@@ -6,19 +6,19 @@ She can walk everywhere, go down into every metro and FGC station, tap her card,
 `src/transit/clock.js`. The city's clock is the real time in Barcelona (`Europe/Madrid`), second by second, never faster: a train that takes 90 s takes 90 s.
 - `now()` gives `{ day: 'YYYYMMDD', s }`: the service day and seconds since its midnight. A service day ends about 04:00, so `s` may pass 86400 as in GTFS.
 - `at(day, s)`, `skip(seconds)`, `real()` go to another moment and back; `emit('clock', ...)` tells everybody. Everything that moves by timetable is a pure function of this clock: after a jump all stands where it should.
-- The menu's times of day are places on this clock: `Now` (standard), morning 08:30, noon 12:30, golden hour, night 22:00, always today's date. Light and rain follow it.
+- The menu's times of day are places on this clock (`go(place)`): `Now` (standard), morning 08:30, noon 12:30, golden hour (40 minutes before the real sunset), night 22:00, always today's date. The light follows it and the true sun of that day (`src/play/day.js`).
 - Waiting is no fun: on a platform or at a stop a key brings the next departure near (`skip` to 20 s before it, with a short fade). When nothing runs, the sign says when the first one goes, and the same key goes there.
 - The hire meter of the bike keeps its own compressed hours (1 s = 30 s); it no longer shows the time of day.
 
 ## The data: `public/data/transit/`, made by `tools/transit.py`
-From the GTFS files of TMB, AMB and FGC and from OpenStreetMap; packed as the other data. Never shown in one file: rails 60 kB, buses 200 kB, each station on its own.
+From the GTFS files of TMB, AMB and FGC and from OpenStreetMap; packed as the other data. Never shown in one file; zipped: net 160 kB, rails 40, tracks 125, buses 190, their ways 195, each station on its own. How the numbers are packed and how to renew them: `docs/TIMETABLE.md`. Read them through `src/transit/timetable.js`, not by hand.
 - `net.json`: lines `{ id: 'L3', op: 'tmb' | 'fgc' | 'amb', kind: 'metro' | 'rail' | 'funicular' | 'bus', name, color, text, stock }`; stops `{ id, name, x, z, y, station?, heading }` in game metres, `y` true metres above the sea of the platform edge (rails) or of the ground; stations `{ id: 'liceu', name, lines, x, z, inside }`, `inside: false` beyond the city's edge; entrances `{ id, station, x, z, yaw, street, kind }`; feeds with name, date of the data and licence, for the credits.
 - `rail.json`, `bus.json`: stop lists, run profiles (seconds from the first departure to each arrival and departure), departures of each pattern by service, services by date. Days outside the feed take the same weekday of its last full week.
-- `track.json`: for each line and direction the real centre line of its own track, `[x, z, y]` every 10 m or finer in curves, with the metre at which each stop stands, and what surrounds it: `tube`, `box`, `open`, `viaduct`, `cutting`. Depth: ground (`H`) less the known depth of each station, joined with real gradients (metro at most 45 in 1000).
+- `track.json`: for each line and direction the real centre line of its own track, `[x, z, y]` every 10 m or finer in curves, with the metre at which each stop stands, and what surrounds it: `tube`, `box`, `open`, `viaduct`, `cutting`. Depth: ground (`H`) less the known depth of each station, joined with real gradients (metro 45 in 1000, a little more for a few metres where a line changes floors). `y` of a track is the top of the rail; the platform is 1.05 m higher. L9 and L10 have two floors 5.5 m apart in one tube. `path(pattern)` and `track(i)` give it unpacked, `point(way, m)` a place on it.
 - `stations/<id>.json`: see "A station" below.
 
 ## Who is where: `src/transit/timetable.js`
-- `await net()`; `runs(clock, filter?)` gives `[{ id, line, dir, headsign, to, m, v, stop?, open, next: [{ stop, s }], pattern }]`: every vehicle under way, `m` metres along its track with real acceleration (metro 1.0, brakes 1.0, FGC .9, bus 1.1 m/s2), `open` 0..1 how far its doors stand open, `stop` while it stands. The same id for the same trip on every computer.
+- `await net()`; `runs(clock, filter?)` gives `[{ id, line, dir, headsign, to, m, v, stop?, open, next: [{ stop, s }], pattern }]`: every vehicle under way, `m` metres along its track with real acceleration (metro 1.0, brakes 1.0, FGC .9, bus 1.1 m/s2), `open` 0..1 how far its doors stand open, `stop` while it stands. The same id for the same trip on every computer, and the same object in every frame. `T.ground` must be given `H` by whoever wants buses at their true height.
 - `departures(stopOrStation, clock, n)` for boards; `place(run, back = 0)` gives `{ x, z, y, yaw, pitch }` of a point `back` metres behind its front.
 - No frame may take more than .3 ms for this. No drawing here, and no three.js: it runs in tests and in a worker.
 
@@ -71,7 +71,7 @@ The survey writes the facts (`work/transit/facts/<id>.json`), the kit builds fro
 | Part | Files |
 |---|---|
 | CORE | `src/transit/{index,below,floor,card,entrance}.js`, `src/transit/kit/`, movement in `src/play/foot.js` |
-| TIME | `tools/transit.py`, `public/data/transit/`, `src/transit/{clock,timetable,live}.js`, the line on the map |
+| TIME | `tools/transit*.py`, `tools/transit-check.mjs`, `public/data/transit/`, `src/transit/{clock,timetable,live,live-air}.js`, `src/play/day.js`, the line on the map |
 | TRAINS | `src/transit/{trains,tunnel,ride}.js`, `src/transit/stock/` |
 | BUSES | `src/transit/{buses,busride}.js`, `src/transit/bus/`, buses in `src/traffic.js`, `src/models/parada_bus.js` |
 | WALK | how a walk begins and ends (`src/play/walk.js`, the menu, the first screen), `src/play/edge.js` (the city's edge), `src/play/spawn.js` |

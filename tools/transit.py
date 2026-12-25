@@ -22,7 +22,8 @@ RAIL = {
     'S8': ((5721388, 5721389), 'rail', 90, 'fgc213', 80), 'S9': ((8033204, 8033203), 'rail', 90, 'fgc213', 80), 'R5': ((5724846, 5724847), 'rail', 90, 'fgc213', 80), 'R50': ((5724848, 5724849), 'rail', 90, 'fgc213', 80),
     'R53': ((5724846, 5724847), 'rail', 90, 'fgc213', 80), 'R6': ((5723836, 5723837), 'rail', 90, 'fgc213', 80), 'R60': ((5724703, 5724704), 'rail', 90, 'fgc213', 80), 'R63': ((5723836, 5723837), 'rail', 90, 'fgc213', 80),
     'FV': ((7910448, 7910449), 'funicular', 20, 'funicular-vallvidrera', 13)}
-SAME = {'placa-catalunya': 'catalunya', 'placa-espanya': 'espanya'}  # one station of two companies
+SAME = {'placa-catalunya': 'catalunya', 'placa-espanya': 'espanya',  # one station of two companies
+        'av-tibidabo': 'avinguda-tibidabo', 'pl-molina': 'placa-molina', 'parallel': 'paral-lel', 'l-hospitalet-av-carrilet': 'lhospitalet-av-carrilet', 'vallbona-d-anoia': 'vallbona-danoia'}  # as the surveyors' files are called
 BOX = (-6200, -9150, 5250, 8150)  # a bus line that never comes into it is left out
 sec = lambda s: (lambda a: int(a[0]) * 3600 + int(a[1]) * 60 + int(a[2]))(s.split(':'))
 rows = lambda z, n: csv.DictReader(io.TextIOWrapper(z.open(n), 'utf-8-sig')) if n in z.namelist() else []
@@ -310,7 +311,7 @@ upper = lambda line, d: (d == 0) != (line == 'L10S')  # the direction taken to r
 
 def heights(R, tr, known, stacked):
     """The height of all rails at once: least squares over every point, with the bounds that hold it: level platforms, gradients, earth above a tube, one line above the other.
-       known: {point of a stop: metres of its platform under the street}; stacked: the pairs (track, track) that lie one above the other from metre to metre."""
+       known: {(relation, stop): (height of the street or None, metres of its platform under it)}; stacked: the pairs (track, track) that lie one above the other from metre to metre."""
     import numpy as np
     from scipy import sparse
     from scipy.sparse.linalg import splu
@@ -346,6 +347,9 @@ def heights(R, tr, known, stacked):
             k = (r[i], r[i + 1])
             if k in done: continue
             done.add(k); h = m[i + 1] - m[i]; w = 160. / max(3., h); low([(r[i + 1], 1.), (r[i], -1.)], -t['steep'] * h, w); low([(r[i], 1.), (r[i + 1], -1.)], -t['steep'] * h, w)
+        shallow = []
+        for j, c in t['mid'].items():
+            d = known.get((t['rel'], j)); d and d[1] < 6 and shallow.append((c - R.pieces[t['tail']]['at'][-1], d[1] + .7))
         for i in range(n):
             q = r[i]
             if q in done: continue
@@ -354,13 +358,14 @@ def heights(R, tr, known, stacked):
             elif kind[i] == 'viaduct': low([(q, 1.)], g[q] + 5.2, .8); eq([(q, 1.)], g[q] + 7, .08)
             elif kind[i] == 'cutting': low([(q, -1.)], -(g[q] - .5), .6); eq([(q, 1.)], g[q] - 4, .05)
             else:
-                if far > 45: low([(q, -1.)], -(g[q] - 6.2), 2.)
+                cover = min([6.2] + [d + max(0., abs(m[i] - c) - 70) * .03 for c, d in shallow])
+                if far > 45: low([(q, -1.)], -(g[q] - cover), 2.)
                 eq([(q, 1.)], g[q] - 10 - 3 * max(0, -sort[i][1] - 1), .012)
         for j, c in t['mid'].items():
             c -= R.pieces[t['tail']]['at'][-1]; near = [i for i in range(n) if abs(m[i] - c) <= t['length'] / 2 + 8]
             for a, b in zip(near, near[1:]): eq([(r[a], 1.), (r[b], -1.)], 0, 60.)
             i = int(np.argmin(abs(m - c))); d = known.get((t['rel'], j))
-            if kind[i] == 'tube': eq([(r[i], 1.)], g[r[i]] - 1.05 - d if d else g[r[i]] - 10 - 3 * max(0, -sort[i][1] - 1), 4. if d else .25)
+            if kind[i] == 'tube': eq([(r[i], 1.)], (g[r[i]] if d[0] is None else d[0]) - 1.05 - d[1] if d else g[r[i]] - 10 - 3 * max(0, -sort[i][1] - 1), 4. if d else .25)
     # the two tracks of a line, and lines that cross
     P = [(t, i) for t in tr for i in range(len(t['run']))]; cell = defaultdict(list)
     for t, i in P: x, z = ids[t['run'][i]]; cell[int(x // 40), int(z // 40)].append((t, i))
@@ -539,14 +544,16 @@ def main(raw, rails, facts=None, tiles=None):
         t['pieces'] = R.lay([named[t['rel']][0][0]] + [n for q in named[t['rel']] for n in q[1:]], halts); far_ = t['length'] / 2 + 80  # behind the ends the rails go on
         for name, nodes in (('tail', named[t['rel']][0][::-1]), ('head', named[t['rel']][-1])): P, k = R.beyond(nodes, far_, None); t[name] = len(R.pieces); R.pieces.append(dict(a=None, b=None, **even(P, k)))
     for p in R.pieces: p['at'] = [0.]; [p['at'].append(p['at'][-1] + math.dist(a, b)) for a, b in zip(p['xz'], p['xz'][1:])]
-    known = {}
+    known, doors = {}, defaultdict(list)
+    for e in tmb.entrances: doors[slug(tidy(tmb.S[e['parent_station']]['stop_name']))].append(e['xz'])
     for t in tr:
         run = [R.pieces[t['tail']]['at'][-1]]
         for i in t['pieces']: run.append(run[-1] + R.pieces[i]['at'][-1])
         t['at'] = middles(R, t, run); t['mid'] = {j: t['at'][j] for j in t['stop']}
         for j, q in t['stop'].items():
-            F = depth.get(stops[q]['station'], {}); d = next((F[k] for l in t['lines'] for k in F if l in k.split(':')[0].split('/') or l.rstrip('NS') in k.split(':')[0].split('/') and l[-1] in 'NS'), None)
-            if d: known[t['rel'], j] = d[0] - (LEVELS if d[1] and upper(t['lines'][0], t['dir']) else 0)
+            F = depth.get(stops[q]['station'], {}); d = next((F[k] for l in t['lines'] for k in F if l in k.split(':')[0].split('/') or l.rstrip('NS') in k.split(':')[0].split('/') and l[-1] in 'NS'), None) or (F.get('L9') if t['lines'][0][:3] == 'L10' else None)
+            if d:  # counted from the street before its doors, which on a hillside is not the ground over the platform
+                door = sorted(G(*e) or 0. for e in doors[stops[q]['station']]); street = door[len(door) // 2] if door else None; known[t['rel'], j] = (street, d[0] - (LEVELS if d[1] and upper(t['lines'][0], t['dir']) else 0))
     def stacked(t, i, o, j, d, xy):
         """How much higher the first of two tracks of one line lies. L1 at Universitat: Hospital de Bellvitge above, Fondo below. L9 and L10: one above the other wherever both stations are."""
         a = t['lines'][0]
