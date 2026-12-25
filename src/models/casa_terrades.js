@@ -14,7 +14,7 @@ export const meta = {
 const BRICK = 0x8f6b55, DARK = 0x6f4c3a, PLINTH = 0xa39378, STONE = 0xc9bb9e, PALE = 0xd9cfb8, GLASS = 0x2b3739, FRAME = 0x33473c, SHUTTER = 0x3f5340, IRON = 0x232426, GOLD = 0xb98f3e, CONE = 0x82483a, GREEN = 0x4a6350, ROOF = 0x6e4a3a, FLOOR = 0x9c6a54;
 const LAMPS = [[-34, .4, 24, 26], [-14, .4, 27, 26], [4, .4, 21, 26], [22, .4, 14, 26], [35, .4, -8, 26], [8, .4, -31, 26], [-20, .4, -14, 26], [-36, .4, 2, 26], [-17, 21, 14, 14]];
 /** the six towers: x, z, compass angle their stone windows look to */
-const SMALL = [[-28.7, 8.3, -1.25], [-2.2, -18, 3.55], [15.9, -18, 2.75], [25, -9, 1.9], [22.7, 3.3, .95]], MAIN = [-20.55, 16.8];
+const SMALL = [[-28.9, 8.5, -1.25], [-2.3, -17.9, 3.55], [15.8, -18, 2.75], [25, -9, 1.9], [22.5, 3.3, .95]], MAIN = [-20.55, 16.8];
 /** the fronts: direction in degrees, wall plane, ends, gables [middle, half width, height, tablet or 0] */
 const FRONTS = [
   { a: 341.6, d: 12.75, u: [-23, 19], g: [[-19.4, 2.4, 25.3], [-15, 2.3, 25.3], [-10.4, 2.1, 25.3], [-2, 4.7, 27.2, 2.7], [6.7, 2.05, 25.3], [11.2, 2.15, 25.3], [15.6, 2.2, 25.3]], bays: [[-14.6, 0], [-1.95, 3.9], [11.4, 0]], win: [-19, -17.2, -10.4, -6.4, 3.6, 6.7, 15.6], pic: 0 },
@@ -166,7 +166,7 @@ export async function build(k, detail) {
     turn('stone', [[r, 20.2], [r + .16, 20.35], [r + .1, 20.5], [r + .1, 21.2], [r + .22, 21.3], [r + .22, 21.42], [r - .1, 21.45]], 32, PALE); const n = far ? 6 : 12, R = r * Math.cos(PI / n) + .02, W = 2 * R * Math.tan(PI / n) + .02;
     for (let i = 0; i < n; i++) on(0, 0, 0, a + i * TAU / n, () => on(0, 0, R, 0, () => { if (!far) carve(W, .66, 0, 20.52, .16, PALE, .2); const o = arch(.86, 1.75, 'round'); wall(rect(0, 21.4, W, 2.35), [o.map(([p, q]) => [p, q + 21.5])], BRICK, 'brick', .3); pane(o, 0, 21.5, -.22); bars(.8, 1.35, 0, 21.5, -.18, 2, 1); if (!far) strip('brick', line(.86, 1.75), .14, 0, .04, 0x9d7a63, 0, 21.5); }));
     turn('brick', [[r, 23.4], [r + .3, 23.75]], 32, DARK); if (!far) for (let i = 0; i < 40; i++) on(0, 0, 0, i / 40 * TAU, () => bx('roof', .2, .14, .3, 0x6a3a2c, 0, 23.72, r + .28));
-    tiled([[2.86, 23.8], [2.38, 24.5], [1.92, 25.5], [1.55, 26.6], [1.16, 28.2], [.8, 30], [.52, 31.6], [.3, 33.3], [.13, 35]], 36, y => y > 32.2 ? GREEN : CONE); turn('metal', [[.2, 34.9], [.22, 35.1], [.1, 35.3]], 8, GREEN); spike(0, 35.2, 0, 5);
+    tiled([[2.86, 23.8], [2.38, 24.5], [1.92, 25.5], [1.55, 26.5], [1.2, 28], [.8, 29.8], [.5, 31.2], [.26, 32.2], [.13, 33]], 36, y => y > 31.2 ? GREEN : CONE); turn('metal', [[.2, 32.9], [.22, 33.1], [.1, 33.3]], 8, GREEN); spike(0, 33.2, 0, 4.4);
   });
   on(MAIN[0], 0, MAIN[1], 0, () => { // the great tower at the corner
     const r = 3, a = .35, w = 2.3, s = Math.asin(w / 2 / r); arc('ashlar', r + .14, -1.2, 5.3, 0, TAU, PLINTH); turn('stone', [[r + .14, 5.2], [r + .3, 5.3], [r + .3, 5.42], [r, 5.5]], 36, STONE);
@@ -181,7 +181,7 @@ export async function build(k, detail) {
     const lozenge = (y, t) => { const q = ((t / TAU * 6) % 1 + 1) % 1, v = (y - 28.6) / 3; return y > 31.6 ? 0x3a3a38 : Math.abs(Math.abs(q - .5) * 2 + Math.abs(v - .5) * 2 - .85) < .15 ? GREEN : Math.abs(q - .5) * 2 + Math.abs(v - .5) * 2 < .25 ? 0x3c3432 : CONE; };
     tiled([[4.38, 27.7], [3.55, 28.2], [2.8, 29], [2.28, 30], [1.95, 31], [1.75, 32.2]], 48, lozenge);
     const o = 8, R = 1.5; turn('stone', [[1.7, 32.1], [1.85, 32.3], [1.7, 32.5], [1.7, 33.3], [1.8, 33.45], [1.45, 33.5]], 24, PALE); for (let i = 0; i < o; i++) on(0, 0, 0, i / o * TAU, () => { carve(1.25, .8, 0, 32.5, 1.72, PALE, .17); glass(0, 33.45, 1, 1.9, 1.3); bars(1, 1.9, 0, 33.45, 1.34, 2, 1); strip('stone', line(.95, 2, 'segment'), .22, 1.2, 1.52, PALE, 0, 33.45); on(0, 0, 0, PI / o, () => { bx('stone', .26, 2.4, .26, PALE, 0, 33.4, R + .06); pin(0, 35.5, R + .1, 2.1); }); pin(0, 35.6, R, 1.5); });
-    turn('stone', [[1.3, 33.4], [1.3, 33.5], [0, 33.5]], 16, STONE); turn('stone', [[1.62, 35.4], [1.7, 35.6], [1.62, 35.9], [1.1, 36]], 16, PALE); tiled([[1.2, 35.8], [1, 36.8], [.76, 38.2], [.52, 39.8], [.28, 41.4], [.13, 42.6]], 24, y => y > 39.4 ? GREEN : CONE); turn('metal', [[.2, 42.5], [.24, 42.8], [.08, 43]], 8, GREEN); spike(0, 42.9, 0, 4.4); if (!far) for (let i = 0; i < 5; i++) ball('metal', .17 - i * .02, 0, 43.6 + i * .55, 0, IRON, 6);
+    turn('stone', [[1.3, 33.4], [1.3, 33.5], [0, 33.5]], 16, STONE); turn('stone', [[1.62, 35.4], [1.7, 35.6], [1.62, 35.9], [1.1, 36]], 16, PALE); tiled([[1.2, 35.8], [.98, 36.5], [.74, 37.4], [.5, 38.5], [.28, 39.4], [.13, 40]], 24, y => y > 38.3 ? GREEN : CONE); turn('metal', [[.2, 39.9], [.24, 40.2], [.08, 40.4]], 8, GREEN); spike(0, 40.3, 0, 4.4); if (!far) for (let i = 0; i < 5; i++) ball('metal', .17 - i * .02, 0, 41 + i * .55, 0, IRON, 6);
   });
 
   // ---------- terrace and what stands on it
