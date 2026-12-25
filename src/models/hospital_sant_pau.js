@@ -34,7 +34,7 @@ export async function build(k, detail) {
   const quad = (slot, a, b, c, d, hex, m) => { tri(slot, a, b, c, hex, m); tri(slot, a, c, d, hex, m); };
   /** box standing on y */
   const bx = (slot, w, h, d, hex, x, y, z) => {
-    if (far && Math.max(w, d) * h < 1.5 || mid && Math.max(w, d) * h < .34) return;
+    if (far && Math.max(w, d) * h < 1.5 || mid && Math.max(w, d) * h < .5) return;
     const a = x - w / 2, b = x + w / 2, e = y + h, f = z - d / 2, g = z + d / 2;
     quad(slot, [a, y, g], [b, y, g], [b, e, g], [a, e, g], hex); quad(slot, [b, y, f], [a, y, f], [a, e, f], [b, e, f], hex); quad(slot, [b, y, g], [b, y, f], [b, e, f], [b, e, g], hex);
     quad(slot, [a, y, f], [a, y, g], [a, e, g], [a, e, f], hex); quad(slot, [a, e, g], [b, e, g], [b, e, f], [a, e, f], hex); quad(slot, [a, y, f], [b, y, f], [b, y, g], [a, y, g], hex);
@@ -57,10 +57,10 @@ export async function build(k, detail) {
   const front = (p, q, inside, f) => { const mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2; let nx = -(q[1] - p[1]), nz = q[0] - p[0]; const l = Math.hypot(nx, nz); if (nx * (mx - inside[0]) + nz * (mz - inside[1]) < 0) { nx = -nx; nz = -nz; } on(mx, 0, mz, Math.atan2(nx, nz), () => f(l)); };
 
   // ---------- parts of a front
-  const arch = (w, h, rise = 'round', n = far ? 3 : mid ? 5 : 10) => k.archPts(w, h, rise, n), line = (w, h, rise) => { const p = arch(w, h, rise); return [...p.slice(1), p[0]]; };
+  const arch = (w, h, rise = 'round', n = far ? 3 : mid ? 4 : 8) => k.archPts(w, h, rise, n), line = (w, h, rise) => { const p = arch(w, h, rise); return [...p.slice(1), p[0]]; };
   /** a moulding along a line on the wall: wid metres outwards, standing from z0 to z1 */
   const strip = (slot, pts, wid, z0, z1, hex, x = 0, y = 0) => {
-    if (far || mid && wid < .2) return;
+    if (far || mid && wid < .24) return;
     const n = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], u = b[0] - a[0], v = b[1] - a[1], l = Math.hypot(u, v) || 1; return [v / l, -u / l]; });
     for (let i = 0; i < pts.length - 1; i++) {
       const p = pts[i], q = pts[i + 1], a = [x + p[0], y + p[1]], b = [x + q[0], y + q[1]], A = [a[0] + n[i][0] * wid, a[1] + n[i][1] * wid], B = [b[0] + n[i + 1][0] * wid, b[1] + n[i + 1][1] * wid];
@@ -74,12 +74,12 @@ export async function build(k, detail) {
     for (let i = 0; i <= nx; i++) { const X = x0 + w * i / nx, e = i % nx ? .03 : .05; quad('metal', [X - e, y, b], [X + e, y, b], [X + e, y + h, b], [X - e, y + h, b], hex); quad('metal', [X + e, y, b], [X + e, y, c], [X + e, y + h, c], [X + e, y + h, b], hex); quad('metal', [X - e, y, c], [X - e, y, b], [X - e, y + h, b], [X - e, y + h, c], hex); }
     for (let j = 0; j <= ny; j++) { const Y = y + (h - .06) * j / ny, e = Y + .06; quad('metal', [x0, Y, b], [x1, Y, b], [x1, e, b], [x0, e, b], hex); quad('metal', [x0, e, b], [x1, e, b], [x1, e, c], [x0, e, c], hex); }
   };
-  const shaft = (r, h, x, y, z, hex = PALE) => turn('stone', [[r * 1.5, 0], [r * 1.5, h * .05], [r, h * .1], [r, h * .82], [r * 1.35, h * .87], [r * 1.8, h * .97], [r * 1.8, h]], 8, hex, x, y, z);
+  const shaft = (r, h, x, y, z, hex = PALE) => turn('stone', [[r * 1.5, 0], [r * 1.5, h * .05], [r, h * .1], [r, h * .82], [r * 1.35, h * .87], [r * 1.8, h]], 6, hex, x, y, z);
   const ball = (slot, r, x, y, z, hex, n = 8) => turn(slot, Array.from({ length: far ? 4 : 7 }, (_, i, m = far ? 3 : 6) => [r * Math.sin(i / m * PI), -r * Math.cos(i / m * PI)]), n, hex, x, y, z);
   /** a statue h metres tall, facing z; wings for angels. Many of them, so the coarser bodies */
   const figure = (h, x, y, z, hex = PALE, wings = false) => {
-    if (far) return bx('stone', h * .28, h, h * .25, hex, x, y, z);
-    const n = Math.round((F[0] + x * 3 + F[1] + y + F[2] * 2) * 10), g = wings ? M.figure('angel', ['stand', 'offer', 'hold'][Math.abs(n) % 3], { h, level: mid || h > 2.4 ? 1 : 2 }) : M.figure(['woman', 'veiled', 'apostle', 'bishop'][Math.abs(n) % 4], ['stand', 'hold', 'pray', 'offer'][Math.abs(n >> 2) % 4], { h, level: mid || h > 2.2 ? 1 : 2 });
+    if (far || mid && !wings) return bx('stone', h * .28, h, h * .25, hex, x, y, z);
+    const n = Math.round((F[0] + x * 3 + F[1] + y + F[2] * 2) * 10), g = wings ? M.figure('angel', ['stand', 'offer', 'hold'][Math.abs(n) % 3], { h, level: mid ? 1 : 2 }) : M.figure(['woman', 'veiled', 'apostle', 'bishop'][Math.abs(n) % 4], ['stand', 'hold', 'pray', 'offer'][Math.abs(n >> 2) % 4], { h, level: mid || h > 2.2 ? 1 : 2 });
     M.tint(g, hex); M.put(g, { at: [x, y, z] }); const [X, Y, Z, c, s] = F; M.put(g, { at: [X, Y, Z], rot: [0, Math.atan2(s, c), 0] }); (S['=stone'] ||= []).push(g);
   };
   /** a field of small glazed stones; f(u, v) gives the colour, u and v from 0 to 1 */
@@ -98,7 +98,7 @@ export async function build(k, detail) {
   const three = (holes, x, y = 18.7) => { for (const i of [-1, 0, 1]) { const X = x + i * .8, p = arch(.56, 1.75, 'pointed'); holes.push(p.map(([a, b]) => [a + X, b + y])); pane(p, X, y, -.36); strip('stone', line(.56, 1.75, 'pointed'), .13, 0, .13, STONE, X, y); } if (!far) for (const i of [-1.5, -.5, .5, 1.5]) shaft(.07, 1.3, x + i * .8, y, .1); bx('stone', 2.8, .2, .3, STONE, x, y - .2, .06); };
   const wall = (w, y0, y1, holes, hex = BRICK) => far ? quad('brick', [-w / 2, y0, 0], [w / 2, y0, 0], [w / 2, y1, 0], [-w / 2, y1, 0], hex) : add('brick', k.plate([[-w / 2, y0], [w / 2, y0], [w / 2, y1], [-w / 2, y1]], .5, hex, holes).translate(0, 0, -.25));
   /** corbel table under the eaves: brick teeth on a stone ledge */
-  const teeth = (w, y) => { bx('stone', w, .2, .24, STONE, 0, y - 1.35, .04); bx('brick', w, .3, .5, DARK, 0, y - .35, .2); if (!far) for (let i = 0, n = Math.round(w / .52); i < n; i++) { const x = -w / 2 + (i + .5) * w / n; bx('brick', .24, .8, .34, i % 2 ? BRICK : DARK, x, y - 1.15, .16); bx('gold', .16, .16, .04, GOLD, x, y - .85, .35); } };
+  const teeth = (w, y) => { bx('stone', w, .2, .24, STONE, 0, y - 1.35, .04); bx('brick', w, .3, .5, DARK, 0, y - .35, .2); if (!far && !mid) for (let i = 0, n = Math.round(w / .52); i < n; i++) { const x = -w / 2 + (i + .5) * w / n; bx('brick', .24, .8, .34, i % 2 ? BRICK : DARK, x, y - 1.15, .16); bx('gold', .16, .16, .04, GOLD, x, y - .85, .35); } };
 
   // ---------- the two arms
   for (const e of [-1, 1]) {
@@ -205,7 +205,7 @@ export async function build(k, detail) {
 
   // ---------- the gates: two round brick towers, pairs of columns, iron between them
   const twin = (x, z, h = 5.4) => { bx('stone', 2, .9, 1.5, PLINTH, x, -.3, z); for (const d of [-.6, .6]) turn('brick', [[.36, .6], [.36, h - 1.6]], 10, BRICK, x + d, 0, z); bx('stone', 2.1, .3, 1.3, STONE, x, h - 1.65, z); turn('brick', [[1, h - 1.4], [.7, h - .4]], 4, BRICK, x, 0, z); add('stone', k.plate([[0, -.6], [.6, 0], [0, .6], [-.6, 0]], .3, PALE, [], .04).translate(x, h - .9, z + .75)); turn('stone', [[.7, h - .4], [1, h - .1], [.9, h + .1], [.3, h + .15], [.36, h + .6], [0, h + .95]], 8, STONE, x, 0, z); };
-  const rail = (a, b, h = 2.9) => front(a, b, [X0, -20], w => { bx('stone', w, .55, .5, PLINTH, 0, -.3, 0); for (const y of [.5, h - .5]) bx('metal', w, .07, .06, IRON, 0, y, 0); if (far) return; for (let i = 0, n = Math.round(w / .21); i < n; i++) { const x = -w / 2 + (i + .5) * w / n; bx('metal', .035, h - (i % 2 ? .35 : 0), .035, IRON, x, .2, 0); tri('metal', [x - .06, h + (i % 2 ? -.15 : .2), 0], [x + .06, h + (i % 2 ? -.15 : .2), 0], [x, h + (i % 2 ? .1 : .5), 0], IRON); } });
+  const rail = (a, b, h = 2.9) => front(a, b, [X0, -20], w => { bx('stone', w, .55, .5, PLINTH, 0, -.3, 0); for (const y of [.5, h - .5]) bx('metal', w, .07, .06, IRON, 0, y, 0); if (far) return; for (let i = 0, n = Math.round(w / .26); i < n; i++) { const x = -w / 2 + (i + .5) * w / n; bx('metal', .035, h - (i % 2 ? .35 : 0), .035, IRON, x, .2, 0); tri('metal', [x - .06, h + (i % 2 ? -.15 : .2), 0], [x + .06, h + (i % 2 ? -.15 : .2), 0], [x, h + (i % 2 ? .1 : .5), 0], IRON); } });
   /** a leaf of the gate, its curves swinging down to the middle */
   const leaf = (x, w, z) => on(x, 0, z, 0, () => { bx('metal', w, .5, .05, IRON, 0, .15, 0); if (far) return; for (let i = 0; i <= 22; i++) { const u = i / 11 - 1, h = 2.2 + .9 * u * u; bx('metal', .035, h, .035, IRON, u * w / 2, .2, 0); ball('metal', .07, u * w / 2, h + .25, 0, IRON, 4); } for (const e of [-1, 1]) for (const [r, y] of [[.9, .7], [.6, 1.2], [.35, 1.8]]) { const p = Array.from({ length: 13 }, (_, i) => { const a = i / 12 * PI * 1.5, q = r * w / 4 * (1 - i / 20); return [e * (w / 4 - q * Math.cos(a)), y + q * Math.sin(a) * .8]; }); strip('metal', p, .05, -.04, .05, IRON); } });
   for (const e of [-1, 1]) {
