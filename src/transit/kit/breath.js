@@ -3,7 +3,7 @@ const SLOT = 4.5, LONG = 9, turns = [], line = new MessageChannel(); let until =
 /** One piece of work after the other, as long as the slot lasts. */
 const pump = () => { if (!turns.length) return; if (performance.now() < until) { since = performance.now(); turns.shift()(); line.port2.postMessage(0); } else ask(); };
 line.port1.onmessage = pump;
-const open = () => { asked = false; until = performance.now() + SLOT; pump(); };
+const open = () => { asked = false; since = 0; until = performance.now() + SLOT; pump(); };
 /** After the next picture; a page nobody looks at has no pictures, so a timer stands by. */
 function ask() { if (asked) return; asked = true; let on = true; const go = () => { if (on) { on = false; open(); } }; requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 60); }
 /** Null while the slot lasts, or a promise for the next one. window.SLOW = [] gathers the pieces that took too long, with the place they ended. */
