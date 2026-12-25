@@ -1,7 +1,7 @@
 // The finishing pass: soft shade in corners, contact shadows, wet mirrors, glow, exposure, film curve, smooth edges. See docs/LIGHT.md.
 import * as THREE from 'three';
 import { U, lerp } from '../data.js';
-import { L } from './chunks.js';
+import { L } from './chunks.js'; import { lift, lower } from '../land.js';
 
 const VS = 'varying vec2 u; void main() { u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', HF = THREE.HalfFloatType;
 const VIEW = 'uniform vec4 P; vec3 vp(vec2 q, float z) { return vec3((q * 2. - 1.) * P.xy * z, -z); }'; // P: half the picture's size at 1 m
@@ -63,7 +63,8 @@ export class Finish {
     this.rt = T(w, h, { samples, depthBuffer: true }); this.rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); this.z = T(W, H, { ...near, type: THREE.FloatType, format: THREE.RedFormat }); this.a = T(W, H, near); this.a2 = T(W, H, near); this.mir = T(W, H); this.str = T(W, H); this.out = T(w, h, { type: THREE.UnsignedByteType }); this.eye = [T(1, 1, near), T(1, 1, near)]; this.fresh = true; this.dn = []; this.up = []; for (let i = 0, x = W, y = H; i < 6; i++, x >>= 1, y >>= 1) { this.dn.push(T(x, y)); if (i < 5) this.up.push(T(x, y)); } this.size.set(w, h); this.half = new THREE.Vector2(W, H);
   }
   draw(mat, to) { this.mesh.material = mat; this.r.setRenderTarget(to); this.r.render(this.sc, this.cam); }
-  render(scene, camera, ex) {
+  render(scene, camera, ex) { const h = lift(camera); try { this.picture(scene, camera, ex); } finally { lower(camera, h); } }
+  picture(scene, camera, ex) {
     LOOK.level = this.level; const r = this.r, nice = this.ao, wet = U.uWet.value > .3; r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera); const t = Math.tan(camera.fov * Math.PI / 360), P = (this.P ??= new THREE.Vector4()).set(t * camera.aspect, t, 0, 0), full = this.level > 1 || this.warm;
     if (nice) {
       let u = this.mZ.uniforms; u.tD.value = this.rt.depthTexture; u.nf.value.set(camera.near, camera.far); this.draw(this.mZ, this.z);

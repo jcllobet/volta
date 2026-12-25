@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { shed, phone, plainColour } from '../lean.js';
 import { hash } from '../data.js';
 import { CELL } from '../pack.js';
-import { L, WALL_H } from './chunks.js';
+import { L, WALL_H } from './chunks.js'; import { H, LAND, landUniforms } from '../land.js';
 export const RES = 2.56, SUN_H = 80; const SIDE = 5, DOTS = CELL / RES, N = SIDE * DOTS, mod = v => ((v % SIDE) + SIDE) % SIDE; // cells across, dots a cell
 export const COL = { 0: [174, 148, 106], 1: [146, 74, 56], 2: [226, 220, 206], 3: [200, 192, 176], 4: [112, 132, 144], 5: [160, 156, 146], 6: [200, 190, 164], 7: [184, 190, 194], 8: [127, 139, 140] }, VS = 'varying vec2 u; uniform vec4 at; void main() { u = at.xy + (position.xy * .5 + .5) * at.zw; gl_Position = vec4(position.xy, 0., 1.); }';
 
@@ -78,12 +78,12 @@ export class Town {
 export class FarShade {
   constructor(r, town, size = phone ? 1536 : 3072, half = 620) {
     this.r = r; this.town = town; this.half = half; this.size = size; this.rt = plainColour(new THREE.WebGLRenderTarget(size, size)); const d = this.rt.depthTexture = new THREE.DepthTexture(size, size, THREE.UnsignedShortType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter;
-    this.cam = new THREE.OrthographicCamera(-half, half, half, -half, 1, 2400); this.sc = new THREE.Scene(); town.far = this; this.m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, colorWrite: false, vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'void main() { gl_FragColor = vec4(1.); }' }); this.at = null; for (const c of town.cells.values()) this.enter(c);
+    this.cam = new THREE.OrthographicCamera(-half, half, half, -half, 1, 2400); this.sc = new THREE.Scene(); town.far = this; this.m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, colorWrite: false, uniforms: landUniforms, vertexShader: LAND + 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position + vec3(0., landAt(position.xz), 0.), 1.); }', fragmentShader: 'void main() { gl_FragColor = vec4(1.); }' }); this.at = null; for (const c of town.cells.values()) this.enter(c);
   }
   enter(c) { if (!c.shade) return; const m = c.shadeMesh = new THREE.Mesh(shed(c.shade), this.m); this.sc.add(m); if (this.at && Math.hypot(c.x - this.at[0], c.z - this.at[1]) < this.half + 400) this.at[0] = 1e9; }
   leave(c) { if (c.shadeMesh) this.sc.remove(c.shadeMesh); c.shadeMesh = null; }
   update(x, z, dir) {
-    if (this.at && Math.hypot(this.at[0] - x, this.at[1] - z) < 130 && this.at[2] === dir) return; this.at = [x, z, dir]; const c = this.cam; c.position.set(x, 0, z).addScaledVector(dir, 1200); c.lookAt(x, 0, z); c.updateMatrixWorld(); this.town.keep(() => { this.r.setRenderTarget(this.rt); this.r.clear(); this.r.render(this.sc, c); });
+    if (this.at && Math.hypot(this.at[0] - x, this.at[1] - z) < 130 && this.at[2] === dir) return; this.at = [x, z, dir]; const c = this.cam; const y = H(x, z); c.position.set(x, y, z).addScaledVector(dir, 1200); c.lookAt(x, y, z); c.updateMatrixWorld(); this.town.keep(() => { this.r.setRenderTarget(this.rt); this.r.clear(); this.r.render(this.sc, c); });
     L.lFar.value = this.rt.depthTexture; L.lFarM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse); L.lSh.value.w = 1.3 / this.size;
   }
 }

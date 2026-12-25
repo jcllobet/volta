@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { R, SN, SM, WN, WM, REACH, KR, FIELD } from './map.js';
 import { STONE } from './kerb.js';
 import { HASH, LAYER, PANOT, TILE } from './stone.js';
+import { lies } from '../land.js';
 
 const f = (v, n = 3) => (+v).toFixed(n);
 /** Where am I? street(w) reads the four nearest texels and picks the street that owns this exact spot, so borders are sharp. */
@@ -29,22 +30,23 @@ const RAIN = `uniform sampler2D tPrev, tPrevD; uniform mat4 uPV; uniform vec3 uL
   vec4 mirror(vec3 p, vec3 r, float jit, float first) { if (uLens.x < .5 || r.y < .004) return vec4(0.); float t = first * (1. + jit), t0 = 0., zl = 0.; vec2 ul = vec2(.5); for (int i = 0; i < 13; i++) { vec4 c = uPV * vec4(p + r * t, 1.); if (c.w < .1) return vec4(0.); vec2 u = c.xy / c.w * .5 + .5; if (u.x < 0. || u.x > 1. || u.y > 1. || u.y < 0.) return vec4(0.); float z = lens(textureLod(tPrevD, u, 0.).r), dz = c.w - z; zl = z; ul = u;
       if (dz > .0 && dz < max(.7, (t - t0) * 1.6 + t * .1)) { float a = t0, b = t; for (int k = 0; k < 4; k++) { float m = (a + b) * .5; vec4 q = uPV * vec4(p + r * m, 1.); vec2 v = q.xy / q.w * .5 + .5; if (q.w > lens(textureLod(tPrevD, v, 0.).r)) b = m; else a = m; } c = uPV * vec4(p + r * b, 1.); u = c.xy / c.w * .5 + .5; vec2 e = min(u, 1. - u); return vec4(min(textureLod(tPrev, u, 0.).rgb, vec3(7.)), smoothstep(0., .07, e.x) * smoothstep(0., .1, e.y)); } t0 = t; t *= 1.6; } if (zl > uLens.z * .4) { vec2 e = min(ul, 1. - ul); return vec4(min(textureLod(tPrev, ul, 0.).rgb, vec3(7.)), smoothstep(0., .07, e.x) * smoothstep(0., .1, e.y)); } return vec4(0.); }`; // a ray that meets nothing and ends on the sky mirrors that sky
 const RAINLIGHT = `#include <lights_fragment_maps>
-  if (uWet > .01 && gGloss > .02) { vec3 vi = normalize(vP - cameraPosition), nw = normalize((vec4(normal, 0.) * viewMatrix).xyz), rr = reflect(vi, nw); rr.y = max(rr.y, .015); float jt = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); vec4 mr = mirror(vP + vec3(0., .02, 0.), normalize(rr), jt * .3, .35);
+  if (uWet > .01 && gGloss > .02) { vec3 vi = normalize(vP - landEye), nw = normalize((vec4(normal, 0.) * viewMatrix).xyz), rr = reflect(vi, nw); rr.y = max(rr.y, .015); float jt = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); vec4 mr = mirror(vP + vec3(0., .02 + vLand, 0.), normalize(rr), jt * .3, .35);
     radiance *= mix(1., mix(.42, 1., smoothstep(.08, .6, rr.y)), gShut); radiance = mix(radiance, mr.rgb, mr.a * gGloss); }`; // houses hide the low sky, so what the ray misses is darker than open sky
 
 /** Patches a standard material. head: declarations; colour: sets diffuseColor, gRough, gN (the surface normal, world space); */
-export function patch(m, key, { head = '', vary = '', vhead = '', vert = '', colour, uniforms = {}, rough = 'gRough', light = RAINLIGHT }) {
+export function patch(m, key, { head = '', vary = '', vhead = '', vert = '', colour, uniforms = {}, rough = 'gRough', light = RAINLIGHT, level = false }) { // level: the colour code has worked in the slope of the ground by itself
+  lies(m);
   m.onBeforeCompile = s => { Object.assign(s.uniforms, R, uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vP; ${vary} ${vhead}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${vert}\nvP = (modelMatrix * vec4(transformed, 1.)).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray tStone, tStoneN; float gRough, gGloss = 0., gShut = 1.; vec3 gN = vec3(0., 1., 0.); ${vary}\n${WHERE}\n${RAIN}\n${head}`)
-      .replace('#include <map_fragment>', '').replace('#include <color_fragment>', `{ ${colour} }`).replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${rough};`).replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(gN, 0.)).xyz);').replace('#include <lights_fragment_maps>', light); };
+      .replace('#include <map_fragment>', '').replace('#include <color_fragment>', `{ ${colour} }`).replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${rough};`).replace('#include <normal_fragment_maps>', `${level ? '' : '{ vec3 gU = (vec4(normalize(vNormal), 0.) * viewMatrix).xyz; if (gU.y > .5) gN = normalize(vec3(gN.xz + gU.xz / gU.y * gN.y, gN.y).xzy); }'} normal = normalize((viewMatrix * vec4(gN, 0.)).xyz);`).replace('#include <lights_fragment_maps>', light); };
   m.customProgramCacheKey = () => 'road:' + key; return m;
 }
 /** Rain on a flat surface: colour goes dark, the relief drowns, and pools appear. `soak` is how much a dry stone darkens. */
-const WETTEN = (soak, film, low) => `if (uWet > .01) { float far = length(vP - cameraPosition), pl = pool(vP.xz, kd, ${low}); diffuseColor.rgb *= mix(1., mix(${soak}, ${soak} * .78, pl), uWet); gRough = mix(gRough, mix(${film}, .045, pl), uWet); gN = normalize(mix(gN, vec3(0., 1., 0.), .55 * uWet + .44 * pl)); vec2 rg = rings(vP.xz, far) * (.10 * uWet + .24 * pl); gN = normalize(gN + vec3(rg.x, 0., rg.y)); gGloss = uWet * mix(.8, 1., pl); }`;
+const WETTEN = (soak, film, low) => `if (uWet > .01) { float far = length(vP - landEye), pl = pool(vP.xz, kd, ${low}); diffuseColor.rgb *= mix(1., mix(${soak}, ${soak} * .78, pl), uWet); gRough = mix(gRough, mix(${film}, .045, pl), uWet); gN = normalize(mix(gN, vec3(0., 1., 0.), .55 * uWet + .44 * pl)); vec2 rg = rings(vP.xz, far) * (.10 * uWet + .24 * pl); gN = normalize(gN + vec3(rg.x, 0., rg.y)); gGloss = uWet * mix(.8, 1., pl); }`;
 
 const ROAD = `
-  vec2 w = vP.xz, gx = dFdx(w), gy = dFdy(w); Street st = street(w); if (st.hw < .05) { st.on = 0.; st.hw = 4.; st.q = w; st.road = 0.; st.dir = vec2(1., 0.); } vec4 wr = wear(w); float kd = wr.x, far = length(vP - cameraPosition); vec2 q = st.q, qx = turn(gx, st.dir), qy = turn(gy, st.dir); float ps = abs(qx.x) + abs(qy.x) + 1e-4, pl = abs(qx.y) + abs(qy.y) + 1e-4;
+  vec2 w = vP.xz, gx = dFdx(w), gy = dFdy(w); Street st = street(w); if (st.hw < .05) { st.on = 0.; st.hw = 4.; st.q = w; st.road = 0.; st.dir = vec2(1., 0.); } vec4 wr = wear(w); float kd = wr.x, far = length(vP - landEye); vec2 q = st.q, qx = turn(gx, st.dir), qy = turn(gy, st.dir); float ps = abs(qx.x) + abs(qy.x) + 1e-4, pl = abs(qx.y) + abs(qy.y) + 1e-4;
   vec4 n1 = texture2D(tN, w / 61.), n2 = texture2D(tN, w / 13.), n3 = texture2D(tN, w / 2.3); float s = q.x, lat = q.y, hw = st.hw, id = floor(st.tone * 32.), on = st.on;
   // one street is laid in stretches of different years
   float run = 55. + 70. * hs1(id, 2.), sec = floor((s + id * 7.3) / run), age = mix(st.tone, hs1(sec, id + 5.), .6), es = abs(fract((s + id * 7.3) / run + .5) - .5) * run;
@@ -97,7 +99,7 @@ const FLAGS = `struct Flag { float e, len; vec2 id, o; }; // metres to the neare
   float tone20(vec2 id) { float a = hs(id + 300.), b = hs(id + 411.); return (.94 + .13 * a) * (b > .965 ? 1.24 : b < .03 ? .76 : 1.); }`;
 
 const PAVING = `
-  vec2 w = vP.xz, gx = dFdx(w), gy = dFdy(w); Street st = street(w); vec4 wr = wear(w); bool field = st.on > .5 && st.hw < .05; float kd = wr.x, far = length(vP - cameraPosition), side = st.q.y < 0. ? -1. : 1.;
+  vec2 w = vP.xz, gx = dFdx(w), gy = dFdy(w); Street st = street(w); vec4 wr = wear(w); bool field = st.on > .5 && st.hw < .05; float kd = wr.x, far = length(vP - landEye), side = st.q.y < 0. ? -1. : 1.;
   if (!field) { float o = abs(st.q.y) - st.hw - ${f(REACH - .9)}; if (st.on > .5) st.seam = min(st.seam, abs(o)); if (o > 0.) st.on = 0.; } // a street's own paving stops at a straight line; past it the square has one pattern
   vec2 q = vec2((abs(st.q.y) - st.hw - .17), st.q.x), ax = side * vec2(-st.dir.y, st.dir.x), ay = st.dir; if (field) { q = st.q.yx; ax = vec2(-st.dir.y, st.dir.x); } if (st.on < .5) { ax = vec2(.70711, .70711); ay = vec2(-.70711, .70711); q = vec2(dot(w, ax), dot(w, ay)); }
   vec2 qx = vec2(dot(gx, ax), dot(gx, ay)), qy = vec2(dot(gy, ax), dot(gy, ay)); vec4 n1 = texture2D(tN, w / 61.), n2 = texture2D(tN, w / 13.), n3 = texture2D(tN, w / 2.3), n4 = texture2D(tN, w / .71); float k = st.on < .5 || field && st.pave > 1.5 && st.pave < 2.5 ? 7. : st.pave, joint = 1., px = length(gx) + length(gy), area = 0.; vec3 c; vec2 nn = vec2(0.);
@@ -152,7 +154,7 @@ const KERBS = `
 
 export function roadMat(T) { return patch(new THREE.MeshStandardMaterial(), 'road', { head: 'uniform sampler2D tAsp, tAspN;\n' + FLAGS, colour: ROAD, uniforms: { tAsp: { value: T.asphalt.map }, tAspN: { value: T.asphalt.normal } } }); }
 export function paveMat(T) { return patch(new THREE.MeshStandardMaterial(), 'pave', { head: 'uniform sampler2D tAsp, tAspN;\n' + FLAGS, colour: PAVING, uniforms: { tAsp: { value: T.asphalt.map }, tAspN: { value: T.asphalt.normal } } }); }
-export function kerbMat() { return patch(new THREE.MeshStandardMaterial(), 'kerb', { vary: 'varying vec2 vK;', vhead: 'attribute vec2 aK;', vert: 'vK = aK;', colour: KERBS }); }
+export function kerbMat() { return patch(new THREE.MeshStandardMaterial(), 'kerb', { vary: 'varying vec2 vK;', vhead: 'attribute vec2 aK;', vert: 'vK = aK;', colour: KERBS, level: true }); }
 
 /** Thermoplastic paint: worn thin where tyres run, frayed at the edges, grubby. aU: metres along, metres across, half width; aP: colour and age. */
 const PAINT = `

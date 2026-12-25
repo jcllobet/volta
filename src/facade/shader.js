@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { WORN, ROOMS, SHOP, rooms } from './shops.js';
 import { U } from '../data.js';
 import { wallSurface } from './surface.js';
+import { owns } from '../land.js';
 
 /** Surfaces shared by the walls and by the mouldings: brick, painted stucco, stone and the rest, with their weather. */
 export const SKIN = /* glsl */`
@@ -46,7 +47,7 @@ vec3 shopRoom(); // in shops.js
 vec3 roomLook(vec2 q, vec2 hs, vec3 rd, float id, float depth, float shop) {
   if (shop > .5 && depth != 6.) return shopRoom(); // everything at street level; only offices upstairs are drawn here
   vec3 o = vec3(q, 0.), d = rd; d.z = min(d.z, -.05); vec3 lo = vec3(-hs.x, -hs.y, -depth), hi = vec3(hs.x, hs.y, 0.), t = (mix(lo, hi, step(0., d)) - o) / d; float k = min(min(t.x, t.y), t.z); vec3 p = o + d * k; vec3 c; float glow = 0.;
-  float fine = 1. - smoothstep(9., 26., length(vWp - cameraPosition) + k), hu = h1(id, 3.); vec3 wallc = shop > 2.5 ? mix(vec3(.8, .78, .74), vec3(.6, .55, .5), hu) : shop < .5 ? mix(vec3(.6, .55, .46), vec3(.44, .46, .46), hu) : hu < .5 ? vec3(.76, .73, .66) : hu < .64 ? vec3(.42, .3, .2) : hu < .78 ? vec3(.36, .42, .36) : hu < .88 ? vec3(.27, .32, .4) : vec3(.6, .3, .22); wallc *= .72 + .35 * h1(id, 4.); float fy = p.y + hs.y;
+  float fine = 1. - smoothstep(9., 26., length(vWp - landEye) + k), hu = h1(id, 3.); vec3 wallc = shop > 2.5 ? mix(vec3(.8, .78, .74), vec3(.6, .55, .5), hu) : shop < .5 ? mix(vec3(.6, .55, .46), vec3(.44, .46, .46), hu) : hu < .5 ? vec3(.76, .73, .66) : hu < .64 ? vec3(.42, .3, .2) : hu < .78 ? vec3(.36, .42, .36) : hu < .88 ? vec3(.27, .32, .4) : vec3(.6, .3, .22); wallc *= .72 + .35 * h1(id, 4.); float fy = p.y + hs.y;
   if (k == t.y) { if (d.y > 0.) { vec2 g = vec2(p.x, p.z) / vec2(shop > 3.5 ? 1.2 : 1.7, 1.5); vec2 f = fract(g) - .5; float L = shop > 3.5 ? bxm(f, vec2(.4, .08), .02) : smoothstep(.09, .05, length(f)); c = vec3(.6, .58, .54) * .7; if (shop > .5) glow = L * 1.9; else c += .5 * uNight * L; } else { c = shop > 1.5 ? mix(vec3(.34, .24, .15), vec3(.42, .4, .37), step(.5, h1(id, 6.))) : vec3(.3, .24, .18); c *= .8 + .25 * step(.5, fract(p.x * 4.)) * fine; } }
   else { bool back = k == t.z; float u = back ? p.x : p.z; c = wallc * (back ? 1. : .8);
     if (shop < .5 && back) { float pic = bxm(p.xy - vec2(h1(id, 5.) - .5, .15), vec2(.32, .24), .01); c = mix(c * (1. - .25 * step(fy, .9)), vec3(.24, .27, .26), pic); } }
@@ -61,8 +62,13 @@ vec3 roomLook(vec2 q, vec2 hs, vec3 rd, float id, float depth, float shop) {
   return c * exp(p.z * .17);
 }`;
 
+/** A house stands level on the height of the street at its door. Below this height (metres) its walls are drawn out or pressed together, so that doors, shops and plinths meet the pavement all along a sloping street; relief.js does the same with the mouldings. */
+export const SILL = 3.4;
+/** Where a point at height y of a level house really is, if the ground there lies d above its base. */
+export const settle = (y, d) => y >= SILL ? y : y + Math.min(d, SILL - 1.2) * (1 - y / SILL);
 const FACADE = /* glsl */`
-varying vec2 vP; flat varying vec3 vW; flat varying vec4 vS; flat varying vec2 vId; flat varying vec4 vC; varying vec3 vWp; flat varying vec3 vWn;
+#define SILL ${SILL.toFixed(2)}
+varying vec3 vPr; vec2 vP; flat varying vec3 vW; flat varying vec4 vS; flat varying vec2 vId; flat varying vec4 vC; varying vec3 vWp; flat varying vec3 vWn;
 uniform highp sampler2D tFront; uniform sampler2D tSign; vec3 fCol, fEmis, fN; float fRough, fMetal, fGlass, fStreet, fSunny; vec3 fHouse;
 ${SKIN}
 ${SOAK}
@@ -112,7 +118,7 @@ ${ROOMS}
 ${SHOP}
 void front() {
   int R = int(vId.x) * 65536 + int(vId.y); vec2 p = vP; float H = vW.y, top = H - p.y, aa = max(fwidth(p.x), fwidth(p.y)) * .7 + 1e-4, far = smoothstep(.04, .22, aa); vec4 r0 = fr(R), r1 = fr(R + 1), b0 = fr(R + 2), b1 = fr(R + 3); float seed = r0.y, dirt = r1.z; vec3 base = srgb(vC.rgb), trim = hexc(r1.x), fc = hexc(r1.y);
-  vec3 V = vWp - cameraPosition, wn = normalize(vWn), tg = normalize(cross(vec3(0., 1., 0.), wn)); vec3 rd = normalize(vec3(dot(V, tg), V.y, dot(V, wn))); float iz = 1. / max(.08, -rd.z);
+  vec3 V = vWp - landEye, wn = normalize(vWn), tg = normalize(cross(vec3(0., 1., 0.), wn)); vec3 rd = normalize(vec3(dot(V, tg), V.y, dot(V, wn))); float iz = 1. / max(.08, -rd.z);
   vec4 nA = texture2D(tNoise, p / 17. + seed * .37), nB = texture2D(tNoise, p / 3.1 + seed * .71); int nf = int(r0.z), k = int(dot(step(b0, vec4(p.y)), vec4(1.)) + dot(step(b1, vec4(p.y)), vec4(1.))); bool over = k >= nf; if (over) k = nf - 1; float yb = k < 1 ? vW.z : k < 5 ? b0[k - 1] : b1[k - 5], fl = float(k); if (r0.w > 0. && k == nf - 1 && !over) { float s = floor((p.y - yb) / r0.w); yb += s * r0.w; fl += s; }
   int F = R + 4 + k * 4; vec4 f0 = fr(F), f1 = fr(F + 1), f2 = fr(F + 2), f3 = fr(F + 3); float y = p.y - yb, kind = f0.w, mat = over ? r0.x : mod(f3.y, 16.), rust = over ? 0. : floor(f3.y / 16.) / 100.;
   vec3 own = over || f3.x < 0. ? base : hexc(f3.x); if (mat < 1.5) { // brickwork mended at different times, the new bricks toothed into the old; the parapet is often a later rebuild
@@ -175,7 +181,7 @@ void walls() {
     else { float seam = ln(fract(p.x / .7) - .5, .03, aa / .7); fCol = base * (.75 + .4 * nA.r) * (1. - seam * .3); fRough = .5; fMetal = .25; }
     return;
   }
-  vec3 V = vWp - cameraPosition, wn = normalize(vWn), tg = normalize(cross(vec3(0., 1., 0.), wn)); vec3 rd = normalize(vec3(dot(V, tg), V.y, dot(V, wn))); float iz = 1. / max(.08, -rd.z), top = H - p.y; vec3 trim = srgb(vec3(.8, .78, .72)), stone = srgb(vec3(.79, .76, .69)), n; bool party = use > 8. && mt < 2.5 && W > 4.5 && H < 900.;
+  vec3 V = vWp - landEye, wn = normalize(vWn), tg = normalize(cross(vec3(0., 1., 0.), wn)); vec3 rd = normalize(vec3(dot(V, tg), V.y, dot(V, wn))); float iz = 1. / max(.08, -rd.z), top = H - p.y; vec3 trim = srgb(vec3(.8, .78, .72)), stone = srgb(vec3(.79, .76, .69)), n; bool party = use > 8. && mt < 2.5 && W > 4.5 && H < 900.;
   if (mt > 3.5 && mt < 4.5) { // glass towers
     if (use > 8.) { fCol = base; return; } float pw = mix(1.35, 1.8, h1(seed, 2.)), fh = 3.8; vec2 c = vec2(p.x / pw, p.y / fh), id = floor(c), f = fract(c); vec2 a = aa / vec2(pw, fh); float sp = smoothstep(.24 + a.y, .24 - a.y, f.y), mu = max(ln(f.x, .03, a.x), ln(f.x - 1., .03, a.x)); mu = max(mu, ln(f.y - .245, .012, a.y)); float cell = h1(id.x + seed, id.y);
     vec3 tint = mix(srgb(vec3(.2, .28, .32)), base * .5, .55); fCol = mix(tint * (.75 + .5 * mix(cell, .5, far)), base * .8, sp * .65); fCol = mix(fCol, srgb(vec3(.33, .35, .36)) * mix(.6, 1.5, h1(seed, 5.)), mu * .85); fMetal = mix(.72, .3, max(mu, sp)); fRough = mix(.06, .4, max(mu, sp * .7)); fN = normalize(vec3((h1(id.x, id.y + seed) - .5) * .018, (h1(id.y, id.x) - .5) * .018, 1.));
@@ -200,19 +206,22 @@ void walls() {
   vec2 hs = vec2(mt == 5. ? bw * .42 : .5, fl < 0. ? .8 : mt == 5. ? fh * .25 : (fh - 1.3) * .5), q = vec2(x, fl < 0. ? p.y - 1.9 : p.y - gf - fl * fh - .8 - hs.y); if (mt < 1.5) { float s = step(abs(q.x), hs.x + .1) * step(hs.y, q.y) * step(q.y, hs.y + .23); fCol = mix(fCol, base * .8 * (.8 + .4 * nB.r), s); } fCol = mix(fCol, trim * .7, step(abs(q.x), hs.x + .08) * step(-hs.y - .09, q.y) * step(q.y, -hs.y));
   float win = bxm(q, hs, aa); if (win < .01) return; vec2 r = q + rd.xy * iz * .12; bool rev = abs(r.x) > hs.x || abs(r.y) > hs.y; vec3 c; float g = 0.; if (rev) c = fCol * (r.y > hs.y ? .35 : .6); else { float f = max(smoothstep(hs.x - .05 - aa, hs.x - .05 + aa, abs(r.x)), smoothstep(hs.y - .05 - aa, hs.y - .05 + aa, abs(r.y))); f = max(f, max(ln(r.y, .025, aa), ln(r.x, .013, aa))); c = mix(vec3(.012), mt == 5. ? vec3(.08) : srgb(vec3(.8, .8, .76)), f); behind(r, hs, h1(bi + seed, fl), .8, false, (1. - f) * win); g = 1. - f; } vec3 kn = fN; fCol = mix(fCol, c * (.6 + .4 * smoothstep(0., .22, hs.y - r.y)), win); fRough = mix(fRough, mix(.4, .05, g), win); fN = normalize(mix(kn, vec3(0., 0., 1.), win)); glass(g * win, vec2(bi + seed, fl + step(0., r.y) * .5), rd, p.y);
 }
-void facade() { gK = 0.; aM = 0.; aHouse = vId.y; walls(); if (gK > .001) mirror(); if (aM > .5) { fEmis += room(); fCol += aCloth; } }`;
+void facade() { vP = vPr.xy; if (vPr.z < 50. && vP.y < SILL) vP.y = (vP.y - vPr.z) * SILL / (SILL - vPr.z); gK = 0.; aM = 0.; aHouse = vId.y; walls(); if (gK > .001) mirror(); if (aM > .5) { fEmis += room(); fCol += aCloth; } }`;
 
 /** Windows shine more than bare glass in a lab, and at street level they mirror the houses opposite, not the sky. */
 export const MIRROR = 'material.specularColor = mix(material.specularColor, vec3(.12), fGlass); material.specularColorBlended = mix(material.specularColorBlended, vec3(.12), fGlass);';
 export const ACROSS = '#include <lights_fragment_maps>\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\nif (fStreet > .01) { vec3 o = normalize((vec4(normal, 0.) * viewMatrix).xyz), up = getIBLIrradiance(normalize((viewMatrix * vec4(-o.x * .8, .6, -o.z * .8, 0.)).xyz)); vec3 e = up; \n#if NUM_DIR_LIGHTS > 0\n e += directionalLights[0].color * fSunny;\n#endif\n radiance = mix(radiance, e * fHouse * .3183, fStreet); }\n#endif';
 export const surfaces = T => ({ tWall: { value: T.wall ??= wallSurface() }, tNoise: { value: T.noise }, uNight: U.uNight, uWet: U.uWet, uDay: U.uDay });
 
+const DOWN = 'float landOwn = aLand.x; bool foot = abs(normal.y) < .5 && position.y < .001; if (foot) transformed.y = min(aLand.y, 0.) - 1.; '; // aLand: the height of the house, and how far the ground at this corner lies above it (worked out in buildings.js: a look at the land for every dot of a wall costs 2 ms a frame); the wall goes down into the ground on the low side
+let dark; /** The walls' shadows. */
+export const wallDepth = () => { if (dark) return dark; dark = owns(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })); dark.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aLand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat landOwn = aLand.x;'); }; dark.customProgramCacheKey = () => 'walls-depth'; return dark; };
 export function wallMat(T, signTex, frontTex) {
-  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .9 }); m.shadowSide = THREE.DoubleSide; m.name = 'walls';
+  const m = owns(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .9 })); m.shadowSide = THREE.DoubleSide; m.name = 'walls';
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, surfaces(T), { tSign: { value: signTex }, tFront: frontTex, tRooms: { value: rooms() } });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aUv; attribute vec3 aW; attribute vec4 aS; attribute vec2 aId; attribute vec4 aC; varying vec2 vP; flat varying vec3 vW; flat varying vec4 vS; flat varying vec2 vId; flat varying vec4 vC; varying vec3 vWp; flat varying vec3 vWn;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = aUv; vW = aW; vS = aS; vId = aId; vC = aC; vWp = position; vWn = normal;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n#define SILL ' + SILL.toFixed(2) + '\nattribute vec2 aUv; attribute vec3 aW; attribute vec4 aS; attribute vec2 aId; attribute vec4 aC; attribute vec2 aLand; varying vec3 vPr; flat varying vec3 vW; flat varying vec4 vS; flat varying vec2 vId; flat varying vec4 vC; varying vec3 vWp; flat varying vec3 vWn;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + DOWN + 'vPr = vec3(aUv, abs(normal.y) < .5 && aW.z < .01 ? min(aLand.y, SILL - 1.2) : 99.); if (foot) vPr.y = transformed.y; vW = aW; vS = aS; vId = aId; vC = aC; vWp = transformed; vWn = normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + FACADE)
       .replace('#include <color_fragment>', 'facade(); diffuseColor.rgb = fCol;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(fRough, fRough * .55, uWet * step(.3, fRough));')

@@ -1,6 +1,7 @@
 // Kerbstones with a rounded front edge, and the places where the kerb drops for a crossing: the paving is cut there and a ramp put in.
 import * as THREE from 'three';
 import { hash } from '../data.js';
+import { follow } from '../land.js';
 export const STONE = 1.12; // metres: the usual length of a kerbstone
 export const DROP = { half: 1.3, flare: .75, from: .15, to: 1.15, low: .016 }; // metres: half the level part, the sloping sides, where the ramp starts and ends behind the kerb, height at the road
 
@@ -38,7 +39,7 @@ export class Kerbs {
     let pts = l, h = null; for (const r of ramps) { let hit = false; for (let k = 0; k < l.length; k += 2) if (Math.abs(l[k] - r.x) < 60 && Math.abs(l[k + 1] - r.z) < 60) { hit = true; break; } if (!hit) continue; const W = DROP.half + DROP.flare, q = []; let any = false; const U = (x, z) => (x - r.x) * r.tx + (z - r.z) * r.tz, D = (x, z) => (x - r.x) * r.nx + (z - r.z) * r.nz;
       for (let k = 0; k < pts.length; k += 2) { q.push(pts[k], pts[k + 1]); if (k + 2 >= pts.length) break; const x = pts[k], z = pts[k + 1], X = pts[k + 2], Z = pts[k + 3], a = U(x, z), b = U(X, Z); if (Math.abs(b - a) < 1e-6) continue; const cut = [-W, -DROP.half, DROP.half, W].map(u => (u - a) / (b - a)).filter(t => t > .001 && t < .999 && Math.abs(D(x + (X - x) * t, z + (Z - z) * t)) < .4).sort((m, n) => m - n); for (const t of cut) { q.push(x + (X - x) * t, z + (Z - z) * t); any = true; } }
       if (any) { pts = q; (h ??= []).push(r); } }
-    this.L.push([pts, h]); this.n += pts.length / 2;
+    pts = follow(pts, .02); this.L.push([pts, h]); this.n += pts.length / 2;
   }
   mesh(mat, top) {
     const n = this.n, P = new Float32Array(n * 15), N = new Int8Array(n * 20), K = new Float32Array(n * 10), I = new Uint32Array(this.L.reduce((t, [l]) => t + (l.length / 2 - 1) * 24, 0)); let v = 0, i = 0, id = 0;

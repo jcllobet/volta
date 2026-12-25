@@ -1,6 +1,7 @@
 // The shared light rules. three.js builds every lit shader from the same few text blocks, so changing the blocks here changes how light falls on everything,
 // and no material or model has to know. Read docs/LIGHT.md first.
 import * as THREE from 'three';
+import '../land.js'; // the lie of the land goes into the same text blocks. lW is the place on the flat town, vLand what the ground lifts it
 
 const open = new THREE.DataArrayTexture(new Uint8Array([255, 255, 128, 128, 255, 255, 128, 128, 0, 0, 0, 0, 0, 0, 0, 0, 90, 90, 90, 0]), 1, 1, 5); open.minFilter = open.magFilter = THREE.LinearFilter; open.needsUpdate = true;
 const dark = new THREE.DepthTexture(1, 1, THREE.UnsignedShortType); dark.compareFunction = THREE.LessEqualCompare; dark.needsUpdate = true;
@@ -50,7 +51,7 @@ C.shadowmap_pars_fragment += /* glsl */`
 uniform sampler2DShadow lFar;
 // soft samples on a turning spiral
 ${[3, 4, 5, 7].map(n => `float ring${n}(sampler2DShadow m, vec3 c, float r, float phi) { float s = 0.; vec2 o = vec2(cos(phi), sin(phi)); for (int i = 0; i < ${n}; i++) { s += texture(m, vec3(c.xy + o * (r * sqrt((float(i) + .5) / ${n}.)), c.z)); o = vec2(o.x * -.7374 - o.y * .6755, o.x * .6755 + o.y * -.7374); } return s / ${n}.; }`).join('\n')}
-float farShade(vec3 w, vec3 n, float phi) { vec3 c = (lFarM * vec4(w + n * .9, 1.)).xyz; vec2 e = abs(c.xy - .5); if (max(e.x, e.y) > .495) return smoothstep(-1.5, 1.5, w.y - 1.2 + n.y - texture(lTown, lUv(w.xz + n.xz * 2.5, 2.)).a * 80.); return ring4(lFar, c, lSh.w, phi); }
+float farShade(vec3 w, vec3 n, float phi) { vec3 c = (lFarM * vec4(w + n * .9 + vec3(0., vLand, 0.), 1.)).xyz; vec2 e = abs(c.xy - .5); if (max(e.x, e.y) > .495) return smoothstep(-1.5, 1.5, w.y - 1.2 + n.y - texture(lTown, lUv(w.xz + n.xz * 2.5, 2.)).a * 80.); return ring4(lFar, c, lSh.w, phi); }
 float sunShade(sampler2DShadow m, vec4 sc, float bias, vec2 size, vec3 w, vec3 n) {
   vec3 c = sc.xyz / sc.w; c.z += bias; vec2 q = abs(c.xy - .5); float e = max(q.x, q.y) * 2., phi = interleavedGradientNoise(gl_FragCoord.xy) * PI2, s = 1.; if (e < 1. && c.z <= 1.) {
     float r = 2.2 / size.x; if (lQ.x > 1.5) { float b = (1. - ring3(m, c - vec3(0., 0., 1.5 * lSh.y), .2 * lSh.x, phi)) * 15. + (1. - ring3(m, c - vec3(0., 0., 9. * lSh.y), .2 * lSh.x, phi)) * 54.; r = (.028 + b * .0024) * lSh.x; }
@@ -59,7 +60,7 @@ float sunShade(sampler2DShadow m, vec4 sc, float bias, vec2 size, vec3 w, vec3 n
   vec2 o = 1. - 2. * floor(fract(gl_FragCoord.xy * .5) * 2.); float sx = s + dFdx(s) * o.x * .5; return clamp(sx + dFdy(sx) * o.y * .5, 0., 1.); } // each block of four pixels shares its findings, so that the scatter does not show as a weave
 #endif`;
 { const at = C.lights_fragment_begin, a = at.indexOf('getShadow( directionalShadowMap'), b = at.indexOf(': 1.0;', a); if (a < 0) throw new Error('light: three.js changed the sun'); C.lights_fragment_begin = at.slice(0, a) + 'sunShade( directionalShadowMap[ i ], vDirectionalShadowCoord[ i ], directionalLightShadow.shadowBias, directionalLightShadow.shadowMapSize, lW, lN ) ' + at.slice(b); }
-C.lights_fragment_begin = `vec3 lW = cameraPosition - vViewPosition * mat3( viewMatrix ), lN = normal * mat3( viewMatrix ); float lV = 1.;\n` + C.lights_fragment_begin;
+C.lights_fragment_begin = `vec3 lW = cameraPosition - vViewPosition * mat3( viewMatrix ) - vec3( 0., vLand, 0. ), lN = normal * mat3( viewMatrix ); float lV = 1.;\n` + C.lights_fragment_begin;
 // the few real lamp lights share the work with the lamps in the town map
 // (a true loop instead of six written-out copies: every shader builds faster, and by day no lamp is worked out at all; lamps never cast shadows here)
 { const s = C.lights_fragment_begin, a = s.indexOf('#pragma unroll_loop_start'), e = '#pragma unroll_loop_end', b = s.indexOf(e, a) + e.length; if (a < 0 || !s.slice(a, b).includes('getPointLightInfo')) throw new Error('light: three.js changed the lamps'); C.lights_fragment_begin = s.slice(0, a) + `if ( lSh.z > .5 ) for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) { pointLight = pointLights[ i ]; getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= .55; RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }` + s.slice(b); }

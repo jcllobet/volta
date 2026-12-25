@@ -2,6 +2,7 @@
 // Each has a red paving plate in the pavement before the door, as the city's own route has, and nothing is hung on the houses.
 import * as THREE from 'three';
 import { project } from './data.js';
+import { lies } from './land.js';
 import { KERB } from './ground.js';
 import { cellOf } from './pack.js';
 export const HOUSES = [ // name, lat, lon, address, line
@@ -33,7 +34,7 @@ function plate() {
 export class Modernista {
   constructor(scene, props, streets) {
     this.list = HOUSES.map(([name, lat, lon, address, line], i) => { const [x, z] = project(lat, lon), stop = streets.nearest(x, z, 160, 6) || { x, z }; return { i, name, address, line, x, z, stop }; }); this.s = streets;
-    const g = new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2); this.mat = new THREE.MeshStandardMaterial({ map: plate(), roughness: .85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); this.mesh = new THREE.InstancedMesh(g, this.mat, this.list.length); this.mesh.name = 'modernista-plates'; this.mesh.receiveShadow = true;
+    const g = new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2); this.mat = new THREE.MeshStandardMaterial({ map: plate(), roughness: .85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); lies(this.mat); this.mesh = new THREE.InstancedMesh(g, this.mat, this.list.length); this.mesh.name = 'modernista-plates'; this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false; const M = new THREE.Matrix4().setPosition(0, -900, 0); for (const o of this.list) this.mesh.setMatrixAt(o.i, M); scene.add(this.mesh);
   }
   /** A plate is laid when its cell comes: only then is it known where the pavement runs. */

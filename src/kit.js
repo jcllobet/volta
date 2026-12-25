@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as S from './shapes.js';
 import { U, hash, clamp, lerp } from './data.js';
 import { detailTexture, streetTexture } from './textures.js';
+import { H, stance, sink } from './land.js';
 export { THREE, U, hash, clamp, lerp };
 export * from './shapes.js';
 export { cabin } from './cabin.js';
@@ -103,7 +104,7 @@ vec3 streetSee(vec3 sky, vec3 wp, vec3 R, float ro, vec3 amb) { vec2 n = vec2(-u
   float g = smoothstep(ro * .3 + .015, -ro * .3 - .015, R.y + min(0., wp.y) * 0.), dn = wp.y / max(-R.y, .02), at = abs(lat + side * dn); vec3 rd = mix(vec3(.085, .085, .088), vec3(.24, .23, .21), smoothstep(uSw.w - .15, uSw.w + .15, at)) * mix(1., .5, uWet); rd *= amb * .318 * smoothstep(-.2, 1.3, dn); if (uWet > .1) rd += o * .12 * uWet; float gw = smoothstep(.0, .06 + ro * .5, -y) * step(R.y, 0.); return mix(o, rd, max(gw, g * step(uSw.z * 3., D) * .8)); }
 `, SEE = `#include <lights_fragment_maps>
 #if defined(USE_ENVMAP) && defined(RE_IndirectSpecular)
-{ vec3 kw = cameraPosition - (vec4(vViewPosition, 0.) * viewMatrix).xyz, amb = 3.14159 * textureLod(envMap, vec3(0., 1., 0.), ENVMAP_MAX_LOD).rgb * envMapIntensity;
+{ vec3 kw = landEye - (vec4(vViewPosition, 0.) * viewMatrix).xyz, amb = 3.14159 * textureLod(envMap, vec3(0., 1., 0.), ENVMAP_MAX_LOD).rgb * envMapIntensity;
   if (material.roughness < .62) radiance = mix(streetSee(radiance, kw, (vec4(reflect(-geometryViewDir, geometryNormal), 0.) * viewMatrix).xyz, material.roughness, amb), radiance, smoothstep(.3, .62, material.roughness));
   #ifdef USE_CLEARCOAT
     clearcoatRadiance = streetSee(clearcoatRadiance, kw, (vec4(reflect(-geometryViewDir, geometryClearcoatNormal), 0.) * viewMatrix).xyz, material.clearcoatRoughness, amb);
@@ -167,7 +168,7 @@ vCar = vec4(color.r, .3, .5, .2); vColor.rgb = vec3(1.);
 vGap = aGap;`;
 /** The colour of one car, with what else is its own hidden in the last digits: how dirty (0..1), how metallic, and a number that picks its plate. */
 export function coat(o, col) { col.set(o.color ?? 0xffffff); const h = o.dirt ?? hash(Math.round((o.hue ?? 0) * 9999) + (o.id ?? 0) * 7 + 3, 771), f = (v, k) => (Math.floor(Math.min(.999, v) * 2048) + Math.min(.985, Math.max(0, k))) / 2048, hi = Math.max(col.r, col.g, col.b), lo = Math.min(col.r, col.g, col.b), dark = 1 - .68 * Math.max(0, 1 - hi / .06), met = hi > .7 || hi < .012 ? 0 : hi - lo < .12 * hi + .03 ? .62 : col.b > col.r ? .5 : .15; col.setRGB(f(col.r, (.06 + .06 * dark) * dark + .88 * dark * h ** 1.6), f(col.g, met), f(col.b, hash(Math.round((o.hue ?? 0) * 9999) + (o.id ?? 0) * 3 + 1, 772))); return col; }
-const RUN = code => `vec3 kw = cameraPosition - (vec4(vViewPosition, 0.) * viewMatrix).xyz, kz = abs(kN); kG = vec2(0.); kRo = 0.; kCo = 1.; kQ = kz.y > kz.x && kz.y > kz.z ? kP.xz : kz.x > kz.z ? kP.zy : kP.xy;
+const RUN = code => `vec3 kw = landEye - (vec4(vViewPosition, 0.) * viewMatrix).xyz, kz = abs(kN); kG = vec2(0.); kRo = 0.; kCo = 1.; kQ = kz.y > kz.x && kz.y > kz.z ? kP.xz : kz.x > kz.z ? kP.zy : kP.xy;
 { vec2 q = kQ, g = vec2(0.); vec3 c = diffuseColor.rgb; float px = max(length(dFdx(kP)), length(dFdy(kP))), nr = 1. - smoothstep(.0025, .009, px), up = clamp(kN.y, 0., 1.), low = 1. - smoothstep(.05, .62, kw.y - .1), ro = 0., co = 1.; ${code} diffuseColor.rgb = max(c, vec3(0.)); kG = g; kRo = ro; kCo = co; kQ = q; }`;
 const BEND = 'if (dot(kG, kG) > 0.) { mat2x3 kf = kFrame(normal); normal = normalize(normal - (kf[0] * kG.x + kf[1] * kG.y) * faceDirection); }';
 /** Patches a shader so that it wears one of the SURF recipes. */
@@ -264,10 +265,13 @@ function skeleton(c) { const root = new THREE.Object3D(), J = { root }; for (con
 export function single(c) {
   const { root, J } = skeleton(c); root.meshes = []; for (const p of c.list) { const m = new THREE.Mesh(p.geo, p.mat); m.castShadow = !p.mat.userData.noShadow; m.receiveShadow = true; J[p.joint].add(m); root.meshes.push(m); } root.J = J; root.tick = (t, s = {}) => c.animate?.(J, t, s); return root;
 }
+const AT = new THREE.Matrix4(), TO = new THREE.Matrix4();
 /** Many copies. set(list) each time the neighbourhood changes; list items: {x,y,z,yaw,scale,color,state}. yaw is a compass bearing for models whose front faces -z. */
 export class Crowd {
-  constructor(scene, c, max = 64) { this.c = c; this.max = max; const { root, J } = skeleton(c); this.root = root; this.J = J; this.n = 0; this.items = []; this.meshes = c.list.map(p => { const m = new THREE.InstancedMesh(p.geo, p.mat, max); m.frustumCulled = false; m.castShadow = !p.mat.userData.noShadow && !/brake|siren|blue/.test(p.joint); m.receiveShadow = true; m.count = 0; m.visible = false; m.joint = J[p.joint]; m.coat = p.slot === 'car' || !!p.tint; m.tinted = p.slot === 'tint' || m.coat; scene.add(m); return m; }); this.col = new THREE.Color(); }
+  constructor(scene, c, max = 64) { this.c = c; this.max = max; const { root, J } = skeleton(c); this.root = root; this.J = J; this.n = 0; this.items = []; this.meshes = c.list.map(p => { const m = new THREE.InstancedMesh(p.geo, p.mat, max); m.frustumCulled = false; m.castShadow = !p.mat.userData.noShadow && !/brake|siren|blue/.test(p.joint); m.receiveShadow = true; m.count = 0; m.visible = false; m.joint = J[p.joint]; m.coat = p.slot === 'car' || !!p.tint; m.tinted = p.slot === 'tint' || m.coat; scene.add(m); return m; }); this.col = new THREE.Color(); this.wheels(); }
+  /** Vehicles stand on the slope with all their wheels; everything else stands upright on the ground at its own place. */
+  wheels() { if (this.c.meta?.kind !== 'vehicle') return; const b = new THREE.Box3(); for (const m of this.meshes) if (m.joint === this.root) { m.geometry.boundingBox ?? m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox); } const w = b.max.x - b.min.x, l = b.max.z - b.min.z; if (l > .5) this.lay = [l * .32, w > 1.2 ? w * .42 : 0]; }
   set(items) { this.items = items; this.pose(0, true); }
-  pose(t, force) { if (!force && !this.c.animate) return; const n = Math.min(this.items.length, this.max); for (let i = 0; i < n; i++) { const o = this.items[i]; this.root.position.set(o.x, o.y ?? 0, o.z); this.root.rotation.set(o.pitch ?? 0, -(o.yaw ?? 0), o.roll ?? 0); this.root.scale.setScalar(o.scale ?? 1); this.c.animate?.(this.J, t + (o.phase ?? 0), o.state ?? {}); this.root.updateMatrixWorld(true); for (const m of this.meshes) { m.setMatrixAt(i, m.joint.matrixWorld); if (m.tinted) m.setColorAt(i, m.coat ? coat(o, this.col) : this.col.set(o.color ?? 0xffffff)); } } for (const m of this.meshes) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
+  pose(t, force) { if (!force && !this.c.animate) return; const n = Math.min(this.items.length, this.max); for (let i = 0; i < n; i++) { const o = this.items[i]; this.root.position.set(o.x, o.y ?? 0, o.z); this.root.rotation.set(o.pitch ?? 0, -(o.yaw ?? 0), o.roll ?? 0); this.root.scale.setScalar(o.scale ?? 1); this.c.animate?.(this.J, t + (o.phase ?? 0), o.state ?? {}); this.root.updateMatrixWorld(true); const e = this.root.matrixWorld.elements, T = this.lay ? stance(e[12], e[14], o.yaw ?? 0, ...this.lay, TO) : TO.makeTranslation(0, H(e[12], e[14]), 0); for (const m of this.meshes) { AT.multiplyMatrices(T, m.joint.matrixWorld); sink(AT.elements); m.setMatrixAt(i, AT); if (m.tinted) m.setColorAt(i, m.coat ? coat(o, this.col) : this.col.set(o.color ?? 0xffffff)); } } for (const m of this.meshes) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
 }
 export const triangles = c => c.list.reduce((t, p) => t + (p.geo.index ? p.geo.index.count : p.geo.attributes.position.count) / 3, 0);

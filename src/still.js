@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Fleet, model } from './world.js';
 import { Crowd, coat } from './kit.js';
+import { stance, sink } from './land.js';
 export const VIEW = { x: 0, z: -1, d: new THREE.Vector3() }; // which way the camera looks; props.js keeps it fresh
 
 /** One shape per material: joints are set where they rest. want(part) false drops a part. */
@@ -15,7 +16,7 @@ export function melt(c, want = () => true, edit) {
 
 /** Paint that varies per copy but does not shine like a car: plastic lids, wooden frames (place.dull). */
 let DULL; const dull = m => { if (!DULL) { DULL = m.clone(); DULL.roughness = .72; DULL.clearcoat = 0; DULL.onBeforeCompile = m.onBeforeCompile; DULL.customProgramCacheKey = m.customProgramCacheKey; DULL.name = 'dull'; } return DULL; };
-const M = new THREE.Matrix4(), col = new THREE.Color();
+const M = new THREE.Matrix4(), TO = new THREE.Matrix4(), col = new THREE.Color();
 export class Still extends Fleet {
   /** o.make(detail) may hand over ready parts; otherwise the model file is used. */
   async load() {
@@ -30,10 +31,10 @@ export class Still extends Fleet {
     const by = (p, q) => p.d - q.d; if (n.length > maxNear) { n.sort(by); f.push(...n.splice(maxNear)); } if (f.length > maxFar) { f.sort(by); f.length = maxFar; } this.fill(this.a, n); if (this.b) this.fill(this.b, f);
   }
   fill(c, items) {
-    c.items = items; const n = items.length; for (const m of c.meshes) { m.count = n; m.visible = n > 0; } if (!n) return; const A = c.meshes[0].instanceMatrix.array; for (let i = 0; i < n; i++) A.set(items[i].m ??= matrix(items[i]), i * 16);
+    c.items = items; const n = items.length; for (const m of c.meshes) { m.count = n; m.visible = n > 0; } if (!n) return; const A = c.meshes[0].instanceMatrix.array; for (let i = 0; i < n; i++) A.set(items[i].m ??= matrix(items[i], c.lay), i * 16);
     for (const m of c.meshes) { if (m !== c.meshes[0]) m.instanceMatrix.array.set(A.subarray(0, n * 16)); m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, n * 16); m.instanceMatrix.needsUpdate = true; if (m.tinted) { for (let i = 0; i < n; i++) m.setColorAt(i, m.coat ? coat(items[i], col) : col.set(items[i].color ?? 0xffffff)); m.instanceColor.needsUpdate = true; } }
   }
   draw() {} tick() {}
 }
-/** Where a copy stands: turned by its compass yaw, sized by scale (a number, or [x, y, z]). */
-export function matrix(q) { const s = q.scale ?? 1, [sx, sy, sz] = Array.isArray(s) ? s : [s, s, s], c = Math.cos(q.yaw), n = Math.sin(q.yaw); return M.set(c * sx, (q.lx || 0) * sy, -n * sz, q.x, 0, sy, 0, q.y ?? 0, n * sx, (q.lz || 0) * sy, c * sz, q.z, 0, 0, 0, 1).toArray(new Float32Array(16)); }
+/** Where a copy stands: turned by its compass yaw, sized by scale (a number, or [x, y, z]). lay: it stands on the slope with its wheels, see Crowd. */
+export function matrix(q, lay) { const s = q.scale ?? 1, [sx, sy, sz] = Array.isArray(s) ? s : [s, s, s], c = Math.cos(q.yaw), n = Math.sin(q.yaw); M.set(c * sx, (q.lx || 0) * sy, -n * sz, q.x, 0, sy, 0, q.y ?? 0, n * sx, (q.lz || 0) * sy, c * sz, q.z, 0, 0, 0, 1); if (lay) { M.premultiply(stance(q.x, q.z, q.yaw, ...lay, TO)); sink(M.elements); } return M.toArray(new Float32Array(16)); }

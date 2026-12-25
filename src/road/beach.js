@@ -40,7 +40,7 @@ export function beach(gp, mat, put) {
 
 /** aD: metres to the water's edge. */
 const SAND = `
-  vec2 w = vP.xz; float far = length(vP - cameraPosition), px = length(fwidth(w)), kd = 9.; vec4 n1 = texture2D(tN, w / 61.), n2 = texture2D(tN, w / 13.), n3 = texture2D(tN, w / 2.3), n4 = texture2D(tN, w / .61);
+  vec2 w = vP.xz; float far = length(vP - landEye), px = length(fwidth(w)), kd = 9.; vec4 n1 = texture2D(tN, w / 61.), n2 = texture2D(tN, w / 13.), n3 = texture2D(tN, w / 2.3), n4 = texture2D(tN, w / .61);
   float run = swash(w), damp = smoothstep(5.6, 3.4, vD + (n2.r - .5) * 2.2), film = smoothstep(run + .15, run - .5, vD), dry = 1. - damp, near = smoothstep(26., 6., far), e = .012; vec3 h3 = vec3(0.);
   if (near > .01) { h3 = vec3(tread(w), tread(w + vec2(e, 0.)), tread(w + vec2(0., e))); }
   float rake = smoothstep(.52, .60, texture2D(tN, w / 90. + .4).r) * smoothstep(12., 18., vD) * smoothstep(.06, .015, px), rs = cos(vD * 25.13 + n2.r * 5.) * rake; vec2 soft = (texture2D(tN, w / 3.1 + vec2(.01, 0.)).rg - texture2D(tN, w / 3.1).rg) * vec2(3.) + (n3.rg - .5) * .5;
@@ -50,7 +50,7 @@ const SAND = `
   diffuseColor.rgb = c; gRough = mix(mix(.96, .50, damp), .20, film * (1. - rim)); vec2 t = -(h3.yz - h3.x) / e * near * mix(1., .25, damp) + soft * .16 * dry + vec2(rs) * .12 * dry; vec3 nw = normalize((vec4(normalize(vNormal), 0.) * viewMatrix).xyz); gN = normalize(nw + vec3(t.x, 0., t.y) * (1. - film)); gGloss = 0.;
   if (uWet > .01) { diffuseColor.rgb *= mix(1., .58, uWet * dry); gRough = mix(gRough, .55, uWet * dry); }`;
 export function sandMat(T) {
-  return patch(new THREE.MeshStandardMaterial(), 'sand', { vary: 'varying float vD;', vhead: 'attribute float aD;', vert: 'vD = aD;', uniforms: W, colour: SAND, head: `${SWASH}
+  return patch(new THREE.MeshStandardMaterial(), 'sand', { level: true, vary: 'varying float vD;', vhead: 'attribute float aD;', vert: 'vD = aD;', uniforms: W, colour: SAND, head: `${SWASH}
   // footprints: in every cell of 34 cm perhaps a heel and a ball of a foot, pressed in with a small lip round them; trodden over and over they become the soft hollows of dry sand
   float tread(vec2 w) { float h = (texture2D(tN, w / 1.7).r - .5) * .050 + (texture2D(tN, w / .53).g - .5) * .020; for (int k = 0; k < 2; k++) { vec2 g = w / .34 + float(k) * vec2(.5, .37), c0 = floor(g); for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) { vec2 c = c0 + vec2(x, y) - step(fract(g), vec2(.5)) * 1., s = c + float(k) * 71.; float r = hs(s); if (r > .8) continue; float an = floor(hs(s + 9.) * 5.) * 1.2566 + hs(floor(s / 6.)) * 6.28; vec2 d = (g - c - .3 - .4 * vec2(hs(s + 3.), hs(s + 5.))) * .34; d = vec2(dot(d, vec2(cos(an), sin(an))), dot(d, vec2(-sin(an), cos(an)))); float q1 = length((d - vec2(.045, .006)) / vec2(.082, .050)), q2 = length((d + vec2(.062, 0.)) / vec2(.056, .040)), q = -log(exp(-q1 * 5.) + exp(-q2 * 5.)) / 5. + (texture2D(tN, w / .37).r - .5) * .9; h += (-.013 * smoothstep(1.15, .25, q) + .004 * smoothstep(2., 1.3, q) * smoothstep(.9, 1.3, q)) * (1. - .8 * r); } } return h; }` });
 }
