@@ -1,6 +1,6 @@
 // Builds a station: await build(id, below) -> S. What S is, and how a station with a file of its own joins in, stands in docs/TRANSIT.md ("A special station").
 import * as THREE from 'three';
-import { Shape, breath } from './shape.js'; import { Finishes, surface, COMMON } from './surface.js'; import { Floors } from '../floor.js'; import { OWN } from '../special/list.js'; import { net, T, departures, track } from '../timetable.js'; import { now } from '../clock.js'; import { Sheet } from './signs.js'; import { survey, platform } from './platform.js'; import { halls } from './halls.js';
+import { Shape, breath, Way } from './shape.js'; import { Finishes, surface, COMMON } from './surface.js'; import { Floors } from '../floor.js'; import { OWN } from '../special/list.js'; import { net, T, departures, track } from '../timetable.js'; import { now } from '../clock.js'; import { Sheet } from './signs.js'; import { survey, platform } from './platform.js'; import { halls, passage, flights } from './halls.js';
 
 /** An empty station in its frame: x, z in game metres, y the true height of the platform, yaw the way its tracks run. In the frame -z is that way, +x its right hand, y 0 the platform. */
 export function station(id, frame, facts = {}) {
@@ -26,8 +26,8 @@ export async function build(id, below) {
 }
 
 /** The other lines of a station that builds one of them itself: made by the kit from their facts, and joined to it, so that one floor carries both. `skip`: the doors that are not theirs. */
-async function beside(S, below, { facts, skip }) {
-  const Q = await plan(S.id, facts, below, { before: (K, Q) => { Q.skip = new Set(skip); } }); S.group.updateMatrixWorld(true); Q.group.updateMatrixWorld(true); S.group.attach(Q.group); Q.group.updateMatrix(); const own = Q.floors, f = Q.frame; Q.world = (x, y, z, yaw = 0) => { const [X, Z] = own.out(x, z); return { x: X, z: Z, y: y + (f.y || 0), yaw: yaw + (f.yaw || 0) }; }; S.floors.join(own); Q.floors = S.floors; Object.defineProperty(Q, 'live', { get: () => S.live, set() {} });
+async function beside(S, below, { facts, skip, after }) {
+  const Q = await plan(S.id, facts, below, { before: (K, Q) => { Q.skip = new Set(skip); }, after }); S.group.updateMatrixWorld(true); Q.group.updateMatrixWorld(true); S.group.attach(Q.group); Q.group.updateMatrix(); const own = Q.floors, f = Q.frame; Q.world = (x, y, z, yaw = 0) => { const [X, Z] = own.out(x, z); return { x: X, z: Z, y: y + (f.y || 0), yaw: yaw + (f.yaw || 0) }; }; S.floors.join(own); Q.floors = S.floors; S.beside = Q; Object.defineProperty(Q, 'live', { get: () => S.live, set() {} });
   for (const [z, L] of Q.zones) S.zones.set(z, [...S.zones.get(z) || [], ...L]); for (const k of ['ticks', 'mouths', 'readers', 'seats', 'lifts', 'screens']) S[k].push(...Q[k]); const old = S.dispose, too = Q.dispose; S.dispose = () => { too?.(); old?.(); };
 }
 
@@ -40,7 +40,7 @@ async function plan(id, facts, below, file) {
     return [A, B].map((t, i) => ({ part: { ...q.part, layout: 'single', side: 1 }, V: { ...q.V, A: { ...t, side: 0, y: t.rail + 1.05 }, B: null, all: q.V.all.filter(o => Math.abs(o.rail - t.rail) < 1.5).map(o => ({ ...o, side: 0 })) } })); }); if (!parts.length) throw new Error('no plan of ' + id);
   const A = parts[0].V.A, S = station(id, { x: A.x, z: A.z, y: A.y, yaw: A.yaw }, facts); S.station = T.stations.get(id); S.sheet = new Sheet(2048, file?.sheet || (file?.pictures || file?.stage ? 3072 : 2048) + 1024 * Math.max(0, parts.length - 1)); S.parts = []; S.pictures = file?.pictures || {}; S.dress = file?.dress; S.passages = file?.passages; await file?.before?.(K, S);
   for (const [i, { part, V }] of parts.entries()) { S.parts.push((file?.platform || platform)(S, part, V, S.sheet, 'p' + i)); await breath(); }
-  await (file?.halls || ((K, S, b) => halls(S, b)))(K, S, below); for (const P of S.parts) { S.floors.in(P.zone); await (file?.stage ? file.stage(K, S, P, P.holes) : P.finish(P.holes)); await breath(); } S.floors.in(null);
+  await (file?.halls || ((K, S, b) => halls(S, b)))(K, S, below); await file?.after?.(S, { passage, flights, Way }); for (const P of S.parts) { S.floors.in(P.zone); await (file?.stage ? file.stage(K, S, P, P.holes) : P.finish(P.holes)); await breath(); } S.floors.in(null);
   const P = S.parts[0], q = P.strips.find(q => q.wall > 0) || P.strips[0], x = q.wall ? (q.x0 + q.x1) / 2 : q.x0 + 1.2, [px, pz] = P.way.out(x, P.half * .6); S.start = S.world(px, P.y, pz, P.way.at(-P.half * .6).yaw); S.sheet.map.needsUpdate = true;
   let t = 9; S.ticks.push(dt => { if ((t += dt) < .5 || !T.ready) return; t = 0; const c = now(); for (const q of S.screens) { const L = departures(q.stops, c, 2, P => q.ways.has(P.way)); q.wait = L[0]?.wait ?? 1e9; q.scr.draw(L[0]?.line || q.line, L[0]?.to || q.to, L.length ? L.map(d => time(d, c)) : ['Fora de servei']); } });
   return S;
