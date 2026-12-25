@@ -25,7 +25,7 @@ const period = y => { let i = 5; while (i && y < FROM[i]) i--; return i; };
 /** The engine's six words for an age, kept because styles and lived.js know them. Here they mean: georgian before 1860, victorian to 1899, edwardian to 1918, interwar to 1939, postwar to 1979, modern since. */
 export const era = y => WORD[period(y)];
 // shares of [stock brick, red brick, stucco, stone, glass, concrete] by age, in the same order
-const MIX = [[0, 0, 74, 26, 0, 0], [0, 1, 74, 25, 0, 0], [0, 3, 54, 43, 0, 0], [0, 5, 71, 24, 0, 0], [0, 46, 40, 5, 1, 8], [0, 14, 28, 20, 22, 16]];
+const MIX = [[0, 0, 74, 26, 0, 0], [0, 0, 75, 25, 0, 0], [0, 0, 57, 43, 0, 0], [0, 0, 76, 24, 0, 0], [0, 46, 40, 5, 1, 8], [0, 14, 28, 20, 22, 16]];
 /** The material. What the map states (sure) always wins, and so do its glass and metal. y: the year, given or guessed. */
 export function material(m, sure, seed, d, street, h, area, y) {
   if (sure || m === 4 || m > 5) return m; const i = period(y), w = MIX[i].map((v, j) => j === 4 ? (area > 300 && h > 14 ? v * (h > 40 ? 4 : 1) : 0) : j === 3 && (grand(street) || d === 'passeig') ? v * 1.8 : v); let t = 0; for (const v of w) t += v; let k = hash(seed, 72) * t; for (let j = 0; j < 6; j++) if ((k -= w[j]) < 0) return j; return 2;
@@ -39,13 +39,13 @@ export const trades = (d, street, rank, seed, h) => h > 6.5 && hash(seed, 75) * 
 export const plotWidth = (d, seed) => { const [, , a, b] = town(d); return a + (b - a) * hash(seed, 60); };
 
 // ---------- what the photographs of the Cadastre show: public/data/fronts.json, made by tools/fronts.mjs, which explains the letters
-const seen = { ready: true, d: null, at: new Map(), like: new Map(), kin: new Map() };
+const seen = { ready: true, d: null, at: new Map(), like: new Map(), kin: new Map(), here: new Map() };
 export async function loadFronts(url = './data/fronts.json') { seen.ready = false; try { const r = await fetch(url); if (!r.ok) throw new Error(r.status); useFronts(await r.json()); } catch (e) { console.warn('House fronts go without the photographs:', e.message); } seen.ready = true; }
 export const frontsReady = () => seen.ready;
 const UNTIL = [1890, 1915, 1936, 1955, 1975, 1995, 9999], span = y => UNTIL.findIndex(u => y < u), OLD = new Set(['gotic', 'raval', 'born', 'barceloneta']), GRID = new Set(['eixample_dreta', 'eixample_esquerra', 'passeig', 'santantoni', 'sagrada', 'fortpienc']), zone = d => GRID.has(d) ? 'e' : OLD.has(d) ? 'o' : 'x';
 export function useFronts(d) {
-  seen.d = d; seen.at.clear(); seen.like.clear(); seen.kin.clear(); const bad = new Set(['public', 'church', 'other'].map(s => d.styles.indexOf(s))), put = (k, i) => { if (!seen.like.has(k)) seen.like.set(k, []); seen.like.get(k).push(i); };
-  for (let i = 0; i < d.own.length; i++) { seen.at.set(d.own[i], i); if (d.o[i].length < 4 || d.style[i] < 0 || bad.has(d.style[i]) || !d.wall[i] || d.year[i] > 0 && d.year[i] < 1950 && d.wall[i].startsWith('bk')) continue; const t = span(d.year[i]); put(t + zone(district(d.x[i] / 10, d.z[i] / 10)), i); put(t + '', i); }
+  seen.d = d; seen.at.clear(); seen.like.clear(); seen.kin.clear(); seen.here.clear(); const bad = new Set(['public', 'church', 'other'].map(s => d.styles.indexOf(s))), put = (k, i) => { if (!seen.like.has(k)) seen.like.set(k, []); seen.like.get(k).push(i); };
+  for (let i = 0; i < d.own.length; i++) { seen.at.set(d.own[i], i); if (d.o[i].length < 4 || d.style[i] < 0 || bad.has(d.style[i]) || !d.wall[i] || d.year[i] > 0 && d.year[i] < 1950 && d.wall[i].startsWith('bk')) continue; const t = span(d.year[i]), q = district(d.x[i] / 10, d.z[i] / 10); seen.here.set(q, (seen.here.get(q) || 0) + 1); put(t + zone(q), i); put(t + '', i); }
 }
 /** A house like p that was photographed: of the same years, from the same kind of quarter, about as wide and as high. */
 function alike(p, y) {
@@ -53,21 +53,25 @@ function alike(p, y) {
   const floors = Math.max(1, (p.H - 4.6) / 3.2), d = seen.d; let best = -1, bs = 1e9; for (let k = 0; k < 6; k++) { const i = L[Math.floor(hash(p.seed, 90 + k) * L.length)], s = Math.abs(Math.log((d.w[i] / 10 || 12) / Math.max(3, p.W))) * 3 + Math.abs(d.f[i] - floors) * .5; if (s < bs) { bs = s; best = i; } } if (p.owner) seen.kin.set(p.owner, best); return best;
 }
 const MAT = { st: 2, sg: 2, ss: 3, bk: 1, tl: 2, cn: 5, gl: 4 }, HUES = [0xc9a56b, 0xdccdaa, 0xc58f72, 0x9aa08a, 0xa8644a, 0xd3bf98, 0xb7a184, 0xc4b295, 0x8d7c66, 0x9c5a3e, 0xa4654a, 0x8f5239, 0xa5a198, 0x99958c, 0xb4aea2, 0x6f8894, 0x7d9096, 0x5e7884, 0xcbbd9f, 0xb9ad98, 0xaeb4b8, 0x9aa3a8];
+// as buildings.js hands them on: never too strong, and brick duller still
+const held = HUES.map((c, i) => { let v = [c >> 16, c >> 8 & 255, c & 255]; const l = v[0] * .3 + v[1] * .59 + v[2] * .11, m = Math.max(...v), t = (m - Math.min(...v)) / m, k = t > .42 ? .42 / t : 1; v = v.map(q => l + (q - l) * k); if (i > 8 && i < 12) { const n = v[0] * .3 + v[1] * .5 + v[2] * .2; v = v.map(q => n + (q - n) * .72); } return v; });
 /** Did tools/build_map.py make this colour up (its hue()), or does the map really state it? */
-const guessed = c => c === undefined || HUES.some(q => { const k = (c >> 8 & 255) / (q >> 8 & 255); return k > .9 && k < 1.1 && [16, 0].every(s => Math.abs((c >> s & 255) - (q >> s & 255) * k) < 5); });
-const hex = s => s.length > 2 ? parseInt(s.slice(2), 16) : -1, shade = (c, k) => [16, 8, 0].reduce((o, s) => o | Math.min(255, Math.round((c >> s & 255) * k)) << s, 0);
+const guessed = c => c === undefined || held.some(q => { const k = (c >> 8 & 255) / q[1]; return k > .6 && k < 1.12 && [16, 0].every((s, i) => Math.abs((c >> s & 255) - q[i * 2] * k) < 5); });
+/** A colour seen in a photograph, without the yellow of the sun on it: walls here are paler and greyer than they look at noon. */
+const plain = c => { const r = c >> 16, g = c >> 8 & 255, b = c & 255, l = r * .3 + g * .59 + b * .11, s = Math.max(r, g, b) - Math.min(r, g, b), k = s > 70 ? .62 : .5, m = v => Math.min(255, Math.round((l + (v - l) * k) * 1.03)); return m(r) << 16 | m(g) << 8 | m(b); };
+const hex = s => s.length > 2 ? plain(parseInt(s.slice(2), 16)) : -1, shade = (c, k) => [16, 8, 0].reduce((o, s) => o | Math.min(255, Math.round((c >> s & 255) * k)) << s, 0);
 /** Puts into plot p what is known of its front: p.read = { photo, o: [[shape, use], ...], w, base: [stuff, colour], sgraffito, bal, blind, f, style, sign, mez, graf, awn }, and changes its material, colour and use to agree. p.mat is still a number here. */
 export function readFront(p) {
   const d = seen.d; if (!d || p.y0) return p; let i = p.owner ? seen.at.get(p.owner) ?? -1 : -1; const photo = i >= 0 && Math.hypot(d.x[i] / 10 - p.x, d.z[i] / 10 - p.z) < 90; if (!photo) i = alike(p, age(p.year, p.district, p.H, p.area, p.seed)); if (i < 0) return p;
   const wall = d.wall[i], c = hex(wall), o = d.o[i].match(/../g) ?? [], trade = o.some(v => 'sbc'.includes(v[1]));
   p.read = { photo, o, w: d.w[i] / 10, base: [d.base[i].slice(0, 2), hex(d.base[i])], sgraffito: wall.startsWith('sg'), bal: d.bal[i], blind: d.blind[i], f: d.f[i], style: d.styles[d.style[i]] ?? '', sign: d.sign[i], mez: d.mez[i], graf: d.graf[i], awn: d.awn[i] ? parseInt(d.awn[i], 16) : -1 };
-  if (guessed(p.color) && wall && (photo || p.H < 45)) { p.mat = MAT[wall.slice(0, 2)] ?? p.mat; p.sure = false; p.color = c < 0 ? undefined : photo ? c : shade(c, .94 + .12 * hash(p.seed, 97)); }
+  if (guessed(p.color) && wall && (photo || p.H < 45)) { p.mat = MAT[wall.slice(0, 2)] ?? p.mat; p.sure = false; if (p.mat === 1 && !photo && p.year > 0 && p.year < 1950) { p.mat = 2; p.color = undefined; } else p.color = c < 0 ? undefined : photo ? c : shade(c, .94 + .12 * hash(p.seed, 97)); }
   if (photo && o.length && ['house', 'shop'].includes(p.use)) p.use = trade ? 'shop' : 'house'; return p;
 }
 /** The styles that go with the word the reader wrote down, best first. */
 const wanted = p => { const s = p.read?.style, low = p.H < 11.5, slim = p.W < 7.5, X = p.corner && p.H > 16 && p.W > 11 ? ['bcn_corner'] : []; return s === 'early' ? [...X, ...(low || slim ? ['bcn_tenement', 'bcn_eixample_early'] : ['bcn_eixample_early', 'bcn_tenement']), 'bcn_village'] : s === 'rich' ? [...X, 'bcn_eixample_rich', 'bcn_eixample_early'] : s === 'modernista' ? ['bcn_modernista', 'bcn_eixample_early'] : s === 'nouc' ? ['bcn_noucentista', 'bcn_tenement'] : s === 'tenement' ? ['bcn_tenement', 'bcn_village', 'bcn_eixample_early'] : s === 'rational' ? ['bcn_rational', 'bcn_render60']
   : s === 'old' ? (p.district === 'barceloneta' ? ['bcn_barceloneta'] : p.district === 'raval' ? ['bcn_raval', 'bcn_gotic_house'] : p.H > 17 && p.W > 10 ? ['bcn_rambla', 'bcn_gotic_house'] : ['bcn_gotic_house', 'bcn_village']) : s === 'brick60' ? ['bcn_brick60', 'bcn_estate'] : s === 'render60' || s === 'tile60' ? ['bcn_render60', 'bcn_estate'] : s === 'office' ? ['bcn_office70', 'bcn_modern'] : s === 'modern' ? ['bcn_modern'] : s === 'public' ? ['bcn_public'] : s === 'church' ? ['bcn_church_side'] : []; };
 /** The style read from the photograph, or that of the house like it when it suits this plot too; null if fits() may decide. */
-export function styleOf(p, styles) { if (!p.read) return null; const L = wanted(p).filter(id => styles[id]); for (const id of L) if (styles[id].fits(p) > 0) return styles[id]; return p.read.photo && L.length && p.H > 12 && p.W > 3 ? styles[L[0]] : null; }
+export function styleOf(p, styles) { if (!p.read || !p.read.photo && !(seen.here.get(p.district) > 25)) return null; /* a quarter nobody photographed keeps its own kinds of house */ const L = wanted(p).filter(id => styles[id]); for (const id of L) if (styles[id].fits(p) > 0) return styles[id]; return p.read.photo && L.length && p.H > 12 && p.W > 3 ? styles[L[0]] : null; }
 /** When no style claims a plot: what stands there most often, by age and height. */
 export function lastStyle(p, styles) { const t = p.era, id = p.mat === 'glass' || p.mat === 'metal' ? (t === 'modern' ? 'bcn_modern' : 'bcn_office70') : p.H < 4.2 ? '' : t === 'modern' ? 'bcn_modern' : t === 'postwar' ? (p.H < 10 ? 'bcn_village' : p.mat === 'red' ? 'bcn_brick60' : 'bcn_render60') : p.H < 10 ? 'bcn_village' : t === 'interwar' && p.H > 14 ? (p.W > 8 ? 'bcn_noucentista' : 'bcn_rational') : p.H < 16 || p.W < 7.5 ? 'bcn_tenement' : 'bcn_eixample_early'; return styles[id] ?? null; }
