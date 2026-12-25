@@ -8,6 +8,6 @@ import keyBike from './key_bike.js'; import keyPigeon from './key_pigeon.js'; im
 // PROTOTYPES of the proposals: single stills, not in the cut.
 import opt2a from './opt_2a.js'; import opt2b from './opt_2b.js'; import opt2c from './opt_2c.js'; import opt9a from './opt_9a.js'; import opt9b from './opt_9b.js'; import { PROTO } from './proto_bells.js'; import PITCH from './pitch_faces.js';
 export const KEYART = [keyBike, keyPigeon, keyWalk, keyStreet, opt2a, opt2b, opt2c, opt9a, opt9b, ...PROTO, ...PITCH]; for (const s of KEYART) s.at = 0;
-export const BPM = 100, BEAT = 60 / BPM, SHOTS = [eyes, sea, sagrada, fall, rambla, arc, macba, way, pigeon, metro, window, panel, phone, stairs, offices, interview, carmel, coat, flight, turn];
+export const BPM = 100, BEAT = 60 / BPM, SHOTS = [sea, sagrada, fall, rambla, arc, macba, way, pigeon, metro, eyes, window, panel, phone, stairs, offices, interview, carmel, coat, flight, turn];
 let at = 0; for (const s of SHOTS) { s.at = at * BEAT; at += s.beats; }
 export const LENGTH = at * BEAT;

@@ -1,8 +1,7 @@
 {
-  "about": "The cut of the launch film (125 beats, 75 seconds). beat: seconds. lines: what is said in a shot; at and most in seconds from its start: sound (score2.py), lips (tools/film/mouths.py) and subtitles read them here. Each shot: length in beats, title, and cues in beats from its start (a negative cue counts from its end). tools/score2.py follows every number here. off: true keeps a shot out of the cut until its picture is there (score2.py with=<id> plays it all the same); take the word away when the page stands in src/film/shots/index.js.",
+  "about": "The cut of the launch film (126 beats, 75.6 seconds). beat: seconds. lines: what is said in a shot; at and most in seconds from its start: sound (score2.py), lips (tools/film/mouths.py) and subtitles read them here. Each shot: length in beats, title, and cues in beats from its start (a negative cue counts from its end). tools/score2.py follows every number here. off: true keeps a shot out of the cut until its picture is there (score2.py with=<id> plays it all the same); take the word away when the page stands in src/film/shots/index.js.",
   "beat": 0.6,
   "shots": [
-    { "id": "eyes",      "beats": 5,  "title": "The girl's eyes",                      "cues": { "blink": 3, "in": 4 } },
     { "id": "sea",       "beats": 4,  "title": "Over the sea",                         "cues": { "gull": 0.6, "grid": 2.5 } },
     { "id": "sagrada",   "beats": 6,  "title": "VOLTA behind the Sagrada Familia",     "cues": { "cross": 2, "name": 2, "turn": 3 } },
     { "id": "fall",      "beats": 5,  "title": "The fall",                             "cues": { "stop": 3, "lock": 4 } },
@@ -15,7 +14,8 @@
     { "id": "way",       "beats": 4,  "title": "Walk, ride, fly",                      "cues": { "walk": 0, "ride": 1, "fly": 2 } },
     { "id": "pigeon",    "beats": 6,  "title": "Pigeon",                               "cues": { "eyes": 0, "churro": 2, "drop": 3, "splat": 4, "land": 5 } },
     { "id": "metro",     "beats": 4,  "title": "Metro, the yellow line at Urquinaona", "cues": { "tap": 1, "train": 1.5, "doors": 3 } },
-    { "id": "window",    "beats": 5,  "title": "The bike on the fogged window",        "cues": { "draw": 0.5, "drawn": 3, "look": 3.5 } },
+    { "id": "eyes",      "beats": 4,  "title": "She looks up",                        "cues": { "up": 0.5, "blink": 2, "in": 3 } },
+    { "id": "window",    "beats": 7,  "title": "The bike on the fogged window",        "cues": { "breath": 0.5, "draw": 2, "drawn": 5, "look": 5.5 } },
     { "id": "panel",     "beats": 4,  "title": "The golden bells",                     "cues": { "over": 0, "press": 2.5 } },
     { "id": "phone",     "beats": 5,  "title": "The door phone",                       "cues": { "on": 0, "bird": 2, "open": 4 },
       "lines": [
