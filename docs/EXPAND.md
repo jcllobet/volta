@@ -52,3 +52,8 @@ and compare five spots with photographs. Say in the pull request which square it
 `public/data/beyond.json` has the towns round the city: `tools/beyond.py`.
 
 ## What has been tried
+On 25 December 2026 all steps but the horizon were run for the square x 3072 to 4096, z -5120 to -4096: Sant Adrià de Besòs beyond the Rambla de Guipúscoa, with the river. On an M-series Mac with 12 processes: OpenStreetMap 4 min, Cadastre 25 s, map 3.5 min, heights 2.7 min at one picture a second, cells 1 s, the nine cells of `bake.mjs` 20 s. `map-check` and `cells-check` were content; halls, blocks, shops, lamps and the river park stood; a walker crossed the old edge in three streets without a seam and without the card. It is not part of the game: nobody has yet given it styles, landmarks and a horizon.
+
+What went wrong on the way, and is mended in the tools: the coast was cut exactly at the frame, missed it by a hair, and the whole land counted as sea, seen as `198 tiles failed`; `cadastre.py` took one town only.
+
+What still needs a hand: the drawn map (M) shows houses and gardens from `gpsmap.json` (`docs/GPS.md`, Data); the grid of `districts.json` ends at x 4960; `land.py` asks six pictures at a time, `ThreadPoolExecutor(1)` is kinder.
