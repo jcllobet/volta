@@ -56,7 +56,7 @@ export class Play {
   }
   /** Once a picture: what is written on the screen. */
   frame(dt, seen) { this.cards.update(dt);
-    const t0 = performance.now(), H = this.hud, S = this.score, T = this.tricks; H.riding(seen); if (seen) { H.points(S, dt); H.chain(S); H.balance(['wheelie', 'stoppie', 'grind', 'castell'].includes(T.mode), T.bal, T.mode === 'wheelie' || T.mode === 'stoppie'); this.slow = (this.slow || 0) + dt; if (this.slow > .1) { this.slow = 0; H.hire(this.minutes, this.game.trip.fines || 0, this.day.text); this.write?.(); } } this.costHud = (this.costHud || 0) * .97 + (performance.now() - t0) * .03;
+    const t0 = performance.now(), H = this.hud, S = this.score, T = this.tricks; H.riding(seen); if (seen) { H.points(S, dt); H.chain(S); H.balance(['wheelie', 'stoppie', 'grind', 'castell'].includes(T.mode), T.bal, T.mode === 'wheelie' || T.mode === 'stoppie'); this.slow = (this.slow || 0) + dt; if (this.slow > .1) { this.slow = 0; H.hire(this.minutes, this.game.trip.fines || 0); this.write?.(); } } this.costHud = (this.costHud || 0) * .97 + (performance.now() - t0) * .03;
   }
 }
 export { on, emit };
