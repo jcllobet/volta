@@ -1,6 +1,6 @@
 // What the map does not say about a house in Barcelona: what it is made of, roughly when it was built, whether the ground floor is a shop, how wide its plot is.
 import { hash } from '../data.js';
-import { district } from './quarters.js'; // becomes '../district.js' (the official neighbourhoods, same signature)
+import { district } from '../district.js';
 export { district };
 
 export const MATS = ['stock', 'red', 'stucco', 'stone', 'glass', 'concrete', 'old', 'metal']; // the map's material numbers, by name
@@ -9,6 +9,10 @@ const TOWN = {
   eixample_dreta: [[0, 34, 28, 12, 20, 6], 82, 12, 19], eixample_esquerra: [[0, 16, 24, 20, 34, 6], 80, 12, 19], passeig: [[0, 28, 34, 12, 16, 10], 94, 14, 22], santantoni: [[0, 22, 22, 18, 32, 6], 80, 11, 17], sagrada: [[0, 6, 16, 22, 48, 8], 74, 11, 18], fortpienc: [[0, 6, 14, 18, 50, 12], 72, 12, 19],
   gracia: [[2, 36, 18, 12, 24, 8], 52, 5.5, 9.5], gotic: [[62, 20, 8, 3, 4, 3], 78, 5, 9], raval: [[48, 24, 6, 4, 12, 6], 68, 5, 8.5], born: [[66, 18, 6, 2, 4, 4], 74, 4.5, 8], barceloneta: [[36, 28, 8, 6, 18, 4], 42, 8.4, 8.4], poblesec: [[0, 24, 22, 18, 30, 6], 50, 7, 12], hostafrancs: [[0, 22, 18, 14, 38, 8], 52, 6.5, 12], sants: [[2, 18, 16, 14, 42, 8], 50, 6.5, 12],
   portvell: [[20, 22, 14, 6, 10, 28], 55, 14, 24], vilaolimpica: [[0, 0, 0, 0, 5, 95], 30, 20, 32], ciutadella: [[0, 30, 30, 10, 10, 20], 10, 18, 30], poblenou: [[0, 16, 16, 10, 30, 28], 36, 9, 18], glories: [[0, 6, 8, 8, 28, 50], 34, 15, 28], montjuic: [[0, 0, 6, 34, 30, 30], 6, 18, 30],
+  // the outer quarters, counted from the years in the Cadastre
+  sarria: [[1, 5, 11, 16, 46, 21], 38, 7, 13], santgervasi: [[0, 1, 6, 17, 60, 16], 40, 9, 17], pedralbes: [[0, 1, 3, 4, 62, 30], 6, 14, 24], lescorts: [[0, 1, 3, 21, 52, 23], 48, 9, 17], vallvidrera: [[0, 0, 4, 9, 55, 32], 5, 8, 13], collserola: [[1, 1, 7, 10, 67, 14], 0, 9, 14],
+  horta: [[0, 2, 11, 16, 55, 16], 38, 6, 12], guinardo: [[0, 0, 3, 16, 64, 17], 46, 7, 13], carmel: [[0, 0, 1, 11, 73, 15], 36, 6, 11], noubarris: [[0, 0, 1, 13, 73, 13], 40, 6.5, 12], santandreu: [[1, 4, 16, 16, 42, 21], 44, 5, 12], sagrera: [[0, 2, 6, 11, 64, 17], 50, 8, 15], clot: [[1, 6, 23, 22, 30, 18], 54, 6, 12],
+  besos: [[1, 0, 1, 9, 76, 13], 36, 10, 20], diagonalmar: [[0, 1, 9, 8, 18, 64], 24, 16, 32], zonafranca: [[0, 0, 1, 13, 48, 38], 12, 12, 30],
 };
 export const DISTRICTS = Object.keys(TOWN); const town = d => TOWN[d] || TOWN.eixample_dreta;
 const FROM = [1780, 1860, 1900, 1919, 1940, 1980], TO = [1859, 1899, 1918, 1939, 1979, 2018], WORD = ['georgian', 'victorian', 'edwardian', 'interwar', 'postwar', 'modern'];

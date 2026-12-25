@@ -32,6 +32,29 @@ This is a fork of [Boris Bikes](https://github.com/terminum-labs/boris-bikes) (M
 ## Districts
 Names for styles, crowds and clutter (use exactly these): `eixample_dreta eixample_esquerra passeig santantoni sagrada fortpienc gracia gotic raval born barceloneta portvell vilaolimpica ciutadella poblenou glories poblesec montjuic hostafrancs sants`. `passeig` is Passeig de Gràcia, Rambla de Catalunya and the Diagonal between them.
 
+Outside the middle (same rule: exactly these names):
+
+| Name | What it looks like |
+|---|---|
+| `sarria` | an old village: houses of two or three floors round the Carrer Major, villas and garden blocks above it |
+| `santgervasi` | Galvany, la Bonanova, Tres Torres, el Putxet, Vallcarca: good blocks of the sixties and seventies with planted terraces, villas between them, the avenue up to the Tibidabo |
+| `pedralbes` | villas in large gardens, brick blocks standing free among pines, the monastery |
+| `lescorts` | garden blocks and offices round the Diagonal, the university and its lawns, the stadium, a village street or two |
+| `horta` | a village in a valley, small houses with gardens, Montbau's slabs and the hospital of the Vall d'Hebron at its upper edge |
+| `guinardo` | a hillside of steep streets, blocks of the sixties beside small houses, stairs |
+| `carmel` | the steepest hill: narrow self-built houses and blocks of four to six floors in brick and render (with el Coll, la Teixonera, Can Baró) |
+| `noubarris` | estates of 1950 to 1975 and narrow blocks, open galleries, washing, wide new squares; hill quarters up to Torre Baró |
+| `santandreu` | an old village along the Carrer Gran, low houses with one balcony; the sheds of el Bon Pastor by the river |
+| `sagrera` | blocks of the sixties, workshops, the railway land (with Navas and el Congrés) |
+| `clot` | village houses and tenements between Eixample blocks (with el Camp de l'Arpa) |
+| `besos` | long slabs and towers of the sixties on open ground, el Besòs, la Verneda, la Pau; industrial halls between |
+| `diagonalmar` | glass and white towers in a park, hotels, the sea |
+| `zonafranca` | halls of sheet metal, brick and concrete, loading gates, lorries, containers; estates in la Marina |
+| `collserola` | pine and oak woods, tracks, here and there a house |
+| `vallvidrera` | villas and small houses on the ridge, gardens, the whole city below |
+
+`district(x, z)` in `src/district.js` answers for every place in the municipality from `public/data/districts.json`, a grid of 16 m. `tools/districts.py` makes it from the city's 73 official neighbourhoods (Ajuntament de Barcelona, Open Data BCN, CC BY 4.0); the list there says which neighbourhood goes to which name.
+
 ## Colours of the real thing (sRGB)
 Montjuïc sandstone 0xb7a184, sooty 0x8d7c66; ochre stucco 0xc9a56b, cream 0xdccdaa, salmon 0xc58f72, grey-green 0x9aa08a, rust 0xa8644a; bare brick of the sixties 0x9c5a3e; wrought iron 0x1b1c1d; persiana green 0x3f5a47, brown 0x5b4030; panot 0x8f8d88, wet 0x5c5b58; terracotta roof 0xb0694a; Barcelona taxi black 0x101113 with doors in yellow 0xf2b200; city bus red 0xc8102e with white; bicing red 0xd4001a.
 
