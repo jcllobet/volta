@@ -1,5 +1,6 @@
 // People at the stops: when the doors stand open some of those who wait step in at the front, and others come out in the middle and walk on.
 import { angleTo, clamp, damp, hash } from '../../data.js';
+import { FLOOR } from './inside.js';
 const SEEN = 55; // metres from the eye beyond which nobody would notice
 
 export class Boarding {
@@ -20,6 +21,11 @@ export class Boarding {
     const P = this.people, S = this.s, z = (door[0] + door[1]) / 2, [x, y] = this.at(v, .8, z), q = S.nearest(x, y, 24, 7); if (!q) return; const [ax, ay] = this.at(v, 2.6, z), sd = (ax - q.x) * -q.dz + (ay - q.z) * q.dx > 0 ? 1 : -1; if (S.surface(ax, ay) < 1 || S.resolve({ x: ax, z: ay }, .25)) return; const id = P.who(x, y), dir = hash(P.k, 3) < .5 ? 1 : -1, p = P.make({ id, x, z: y, yaw: v.yaw + Math.PI / 2, mode: 'walk', e: q.e, s: q.s, sd, dir, off: clamp(q.d - S.w[q.e] / 2 + 1, .7, 3), sp: 1.25 + hash(P.k, 4) * .25, v: .8, go: 1, room: 3 }); if (!p) return;
     v.steps++; p.t0 = 0; p.ctl = (p, dt) => { p.t0 += dt; const d = Math.hypot(ax - p.x, ay - p.z); this.step(p, ax, ay, 1.15, dt); if (d < .5 || p.t0 > 6) { v.steps--; p.ctl = null; p.hop = 1; p.no = 4; } };
   }
+  /** Passengers of a bus that can be looked into: people of the street's own crowd, each on a seat. */
+  fill(v) { const P = this.people, L = v.riders = []; for (const s of v.car.seats) { s.taken = false; if (L.length > 11 || hash(Math.round(v.hue * 9999), 300 + s.id) > .4 || P.free.length < 30) continue; const p = P.make({ id: P.who(v.x, v.z, 'still'), x: v.x, z: v.z, yaw: v.yaw + s.yaw, mode: 'sit', sit: s.y - .02, deck: FLOOR, home: [v.x, v.z, v.yaw], ctl: () => {} }); if (!p) continue; s.taken = true; p.seat = s; L.push(p); } }
+  empty(v) { for (const p of v.riders || []) p.gone = 1; v.riders = null; }
+  /** They go with the bus, after it has moved. */
+  carry(v) { for (const p of v.riders) { const [x, z] = this.at(v, p.seat.x, p.seat.z + (p.seat.yaw ? -.06 : .06)); p.x = p.ox = x; p.z = p.oz = z; p.yaw = v.yaw + p.seat.yaw; p.y = FLOOR + v.y; p.v = 0; p.each = false; } }
   /** Back to the life of the street. */
   free(p) { p.ctl = null; p.how = undefined; p.mode = 'walk'; p.over1 = false; const q = this.s.nearest(p.x, p.z, 30, 6); if (!q) { p.gone = 1; return; } p.e = q.e; p.s = q.s; p.sd = (p.x - q.x) * -q.dz + (p.z - q.z) * q.dx > 0 ? 1 : -1; p.dir = 1; p.off = clamp(q.d - this.s.w[q.e] / 2, .7, 3); p.sp ||= 1.25; p.hop = 1; }
   step(p, x, z, speed, dt) { const y = Math.atan2(x - p.x, p.z - z), t = angleTo(p.yaw, y); p.yaw += clamp(t * 5, -4, 4) * dt; p.v = damp(p.v, Math.abs(t) > 1.2 ? .25 : speed, 5, dt); const d = Math.hypot(x - p.x, z - p.z) || 1, m = Math.min(d, p.v * dt); p.x += (x - p.x) / d * m; p.z += (z - p.z) / d * m; }

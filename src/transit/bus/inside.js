@@ -14,6 +14,7 @@ export function layout(o) {
   }
   for (const x of [-.96, -.48, 0, .48, .96]) seats.push({ x, y: .5, z: H - .72, yaw: 0, soft: 0 }); boxes.push([-HALF, H - .98, HALF, H - .3, 1]);
   for (const [a, b] of D.slice(1)) for (const z of [a - .1, b + .1]) poles.push([.62, z]); poles.push([-.62, mid[0] - .4], [-.62, mid[1] + .4], [.62, D[0][1] + .1]); boxes.push([-HALF, -H + .3, -.22, cab, 2]);
+  seats.forEach((s, i) => { s.id = i; });
   return o.plan = { H, seats, boxes, poles, cab, open: [mid[0] - .5, mid[1] + .5], reader: { x: -.16, y: 1.18, z: -H + 1.2 } };
 }
 
@@ -63,9 +64,6 @@ export function inside({ k, o, add, extra, joints, surf, cols, uR, uL, LEN, W, H
   add('paint', cyl(.06, .06, .36, 0xb3121b, 14, -1.05, F + .24, P.cab + .1)); for (const s of [-1, 1]) for (let q = P.cab + 1.2; q < H - 1; q += 2.9) if (!(s > 0 && out.some(([a, b]) => q > a - .1 && q < b + .1))) add('paint', box(.02, .035, .14, RED, s * (W - .09), 2.36, q));
   // ---- the screen
   const scr = [-1, ...(o.L > 14 ? [1] : [])].map(i => k.put(k.card(.62, .29), { at: [0, 2.32, i < 0 ? P.cab + .345 : o.fold[1] + .845] })); for (const q of [P.cab + .31, ...(o.L > 14 ? [o.fold[1] + .81] : [])]) add('matte', rbox(.68, .34, .06, .02, 0x15181a, 0, 2.32, q)); extra.push(k.decal(k.merge(scr), SCREEN.W, SCREEN.H, c => { SCREEN.c = c; SCREEN.font = k.FONT; SCREEN.last = ''; SCREEN.draw(); }, { key: 'bus-screen', rough: .25 })); SCREEN.mat = extra[extra.length - 1].mat; if (!SCREEN.mat.emissiveMap) { SCREEN.mat.emissiveMap = SCREEN.mat.map; SCREEN.mat.emissive.set(0xffffff); SCREEN.mat.emissiveIntensity = .8; }
-  // ---- passengers: some seats are taken, and stay so
-  const SK = [0xc99472, 0xb0785a, 0x7c5039, 0xd6a384], CO = [0x34383e, 0x2f4a63, 0x7a2f2c, 0x3e5b4c, 0x9a8a62, 0x5b4a6a, 0xb9b4a8], HA = [0x2a1c14, 0x5b4330, 0x8a6a42, 0x17130f, 0x8a8682];
-  P.seats.forEach((s, i) => { if (k.hash(i, 40 + o.L) > .34) return; s.taken = true; const h = q => Math.floor(k.hash(i, q) * 97), G = {}, T = g => turn(g, s.x, 0, s.z, s.yaw), q = F + s.y; const m = k.crew(k, { head: [0, q + .76, .06], low: q + .06, skin: SK[h(4) % 4], coat: CO[h(3) % 7], hair: HA[h(5) % 5], shirt: null, turn: (k.hash(i, 8) - .5) * 1.1, lite: true, face: true }); for (const n in m) add(n, T(m[n])); add('cloth', T([rbox(.35, .14, .44, .05, 0x2c333d, 0, q + .08, -.14), rbox(.13, .42, .13, .04, 0x2c333d, -.1, q - .16, -.33), rbox(.13, .42, .13, .04, 0x2c333d, .1, q - .16, -.33)])); });
   // ---- doors: two leaves each, that turn inwards on their outer edges
   out.forEach(([a, b], i) => [[a, 1], [b, -1]].forEach(([e, s], j) => { const w = (b - a) / 2 - .012, y0 = .4, y1 = HEAD - .04, m = (y0 + y1) / 2, h = y1 - y0, c = s * w / 2, G = g => g; joints[`door${i}${j}`] = { at: [W - .035, 0, e], parts: { matte: [box(.036, h, .045, 0x111214, 0, m, s * .023), box(.036, h, .045, 0x111214, 0, m, s * (w - .022)), box(.036, .07, w, 0x111214, 0, y1 - .035, c), box(.036, .12, w, 0x111214, 0, y0 + .06, c)].map(G), paint: [cyl(.013, .013, .85, BAR, 8, -.05, 1.3, s * (w - .09)), cyl(.011, .011, .06, BAR, 6, -.03, 1.72, s * (w - .09), 0, 0, Math.PI / 2), cyl(.011, .011, .06, BAR, 6, -.03, .88, s * (w - .09), 0, 0, Math.PI / 2)], clear: [(g => { const q = g.attributes.color; for (let n = 0; n < q.count; n++) q.setXYZ(n, .0104, .2 / 20, .0104); return g; })(box(.01, h - .18, w - .08, 0xffffff, 0, m + .025, c))] } }; }));
 }
