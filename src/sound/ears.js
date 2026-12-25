@@ -2,6 +2,7 @@
 // Nothing here draws or moves anything, and every list it reads may be missing.
 import { U, clamp, damp, hash, project } from '../data.js';
 import { Grid, greenGroup, lightState } from '../streets.js';
+import { CELL } from '../pack.js';
 import { POSTS, SHORE } from '../life.js'; import { RUN } from './cook.js';
 // loop, loudness, how fast it spins at full revs, tyre noise, extras
 const E = (loop, g, hi, roll, o = {}) => ({ loop, g, hi, roll, ...o });
@@ -15,22 +16,21 @@ const FOUNTAINS = [at(41.37117, 2.15175), at(41.39008, 2.18653), at(41.38745, 2.
 // the cathedral first, then the Pi, Santa Maria del Mar and the parishes round about
 const CHURCH = [[41.38382, 2.17635], [41.38185, 2.17404], [41.38382, 2.18201], [41.37930, 2.17940], [41.38230, 2.17190], [41.39490, 2.16870], [41.40020, 2.15765], [41.37970, 2.18880], [41.37610, 2.16930], [41.39930, 2.20350], [41.40345, 2.17433]].map(q => at(...q));
 const PEAL = [[1, .94], [1.189, .77], [1.498, .63]]; // three bells swinging, each in its own time: pitch, seconds between strokes
-const EDGE = 8; // metres in a square of the height map
+const EDGE = 8, SPAN = 5 * CELL / EDGE, wrap = v => (v % SPAN + SPAN) % SPAN; // metres in a square of the height map; squares across
 
 export class Ears {
   constructor(m, world) { this.m = m; this.w = world; this.t = 0; this.scan = 0; this.items = []; this.st = new WeakMap(); this.k = 1; this.next = {}; this.h = [0, 0]; this.env = { street: 0, square: 0, arch: 0, dl: 20, dr: 20, hl: 0, hr: 0 }; this.now = { trees: 0, river: 1e9, riverO: null, sea: 1e9, seaO: null, crowd: 0, crowdP: 0, terrace: 0, rail: 1e9, under: 0, brolly: 0 }; this.mix = {}; this.busy = -1; this.quarter = null; this.round = -1; this.ox = this.oz = 0; }
   dice() { return hash(this.k++, 7331); }
-  /** Maps made once, in small bites: roof heights, trees, water's edge, railways. */
-  static async survey(w, rest) {
-    const s = { trees: new Grid(24), bank: new Grid(40), rail: new Grid(40), tri: new Grid(24), step: new Grid(40) }; let t = performance.now(); s.ms = 0; const breathe = async () => { const d = performance.now() - t; if (d > 5) { s.ms += d; await rest(); t = performance.now(); } }; w.map = s;
-    for (const o of w.props?.K?.tree || []) s.trees.add(o, o.x, o.z, o.x, o.z); await breathe();
-    if (w.gp) for (const [k, g] of [['bank', s.bank], ['railedge', s.rail]]) { const L = w.gp.lines(k); for (let i = 0; i < L.n; i++) { const p = L.of(i); for (let q = 2; q < p.length; q += 2) { const n = Math.max(1, Math.ceil(Math.hypot(p[q] - p[q - 2], p[q + 1] - p[q - 1]) / 12)); for (let j = 0; j < n; j++) { const o = { x: p[q - 2] + (p[q] - p[q - 2]) * j / n, z: p[q - 1] + (p[q + 1] - p[q - 1]) * j / n }; g.add(o, o.x, o.z, o.x, o.z); } } } await breathe(); }
-    if (w.gp) try { const v = w.gp.get('rail.v'), ix = w.gp.get('rail.i'); for (let i = 0; i < ix.length; i += 3) { const T = [v[ix[i] * 2], v[ix[i] * 2 + 1], v[ix[i + 1] * 2], v[ix[i + 1] * 2 + 1], v[ix[i + 2] * 2], v[ix[i + 2] * 2 + 1]]; s.tri.add(T, Math.min(T[0], T[2], T[4]), Math.min(T[1], T[3], T[5]), Math.max(T[0], T[2], T[4]), Math.max(T[1], T[3], T[5])); if (i % 900 === 0) await breathe(); } } catch { /* no railways in this map */ }
-    if (w.bp && w.bounds) { const [x0, z0, x1, z1] = w.bounds, W = Math.ceil((x1 - x0) / EDGE) + 1, H = Math.ceil((z1 - z0) / EDGE) + 1, a = s.high = new Uint8Array(W * H), R = w.bp.lines('ring'), rs = w.bp.get('rings'), h = w.bp.get('h'); s.W = W; s.H = H; for (let i = 0; i < h.length; i++) { const p = R.of(rs[i]), y = Math.min(255, h[i]), n = p.length / 2; if (y > 3) for (let j = 0; j < n; j++) { const q = (j + 1) % n, dx = p[q * 2] - p[j * 2], dz = p[q * 2 + 1] - p[j * 2 + 1], c = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 6)); for (let u = 0; u < c; u++) { const X = Math.floor((p[j * 2] + dx * u / c - x0) / EDGE), Z = Math.floor((p[j * 2 + 1] + dz * u / c - z0) / EDGE); if (X >= 0 && Z >= 0 && X < W && Z < H && a[Z * W + X] < y) a[Z * W + X] = y; } } if (i % 200 === 0) await breathe(); } }
-    return s;
+  /** What the ears know of the place: trees, water's edge, railways and roof heights. The cells round the rider fill it. The height map wraps round after five cells. */
+  static survey(w) { w.map = { trees: w.props?.trees || new Grid(24), bank: new Grid(40), rail: new Grid(40), tri: new Grid(24), high: new Uint8Array(SPAN * SPAN) }; }
+  static *add(w, c) {
+    const s = w.map, H = CELL / EDGE, mine = c.ears = []; for (let j = 0; j < H; j++) s.high.set(c.high.subarray(j * H, j * H + H), wrap(c.cz * H + j) * SPAN + wrap(c.cx * H)); yield;
+    for (const [k, g] of [['bank', s.bank], ['railedge', s.rail]]) { const L = c.pack.lines(k); for (let i = 0; i < L.n; i++) { const p = L.of(i); for (let q = 2; q < p.length; q += 2) { const n = Math.max(1, Math.ceil(Math.hypot(p[q] - p[q - 2], p[q + 1] - p[q - 1]) / 12)); for (let j = 0; j < n; j++) { const o = { x: p[q - 2] + (p[q] - p[q - 2]) * j / n, z: p[q - 1] + (p[q + 1] - p[q - 1]) * j / n }; g.add(o, o.x, o.z, o.x, o.z); mine.push([g, o, o.x, o.z, o.x, o.z]); } } } } yield;
+    const v = c.pack.get('rail.v'), ix = c.pack.get('rail.i'); for (let i = 0; i < ix.length; i += 3) { const T = [v[ix[i] * 2], v[ix[i] * 2 + 1], v[ix[i + 1] * 2], v[ix[i + 1] * 2 + 1], v[ix[i + 2] * 2], v[ix[i + 2] * 2 + 1]], at = [Math.min(T[0], T[2], T[4]), Math.min(T[1], T[3], T[5]), Math.max(T[0], T[2], T[4]), Math.max(T[1], T[3], T[5])]; s.tri.add(T, ...at); mine.push([s.tri, T, ...at]); if (i % 900 === 0) yield; }
   }
+  static *remove(w, c) { let n = 0; for (const [g, ...q] of c.ears || []) { g.take(...q); if (++n % 300 === 0) yield; } c.ears = null; }
   /** How far to the first building one way, and how tall it is. */
-  wall(x, z, dx, dz) { const s = this.w.map; if (!s?.high) return null; const [x0, z0] = this.w.bounds; for (let d = 3; d < 46; d += 4) { const X = Math.floor((x + dx * d - x0) / EDGE), Z = Math.floor((z + dz * d - z0) / EDGE), h = s.high[Z * s.W + X]; if (h > 4) return { d, h }; } return null; }
+  wall(x, z, dx, dz) { const s = this.w.map; if (!s?.high) return null; for (let d = 3; d < 46; d += 4) { const h = s.high[wrap(Math.floor((z + dz * d) / EDGE)) * SPAN + wrap(Math.floor((x + dx * d) / EDGE))]; if (h > 4) return { d, h }; } return null; }
   /** Pan, distance fade and dulling for a thing at x, z. */
   hear(x, z, ref = 4, far = 120) { const dx = x - this.x, dz = z - this.z, d = Math.hypot(dx, dz) || .01, side = (dx * this.rx + dz * this.rz) / d, front = (dx * this.fx + dz * this.fz) / d, u = clamp((far - d) / (far * .35), 0, 1); return { d, gain: ref / (ref + Math.max(0, d - ref * .5)) * u * u * (3 - 2 * u), pan: side * .86 * clamp(d / 3, 0, 1), low: clamp(15000 * Math.exp(-d / 55), 900, 15000) * (front < 0 ? 1 + front * .38 : 1) }; }
   once(name, x, z, o = {}) { const q = this.hear(x, z, o.ref || 3, o.far || 60), open = o.see === false || this.w.streets?.clear?.(this.x, this.z, x, z) !== false; this.m.shot(name, { gain: (o.gain || .3) * q.gain * (open ? 1 : .4), rate: o.rate || 1, low: q.low * (open ? 1 : .35), pan: q.pan, send: (o.send ?? .25) + (open ? 0 : .3), at: o.at || 0 }); }

@@ -6,15 +6,19 @@ import { U, hash, clamp } from './data.js';
 import { wallMat } from './facade/shader.js';
 import { Survey } from './facade/survey.js';
 import { district, material, age, era, grand, trades, plotWidth, MATS } from './facade/place.js';
-import { startNames, followNames, paintNames, loadNames, namesReady, hasBusiness } from './facade/names.js';
+import { startNames, followNames, paintNames, useNames, forgetNames, hasBusiness } from './facade/names.js';
+import { replaced, covered } from './world.js';
+import { shed } from './lean.js';
 import { Front, Records, H as KIT, finish } from './facade/layout.js';
+import { Book } from './facade/book.js';
 import { Relief } from './facade/relief.js';
 import { STYLES } from './facade/index.js';
 import { PLAIN } from './facade/plain.js';
-import { Grid } from './streets.js';
 
 const TILE = 256;
-class Buf {
+class Buf { // working lists for the walls of one tile; they are used again for the next cell
+  static free = [];
+  static take() { const b = Buf.free.pop() || new Buf(); b.n = 0; b.ix.length = 0; return b; }
   constructor() { this.n = 0; this.cap = 4096; this.alloc(); this.ix = []; }
   alloc() { const o = this.p && this, c = this.cap, mk = (T, k, a) => { const b = new T(c * k); if (a) b.set(a); return b; }; this.p = mk(Float32Array, 3, o?.p); this.nr = mk(Int8Array, 4, o?.nr); this.uv = mk(Float32Array, 2, o?.uv); this.w = mk(Float32Array, 3, o?.w); this.s = mk(Uint8Array, 4, o?.s); this.id = mk(Uint16Array, 2, o?.id); this.c = mk(Uint8Array, 4, o?.c); }
   v(x, y, z, nx, ny, nz, u, v, B) {
@@ -29,23 +33,28 @@ const PAL = { // base colours, sRGB
 };
 for (const k in PAL) PAL[k] = PAL[k].map(h => parseInt(h.slice(1), 16));
 
-function roadGrid(sp) { // centrelines, so walls that stand across a street can be opened into archways
-  const g = new Grid(), E = sp.get('edges'), L = sp.lines('edge'), segs = []; for (let e = 0; e < L.n; e++) { const p = L.of(e); let s = 0; for (let k = 0; k < p.length / 2 - 1; k++) { const x1 = p[k * 2], z1 = p[k * 2 + 1], dx = p[k * 2 + 2] - x1, dz = p[k * 2 + 3] - z1, l = Math.hypot(dx, dz); if (l < 1e-3) continue; g.add(segs.length, x1, z1, x1 + dx, z1 + dz); segs.push([e, x1, z1, dx, dz, l, s, E[e * 8 + 5] / 10]); s += l; } } return { g, segs };
+/** The houses of the window. What all cells share is here: one wall material, the mouldings near the rider, the records of the fronts, the names over the shops. */
+export class Houses {
+  constructor(streets, T, signs, scene, renderer) { T.wall ??= wallSurface(); this.T = T; this.s = streets; this.scene = scene; this.front = { value: null }; this.mat = wallMat(T, signs.tex, this.front); this.relief = new Relief(scene, T, signs.tex); this.book = new Book(renderer, this.front); this.meshes = new Set(); this.styled = {}; this.oops = new Set(); this.gone = replaced(); startNames(signs.tex); }
+  get surface() { return this.T.wall; }
+  *add(c) { useNames(c.pack.head.shops, c); this.relief.enter(c); yield* buildHouses(c, this); }
+  *remove(c) { this.relief.leave(c); this.book.give(c); forgetNames(c); for (const m of c.houses || []) this.meshes.delete(m); c.houses = c.roofs = null; }
+  update(x, z, high, ms) { followNames(x, z); return this.relief.update(x, z, high, ms); }
 }
-export function buildBuildings(pack, sp, T, signs, scene, tick, skip) { T.wall ??= wallSurface(); let undo = null;
-  const streets = sp.head, roads = roadGrid(sp); let arches = [];
+function* buildHouses(cell, H) { let undo = null; const pack = cell.pack, S = H.s, skip = new Set(), gid = pack.get('gid'), own = pack.head.own, mine = i => ({ has: j => H.gone[i]?.has(gid[j]) }); skip.open = mine('open'); for (let i = 0; i < own; i++) if (H.gone.has(gid[i])) skip.add(i); for (const i of covered(pack)) skip.add(i);
+  const road = i => { const g = S.segs[i]; return [g[0], g[1], g[2], g[3] - g[1], g[4] - g[2], g[5], g[6], S.w[g[0]]]; }; /* street, start, way, length, metres before it, width */ let arches = [];
   const ring = pack.lines('ring'), rings = pack.get('rings'), G = Object.fromEntries(['h', 'mh', 'rh', 'rdir', 'mat', 'col', 'rcol', 'roof', 'use', 'name', 'seed', 'lm'].map(k => [k, pack.get(k)]));
-  const N = G.h.length, tiles = new Map(), extra = k => pack.head.sections?.[k] ? pack.get(k) : null, YEAR = extra('year'), OWNER = extra('plot'), kin = new Map(), frontTex = { value: null }, mat = wallMat(T, signs.tex, frontTex), group = new THREE.Group(); scene.add(group); const survey = new Survey(pack, sp), twice = survey.hidden(G.h, G.mh, i => !skip?.has(i) && !G.lm[i] && G.mh[i] < 1 && G.mat[i] < 6), records = new Records(), relief = new Relief(scene, T, signs.tex); let plots = 0, styled = {};
+  const N = own, tiles = new Map(), extra = k => pack.head.sections?.[k] ? pack.get(k) : null, YEAR = extra('year'), OWNER = extra('plot'), kin = new Map(), mat = H.mat, relief = H.relief; yield; const survey = new Survey(pack, S, new Set(S.grid.near(cell.x, cell.z, 360).map(i => S.segs[i][0]))); yield; const twice = survey.hidden(G.h, G.mh, i => !skip?.has(i) && !G.lm[i] && G.mh[i] < 1 && G.mat[i] < 6), records = new Records(), styled = H.styled; yield;
   const B = { W: 0, H: 0, y0: 0, mat: 0, use: 0, lm: 0, gf: 0, sign: 0, seed: 0, r: 0, g: 0, b: 0, tint: 0 }, rgb = c => { let r = c >> 16, g = c >> 8 & 255, b = c & 255; const l = r * .3 + g * .59 + b * .11, mx = Math.max(r, g, b), sat = mx ? (mx - Math.min(r, g, b)) / mx : 0, k = sat > .42 ? .42 / sat : 1; B.r = l + (r - l) * k; B.g = l + (g - l) * k; B.b = l + (b - l) * k; };
-  const walls = []; // for collision: x1,z1,x2,z2
+  const walls = { push(...v) { for (let i = 0; i < v.length; i += 4) S.wall(v[i], v[i + 1], v[i + 2], v[i + 3]); } }; // for collision: x1,z1,x2,z2
   const wall = (o, x1, z1, x2, z2, y0, y1a, y1b) => { // from point 1 to point 2; outside is on its right in x,z
     const dx = x2 - x1, dz = z2 - z1, L = Math.hypot(dx, dz); if (L < .02) return; const nx = dz / L, nz = -dx / L; B.W = L;
     const a = o.v(x1, y0, z1, nx, 0, nz, L, y0, B), b = o.v(x2, y0, z2, nx, 0, nz, 0, y0, B), c = o.v(x1, y1a, z1, nx, 0, nz, L, y1a, B), d = o.v(x2, y1b, z2, nx, 0, nz, 0, y1b, B); o.ix.push(b, a, c, b, c, d);
   };
-  const thru = new Set(), across = (x1, z1, x2, z2, i) => { const [, rx, rz, dx, dz] = roads.segs[i], ex = x2 - x1, ez = z2 - z1, D = ex * dz - ez * dx; if (Math.abs(D) < 1e-6) return -1; const t = ((rx - x1) * dz - (rz - z1) * dx) / D, q = ((rx - x1) * ez - (rz - z1) * ex) / D; return t >= 0 && t <= 1 && q >= 0 && q <= 1 ? q : -1; };
+  const thru = new Set(), across = (x1, z1, x2, z2, i) => { const [, rx, rz, dx, dz] = road(i), ex = x2 - x1, ez = z2 - z1, D = ex * dz - ez * dx; if (Math.abs(D) < 1e-6) return -1; const t = ((rx - x1) * dz - (rz - z1) * dx) / D, q = ((rx - x1) * ez - (rz - z1) * ex) / D; return t >= 0 && t <= 1 && q >= 0 && q <= 1 ? q : -1; };
   const swall = (o, x1, z1, x2, z2, y0, y1, solid) => { // an outside wall, with an archway wherever a street runs through it
     const L = Math.hypot(x2 - x1, z2 - z1); if (L < .02) return; const ux = (x2 - x1) / L, uz = (z2 - z1) / L; let gaps = [];
-    if (solid && thru.size) { const seen = new Set(); for (const i of roads.g.near((x1 + x2) / 2, (z1 + z2) / 2, L / 2 + 12)) { if (seen.has(i)) continue; seen.add(i); const [e, rx, rz, dx, dz, l, s, w] = roads.segs[i]; if (!thru.has(e)) continue; const h = w / 2 + 1.5, fx = dx / l, fz = dz / l;
+    if (solid && thru.size) { const seen = new Set(); for (const i of S.grid.near((x1 + x2) / 2, (z1 + z2) / 2, L / 2 + 12)) { if (seen.has(i)) continue; seen.add(i); const [e, rx, rz, dx, dz, l, s, w] = road(i); if (!thru.has(e)) continue; const h = w / 2 + 1.5, fx = dx / l, fz = dz / l;
       // the stretch of this wall that stands within the width of the street
       let a = 0, b = L; const within = (c0, c1, lo, hi) => { if (Math.abs(c1) < 1e-6) { if (c0 < lo || c0 > hi) b = -1; return; } const p = (lo - c0) / c1, q = (hi - c0) / c1; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q)); };
       within((x1 - rx) * fz - (z1 - rz) * fx, ux * fz - uz * fx, -h, h); within((x1 - rx) * fx + (z1 - rz) * fz, ux * fx + uz * fz, -.6, l + .6); if (b - a > .02) gaps.push([a, b]);
@@ -66,25 +75,24 @@ export function buildBuildings(pack, sp, T, signs, scene, tick, skip) { T.wall ?
   const box = (o, x, z, y0, y1, w, d, c, s, m) => { // small oriented box: stair houses, party walls, plant rooms
     const q = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([a, b]) => [x + a * c - b * s, z + a * s + b * c]); B.mat = m; for (let i = 0; i < 4; i++) wall(o, ...q[i], ...q[(i + 1) % 4], y0, y1, y1); face(o, q.map(p => [p[0], y1, p[1]]));
   };
-  startNames(signs.tex); if (YEAR || OWNER) loadNames(); // the names of the shops come with the same map
   // ---------- ordinary buildings: cut into plots, given a style each
   const EK = new Uint8Array(4096), EE = new Int32Array(4096), EP = new Float32Array(4096), LIST = Object.values(STYLES).filter(s => /^bcn_/.test(s.meta.id) && s.fits).map(s => ({ s, k: Math.floor(hash(s.meta.id.length * 77 + s.meta.id.charCodeAt(0), s.meta.id.charCodeAt(1) * 31 + s.meta.id.charCodeAt(s.meta.id.length - 1)) * 9999) }));
   const choose = p => { let b = PLAIN, bs = .08; for (const { s, k } of LIST) { const v = s.fits(p); if (v > 0) { const q = v * (.7 + .6 * hash(p.seed, k)); if (q > bs) { bs = q; b = s; } } } styled[b.meta.id] = (styled[b.meta.id] || 0) + 1; return b; };
-  const oops = new Set(), force = (typeof window !== 'undefined' && window.STYLE) || null; // tools/facade.mjs shows one style on a sample street
+  const oops = H.oops, force = (typeof window !== 'undefined' && window.STYLE) || null; // tools/facade.mjs shows one style on a sample street
   const rough = (v, s) => Math.round(v / s) * s;
-  function plot(o) { plots++; const p = { ...o }; p.m = p.mat; p.mat = MATS[p.m]; p.era = era(age(p.year, p.district, p.H, p.area, p.seed)); p.style = p.y0 ? PLAIN : force ? STYLES[force] ?? PLAIN : p.owner && kin.get(p.owner)?.fits(p) > 0 ? kin.get(p.owner) : choose(p); if (p.owner && p.rank < 9 && p.style !== PLAIN) kin.set(p.owner, p.style); /* the parts of one house look alike */ // upper storeys that stand on a separate piece of the map are always plain
+  function plot(o) { const p = { ...o }; p.m = p.mat; p.mat = MATS[p.m]; p.era = era(age(p.year, p.district, p.H, p.area, p.seed)); p.style = p.y0 ? PLAIN : force ? STYLES[force] ?? PLAIN : p.owner && kin.get(p.owner)?.fits(p) > 0 ? kin.get(p.owner) : choose(p); if (p.owner && p.rank < 9 && p.style !== PLAIN) kin.set(p.owner, p.style); /* the parts of one house look alike */ // upper storeys that stand on a separate piece of the map are always plain
     const r = p.style.roof?.(p, KIT) ?? (p.map === 1 && p.H < 14 ? 'pitched' : 'parapet'); p.roof = typeof r === 'string' ? r : r.kind; p.rise = r.rise; return p; }
   /** The stretches of an edge that a street passes under, measured from its first point. */
-  const openingsIn = (x1, z1, x2, z2) => { const L = Math.hypot(x2 - x1, z2 - z1), gaps = [], seen = new Set(); if (!thru.size || L < .02) return gaps; const ux = (x2 - x1) / L, uz = (z2 - z1) / L; for (const i of roads.g.near((x1 + x2) / 2, (z1 + z2) / 2, L / 2 + 12)) { if (seen.has(i)) continue; seen.add(i); const [e, rx, rz, dx, dz, l, s, w] = roads.segs[i]; if (!thru.has(e)) continue; const h = w / 2 + 1.5, fx = dx / l, fz = dz / l; let a = 0, b = L; const within = (c0, c1, lo, hi) => { if (Math.abs(c1) < 1e-6) { if (c0 < lo || c0 > hi) b = -1; return; } const p = (lo - c0) / c1, q = (hi - c0) / c1; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q)); }; within((x1 - rx) * fz - (z1 - rz) * fx, ux * fz - uz * fx, -h, h); within((x1 - rx) * fx + (z1 - rz) * fz, ux * fx + uz * fz, -.6, l + .6); if (b - a > .02) gaps.push([a, b]); const q = across(x1, z1, x2, z2, i); if (q >= 0) { const X = rx + dx * q, Z = rz + dz * q; arches.push({ e, s: s + q * l, l: [X + fz * h, Z - fx * h], r: [X - fz * h, Z + fx * h] }); } } return gaps.sort((a, b) => a[0] - b[0]); };
+  const openingsIn = (x1, z1, x2, z2) => { const L = Math.hypot(x2 - x1, z2 - z1), gaps = [], seen = new Set(); if (!thru.size || L < .02) return gaps; const ux = (x2 - x1) / L, uz = (z2 - z1) / L; for (const i of S.grid.near((x1 + x2) / 2, (z1 + z2) / 2, L / 2 + 12)) { if (seen.has(i)) continue; seen.add(i); const [e, rx, rz, dx, dz, l, s, w] = road(i); if (!thru.has(e)) continue; const h = w / 2 + 1.5, fx = dx / l, fz = dz / l; let a = 0, b = L; const within = (c0, c1, lo, hi) => { if (Math.abs(c1) < 1e-6) { if (c0 < lo || c0 > hi) b = -1; return; } const p = (lo - c0) / c1, q = (hi - c0) / c1; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q)); }; within((x1 - rx) * fz - (z1 - rz) * fx, ux * fz - uz * fx, -h, h); within((x1 - rx) * fx + (z1 - rz) * fz, ux * fx + uz * fz, -.6, l + .6); if (b - a > .02) gaps.push([a, b]); const q = across(x1, z1, x2, z2, i); if (q >= 0) { const X = rx + dx * q, Z = rz + dz * q; arches.push({ e, s: s + q * l, l: [X + fz * h, Z - fx * h], r: [X - fz * h, Z + fx * h] }); } } return gaps.sort((a, b) => a[0] - b[0]); };
   const solidWall = (x1, z1, x2, z2, gaps) => { const L = Math.hypot(x2 - x1, z2 - z1), ux = (x2 - x1) / L, uz = (z2 - z1) / L; let at = 0; for (const [a, b] of [...gaps, [L, L]]) { if (a - at > .05) walls.push(x1 + ux * at, z1 + uz * at, x1 + ux * a, z1 + uz * a); at = Math.max(at, b); } };
   function fresh(i, o, P, n, cx, cz, A, r0, r1) {
     const h = G.h[i], y0 = G.mh[i] < 1 ? 0 : G.mh[i], owner = OWNER ? OWNER[i] : 0, seed = owner ? Math.floor(hash(owner % 1e6, 59) * 65535) : G.seed[i], map = G.roof[i], holes = []; for (let j = r0 + 1; j < r1; j++) holes.push(ring.of(j)); arches = []; thru.clear();
-    for (let j = 0; j < n; j++) { const q = (j + 1) % n, w = survey.wall(i, P[j * 2], P[j * 2 + 1], P[q * 2], P[q * 2 + 1]); EK[j] = w.k; EE[j] = w.e; EP[j] = w.pave; const x1 = P[j * 2], z1 = P[j * 2 + 1], x2 = P[q * 2], z2 = P[q * 2 + 1]; for (const g of roads.g.near((x1 + x2) / 2, (z1 + z2) / 2, Math.hypot(x2 - x1, z2 - z1) / 2 + 1)) if (y0 < 2.4 && across(x1, z1, x2, z2, g) >= 0) thru.add(roads.segs[g][0]); }
+    for (let j = 0; j < n; j++) { const q = (j + 1) % n, w = survey.wall(i, P[j * 2], P[j * 2 + 1], P[q * 2], P[q * 2 + 1]); EK[j] = w.k; EE[j] = w.e; EP[j] = w.pave; const x1 = P[j * 2], z1 = P[j * 2 + 1], x2 = P[q * 2], z2 = P[q * 2 + 1]; for (const g of S.grid.near((x1 + x2) / 2, (z1 + z2) / 2, Math.hypot(x2 - x1, z2 - z1) / 2 + 1)) if (y0 < 2.4 && across(x1, z1, x2, z2, g) >= 0) thru.add(S.segs[g][0]); }
     const cham = chamfer(P, n), year = force ? window.SAMPLE.year ?? 0 : YEAR ? YEAR[i] : 0;
     // which side is the front
     let main = -1, best = 0, street = '', rank = 9; for (let j = 0; j < n; j++) if (EK[j] === 2) { const q = (j + 1) % n, L = Math.hypot(P[q * 2] - P[j * 2], P[q * 2 + 1] - P[j * 2 + 1]), rk = survey.rank(EE[j]), s = Math.min(L, 16) * (EE[j] < 0 ? .5 : 1.6 - rk * .1) * (j === cham.j ? 1.4 : 1); if (s > best) { best = s; main = j; street = survey.street(EE[j]); rank = rk; } }
-    const d = force ? window.SAMPLE.district || 'eixample_dreta' : district(cx, cz), m = force ? G.mat[i] : material(G.mat[i], G.col[i] >= 0, seed, d, street, h, A, age(year, d, h, A, seed)), sure = G.col[i] >= 0 && m === G.mat[i], named = G.use[i] >= 2 && G.name[i] ? streets.names[G.name[i] - 1] : '', use = ['house', 'shop', 'pub', 'theatre'][G.use[i]] || 'house';
-    const base = { id: i, y0, seed, mat: m, use, H: h, area: A, district: d, street, rank, grand: grand(street), year, owner, sure, color: sure ? tame(G.col[i], m) : undefined, map, x: cx, z: cz, named, count: 1, index: 0 }, bb = obb(P, n); let cut = null, ax = bb.w >= bb.d ? bb.c : -bb.s, az = bb.w >= bb.d ? bb.s : bb.c, W = 0, D = Math.min(bb.w, bb.d);
+    const d = force ? window.SAMPLE.district || 'eixample_dreta' : district(cx, cz), m = force ? G.mat[i] : material(G.mat[i], G.col[i] >= 0, seed, d, street, h, A, age(year, d, h, A, seed)), sure = G.col[i] >= 0 && m === G.mat[i], named = G.use[i] >= 2 && G.name[i] ? S.names[G.name[i] - 1] : '', use = ['house', 'shop', 'pub', 'theatre'][G.use[i]] || 'house';
+    const base = { id: gid[i], y0, seed, mat: m, use, H: h, area: A, district: d, street, rank, grand: grand(street), year, owner, sure, color: sure ? tame(G.col[i], m) : undefined, map, x: cx, z: cz, named, count: 1, index: 0 }, bb = obb(P, n); let cut = null, ax = bb.w >= bb.d ? bb.c : -bb.s, az = bb.w >= bb.d ? bb.s : bb.c, W = 0, D = Math.min(bb.w, bb.d);
     if (main >= 0) { const q = (main + 1) % n; W = Math.hypot(P[q * 2] - P[main * 2], P[q * 2 + 1] - P[main * 2 + 1]); const fx = (P[q * 2] - P[main * 2]) / W, fz = (P[q * 2 + 1] - P[main * 2 + 1]) / W; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (let j = 0; j < n; j++) { const a = P[j * 2] * fx + P[j * 2 + 1] * fz, b = -P[j * 2] * fz + P[j * 2 + 1] * fx; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); } ax = fx; az = fz; const len = a1 - a0; D = b1 - b0; base.W = len; base.D = D;
       const want = plotWidth(d, seed); if (cham.j === main) base.W = W; if (!force && !owner && !y0 && m < 4 && !holes.length && !thru.size && A > 70 && A < 3400 && h < 32 && ![2, 5, 6].includes(map) && len > want * 1.6 && D < 34 && A > len * D * .6) { const N = Math.max(2, Math.round(len / want)); cut = [a0 - 1]; for (let k = 1; k < N; k++) cut.push(a0 + len * (k + (hash(seed, 61 + k) - .5) * (d === 'barceloneta' ? 0 : .3)) / N); cut.push(a1 + 1); } }
     base.W ??= Math.max(bb.w, bb.d); base.D ??= D; let corner = 0; for (let j = 0; j < n; j++) { const q = (j + 1) % n; if (EK[j] === 2 && EK[q] === 2) { const a = [P[q * 2] - P[j * 2], P[q * 2 + 1] - P[j * 2 + 1]], r = (q + 1) % n, b = [P[r * 2] - P[q * 2], P[r * 2 + 1] - P[q * 2 + 1]], c = (a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b) || 1); if (c < .6) corner = 1; } } base.corner = !!corner || cham.j >= 0; base.chamfer = cham.L; if (use === 'house' && !force && !y0 && !cut) base.use = shopHere(P, n, base);
@@ -182,7 +190,7 @@ export function buildBuildings(pack, sp, T, signs, scene, tick, skip) { T.wall ?
   const shopHere = (P, n, p) => hasBusiness(P, n) || trades(p.district, p.street, p.rank, p.seed, p.H) ? 'shop' : 'house';
   const one = i => {
     if (twice.has(i)) { undo = null; return; } const r0 = rings[i], r1 = rings[i + 1], P = ring.of(r0), n = P.length / 2; let cx = 0, cz = 0; for (let j = 0; j < n; j++) { cx += P[j * 2]; cz += P[j * 2 + 1]; } cx /= n; cz /= n;
-    const key = Math.floor(cx / TILE) + ',' + Math.floor(cz / TILE); if (!tiles.has(key)) tiles.set(key, { o: new Buf() }); const { o } = tiles.get(key); undo = skip?.has(i) ? [o, o.n, o.ix.length] : null; // stood in for by a model: keep its walls, not its looks
+    const key = clamp(Math.floor(cx / TILE), cell.cx * 2, cell.cx * 2 + 1) + ',' + clamp(Math.floor(cz / TILE), cell.cz * 2, cell.cz * 2 + 1); if (!tiles.has(key)) tiles.set(key, { o: Buf.take() }); const { o } = tiles.get(key); undo = skip?.has(i) ? [o, o.n, o.ix.length] : null; // stood in for by a model: keep its walls, not its looks
     let A = 0; for (let j = 0; j < n; j++) { const q = (j + 1) % n; A += P[j * 2] * P[q * 2 + 1] - P[q * 2] * P[j * 2 + 1]; } A = Math.abs(A) / 2;
     if (!skip?.has(i) && G.mat[i] < 6 && (G.mh[i] < 1 || !G.lm[i] && G.h[i] - G.mh[i] > 5) && G.h[i] > 3 && !(G.lm[i] && [[10.6, 26.6], [2908, -233]].some(q => Math.hypot(q[0] - cx, q[1] - cz) < 22)) && ![3, 4, 8].includes(G.roof[i]) && A > 12) return fresh(i, o, P, n, cx, cz, A, r0, r1);
     const h = G.h[i], mh = G.mh[i], m = G.mat[i], seed = G.seed[i], shape = G.roof[i], lm = G.lm[i], holes = []; let rh = Math.min(G.rh[i], h - mh); for (let j = r0 + 1; j < r1; j++) holes.push(ring.of(j));
@@ -191,7 +199,7 @@ export function buildBuildings(pack, sp, T, signs, scene, tick, skip) { T.wall ?
     const solid = mh < 2.4 && h > .9;
     const each = f => { for (let j = 0; j < n; j++) { const q = (j + 1) % n; f(P[j * 2], P[j * 2 + 1], P[q * 2], P[q * 2 + 1], j); } };
     const setRoof = slate => { B.mat = slate; const c = rcol >= 0 ? rcol : slate === 22 ? 0x7d8886 : slate === 23 ? TILES[seed % 4] : [0xa2644c, 0xad6b4e, 0x8b877c, 0x99664f][seed % 4]; rgb(c); B.W = 0; };
-    arches = []; thru.clear(); if (solid) each((x1, z1, x2, z2) => { for (const i of roads.g.near((x1 + x2) / 2, (z1 + z2) / 2, Math.hypot(x2 - x1, z2 - z1) / 2 + 1)) if (across(x1, z1, x2, z2, i) >= 0) thru.add(roads.segs[i][0]); });
+    arches = []; thru.clear(); if (solid) each((x1, z1, x2, z2) => { for (const i of S.grid.near((x1 + x2) / 2, (z1 + z2) / 2, Math.hypot(x2 - x1, z2 - z1) / 2 + 1)) if (across(x1, z1, x2, z2, i) >= 0) thru.add(S.segs[i][0]); });
     // height along a ridge-shaped roof
     let hf = null, strips = null;
     if ([1, 5, 6, 7].includes(shape) && !holes.length) {
@@ -227,11 +235,14 @@ export function buildBuildings(pack, sp, T, signs, scene, tick, skip) { T.wall ?
     const [a, b, c] = p, ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (l < 1e-6) return; const s = ny < 0 ? -1 / l : 1 / l; nx *= s; ny *= s; nz *= s; const L = Math.hypot(ux, uz), sl = Math.hypot(vx, vy, vz), id = p.map((q, i) => o.v(q[0], q[1], q[2], nx, ny, nz, i === 1 || (i === 2 && p.length === 4) ? L : 0, i > 1 ? sl : 0, B));
     if (s > 0) { o.ix.push(id[0], id[1], id[2]); if (p[3]) o.ix.push(id[0], id[2], id[3]); } else { o.ix.push(id[0], id[2], id[1]); if (p[3]) o.ix.push(id[0], id[3], id[2]); }
   }
-  const flush = () => { let tris = 0; for (const [key, { o }] of tiles) {
-    const g = new THREE.BufferGeometry(), c = o.n, at = (nm, a, s, norm) => g.setAttribute(nm, new THREE.BufferAttribute(a.slice(0, c * s), s, norm)); at('position', o.p, 3); at('normal', o.nr, 4, true); at('aUv', o.uv, 2); at('aW', o.w, 3); at('aS', o.s, 4); at('aId', o.id, 2); at('aC', o.c, 4, true); g.setIndex(new THREE.BufferAttribute(c > 65535 ? new Uint32Array(o.ix) : new Uint16Array(o.ix), 1)); g.computeBoundingSphere(); g.computeBoundingBox(); tris += o.ix.length / 3;
-    const mesh = new THREE.Mesh(g, mat); mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.onBeforeRender = r => paintNames(r); mesh.name = key; group.add(mesh); tiles.delete(key); // its long working lists go before the next is copied out
-  } tiles.clear(); scene.userData.roofs = sortBits(bits); bits.length = 0; const d = records.data(), t = new THREE.DataTexture(d.a, 2048, d.h, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; frontTex.value = t; relief.records = records.n; records.a = null; survey.b = survey.r = null; return tris; };
-  return { group, mat, walls, get surface() { return T.wall; }, count: N, twice: [twice.size, survey.lifted], relief, styled, get plots() { return plots; }, update(x, z, high, ms) { followNames(x, z); return relief.update(x, z, high, ms); }, step(ms) { if (!namesReady()) return false; const t = performance.now(); while (k < N && performance.now() - t < ms) { one(k++); if (undo) { undo[0].n = undo[1]; undo[0].ix.length = undo[2]; undo = null; } } tick?.(k / N); if (k >= N) { this.tris = flush(); return true; } return false; } };
+  while (k < N) { one(k++); if (undo) { undo[0].n = undo[1]; undo[0].ix.length = undo[2]; undo = null; } yield; }
+  const at = H.book.take(cell, records); yield; cell.houses = [];
+  for (const [key, { o }] of tiles) { // fronts say where their record starts, which is known only now
+    const c = o.n; for (let i = 0; i < c; i++) if (o.s[i * 4] === 40) { const r = o.id[i * 2] * 65536 + o.id[i * 2 + 1] + at; o.id[i * 2] = r >> 16; o.id[i * 2 + 1] = r & 65535; } yield; if (!c) continue;
+    const g = new THREE.BufferGeometry(), put = (nm, a, s, norm) => g.setAttribute(nm, new THREE.BufferAttribute(a.slice(0, c * s), s, norm)); put('position', o.p, 3); put('normal', o.nr, 4, true); put('aUv', o.uv, 2); put('aW', o.w, 3); yield; put('aS', o.s, 4); put('aId', o.id, 2); put('aC', o.c, 4, true); g.setIndex(new THREE.BufferAttribute(c > 65535 ? new Uint32Array(o.ix) : new Uint16Array(o.ix), 1)); yield; g.computeBoundingSphere(); g.computeBoundingBox(); shed(g);
+    const mesh = new THREE.Mesh(g, mat); mesh.castShadow = mesh.receiveShadow = true; mesh.onBeforeRender = r => paintNames(r); mesh.name = key; cell.put(mesh); cell.houses.push(mesh); H.meshes.add(mesh); Buf.free.push(o); yield;
+  }
+  cell.roofs = sortBits(bits);
 }
 /** Roof things by tile of 512 m, biggest first, so that far tiles can draw only the start of their list. */
 function sortBits(b) { const T = new Map(), S = 512; for (let i = 0; i < b.length; i += 9) { const k = Math.floor(b[i + 1] / S) + ',' + Math.floor(b[i + 3] / S); if (!T.has(k)) T.set(k, []); T.get(k).push(i); }

@@ -5,30 +5,37 @@ import { Grid } from '../streets.js';
 import { R, RoadMap, styles } from './map.js';
 import { bakeStone } from './stone.js';
 import { paintMat } from './shade.js';
-import { markings } from './paint.js';
+import { markings, sections } from './paint.js';
 import { Decals } from './decals.js';
 import { DROP } from './kerb.js';
 import { Banks, WATER } from './water.js';
 import { Rubber } from './rubber.js';
-import { beach } from './beach.js';
+import { cellOf } from '../pack.js';
+import { openBays } from '../parking.js';
 
-export async function dressRoads(ground, { renderer, camera, finish, streets: S, props, gp, sp, T, scene }) {
-  R.tN.value = T.noise; bakeStone(renderer); const style = styles(S), cross = new Grid(32); for (const c of ground.cross) cross.add(c, c.x, c.z, c.x, c.z);
-  const trees = props.K.tree, tg = new Grid(48), stops = props.L.bus_stop.filter(q => !q.gone).map(q => ({ x: q.x, z: q.z })), sg = new Grid(48); for (const t of trees) tg.add(t, t.x, t.z, t.x, t.z); for (const b of stops) sg.add(b, b.x, b.z, b.x, b.z);
-  const decals = new Decals(scene, S, gp, { cross, trees, height: KERB }), M = markings({ S, gp, sp, road: style.road, cross: ground.cross, stops, say: (k, x, z, yaw, o) => decals.add(k, x, z, yaw, o) }), paint = M.paint.build(paintMat(T), ground.group);
-  if (S.parking?.mPaint) S.parking.mPaint.visible = false; // rows of parked cars get their blue, green or white lines here
-  const rubber = new Rubber(scene, M.seps);
-  // buttons behind the dropped kerbs, and on wide pavements a ribbed path that leads to them
-  for (const c of ground.cross) for (const r of c.side) { if (!r || r.room < .95) continue; const yaw = Math.atan2(r.nx, -r.nz), d = Math.min(.8, r.room - .34) > .6 ? .8 : .4, v = .175 + d / 2, k = (KERB - DROP.low) / (DROP.to - DROP.from); decals.add('tile_buttons', r.x + r.nx * v, r.z + r.nz * v, yaw, r.ramp ? { length: d, width: 2.4, y: DROP.low + (v - DROP.from) * k, tilt: k } : { length: d, width: 2.4, y: KERB });
-    if (r.ramp && r.room > 3 && !S.resolve({ x: r.x + r.nx * 2.2, z: r.z + r.nz * 2.2 }, .5)) { const l = Math.floor((Math.min(4.4, r.room - 1.5)) / .8) * .8; if (l > 0) decals.add('tile_ribs', r.x + r.nx * (1.18 + l / 2), r.z + r.nz * (1.18 + l / 2), yaw, { length: l, width: .8, y: KERB }); } }
-  decals.bake(); const drain = decals.kinds.get('gully').n;
-  const map = new RoadMap(renderer, S, gp, style, (x, z, h, cap) => { // what else leaves its mark: trees, crossings and stops, drains
-    for (const t of tg.near(x, z, h)) cap(t.x, t.z, t.x, t.z, 4.2 * (t.tall || 13) / 13, 1); for (const c of cross.near(x, z, h)) { const a = c.w / 2 + 1; cap(c.x + c.s * a, c.z - c.c * a, c.x - c.s * a, c.z + c.c * a, 3.6, 2); } for (const b of sg.near(x, z, h)) cap(b.x, b.z, b.x, b.z, 5, 2);
-    for (const q of decals.squares.values()) { const L = q[2]; for (let i = 0; i < L.length; i += 12) if (Math.floor(L[i + 6]) === drain) cap(L[i], L[i + 2], L[i], L[i + 2], 1.1, 3); } });
-  const sand = beach(gp, T, ground.group), banks = new Banks(renderer, scene, gp, WATER, map.km, sand?.shore);
-  const move = first => { const { x, y, z } = camera.position; if (y > 90) return; decals.update(x, z, first); rubber.update(x, z); map.update(x, z); banks.update(x, z, first); };
-  // Last frame's picture and depth are the mirror. While a frame is drawn with several samples a pixel they are not being written, so reading them is safe; the low setting goes without.
-  const eye = new THREE.Matrix4(), was = scene.onAfterRender; scene.onAfterRender = function (r, s, cam) { was?.apply(this, arguments); if (cam === camera) { R.uPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); R.uLens.value.set(finish.rt?.samples > 0 ? 1 : 0, cam.near, cam.far); } };
-  const road = ground.road = { style, map, decals, banks, paint, rubber, sand, bays: M.bays, sections: M.sections, crossings: M.rows, add: (...a) => decals.add(...a), update() { move(false); const on = finish.rt?.samples > 0; R.tPrev.value = on ? finish.rt.texture : null; R.tPrevD.value = on ? finish.rt.depthTexture : null; if (!on) R.uLens.value.x = 0; const c = camera.position, reach = c.y > 30 ? 1e9 : 420; R.uFine.value = finish.level > 1 ? 1 : 0; for (const m of paint) { const b = m.geometry.boundingSphere; m.visible = Math.hypot(b.center.x - c.x, b.center.z - c.z) < b.radius + reach; } } };
-  const [px, pz] = [ground.bounds[0] / 2 + ground.bounds[2] / 2, ground.bounds[1] / 2 + ground.bounds[3] / 2]; camera.position.set(px, 2, pz); move(true); return road;
+/** Everything painted, laid and set into the streets. What serves the whole city is made once; the rest comes and goes with the cells. */
+export class Roads {
+  constructor(ground, { renderer, camera, finish, streets: S, props, sp, T, scene }) {
+    R.tN.value = T.noise; bakeStone(renderer); this.s = S; this.g = ground; const style = this.style = styles(S), cross = this.cross = new Grid(32), sg = this.halts = new Grid(48), decals = this.decals = new Decals(scene, S, { cross, height: KERB }); decals.bake(); this.sections = sections(S, sp); this.paintMat = paintMat(T); if (S.parking?.mPaint) S.parking.mPaint.visible = false; // rows of parked cars get their blue, green or white lines here
+    this.paint = new Set(); this.rubber = new Rubber(); this.edges = new Map(); this.nodes = new Map(); const o = {}, put = (m, x, z, v) => { const k = cellOf(x) + '_' + cellOf(z); if (!m.has(k)) m.set(k, []); m.get(k).push(v); }; for (let e = 0; e < S.n; e++) { S.at(e, S.len[e] / 2, o); put(this.edges, o.x, o.z, e); } for (let v = 0; v < S.nodes.length / 2; v++) put(this.nodes, S.nodes[v * 2], S.nodes[v * 2 + 1], v);
+    { const g = new THREE.PlaneGeometry(.01, .01); g.setAttribute('aU', new THREE.BufferAttribute(new Float32Array(12), 3)); g.setAttribute('aP', new THREE.BufferAttribute(new Uint8Array(16), 4, true)); const m = new THREE.Mesh(g, this.paintMat), q = new THREE.InstancedMesh(this.rubber.g, this.rubber.mat, 1); q.setColorAt(0, new THREE.Color()); for (const s of [m, q]) { s.visible = false; s.receiveShadow = true; s.name = 'seed'; scene.add(s); } } // their shaders are made while loading
+    const drain = decals.kinds.get('gully').n, map = this.map = new RoadMap(renderer, S, style, (x, z, h, cap) => { // what else leaves its mark: trees, crossings and stops, drains
+      for (const t of props.trees.near(x, z, h)) cap(t.x, t.z, t.x, t.z, 4.2 * (t.tall || 13) / 13, 1); for (const c of cross.near(x, z, h)) { const a = c.w / 2 + 1; cap(c.x + c.s * a, c.z - c.c * a, c.x - c.s * a, c.z + c.c * a, 3.6, 2); } for (const b of sg.near(x, z, h)) cap(b.x, b.z, b.x, b.z, 5, 2);
+      for (const q of decals.squares.values()) { const L = q[2]; for (let i = 0; i < L.length; i += 12) if (Math.floor(L[i + 6]) === drain) cap(L[i], L[i + 2], L[i], L[i + 2], 1.1, 3); } });
+    const banks = this.banks = new Banks(renderer, scene, WATER, map.km), move = this.move = first => { const { x, y, z } = camera.position; if (y > 90) return; decals.update(x, z, first); this.rubber.update(x, z); map.update(x, z); banks.update(x, z, first); };
+    // Last frame's picture and depth are the mirror. While a frame is drawn with several samples a pixel they are not being written, so reading them is safe; the low setting goes without.
+    const was = scene.onAfterRender; scene.onAfterRender = function (r, s, cam) { was?.apply(this, arguments); if (cam === camera) { R.uPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); R.uLens.value.set(finish.rt?.samples > 0 ? 1 : 0, cam.near, cam.far); } };
+    this.update = () => { move(false); const on = finish.rt?.samples > 0; R.tPrev.value = on ? finish.rt.texture : null; R.tPrevD.value = on ? finish.rt.depthTexture : null; if (!on) R.uLens.value.x = 0; const c = camera.position, reach = c.y > 30 ? 1e9 : 420; R.uFine.value = finish.level > 1 ? 1 : 0; for (const m of this.paint) { const b = m.geometry.boundingSphere; m.visible = Math.hypot(b.center.x - c.x, b.center.z - c.z) < b.radius + reach; } }; ground.road = this;
+  }
+  *add(c) {
+    const S = this.s, { decals } = this, own = c.cross.filter(q => !q.far), stops = (c.L.bus_stop || []).filter(q => !q.gone).map(q => ({ x: q.x, z: q.z })); c.stops = stops; for (const q of own) this.cross.add(q, q.x, q.z, q.x, q.z); for (const b of stops) this.halts.add(b, b.x, b.z, b.x, b.z); decals.enter(c); yield;
+    const gp = yield* openBays(c, S), M = yield* markings({ S, gp, sec: this.sections, edges: this.edges.get(c.key) || [], nodes: this.nodes.get(c.key) || [], road: this.style.road, cross: c.cross, stops, say: (k, x, z, yaw, o) => decals.add(k, x, z, yaw, o) }); yield; c.paint = M.paint.build(this.paintMat, c.put); for (const m of c.paint) this.paint.add(m); yield; this.rubber.add(c, M.seps); yield;
+    // buttons behind the dropped kerbs, and on wide pavements a ribbed path that leads to them
+    for (const q of own) for (const r of q.side) { if (!r || r.room < .95) continue; const yaw = Math.atan2(r.nx, -r.nz), d = Math.min(.8, r.room - .34) > .6 ? .8 : .4, v = .175 + d / 2, k = (KERB - DROP.low) / (DROP.to - DROP.from); decals.add('tile_buttons', r.x + r.nx * v, r.z + r.nz * v, yaw, r.ramp ? { length: d, width: 2.4, y: DROP.low + (v - DROP.from) * k, tilt: k } : { length: d, width: 2.4, y: KERB });
+      if (r.ramp && r.room > 3 && !S.resolve({ x: r.x + r.nx * 2.2, z: r.z + r.nz * 2.2 }, .5)) { const l = Math.floor((Math.min(4.4, r.room - 1.5)) / .8) * .8; if (l > 0) decals.add('tile_ribs', r.x + r.nx * (1.18 + l / 2), r.z + r.nz * (1.18 + l / 2), yaw, { length: l, width: .8, y: KERB }); } }
+    yield; this.banks.add(c); this.stir(c);
+  }
+  *remove(c) { for (const q of c.cross || []) if (!q.far) this.cross.take(q, q.x, q.z, q.x, q.z); for (const b of c.stops || []) this.halts.take(b, b.x, b.z, b.x, b.z); for (const m of c.paint || []) this.paint.delete(m); this.rubber.remove(c); this.decals.leave(c); this.banks.remove(c); c.cross = c.stops = c.paint = null; }
+  /** The pictures of the road round the rider are drawn again if this cell is in them. */
+  stir(c) { const [x, z] = this.map.at; if (Math.abs(c.x - x) < 600 && Math.abs(c.z - z) < 600) { this.map.at = [1e9, 1e9]; this.decals.again(); } }
 }

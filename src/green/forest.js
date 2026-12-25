@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { phone } from '../lean.js';
 import { U, clamp, hash } from '../data.js';
-import { rimAt } from '../outline.js';
+import { MASK, IN_TOWN } from '../cells.js';
 import { Grid } from '../streets.js';
 import { L } from '../light/chunks.js';
 import { mat, depthMat, load, G, FAR, LIGHT, NOISE, TINT } from './mat.js';
@@ -32,15 +32,15 @@ const bakeMat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE
       o = mode < .5 ? vec4(sqrt(clamp(c, 0., 1.)), 1.) : vec4(n * .5 + .5, max(vT.a, .06)); }` });
 const farMat = new THREE.MeshStandardMaterial({ roughness: 1, alphaToCoverage: true, side: THREE.DoubleSide }); farMat.name = 'green-far';
 farMat.onBeforeCompile = s => {
-  Object.assign(s.uniforms, pic, { uEye: G.uEye, uNight: U.uNight, uWet: U.uWet });
+  Object.assign(s.uniforms, pic, { uEye: G.uEye, uNight: U.uNight, uWet: U.uWet, tReady: MASK });
   s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-    attribute vec4 aP, aQ; attribute vec3 aR; uniform vec4 uEye; uniform vec3 uSun; varying vec2 vA, vA2; varying float vMix, vFade, vTint, vYaw; varying vec3 vSide;`)
+    attribute vec4 aP, aQ; attribute vec3 aR; uniform vec4 uEye; uniform vec3 uSun; varying vec2 vA, vA2; varying float vMix, vFade, vTint, vYaw; varying vec3 vSide; ${IN_TOWN}`)
     .replace('#include <begin_vertex>', `
       vec2 to = cameraPosition.xz - aP.xz; float d = distance(uEye.xy, aP.xz), flat_ = length(to), up = cameraPosition.y - aP.y - aQ.y * aR.x * .4; vec2 dir = to / max(flat_, .01); bool top = up > flat_ * .95;
       vFade = uEye.w > .5 ? 1. - aR.z : aR.z > .5 ? smoothstep(24., 40., d) : smoothstep(${(FAR.b - 6).toFixed(1)}, ${FAR.b.toFixed(1)}, d); vYaw = aP.w; vTint = aQ.w;
       vec3 transformed; vec2 c = position.xy; float w = aR.x * aQ.x, h = aR.x * aQ.y, a = atan(dir.x, dir.y) + aP.w, k = mod(a / 6.2831853 * ${VIEWS.toFixed(1)}, ${VIEWS.toFixed(1)}), f0 = floor(k), row = aQ.z * ${(VIEWS + 1).toFixed(1)};
       vec2 q = vec2(c.x + .5, c.y); if (top) { f0 = ${VIEWS.toFixed(1)}; vec2 r = vec2(c.x, c.y - .5) * aR.x; float cs = cos(aP.w), sn = sin(aP.w); r *= vec2(aQ.x, aQ.x); transformed = aP.xyz + vec3(cs * r.x + sn * r.y, h * .55, sn * r.x - cs * r.y); vMix = 0.; } else { transformed = aP.xyz + vec3(dir.y * c.x * w, (c.y - .02) * h, -dir.x * c.x * w); vMix = smoothstep(.3, .7, fract(k)); }
-      if (vFade <= 0. || d > 2600.) transformed = vec3(0., -900., 0.);
+      if (vFade <= 0. || d > 2600. || aR.z > .5 && inTown(aP.xz)) transformed = vec3(0., -900., 0.);
       float t0 = row + f0, t1 = row + (top ? f0 : mod(f0 + 1., ${VIEWS.toFixed(1)})); vec2 g = vec2(${COLS.toFixed(1)}, ${ROWS.toFixed(1)}), e = clamp(q, .004, .996); vA = (vec2(mod(t0, g.x), floor(t0 / g.x)) + e) / g; vA2 = (vec2(mod(t1, g.x), floor(t1 / g.x)) + e) / g;`)
     .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0., 1., 0.);').replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(transformed + uSun * aR.y * aQ.x * 1.25, 1.);');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n uniform sampler2D tC, tN; uniform float uNight, uWet; varying vec2 vA, vA2; varying float vMix, vFade, vTint, vYaw; vec4 gN; float gLeafy; ${NOISE} ${TINT}`).replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + LIGHT)
@@ -53,12 +53,14 @@ farMat.onBeforeCompile = s => {
 }; farMat.customProgramCacheKey = () => 'green-far';
 
 export class Forest {
-  constructor(scene) { this.scene = scene; this.kinds = []; this.by = new Map(); this.items = []; this.last = null; }
+  constructor(scene) { this.scene = scene; this.kinds = []; this.by = new Map(); this.grid = new Grid(48); this.last = null; const seed = this.pictures([[0, -900, 0, 0]], [[0, 0, 0, 0]], [[1, 1, 0]]); seed.visible = false; scene.add(seed); /* so that its shader is made while loading */ }
+  /** Trees as pictures, in one draw. P: x, y, z, yaw; Q: width, height, row on the sheet, tint; R: size, crown, 1 beyond the window. */
+  pictures(P, Q, R) { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); for (const [n, d, c] of [['aP', P, 4], ['aQ', Q, 4], ['aR', R, 3]]) g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(d.flat()), c)); g.instanceCount = P.length; const m = new THREE.Mesh(g, farMat); m.name = 'green:far'; m.receiveShadow = true; m.renderOrder = 1; return m; }
   /** Grows the shapes of one model file. Returns its kinds, one for each variant. */
   add(id, mod) { if (this.by.has(id)) return this.by.get(id); const g = mod.green, L = []; for (let v = 0; v < (g.variants || 1); v++) { const k = new Kind(this.scene, id, v, g.make(v), g); if (g.pic) { k.row = this.rows = (this.rows ?? -1) + 1; } this.kinds.push(k); L.push(k); } this.by.set(id, L); return L; }
   /** list: {x, y, z, yaw, sx, sy, tint 0..1, phase 0..1, kind: Kind} */
-  plant(list) { this.items = list; const near = this.grid = new Grid(48); for (const o of list) near.add(o, o.x, o.z, o.x, o.z); const T = list.filter(o => o.kind.o.pic), n = T.length, P = new Float32Array(n * 4), Q = new Float32Array(n * 4), R = new Float32Array(n * 3); T.forEach((o, i) => { P.set([o.x, o.y, o.z, o.yaw], i * 4); Q.set([o.sx, o.sy, o.kind.row, o.tint], i * 4); R.set([o.kind.size ?? 20, o.kind.geo.userData.crown?.r ?? 4, 0], i * 3); }); this.T = T;
-    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('aP', new THREE.InstancedBufferAttribute(P, 4)); g.setAttribute('aQ', new THREE.InstancedBufferAttribute(Q, 4)); g.setAttribute('aR', new THREE.InstancedBufferAttribute(R, 3)); g.instanceCount = n; const m = this.far = new THREE.Mesh(g, farMat); m.name = 'green:far'; m.frustumCulled = false; this.quad = g; m.receiveShadow = true; m.renderOrder = 1; this.scene.add(m); }
+  *plant(c, list) { c.green = list; let n = 0; for (const o of list) { this.grid.add(o, o.x, o.z, o.x, o.z); if (++n % 500 === 0) yield; } const T = list.filter(o => o.kind.o.pic); if (!T.length) return; yield; const m = this.pictures(T.map(o => [o.x, o.y, o.z, o.yaw]), T.map(o => [o.sx, o.sy, o.kind.row, o.tint]), T.map(o => [o.kind.size ?? 20, o.kind.geo.userData.crown?.r ?? 4, 0])); m.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(c.x, 10, c.z), 420); c.put(m); }
+  *remove(c) { let n = 0; for (const o of c.green || []) { this.grid.take(o, o.x, o.z, o.x, o.z); if (++n % 500 === 0) yield; } c.green = null; }
   /** Photographs every kind of tree. Called once, while the loading screen is up. */
   bake(r) {
     const K = this.kinds.filter(k => k.o.pic); if (!K.length || pic.tC.value) return; const was = r.getRenderTarget(), auto = r.autoClear, tone = r.toneMapping, col = r.getClearColor(new THREE.Color()), al = r.getClearAlpha(), sh = r.shadowMap.enabled; r.autoClear = false; r.shadowMap.enabled = false; r.setClearColor(0, 0);
@@ -68,9 +70,9 @@ export class Forest {
         r.setRenderTarget(tmp); r.clear(); r.render(one, cam); const t = sheets[mode], X = (tile % COLS) * PX, Y = Math.floor(tile / COLS) * PX; t.viewport.set(X, Y, PX, PX); t.scissor.set(X, Y, PX, PX); t.scissorTest = true; r.setRenderTarget(t); r.render(flat, oc); } }
       one.remove(m); }
     for (const t of sheets) { t.viewport.set(0, 0, 1, 1); t.scissor.set(0, 0, 1, 1); t.texture.generateMipmaps = true; r.setRenderTarget(t); r.render(new THREE.Scene(), oc); } pic.tC.value = sheets[0].texture; pic.tN.value = sheets[1].texture; tmp.dispose(); tri.geometry.dispose(); tri.material.dispose(); bakeMat.dispose();
-    const R = this.far.geometry.attributes.aR; this.T.forEach((o, i) => { R.array[i * 3] = o.kind.size; }); R.needsUpdate = true; r.setRenderTarget(was); r.autoClear = auto; r.toneMapping = tone; r.shadowMap.enabled = sh; r.setClearColor(col, al);
+    r.setRenderTarget(was); r.autoClear = auto; r.toneMapping = tone; r.shadowMap.enabled = sh; r.setClearColor(col, al);
   }
-  /** Beyond the edge of the map horizon.js stands every tree as a round lump, which is right from the air and looks like a row of green balls from the saddle. Near the edge, and only from the street, the same trees get our pictures instead. */
+  /** Beyond the edge of the city horizon.js stands every tree as a round lump, which is right from the air and looks like a row of green balls from the saddle. Near the edge, and only from the street, the same trees get our pictures instead. */
   beyond(x, z, moved, high) {
     const H = this.scene.userData.horizon; if (!H?.done || !pic.tC.value) return; const E = this.edge ??= new Map();
     let made = 0; if (moved) for (const o of H.tiles) { const q = o.userData; if (q.kind !== 'tree' || q.far) continue; const on = !high && Math.max(0, Math.hypot(q.x - x, q.z - z) - q.r) < 500; let m = E.get(o); if (on && !m) { if (made++) { this.wait = 59; continue; } m = this.lumps(o); E.set(o, m); } /* one square a frame, or the ride would hitch */ if (m) m.visible = on; }
@@ -78,9 +80,8 @@ export class Forest {
   }
   lumps(o) {
     const a = o.geometry.attributes.iA.array, q = o.userData, by = id => this.by.get(id) || [], K = ['plane_tree', 'stone_pine', 'nettle_tree', 'stone_pine', 'holm_oak', 'tipuana', 'cypress'].map(id => by(id)[0]).filter(Boolean), P = [], Q = [], R = [];
-    for (let i = 0; i < a.length; i += 4) { const X = a[i] + q.x, Z = a[i + 2] + q.z, h = hash(Math.round(X * 3), Math.round(Z * 3)); const g = hash(Math.floor(X / 45), Math.floor(Z / 45)), p = .12 + .5 * g * g; if (rimAt(X, Z) > -45 || h > p) continue; /* flat pictures do not bear a rider closer than 45 m */ const k = K[Math.floor(((g * .7 + h / p * .3) % 1) * K.length)], s = clamp(a[i + 3] * 1.5 / (k.geo.userData.crown?.r ?? 5), .55, 1.1); P.push(X, a[i + 1], Z, h * 60); Q.push(s, s * (.9 + g * .25), k.row, h / p); R.push(k.size ?? 20, k.geo.userData.crown?.r ?? 4, 1); }
-    const g = new THREE.InstancedBufferGeometry(); for (const n of ['position', 'normal']) g.setAttribute(n, this.quad.attributes[n]); g.setIndex(this.quad.index); [['aP', P, 4], ['aQ', Q, 4], ['aR', R, 3]].forEach(([n, d, c]) => g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(d), c))); g.instanceCount = P.length / 4; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(q.x, 10, q.z), q.r + 60);
-    const m = new THREE.Mesh(g, farMat); m.name = 'green:beyond'; m.receiveShadow = true; m.renderOrder = 1; this.scene.add(m); return m;
+    for (let i = 0; i < a.length; i += 4) { const X = a[i] + q.x, Z = a[i + 2] + q.z, h = hash(Math.round(X * 3), Math.round(Z * 3)); const g = hash(Math.floor(X / 45), Math.floor(Z / 45)), p = .12 + .5 * g * g; if (h > p) continue; const k = K[Math.floor(((g * .7 + h / p * .3) % 1) * K.length)], s = clamp(a[i + 3] * 1.5 / (k.geo.userData.crown?.r ?? 5), .55, 1.1); P.push([X, a[i + 1], Z, h * 60]); Q.push([s, s * (.9 + g * .25), k.row, h / p]); R.push([k.size ?? 20, k.geo.userData.crown?.r ?? 4, 1]); }
+    const m = this.pictures(P, Q, R); m.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(q.x, 10, q.z), q.r + 60); m.name = 'green:beyond'; this.scene.add(m); return m;
   }
   update(x, z, high) {
     G.uEye.value.set(x, z, 0, high ? 1 : 0); G.uFull.value = L.lQ.value.x > 1.5 ? 1 : 0; const sun = this.sun ??= this.scene.children.find(o => o.isDirectionalLight); if (sun) pic.uSun.value.copy(sun.position).sub(sun.target.position).normalize();

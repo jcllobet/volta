@@ -35,8 +35,8 @@ export function styles(S) { // what each street is made of, the same on every vi
 
 const topDown = 'gl_Position = vec4((w - uAt) / uHalf, z, 1.);';
 export class RoadMap {
-  constructor(renderer, streets, gp, style, extra) {
-    this.r = renderer; this.s = streets; this.style = style; this.extra = extra; this.tiles = new Map(gp.head.tiles.map(t => [t[0] + ',' + t[1], t])); this.T = gp.head.tile; this.kerb = gp.lines('kerb'); this.at = [1e9, 1e9];
+  constructor(renderer, streets, style, extra) {
+    this.r = renderer; this.s = streets; this.style = style; this.extra = extra; this.T = streets.g.tile; this.at = [1e9, 1e9];
     const S = streets, n = S.segs.length, e0 = this.e0 = new Float32Array(n), e1 = this.e1 = new Float32Array(n), kind = this.kind = new Uint8Array(n); // at a bend both halves run on until they meet
     for (let i = 0; i < n; i++) { const a = S.segs[i], b = S.segs[i + 1]; if (!i || S.segs[i - 1][0] !== a[0]) kind[i] |= 1; if (!b || b[0] !== a[0]) { kind[i] |= 2; continue; } const ax = (a[3] - a[1]) / a[5], az = (a[4] - a[2]) / a[5], bx = (b[3] - b[1]) / b[5], bz = (b[4] - b[2]) / b[5], t = Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz)) / 2, k = Math.min(5, Math.tan(Math.min(1.2, t)) * (S.w[a[0]] / 2 + REACH)) + .02; e1[i] = k; e0[i + 1] = k; }
     this.seen = new Uint32Array(n); this.tick = 0; this.cam = new THREE.Camera();
@@ -65,7 +65,7 @@ export class RoadMap {
       put(this.e0[i], this.e1[i], 0); if (this.kind[i] & 1) put(REACH, -L, 1, s); if (this.kind[i] & 2) put(-L, REACH, 1, s + L); }
     const send = (g, names, n) => { g.instanceCount = n; for (const k of names) { const a = g.attributes[k]; a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } }; send(this.g, ['aA', 'aB', 'aC', 'aD'], n);
     const P = this.k.attributes.aA.array, Q = this.k.attributes.aB.array, h = WN * WM / 2 + KR, T = this.T; let m = 0; const cap = (a, b, c, d, r, ch, k = 1) => { if (m >= this.kmax || Math.min(a, c) - r > x + h || Math.max(a, c) + r < x - h || Math.min(b, d) - r > z + h || Math.max(b, d) + r < z - h) return; const o = m++ * 4; P[o] = a; P[o + 1] = b; P[o + 2] = c; P[o + 3] = d; Q[o] = r; Q[o + 1] = ch; Q[o + 2] = k; };
-    for (let i = Math.floor((x - h) / T); i <= Math.floor((x + h) / T); i++) for (let j = Math.floor((z - h) / T); j <= Math.floor((z + h) / T); j++) { const t = this.tiles.get(i + ',' + j); if (!t) continue; for (let q = t[18]; q < t[18] + t[19]; q++) { const l = this.kerb.of(q); for (let k = 2; k < l.length; k += 2) cap(l[k - 2], l[k - 1], l[k], l[k + 1], KR, 0); } }
+    for (let i = Math.floor((x - h) / T); i <= Math.floor((x + h) / T); i++) for (let j = Math.floor((z - h) / T); j <= Math.floor((z + h) / T); j++) { for (const l of this.s.g.tiles.get(i + ',' + j)?.kerbs || []) { for (let k = 2; k < l.length; k += 2) cap(l[k - 2], l[k - 1], l[k], l[k + 1], KR, 0); } }
     this.extra?.(x, z, h, cap); send(this.k, ['aA', 'aB'], m); this.count = [n, m];
     R.uAt.value.set(x, z); const r = this.r, old = r.getRenderTarget(), c = r.getClearColor(this.cc ??= new THREE.Color()).clone(), al = r.getClearAlpha(), sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setClearColor(0, 0); for (const [t, s] of [[this.a, this.sa], [this.b, this.sb]]) { r.setRenderTarget(t); r.clear(); r.render(s, this.cam); } r.setClearColor(c, al); r.setRenderTarget(old); r.shadowMap.autoUpdate = sh;
   }

@@ -10,12 +10,14 @@ function shape() { // a loaf: five cross cuts along its length, sloping down at 
   const n = ring.length; for (let i = 0; i < cut.length - 1; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j; I.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); } for (const i of [0, cut.length - 1]) for (let j = 1; j < n - 1; j++) i ? I.push(i * n, i * n + j, i * n + j + 1) : I.push(0, j + 1, j);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); const N = new Float32Array(P.length); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.computeVertexNormals(); return g;
 }
-/** list: x, z, yaw of every block. Only the squares close by are drawn. */
+/** Only the squares close by are drawn. */
 export class Rubber {
-  constructor(scene, list) {
-    const by = new Map(); for (let i = 0; i < list.length; i += 3) { const k = Math.floor(list[i] / BLOCK) + ',' + Math.floor(list[i + 1] / BLOCK); if (!by.has(k)) by.set(k, []); by.get(k).push(list[i], list[i + 1], list[i + 2]); }
-    const g = shape(), m = this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, side: THREE.DoubleSide }), M = new THREE.Matrix4(), c = new THREE.Color(); this.meshes = []; this.count = list.length / 3;
-    for (const L of by.values()) { const n = L.length / 3, q = new THREE.InstancedMesh(g, m, n); let j = 0; for (let i = 0; i < L.length; i += 3) { const h = hash(Math.round(L[i] * 10), Math.round(L[i + 1] * 10)); if (h < .035) continue; M.makeRotationY(-L[i + 2] + (h - .5) * .12).setPosition(L[i], .004, L[i + 1]); q.setMatrixAt(j, M); q.setColorAt(j++, c.setScalar(.7 + .5 * hash(j, 5))); } q.count = j; q.receiveShadow = true; q.visible = false; q.matrixAutoUpdate = false; q.computeBoundingSphere(); scene.add(q); this.meshes.push(q); } // here and there one is missing
+  constructor() { this.g = shape(); this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, side: THREE.DoubleSide }); this.meshes = new Set(); }
+  /** list: x, z, yaw of every block of a cell. */
+  add(c, list) {
+    const by = new Map(); for (let i = 0; i < list.length; i += 3) { const k = Math.floor(list[i] / BLOCK) + ',' + Math.floor(list[i + 1] / BLOCK); if (!by.has(k)) by.set(k, []); by.get(k).push(list[i], list[i + 1], list[i + 2]); } const M = new THREE.Matrix4(), t = new THREE.Color(); c.rubber = [];
+    for (const L of by.values()) { const n = L.length / 3, q = new THREE.InstancedMesh(shape(), this.mat, n); let j = 0; for (let i = 0; i < L.length; i += 3) { const h = hash(Math.round(L[i] * 10), Math.round(L[i + 1] * 10)); if (h < .035) continue; M.makeRotationY(-L[i + 2] + (h - .5) * .12).setPosition(L[i], .004, L[i + 1]); q.setMatrixAt(j, M); q.setColorAt(j++, t.setScalar(.7 + .5 * hash(j, 5))); } q.count = j; q.receiveShadow = true; q.computeBoundingSphere(); c.put(q); c.rubber.push(q); this.meshes.add(q); } // here and there one is missing
   }
-  update(x, z) { this.mat.roughness = .8 - .5 * R.uWet.value; for (const q of this.meshes) { const b = q.boundingSphere; q.visible = Math.hypot(b.center.x - x, b.center.z - z) < b.radius + SEE; } }
+  remove(c) { for (const q of c.rubber || []) this.meshes.delete(q); c.rubber = null; }
+  update(x, z) { this.mat.roughness = .8 - .5 * R.uWet.value; for (const q of this.meshes) { const b = q.boundingSphere; if (q.parent?.name !== 'on the way to the graphics card') q.visible = Math.hypot(b.center.x - x, b.center.z - z) < b.radius + SEE; } }
 }

@@ -20,10 +20,9 @@ const made = (s, t) => { const [n, kind] = MADE[Math.floor(hash(s, 6 + t * 97) *
 
 // ---------- the businesses of the map
 const BIZ = 32, biz = { ready: true, n: 0, grid: new Map(), used: null, X: null, Z: null, K: null, name: null };
-/** Fetches the businesses. The game asks only when the map is Barcelona's, so that nothing is missed when the file is not there. */
-export async function loadNames(url = './data/shopnames.json') { biz.ready = false; try { const r = await fetch(url); if (!r.ok) throw new Error(r.status); useNames(await r.json()); } catch (e) { console.warn('Shops keep made-up names:', e.message); } biz.ready = true; }
-export function useNames(d) { const n = biz.n = d.name.length; biz.X = Float32Array.from(d.x, v => v / 10); biz.Z = Float32Array.from(d.z, v => v / 10); biz.K = d.kind.map(k => d.kinds?.[k] ?? 'other'); biz.name = d.name; biz.used = new Uint8Array(n); biz.grid.clear(); for (let i = 0; i < n; i++) { const k = Math.floor(biz.X[i] / BIZ) * 8192 + Math.floor(biz.Z[i] / BIZ); if (!biz.grid.has(k)) biz.grid.set(k, []); biz.grid.get(k).push(i); } }
-export const namesReady = () => biz.ready;
+/** The businesses of the cell that is built next; its shops are remembered under `owner`. d: { x, z, kind, name }, places in decimetres. */
+let own = null;
+export function useNames(d, owner) { own = owner; const n = biz.n = d.name.length; biz.X = Float32Array.from(d.x, v => v / 10); biz.Z = Float32Array.from(d.z, v => v / 10); biz.K = d.kind; biz.name = d.name; biz.used = new Uint8Array(n); biz.grid.clear(); for (let i = 0; i < n; i++) { const k = Math.floor(biz.X[i] / BIZ) * 8192 + Math.floor(biz.Z[i] / BIZ); if (!biz.grid.has(k)) biz.grid.set(k, []); biz.grid.get(k).push(i); } }
 const round = (x, z, r, fn) => { if (!biz.n) return; for (let i = Math.floor((x - r) / BIZ); i <= Math.floor((x + r) / BIZ); i++) for (let j = Math.floor((z - r) / BIZ); j <= Math.floor((z + r) / BIZ); j++) for (const b of biz.grid.get(i * 8192 + j) || []) fn(b); };
 /** Does a business stand inside this footprint (n corners), or on its doorstep? */
 export function hasBusiness(P, n) {
@@ -39,15 +38,17 @@ const around = (x, z, fn) => { const a = Math.floor(x / CELL), b = Math.floor(z 
 function place(u) { // a shop of the same name shares its place; else the place whose nearest other shop is farthest away
   const far = (s, skip) => { let d = 1e9; for (const v of users[s]) if (v.name !== skip) d = Math.min(d, Math.hypot(v.x - u.x, v.z - u.z)); return d; }; let best = -1, bd = 0; for (const v of called.get(u.name) || []) { const d = far(v.slot, u.name); if (d > 260 && d > bd) { bd = d; best = v.slot; } }
   if (best < 0) { near.fill(1e9); around(u.x, u.z, v => { const d = Math.hypot(v.x - u.x, v.z - u.z); if (d < near[v.slot]) near[v.slot] = d; }); for (let i = 0; i < N; i++) { const s = (turn + i) % N; if (near[s] > bd) { bd = near[s]; best = s; } } turn = (best + 1) % N; stats.closest = Math.min(stats.closest, bd); }
-  u.slot = best; users[best].push(u); const k = Math.floor(u.x / CELL) * 8192 + Math.floor(u.z / CELL); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(u); if (!called.has(u.name)) called.set(u.name, []); called.get(u.name).push(u); stats.shops++; last = null; return u;
+  u.own = own; own?.shops.push(u); u.slot = best; users[best].push(u); const k = Math.floor(u.x / CELL) * 8192 + Math.floor(u.z / CELL); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(u); if (!called.has(u.name)) called.set(u.name, []); called.get(u.name).push(u); stats.shops++; last = null; return u;
 }
 /** The name over shop i of a front, as its number on the sheet. Asked once per front while loading, then remembered, so near and far agree. p.named: what the map calls the house itself. */
 export function sign(f, i = 0) {
   let m = UNITS.get(f.plot); if (!m) UNITS.set(f.plot, m = new Map()); const key = `${i} ${f.pts[0].toFixed(1)} ${f.pts[1].toFixed(1)}`; if (m.has(key)) return m.get(key).slot; const X = clamp((i + .5) * 6, Math.min(1, f.W / 2), Math.max(f.W - 1, f.W / 2)); let u;
   if (f.plot.named && !i && !m.size) u = { name: f.plot.named, kind: f.plot.use === 'pub' ? 'bar' : 'other' }; else { const b = real(f, X); if (b >= 0) { u = { name: biz.name[b], kind: biz.K[b] }; stats.real++; } }
-  f.at(X, O); const { x, z } = O; if (!u) for (let t = 0; t < 12; t++) { u = made(f.seed + i * 131, t); const r = / /.test(u.name) ? 300 : 90; if (!(called.get(u.name) || []).some(v => Math.hypot(v.x - x, v.z - z) < r)) break; } // no made-up name comes twice within sight
+  f.at(X, O); const { x, z } = O; if (!u) for (let t = 0; t < 12; t++) { u = made(f.seed + i * 131, t); const r = / /.test(u.name) ? 300 : 90; if (!(called.get(u.name) || []).some(v => v.own === own && Math.hypot(v.x - x, v.z - z) < r)) break; } // no made-up name comes twice within sight
   u.x = x; u.z = z; m.set(key, place(u)); return u.slot;
 }
+/** A cell goes: its shops give their places on the sheet back. */
+export function forgetNames(owner) { const off = (L, u) => { const i = L ? L.indexOf(u) : -1; if (i >= 0) { L[i] = L[L.length - 1]; L.pop(); } }; for (const u of owner.shops) { off(users[u.slot], u); off(cells.get(Math.floor(u.x / CELL) * 8192 + Math.floor(u.z / CELL)), u); const L = called.get(u.name); off(L, u); if (!L?.length) called.delete(u.name); } owner.shops = []; stats.shops = 0; last = null; }
 /** What the shop with this number on this plot sells and shows: { sells, rooms } or undefined if the style may choose. */
 export function trade(p, slot) { for (const u of UNITS.get(p)?.values() || []) if (u.slot === slot) { const k = KIND[u.kind]; return k && { sells: k[0], rooms: k[1] }; } }
 /** The names a plot carries, for tests. */

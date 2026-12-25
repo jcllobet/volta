@@ -21,7 +21,7 @@ export function shoreOf(gp) {
   for (const s of rim(v, I)) { const n = Math.max(1, Math.ceil(Math.hypot(s[2] - s[0], s[3] - s[1]) / 8)); for (let i = 0; i < n; i++) { const c = [0, 1].flatMap(k => [s[0] + (s[2] - s[0]) * (i + k) / n, s[1] + (s[3] - s[1]) * (i + k) / n]), x = (c[0] + c[2]) / 2, z = (c[1] + c[3]) / 2; if (wet.near(x, z, 1.2).some(q => off(x, z, q) < 1.2)) shore.push(...c); } } return shore;
 }
 /** Builds the beaches of one cell, or returns null where it has none. The cell's shore reaches 70 m past its rim, so that neighbours bend their sand alike. */
-export function beach(gp, T, group) {
+export function beach(gp, mat, put) {
   const { v, I } = sandOf(gp); if (!I.length) return null; const shore = gp.get('shore'), G = new Grid(16); for (let i = 0; i < shore.length; i += 4) { const c = shore.subarray(i, i + 4); G.add(c, c[0], c[1], c[2], c[3]); }
   const dist = (x, z) => { for (const r of [16, 64]) { let d = 1e9; for (const s of G.near(x, z, r)) d = Math.min(d, off(x, z, s)); if (d < r) return d; } return 64; };
   const height = d => { const t = Math.min(1, d / FALL); return WATER + .012 + (TOP - WATER - .012) * (1 - (1 - t) ** 2.2); };
@@ -33,8 +33,8 @@ export function beach(gp, T, group) {
   const n = P.length / 2, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), ad = new Float32Array(n); for (let i = 0; i < n; i++) { const x = P[i * 2], z = P[i * 2 + 1]; pos[i * 3] = x; pos[i * 3 + 1] = height(D[i]); pos[i * 3 + 2] = z; ad[i] = D[i]; const h = .5, near = D[i] < FALL + 1, sx = near ? (height(dist(x + h, z)) - height(dist(x - h, z))) / (2 * h) : 0, sz = near ? (height(dist(x, z + h)) - height(dist(x, z - h))) / (2 * h) : 0, l = Math.hypot(sx, 1, sz); nor[i * 3] = -sx / l; nor[i * 3 + 1] = 1 / l; nor[i * 3 + 2] = -sz / l; }
   for (let i = 0; i < done.length; i += 3) { const [a, b, c] = [done[i], done[i + 1], done[i + 2]], up = (P[b * 2 + 1] - P[a * 2 + 1]) * (P[c * 2] - P[a * 2]) - (P[b * 2] - P[a * 2]) * (P[c * 2 + 1] - P[a * 2 + 1]); if (up < 0) { done[i + 1] = c; done[i + 2] = b; } }
   // in blocks, so that a beach behind you costs nothing
-  const mat = sandMat(T), blocks = new Map(), all = { position: [pos, 3], normal: [nor, 3], aD: [ad, 1] }; for (let i = 0; i < done.length; i += 3) { const k = Math.floor(P[done[i] * 2] / 256) + ',' + Math.floor(P[done[i] * 2 + 1] / 256); if (!blocks.has(k)) blocks.set(k, []); blocks.get(k).push(done[i], done[i + 1], done[i + 2]); }
-  const at = Object.fromEntries(Object.entries(all).map(([k, [a, s]]) => [k, new THREE.BufferAttribute(a, s)])); for (const L of blocks.values()) { const g = new THREE.BufferGeometry(); for (const k in at) g.setAttribute(k, at[k]); g.setIndex(L); const b = new THREE.Box3(), p = new THREE.Vector3(); for (const i of L) b.expandByPoint(p.fromArray(pos, i * 3)); g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); }
+  const blocks = new Map(), all = { position: [pos, 3], normal: [nor, 3], aD: [ad, 1] }; for (let i = 0; i < done.length; i += 3) { const k = Math.floor(P[done[i] * 2] / 256) + ',' + Math.floor(P[done[i] * 2 + 1] / 256); if (!blocks.has(k)) blocks.set(k, []); blocks.get(k).push(done[i], done[i + 1], done[i + 2]); }
+  const at = Object.fromEntries(Object.entries(all).map(([k, [a, s]]) => [k, new THREE.BufferAttribute(a, s)])); for (const L of blocks.values()) { const g = new THREE.BufferGeometry(); for (const k in at) g.setAttribute(k, at[k]); g.setIndex(L); const b = new THREE.Box3(), p = new THREE.Vector3(); for (const i of L) b.expandByPoint(p.fromArray(pos, i * 3)); g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; put(m); }
   return { shore, triangles: done.length / 3, height: (x, z) => height(dist(x, z)) };
 }
 
