@@ -9,7 +9,7 @@ export { mapHere };
 export async function ahead(base, names) {
   if (!import.meta.env?.PROD) return; const wave = n => /^(tx-|wall-|streets|parked)/.test(n) ? 0 : /^(people|hero|sky|shops|riders)|\.car\.json$|mini|british|police/.test(n) ? 2 : 1; // 0: the streets, 1: what stands on them, 2: who moves about
   const one = async (n) => { const u = base + n; try { if (!n.endsWith('.json')) return await (await real(u, { priority: 'low' })).blob(); const k = u.slice(0, -5) + '.z'; if (asked.has(k)) return; const p = real(k); early.set(k, p); p.catch(() => {}); await (await p).clone().arrayBuffer(); } catch { /* the game asks again itself */ } };
-  const send = async w => { const L = names.filter(n => wave(n) === w); let i = 0; await Promise.all(Array.from({ length: 8 }, async () => { while (i < L.length) await one(L[i++]); })); };
+  const send = async w => { const L = names.filter(n => wave(n) === w); let i = 0; await Promise.all(Array.from({ length: 24 }, async () => { while (i < L.length) await one(L[i++]); })); };
   await Promise.all([send(0), map]); await send(1); await send(2);
 }
 
