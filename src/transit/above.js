@@ -1,7 +1,7 @@
 // Whatever will be seen soon is drawn once beforehand where nobody sees it: into a picture of a few points, of the same kind as the real one, a few things a frame. Only a true drawing makes all that a graphics card wants to have ready (shapes, pictures, bindings, its own version of the shader); left to the first sight of a thing it holds up that frame.
 //   ready(scene, L, breath)   for what is built below: stations, trains, tunnels
 //   tick()                    for the street, while only the world below is drawn: the city goes on being built over her head, and all of it would come at once in the first frame in which she sees daylight
-import * as THREE from 'three';
+import * as THREE from 'three'; import { L as LIGHT } from '../light/chunks.js';
 const NEAR = 420, MS = 3, LAYER = 7; // metres round her; milliseconds a frame; the layer on which the small camera sees
 
 export class Above {
@@ -11,8 +11,10 @@ export class Above {
   /** Draws these objects of a scene once, and nothing else of it. */
   draw(scene, L) {
     const { renderer: r } = this.G, t = r.getRenderTarget(), s = r.shadowMap, a = s.autoUpdate, n = s.needsUpdate, m = scene.matrixWorldAutoUpdate, was = L.map(o => [o.frustumCulled, o.visible, o.layers.mask]); if (!this.lit.has(scene)) { this.lit.add(scene); scene.traverse(o => o.isLight && o.layers.enable(LAYER)); }
+    // a shadow map that was never drawn has no picture on the card, and then the card refuses to draw whoever reads it: nothing would be made ready
+    if (!this.shaded?.has(scene)) { (this.shaded ??= new Set()).add(scene); scene.traverse(o => o.isLight && o.shadow?.map && r.initRenderTarget(o.shadow.map)); } const far = LIGHT.lFar.value, late = !r.properties.get(far).__webglTexture && far !== this.pale; if (late) LIGHT.lFar.value = this.pale ??= Object.assign(new THREE.DepthTexture(1, 1, THREE.UnsignedShortType), { compareFunction: THREE.LessEqualCompare, needsUpdate: true });
     for (const o of L) { o.frustumCulled = false; o.visible = true; o.layers.enable(LAYER); } s.autoUpdate = s.needsUpdate = scene.matrixWorldAutoUpdate = false; r.setRenderTarget(this.spot);
-    try { r.render(scene, this.cam); } finally { r.setRenderTarget(t); s.autoUpdate = a; s.needsUpdate = n; scene.matrixWorldAutoUpdate = m; L.forEach((o, i) => { [o.frustumCulled, o.visible, o.layers.mask] = was[i]; }); }
+    try { r.render(scene, this.cam); } finally { if (late) LIGHT.lFar.value = far; r.setRenderTarget(t); s.autoUpdate = a; s.needsUpdate = n; scene.matrixWorldAutoUpdate = m; L.forEach((o, i) => { [o.frustumCulled, o.visible, o.layers.mask] = was[i]; }); }
   }
   /** The shaders of an object, made beside the game; a promise, or null when they stand. */
   shaders(o, scene) {
