@@ -124,7 +124,7 @@ export function buildGround(head, T, scene) {
   // railway viaducts
   const RS = new Strips(), R = pack.lines('railedge'); for (let i = 0; i < R.n; i++) { const l = R.of(i); RS.add(l, 0, 7.9, 0, 5.4); RS.add(l, -.12, 7.9, .12, 7.9); }
   casts(put(RS, iron, 0)); yield; raw('rail', 5.45, arch); yield; casts(raw('rail', 6.9, ballast, true)); yield;
-  c.sand = beach(pack, sand, c.put); yield; yield* soil(c, earth);
+  if (c.sand) { beach(c.sand, sand, c.put); c.sand = null; } yield; yield* soil(c, earth);
   while (laid.some(q => !q.mesh)) { for (const q of laid) if (q.g && !q.mesh) { q.mesh = c.put(q.make()); yield; } if (laid.some(q => !q.mesh)) yield 'wait'; } c.laid = laid;
   }
   return { group, stones, tiles, mats, tile: head.tile, bounds: head.bounds, water, pond, level: WATER, keepIn: keeper(head), add, shown(c) { for (const q of c.laid) tile(q.mesh, q.x, q.z, head.tile, q.shape); }, *remove(c) { for (const [tx, tz] of c.pack.head.tiles) tiles.delete(tx + ',' + tz); for (const q of c.laid || []) untile(q.mesh); c.laid = null; }, update(dt) { this.road?.update(dt); } };
