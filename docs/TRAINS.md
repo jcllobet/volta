@@ -30,6 +30,24 @@ Drawn only while her own track is in the open, in the world below, under the str
 - Made up: the hills beyond that grid, and everywhere the fields, woods and houses.
 - For a true one: heights of the ICGC along the lines (a strip 6 km wide in steps of 16 m is about 1 MB packed for Terrassa, Sabadell, Martorell, Manresa and Igualada together, an estimate), land use from OpenStreetMap or the ICGC's map of land cover, and the outlines of buildings within 300 m of the track.
 
+## For the film
+`src/transit/stage.js` puts her on a platform at a chosen second before a train comes in. From then on nothing moves by itself: the clock stands between pictures and goes on by `step()` only, so a picture may take as long as it likes.
+```js
+const S = await LDN.below.trains.stage({ station: 'urquinaona', line: 'L4', to: 'La Pau', series: '9000', before: 12, hour: 18 });
+LDN.foot.view = 0;                          // her eyes; 1: the camera behind her
+S.stand(S.doors[6], 1.5, -.35 * S.side);    // metres behind the front of the standing train, metres from the edge, radians from the way it runs (none: she faces the track)
+S.camera([4, 1.1, 1.5], [40, -.6, 1.2], 38) // a camera of its own: from, at (both [behind the front, from the edge, above the platform] or { x, y, z } in true height), angle
+for (let f = 0; f < 60 * 14; f++) { S.step(); keep(S.draw()); }   // 1/60 s, then the picture as a data URL; draw(null) leaves it on the canvas
+S.camera(null); LDN.K.go = true; S.step(1.5); LDN.K.go = false;   // through the open door by the same key as a player
+await S.ready();                            // before a cut or now and then: next stations and trains stand
+S.end();
+```
+- `S.left` seconds until it stands (below nought: it is there), `S.open` its doors 0..1, `S.aboard`, `S.leaves - S.arrives` how long it stays (14 s at Urquinaona), `S.to(8)` back to 8 s before. `S.whole` is false if something was not built within a minute.
+- The timetable is that of `day` (`'YYYYMMDD'`, else today): give one, and the same train comes every time. Which people sit in it follows from the train too.
+- Seen at Urquinaona: with `before: 12` the lamps show in the tunnel at once, 8 s before it stands the front is in the hall, the doors open 1 to 2 s after it stands.
+- `node tools/transit/stage.mjs 9000` (or `2100`) does the whole ride this way as an example, pictures in `work/film/stage-9000`.
+- The picture is the game's own (`below.render`), at the size of the window; the print of `src/film/look.js` does not know the world below yet. Sound follows real time and has to be laid under it.
+
 ## Tests
 `BROWSER_SLOTS` as for all tools. `node tools/transit/ride.mjs <run>`:
 - `ride`: by keys from Urquinaona to Jaume I, `SERIES=2100` or `9000`.
