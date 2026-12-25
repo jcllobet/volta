@@ -7,7 +7,8 @@ export const TUBES = 10, FINISHES = 28;
 export const KIND = { plain: 0, tile: 1, panel: 2, mosaic: 3, concrete: 4, brick: 5, terrazzo: 6, tactile: 7, glow: 8, ribs: 9, stone: 10, metal: 11, ballast: 12, enamel: 2, paint: 0, glass: 13, vault: 4, wood: 14, dark: 15, rail: 16 };
 
 const VERT = /* glsl */`
-attribute float f, k; attribute vec3 tint; varying vec3 vP, vN, vE, vT; varying vec2 vU; varying float vK; flat varying int vF;
+attribute float f, k, turn; attribute vec3 tint, straight; varying vec3 vP, vN, vE, vT, vW; // straight, turn: where the point would lie if its room ran straight on. All light is worked out there
+ varying vec2 vU; varying float vK; flat varying int vF;
 #ifdef MAPPED
 varying vec2 vM;
 #endif
@@ -15,7 +16,13 @@ void main() { vec4 p = vec4(position, 1.); vec3 n = normal;
 #ifdef USE_INSTANCING
   p = instanceMatrix * p; n = mat3(instanceMatrix) * n;
 #endif
-  vP = p.xyz; vN = n; vT = tint; vE = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz; vU = uv; vF = int(f + .5); vK = k;
+  vec3 e = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz - p.xyz; vW = p.xyz; vT = tint;
+#ifdef USE_INSTANCING
+  vP = p.xyz; vN = n; vE = vP + e;
+#else
+  float ca = cos(turn), sa = sin(turn); mat3 R = mat3(ca, 0., -sa, 0., 1., 0., sa, 0., ca); vP = straight; vN = R * n; vE = vP + R * e;
+#endif
+  vU = uv; vF = int(f + .5); vK = k;
 #ifdef MAPPED
   vM = uv;
 #endif
@@ -23,7 +30,7 @@ void main() { vec4 p = vec4(position, 1.); vec3 n = normal;
 
 const FRAG = /* glsl */`
 precision highp float; precision highp int;
-varying vec3 vP, vN, vE, vT; varying vec2 vU; varying float vK; flat varying int vF;
+varying vec3 vP, vN, vE, vT, vW; varying vec2 vU; varying float vK; flat varying int vF;
 uniform vec4 uF[${FINISHES * 3}], uA[${TUBES}], uB[${TUBES}], uBox[2], uDay[2], uBlob[12]; uniform vec3 uAmb, uSky, uRoom[3]; uniform float uTime, uSeed;
 #ifdef MAPPED
 varying vec2 vM; uniform sampler2D map; uniform float uGlow;
@@ -39,7 +46,7 @@ void main() {
   vec4 A = uF[vF * 3], B = uF[vF * 3 + 1], C = uF[vF * 3 + 2]; int kind = int(A.w + .5); vec3 n = normalize(vN), v = normalize(vE - vP), c = A.rgb * vT; float gloss = B.w, metal = 0., far = length(vE - vP); vec2 w = max(fwidth(vU), 1e-5); float dirty = 1., glow = 0., cut = 1.;
   vec3 ref = abs(n.y) > .9 ? vec3(1., 0., 0.) : vec3(0., 1., 0.), tx = normalize(cross(ref, n)), ty = cross(n, tx);
 #ifdef MAPPED
-  vec4 tex = texture2D(map, vM); if (tex.a < .5) discard; c = tex.rgb * tex.rgb * vT; glow = uGlow;
+  vec4 tex = texture2D(map, vM); if (tex.a < .5) discard; c = pow(tex.rgb, vec3(2.2)) * vT; glow = vK * uGlow; gloss = .35;
 #else
   if (kind == 8) { gl_FragColor = vec4(A.rgb * C.x * vT, 0.); return; }
   if (kind == 1 || kind == 2 || kind == 3 || kind == 5 || kind == 10) { // laid in pieces, with joints
@@ -61,21 +68,25 @@ void main() {
   float low = vP.y - uBox[0].y, side = min(min(vP.x - uBox[0].x, uBox[1].x - vP.x), min(vP.z - uBox[0].z, uBox[1].z - vP.z)); float grime = 0., nook = 1.;
   if (abs(n.y) < .5) { grime = .42 * exp(-max(low, 0.) * 7.) * (.6 + .8 * fb(vU * 5.)) + .1 * smoothstep(.35, .7, fb(vU * vec2(1.7, 1.1) + 4.)) * smoothstep(2.1, 1., low); nook = 1. - .42 * exp(-max(low, 0.) * 6.) - .3 * exp(-max(uBox[1].y - vP.y, 0.) * 5.); }
   else if (n.y > .5) { float a = fb(vU * .7 + 2.), b = fb(vU * 3.1 + 8.); grime = .16 * smoothstep(.35, .75, a) + .08 * b + .3 * exp(-max(side, 0.) * 6.); nook = 1. - .4 * exp(-max(side, 0.) * 5.); float spot = smoothstep(.93, .95, ns(vU * 9.)) * step(.6, a); c *= 1. - .35 * spot; gloss *= 1. - .6 * grime; }
-  if (metal < .5 && glow < .5) c = mix(c, c * vec3(.5, .46, .41), clamp(grime, 0., .8)); nook *= vK; gloss *= 1. - .5 * clamp(grime, 0., 1.);
-  for (int i = 0; i < 12; i++) if (uBlob[i].w > 0.) { vec3 d = vP - uBlob[i].xyz; if (n.y > .5 && abs(d.y) < .5) nook *= 1. - .62 * exp(-dot(d.xz, d.xz) / (uBlob[i].w * uBlob[i].w)); }
+  if (metal < .5 && glow < .5) c = mix(c, c * vec3(.5, .46, .41), clamp(grime, 0., .8)); 
+#ifndef MAPPED
+  nook *= vK;
+#endif
+  gloss *= 1. - .5 * clamp(grime, 0., 1.);
+  for (int i = 0; i < 12; i++) if (uBlob[i].w > 0.) { vec3 d = vW - uBlob[i].xyz; if (n.y > .5 && abs(d.y) < .5) nook *= 1. - .62 * exp(-dot(d.xz, d.xz) / (uBlob[i].w * uBlob[i].w)); }
   // the lamps of the room
   float rough = mix(.62, .035, gloss), nv = max(dot(n, v), .02), F = 1.; F -= nv; F = F * F * F * F * F; vec3 r = reflect(-v, n), E = vec3(0.), S = vec3(0.);
-  for (int i = 0; i < ${TUBES}; i++) { if (uB[i].w <= 0.) break; vec3 a = uA[i].xyz - vP, b = uB[i].xyz - vP; float pw = uB[i].w; vec3 warm = mix(vec3(1., .97, .9), vec3(1., .83, .6), uA[i].w); E += tube(a, b, n) * pw * warm;
+  for (int i = 0; i < ${TUBES}; i++) { if (uB[i].w == 0.) break; vec3 a = uA[i].xyz - vP, b = uB[i].xyz - vP; float pw = abs(uB[i].w); if (uB[i].w < 0.) pw *= smoothstep(-.02, .12, max(a.y, b.y)) * smoothstep(-.05, .3, max(a.y, b.y) / (length(cross(a, b)) / max(length(b - a), .01))); /* a lamp in a trough lights what is below it */ vec3 warm = mix(vec3(1., .97, .9), vec3(1., .83, .6), uA[i].w); E += tube(a, b, n) * pw * warm;
     if (gloss > .02 || metal > .5) { vec3 ld = b - a; float rl = dot(r, ld), t = clamp((dot(r, a) * rl - dot(a, ld)) / max(dot(ld, ld) - rl * rl, 1e-4), 0., 1.); vec3 q = a + ld * t; float z = dot(q, r); if (z > 0.) { float d = length(q), off = length(q - r * z) / z, th = .03 / d, wd = th + rough * rough * .9 + length(fwidth(r)) * .3; S += warm * pw * 7. * (th / wd) * exp(-off * off / (wd * wd)); } } }
   vec3 tm = mix((uBox[0].xyz - vP) / r, (uBox[1].xyz - vP) / r, step(0., r)); float hit = min(tm.x, min(tm.y, tm.z)); vec3 hp = vP + r * hit; vec3 env = hit == tm.y ? (r.y > 0. ? uRoom[0] : uRoom[2]) : uRoom[1] * mix(.6, 1., smoothstep(uBox[0].y, uBox[0].y + 1.2, hp.y));
   vec3 day = vec3(0.); if (uDay[1].w > 0.) { vec3 d = uDay[0].xyz - vP; d.xz -= clamp(d.xz, -uDay[1].xy, uDay[1].xy) * .7; float l2 = dot(d, d), l = sqrt(l2), ar = 4. * uDay[1].x * uDay[1].y, up = clamp(d.y / l, 0., 1.); day = uSky * ar * up * max(dot(n, d / l) * .8 + .2, 0.) / (3.14159 * l2 + ar * .8); }
-  E += uAmb * (.75 + .25 * n.y); vec3 lit = c * (E + day) * nook;
+  E += uAmb * (.75 - .25 * n.y); vec3 lit = c * (E + day) * nook;
   vec3 f0 = metal > .5 ? c * .85 : vec3(.04), spec = f0 + (1. - f0) * F * mix(.25, .9, gloss); vec3 o = metal > .5 ? c * (E + day) * .22 * nook : lit * (1. - spec);
   o += spec * (S + (env + day * .5) * mix(.35, 1., gloss)) * mix(nook, 1., .4) * (metal > .5 ? 1. : smoothstep(.0, .25, gloss));
 #ifdef MAPPED
-  o += c * glow;
+  o = mix(o, c * glow, step(.01, glow));
 #endif
-  gl_FragColor = vec4(o, 1. - glow * .5);
+  gl_FragColor = vec4(o, glow > .01 ? 0. : 1.);
 #ifdef CLEAR
   gl_FragColor.a = clamp(.12 + F * .6 + dot(spec * S, vec3(.33)), 0., 1.);
 #endif
@@ -94,7 +105,7 @@ export class Finishes {
 }
 let bare, mapped;
 /** The material of one room. box: [x0, y0, z0, x1, y1, z1], tubes: [[ax, ay, az, bx, by, bz, power, warm]], amb: light that comes from everywhere, room: what ceiling, walls and floor look like in a mirror. */
-export function surface(finishes, { box, tubes = [], amb = [.12, .12, .115], room = [[.25, .25, .25], [.4, .4, .38], [.18, .18, .17]], day, map, glow = 0, clear } = {}) {
+export function surface(finishes, { box, tubes = [], amb = [.12, .12, .115], room = [[.25, .25, .25], [.4, .4, .38], [.18, .18, .17]], day, map, glow = 2.4, clear } = {}) {
   const u = { ...COMMON, uF: finishes.u, uA: v(four(TUBES)), uB: v(four(TUBES)), uBox: v(four(2)), uDay: v(four(2)), uAmb: v(new THREE.Vector3(...amb)), uRoom: v(room.map(q => new THREE.Vector3(...q))), uSeed: v(Math.abs(box[0] * 7 + box[2] * 3) % 97) }; if (map) { u.map = v(map); u.uGlow = v(glow); }
   tubes.slice(0, TUBES).forEach((t, i) => { u.uA.value[i].set(t[0], t[1], t[2], t[7] || 0); u.uB.value[i].set(t[3], t[4], t[5], t[6] ?? 1); }); u.uBox.value[0].set(box[0], box[1], box[2], 0); u.uBox.value[1].set(box[3], box[4], box[5], 0); if (day) { u.uDay.value[0].set(day.x, day.y, day.z, 0); u.uDay.value[1].set(day.w / 2, day.l / 2, 0, 1); }
   const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, defines: { ...(map && { MAPPED: '' }), ...(clear && { CLEAR: '' }) }, side: clear || map ? THREE.DoubleSide : THREE.FrontSide }); m.landKind = 3; m.name = 'station'; if (clear) { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; } return m;

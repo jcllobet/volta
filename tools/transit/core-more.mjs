@@ -1,0 +1,7 @@
+// Pictures of stations: node tools/transit/core.mjs look:<station>[:<name of a view>] ...
+const VIEWS = { a: [.62, 0, .5], b: [-.6, Math.PI, .5], c: [.1, Math.PI / 2 - .35, .4], d: [.98, .1, .5] };
+export const runs = ({ say, step, show, pic }) => Object.fromEntries(process.argv.slice(2).filter(q => q.startsWith('look:')).map(q => [q, async () => {
+  const [, id, only] = q.split(':'), r = []; const t = await say(async id => { LDN.hold(true); for (const q of [...LDN.below.stations.keys()]) if (q !== id) LDN.below.drop(q); const t = performance.now(); await LDN.below.enter({ station: id }); return Math.round(performance.now() - t); }, id); r.push('built ' + t + ' ms');
+  const n = await say(() => LDN.below.here.values().next().value.parts?.length || 1);
+  for (let i = 0; i < n; i++) for (const [v, [s, yaw]] of Object.entries(VIEWS)) { if (only && !(v + i).startsWith(only) && !(i + v).startsWith(only)) continue; await say(([i, s, yaw]) => { const S = LDN.below.here.values().next().value, P = S.parts[i], q = P.strips.find(q => q.wall > 0) || P.strips[0], x = q.wall ? q.x0 + (q.x1 - q.x0) * .45 : q.x0 + 1.4, z = P.half * s, [px, pz] = P.way.out(x, z), w = S.world(px, P.y, pz, yaw + P.way.at(-z).yaw); LDN.foot.land(S.floors, w.x, w.z, w.y, w.yaw); LDN.foot.view = 0; }, [i, s, yaw]); await step(.3); await show(`${id}-${i}${v}`); r.push(await say(() => LDN.renderer.info.render.calls + ' draws ' + Math.round(LDN.renderer.info.render.triangles / 1000) + 'k')); }
+  return r; }]));
