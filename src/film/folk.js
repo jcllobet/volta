@@ -18,6 +18,7 @@ let bodies = null, gull = null;
 /** Arms the street does not need but a film does: hand from the shoulder (x outwards, y up, z forwards), palm, elbow, fingers, as in HOLD of people/pose.js. Those that move are functions of time. */
 const ARMS = {
   point: { p: [-.02, .1, .56], n: [-.1, -1, 0], e: [.5, -1, -.1], f: [0, .2, 1] },
+  head: { p: [-.09, .30, .05], n: [-.95, -.2, 0], e: [1, .25, .1], f: [-.3, .85, -.1] },
   up: { p: [.02, .36, .4], n: [-.3, -.8, .3], e: [.7, -.8, 0], f: [0, .7, .75] },
   call: { p: [-.13, .13, .2], n: [-.4, 0, -.9], e: [.9, -.6, .1], f: [-.3, 1, 0] },
   offer: { p: [.1, -.24, .42], n: [-.6, .5, .1], e: [.4, -1, -.3], f: [0, .5, .9] },
@@ -43,7 +44,7 @@ export function folk(L, list) {
   const P = list.filter(p => by[p.who]).map((p, i) => { const b = by[p.who], pal = palette(p.who, p.pal ?? i, i * 7 + 3); for (const k in p.wear || {}) { const o = SLOT.indexOf(k) * 4; C.set(p.wear[k]); pal[o] = C.r; pal[o + 1] = C.g; pal[o + 2] = C.b; } c.colours(i, pal); return { ...p, b, i, s0: { gait: 1, stoop: CAST[p.who].stoop || 0, sway: 1, run: 0, sit: p.sit || 0, sip: 0, tilt: p.tilt || 0, scale: 1, seed: i * 1.37 + 2 } }; });
   const J = P.find(p => p.juggle), balls = []; if (J) for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(ball(.05, [0xe0332e, 0xf2b01e, 0x2f7fd0, 0xf4ece0][i]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45 })); m.castShadow = true; balls.push(m); G.add(m); }
   G.userData.tick = t => {
-    c.begin(); for (const p of P) { const v = p.v || 0, a = p.yaw * RAD, x = p.at[0] + Math.sin(a) * v * t, z = p.at[1] - Math.cos(a) * v * t, s = p.s0, T = t + p.i * 3.1, to = p.see; s.t = T; s.v = v; s.go = v > .1 ? 1 : 0; s.run = v > 2.1 ? 1 : 0; s.ph = (p.i * .37 + v * t / stride(v || 1, p.b.H, 1)) % 1; s.L = arm(p.L, 'filmL', T, p.i); s.R = arm(p.R, 'filmR', T, p.i); s.lean = p.lean || 0; s.nod = p.nod || 0; s.twist = p.twist || 0; s.look = p.look || 0;
+    c.begin(); for (const p of P) { const v = p.v || 0, a = p.yaw * RAD, x = p.at[0] + Math.sin(a) * v * t, z = p.at[1] - Math.cos(a) * v * t, s = p.s0, T = t + p.i * 3.1, to = p.see; s.t = T; s.v = v; s.go = v > .1 ? 1 : 0; s.run = v > 2.1 ? 1 : 0; s.ph = (p.i * .37 + v * t / stride(v || 1, p.b.H, 1)) % 1; s.L = arm(typeof p.L === 'function' ? p.L(t) : p.L, 'filmL', T, p.i); s.R = arm(typeof p.R === 'function' ? p.R(t) : p.R, 'filmR', T, p.i); s.lean = p.lean || 0; s.nod = p.nod || 0; s.twist = p.twist || 0; s.look = p.look || 0;
       if (to) { const q = typeof to === 'function' ? to(t) : to; let d = a - Math.atan2(q[0] - x, z - q[1]); d = Math.atan2(Math.sin(d), Math.cos(d)); s.look = Math.max(-1.1, Math.min(1.1, d)) * .85; s.twist += s.look * .25; }
       solve(p.b, s, c.bonesOf(p.i)); c.place(p.i, x, p.y ?? .12, z, a, p.scale || 1, p.wide || 1, p.b.layer); c.add(c.main, p.b.lods[0], p.i); c.add(c.dark, p.b.lods[1], p.i); for (const h of (typeof p.has === 'function' ? p.has(t) : p.has) || []) if (c.items[h]) { c.add(c.main, c.items[h], p.i); c.add(c.dark, c.items[h], p.i); } }
     c.end(); balls.forEach((m, i) => { const u = (t * 1.15 + i / 4) % 1, k = Math.floor(t * 1.15 + i / 4) % 2 ? 1 : -1, a = J.yaw * RAD, side = k * (-.3 + .6 * u), up = 1.35 + 5.6 * u * (1 - u) * .95; m.position.set(J.at[0] + Math.cos(a) * side + Math.sin(a) * .38, (J.y ?? .12) + up, J.at[1] + Math.sin(a) * side - Math.cos(a) * .38); });
@@ -52,7 +53,7 @@ export function folk(L, list) {
 }
 /** Something that slips out of a hand: { thing: one of things.js, from: [x, y over the paving, z], t: when, way: bearing it rolls off to, roll: metres a second }. It falls, bounces, lies flat and rolls on. */
 export function slip(L, { thing = 'skateboard', from, t: t0, way = 0, roll = 1.2, y = .12 }) {
-  const m = new THREE.Mesh(held().find(h => h.id === thing).geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 })), G = new THREE.Group(); m.castShadow = true; m.rotation.z = Math.PI / 2; m.position.y = .072; G.add(m); G.rotation.order = 'YXZ'; G.position.set(from[0], 0, from[2]); const fall = Math.sqrt(2 * (from[1] - .1) / 9.81), a = way * RAD;
+  const m = new THREE.Mesh(held().find(h => h.id === thing).geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, color: 0xb8a898 })), G = new THREE.Group(); m.castShadow = true; m.rotation.z = Math.PI / 2; m.position.y = .072; G.add(m); G.rotation.order = 'YXZ'; G.position.set(from[0], 0, from[2]); const fall = Math.sqrt(2 * (from[1] - .1) / 9.81), a = way * RAD;
   G.userData.tick = t => { const u = t - t0; G.visible = u >= 0; if (u < 0) return; const v = u - fall, hop = v < 0 ? from[1] - 4.905 * u * u : v < .3 ? 2.4 * v * (1 - v / .3) * .5 : v < .46 ? .5 * (v - .3) * (1 - (v - .3) / .16) * .5 : 0, k = v < 0 ? 0 : Math.min(1, v / .32), s = v < 0 ? 0 : roll * (1 - Math.exp(-v * 1.3)) / 1.3; G.position.set(from[0] + Math.sin(a) * s, y + Math.max(0, hop), from[2] - Math.cos(a) * s); G.rotation.set((1 - k) * 1.35 + (v > .3 && v < .46 ? .1 : 0), -a, (1 - k) * .5); }; G.userData.tick(0); return G;
 }
 /** Gulls on the wing: [[x, y, z, heading in degrees, metres a second, bank], ...], where each is at the start of the shot. */

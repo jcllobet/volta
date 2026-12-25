@@ -8,7 +8,7 @@ import { track, smooth, drift } from './track.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), LONG = 10; // the model glides to its pose: given ten seconds it is there
 
 /** A small loose feather, curved along and across, narrow at the quill. */
-const quill = () => { const g = new THREE.PlaneGeometry(1, 1, 6, 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getY(i) + .5, x = p.getX(i), w = .0085 * Math.sin(Math.PI * Math.min(1, u * .86 + .1)) ** .7; p.setXYZ(i, x * w, (u - .5) * .034, .010 * (u - .5) ** 2 * 4 * .8 - x * x * .006); } g.computeVertexNormals(); return g; };
+const quill = () => { const g = new THREE.PlaneGeometry(1, 1, 6, 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getY(i) + .5, x = p.getX(i), w = .0085 * Math.sin(Math.PI * Math.min(1, u * .86 + .1)) ** .7; p.setXYZ(i, x * w, (u - .5) * .034, .0042 * (u - .5) ** 2 * 4 - x * x * .006); } g.computeVertexNormals(); return g; };
 /** One churro, bitten at one end, lying across the beak. */
 function churro() { const m = new THREE.Mesh(merge([tube([[-.075, -.006, 0], [-.03, .003, .004], [.03, .003, .002], [.08, -.008, -.006]], .0095, 0xb06a2c, 24, 7)]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 })); m.castShadow = true; return m; }
 
@@ -38,7 +38,7 @@ export class Pigeon {
 
 /** The pigeon in the rider's tray, on the parcel: o as in Pigeon.role, with yaw: where it faces (degrees from straight ahead), up: the second at which it flies off, away: [right, up, ahead] metres a second. */
 export function tray(L, o) {
-  const G = new THREE.Group(), p = new Pigeon(L.scene); p.role(o); const down = Array.from({ length: 9 }, (_, i) => { const m = new THREE.Mesh(quill(), new THREE.MeshStandardMaterial({ color: [0x9aa0a8, 0xc8ccd0, 0x6d7480][i % 3], roughness: .8, side: THREE.DoubleSide })); m.frustumCulled = false; based(m.material); G.add(m); return m; });
+  const G = new THREE.Group(), p = new Pigeon(L.scene); p.role(o); const down = Array.from({ length: 9 }, (_, i) => { const m = new THREE.Mesh(quill(), new THREE.MeshStandardMaterial({ color: [0x6f757e, 0x8f959c, 0x4d5562][i % 3], roughness: .8, side: THREE.DoubleSide })); m.frustumCulled = false; based(m.material); G.add(m); return m; });
   G.userData.tick = t => {
     const q = L.film.pose(t), y0 = .916 + .132 + STAND, u = Math.max(0, t - (o.up ?? 1e9)), k = smooth(u / .25), a = o.away || [.5, 2.2, .8], go = u * u * 1.5 + u * .3 * k, at = q.out([(o.side ?? 0) + a[0] * go, y0 + a[1] * go, .495 + a[2] * go]), yaw = q.yaw + (lerp(o.yaw ?? 0, o.yawTo ?? o.yaw ?? 0, smooth(u / .35))) * Math.PI / 180;
     p.set({ x: at[0], y: at[1] - H(at[0], at[2]), z: at[2], yaw, pitch: .55 * k, lean: 0, v: 4, t });
@@ -48,8 +48,8 @@ export function tray(L, o) {
 }
 
 /** What it drops: from one place to another (true heights) between two seconds. */
-export function drop(L, { from, to, t0, t1 }) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(.013, 20, 14), new THREE.MeshPhysicalMaterial({ color: 0xf6f4ec, roughness: .25, clearcoat: .6 })); m.frustumCulled = false; m.castShadow = true; based(m.material);
+export function drop(L, { from, to, t0, t1, size = .013 }) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(size, 20, 14), new THREE.MeshPhysicalMaterial({ color: 0xf6f4ec, roughness: .25, clearcoat: .6 })); m.frustumCulled = false; m.castShadow = true; based(m.material);
   m.userData.tick = t => { const u = (t - t0) / (t1 - t0); m.visible = u > 0 && u < 1; const f = typeof from === 'function' ? from(t0) : from, k = clamp(u, 0, 1); m.position.set(lerp(f[0], to[0], k), lerp(f[1], to[1], .3 * k + .7 * k * k), lerp(f[2], to[2], k)); m.scale.set(1, 1.5 + .5 * Math.sin(t * 40), 1); }; return m;
 }
 /** The splash on a bald crown, draped over the skull it lands on: lobes, drops round it, thick in the middle. skin: the geometry of the head at rest; the splash is drawn in the same place and goes with the bone of the head. */
