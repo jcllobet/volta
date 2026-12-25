@@ -2,7 +2,7 @@
 // A room is one mesh in the frame of its station: position, normal, uv in metres along the surface, f (which finish), k (how open the corner is, 0..1).
 import * as THREE from 'three';
 
-export const TUBES = 10, FINISHES = 96;
+export const TUBES = 10, FINISHES = 112;
 /** Kinds of finish, by the number the shader knows them by. */
 export const KIND = { plain: 0, tile: 1, panel: 2, mosaic: 3, concrete: 4, brick: 5, terrazzo: 6, tactile: 7, glow: 8, ribs: 9, stone: 10, metal: 11, ballast: 12, enamel: 2, paint: 0, glass: 13, vault: 4, wood: 14, dark: 15, rail: 16, old: 17, bed: 18, soot: 19, flute: 20, slats: 21, wave: 22, granite: 23 };
 
@@ -87,7 +87,7 @@ void main() {
   for (int i = 0; i < ${TUBES}; i++) { if (uB[i].w == 0.) break; vec3 a = uA[i].xyz - vP, b = uB[i].xyz - vP; float pw = abs(uB[i].w); if (uB[i].w < 0.) pw *= smoothstep(-.02, .12, max(a.y, b.y)) * smoothstep(-.05, .3, max(a.y, b.y) / (length(cross(a, b)) / max(length(b - a), .01))); /* a lamp in a trough lights what is below it */ vec3 warm = mix(vec3(1., .97, .9), vec3(1., .83, .6), uA[i].w); E += tube(a, b, n) * pw * warm;
     if (gloss > .02 || metal > .5) { vec3 ld = b - a; float rl = dot(r, ld), t = clamp((dot(r, a) * rl - dot(a, ld)) / max(dot(ld, ld) - rl * rl, 1e-4), 0., 1.); vec3 q = a + ld * t; float z = dot(q, r); if (z > 0.) { float d = length(q), off = length(q - r * z) / z, th = .03 / d, wd = th + rough * rough * .9 + length(fwidth(r)) * .3; S += warm * pw * (7. + 16. * shine) * (th / wd) * exp(-off * off / (wd * wd)); } } }
   if (kind == 23) S *= 2.6;
-  vec3 tm = mix((uBox[0].xyz - vP) / r, (uBox[1].xyz - vP) / r, step(0., r)); float hit = min(tm.x, min(tm.y, tm.z)); vec3 hp = vP + r * hit; vec3 env = hit == tm.y ? (r.y > 0. ? uRoom[0] : uRoom[2]) : uRoom[1] * mix(.6, 1., smoothstep(uBox[0].y, uBox[0].y + 1.2, hp.y)); if (n.y > .7) env = mix(uRoom[1] * .8, uRoom[0], smoothstep(-.9, .9, (min(tm.x, tm.z) - tm.y) / max(tm.y, .5)));
+  vec3 tm = mix((uBox[0].xyz - vP) / r, (uBox[1].xyz - vP) / r, step(0., r)); float hit = min(tm.x, min(tm.y, tm.z)); vec3 hp = vP + r * hit; vec3 env = hit == tm.y ? (r.y > 0. ? uRoom[0] : uRoom[2]) : uRoom[1] * mix(.6, 1., smoothstep(uBox[0].y, uBox[0].y + 1.2, hp.y)); if (n.y > .7 || metal > .5) env = mix(uRoom[1] * .8, r.y > 0. ? uRoom[0] : uRoom[2], smoothstep(-.9, .9, (min(tm.x, tm.z) - tm.y) / max(tm.y, .5)));
   vec3 day = vec3(0.); if (uDay[1].w > 0.) { vec3 d = uDay[0].xyz - vP; d.xz -= clamp(d.xz, -uDay[1].xy, uDay[1].xy) * .7; float l2 = dot(d, d), l = sqrt(l2), ar = 4. * uDay[1].x * uDay[1].y, up = clamp(d.y / l, 0., 1.); day = uSky * ar * up * max(dot(n, d / l) * .8 + .2, 0.) / (3.14159 * l2 + ar * .8); }
   E += uAmb * (.75 - .25 * n.y); vec3 lit = c * (E + day) * nook;
   vec3 f0 = metal > .5 ? c * .85 : vec3(.04), spec = f0 + (1. - f0) * F * mix(.25, .9, gloss); vec3 o = metal > .5 ? c * (E + day) * .22 * nook : lit * (1. - spec);

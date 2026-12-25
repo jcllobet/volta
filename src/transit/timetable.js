@@ -156,7 +156,10 @@ export function departures(where, clock, n = 6, filter = null) {
 // ---- where that is
 
 const spread = v => { let d = 0, a = 0; return Float32Array.from(v, (q, i) => i ? a += d += q : (a = q, a)); };
-const piece = i => { const p = T.pieces[i]; return p.done ??= { x: second(p[0], 100), z: second(p[1], 100), y: second(p[2], 100), about: p[3] }; };
+const piece = i => { const p = T.pieces[i]; return p.done ??= apart({ x: second(p[0], 100), z: second(p[1], 100), y: second(p[2], 100), about: p[3] }); };
+/** Where OpenStreetMap draws both tracks side by side through a station whose platform really lies between them (la Sagrera, L1 and L5: 9 m wide): middle, way of the tracks, half the platform, how long they take to part, how far each moves to its right. */
+const APART = [[1423.4, -3956.4, -.032, 47, 62, 4.2], [1386.2, -3809.2, .002, 49, 55, 2.25]];
+function apart(q) { for (const [x0, z0, yaw, half, ease, by] of APART) { const C = Math.cos(yaw), S = Math.sin(yaw), n = q.x.length, X = [], Z = []; let any = false; for (let k = 0; k < n; k++) { X[k] = q.x[k]; Z[k] = q.z[k]; const dx = X[k] - x0, dz = Z[k] - z0, u = dx * C + dz * S, v = Math.abs(dz * C - dx * S); if (v > half + ease || Math.abs(u) > 9 + v * .1) continue; const a = Math.max(0, k - 1), b = Math.min(n - 1, k + 1), s = Math.sign(-((q.z[b] - q.z[a]) * C - (q.x[b] - q.x[a]) * S)), t = Math.min(1, (half + ease - v) / ease), w = s * by * t * t * (3 - 2 * t); X[k] += C * w; Z[k] += S * w; any = true; } if (any) for (let k = 0; k < n; k++) { q.x[k] = X[k]; q.z[k] = Z[k]; } } return q; }
 /** Undoes the differences of differences of tools/transit.py. */
 function second(v, by) { const o = new Float32Array(v.length); let a = 0, d = 0; for (let i = 0; i < v.length; i++) { a += v[i]; d += a; o[i] = d / by; } return o; }
 /** The way of a pattern: x, z, y and metres of each point, tx and tz the direction there. For rails `about` lists [metre, kind] from which one kind of surroundings holds. */
