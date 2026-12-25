@@ -4,9 +4,10 @@ import * as THREE from 'three'; import { project, clamp, damp, angleTo, hash } f
 import { rbox, tube, box, merge } from '../shapes.js'; import { emit } from './bus.js';
 const FAST = 5.1, AWAY = 40, ANYBODY = IDS.filter(id => id !== 'guardia');
 // where it happens: [latitude, longitude, metres, seconds between two thefts on average]
-const RAMBLA = [[41.38560, 2.17010], [41.38370, 2.17170], [41.38160, 2.17320], [41.38000, 2.17440], [41.37840, 2.17580], [41.37690, 2.17710]].map(q => project(...q)), SPOTS = [[41.38007, 2.17511, 60, 260], [41.40360, 2.17440, 230, 260]].map(([a, b, ...r]) => [...project(a, b), ...r]), RARE = 1500;
+const SPOTS = [[41.38007, 2.17511, 60, 260], [41.40360, 2.17440, 230, 260]].map(([a, b, ...r]) => [...project(a, b), ...r]), RARE = 1500;
 const off = (x, z, L) => { let b = 1e9; for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], dx = L[i][0] - ax, dz = L[i][1] - az, u = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); b = Math.min(b, Math.hypot(ax + dx * u - x, az + dz * u - z)); } return b; };
-export const onRambla = (x, z) => off(x, z, RAMBLA) < 32;
+/** Is this the Rambla? The street map knows, whatever cells are loaded. */
+export const onRambla = (S, x, z) => { const n = S.names.indexOf('La Rambla') + 1; for (const i of S.grid.near(x, z, 14)) if (n && S.name[S.segs[i][0]] === n) return true; return false; };
 
 /** A shoulder bag and a phone, as they fly through the air and lie on the paving. */
 function loot() {
@@ -22,15 +23,15 @@ export class Thieves {
   dice() { return hash(this.k++, 6151); }
   metros() { const L = this.props.L; return L.metro_entrada || L.tube_entrance || []; }
   /** Seconds between two thefts here, on average. */
-  often(x, z) { if (onRambla(x, z)) return 115; for (const [a, b, r, s] of SPOTS) if (Math.hypot(a - x, b - z) < r) return s; for (const o of this.metros()) if (Math.hypot(o.x - x, o.z - z) < 40) return 420; if (off(x, z, SHORE.slice(0, 13)) < 160) return 420; return RARE; }
+  often(x, z) { if (onRambla(this.s, x, z)) return 115; for (const [a, b, r, s] of SPOTS) if (Math.hypot(a - x, b - z) < r) return s; for (const o of this.metros()) if (Math.hypot(o.x - x, o.z - z) < 40) return 420; if (off(x, z, SHORE.slice(0, 13)) < 160) return 420; return RARE; }
   ahead(p) { const B = this.B, dx = p.x - B.x, dz = p.z - B.z, d = Math.hypot(dx, dz); return { d, f: (dx * this.bf[0] + dz * this.bf[1]) / (d || 1) }; }
   /** Picks a tourist well ahead and somebody who will rob them. id: who is the thief, for tests. */
   plan(id = ANYBODY[Math.floor(this.dice() * ANYBODY.length)]) {
-    const P = this.P, B = this.B; let who = null, bs = 0; for (const p of P.p) { if (p.gone || p.sit || p.ctl || p.g || p.mode === 'cross' || p.id === 'guardia') continue; const { d, f } = this.ahead(p); if (d < 28 || d > 62 || f < .72 || !this.s.clear(B.x, B.z, p.x, p.z)) continue; const w = (p.C.tags?.includes('tour') ? 5 : 1) * (.5 + this.dice()) * (p.has.some(h => h === 'phone' || h === 'camera') ? 1.5 : 1); if (w > bs) { bs = w; who = p; } } if (!who) return false;
+    const P = this.P, B = this.B, [lo, hi] = this.bv > 2 ? [42, 82] : [20, 40]; /* on the move there must be time for it before you are there */ let who = null, bs = 0; for (const p of P.p) { if (p.gone || p.sit || p.ctl || p.g || p.mode === 'cross' || p.id === 'guardia') continue; const { d, f } = this.ahead(p); if (d < lo || d > hi || f < .72 || !this.s.clear(B.x, B.z, p.x, p.z) || !this.voices.choose('robbed', p, { id })) continue; /* it must be somebody who can call for help */ const w = (p.C.tags?.includes('tour') ? 5 : 1) * (.5 + this.dice()) * (p.has.some(h => h === 'phone' || h === 'camera') ? 1.5 : 1); if (w > bs) { bs = w; who = p; } } if (!who) return false;
     // the thief is one of the passers-by out of your sight, or comes round a corner
-    let t = null, td = 70; for (const p of P.p) { if (p === who || p.id !== id || p.gone || p.sit || p.ctl || p.g || p.mode === 'cross' || p.team) continue; const d = Math.hypot(p.x - who.x, p.z - who.z); if (d < td && d > 1.5) { td = d; t = p; } }
-    if (!t) { for (let i = 0; i < 24 && !t; i++) { const a = this.dice() * 6.283, r = 9 + this.dice() * 26, q = { x: who.x + Math.sin(a) * r, z: who.z - Math.cos(a) * r }, e = this.ahead(q); if (this.s.surface(q.x, q.z) < 1 || this.s.resolve({ ...q }, .4) || !this.s.clear(q.x, q.z, who.x, who.z)) continue; if (e.d < 45 && e.f > .5 && this.s.clear(B.x, B.z, q.x, q.z)) continue; t = P.make({ id, x: q.x, z: q.z, yaw: a + Math.PI, mode: 'walk', sp: 1.3, lead: { gone: 1 } }); } if (!t) return false; }
-    this.job = { who, t, step: 'stalk', at: this.t, kind: who.has.some(h => h === 'phone' || h === 'camera') ? 'phone' : 'bag' }; t.has = []; t.L = t.R = t.s0.L = t.s0.R = null; t.stray = 1; this.bodies.held.delete(t); this.bodies.lead(t, 45, (p, dt) => this.stalk(p, dt)); return true;
+    let t = null, td = 18; for (const p of P.p) { if (p === who || p.id !== id || p.gone || p.sit || p.ctl || p.g || p.mode === 'cross' || p.team) continue; const d = Math.hypot(p.x - who.x, p.z - who.z); if (d < td && d > 1.5) { td = d; t = p; } }
+    if (!t) { for (let i = 0; i < 24 && !t; i++) { const a = this.dice() * 6.283, r = 5 + this.dice() * (i < 12 ? 9 : 24), q = { x: who.x + Math.sin(a) * r, z: who.z - Math.cos(a) * r }, e = this.ahead(q); if (this.s.surface(q.x, q.z) < 1 || this.s.resolve({ ...q }, .4) || !this.s.clear(q.x, q.z, who.x, who.z)) continue; if (e.d < 45 && e.f > .5 && this.s.clear(B.x, B.z, q.x, q.z)) continue; t = P.make({ id, x: q.x, z: q.z, yaw: a + Math.PI, mode: 'walk', sp: 1.3, lead: { gone: 1 } }); } if (!t) return false; }
+    this.job = { who, t, step: 'stalk', at: this.t, kind: who.has.some(h => h === 'phone' || h === 'camera') ? 'phone' : 'bag' }; t.has = []; t.L = t.R = t.s0.L = t.s0.R = null; t.stray = 1; this.bodies.held.delete(t); this.bodies.lead(t, 45, (p, dt) => this.stalk(p, dt)); if (who.mode === 'walk') this.bodies.lead(who, 45, (p, dt) => { p.v = damp(p.v, 0, 4, dt); if (p.v < .05) p.v = 0; this.bodies.step(p, Math.sin(p.yaw) * p.v * dt, -Math.cos(p.yaw) * p.v * dt); p.yaw += Math.sin(this.t * .5) * .25 * dt; }); /* a tourist who stops to look about */ return true;
   }
   drop(calm) { const J = this.job; if (!J) return; for (const p of [J.t, J.who, J.cop]) if (p && !p.gone && p.ctl && !p.fallen) this.bodies.free(p, !p.sit && p !== J.who); this.goods[J.kind].visible = false; this.tag.classList.add('off'); this.job = null; this.rest = calm ? 6 : 30; }
   stalk(p, dt) {
@@ -40,7 +41,7 @@ export class Thieves {
   }
   grab() {
     const J = this.job, { t, who } = J, { d } = this.ahead(who); J.step = 'run'; J.at = this.t; J.x0 = t.x; J.z0 = t.z; J.far = d; if (J.kind === 'phone') who.has = who.has.filter(h => h !== 'phone' && h !== 'camera'); if (who.s0.R === 'phone' || who.s0.R === 'camera') who.R = who.s0.R = null; if (who.s0.L === 'camera') who.L = who.s0.L = null; this.voices.say('robbed', [who], { thief: t }); this.bodies.gest(who, 'up', 3.2); this.goods[J.kind].visible = true; emit('theft', { x: t.x, z: t.z, what: J.kind }); this.log.push({ t: +this.t.toFixed(1), id: t.id, from: who.id, d: +d.toFixed(1), what: J.kind });
-    who.stray = who.mode === 'walk' ? 1 : 0; let n = 0; this.bodies.lead(who, 9, (p, dt) => { n += dt; p.dg = 0; if (n > .5 && n < 4.2) this.bodies.go(p, t.x, t.z, 2.7, dt, 2); else { p.v = damp(p.v, 0, 6, dt); if (p.v < .05) p.v = 0; p.yaw += clamp(angleTo(p.yaw, Math.atan2(t.x - p.x, p.z - t.z)), -6 * dt, 6 * dt); if (n > 4.2 && !J.shook) { J.shook = 1; this.bodies.gest(p, 'fist', 2.5); } } });
+    who.stray = who.mode === 'walk' ? 1 : 0; let n = 0; this.bodies.held.delete(who); this.bodies.lead(who, 9, (p, dt) => { n += dt; p.dg = 0; if (n > .5 && n < 4.2) this.bodies.go(p, t.x, t.z, 2.7, dt, 2); else { p.v = damp(p.v, 0, 6, dt); if (p.v < .05) p.v = 0; p.yaw += clamp(angleTo(p.yaw, Math.atan2(t.x - p.x, p.z - t.z)), -6 * dt, 6 * dt); if (n > 4.2 && !J.shook) { J.shook = 1; this.bodies.gest(p, 'fist', 2.5); } } });
     const q = this.s.nearest(t.x, t.z, 60, 8), S = this.s; if (q) { const gx = t.x - this.B.x, gz = t.z - this.B.z; J.way = { e: q.e, s: q.s, dir: q.dx * gx + q.dz * gz > 0 ? 1 : -1, off: clamp(q.d, 0, S.w[q.e] / 2 + 1.2) * ((t.x - q.x) * -q.dz + (t.z - q.z) * q.dx > 0 ? 1 : -1) }; } J.stuck = 0; this.bodies.held.delete(t); this.bodies.lead(t, AWAY + 30, (p, dt) => this.run(p, dt));
   }
   /** The next street: narrow, away from you, and not a dead end. */

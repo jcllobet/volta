@@ -25,7 +25,7 @@ export class Voices {
   open(ahead = 0) { return !this.now && this.t + ahead >= this.free; }
   /** The line this person would say. thief: who the shout is about, if anybody. */
   choose(when, p, thief) {
-    const who = p.voice || voiceOf(p), W = tongues(p.x, p.z), tour = p.C?.tags?.includes('tour'), he = !thief || 'mo'.includes(voiceOf(thief)) || thief.C?.as === 'ped_man'; let sum = 0, best = null;
+    const who = p.voice || voiceOf(p), W = tongues(p.x, p.z), tour = p.C?.tags?.includes('tour'), he = !thief || 'mo'.includes(voiceOf(thief)) || thief.id === 'student_m'; let sum = 0, best = null;
     for (const l of ALL) { if (l.when !== when || l.who !== who || this.t - (this.said.get(l.id) ?? -1e9) < AGAIN || (!he && HE.has(l.id)) || p.fits?.(l) === false) continue; const w = W[I[l.lang]] * (tour ? [.04, .5, 3][I[l.lang]] : who === 'o' || who === 'w' ? [1.4, 1.2, .3][I[l.lang]] : 1) * (this.bufs.has(l.id) ? 3 : 1); sum += w; if (this.dice() * sum < w) best = l; } return best;
   }
   /** Lets one of these people say something that fits the moment. L: whoever should speak rather, first. Returns the speaker, or null if nobody may or can. */
