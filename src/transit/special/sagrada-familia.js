@@ -17,7 +17,7 @@ export function before(K, S) {
 /** Two murals in every hall, on the wall that one sees over the gates. */
 export function add(K, S) { let n = 0; for (const z of Object.keys(S.rooms || {})) for (const wall of ['in', 'left', 'right']) for (const [p, q] of free(S.rooms[z], wall)) { if (q - p < 2.1 || wall !== 'in' && q - p < 6) continue; hung(S, z, S.murals[n++ % 4], { wall, at: wall === 'in' ? (p + q) / 2 : q - 1.6, y: .42, w: 1.62, h: 2.05, glow: .16, frame: '#4b4a48', deep: .08 }); } }
 
-export async function dress(K, S, P, cut) {
+export async function stage(K, S, P, cut) {
   const two = P.V.line.id === 'L2', sheet = S.sheet, half = P.half, mat = (kind, color, o) => S.finishes.add({ kind, color, ...o }), speck = mat('terrazzo', two ? '#84878a' : '#5f5c55', { size: [120, 60], joint: '#55585a', gap: .4, gloss: .74 }), edge = mat('stone', two ? '#d9d0b6' : '#b3a47c', { joint: '#8d8671', size: [120, 90], gap: .3, gloss: .5 }), deck = { field: speck, edge, w: .92, lines: [[.2, .03], [.32, .03], [.72, .03]], guide: [1.45, 1.85] }, out = [LETTERS.out(sheet, 'Pl. de la Sagrada Família', 0), LETTERS.out(sheet, 'Pl. de Gaudí', 0)];
   if (two) {
     const tile = mat('tile', '#e9e6db', { joint: '#bdb9ab', size: [36, 36], gap: .35, gloss: .62 }), grey = mat('concrete', '#8b8a85', { size: [0, 0] });

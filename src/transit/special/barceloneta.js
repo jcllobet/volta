@@ -2,7 +2,7 @@
 import { Stage, dice, LETTERS } from './clones/stage.js'; import { Hall, doors, head, long, way, route, flights, Way, finish, stairs, rail, escalator } from './clones/hall.js'; import { signs } from '../kit/signs.js';
 
 const UP = 3.5, HEAD = -53, BACK = -64, TOP = 5.2; // the gallery: its height over the platforms, its front and its back wall
-const M = S => ({ relief: finish(S, 'relief', '#c49c5a', { joint: '#72766f', size: [20, 10], gloss: .55 }), marble: finish(S, 'marble', '#74291b', { joint: '#d6c3b2', size: [60, 60], gloss: .8 }), granite: finish(S, 'stone', '#151617', { joint: '#0d0e0f', size: [60, 40], gap: .25, gloss: .97 }), black: finish(S, 'concrete', '#121213', { size: [0, 0] }), steel: finish(S, 'metal', '#a9aba9', { gloss: .7 }), dark: finish(S, 'paint', '#1a1b1c', { gloss: .25 }), white: finish(S, 'tile', '#e9e8e2', { joint: '#bdbcb4', size: [30, 30], gap: .25, gloss: .7 }) });
+const M = S => ({ relief: finish(S, 'relief', '#c49c5a', { joint: '#72766f', size: [20, 10], gloss: .55 }), marble: finish(S, 'marble', '#74291b', { joint: '#d6c3b2', size: [60, 60], gloss: .8 }), granite: finish(S, 'stone', '#151617', { joint: '#0d0e0f', size: [60, 40], gap: .25, gloss: 1.6 }), black: finish(S, 'concrete', '#121213', { size: [0, 0] }), steel: finish(S, 'metal', '#a9aba9', { gloss: .7 }), dark: finish(S, 'paint', '#1a1b1c', { gloss: .25 }), white: finish(S, 'tile', '#e9e8e2', { joint: '#bdbcb4', size: [30, 30], gap: .25, gloss: .7 }) });
 
 export async function halls(K, S) {
   const P = S.parts[0], F = S.floors, D = doors(S), m = M(S), x0 = P.strips.find(q => q.wall < 0).x0, x1 = P.strips.find(q => q.wall > 0).x1, sheet = S.sheet, out = (x, z) => P.way.out(x, z), GZ = -57.7;
@@ -23,7 +23,7 @@ export async function halls(K, S) {
 /** The old iron grilles with their rings and scrolls that keep one from the tracks at the foot of the stairs. */
 function curls(s, x, z0, z1, f) { for (const y of [.12, .3, .98]) s.rod([x, y, z0], [x, y, z1], .016, f, 6); const n = Math.round((z1 - z0) / .44), w = (z1 - z0) / n, ring = (y, z, r, a = 0, b = Math.PI * 2, k = 12) => { const P = Array.from({ length: k + 1 }, (_, i) => { const t = a + (b - a) * i / k; return [x, y + r * Math.sin(t), z + r * Math.cos(t)]; }); for (let i = 0; i < k; i++) s.rod(P[i], P[i + 1], .009, f, 5); }; for (let i = 0; i <= n; i++) { s.rod([x, 0, z0 + i * w], [x, 1.02, z0 + i * w], i % 3 ? .009 : .024, f, 6); if (i === n) break; const c = z0 + (i + .5) * w; ring(.8, c, .13); ring(.52, c, .11, 0, Math.PI * 1.5); ring(.45, c, .06, Math.PI, Math.PI * 2.6, 8); } }
 
-export async function dress(K, S, P, cut) {
+export async function stage(K, S, P, cut) {
   const st = new Stage(K, S, P, cut), { half } = st, sheet = S.sheet, m = M(S), F = S.floors, X0 = st.X(st.sides.find(a => a.d < 0), st.sides.find(a => a.d < 0).W), X1 = st.X(st.sides.find(a => a.d > 0), st.sides.find(a => a.d > 0).W), grey = st.mat('paint', '#5d5f5e', { gloss: .3 }), pipe = st.mat('paint', '#8b8a84', { gloss: .3 }), rows = st.sides.flatMap(a => [[st.X(a, .62), 2.95, -half + .3, half - .3, -2.5, .05], [st.X(a, a.W - .24), 2.86, -half + .3, half - .3, -1.1, .05]]);
   const R = st.room({ x0: X0, x1: X1, h: TOP, tubes: rows, amb: [.026, .026, .027], room: [[.012, .012, .012], [.14, .11, .07], [.02, .02, .02]] }), roof = () => TOP;
   for (const a of st.sides) {

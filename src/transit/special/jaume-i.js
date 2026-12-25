@@ -12,7 +12,7 @@ const LEAN = [[0, .09], [0, .95], [-.03, 1.3], [-.09, 1.65], [-.17, 1.98], [-.27
 /** The hall under the Plaça de l'Àngel lies level with the platform towards La Pau; a passage under the tracks leads to the other one. The small hall of the Carrer Argenteria opens straight onto the platform towards Trinitat Nova. */
 export async function halls(K, S, below) {
   const D = doors(S), P = S.parts[0], F = S.floors, sheet = S.sheet, line = P.V.line, off = P.way.out(0, 0)[0], mat = (kind, color, o) => finish(S, kind, color, o), E = off + 7.27, W = off - 7.27, stops = (a => a.map(s => s.stop.name))(K.T.tracks[P.V.A.i].stops), back = K.T.tracks[P.V.B.i].stops.map(s => s.stop.name);
-  const tiles = mat('tile', '#f1f1ec', { joint: '#c9c8c1', size: [20, 8], gap: .3, gloss: .8, bond: true }), floor = mat('stone', '#151617', { joint: '#0d0e0f', size: [60, 40], gap: .25, gloss: .97 }), roof = mat('concrete', '#1b1b1c', { size: [0, 0] }), pebble = mat('pebble', '#948d80', { size: [1.15, 1.15], gloss: .25 }), pale = mat('panel', '#e6e4dc', { joint: '#a7a69f', size: [120, 300], gloss: .6 }), black = mat('paint', '#101112', { gloss: .35 }), steel = mat('metal', '#a9aba9', { gloss: .7 }), white = [[0, 9, tiles]], rough = [[0, 9, pebble]], A = { wall: white, floor, roof, step: '#5b5a58', y: 0 }, B = { ...A, wall: rough, step: '#8f8b83' };
+  const tiles = mat('tile', '#f1f1ec', { joint: '#c9c8c1', size: [20, 8], gap: .3, gloss: .8, bond: true }), floor = mat('stone', '#151617', { joint: '#0d0e0f', size: [60, 40], gap: .25, gloss: 1.6 }), roof = mat('concrete', '#1b1b1c', { size: [0, 0] }), pebble = mat('pebble', '#948d80', { size: [1.15, 1.15], gloss: .25 }), pale = mat('panel', '#e6e4dc', { joint: '#a7a69f', size: [120, 300], gloss: .6 }), black = mat('paint', '#101112', { gloss: .35 }), steel = mat('metal', '#a9aba9', { gloss: .7 }), white = [[0, 9, tiles]], rough = [[0, 9, pebble]], A = { wall: white, floor, roof, step: '#5b5a58', y: 0 }, B = { ...A, wall: rough, step: '#8f8b83' };
   P.holes.push({ side: 1, z0: -8.5, z1: -6.1 }, { side: -1, z0: -18.35, z1: -15.65 });
   { // Plaça de l'Àngel: down, round a corner, down again beside a moving stair
     const d = D['E.42301'], lift = D['E.1042301'], T = d.top, X = 15, p0 = head(d), half = flights(-T / 2), run = long(half), foot = ahead(p0, d.a, run), zc = foot[1] + 2.2, Z = zc + 2.1, down = flights(-T / 2, 9), x1 = X + 1.4 + long(down);
@@ -42,7 +42,7 @@ export async function halls(K, S, below) {
   }
 }
 
-export async function dress(K, S, P, cut) {
+export async function stage(K, S, P, cut) {
   const st = new Stage(K, S, P, cut), { half } = st, sheet = S.sheet;
   const plaster = st.mat('concrete', '#8a8882', { size: [0, 0] }), low = plaster, crack = st.mat('plain', '#1c1b19'), white = st.mat('panel', '#f4f4f1', { joint: '#8d8f8f', size: [900, 32], gap: .5, gloss: .7 }), yellow = st.mat('panel', '#f2bb0e', { joint: '#7d6312', size: [900, 32], gap: .5, gloss: .7 }), black = st.mat('paint', '#101112', { gloss: .1 }), stone = st.mat('stone', '#a08b6e', { size: [60, 60], joint: '#6b5b46', gloss: .5 }), fine = st.mat('tile', '#f1f1ec', { joint: '#c9c8c1', size: [20, 8], gap: .3, gloss: .8, bond: true }), old = st.mat('concrete', '#2b2927', { size: [0, 0] }), conduit = st.mat('ribs', '#a4a6a4', { size: [5, 5], gloss: .5 }), pale = st.mat('panel', '#dcdbd5', { joint: '#a7a69f', size: [300, 300], gloss: .6 });
   for (const a of st.sides) {
@@ -60,7 +60,7 @@ export async function dress(K, S, P, cut) {
     R.solid(s => { const at = y => { let j = 1; while (LEAN[j][1] < y) j++; const [p, y0] = LEAN[j - 1], [q, y1] = LEAN[j]; return a.W + p + (q - p) * (y - y0) / (y1 - y0); }, pts = LEAN.map(([u, y]) => [a.W + u, y]); for (let i = 0; i < bays; i++) for (const [z0, z1] of st.left(a, -half + i * w + gap, -half + (i + 1) * w - gap, [...modules, ...sea])) { const h = .09 + H[(i * 5 + (a.d > 0 ? 0 : 7)) % 12] * .32; st.skin(s, a, [...pts.filter(p => p[1] < h - .01), [at(h), h]], z0, z1, yellow); st.skin(s, a, [[at(h), h], ...pts.filter(p => p[1] > h + .01)], z0, z1, white, { v: h - .09 }); }
       for (const [z0, z1] of st.left(a, -half, NEW, [...modules, ...sea])) { st.skin(s, a, LEAN.map(([u, y]) => [a.W + u + .025, y]), z0, z1, black); st.skin(s, a, [[a.W - .03, 0], [a.W - .03, .1]], z0, z1, black); }
       for (const [p, q] of sea) for (const [z0, z1] of st.left(a, p, q)) st.box(s, a, a.W - .3, a.W + .45, 0, 2.3, z0 + .005, z1 - .005, stone, 'y'); });
-    st.ports(R, a, .45, c => c.z1 < -36 ? stone : fine, { lean: c => c.z1 < -36 ? [[-.3, 0], [-.3, 2.28]] : LEAN.map(([u, y]) => [u, y < .1 ? 0 : y]), floor: st.mat('stone', '#151617', { joint: '#0d0e0f', size: [60, 40], gap: .25, gloss: .97 }), soffit: black });
+    st.ports(R, a, .45, c => c.z1 < -36 ? stone : fine, { lean: c => c.z1 < -36 ? [[-.3, 0], [-.3, 2.28]] : LEAN.map(([u, y]) => [u, y < .1 ? 0 : y]), floor: st.mat('stone', '#151617', { joint: '#0d0e0f', size: [60, 40], gap: .25, gloss: 1.6 }), soffit: black });
     st.band(R, a, { z1: NEW, at: [a.W - .33, 2.26], lean: .05 });
     st.info(R, a, modules[0][0] + 2.2, { l: 4.4, deep: .5, top: 2.95 });
     // tubes, trays, pipes, ribbed sheet behind the band
