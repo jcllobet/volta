@@ -5,7 +5,7 @@ import { angleTo, clamp } from '../data.js';
 import { bird } from '../pigeon/bird.js';
 import { emit } from './bus.js';
 import { PACE } from './foot.js';
-const SLOW = PACE.walk, CSS = `
+const SLOW = PACE.walk, SUNK = -80, CSS = `
 #ui.strolling :is(.meter, .points, .spec, .speed) { display: none } #ui.strolling .swap { bottom: 26px } #ui.strolling .wind { bottom: 90px }
 .touch.strolling .swap { bottom: 20px }`;
 
@@ -35,7 +35,7 @@ export class Walk {
   turn() { this.go(bird.on ? this.home : 'pigeon'); }
   mark() { this.pigeon.swap.mark(this.way); }
   /** Down at a place inside the city in whatever way she is about: a walker on that very spot, a bike and a bird's bike on the street beside it. g: the street nearest to it, if there is one. */
-  async land(x, z, yaw, g) { if (!this.free) return this.A.land(g?.x ?? x, g?.z ?? z, yaw * 180 / Math.PI); await this.A.to(x, z, yaw); if (this.free) this.stand(x, z, yaw); }
+  async land(x, z, yaw, g) { this.spawner?.hide(); const far = Math.hypot(x - this.bike.pos.x, z - this.bike.pos.z) > 150; if (!this.free) return this.A.land(g?.x ?? x, g?.z ?? z, yaw * 180 / Math.PI); const there = this.A.to(x, z, yaw); if (far) this.glide(0); /* no flight through the houses between */ await there; if (this.free) this.stand(x, z, yaw); }
   /** Once a step of the world, on whichever way. The edge of the city and the choice of places come once the ride runs. */
   step(dt) { this.edge?.step(dt); this.trip?.step(dt); if (this.asked || (this.age = (this.age || 0) + dt) < 4) return; this.asked = true; this.rest(); }
   async rest() { const { Edge } = await import('./edge.js'); this.edge = new Edge({ walk: this, foot: this.foot, bike: this.bike, ground: this.ground, ui: this.ui, A: this.A, mode: this.mode }); }
@@ -45,7 +45,7 @@ export class Walk {
   begin(silent) {
     const F = this.foot, B = this.bike, G = this.game; if (this.free) return; if (F.act) { F.act = null; F.shot = null; } if (F.left?.away) return this.ui.toast('Your bike is still out there', 'Catch the thief or tell the police first.', '', 3000); if (G.docked) F.leave('dock');
     F.loss.stop(); F.ask.close(); if (!F.on) { F.glide(); F.on = true; F.v = F.vy = F.air = F.slow = 0; F.wind = 1; F.yaw = B.yaw; const s = Math.sin(B.yaw), c = Math.cos(B.yaw); F.pos.x += c * .5; F.pos.z += s * .5; F.s.resolve(F.pos, .28); B.hands.visible = B.arms.visible = false; B.hero.riding = false; B.hero.lap(false); }
-    F.left = null; F.meter = false; B.root.visible = false; G.trip = { from: 'the street', t: 0, m: 0 }; this.free = true; this.head = F.yaw; this.root.classList.add('strolling'); if (!silent && F.s.surface(F.pos.x, F.pos.z) === 0) { const x = F.pos.x, z = F.pos.z; this.stand(x, z); if (Math.hypot(F.pos.x - x, F.pos.z - z) > 9) F.pos.set(x, 0, z); } F.stand(); emit('onfoot', { on: true, free: true }); this.mark();
+    F.left = null; F.meter = false; B.root.position.y = SUNK; /* not hidden: its lamp is one of the scene's lights, and with one light less every material would be made anew */ G.trip = { from: 'the street', t: 0, m: 0 }; this.free = true; this.head = F.yaw; this.root.classList.add('strolling'); if (!silent && F.s.surface(F.pos.x, F.pos.z) === 0) { const x = F.pos.x, z = F.pos.z; this.stand(x, z); if (Math.hypot(F.pos.x - x, F.pos.z - z) > 9) F.pos.set(x, 0, z); } F.stand(); emit('onfoot', { on: true, free: true }); this.mark();
     if (!silent && !this.told) { this.told = true; this.ui.toast('On foot', 'The bike finds its own way back to its station.', '', 3200); } if (!this.play.saved.strolled) this.at = this.kept || 0;
   }
   /** She is no longer on foot: a bike is under her, or the map put her on one. */
