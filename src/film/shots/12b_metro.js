@@ -2,14 +2,14 @@
 // Places are those of the station (src/transit/special/urquinaona/plan.js): x across, + the side of track 1, y above the platform, z along it, + towards the sea. The cues come from tools/score2.cut.json.
 import cut from '../../../tools/score2.cut.json' with { type: 'json' };
 const me = cut.shots.find(s => s.id === 'metro'), sec = k => me.cues[k] * cut.beat, TAP = sec('tap'), TRAIN = sec('train'), DOORS = sec('doors'), RIDE = sec('ride'), CLOSE = sec('close');
-const key = (t, p, look, mm, more) => ({ t, p, look, mm, ...more }), GATE = TAP - .4, HALL = TAP + .6, NEAR = RIDE + .9;
+const key = (t, p, look, mm, more) => ({ t, p, look, mm, ...more }), GATE = TAP - .4, GLASS = TAP + .2333, HALL = TAP + .6, NEAR = RIDE + .9;
 const STOP = -39.5, CAR = [1.595, STOP + 42.45]; // where the front stands, and the middle of the third car
 const car = (x, y, z) => [CAR[0] + x, y, CAR[1] + z]; // in the car: x across (- the girl's side), y above the platform, z along it
 export default {
   id: 'metro', file: '12b_metro', beats: me.beats, set: 'metro', time: [[0, 'gold']], warmth: .25, ev: [[0, .5], [GATE - .01, .5], [GATE, .15], [HALL - .01, .15], [HALL, -.05], [DOORS - .01, -.05], [DOORS, .15], [RIDE - .01, .15], [RIDE, .35], [CLOSE + .6, .35]],
   look: { con: 1.5, sat: 1.02, cool: .3, warm: .15, bloom: .06, key: .36 },
   play: {
-    parts: [[0, 'steps'], [GATE, 'gate'], [HALL, 'platform'], [DOORS, 'doors'], [RIDE, 'ride'], [CLOSE, 'leave']], tap: TAP, open: DOORS - .10, shut: CLOSE + .04, wind: TRAIN + .55,
+    parts: [[0, 'steps'], [GATE, 'gate'], [GLASS, 'through'], [HALL, 'platform'], [DOORS, 'doors'], [RIDE, 'ride'], [CLOSE, 'leave']], tap: TAP, open: DOORS - .10, shut: CLOSE + .04, wind: TRAIN + .55,
     steps: { n: 7, T: .3 }, gate: { at: 1, x: 29.50, z: -82.72, hand: [.47, 1.075, -.44], from: [.38, 1.26, -.18], fingers: [.10, -.30, -.95], palm: [0, -1, .25], reader: [29.02, 10.686, -82.12] },
     train: { in: TRAIN, v: 14.2, stop: STOP, lamps: 130 }, wait: [4.22, 0, 27.05, -Math.PI / 2], enter: { at: DOORS + .1, from: .2, v: 1.35, T: .46, x: 3.5, z: CAR[1] + 2.1 }, speed: 16.67, seat: [1.0, .78], off: [CAR[0] + 1.95, 0, CAR[1] + 2.1, Math.PI / 2],
     spots: { lap: car(-.20, .62, .05), him: car(.95, 1.28, .66), door: car(1.9, 1.35, 2.2) },
@@ -22,6 +22,7 @@ export default {
   cam: { f: 4, close: .05, hand: .25, keys: [key(0, [28.86, 10.80, -88.75], [28.10, 11.05, -91.3], 35), key(GATE, [28.82, 10.62, -88.65], [28.10, 10.78, -90.6], 34)] },
   cuts: [
     { t: GATE, cam: { f: 2.8, fine: 2, close: .03, hand: .12, keys: [key(0, [28.52, 11.08, -82.40], [29.06, 10.76, -82.10], 38), key(1, [28.56, 11.05, -82.38], [29.07, 10.76, -82.10], 40)] } },
+    { t: GLASS, cam: { f: 4, close: .03, hand: .1, keys: [key(0, [29.10, 9.98, -79.55], [29.46, 10.10, -81.6], 42), key(.4, [29.10, 9.98, -79.45], [29.46, 10.08, -81.6], 42)] } },
     { t: HALL, cam: { f: 0, close: .03, hand: 0, keys: [key(0, [3.40, .30, 26.0], [2.2, 1.35, 46], 19), key(2.4, [3.40, .30, 26.4], [2.2, 1.35, 46], 19)] } },
     { t: DOORS, cam: { f: 4, close: .03, hand: .1, keys: [key(0, [3.55, .16, CAR[1] + 3.6], [2.7, .30, CAR[1] + 2.0], 30), key(.6, [3.50, .16, CAR[1] + 3.5], [2.6, .32, CAR[1] + 2.0], 30)] } },
     { t: RIDE, cam: { f: 2, fine: 3, close: .03, hand: .25, keys: [key(0, car(1.10, 1.45, .94), car(-.93, 1.03, -.08), 40), key(.9, car(1.07, 1.43, .91), car(-.93, 1.05, -.08), 43)] } },

@@ -1,8 +1,8 @@
 # The launch film
 
-"Who is riding?" A film of about 70 seconds shot inside the real game, in 3840 x 2160 at 60 frames a second. A commuter in a long navy overcoat, scarf and helmet goes through Barcelona; nobody shows us the face until the moon does. Everything is written down as data and drawn frame by frame, so the same files always give the same film.
+"Who is riding?" A film of 75 seconds shot inside the real game, in 3840 x 2160 at 60 frames a second. A commuter in a long navy overcoat, scarf and helmet goes through Barcelona; nobody shows us the face until the moon does. Everything is written down as data and drawn frame by frame, so the same files always give the same film.
 
-The shots: 1 `sea`, 2 `sagrada`, 3 `batllo`, 4 `glories`, 5 `guell`, 6 `spire`, 7 `fall`, 8 `rambla`, 9 `arc`, 10 `macba`, 11 `look`, 12 `pigeon`, 13 `interview`, 14 `carmel`, 15 `leap`, 16 `moon`, 17 `wish`.
+The shots: 1 `sea`, 2 `sagrada`, 3 `batllo`, 4 `glories`, 5 `guell`, 6 `spire`, 7 `fall`, 8 `rambla`, 9 `arc`, 10 `macba`, 11 `look`, 12 `pigeon`, 12b `metro`, 13 `interview`, 14 `carmel`, 15 `leap`, 16 `moon`, 17 `wish`.
 
 ## Make it again
 
@@ -84,7 +84,9 @@ A page in `src/film/shots`, named in `index.js`. The music runs at 100 beats a m
 | `['tray', {...}]`, `['drop', {...}]` | the pigeon in the rider's tray, and what it lets fall: `src/film/pigeon.js` |
 | `['slip', {...}]`, `['macba', { at, bearing }]` | something that slips out of a hand (`folk.js`); the white front of the museum with its plinth and steps (`macba.js`), for the map has only a plain block there |
 
-**A shot that is not there yet.** `"off": true` in `tools/score2.cut.json` keeps it out of the score; `tools/score2.py with=metro out=score-metro` plays it all the same. So stands `metro`, 12 beats between `pigeon` and `interview`; its pictures, beat by beat, are in the storyboard.
+**A shot that is not there yet.** `"off": true` in `tools/score2.cut.json` keeps it out of the score; `tools/score2.py with=<id> out=<name>` plays it all the same.
+
+**Under the ground (shot 12b).** `set: 'metro'` is `src/film/metro.js`: the true Urquinaona (`src/transit/special/urquinaona`) and a train of the 2100 series, built for the film alone, without the game's clock, player or passengers. Places are those of the station's own frame (`urquinaona/plan.js`). `play.parts` says which part of it plays from which second (`steps`, `gate`, `through`, `platform`, `doors`, `ride`, `leave`); `train: { in, v, stop, lamps }` is the second its front leaves the tunnel, its speed there, where it stands and how bright its lamps fall on the tiles; `others` are people who wait. The ride stands still: the tunnel goes by, 5 m a lamp. The hall's shader has room for ten lines of light and uses them all, so the train borrows the one farthest from the lens. `alone: 1` on a camera leaves the guest out.
 
 **One table for words.** `lines` of a shot in `tools/score2.cut.json`: who says what, from which second, how long at most. `tools/score2.py` leaves the places for the voices there, the subtitles read it, and
 
