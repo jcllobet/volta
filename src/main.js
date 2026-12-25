@@ -1,6 +1,7 @@
 import { ahead, mapHere } from './net.js'; // first: it opens the zipped data for everybody else
 import FIRST from './first.js';
 import * as THREE from 'three';
+import { SIDE } from './city.js';
 import { loadPack, U, project, clamp, damp, lerp } from './data.js';
 import { makeTextures, makeSigns } from './textures.js';
 import { buildGround } from './ground.js';
@@ -42,8 +43,8 @@ const A = {
 let roads, plaques, back = 'ride', auto = true, fly = null, frames = 0; const pace = new Pace();
 
 function quality(k, self) { const ms = q?.ms; q = self ? { ...Q[k], ms } : Q[k]; const d = Math.min(devicePixelRatio, q.dpr), w = innerWidth, h = innerHeight; renderer.setPixelRatio(d); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); finish.ao = q.ao; finish.level = { low: 0, medium: 1, high: 2 }[k]; finish.resize(Math.max(2, Math.round(w * d)), Math.max(2, Math.round(h * d)), q.ms); const s = sky.sun.shadow, sh = phone ? Math.min(2048, q.sh) : q.sh; if (s.mapSize.x !== sh || !s.map) { s.mapSize.set(sh, sh); s.map?.depthTexture?.dispose(); s.map?.dispose(); s.map = sunMap(sh); } sky.res = sh; if (traffic) traffic.density = +ui.saved.city * q.cars; props?.clutter?.quality(finish.level); quality.k = k; }
-function put(g, yaw) { // join the left-hand side of the road
-  let dx = g.dx, dz = g.dz; const h = Math.atan2(dx, -dz); if (!streets.one[g.e] && yaw !== undefined && Math.cos(h - yaw * Math.PI / 180) < 0) { dx = -dx; dz = -dz; } const off = streets.parking ? streets.parking.lane(g.e, g.s, dx * g.dx + dz * g.dz < 0 ? -1 : 1) : streets.one[g.e] ? 0 : streets.w[g.e] / 4 + .6; bike.place(g.x + dz * off, g.z - dx * off, Math.atan2(dx, -dz)); traffic.clear(); props.last = null; }
+function put(g, yaw) { // join the side of the road that traffic keeps to
+  let dx = g.dx, dz = g.dz; const h = Math.atan2(dx, -dz); if (!streets.one[g.e] && yaw !== undefined && Math.cos(h - yaw * Math.PI / 180) < 0) { dx = -dx; dz = -dz; } const off = streets.parking ? streets.parking.lane(g.e, g.s, dx * g.dx + dz * g.dz < 0 ? -1 : 1) : streets.one[g.e] ? 0 : -SIDE * (streets.w[g.e] / 4 + .6); bike.place(g.x + dz * off, g.z - dx * off, Math.atan2(dx, -dz)); traffic.clear(); props.last = null; }
 function rise() { mode = 'aloft'; ui.riding(false); ui.mapOn(true); ui.hint(''); const p = bike.pos; aloft.x = p.x; aloft.z = p.z; aloft.h = 1500; fly = { t: 0, d: 1.5, from: cam0(), to: null }; }
 function descend() { if (game.docked) { game.docked.slot.p.state.light = 0; game.docked = null; bike.rider(true); } mode = 'ride'; ui.mapOn(false); fly = { t: 0, d: 2.3, from: cam0(), down: true }; ui.close(); setTimeout(() => mode === 'ride' && ui.riding(true), 1500); canvas.focus(); }
 const cam0 = () => ({ p: camera.position.clone(), q: camera.quaternion.clone(), f: camera.fov }), aloft = { x: 0, z: 0, h: 1100, zx: 0, zz: 0 };
