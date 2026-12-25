@@ -1,0 +1,39 @@
+// Builds a station: await build(id, below) -> S. What S is, and how a station with a file of its own joins in, stands in docs/TRANSIT.md ("A special station").
+import * as THREE from 'three';
+import { Shape } from './shape.js'; import { Finishes, surface, COMMON } from './surface.js'; import { Floors } from '../floor.js'; import { OWN } from '../special/list.js'; import { net, T, departures } from '../timetable.js'; import { now } from '../clock.js'; import { Sheet } from './signs.js'; import { survey, platform } from './platform.js'; import { halls } from './halls.js';
+
+/** An empty station in its frame: x, z in game metres, y the true height of the platform, yaw the way its tracks run. In the frame -z is that way, +x its right hand, y 0 the platform. */
+export function station(id, frame, facts = {}) {
+  const group = new THREE.Group(); group.name = 'station ' + id; group.position.set(frame.x, frame.y, frame.z); group.rotation.y = -(frame.yaw || 0);
+  const S = { id, facts, frame, group, floors: new Floors(frame), finishes: new Finishes(), mouths: [], ticks: [], readers: [], seats: [], lifts: [], spots: [], screens: [], zones: new Map(), start: null, live: false,
+    /** One room: fn(shape) puts the shapes in, light says how it is lit (surface.js). Its mesh is added and given back. */
+    room(light, fn) { const s = new Shape(); fn(s); const m = s.mesh(S.finishes, light); m.updateMatrix(); m.matrixAutoUpdate = false; const z = light.zone || S.floors.zone; if (z) { m.userData.zone = z; if (!S.zones.has(z)) S.zones.set(z, []); S.zones.get(z).push(m); } group.add(m); return m; },
+    /** A place of the frame in the world: { x, z, y, yaw }. */
+    world(x, y, z, yaw = 0) { const [X, Z] = S.floors.out(x, z); return { x: X, z: Z, y: y + (frame.y || 0), yaw: yaw + (frame.yaw || 0) }; },
+    dispose() { group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) { if (m.map?.userData?.own) m.map.dispose(); m.dispose(); } } }); } };
+  return S;
+}
+/** Handed to every special station. */
+export const K = { THREE, Shape, Finishes, surface, COMMON, Floors, station };
+
+export async function build(id, below) {
+  if (id === 'test') return (await import('./testhall.js')).build(K, below);
+  const own = OWN[id], file = own && await import(`../special/${id}.js`); let S;
+  await net(); const facts = await fetch(`./data/transit/stations/${id}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  if (own === 'whole') S = station(id, file.frame(facts, below), facts); else { file?.facts?.(facts, K); S = await plan(id, facts, below, file); }
+  S.station = T.stations.get(id);
+  await file?.add?.(K, S); S.start ??= S.world(0, 0, 0); return S;
+}
+
+const breath = () => new Promise(r => setTimeout(r));
+/** A station from its facts: first the platforms of every line, then halls, gates and ways out. */
+async function plan(id, facts, below, file) {
+  const parts = (facts.parts || []).map(p => ({ part: p, V: survey(id, p) })).filter(q => q.V); if (!parts.length) throw new Error('no plan of ' + id);
+  const A = parts[0].V.A, S = station(id, { x: A.x, z: A.z, y: A.y, yaw: A.yaw }, facts); S.station = T.stations.get(id); S.sheet = new Sheet(); S.parts = []; await file?.before?.(K, S);
+  parts.forEach(({ part, V }, i) => S.parts.push(platform(S, part, V, S.sheet, 'p' + i))); await breath();
+  await halls(S, below); for (const P of S.parts) { S.floors.in(P.zone); P.finish(P.holes); await breath(); } S.floors.in(null);
+  const P = S.parts[0], q = P.strips.find(q => q.wall > 0) || P.strips[0], x = q.wall ? (q.x0 + q.x1) / 2 : q.x0 + 1.2, [px, pz] = P.way.out(x, P.half * .6); S.start = S.world(px, P.y, pz, P.way.at(-P.half * .6).yaw); S.sheet.map.needsUpdate = true;
+  let t = 9; S.ticks.push(dt => { if ((t += dt) < .5 || !T.ready) return; t = 0; const c = now(); for (const q of S.screens) { const L = departures(q.track.stop, c, 2, P => P.way === q.track.i); q.scr.draw(q.line, L[0]?.to || q.to, L.length ? L.map(d => time(d, c)) : ['Fora de servei']); } });
+  return S;
+}
+const two = n => String(n).padStart(2, '0'), time = (d, c) => { const w = Math.max(0, d.s - c.s); return w > 3600 ? `${two(Math.floor(d.s / 3600) % 24)}:${two(Math.floor(d.s / 60) % 60)} h` : w < 25 ? 'Entra' : w < 600 ? `${two(Math.floor(w / 60))}:${two(Math.floor(w % 60))}` : `${Math.round(w / 60)} min`; };

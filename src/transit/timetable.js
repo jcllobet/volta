@@ -50,7 +50,7 @@ export function services(op, day) {
 // ---- how a vehicle moves
 
 /** Works out when a run stands and how it moves between: arrival and departure in seconds from its start, greatest speed and acceleration of each piece. */
-function ready(R) {
+export function ready(R) {
   const P = R.P, n = P.stops.length, arr = new Float32Array(n), dep = new Float32Array(n), v = new Float32Array(n), a = new Float32Array(n), kind = P.line.kind; let t = 0;
   for (let i = 0; i < n; i++) { const g = R.q[2 * i]; if (g < 0) arr[i] = -1; else { t += g; arr[i] = t; t += R.q[2 * i + 1]; dep[i] = t; } }
   if (P.bus) {
