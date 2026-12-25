@@ -116,15 +116,15 @@ export class Foot {
   /** Another ground under her feet: the place stays the same, only the way heights are counted may change. */
   swap(f) { const a = this.lift; f(); const b = this.lift, d = b - a; this.y += d; if (this.eyeY !== undefined) this.eyeY += d; }
   /** Stands her on a floor. Without x she stays where she is; null is the street. */
-  land(floor, x, z, y, yaw) { this.swap(() => { this.floor = floor || null; this.car = this.at = this.sat = null; }); if (x !== undefined) { this.pos.set(x, 0, z); this.y = this.eyeY = y ?? this.ground(); this.v = this.air = 0; this.act = this.arm = null; if (yaw !== undefined) this.yaw = this.bike.camYaw = yaw; if (!floor) { this.y = this.eyeY = this.s.height(x, z); } } this.tell(); }
+  land(floor, x, z, y, yaw) { this.swap(() => { this.floor = floor || null; this.car = this.at = this.sat = null; }); if (floor) floor.place(x ?? this.pos.x, z ?? this.pos.z, y ?? this.y); if (x !== undefined) { this.pos.set(x, 0, z); this.y = this.eyeY = y ?? this.ground(); this.v = this.air = 0; this.act = this.arm = null; if (yaw !== undefined) this.yaw = this.bike.camYaw = yaw; if (!floor) { this.y = this.eyeY = this.s.height(x, z); } } this.tell(); }
   board(car) { this.swap(() => { this.from = this.floor; this.car = car; }); this.at = { x: 0, y: 0, z: 0, yaw: 0 }; this.keepAt(); emit('board', { car }); }
-  alight(floor = this.from) { const car = this.car; if (!car) return; this.swap(() => { this.car = this.at = this.sat = null; this.floor = floor || null; }); emit('alight', { car }); }
+  alight(floor = this.from) { const car = this.car; if (!car) return; this.swap(() => { this.car = this.at = this.sat = null; this.floor = floor || null; }); this.floor?.place(this.pos.x, this.pos.z, this.y); emit('alight', { car }); }
   /** A place of the world in a carrier's frame, and the way it points. */
   inside(c, x, z, y) { const e = c.matrix.elements, dx = x - e[12], dy = y - e[13], dz = z - e[14]; return { x: e[0] * dx + e[1] * dy + e[2] * dz, y: e[4] * dx + e[5] * dy + e[6] * dz, z: e[8] * dx + e[9] * dy + e[10] * dz }; }
   carYaw(c) { const e = c.matrix.elements; return Math.atan2(-e[8], e[10]); }
   /** The carrier has moved: she goes with it, and so does the eye. */
   carry() { const c = this.car, a = this.at; if (!c) return; const e = c.matrix.elements, w = this.yaw; this.pos.set(e[0] * a.x + e[4] * a.y + e[8] * a.z + e[12], 0, e[2] * a.x + e[6] * a.y + e[10] * a.z + e[14]); const y = e[1] * a.x + e[5] * a.y + e[9] * a.z + e[13], d = y - this.y; this.y = y; if (this.eyeY !== undefined) this.eyeY += d; this.yaw += angleTo(w, a.yaw + this.carYaw(c)); this.bike.camYaw += this.yaw - w; }
-  keepAt() { const c = this.car; if (!c) { if (this.floor && !this.air && this.floor.piece(this.pos.x, this.pos.z, this.y)) this.last = [this.pos.x, this.pos.z, this.y]; return; } Object.assign(this.at, this.inside(c, this.pos.x, this.pos.z, this.y)); this.at.yaw = this.yaw - this.carYaw(c); }
+  keepAt() { const c = this.car; if (!c) { this.floor?.tread(this.pos.x, this.pos.z, this.y); if (this.floor && !this.air && this.floor.piece(this.pos.x, this.pos.z, this.y)) this.last = [this.pos.x, this.pos.z, this.y]; return; } Object.assign(this.at, this.inside(c, this.pos.x, this.pos.z, this.y)); this.at.yaw = this.yaw - this.carYaw(c); }
   /** Height underfoot, counted as this.y is. */
   ground() { const p = this.pos; if (this.car) { const a = this.inside(this.car, p.x, p.z, this.y), h = this.car.floor.height(a.x, a.z, a.y); return h === null ? this.y : this.y + h - a.y; } if (this.floor) return this.floor.height(p.x, p.z, this.y) ?? this.y; return this.s.height(p.x, p.z); }
   /** The open door of a carrier she stands before, if there is one. */
