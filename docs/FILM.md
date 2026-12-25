@@ -2,7 +2,7 @@
 
 "Who is riding?" A film of about 70 seconds shot inside the real game, in 3840 x 2160 at 60 frames a second. A commuter in a long navy overcoat, scarf and helmet goes through Barcelona; nobody shows us the face until the moon does. Everything is written down as data and drawn frame by frame, so the same files always give the same film.
 
-Shot so far: 9 `arc`, 15 `leap`, 16 `moon`, 17 `wish`. The other pages come with the whole city.
+Shot so far: 8 `rambla`, 9 `arc`, 10 `macba`, 11 `look`, 12 `pigeon`, 13 `interview`, 15 `leap`, 16 `moon`, 17 `wish`. The other pages come with the whole city.
 
 ## Make it again
 
@@ -67,6 +67,24 @@ A page in `src/film/shots`, named in `index.js`. The music runs at 100 beats a m
 ## The letters
 
 `tools/film/letters_bake.py` turns the outlines of Great Vibes into triangles and finds the way of the pen (`WAY`: the points each letter's stroke passes). `Print.fine` in `look.js` draws them apart from the town, at every sliver, and lays them over the finished print: no glow, grain or film curve touches their edge. Anything else that must stay razor sharp can be added to `Print.fine`.
+
+## People, a pigeon and a room (shots 8, 10 to 13)
+
+| | |
+|---|---|
+| `set: 'office'` | a stage of its own instead of the town: `src/film/office.js`, the interview. `SETS` in `src/film.js` names them. The set moves everything itself; `look` is its film stock, `play` its parts |
+| `['players', [{ id, at, yaw, look, L, R, smile, brow, ... }, ...]]` | people of the fine grade (`docs/FACES.md`) for close shots: `src/film/player.js`. `look: [[t, place], ...]`, hands from `HANDS`, `lines` move the lips, `holds` a thing until a second, `v` and `side` metres gone, `fall`, `splash`, `from` |
+| `lead: { who: 'pigeon', ways: [...] }` | the pigeon flies the shot. Each way is a flight of its own on the story's clock; a cut reaches it with `from`. `flap`, `fold`, `brake`, `fan`, `sits`, `watch`, `food`, `size`: tracks. Keys on `'bars'` look through its eyes |
+| `['tray', {...}]`, `['drop', {...}]` | the pigeon in the rider's tray, and what it lets fall: `src/film/pigeon.js` |
+| `['slip', {...}]`, `['macba', { at, bearing }]` | something that slips out of a hand (`folk.js`); the white front of the museum with its plinth and steps (`macba.js`), for the map has only a plain block there |
+
+**One table for words.** `lines` of a shot in `tools/score2.cut.json`: who says what, from which second, how long at most. `tools/score2.py` leaves the places for the voices there, the subtitles read it, and
+
+    uv run --with numpy tools/film/mouths.py
+
+measures how loud each line is, sixty times a second, for the lips (`public/data/film-voices.json`). Put a recording at `work/film2/voices/<id>.wav` and run it again: until then the Mac's own voice stands in. A shot's page must not import anything of the game: `tools/film.mjs` reads it outside a browser.
+
+Invented faces: `film-marta`, `film-oriol`, `film-calb`, `film-avi`, `film-lladre` in `tools/people/cast`.
 
 ## How it works
 
