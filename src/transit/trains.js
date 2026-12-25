@@ -20,7 +20,7 @@ export class Trains {
     const s = seriesOf(run.line.id, run.id), k = this.pool.findIndex(t => t.series === s && t.lineId === run.line.id); if (k >= 0) return this.pool.splice(k, 1)[0]; if (!this.wait) this.wait = this.make(s, run.line).then(t => { this.pool.push(t); this.wait = null; }, e => { console.error('train', e); this.wait = null; }); return null; }
   /** Which side of the train the platform is on: away from the other track, but between the two at an island. */
   side(run, stop = run.stop) { return stop ? this.sideOf(run.pattern.way, stop) : 1; }
-  sideOf(way, stop) { const key = way + ' ' + stop.id; let s = this.sides.get(key); if (s !== undefined) return s; s = 1; const st = stop.station; for (const S of this.below.here) if (S.id === st) { for (const p of S.facts.parts || []) { const V = survey(st, p), q = V?.all.find(q => q.i === way); if (!q) continue; const o = q === V.A ? V.B : V.A, right = o ? Math.sign((o.x - q.x) * Math.cos(q.yaw) + (o.z - q.z) * Math.sin(q.yaw)) : -1; s = p.layout === 'island' ? right || 1 : -right || 1; if (p.layout === 'both') s = 2; /* out on one side, in on the other */ } this.sides.set(key, s); } return s; }
+  sideOf(way, stop) { const key = way + ' ' + stop.id; let s = this.sides.get(key); if (s !== undefined) return s; s = 1; const st = stop.station; for (const S of this.below.here) if (S.id === st) { for (const p of S.facts.parts || []) { const V = survey(st, p), q = V?.all.find(q => q.i === way); if (!q) continue; const o = q === V.A ? V.B : V.A, right = o ? Math.sign((o.x - q.x) * Math.cos(q.yaw) + (o.z - q.z) * Math.sin(q.yaw)) : -1; s = p.layout === 'island' ? right || 1 : -right || 1; if (p.layout === 'both') s = 2; /* out on one side, in on the other */ if (p.layout === 'stacked') s = p.sides?.[Math.abs(q.rail - V.A.rail) < 1.5 ? 0 : 1] ?? 1; /* one floor over the other, both beside the same well */ } this.sides.set(key, s); } return s; }
   /** Before she moves: every train to its place, so that she stands still in hers. */
   update(dt) {
     if (!this.ready) return; const F = this.G.foot, W = this.below, p = F.pos, c = this.clock = now(), deep = F.deep; if (!deep && !W.here.size && !this.keep) { if (this.views.size) this.clear(); return; }
@@ -32,6 +32,8 @@ export class Trains {
     lights.sort((a, b) => a.d - b.d); this.tunnels.light(lights); this.pass(); this.ride?.update(dt); this.people?.update(dt);
   }
   frame(dt, camera) { this.country.frame(); }
+  /** A platform and a train that comes in at a chosen second, for the film. */
+  stage(o) { return import('./stage.js').then(m => m.stage(this.G, o)); }
   lay(v, r, c) {
     const F = this.G.foot, at = r.pattern.at, L = v.length, stop = r.stop, left = r.leaves ? r.leaves - c.s : 99, closing = stop && r.open > 0 && left < 3.2, side = v.side = stop ? this.side(r) : v.side || 1, lamp = closing && (c.s * 3 % 1) < .55 ? 1 : 0;
     const hs = v.hs !== r.pattern.id ? (v.hs = r.pattern.id, v.half = null) : 0; if (!v.half || v.half.some(q => q === null)) v.half = r.pattern.stops.map(s => s.station ? halfOf(s, [r.line.id]) : 45); const air = b => { const m = r.m - b; let k = 0; for (let i = Math.max(0, r.i - 1); i < Math.min(at.length, r.i + 3); i++) { const h = v.half[i] ?? 45; if (h) k = Math.max(k, 1 - soft(h - 3, h + 5, Math.abs(m - (at[i] - L / 2)))); } return k; };

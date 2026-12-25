@@ -1,23 +1,27 @@
 // Lettering, maps and pictures of a station: one drawn sheet for each. What hangs in the frames is our own art of the city; no real advertisements.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { breath } from './breath.js';
 export const SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 const TAU = Math.PI * 2, rand = s => { let a = s * 7919 + 13; return () => { a = (a * 16807 + 11) % 2147483647; return a / 2147483647; }; };
 
 export class Sheet {
   constructor(w = 2048, h = 2048) { this.c = document.createElement('canvas'); this.c.width = w; this.c.height = h; this.g = this.c.getContext('2d', { willReadFrequently: true }); /* drawn on the processor: from the graphics card's canvas the first upload took half-finished pictures */ this.g.fillStyle = '#222'; this.g.fillRect(0, 0, w, h); this.x = this.y = this.row = 0; this.had = new Map(); const t = this.map = new THREE.CanvasTexture(this.c); t.flipY = false; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; t.userData.own = true; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; }
-  /** All is drawn: the picture is made ready beside the game, so that the graphics card gets it at once, and the drawing board is let go. */
-  async seal() { if (this.done) return; this.done = true; try { const b = await createImageBitmap(this.c, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); this.map.image = b; this.map.needsUpdate = true; this.map.onUpdate = () => { b.close(); this.map.onUpdate = null; }; this.c.width = this.c.height = 1; } catch { this.done = false; } }
+  /** All is drawn: the picture goes to the graphics card strip by strip (in one piece it held up a frame for 100 ms), and the drawing board is let go. */
+  async seal(r) {
+    if (this.done) return; this.done = true; const { c, g, map: t } = this, W = c.width, H = c.height, gl = r.getContext(), N = 96; t.source.dataReady = false; t.needsUpdate = true; r.initTexture(t); const card = r.properties.get(t).__webglTexture;
+    for (let y = 0; y < H; y += N) { await breath(); const h = Math.min(N, H - y), d = g.getImageData(0, y, W, h).data; r.state.bindTexture(gl.TEXTURE_2D, card); r.state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); r.state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); r.state.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, W, h, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(d.buffer)); r.state.unbindTexture(); }
+    await breath(); r.state.bindTexture(gl.TEXTURE_2D, card); gl.generateMipmap(gl.TEXTURE_2D); r.state.unbindTexture(); t.image = { width: W, height: H }; c.width = c.height = 1;
+  }
   /** Draws once under this name and gives its place as [u0, v0, u1, v1]. */
   put(name, w, h, draw) { const had = this.had.get(name); if (had) return had; if (this.x + w + 4 > this.c.width) { this.x = 0; this.y += this.row + 4; this.row = 0; } if (this.y + h > this.c.height) { console.warn('station: the sheet is full', name); return [0, 0, .01, .01]; } const g = this.g; g.save(); g.translate(this.x, this.y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); draw(g, w, h); g.restore(); const W = this.c.width, H = this.c.height, r = [(this.x + .5) / W, (this.y + h - .5) / H, (this.x + w - .5) / W, (this.y + .5) / H]; this.x += w + 4; this.row = Math.max(this.row, h); this.had.set(name, r); this.map.needsUpdate = true; return r; }
 }
 /** A flat picture in a shape of the lettered room: middle of its lower edge at x, y, z, w wide, h high, facing yaw (0: towards +z). glow 0..1: lit from behind. */
 export function hang(s, r, x, y, z, w, h, yaw = 0, glow = 0) { const c = Math.cos(yaw) * w / 2, d = -Math.sin(yaw) * w / 2; s.quad([x - c, y, z - d], [x + c, y, z + d], [x + c, y + h, z + d], [x - c, y + h, z - d], 0, { k: glow, uv: [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]] }); }
 
-const text = (g, t, x, y, px, o = {}) => { g.font = `${o.w || 500} ${px}px ${SANS}`; g.fillStyle = o.c || '#fff'; g.textAlign = o.a || 'left'; g.textBaseline = 'middle'; g.fillText(t, x, y, o.max); return g.measureText(t).width; };
+export const text = (g, t, x, y, px, o = {}) => { g.font = `${o.w || 500} ${px}px ${SANS}`; g.fillStyle = o.c || '#fff'; g.textAlign = o.a || 'left'; g.textBaseline = 'middle'; g.fillText(t, x, y, o.max); return g.measureText(t).width; };
 /** The red lozenge with its M. */
 export const lozenge = (g, x, y, r, back = '#d0021b', front = '#fff') => { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = back; const q = r * .74; g.fillRect(-q, -q, 2 * q, 2 * q); g.restore(); text(g, 'M', x, y + r * .05, r * 1.02, { w: 800, a: 'center', c: front }); };
-const arrow = (g, x, y, r, a, c = '#fff') => { g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = c; g.lineWidth = r * .26; g.beginPath(); g.moveTo(-r * .8, 0); g.lineTo(r * .7, 0); g.moveTo(r * .1, -r * .62); g.lineTo(r * .74, 0); g.lineTo(r * .1, r * .62); g.stroke(); g.restore(); };
-const chip = (g, x, y, h, line) => { g.fillStyle = line.color; g.fillRect(x, y, h * 1.25, h); text(g, line.id.replace(/[NS]$/, ''), x + h * .625, y + h * .54, h * .72, { w: 700, a: 'center', c: line.text || '#fff' }); return h * 1.25; };
+export const arrow = (g, x, y, r, a, c = '#fff') => { g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = c; g.lineWidth = r * .26; g.beginPath(); g.moveTo(-r * .8, 0); g.lineTo(r * .7, 0); g.moveTo(r * .1, -r * .62); g.lineTo(r * .74, 0); g.lineTo(r * .1, r * .62); g.stroke(); g.restore(); };
+export const chip = (g, x, y, h, line) => { g.fillStyle = line.color; g.fillRect(x, y, h * 1.25, h); text(g, line.id.replace(/[NS]$/, ''), x + h * .625, y + h * .54, h * .72, { w: 700, a: 'center', c: line.text || '#fff' }); return h * 1.25; };
 
 /** A street as a sign has it: what a surveyor added after a comma or in brackets stays out. */
 export const plainStreet = s => (s || '').split(' / ')[0].split(/[,(;]| - in | near | beside /)[0].trim().slice(0, 34);

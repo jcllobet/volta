@@ -38,6 +38,8 @@ export class Bike {
   /** Goods in the front tray. */
   carry(g) { g.position.set(0, .925, -.505); this.head.add(g); }
   /** Off the bike while it is docked. */
+/** The bike is stolen, or back. Its lamp stays in the scene without light: one lamp fewer, and every shader of the city would be built again. */
+  show(on) { this.root.visible = on; if (on) this.root.add(this.lampL); else if (this.root.parent) { this.lampL.intensity = 0; this.root.parent.add(this.lampL); } }
   rider(on) { this.hands.visible = on; if (on) this.setView(this.view); else this.body.visible = this.arms.visible = this.far.visible = false; }
   setView(v) { this.view = v; const f = v === 0; this.body.visible = !f; this.arms.visible = f; this.far.visible = !f; }
   place(x, z, yaw) { this.pos.set(x, 0, z); this.yaw = this.camYaw = yaw; this.v = 0; this.steer = this.lean = 0; this.y = this.s.height(x, z); this.vy = 0; this.look = this.camPitch = 0; this.feel.reset(); }
@@ -67,7 +69,7 @@ export class Bike {
     this.fork.updateMatrix(); this.head.updateMatrix(); this.arms.turn.multiplyMatrices(this.fork.matrix, this.head.matrix); this.folds(dt, turn); streetAt(dt, this.pos.x, this.pos.z, this.s); // the cuffs follow the bars, the shoulders stay
     if (this.view) { const ft = this.feel.foot; this.body.position.copy(OFF).multiplyScalar(ft); this.far.scale.y = 1 - .55 * ft; this.far.position.y = 1.14 * .55 * ft; } if (this.view) for (const L of this.legs) { const a = -this.crank + (L.s > 0 ? 0 : Math.PI), px = -.17, fy = .3 - Math.sin(a) * px, fzz = .12 + Math.cos(a) * px, hx = L.s * .1, H = new THREE.Vector3(hx, 1.06, .22 - this.stand * .06), F = new THREE.Vector3(L.s * .15, fy + .075, fzz + .04).lerp(DOWN, L.s < 0 ? this.feel.foot : 0).sub(this.body.position), d = H.distanceTo(F), l = .43, cs = clamp(d / (2 * l), 0, .999), mid = H.clone().add(F).multiplyScalar(.5), dir = F.clone().sub(H).normalize(), out = new THREE.Vector3(0, .0, -1).addScaledVector(dir, dir.z).normalize(), K = mid.addScaledVector(out, l * Math.sqrt(1 - cs * cs)); const aim = (o, A, B) => { o.position.copy(A); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), B.clone().sub(A).normalize()); }; aim(L.t, H, K); aim(L.k, K, F); }
     // the lamp only dims, never hides: one light fewer would rebuild every shader
-    this.lampL.intensity = U.uNight.value * 60; this.kmh = Math.round(Math.abs(this.v) * 3.6);
+    this.lampL.intensity = this.root.visible ? U.uNight.value * 60 : 0; this.kmh = Math.round(Math.abs(this.v) * 3.6);
   }
   /** The cloth of the sleeves shifts as the bars turn, as she leans on them to brake and with each push on the pedals. */
   folds(dt, turn) { const f = this.arms.fold, b = Math.sin(this.crank) * .05 * this.effort * (1 + this.stand), k = .12 + this.brake * .22 - this.stand * .3 + clamp(this.bump * 4, -.15, .15); f.x = damp(f.x, clamp(k + b - turn / .32, -.6, 1.3), 9, dt); f.y = damp(f.y, clamp(k - b + turn / .32, -.6, 1.3), 9, dt); }

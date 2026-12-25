@@ -1,7 +1,6 @@
 // Puts the shapes of one room together, in the frame of its station: metres, y up, -z north before the station is turned. Everything ends up in one mesh.
 import * as THREE from 'three';
-/** Building goes on beside the game: call it often; it lets the next frame through as soon as 4 ms are used up. */
-let since = 0; export const breath = () => { const t = performance.now(); if (t - since > 14 && window.SLOW) window.SLOW.push(Math.round(t - since) + ' ' + new Error().stack.split('\n').slice(2, 4).map(q => q.trim().split('/').pop()).join(' < ')); if (t - since < 4) return null; return new Promise(ok => { let on = true; const go = () => { if (on) { on = false; since = performance.now(); ok(); } }; requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 50); }); };
+export { breath } from './breath.js';
 import { surface } from './surface.js';
 const A = new THREE.Vector3(), B = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), W = new THREE.Vector3();
 
@@ -26,6 +25,8 @@ export class Shape {
   box(x0, y0, z0, x1, y1, z1, f, skip = '', o) {
     const s = c => !skip.includes(c); if (s('X')) this.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], f, o); if (s('x')) this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], f, o); if (s('Y')) this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], f, o); if (s('y')) this.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], f, o); if (s('Z')) this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], f, o); if (s('z')) this.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], f, o); return this;
   }
+  /** A pane of glass: f its two faces, edge its narrow sides, which are green. */
+  pane(x0, y0, z0, x1, y1, z1, f, edge) { const d = [x1 - x0, y1 - y0, z1 - z0], a = d.indexOf(Math.min(...d)), F = ['xX', 'yY', 'zZ'][a], E = 'xXyYzZ'.replace(F, ''); return this.box(x0, y0, z0, x1, y1, z1, f, E).box(x0, y0, z0, x1, y1, z1, edge, F); }
   /** Floor and ceiling and upright walls, each seen from inside. */
   floor(x0, z0, x1, z1, y, f, o) { return this.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], f, o); }
   ceil(x0, z0, x1, z1, y, f, o) { return this.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], f, o); }

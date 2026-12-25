@@ -62,9 +62,11 @@ export class Walk {
   alight() {
     const P = bird.pos, g = this.streets.nearest(P.x, P.z, 260, 8); if (!g) return this.ui.toast('Nowhere to stand down there', 'Fly on a little.', '', 2400); this.calling = true; this.put(g); this.calling = false; this.pigeon.back(); if (this.pigeon.was === 0) this.bike.view = 0; this.pigeon.was = undefined; this.begin(true); this.foot.blend = null; /* the bird's own flight home carries the camera */ this.stand(g.x, g.z, this.bike.yaw);
   }
-  /** On the pavement beside this place in the road, if there is one. */
+  /** Metres she can walk straight on from x, z before a post, a tree or a wall is in her way; at most far. */
+  open(x, z, yaw, far = 12) { const S = this.streets, dx = Math.sin(yaw), dz = -Math.cos(yaw); for (let d = 0; d < far; d += .6) { const q = { x: x + dx * d, z: z + dz * d }; if (S.bumpPosts(q, .45) || S.resolve(q, .4) || S.surface(q.x, q.z) === 0) return d; } return far; }
+  /** On the pavement beside this place in the road, if there is one: where the way ahead is open, not in the row of lamps and signs along the kerb. */
   stand(x, z, yaw = this.foot.yaw) {
-    const F = this.foot, S = this.streets, g = S.nearest(x, z, 14, 9); this.seat = null; if (F.away) F.land(null, x, z); F.act = F.shot = F.arm = null; F.v = 0; let px = x, pz = z; if (g && g.d < S.w[g.e] / 2) { const off = S.w[g.e] / 2 + 1.4, s = Math.sin(yaw) * -g.dz + -Math.cos(yaw) * g.dx > 0 ? 1 : -1; for (const k of [s, -s]) { const q = { x: g.x - g.dz * off * k, z: g.z + g.dx * off * k }, a = { ...q }; S.resolve(q, .3); if (Math.hypot(q.x - a.x, q.z - a.z) < .3 && S.surface(q.x, q.z) !== 0) { px = q.x; pz = q.z; break; } } }
+    const F = this.foot, S = this.streets, g = S.nearest(x, z, 14, 9); this.seat = null; if (F.away) F.land(null, x, z); F.act = F.shot = F.arm = null; F.v = 0; let px = x, pz = z; if (g && g.d < S.w[g.e] / 2) { const s = Math.sin(yaw) * -g.dz + -Math.cos(yaw) * g.dx > 0 ? 1 : -1; let best = -1; for (const k of [s, -s]) { for (const out of [2.2, 2.8, 3.6, 1.4, 1.8]) for (const on of [0, 2, -2]) { const off = S.w[g.e] / 2 + out, q = { x: g.x - g.dz * off * k + g.dx * on, z: g.z + g.dx * off * k + g.dz * on }, a = { ...q }; S.resolve(q, .3); if (Math.hypot(q.x - a.x, q.z - a.z) >= .3 || S.surface(q.x, q.z) === 0 || S.bumpPosts({ ...q }, .4)) continue; const free = this.open(q.x, q.z, yaw); if (free > best + .5) { best = free; px = q.x; pz = q.z; } } if (best >= 0) break; } }
     F.pos.set(px, 0, pz); F.yaw = this.head = this.bike.camYaw = yaw; F.stand(); F.tell();
   }
 

@@ -5,7 +5,7 @@ She can walk everywhere, go down into every metro and FGC station, tap her card,
 ## One clock
 `src/transit/clock.js`. The city's clock is the real time in Barcelona (`Europe/Madrid`), second by second, never faster: a train that takes 90 s takes 90 s.
 - `now()` gives `{ day: 'YYYYMMDD', s }`: the service day and seconds since its midnight. A service day ends about 04:00, so `s` may pass 86400 as in GTFS.
-- `at(day, s)`, `skip(seconds)`, `real()` go to another moment and back; `emit('clock', ...)` tells everybody. Everything that moves by timetable is a pure function of this clock: after a jump all stands where it should.
+- `at(day, s)`, `skip(seconds)`, `real()` go to another moment and back; `emit('clock', ...)` tells everybody. `hold()`, `step(seconds)`, `hold(false)`: for a camera slower than time (`docs/TRAINS.md`, "For the film"). Everything that moves by timetable is a pure function of this clock: after a jump all stands where it should.
 - The menu's times of day are places on this clock (`go(place)`): `Now` (standard), morning 08:30, noon 12:30, golden hour (40 minutes before the real sunset), night 22:00, always today's date. The light follows it and the true sun of that day (`src/play/day.js`).
 - Waiting is no fun: on a platform or at a stop a key brings the next departure near (`skip` to 20 s before it, with a short fade). When nothing runs, the sign says when the first one goes, and the same key goes there.
 - The hire meter of the bike keeps its own compressed hours (1 s = 30 s); it no longer shows the time of day.
@@ -93,7 +93,7 @@ The survey writes the facts (`work/transit/facts/<id>.json`), the kit builds fro
 |---|---|
 | CORE | `src/transit/{index,below,floor,card,entrance,doors,lifts,riders,echo}.js`, `src/transit/kit/`, movement in `src/play/foot.js` |
 | TIME | `tools/transit*.py`, `tools/transit-check.mjs`, `public/data/transit/`, `src/transit/{clock,timetable,live,live-air}.js`, `src/play/day.js`, the line on the map |
-| TRAINS | `src/transit/{trains,tunnel,ride,aboard,say,country}.js`, `src/transit/stock/` (`docs/TRAINS.md`) |
+| TRAINS | `src/transit/{trains,tunnel,ride,aboard,say,country,stage}.js`, `src/transit/stock/` (`docs/TRAINS.md`) |
 | BUSES | `src/transit/{buses,busride}.js`, `src/transit/bus/`, buses in `src/traffic.js`, `src/models/parada_bus.js` |
 | WALK | how a walk begins and ends (`src/play/walk.js`, the menu, the first screen), `src/play/edge.js` (the city's edge), `src/play/spawn.js`, `src/play/trip.js` and `src/transit/journey.js` (go there by metro) |
 
