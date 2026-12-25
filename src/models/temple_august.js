@@ -2,7 +2,7 @@
 // court of a Gothic house, carrer del Paradís 10. The house, its height and the light well over the columns are measured in the laser scan
 // of the ICGC (LiDAR Territorial, 2021-23, CC BY 4.0); columns after photographs, their places in the court are an estimate.
 // Own frame: x to the right for somebody in the street who looks at the door, z out of the front, 0,0 in the middle of the front.
-const CX = -9.2, CZ = 9.75, CA = .6124, SA = -.7906, HOUSE = 17.9;
+const CX = -9.2, CZ = 9.75, CA = .6124, SA = -.7906, HOUSE = 18.9;
 const toMap = ([x, z]) => [+(x * CA + z * SA + CX).toFixed(2), +(-x * SA + z * CA + CZ).toFixed(2)];
 const PLOT = [[7.2, -2.4], [10.9, 1.2], [9.8, 2.3], [11.3, 2.3], [13.5, 5.8], [13.6, 7.4], [13.4, 8.2], [10.3, 10.9], [8.4, 12.2], [6.7, 10.5], [2.8, 14.5], [-.7, 18.4], [-5.7, 13.5], [-6.1, 13.8], [-10.4, 9], [-12.3, 5.7], [-.5, -5.7], [2.2, -3], [4.4, -5.5], [6.3, -3.4], [6.9, -3.6]];
 
