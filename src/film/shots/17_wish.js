@@ -1,6 +1,6 @@
 // His trail writes "Bon Nadal" and, under it, "Merry Xmas", over the whole city and the lit star of the Sagrada Familia, seen from the hill he leapt from. He rides into the star. Nothing moves but light.
 /** The address under the title: write it here, for instance 'example.org'. Empty: only the title stands. */
-export const ADDRESS = '';
+export const ADDRESS = 'barcelona-by-bike.jan-carbonell.workers.dev';
 export const STAR = [347.4, 170.8, -1859.4]; // the glass star on the tower of Mary, above the sea
 // A long lens from two kilometres away. MM / 32 is how many times farther everything hangs than it would for a lens of 32 mm; angles are given for such a lens, from the middle of the picture, and shrink by as much.
 const RAD = Math.PI / 180, EYE = [-735, 262, -3520], MM = 71, K = 32 / MM, AIM = 148.1, UP = .4, seen = (az, el, d) => { const a = (AIM + az * K) * RAD, e = (UP + el * K) * RAD; d /= K; return [EYE[0] + Math.sin(a) * Math.cos(e) * d, EYE[1] + Math.sin(e) * d, EYE[2] - Math.cos(a) * Math.cos(e) * d]; };
