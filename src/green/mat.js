@@ -10,6 +10,8 @@ export const BARK = { plane: 1, ridged: 2, cherry: 3, birch: 4, scaly: 5, smooth
 export const FAR = { a: 36, b: 84, band: 8, keep: .74, less: .36, shade: .3 }; // full tree up to a, thinned tree up to b, then a picture; share of cards kept by the thinned tree at high quality, and below
 /** Trees of the woods stand close and are many: full to a, a few large cards to b, then a picture to c, then only the canopy (woods.js). keep: share of cards from a on. */
 export const WOOD = { a: 12, b: 38, c: 230, keep: .24 };
+/** The dry grey-green of the hills in June, held against the orthophoto: over every tree of the woods, near and as a picture. The canopy in woods.js has colours of its own, matched to these. */
+export const DRY = 'vec3(.78, .64, .93)';
 export const G = { uEye: { value: new THREE.Vector4(0, 0, 0, 0) }, tLeaf: { value: null }, tTilt: { value: null }, tBark: { value: null }, uFull: { value: 1 } }; // uEye: rider x, z; w: 1 = seen from high above. uFull: 1 at high quality, 0 below
 
 // ---------- pictures. A plain colour stands in until they have loaded
@@ -108,7 +110,7 @@ mat.onBeforeCompile = s => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', `#include <begin_vertex>\n vL = position; vB = aC.xy; ${MOVE(false)} if (aG.x > .5) vB = aC.xy;
     vKind = aG.x; vT = vec4(aT.rgb * aT.rgb * 2., aT.a);
     #ifdef USE_INSTANCING
-      if (aG.x < .5 && aI.z > .5) vT.rgb *= treeTint(aI.x); else if (aG.x < .5) vT.rgb *= mix(vec3(.86, .93, .95), vec3(1.16, 1.06, .92), aI.x) * (.93 + .14 * fract(aI.x * 7.3));
+      if (aG.x < .5 && aI.z > .5) vT.rgb *= treeTint(aI.x) * (aI.z > 1.5 ? ${DRY} : vec3(1.)); else if (aG.x < .5) vT.rgb *= mix(vec3(.86, .93, .95), vec3(1.16, 1.06, .92), aI.x) * (.93 + .14 * fract(aI.x * 7.3));
     #endif`);
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n uniform sampler2D tTilt; uniform highp sampler2DArray tBark; uniform float uNight, uWet; varying vec4 vT; varying vec2 vB; varying vec3 vL; varying float vFade; flat varying float vKind; ${NOISE}`)
     .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + LIGHT)

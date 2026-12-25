@@ -44,7 +44,7 @@ def cell(f):
 
 
 def taken(out):
-    """Metre by metre: 1 where no trunk may stand: carriageways, pavements, water, houses and a metre round them."""
+    """Metre by metre: 1 where no trunk may stand: carriageways, pavements, tracks, paths, water, houses and a metre round them."""
     im = Image.new('L', (X1 - X0, Z1 - Z0)); d = ImageDraw.Draw(im); water = []
     for f in glob.glob(os.path.join(out, 'cells', '*.json')):
         if f.endswith('.street.json'): continue
@@ -60,6 +60,9 @@ def taken(out):
             if at[i + 1] - at[i] > 2: d.polygon([tuple(q) for q in xy[at[i]:at[i + 1]]], fill=128)
         v, i = g('pond.v').reshape(-1, 2) - (X0, Z0), g('pond.i').reshape(-1, 3)
         for t in i: d.polygon([tuple(v[q]) for q in t], fill=255)
+    h, g = cell(os.path.join(out, 'streets.json')); E = g('edges').reshape(-1, 8)     # tracks and footpaths lie on gravel or grass, which are no outlines of their own
+    for at, xy, wide in ((g('edge.at'), g('edge.xy').reshape(-1, 2) - (X0, Z0), lambda i: E[i, 5] / 10), (g('walk.at'), g('walk.xy').reshape(-1, 2) - (X0, Z0), lambda i: 2.5)):
+        for i in range(len(at) - 1): d.line([tuple(q) for q in xy[at[i]:at[i + 1]]], fill=255, width=max(3, math.ceil(wide(i))))
     a = np.array(im) > 0; return binary_dilation(a, iterations=1)
 
 
