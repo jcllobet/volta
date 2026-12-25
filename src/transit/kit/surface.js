@@ -4,6 +4,8 @@ import * as THREE from 'three';
 
 export const TUBES = 10, FINISHES = 112;
 /** Kinds of finish, by the number the shader knows them by. */
+/** Stainless steel in sheets, brushed: 'metal' with sheet: 1 (grain level) or 2 (grain upright). size: one sheet, gap: its seam. */
+export const STEEL = { kind: 'metal', sheet: 1, color: '#b9b8b1', joint: '#26282a', gloss: .9, size: [240, 120], gap: .35 };
 export const KIND = { plain: 0, tile: 1, panel: 2, mosaic: 3, concrete: 4, brick: 5, terrazzo: 6, tactile: 7, glow: 8, ribs: 9, stone: 10, metal: 11, ballast: 12, enamel: 2, paint: 0, glass: 13, vault: 4, wood: 14, dark: 15, rail: 16, old: 17, bed: 18, soot: 19, flute: 20, slats: 21, wave: 22, granite: 23 };
 
 const VERT = /* glsl */`
@@ -43,7 +45,7 @@ float along(float l, float d) { return l / (d * (d * d + l * l)) + atan(l / d) /
 float tube(vec3 a, vec3 b, vec3 n) { float za = dot(a, n), zb = dot(b, n); if (za <= 0. && zb <= 0.) return 0.; if (za < 0.) { a = mix(a, b, -za / (zb - za)); } else if (zb < 0.) { b = mix(b, a, -zb / (za - zb)); }
   vec3 w = b - a; float L = length(w); if (L < 1e-3) return 0.; w /= L; float l1 = dot(a, w), l2 = dot(b, w); vec3 o = a - w * l1; float d = max(length(o), .02); return max(0., ((along(l2, d) - along(l1, d)) * dot(o, n) + (l2 * l2 / (d * (d * d + l2 * l2)) - l1 * l1 / (d * (d * d + l1 * l1))) * dot(w, n)) / 3.14159); }
 void main() {
-  vec4 A = uF[vF * 3], B = uF[vF * 3 + 1], C = uF[vF * 3 + 2]; int kind = int(A.w + .5); vec3 n = normalize(vN), v = normalize(vE - vP), c = A.rgb * vT; float shine = clamp(B.w - 1., 0., 1.), gloss = min(B.w, 1.), metal = 0., far = length(vE - vP); vec2 w = max(fwidth(vU), 1e-5); float dirty = 1., glow = 0., cut = 1.;
+  vec4 A = uF[vF * 3], B = uF[vF * 3 + 1], C = uF[vF * 3 + 2]; int kind = int(A.w + .5); vec3 n = normalize(vN), v = normalize(vE - vP), c = A.rgb * vT; float shine = clamp(B.w - 1., 0., 1.), gloss = min(B.w, 1.), metal = 0., far = length(vE - vP); vec2 w = max(fwidth(vU), 1e-5); float dirty = 1., glow = 0., cut = 1., sheet = 0.; vec3 grain = vec3(1., 0., 0.);
   vec3 ref = abs(n.y) > .9 ? vec3(1., 0., 0.) : vec3(0., 1., 0.), tx = normalize(cross(ref, n)), ty = cross(n, tx);
 #ifdef MAPPED
   vec4 tex = texture2D(map, vM); if (tex.a < .5) discard; c = pow(tex.rgb, vec3(2.2)) * vT; glow = vK * uGlow; gloss = .35;
@@ -58,6 +60,8 @@ void main() {
   else if (kind == 6) { vec2 q = vU / .011; float fade = 1. - smoothstep(.3, .9, w.x / .011), a = h1(floor(q)), b = h1(floor(q * .47 + 5.)); c *= 1. + fade * ((a > .72 ? .32 : a < .2 ? -.3 : 0.) + (b > .86 ? .25 : 0.)) * .8; vec2 e = abs(fract(vU / C.xy + .5) - .5) * C.xy; float j = smoothstep(C.z, C.z + .002 + w.x, min(e.x, e.y)); c *= mix(1. - .4 * (1. - smoothstep(.2, 1., w.x / .02)), 1., j); vec2 id = floor(vU / C.xy + .5); c *= .96 + .08 * h1(id); gloss *= .75 + .5 * fb(vU * 1.3); }
   else if (kind == 7) { vec2 q = fract(vU / C.x) - .5; float d = length(q) * C.x, r = C.x * .3, fade = 1. - smoothstep(.2, .7, w.x / C.x), up = 1. - smoothstep(r - .003, r + .003 + w.x, d); n = normalize(n + (tx * q.x + ty * q.y) * 2.2 * fade * smoothstep(r * .5, r, d) * (1. - smoothstep(r, r * 1.2, d))); c *= mix(1., mix(.8, 1.08, up), fade); }
   else if (kind == 9) { float s = C.x, e = abs(fract(vU.x / s) - .5) * 2., fade = 1. - smoothstep(.3, .8, w.x / s); c *= mix(.7, mix(.3, 1.1, smoothstep(.3, .6, e)), fade); metal = .7; }
+  else if (kind == 11 && C.w > 2.5) { metal = sheet = 1.; vec2 s = C.xy, q = vU / s, id = floor(q), e = fract(q), m = min(e, 1. - e) * s, p = vU + id * 3.7; grain = C.w > 3.5 ? ty : tx; float h = h1(id + uSeed), k = h1(id * 1.7 + 9.3), fade = 1. - smoothstep(.02, .2, max(w.x, w.y)), wx = ns(p * vec2(.9, .5)) - .5, wy = ns(p * vec2(.4, 1.) + 19.) - .5, cr = ns(p * vec2(1.9, 3.7) + 4.) - .5; // no sheet hangs quite level nor lies quite flat
+    n = normalize(n + tx * ((h - .5) * .05 + wx * .07 + cr * .012) + ty * ((k - .5) * .05 + wy * .07 + cr * .02)); vec2 u = C.w > 3.5 ? vU.yx : vU; float br = ns(vec2(u.x * 2.5, u.y * 240.)) * .55 + ns(vec2(u.x * 8., u.y * 610.)) * .45; c *= (.95 + .1 * h) * (.9 + .2 * br * (1. - smoothstep(.0008, .005, max(w.x, w.y)))); vec2 jw = smoothstep(vec2(C.z) - w * .7, vec2(C.z) + w * .7, m); float j = min(jw.x, jw.y), seen = 1. - smoothstep(.1, .5, max(w.x / s.x, w.y / s.y)); c = mix(c, B.rgb, (1. - j) * seen); }
   else if (kind == 11) { metal = 1.; if (abs(n.y) < .5) c *= .62 + .85 * ns(vec2(vU.x * 1.9 + uSeed, vU.y * .35)) * (.75 + .5 * ns(vec2(vU.x * 6.3, 2.))); float br = ns(vec2(vU.x * 3., vU.y * 260.)) * .5 + ns(vec2(vU.x * 9., vU.y * 700.)) * .5; c *= .9 + .2 * br * (1. - smoothstep(.0005, .004, max(w.x, w.y))); n = normalize(n + ty * (br - .5) * .03); }
   else if (kind == 12) { vec2 q = vU * 16.; vec2 i = floor(q), g = fract(q); float d1 = 9., id = 0.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 o = vec2(float(x), float(y)), s = o + vec2(h1(i + o), h1(i + o + 57.)) - g; float d = dot(s, s); if (d < d1) { d1 = d; id = h1(i + o + 13.); n = normalize(vec3(s.x * -.9, 1., s.y * -.9)); } } c *= (.45 + .9 * id) * (1. - .75 * smoothstep(.15, .6, d1)); gloss = 0.; }
   else if (kind == 17) { // small glazed tiles of the twenties, each a little different, black in the joints where the damp came through
@@ -83,22 +87,27 @@ void main() {
   gloss *= 1. - .5 * clamp(grime, 0., 1.);
   for (int i = 0; i < 12; i++) if (uBlob[i].w > 0.) { vec3 d = vW - uBlob[i].xyz; if (n.y > .5 && abs(d.y) < .5) nook *= 1. - .62 * exp(-dot(d.xz, d.xz) / (uBlob[i].w * uBlob[i].w)); }
   // the lamps of the room
-  if (n.y > .7) gloss = min(1., gloss * 1.25 + .12 * step(.12, gloss)); /* a floor is polished by all who walk on it; above 1 it mirrors */ if (n.y > .7 && gloss > .3) { float near = 1. - smoothstep(6., 26., far); n = normalize(n + vec3(ns(vU * 2.7) - .5, 0., ns(vU * 2.7 + 31.) - .5) * .022 + vec3(ns(vU * 19.) - .5, 0., ns(vU * 19. + 9.) - .5) * .016 * near); } /* slabs never lie quite level: that frays the mirrored lamps */
+  if (n.y > .7) gloss = min(1., gloss * 1.25 + .12 * step(.12, gloss)); /* a floor is polished by all who walk on it; above 1 it mirrors */ if (n.y > .7 && gloss > .3) { float near = 1. - smoothstep(6., 26., far); if (kind == 23) near *= .3; float sway = kind == 23 ? .4 : 1.; n = normalize(n + vec3(ns(vU * 2.7) - .5, 0., ns(vU * 2.7 + 31.) - .5) * .022 * sway + vec3(ns(vU * 19.) - .5, 0., ns(vU * 19. + 9.) - .5) * .016 * near); } /* slabs never lie quite level: that frays the mirrored lamps */
   float rough = mix(.62, n.y > .7 ? (kind == 23 ? .12 : mix(.2, .1, shine)) : .035, gloss), nv = max(dot(n, v), .02), F = 1.; F -= nv; F = F * F * F * F * F; vec3 r = reflect(-v, n), E = vec3(0.), S = vec3(0.);
   for (int i = 0; i < ${TUBES}; i++) { if (uB[i].w == 0.) break; vec3 a = uA[i].xyz - vP, b = uB[i].xyz - vP; float pw = abs(uB[i].w); if (uB[i].w < 0.) pw *= smoothstep(-.02, .12, max(a.y, b.y)) * smoothstep(-.05, .3, max(a.y, b.y) / (length(cross(a, b)) / max(length(b - a), .01))); /* a lamp in a trough lights what is below it */ vec3 warm = mix(vec3(1., .97, .9), vec3(1., .83, .6), uA[i].w); E += tube(a, b, n) * pw * warm;
+    if (sheet > .5) { // brushed: the mirrored lamp runs out across the grain, along the cone of directions that lie at the same angle to it
+      vec3 ld = b - a; float cr = dot(r, grain), ag = dot(a, grain), lg = dot(ld, grain), c2 = cr * cr, A2 = lg * lg - c2 * dot(ld, ld), B2 = ag * lg - c2 * dot(a, ld), C2 = ag * ag - c2 * dot(a, a), D2 = B2 * B2 - A2 * C2, t = -B2 / (abs(A2) < 1e-5 ? 1e-5 : A2); if (D2 > 0.) { float sq = sqrt(D2) / (abs(A2) < 1e-5 ? 1e-5 : A2), t0 = clamp(t - sq, 0., 1.), t1 = clamp(t + sq, 0., 1.); vec3 q0 = a + ld * t0, q1 = a + ld * t1; t = abs(dot(q0, grain) / length(q0) - cr) < abs(dot(q1, grain) / length(q1) - cr) ? t0 : t1; } t = clamp(t, 0., 1.);
+      vec3 q = a + ld * t; float d = length(q); q /= d; float off = abs(dot(q, grain) - cr), th = .035 / d, wd = th + .035, co = dot(normalize(q - grain * dot(q, grain)), normalize(r - grain * cr)); S += warm * pw * step(0., dot(q, n)) * exp(-off * off / (wd * wd)) * (.5 * exp((co - 1.) * 260.) + .3 * exp((co - 1.) * 24.) + .1 * exp((co - 1.) * 4.)) * min(1., 1.6 / sqrt(d)); }
+    else
     if (gloss > .02 || metal > .5) { vec3 ld = b - a; float rl = dot(r, ld), t = clamp((dot(r, a) * rl - dot(a, ld)) / max(dot(ld, ld) - rl * rl, 1e-4), 0., 1.); vec3 q = a + ld * t; float z = dot(q, r); if (z > 0.) { float d = length(q), off = length(q - r * z) / z, th = .03 / d, wd = th + rough * rough * .9 + length(fwidth(r)) * .3; float wh = th + .11, up = n.y > .7 ? gloss : 0.; S += warm * pw * ((7. + 9. * shine) * (th / wd) * exp(-off * off / (wd * wd)) + up * 15. * (th / wh) * exp(-off * off / (wh * wh))); } } }
   if (kind == 23) S *= 1.6;
   vec3 tm = mix((uBox[0].xyz - vP) / r, (uBox[1].xyz - vP) / r, step(0., r)); float hit = min(tm.x, min(tm.y, tm.z)); vec3 hp = vP + r * hit; vec3 env = mix(r.y > 0. ? uRoom[0] : uRoom[2], uRoom[1] * mix(.6, 1., smoothstep(uBox[0].y, uBox[0].y + 1.2, hp.y)), smoothstep(.6, 2.2, tm.y / max(min(tm.x, tm.z), .01))); /* no line where the mirrored ceiling meets the wall */
+  if (sheet > .5 || (metal < .5 && kind == 0 && B.w > .95 && abs(n.y) < .5)) { float far2 = min(hit, 30.); vec3 b3 = vP + r * far2; float u = sheet > .5 ? dot(b3, grain) + 40. : dot(b3.xz, vec2(.8, .6)), band = ns(vec2(u * .34 + uSeed, 3.)) * .65 + ns(vec2(u * .95, 8.)) * .35, lit2 = smoothstep(.22, .75, band); env *= mix(.35, 1.75, lit2) * mix(.75, 1.15, smoothstep(-.5, .6, r.y)) * mix(vec3(1.05, 1., .9), vec3(.94, 1.01, 1.04), smoothstep(.35, .65, ns(b3.xz * .21 + 5.))); } // what stands about in the room, dark and bright, slides over the steel as one walks
   vec3 day = vec3(0.); if (uDay[1].w > 0.) { vec3 d = uDay[0].xyz - vP; d.xz -= clamp(d.xz, -uDay[1].xy, uDay[1].xy) * .7; float l2 = dot(d, d), l = sqrt(l2), ar = 4. * uDay[1].x * uDay[1].y, up = clamp(d.y / l, 0., 1.); day = uSky * ar * up * max(dot(n, d / l) * .8 + .2, 0.) / (3.14159 * l2 + ar * .8); }
   E += uAmb * (.75 - .25 * n.y); vec3 lit = c * (E + day) * nook;
-  vec3 f0 = metal > .5 ? c * .85 : vec3(.04), spec = f0 + (1. - f0) * F * mix(.25, n.y > .7 ? .6 : .9, gloss); vec3 o = metal > .5 ? c * (E + day) * .22 * nook : lit * (1. - spec);
+  vec3 f0 = metal > .5 ? c * .85 : vec3(.04), spec = f0 + (1. - f0) * F * mix(.25, n.y > .7 ? .6 : .9, gloss); if (kind == 23) spec *= 1.7; vec3 o = metal > .5 ? c * (E + day) * (sheet > .5 ? .13 : .22) * nook : lit * (1. - spec);
   o += spec * (S + (env + day * .5) * mix(.35, 1., gloss)) * mix(nook, 1., .4) * (metal > .5 ? 1. : smoothstep(.0, .25, gloss));
 #ifdef MAPPED
   o = mix(o, c * glow, step(.01, glow));
 #endif
   gl_FragColor = vec4(o, glow > .01 ? 0. : 1.);
 #ifdef CLEAR
-  if (B.w > .95) { o = c * .035 + spec * (S * .8 + env * .6); gl_FragColor = vec4(o, clamp(.06 + F * .5 + dot(spec * S, vec3(.33)), 0., 1.)); } else gl_FragColor.a = 1.; // the pane itself, or its frame
+  if (B.w > .95) { vec3 two = min(vec3(1.), spec * 1.9); /* front and back mirror */ o = c * (.02 + .05 * E) + two * (S * .8 + env); gl_FragColor = vec4(o, clamp(.09 + F * .6 + dot(two * S, vec3(.33)), 0., 1.)); } else gl_FragColor.a = 1.; // the pane itself, or its frame
 #endif
 }`;
 
@@ -110,7 +119,7 @@ export class Finishes {
   constructor() { this.u = v(four(FINISHES * 3)); this.m = new Map(); this.n = 0; }
   add(o = {}) {
     const key = JSON.stringify(o), had = this.m.get(key); if (had !== undefined) return had; if (this.n >= FINISHES) { console.warn('station: too many finishes'); return 0; } const i = this.n++, a = this.u.value, C = new THREE.Color(o.color ?? '#b8b6ae'), J = new THREE.Color(o.joint ?? '#8d8a82'), [w, h] = o.size || [30, 30];
-    a[i * 3].set(C.r, C.g, C.b, KIND[o.kind] ?? 0); a[i * 3 + 1].set(J.r, J.g, J.b, o.gloss ?? .2); a[i * 3 + 2].set(o.kind === 'glow' ? o.glow ?? 6 : w / 100, h / 100, (o.gap ?? .3) / 200, o.mix ? 2 : o.bond ? 1 : 0); this.m.set(key, i); return i;
+    a[i * 3].set(C.r, C.g, C.b, KIND[o.kind] ?? 0); a[i * 3 + 1].set(J.r, J.g, J.b, o.gloss ?? .2); a[i * 3 + 2].set(o.kind === 'glow' ? o.glow ?? 6 : w / 100, h / 100, (o.gap ?? .3) / 200, o.sheet ? 2 + o.sheet : o.mix ? 2 : o.bond ? 1 : 0); this.m.set(key, i); return i;
   }
 }
 let bare, mapped;
