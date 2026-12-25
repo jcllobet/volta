@@ -270,3 +270,13 @@ floors[0] = { h: 4.9, openings: [{ x: 1.9, w: 2.3, h: 3.9, head: 'segment', use:
 Names: `lease()` lets the openings to the real businesses of that stretch, in their order, each once. Nobody is invented: what is left is a shutter, papered glass or EN LLOGUER. Give a house as many `shop` openings as it really has; openings wider than 2.7 m are split where the street has more shops than openings.
 
 `node tools/facade.mjs <style> --use shop --shops "Zara/clothes,Bar Pepe/bar,..."` puts real names on the sample street.
+
+## Shops by data
+
+What stands in an opening is decided in three steps, the same every time a front is laid out.
+
+1. `callers()` and `admit()` in `names.js`: which businesses of `shopnames.json` open onto this front, chains and shops before offices. `lease()` in `chains.js` gives them the openings in the order in which they stand.
+2. **A chain** (`tools/brands.txt`, one line each: words of its name, logo, kind, sign, frame, room, extras) looks the same everywhere. **A trade** (`trades.js`) is told by words in the name together with the kind of the map: fruit, bazaar, bodega, barber, locutori ... and `EMBLEM`, the old wooden shops. The chain's kind corrects the map's.
+3. `outfit()` hangs signs, blade signs, posters, awnings and goods; the parts are `signbox`, `signboard`, `bladebox`, `greencross`, `film`, `plate`, `gual`, `woodfront`, `out_*`.
+
+After a change in `tools/brands.txt`: `node tools/brands.mjs --check` lists which shops each chain takes, `--fetch` gets missing logos from Wikimedia Commons (in the background, it takes long), without arguments it writes `public/data/brands.json` and `brands.webp` and the overview `work/brands.png`. `brands.json` names the source of each logo. `node --test tools/brands.test.mjs` and `node tools/shops-check.mjs [--left]` check names and doors.

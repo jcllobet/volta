@@ -26,7 +26,7 @@ export function lease(f, L) {
     o.fit = { frame: b ? b.frame : t?.wood ? pick(t.paint, r(3)) : t?.kind === 'old' && r(3) < .6 ? pick(WOOD, r(4)) : pick(METAL, r(3)), sells: SELLS[g.sells] ?? 1, look: lookOf(f, i, rooms, g.sells), door: o.cont ? 0 : o.w > 1.5 ? pick([1, 2, 3, 3, 1], r(4)) : 2, film: b?.x.v ?? -1, stall: b ? (b.x.s ?? 0) / 100 : t?.stall > .5 ? t.stall * .8 : r(12) < .3 ? .35 : 0, down, style: pick([0, 1, 1, 3, 4], r(5)), lid: o.board.y, fan: round ? 0 : top < o.h - .3 ? pick([0, 1, 2, 2], r(7)) : 1, lidColor: b ? b.board : pick([0x5d6062, 0x2b2d2f, 0xb9bbb9, q.base.color], r(8)), grille: !b && !t?.out && down < 1 && r(13) < .04, late: false }; if (food && !b) o.use = o.use === 'shop' && /bar|restaurant|cafe/.test(u.kind) ? 'bar' : o.use;
   });
 }
-const SELLS = { shelves: 1, cafe: 2, clothes: 3, office: 4 }, lookOf = (f, i, rooms, sells) => look({ rooms, sells, paint: 0, sty: 0 }, f, i);
+const SELLS = { shelves: 1, cafe: 2, clothes: 3, office: 4 }, lookOf = (f, i, rooms, sells) => look({ rooms, sells }, f, i);
 
 export const CHAINS = {
   /** After the style has dressed the front: signs, blade signs, awnings, posters, and what stands outside. */

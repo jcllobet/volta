@@ -8,14 +8,8 @@ import { hash } from '../data.js';
 const ROOM = Object.fromEntries('cafe pub pub2 bar rest study books gallery wool lobby lounge salon wine bakery store clothes'.split(' ').map((k, i) => [k, i])), MID = { shop: 0, goods: 1, cafe: 2, rest: 3, cloth: 4, office: 5, bar: 6, empty: 7 }, SHOW = { cloth: 0, dress: 1, books: 2, wine: 3, bake: 6, antiques: 7, veg: 8, tools: 9, flowers: 10, media: 11, frames: 12, bags: 13, table: 14, none: 15, cards: 5, fish: 16, meat: 17, cheese: 18, shoes: 19, vacant: 20 };
 /** Where the name does not say what is sold (names.js), anything of the right kind will do. */
 const ANY = { shelves: ['books shop books', 'store goods veg', 'wine goods wine', 'gallery empty antiques', 'study shop media', 'wool shop dress', 'gallery empty flowers', 'store shop tools', 'study shop antiques', 'bakery shop cheese', 'clothes shop shoes'], cafe: ['cafe cafe table', 'bakery cafe bake', 'rest rest table', 'bar bar table', 'bar bar none', 'cafe cafe bake'], clothes: ['clothes cloth cloth', 'clothes shop dress', 'clothes cloth dress', 'clothes shop bags', 'clothes shop shoes'], office: ['lobby office none', 'salon office none', 'lounge office none'] };
-/** Lettering: 0 painted, 1 cut letters standing off the board, 2 the same under small lamps, 3 painted under lamps, 4 gilded, 5 letters lit from behind, 6 a glowing box, 7 a glass tube. */
-const LETTERS = { old: [0, 0, 1, 2, 3, 3, 4, 4, 2, 0], plain: [1, 1, 5, 6, 6, 1, 0, 7, 2, 1] };
-/** Everything about one shop that its name and kind do not say, in one number for the record: room + 16 middle + 128 display + 4096 lettering. s.rooms: what its trade calls for. */
-export function look(s, f, i) {
-  const r = k => hash(f.seed + i * 53, 900 + k), L = s.rooms ? s.rooms.split('|') : ANY[s.sells] || ANY.shelves, [a, b, c] = L[Math.floor(r(1) * L.length)].split(' '), dark = (s.paint >> 16 & 255) + (s.paint >> 8 & 255) * 2 + (s.paint & 255) < 480; let y = LETTERS[r(2) < .4 ? 'old' : 'plain'][Math.floor(r(3) * 10)]; y = s.sty ?? y; if (!dark && (y === 4 || y === 7 || y === 5)) y = s.sty === undefined ? 3 : 1;
-  return ROOM[a] + 16 * MID[b] + 128 * SHOW[c] + 4096 * y;
-}
-export const letters = l => Math.floor(l / 4096);
+/** The room behind opening i of front f, in one number for the record: room + 16 middle + 128 display. rooms: what its trade calls for. */
+export function look({ rooms, sells }, f, i) { const L = rooms ? rooms.split('|') : ANY[sells] || ANY.shelves, [a, b, c] = L[Math.floor(hash(f.seed + i * 53, 901) * L.length)].split(' '); return ROOM[a] + 16 * MID[b] + 128 * SHOW[c]; }
 
 let sheet;
 /** The sheet of pictures. Black until it has arrived; weak machines get it at half size. */
@@ -33,7 +27,7 @@ float letter(sampler2D t, float ix, vec2 v, vec2 e, float raised, out float side
   vec2 c0 = vec2(mod(ix, 8.), floor(ix / 8.)) * vec2(512., 48.), q = vec2(v.x * 508. + 2., (1. - v.y) * 46. + 1.), lo = c0 + 1., hi = c0 + vec2(511., 47.); float face = texture2D(t, clamp(c0 + q + e, lo, hi) / 4096.).r; side = shade = 0.;
   if (raised > .5) { side = max(texture2D(t, clamp(c0 + q + e * .5, lo, hi) / 4096.).r, texture2D(t, clamp(c0 + q, lo, hi) / 4096.).r); shade = max(texture2D(t, clamp(c0 + q + vec2(-1.2, -2.6), lo, hi) / 4096., 1.).r, side); } return face; }`;
 
-/** A shop's name on its board, near by (relief.js). rK.z: which name + 1024 times the kind of lettering */
+/** A shop's name on its board, near by (relief.js). rK.z: which name + 1024 times the kind of lettering: 0 painted, 1 cut letters standing off the board, 2 letters without a board, in the colour given, 3 painted under lamps, 4 gilded, 5 lit from behind, 6 a lit box, 7 a glass tube */
 export const BOARD = /* glsl */`
 void board(vec3 base, vec4 nB, vec3 tg, vec3 n) {
   float ix = mod(rK.z, 1024.), sty = floor(rK.z / 1024.), side, shade, lum = dot(base, vec3(.3, .6, .1)); vec3 v = normalize(cameraPosition - rW); float hu = mod(ix, 7.); bool free = sty == 2.; vec3 ic = free ? base : lum > .22 ? (hu < 3. ? vec3(.02) : hu < 4. ? vec3(.42, .02, .02) : hu < 5. ? vec3(.02, .08, .32) : hu < 6. ? vec3(.02, .16, .06) : vec3(.03)) : hu < 5. ? vec3(.86, .86, .83) : vec3(.9, .66, .06); float up = max(.12, dot(v, n)), ppm = 46. * (abs(dFdx(rU.y)) + abs(dFdy(rU.y))) / max(1e-6, abs(dFdx(rW.y)) + abs(dFdy(rW.y))); ppm = clamp(ppm, 40., 260.);

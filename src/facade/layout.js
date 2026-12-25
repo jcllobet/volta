@@ -1,13 +1,13 @@
 // A front: one plot's wall on one street. A style fills in its layout; this file turns that into the record the wall shader reads
 // and into the list of openings the mouldings are placed by. See docs/FACADES.md.
 import { hash, clamp } from '../data.js';
-import { sign, callers } from './names.js';
+import { callers } from './names.js';
 import { aged } from './lived.js';
 import { lease } from './chains.js';
 import { pierced, complete, put4, rise } from './openings.js';
 
 export const SURF = { stock: 0, red: 1, brick: 0, stucco: 2, paint: 2, stone: 3, concrete: 5, smooth: 6, metal: 7, tile: 8, faience: 8, granite: 9, timber: 10, painted: 11 }; // names a style may use for a surface
-const HEAD = { none: 0, brick: 1, stone: 2, hood: 3 }, DOOR = { panel: 0, glazed: 1, boarded: 2, flush: 3 }, SIDE = { none: 0, left: 1, middle: 2, right: 3 }, SHOP = { shelves: 1, cafe: 2, clothes: 3, office: 4, shut: 6 }, KIND = { windows: 0, house: 2, curtain: 3, blank: 4, open: 5 };
+const HEAD = { none: 0, brick: 1, stone: 2, hood: 3 }, DOOR = { panel: 0, glazed: 1, boarded: 2, flush: 3 }, KIND = { windows: 0, house: 2, curtain: 3, blank: 4, open: 5 };
 const key = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h & 0xffff; }, keys = new Map(), num = k => typeof k === 'number' ? k : keys.get(k) ?? (keys.set(k, key(k)), keys.get(k));
 
 /** Small tools handed to every style. o is a plot or a front: anything with a seed. k names the question, so each answer is steady. */
@@ -33,8 +33,6 @@ export class Front {
   rnd(k) { return H.rnd(this, k); } range(k, a, b) { return H.range(this, k, a, b); } chance(k, p) { return H.chance(this, k, p); } pick(k, list) { return H.pick(this, k, list); }
 }
 
-/** Dark letters on pale paint, gold or cream on dark; the same rule as in relief.js. */
-const inkOn = (c, i) => { const l = v => ((v & 255) / 255) ** 2.2; return l(c >> 16) * .3 + l(c >> 8) * .6 + l(c) * .1 > .22 ? 0x2a2a2a : i & 1 ? 0xedc46b : 0xe8e6da; };
 const FL = { h: 3, n: 1, kind: 'windows' };
 /** Does business go on on this ground floor? */
 const trading = (q, f) => !f.y0 && (q.shops || f.W > 3.4 && (f.main && f.plot.use !== 'house' && (q.kind ?? 'windows') !== 'curtain' || f.e >= 0 && !/public|church/.test(f.plot.style?.meta.id) && callers(f).length > 0));
@@ -69,4 +67,3 @@ export class Records {
   }
   data() { const h = Math.max(1, Math.ceil(this.n / 2048)), a = this.a.slice(0, h * 2048 * 4); if (a.length === h * 8192) return { a, h }; const b = new Float32Array(h * 8192); b.set(a); return { a: b, h }; }
 }
-export { sign };
