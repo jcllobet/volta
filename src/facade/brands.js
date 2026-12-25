@@ -18,12 +18,12 @@ export const chain = slot => slot >= CHAIN ? BOOK.brands[slot - CHAIN] : undefin
 export function chainOf(name, seed = 0) { const b = name && BOOK.find(name); if (!b) return -1; const n = 1 + (b.more?.length || 0); return CHAIN + (n > 1 ? [b, ...b.more][Math.floor(seed * n) % n] : b).i; }
 /** The cells of the sheet a chain shows on its board: its logo and, if that is only an emblem, its name as well. [{ cell, a: width to height }] */
 export function wording(b) { const a = c => BOOK.cells[c][2] / BOOK.cells[c][3], P = []; if (b.mark !== undefined) P.push({ cell: b.mark, a: a(b.mark) }); if (b.mark === undefined || P[0].a < 1.6) P.push({ cell: b.word, a: a(b.word) }); return P; }
-const hex = c => parseInt(c, 16), bright = c => { const l = i => (parseInt(c.slice(i, i + 2), 16) / 255) ** 2.2; return l(0) * .3 + l(2) * .6 + l(4) * .1; };
+const grey = c => { const v = [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v) < 36; }, hex = c => parseInt(c, 16), bright = c => { const l = i => (parseInt(c.slice(i, i + 2), 16) / 255) ** 2.2; return l(0) * .3 + l(2) * .6 + l(4) * .1; };
 export function useBrands(d) {
   const B = d.brands.map((b, i) => ({ ...b, i, board: hex(b.board), frame: hex(b.frame), ink: b.ink ? hex(b.ink) : bright(b.board) > .25 ? 0x1a1a1a : 0xffffff, own: !b.ink, x: Object.fromEntries(Object.entries(b.x || {}).map(([k, v]) => [k, k === 's' ? +v : hex(v)])) })), by = new Map(B.map(b => [b.id, b])); for (const b of B) { const [id, n] = b.id.split('~'); if (n) (by.get(id).more ??= []).push(b); }
   Object.assign(BOOK, { ready: true, brands: B, cells: d.cells, signs: d.signs, size: d.size, spread: d.spread, find: matcher(B.filter(b => !b.id.includes('~'))) });
   // cells as numbers for the shader: place on the sheet, then up to three colours
-  const n = 512, a = new Float32Array(n * 4 * 4), ink = new Map(); for (const b of B) { ink.set(b.word, b.ink); if (b.mark !== undefined && !b.own && d.cells[b.mark].length < 6) ink.set(b.mark, b.ink); }
+  const n = 512, a = new Float32Array(n * 4 * 4), ink = new Map(); for (const b of B) { ink.set(b.word, b.ink); if (b.mark !== undefined && !b.own && d.cells[b.mark].slice(4).every((c, i, L) => L.length < 2 || grey(c))) ink.set(b.mark, b.ink); }
   d.cells.forEach((c, i) => { a.set(c.slice(0, 4), i * 4); for (let k = 0; k < 3; k++) { const v = ink.get(i) ?? hex(c[4 + k] || c[4]); a.set([(v >> 16) / 255, (v >> 8 & 255) / 255, (v & 255) / 255, c.length - 4], (n * (k + 1) + i) * 4); } });
   cells.image = { data: a, width: n, height: 4 }; cells.needsUpdate = true; LOGO.lSize.value.set(d.size[0], d.size[1], d.spread);
 }

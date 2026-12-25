@@ -10,25 +10,25 @@ Banc Sabadell | banco sabadell, banc sabadell, bancsabadell, =sabadell | Q762330
 Santander | banco santander, banc santander, santander | Q6496310 S:Santander | bank | b ec0000 ffffff | 5a5d5f | | kec0000 cec0000
 Bankinter | bankinter | ? S:bankinter. | bank | b ff6600 ffffff | 3c4043 | | kff6600
 Deutsche Bank | deutsche bank | Q66048 S:Deutsche_Bank | bank | b 0018a8 ffffff | 9a9da0 | | k0018a8
-Kutxabank | kutxabank | ? S:kutxabank | bank | b e4002b ffffff | 55585a | | ke4002b
+Kutxabank | kutxabank | - S:kutxabank | bank | b e4002b ffffff | 55585a | | ke4002b
 Ibercaja | ibercaja | ? S:iberCaja | bank | b ffffff | 55585a | | kffffff
 Abanca | abanca | ? A:ABANCA | bank | b 5b87da ffffff | 55585a | | k5b87da
 Unicaja | unicaja | ? S:Unicaja_Banco | bank | b ffffff 007a3d | 55585a | | k00823b
 Caixa d'Enginyers | caixa denginyers | ? S:Caixa_Enginyers | bank | b ffffff 00539b | 55585a | | kffffff
-Laboral Kutxa | laboral kutxa | ? S:LABORAL_Kutxa | bank | b ffffff 00857c | 55585a | | kffffff
+Laboral Kutxa | laboral kutxa | - S:LABORAL_Kutxa | bank | b ffffff 00857c | 55585a | | kffffff
 Arquia | arquia | ? S:arquia | bank | b ffffff 8b1c2c | 3a3a3a | | kffffff
 Cajamar | cajamar | ? S:Cajamar | bank | b ffffff 00a5a8 | 55585a | | k00a5a8
-Ria | ria money transfer, =ria | ? S:Ria | bank | b ff6200 ffffff | 55585a | store shop cards | kff6200
+Ria | ria money transfer, =ria | - S:Ria | bank | b ff6200 ffffff | 55585a | store shop cards | kff6200
 Western Union | western union | Q861042 S:WesternUnion | bank | b ffdd00 | 2a2a2a | store shop cards | kffdd00
 Mapfre | mapfre | Q1431486 S:MAPFRE | office | b d81e05 ffffff | 55585a | | kd81e05
 Catalana Occident | catalana occident, =occident | ? S:Occident | office | b ffffff c8102e | 55585a | | kffffff
 AXA | =axa, axa assegurances, axa seguros | Q160054 S:AXA | office | b 00008f ffffff | 55585a | | k00008f
 Generali | =generali, generali seguros | Q160010 S:GENERALI | office | b c21b17 ffffff | 55585a | | kc21b17
-Pelayo | =pelayo | ? S:Pelayo | office | b ffffff 0072bc | 55585a | | kffffff
-Zurich | =zurich, zurich seguros | Q253009 S:ZURICH | office | b 2167ae ffffff | 55585a | | k2167ae
+Pelayo | =pelayo | - S:Pelayo | office | b ffffff 0072bc | 55585a | | kffffff
+Zurich | =zurich, zurich seguros | - S:ZURICH | office | b 2167ae ffffff | 55585a | | k2167ae
 RACC | =racc, racc | ? S:RACC | office | b ffd500 1a1a1a | 3a3a3a | | kffd500
 DKV | =dkv | ? S:DKV | office | b ffffff 00875a | 3a3a3a | | kffffff
-Sanitas | sanitas, clinica dental sanitas, clinica dental milenium | ? S:Sanitas | office | b 0079c8 ffffff | 55585a | | k0079c8
+Sanitas | sanitas, clinica dental sanitas, clinica dental milenium | - S:Sanitas | office | b 0079c8 ffffff | 55585a | | k0079c8
 Adeslas | clinica dental adeslas, adeslas, segurcaixa adeslas | ? S:Adeslas | office | b ffffff 009fe3 | 55585a | | k009fe3
 Vitaldent | vitaldent | ? S:Vitaldent | office | b ffffff 0079c8 | 55585a | | kffffff
 Tecnocasa | tecnocasa | ? S:TECNOCASA | office | b 00965e ffffff | 00965e | lobby office cards | k00965e
@@ -42,22 +42,22 @@ Halcón Viajes | halcon viatges, halcon viajes | ? s:Halcón_Viajes | office | b
 B the travel brand | b the travel brand | ? f:B_the_travel_brand | office | l 1a1a1a ffffff | 1a1a1a | lobby office cards |
 Nautalia | nautalia | ? S:nautalia | office | b ffffff e2007a | 55585a | lobby office cards | ce2007a
 Viatges El Corte Inglés | viatges el corte ingles, viajes el corte ingles, viatge el corte ingles | Q573422 s:Viajes_El_Corte_Inglés | office | b ffffff 00843d | 3a3a3a | lobby office cards | c00843d
-Loteries | loterias y apuestas, loteria, loteries, administracio de loteria, administracio de loteries, administracion de loteria | File:Loterías y Apuestas del Estado.svg S:Loterías_y_Apuestas | office | b 00549f ffffff | 55585a | lobby shop cards | k00549f cffd400
+Loteries | loterias y apuestas, loteria, loteries, administracio de loteria, administracio de loteries, administracion de loteria | - S:Loterías_y_Apuestas | office | b 00549f ffffff | 55585a | lobby shop cards | k00549f cffd400
 ONCE | =once | ? S:ONCE | office | b 00723f ffffff | 55585a | lobby office none |
 Movistar | movistar | Q967735 A:Movistar | phone | l 019df4 ffffff | d9dcde | gallery shop media|store shop media | k019df4 c0b2739
 Vodafone | vodafone | Q122141 S:vodafone | phone | l e60000 ffffff | d9dcde | gallery shop media | ke60000 ce60000
 Orange | =orange, orange store | Q1431486x S:orange | phone | l 000000 ff7900 | 101010 | gallery shop media | kff7900 cff7900
-Yoigo | yoigo | ? R:yoigo | phone | b 5c068c ffffff | d9dcde | gallery shop media | k5c068c
+Yoigo | yoigo | - R:yoigo | phone | b 5c068c ffffff | d9dcde | gallery shop media | k5c068c
 Digi | =digi, digi store | ? S:DIGI | phone | b 003da5 ffffff | d9dcde | gallery shop media | c003da5
-The Phone House | the phone house, phone house | Q1325479 S:Phone_House | phone | b 00a0df ffffff | 3a3a3a | store shop media |
+The Phone House | the phone house, phone house | - S:Phone_House | phone | b 00a0df ffffff | 3a3a3a | store shop media |
 La Casa de las Carcasas | la casa de las carcasas | ? f:LA_CASA_DE_LAS_CARCASAS | phone | l ffffff 1a1a1a | ffffff | gallery shop media | cf4b6c2
 MediaMarkt | mediamarkt, media markt | Q2381223 S:MediaMarkt | phone | b df0000 ffffff | 2a2a2a | store goods media | cdf0000
 Miró | =miro | ? S:miró | phone | b ffffff e2001a | 3a3a3a | store goods media | cffd500
 Milar | milar | ? S:milar | phone | b e2001a ffffff | 3a3a3a | store goods media | c003c7d
 Fnac | fnac | Q676585 S:fnac | bookshop | b e1a925 ffffff | 2a2a2a | books shop media|store shop books | ke1a925 ce1a925
 Workcenter | workcenter, work center | ? S:workcenter | bookshop | b ffffff e2001a | 3a3a3a | store shop cards |
-Abacus | abacus | ? f:abacus | bookshop | b e4002b ffffff | d9dcde | books shop books | ce4002b
-Casa del Llibre | casa del llibre, casa del libro | ? t:Casa_del_Libro | bookshop | l 1a1a1a ffffff | 1a1a1a | books shop books | c005b36
+Abacus | abacus | - f:abacus | bookshop | b e4002b ffffff | d9dcde | books shop books | ce4002b
+Casa del Llibre | casa del llibre, casa del libro | ? t:Casa_del_Libro | bookshop | l 005b36 ffffff | 1a1a1a | books shop books | c005b36
 La Central | =la central, la central del muhba, la central del raval | - t:La_Central | bookshop | p efe9dc 2a2a2a | 3a2c22 | books shop books |
 Re-Read | re read | - m:re-read | bookshop | p 1d1d1b ffffff | 1d1d1b | books shop books | cf2c500
 Mercadona | mercadona | Q377705 S:MERCADONA | supermarket | b ffffff 00683a | 00683a | store goods veg | v00683a
@@ -196,7 +196,7 @@ Natura | =natura, natura selection | - t:natura | gifts | p 6d5a44 f2ead8 | 6d5a
 Ale-Hop | ale hop, alehop | ? R:ALE-HOP | gifts | b ffffff 111111 | 1a1a1a | store shop frames|gallery shop media | c00a0df
 Flying Tiger | flying tiger copenhagen, flying tiger | Q2786319 S:flying_tiger | gifts | l ffffff 111111 | 1a1a1a | store shop frames |
 Muy Mucho | muy mucho, muymucho | - f:MUY_MUCHO | gifts | l f2efe8 111111 | 1a1a1a | wool shop antiques |
-Casa | =casa | Q2718861 S:CASA | gifts | b ffffff d3121a | 6d7174 | wool shop antiques |
+Casa | =casa | - S:CASA | gifts | b ffffff d3121a | 6d7174 | wool shop antiques |
 Casa Viva | casa viva | - f:CASA_VIVA | gifts | l 1a1a1a ffffff | 1a1a1a | wool shop antiques |
 Drim | =drim, drim | ? R:drim | gifts | b ffd500 e2001a | e2001a | store shop media | cff7a00
 Eurekakids | eurekakids | - R:eurekakids | gifts | b ffffff e2001a | e2001a | store shop media |
@@ -248,3 +248,92 @@ Farmàcia | ~farmacia, ~farmacies | - S:FARMÀCIA | pharmacy | l e8eaea 00843d |
 Farmàcia~2 | - | - S:FARMÀCIA | pharmacy | b 00843d ffffff | 8d9295 | store goods none|salon goods none | x1
 Farmàcia~3 | - | - g:FARMÀCIA | pharmacy | l 2a2c2b ffffff | 2a2c2b | store goods none|salon goods none | x1
 Farmàcia~4 | - | - t:Farmàcia | pharmacy | p 5b4030 e9d6a4 | 5b4030 | store goods none|salon goods none | x1 s70
+# Known names with one to three shops: small on the sheet
+Lush | =lush | Q1585448 S:LUSH | pharmacy | l 0c0c0c ffffff | 0c0c0c | salon goods none |
+Courir | courir | Q3001258 S:Courir | shoes | l ffffff 111111 | 1a1a1a | clothes shop shoes |
+Tommy Hilfiger | tommy hilfiger | Q634881 g:TOMMY_HILFIGER | clothes | l ffffff | 0a1c3f | clothes cloth cloth |
+Pronovias | pronovias | ? d:PRONOVIAS | clothes | l efe9df 1a1a1a | d8cdbb | clothes cloth dress |
+Rosa Clará | rosa clara | ? d:ROSA_CLARÁ | clothes | l efe9df 1a1a1a | d8cdbb | clothes cloth dress |
+Swatch | swatch | Q573422 S:swatch | optician | l e2001a ffffff | 1a1a1a | gallery shop frames |
+LEGO | =lego, lego store, lego certified store | Q25385996 R:LEGO | gifts | b ffd500 e2001a | ffd500 | store shop media |
+Victoria's Secret | victorias secret | Q332477 t:VICTORIA’S_SECRET | clothes | l 101010 ffffff | 101010 | clothes shop dress |
+Urban Outfitters | urban outfitters | ? f:URBAN_OUTFITTERS | clothes | l 101010 ffffff | 101010 | clothes cloth cloth |
+Scalpers | scalpers | ? f:SCALPERS | clothes | l 101010 ffffff | 101010 | clothes cloth cloth |
+Brownie | =brownie | - f:BROWNIE | clothes | l f2ece4 1a1a1a | e4d8cc | clothes cloth dress |
+MAC | =mac, mac cosmetics | Q2624442 f:M·A·C | pharmacy | l 0c0c0c ffffff | 0c0c0c | salon goods none |
+NYX | nyx | - S:NYX | pharmacy | l 0c0c0c ffffff | 0c0c0c | salon goods none |
+Aristocrazy | aristocrazy | ? f:ARISTOCRAZY | optician | l 1a1a1a ffffff | 1a1a1a | gallery shop frames |
+Cartier | cartier | Q538587 k:Cartier | optician | l 5a0f1c e9cf9a | 2a1214 | gallery shop frames |
+Bvlgari | bvlgari, bulgari | Q752515 d:BVLGARI | optician | l 1d1a17 e9d6a4 | 1d1a17 | gallery shop frames |
+Tiffany & Co. | tiffany | Q1066858 d:TIFFANY_&_CO. | optician | l 81d8d0 1a1a1a | c9cccc | gallery shop frames |
+Prada | =prada | Q193136 d:PRADA | clothes | l 101010 ffffff | 101010 | clothes shop bags |
+Dior | =dior, christian dior | Q542767 d:DIOR | clothes | l f1efeb 111111 | c9cccc | clothes shop bags |
+Hugo Boss | hugo boss, =boss | Q491627 g:BOSS | clothes | l 101010 ffffff | 101010 | clothes cloth cloth |
+Lacoste | lacoste | Q309031 S:LACOSTE | clothes | l ffffff 00492b | e8e8e6 | clothes cloth cloth |
+Ralph Lauren | ralph lauren, polo ralph lauren | ? t:RALPH_LAUREN | clothes | p 0b1a33 e9d6a4 | 3a2a20 | clothes cloth cloth |
+Burberry | burberry | Q390107 S:BURBERRY | clothes | l d8cdbb 111111 | c9b79c | clothes cloth cloth |
+Valentino | =valentino | ? d:VALENTINO | clothes | l f1efeb 111111 | 8d8a82 | clothes shop bags |
+Versace | versace | Q696376 d:VERSACE | clothes | l 101010 e9cf9a | 101010 | clothes cloth dress |
+Michael Kors | michael kors | Q19572998 f:MICHAEL_KORS | clothes | l f7f7f5 111111 | 8d8a82 | clothes shop bags |
+Longchamp | longchamp | ? d:LONGCHAMP | clothes | l f1efeb 111111 | b9a88e | clothes shop bags |
+Loewe | loewe | Q595991 d:LOEWE | clothes | p b7a184 1a1a1a | 2a2522 | clothes shop bags |
+Gucci | gucci | Q178516 d:GUCCI | clothes | l 1d1a17 e9d6a4 | 6b5a3a | clothes shop bags |
+Hermès | hermes | Q843887 d:HERMÈS_PARIS | clothes | p e8e0d0 6b3a1c | 6b4a30 | clothes shop bags |
+Chanel | chanel | Q218115 f:CHANEL | clothes | l 0c0c0c ffffff | 0c0c0c | clothes shop bags |
+Louis Vuitton | louis vuitton | Q191485 f:LOUIS_VUITTON | clothes | l c8b48a 1a1a1a | 6b5230 | clothes shop bags |
+Rolex | rolex | Q62899 d:ROLEX | optician | l 0a5c38 e9cf7a | 0a5c38 | gallery shop frames |
+The North Face | the north face | Q152784 S:THE_NORTH_FACE | clothes | l c8102e ffffff | 1a1a1a | clothes cloth cloth |
+Patagonia | patagonia | Q938846 S:patagonia | clothes | l 101010 ffffff | 5b4030 | clothes cloth cloth |
+Timberland | timberland | Q1539185 S:Timberland | shoes | l 3a2a1c ffffff | 3a2a1c | clothes shop shoes |
+Superdry | superdry | Q1684445 S:Superdry | clothes | l 1a1a1a ff6a13 | 1a1a1a | clothes cloth cloth |
+Diesel | =diesel | Q158285 F:DIESEL | clothes | l c8102e ffffff | 1a1a1a | clothes cloth cloth |
+Pepe Jeans | pepe jeans | Q426992 g:Pepe_Jeans | clothes | l 0a1c3f ffffff | 0a1c3f | clothes cloth cloth |
+Jack & Jones | jack & jones, jack jones | ? S:JACK_&_JONES | clothes | l 101010 ffffff | 101010 | clothes cloth cloth |
+New Balance | new balance | Q742988 S:new_balance | shoes | l ffffff e2001a | 1a1a1a | clothes shop shoes |
+Puma | =puma, puma store | Q157064 F:PUMA | shoes | l 101010 ffffff | 101010 | clothes shop shoes |
+Snipes | snipes | ? F:SNIPES | shoes | l 101010 ffffff | 101010 | clothes shop shoes |
+Decimas | decimas | ? S:Décimas | shoes | b e2001a ffffff | 1a1a1a | clothes shop shoes |
+Barça Store | barca store, fc barcelona, barca, botiga barca, barcelona official store | - F:BARÇA_STORE | clothes | l 004d98 edbb00 | a50044 | clothes cloth cloth | ca50044
+Hard Rock Cafe | hard rock | Q918151 t:Hard_Rock_Cafe | restaurant | b 5a1f1a f0c030 | 3a2a20 | bar rest table |
+Samsung | samsung | Q20718 S:SAMSUNG | phone | l 101010 ffffff | c9cccc | gallery shop media |
+Huawei | huawei | Q160120 S:HUAWEI | phone | l ffffff d0021b | c9cccc | gallery shop media |
+Xiaomi | xiaomi, mi store | Q1636958 S:xiaomi | phone | l ff6900 ffffff | c9cccc | gallery shop media |
+GAME | =game | - S:GAME | gifts | b 5b2d8c ffffff | 1a1a1a | store shop media |
+COS | =cos | - f:COS | clothes | l f1efeb 111111 | c9cccc | clothes cloth cloth |
+Weekday | weekday | ? S:WEEKDAY | clothes | l f1efeb 111111 | 1a1a1a | clothes cloth cloth |
+Sfera | sfera | ? f:SFERA | clothes | l f7f7f5 111111 | f1f1ef | clothes cloth dress |
+Punt Roma | punt roma | ? f:PUNT_ROMA | clothes | l f7f7f5 111111 | f1f1ef | clothes cloth dress |
+Adolfo Domínguez | adolfo dominguez | ? d:ADOLFO_DOMINGUEZ | clothes | l f1efeb 111111 | b9a88e | clothes cloth cloth |
+Carolina Herrera | carolina herrera | ? d:CH_CAROLINA_HERRERA | clothes | l 7a0f1c ffffff | 7a0f1c | clothes shop bags |
+El Ganso | el ganso | ? t:El_Ganso | clothes | p 24472e f2dfb0 | 24472e | clothes cloth cloth |
+Sandro | =sandro, sandro paris | ? f:sandro | clothes | l 101010 ffffff | 101010 | clothes cloth dress |
+Maje | =maje | ? f:maje | clothes | l 101010 ffffff | 101010 | clothes cloth dress |
+Silbon | silbon | - f:SILBON | clothes | p 1d2a3a ffffff | 3a2a20 | clothes cloth cloth |
+Kiehl's | kiehls, kiehl s | ? t:Kiehl’s | pharmacy | p f1efeb 1d2a5a | 1a1a1a | salon goods none |
+Aesop | aesop | ? s:Aēsop. | pharmacy | p 3a3a32 e8e0d0 | 5a5a4a | salon goods none |
+Jo Malone | jo malone | ? t:JO_MALONE_LONDON | pharmacy | p f1e6c8 111111 | 1a1a1a | salon goods none |
+Douglas | =douglas, douglas perfumeries | Q2052213 k:Douglas | pharmacy | l 9adbd0 111111 | c9cccc | salon goods none |
+Claire's | claires, claire s | ? r:claire’s | gifts | b 6d2077 ffffff | 1a1a1a | gallery shop frames |
+Subdued | subdued | ? f:SUBDUED | clothes | l f1efeb 111111 | 1a1a1a | clothes cloth dress |
+Brandy Melville | brandy melville | ? f:Brandy_Melville | clothes | l f1efeb 111111 | 5b4030 | clothes cloth dress |
+Dunkin' | dunkin | Q847743 R:DUNKIN’ | cafe | l ffffff ff671f | d9dcde | bakery cafe bake | ke31c79
+Rodilla | rodilla | ? S:Rodilla | cafe | l 7a1f2b ffffff | 7a1f2b | cafe cafe bake |
+TGB | =tgb, the good burger | ? S:TGB | restaurant | l 101010 ffffff | 101010 | rest rest table |
+Wok to Walk | wok to walk | ? S:WOK_TO_WALK | restaurant | l c8102e ffffff | 1a1a1a | rest rest none |
+Carl's Jr. | carls jr | Q1043486 R:Carl’s_Jr. | restaurant | l d8232a ffc72c | 1a1a1a | rest rest table | kd8232a
+Vapiano | vapiano | Q506252 r:VAPIANO | restaurant | l 101010 ffffff | 5b4030 | lounge rest table |
+Lizarran | lizarran | - t:Lizarran | restaurant | p 7a1f1a f2dfb0 | 5b4030 | bar bar table |
+Mayoral | mayoral | ? r:Mayoral | clothes | l f7f7f5 0072bc | f1f1ef | clothes cloth dress |
+Gocco | gocco | ? r:gocco | clothes | l f7f7f5 e2001a | f1f1ef | clothes cloth dress |
+Okaïdi | okaidi | ? R:Okaïdi | clothes | l f7f7f5 111111 | f1f1ef | clothes cloth dress |
+Prénatal | prenatal | Q105961413 r:Prénatal | clothes | l ffffff 0072bc | f1f1ef | clothes cloth dress |
+Merkal | merkal | ? S:merkal | shoes | b d8232a ffffff | 3a3a3a | clothes shop shoes |
+Querol | =querol | - f:QUEROL | shoes | l 1a1a1a ffffff | 1a1a1a | clothes shop shoes |
+Vialis | vialis | - f:VIALIS | shoes | l e8e0d0 1a1a1a | 8d7f6a | clothes shop shoes |
+Pikolinos | pikolinos | ? t:Pikolinos | shoes | p 5a2d1a f2dfb0 | 5a2d1a | clothes shop shoes |
+Macson | macson | - f:MACSON | clothes | l 1d2430 ffffff | 1d2430 | clothes cloth cloth |
+Tea Shop | tea shop | ? f:TEA_SHOP | gifts | l 7a1f2b ffffff | 3a2a20 | wine goods none |
+Biba | =biba | - f:BIBA | clothes | l f1efeb 111111 | b9a88e | clothes shop bags |
+Costa Coffee | costa coffee, =costa | Q608845 S:COSTA_COFFEE | cafe | l 6d1f37 ffffff | 6d1f37 | cafe cafe table |
+Etam | =etam | ? d:Etam | clothes | l f7f7f5 111111 | f1f1ef | clothes shop dress |
+WeWork | wework | Q19995004 S:wework | office | l 101010 ffffff | 101010 | lobby office none |

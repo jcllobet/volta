@@ -65,11 +65,11 @@ function card(f, q) {
   ink.ix.set([n, n + 1, n + 2, n, n + 2, n + 3], ink.m); ink.m += 6;
 }
 
-const SHOPS_OWN = new Set(['awning', 'shopfront', 'fascialamp', 'hangsign']);
+const SHOPS_OWN = new Set(['awning', 'shopfront', 'fascialamp', 'hangsign', 'bcnv_shutter']);
 /** What a style's dress(f, h) can call. x runs from the left, y up from the road, z out from the wall; all in metres. */
 export const TOOLS = {
   /** Places a part. o: the part's own sizes. far: keep it (in its simple version) out to 180 m. color paints its tint slot. */
-  put(id, x, y, q = {}) { if (this.simple && !q.far) return; if (!this.fitting && SHOPS_OWN.has(id) && this.L.floors[0].openings && y < this.L.floors[0].h) return; /* outfit() hangs these */ if (x < -.6 || x > this.W + .6 || !(y > -1)) return; if (this.gaps) for (const [a, b, t] of this.gaps) if (t ? y < t - .1 && x > a - .05 && x < b + .05 : y < 5.9 && x > a - .7 && x < b + .7) return; let o = q.o; if (o) { o = { ...o }; for (const k in o) if (typeof o[k] === 'number') o[k] = Math.round(o[k] * 50) / 50; } const st = this.plot.style; this.list.push({ ...q, id: st.parts?.[id] ? st.meta.id + '.' + id : id, x, y, o }); }, // a style's own parts come before the shared ones
+  put(id, x, y, q = {}) { if (this.simple && !q.far) return; if (!this.fitting && this.L.floors[0].openings && y < this.L.floors[0].h && (SHOPS_OWN.has(id) || q.o?.leaf && !this.L.floors[0].openings.some(o => o.use === 'door' && Math.abs(o.x - x) < .3))) return; /* outfit() hangs these */ if (x < -.6 || x > this.W + .6 || !(y > -1)) return; if (this.gaps) for (const [a, b, t] of this.gaps) if (t ? y < t - .1 && x > a - .05 && x < b + .05 : y < 5.9 && x > a - .7 && x < b + .7) return; let o = q.o; if (o) { o = { ...o }; for (const k in o) if (typeof o[k] === 'number') o[k] = Math.round(o[k] * 50) / 50; } const st = this.plot.style; this.list.push({ ...q, id: st.parts?.[id] ? st.meta.id + '.' + id : id, x, y, o }); }, // a style's own parts come before the shared ones
   /** A moulding along the wall. prof: [[out, up], ...] from bottom to top, or a name from MOULD. */
   band(prof, y, q = {}) { if (this.simple && !q.far) return; const P = typeof prof === 'string' ? MOULD[prof] : prof; if (!P) throw new Error('no moulding ' + prof); const s = q.size || 1, B = { slot: 'trim', x0: 0, x1: this.W, ...q, y, prof: s === 1 ? P : P.map(([a, b]) => [a * s, b * s]), id: 0 }; if (this.gaps?.some(g => y < (g[2] ?? 6) - .1)) { let x = B.x0; for (const [a, b, t] of this.gaps) { if (y >= (t ?? 6) - .1) continue; this.list.push({ ...B, x0: x, x1: Math.min(B.x1, a) }); x = b; } this.list.push({ ...B, x0: x }); } else this.list.push(B); },
   /** Lettering on a flat painted card; index from f.name(i). The ink picks itself to suit the paint. */
