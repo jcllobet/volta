@@ -18,13 +18,13 @@
     { "id": "look",      "beats": 3,  "title": "The pigeon looks up",          "cues": { "freeze": 1, "blink": 1.5, "off": 2 } },
     { "id": "pigeon",    "beats": 10, "title": "Pigeon",                       "cues": { "towers": 2, "eyes": 3, "churro": 5, "drop": 6, "splat": 7, "land": 9 } },
     { "id": "metro",     "beats": 12, "title": "Metro, the yellow line at Urquinaona", "cues": { "tap": 2, "train": 4, "doors": 7, "ride": 8, "beeps": 10, "close": 11 } },
-    { "id": "interview", "beats": 20, "title": "THE INTERVIEW",                "cues": { "cookie": -6, "bite": -4, "stamp": -2 },
+    { "id": "interview", "beats": 24, "title": "THE INTERVIEW",                "cues": { "cookie": -6, "bite": -4, "stamp": -2 },
       "lines": [
-        { "id": "i1", "who": "Marta", "at": 0.6, "most": 2.6,  "words": "One night. Two billion deliveries. Alone?", "how": "Reads the first two parts from the CV, dry; looks up; \"Alone?\" straight to the guest." },
-        { "id": "i2", "who": "Voice", "at": 3.4, "most": 1.0,  "words": "I have help.", "how": "Very deep, warm, unhurried, close to the microphone. A smile one hears. No hint of who it is." },
-        { "id": "i3", "who": "Marta", "at": 4.7, "most": 1.7,  "words": "And a gap. Eleven months.", "how": "Politely catching somebody out." },
-        { "id": "i4", "who": "Voice", "at": 6.6, "most": 0.9,  "words": "Every year.", "how": "As if it were the most normal thing." },
-        { "id": "i5", "who": "Oriol", "at": 7.7, "most": 0.7,  "words": "Weaknesses?", "how": "The standard question, tired and kind, pen in hand." }
+        { "id": "i1", "who": "Marta", "at": 0.6, "most": 3.4,  "words": "One night. Two billion deliveries. Alone?", "how": "Reads the first two parts from the CV, dry; looks up; \"Alone?\" straight to the guest." },
+        { "id": "i2", "who": "Voice", "at": 4.4, "most": 1.35,  "words": "I have help.", "how": "Very deep, warm, unhurried, close to the microphone. A smile one hears. No hint of who it is." },
+        { "id": "i3", "who": "Marta", "at": 6.2, "most": 2.2,  "words": "And a gap. Eleven months.", "how": "Politely catching somebody out." },
+        { "id": "i4", "who": "Voice", "at": 8.65, "most": 0.85,  "words": "Every year.", "how": "As if it were the most normal thing." },
+        { "id": "i5", "who": "Oriol", "at": 9.8, "most": 1.0,  "words": "Weaknesses?", "how": "The standard question, tired and kind, pen in hand." }
       ] },
     { "id": "carmel",    "beats": 5,  "title": "Bunkers del Carmel",           "cues": { "lamps": 0 } },
     { "id": "ramp",      "beats": 5,  "title": "No brakes",                    "cues": { "coat": 4.25, "hush": -1 } },
