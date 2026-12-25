@@ -30,5 +30,5 @@ async function build(P, cut) {
   const late = S.group.children.slice(from).filter(m => m.userData.zone === zone || m.isInstancedMesh); mirror(S, shine[0], [...show, ...late.filter(m => m !== marks)], .2, y); for (const m of shine.slice(1)) mirror(S, m, [], .2, y);
   for (const [z, h] of blocks) for (const [a, b] of [[[xm - .75, z - h], [xm + .75, z - h]], [[xm + .75, z - h], [xm + .75, z + h]], [[xm + .75, z + h], [xm - .75, z + h]], [[xm - .75, z + h], [xm - .75, z - h]]]) F.fence(way, a, b, y, y + 3);
 }
-export function facts(f) { Object.assign(f.parts[0], { bare: true, columns: null, look: build }); }
+export function facts(f) { f.lit = true; Object.assign(f.parts[0], { bare: true, columns: null, look: build }); }
 export async function halls(k, S, below) { const h = S.facts.halls[0], A = S.parts[0]; S.hall = await hall(S, { ...h, P: A, e: -1, D: [], x: 0, z: 0, top: A.y + 11, ceiling: { kind: 'panel', color: '#cfd2d2', size: [120, 120], joint: '#8b8f8f' } }, 8, below); const H8 = S.hall, p = H8?.ports[0]; if (p) S.tour = [...[[4.4, 20], [4.4, -A.half + 5], [p.x, -A.half + 1.6]].map(([x, z]) => A.way.out(x, z)), p.a, p.to, H8.way.out(0, -2)].map(([x, z]) => S.world(x, 0, z)); }
