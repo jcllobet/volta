@@ -1,23 +1,28 @@
-// The small map at the bottom left: a card lying on a table, turned with the rider. The city is copied to a canvas a few times a second; between that the graphics card turns, tilts and moves it. Signs stand upright on a second canvas.
+// The small map at the bottom left: a card lying on a table, turned with the rider. The city is copied to a sheet a few times a second; 30 times a second the sheet is turned, tilted and drawn into the card, strip by strip, with the signs upright on it. One small canvas in the page: a large sheet tilted by the browser itself cost 10 frames a second.
 import { rimOf } from './blips.js';
 import { at } from './ways.js';
-const W = 250, H = 164, TILT = .62, EYE = 420, R = 330, FOOT = H * .72; // CSS pixels: the card, its tilt (radians), the distance of the eye, half the turning sheet, where the rider stands
+const W = 250, H = 164, TILT = .62, EYE = 420, R = 330, FOOT = H * .72, FW = 330, FH = 250, FV = 190; // CSS pixels: the card, its tilt (radians), the distance of the eye, half the turning sheet, where the rider stands; the turned but not yet tilted part of it: width, height, rows ahead of the rider
 
 export class MiniMap {
   constructor(gps) {
-    this.gps = gps; const e = this.el = document.createElement('button'); e.className = 'gps-mini'; e.title = 'City map (M)'; e.setAttribute('aria-label', 'Open the city map'); e.innerHTML = '<div class="gps-sheet"><canvas></canvas></div><canvas class="gps-signs"></canvas>';
-    this.d = Math.min(2, Math.max(1, devicePixelRatio || 1)); this.sheet = e.querySelector('.gps-sheet canvas'); this.signs = e.lastChild; this.sheet.width = this.sheet.height = R * 2 * this.d; this.signs.width = W * this.d; this.signs.height = H * this.d; this.g = this.sheet.getContext('2d', { alpha: false }); this.s = this.signs.getContext('2d'); this.k = 1; this.turn = 0; this.at = null; this.names = []; this.text = new Map(); this.t = 0; this.age = 9; this.asked = 0;
-    this.sheet.style.width = this.sheet.style.height = R * 2 + 'px'; this.sheet.style.left = W / 2 - R + 'px'; this.sheet.style.top = FOOT - R + 'px'; e.firstChild.style.perspective = EYE + 'px'; e.firstChild.style.perspectiveOrigin = `${W / 2}px ${FOOT}px`;
+    this.gps = gps; const e = this.el = document.createElement('button'); e.className = 'gps-mini'; e.title = 'City map (M)'; e.setAttribute('aria-label', 'Open the city map'); e.innerHTML = '<canvas class="gps-signs"></canvas>';
+    this.d = Math.min(2, Math.max(1, devicePixelRatio || 1)); this.sheet = document.createElement('canvas'); this.flat = document.createElement('canvas'); this.flat.width = FW * this.d; this.flat.height = FH * this.d; this.f = this.flat.getContext('2d', { alpha: false }); this.wait = 0; this.odd = false; this.signs = e.lastChild; this.sheet.width = this.sheet.height = R * 2 * this.d; this.signs.width = W * this.d; this.signs.height = H * this.d; this.g = this.sheet.getContext('2d', { alpha: false }); this.s = this.signs.getContext('2d'); this.k = 1; this.turn = 0; this.at = null; this.names = []; this.text = new Map(); this.t = 0; this.age = 9; this.asked = 0;
   }
   /** World place to card: turned with the rider, then tilted away from the eye as the browser does it. Gives x, y from the rider's spot, and how large things are there. */
   place(x, z) { const p = this.p, dx = (x - p.x) * this.k, dz = (z - p.z) * this.k, u = dx * this.c + dz * this.n, v = -dx * this.n + dz * this.c, w = EYE / (EYE - v * this.st); return [u * w, v * this.ct * w, w]; }
+  /** The part of the sheet that can be seen, turned to the rider; then row by row onto the card: what lies ahead is farther away and drawn smaller. */
+  tilt(g, yaw, p) {
+    const d = this.d, f = this.f, B = this.at, s = this.k / B.k, a = -yaw, c = Math.cos(a) * s, n = Math.sin(a) * s, mx = (B.x - p.x) * this.k * d, mz = (B.z - p.z) * this.k * d, q = R * d, ca = Math.cos(a), sa = Math.sin(a), x = FW / 2 * d + mx * ca - mz * sa, y = FV * d + mx * sa + mz * ca;
+    f.setTransform(c, n, -n, c, x, y); f.drawImage(this.sheet, -q, -q); g.setTransform(1, 0, 0, 1, 0, 0); const row = v => v * EYE / (this.ct * EYE + v * this.st), step = 2;
+    for (let t = 0; t < H; t += step) { const v0 = row(t - FOOT), v1 = row(Math.min(H, t + step) - FOOT), w = EYE / (EYE - (v0 + v1) / 2 * this.st), u = W / w; g.drawImage(this.flat, (FW - u) / 2 * d, (FV + v0) * d, u * d, (v1 - v0) * d, 0, t * d, W * d, step * d + .5); }
+  }
   update(dt, p, yaw, speed, foot) {
+    this.wait += dt; this.odd = !this.odd; if (this.odd && dt < .03 && this.at) return; dt = this.wait; this.wait = 0;
     const G = this.gps, T = G.tiles, d = this.d, night = G.night; this.t += dt; this.age += dt; this.p = p; const want = foot ? 1.5 : Math.max(.5, 1.2 - Math.abs(speed) * .055); this.k += (want - this.k) * Math.min(1, dt * .9); this.c = Math.cos(yaw); this.n = Math.sin(yaw); this.st = Math.sin(TILT); this.ct = Math.cos(TILT);
     // the sheet
     const A = this.at, off = A ? Math.hypot(p.x - A.x, p.z - A.z) * this.k : 1e9, zoom = A ? this.k / A.k : 1; if (this.age > .24 && (off > 24 || zoom > 1.06 || zoom < .94 || night !== A?.night || A?.way !== G.way || A?.version !== T.version || G.way && this.age > 1) || off > 90) { this.copy(p, night); this.age = 0; }
-    const B = this.at, s = this.k / B.k, mx = (B.x - p.x) * this.k, mz = (B.z - p.z) * this.k; this.sheet.style.transform = `rotateX(${TILT}rad) rotate(${(-yaw).toFixed(4)}rad) translate(${mx.toFixed(2)}px,${mz.toFixed(2)}px) scale(${s.toFixed(4)})`;
     // the signs
-    const g = this.s, X = W / 2 * d, Y = FOOT * d; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W * d, H * d); this.write(g, X, Y, night);
+    const g = this.s, X = W / 2 * d, Y = FOOT * d; g.setTransform(1, 0, 0, 1, 0, 0); this.tilt(g, yaw, p); this.write(g, X, Y, night);
     const L = []; for (const b of G.blips.all.values()) { if (!G.shown(b)) continue; const q = G.blips.at(b); if (!q) continue; if (!b.edge && Math.hypot(q.x - p.x, q.z - p.z) * this.k > R) continue; L.push(b); } L.sort((a, b) => G.top(a) - G.top(b)); const r = Math.round(9.5 * d);
     for (const b of L) { let [x, y, w] = this.place(b.x, b.z); const behind = !(w > 0) || w > 3; if (behind) { const l = Math.hypot(b.x - p.x, b.z - p.z) || 1, a = b.x - p.x, c = b.z - p.z; x = (a * this.c + c * this.n) / l * 999; y = (-a * this.n + c * this.c) / l * 999; } const cy = (H / 2 - FOOT), e = rimOf(x, y - cy, W / 2 - 14, H / 2 - 14); if (e && !b.edge) continue; const [sx, sy] = e ? [e[0], e[1] + cy] : [x, y]; G.blips.draw(g, b, X + sx * d, Y + sy * d, r, { rim: !!e, turn: Math.atan2(sx, -(sy - cy)), night, t: this.t }); }
     // the rider, and north on the rim

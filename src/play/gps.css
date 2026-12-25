@@ -1,7 +1,6 @@
 /* the small map, the next turn, and the big map */
 .gps-box { flex: none; display: flex; flex-direction: column; gap: 8px; width: 250px }
 .gps-mini { position: relative; width: 250px; height: 164px; padding: 0; border: 3px solid var(--paper); box-sizing: content-box; margin: -3px; border-radius: 16px; overflow: hidden; background: #dcd8cc; box-shadow: 0 4px 18px #0007; pointer-events: auto; cursor: pointer; isolation: isolate }
-.gps-sheet { position: absolute; inset: 0; overflow: hidden } .gps-sheet canvas { position: absolute; will-change: transform; backface-visibility: hidden }
 .gps-mini::after { content: ''; position: absolute; inset: 0; border-radius: 13px; pointer-events: none; background: linear-gradient(#ffffff38, #fff0 26%); box-shadow: inset 0 0 14px #0004 }
 .gps-signs { position: absolute; inset: 0; width: 100%; height: 100% }
 .gps-next { display: flex; align-items: center; gap: 11px; background: #14161ae0; border-radius: 14px; padding: 8px 14px 8px 9px; min-height: 40px } .gps-next.off { display: none }
