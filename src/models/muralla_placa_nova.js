@@ -109,7 +109,7 @@ const made = {};
 function weathered(k, name, night, slot = 'stone') {
   name += '-' + slot; if (made[name]) return made[name]; const base = k.materials()[slot], m = made[name] = base.clone(), was = base.onBeforeCompile;
   m.onBeforeCompile = (s, r) => { was?.call(base, s, r); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `{ vec4 a = tri(.045), b = tri(.31); float up = kN.y; vec3 g = diffuseColor.rgb;
-  if (abs(up) < .6) { vec2 z = wallUv(); ${slot === 'stone' ? `float row = floor(z.y / .42), o = z.x / 1.1 + mod(row, 2.) * .5, id = kh(vec3(floor(o), row, 7.)), v = clamp(1.3 - fwidth(z.y) * 3., 0., 1.); g *= 1. + (id - .5) * .22 * v; g = mix(g, g * vec3(1.13, 1.02, .8), step(.8, fract(id * 17.)) * .4 * v); g = mix(g, vec3(dot(g, vec3(.34))) * vec3(1.14, 1.1, .98), step(.9, fract(id * 31.)) * .45 * v);` : ''}
+  if (abs(up) < .6) { vec2 z = wallUv(); ${slot === 'stone' ? `float row = floor(z.y / .42), o = z.x / 1.1 + mod(row, 2.) * .5, id = kh(vec3(floor(o), row, 7.)), v = clamp(1.3 - fwidth(z.y) * 3., 0., 1.); g *= 1. + (id - .5) * .22 * v; g = mix(g, g * vec3(1.1, 1.02, .87), step(.8, fract(id * 17.)) * .4 * v); g = mix(g, vec3(dot(g, vec3(.34))) * vec3(1.14, 1.1, .98), step(.9, fract(id * 31.)) * .45 * v);` : ''}
     float run = texture2D(tNz, vec2(z.x * .55, z.y * .028)).a; g *= 1. - .34 * smoothstep(.5, .78, run) * (.4 + .6 * a.g); }
   g *= mix(vec3(1.), vec3(.55, .53, .5), smoothstep(.45, .95, up) * (.45 + .55 * b.r)); g *= mix(vec3(.8, .79, .8), vec3(1.12, 1.1, 1.05), smoothstep(.25, .72, a.r * .6 + b.g * .4)); diffuseColor.rgb = g; }
 #include <emissivemap_fragment>
@@ -170,7 +170,7 @@ function roman(k, far, path, y0, y1, hexs, { step = .56, d = .16, brick = .1, se
 
 export function build(k, detail) {
   const { box, prism, put } = k, far = detail > 0, M = masonry(k, far), C = classical(k, far, M), { arch, move, flat, sweep, slab, string } = M, { mark, cornice } = C;
-  const P = { stone: [], carved: [], window: [], metal: [] }, S0 = 0xb39d79, S1 = 0xc4b08b, ROM = [0xb9a582, 0xc2ad89, 0xac9775, 0xc6b08a], DARK = 0x1d1916, F = -1.2, TOP = 21.9;
+  const P = { stone: [], carved: [], window: [], metal: [] }, S0 = 0xad9e85, S1 = 0xbeb197, ROM = [0xb4a68c, 0xbdae94, 0xa7987f, 0xc1b195], DARK = 0x1d1916, F = -1.2, TOP = 21.9;
   const add = (slot, g, at = [0, 0, 0], ry = 0) => { const a = [g].flat(5).filter(Boolean); put(a, { at, rot: [0, ry, 0] }); if (slot === 'stone') for (const q of a) P[q.userData.carved ? 'carved' : 'stone'].push(q); else P[slot].push(...a); };
   const face = PLAN.slice(2, 9); add('stone', roman(k, far, PLAN.slice(0, 9), F - .2, 7.2, ROM, { seed: 21, brick: .04 }));
   const holes = [[], [[1.02, 9, .85, 1.9]], [[.8, 15.8, .8, 1.5]], [[.85, 12.2, .8, 1.7]], [[1.2, 7.6, .8, 1.9], [1.2, 16, .8, 1.6]], []];

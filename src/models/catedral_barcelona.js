@@ -111,7 +111,7 @@ const made = {};
 function weathered(k, name, night, slot = 'stone') {
   name += '-' + slot; if (made[name]) return made[name]; const base = k.materials()[slot], m = made[name] = base.clone(), was = base.onBeforeCompile;
   m.onBeforeCompile = (s, r) => { was?.call(base, s, r); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `{ vec4 a = tri(.045), b = tri(.31); float up = kN.y; vec3 g = diffuseColor.rgb;
-  if (abs(up) < .6) { vec2 z = wallUv(); ${slot === 'stone' ? `float row = floor(z.y / .42), o = z.x / 1.1 + mod(row, 2.) * .5, id = kh(vec3(floor(o), row, 7.)), v = clamp(1.3 - fwidth(z.y) * 3., 0., 1.); g *= 1. + (id - .5) * .22 * v; g = mix(g, g * vec3(1.13, 1.02, .8), step(.8, fract(id * 17.)) * .4 * v); g = mix(g, vec3(dot(g, vec3(.34))) * vec3(1.14, 1.1, .98), step(.9, fract(id * 31.)) * .45 * v);` : ''}
+  if (abs(up) < .6) { vec2 z = wallUv(); ${slot === 'stone' ? `float row = floor(z.y / .42), o = z.x / 1.1 + mod(row, 2.) * .5, id = kh(vec3(floor(o), row, 7.)), v = clamp(1.3 - fwidth(z.y) * 3., 0., 1.); g *= 1. + (id - .5) * .22 * v; g = mix(g, g * vec3(1.1, 1.02, .87), step(.8, fract(id * 17.)) * .4 * v); g = mix(g, vec3(dot(g, vec3(.34))) * vec3(1.14, 1.1, .98), step(.9, fract(id * 31.)) * .45 * v);` : ''}
     float run = texture2D(tNz, vec2(z.x * .55, z.y * .028)).a; g *= 1. - .34 * smoothstep(.5, .78, run) * (.4 + .6 * a.g); }
   g *= mix(vec3(1.), vec3(.55, .53, .5), smoothstep(.45, .95, up) * (.45 + .55 * b.r)); g *= mix(vec3(.8, .79, .8), vec3(1.12, 1.1, 1.05), smoothstep(.25, .72, a.r * .6 + b.g * .4)); diffuseColor.rgb = g; }
 #include <emissivemap_fragment>
@@ -133,7 +133,7 @@ export function build(k, detail) {
   const { THREE, box, plate, prism, put, copy, paint, hash } = k, far = detail > 0, PI = Math.PI, M = masonry(k, far);
   const { arch, move, flat, sweep, bar, ring, foil, slab, rod, crocket, knob, finial, pinnacle, gable, jamb, tracery, figure, canopy, corbels, string, parapet, lace } = M;
   const P = { stone: [], carved: [], window: [], timber: [], metal: [], leaf: [] };
-  const S0 = 0xc3b69e, S1 = 0xcfc2aa, S2 = 0xaea088, OLD = 0xb9a582, OLD1 = 0xc8b592, OLD2 = 0xa08d6e, IRON = 0x1d1c1b, BRONZE = 0x3f4b42, TILE = 0x9c6a50, DOOR = 0x4a3222, GLASS = 0x656c70;
+  const S0 = 0xc3b69e, S1 = 0xcfc2aa, S2 = 0xaea088, OLD = 0xb3a68e, OLD1 = 0xc3b69e, OLD2 = 0x9b8e79, IRON = 0x1d1c1b, BRONZE = 0x3f4b42, TILE = 0x9c6a50, DOOR = 0x4a3222, GLASS = 0x656c70;
   const add = (slot, g, at = [0, 0, 0], ry = 0) => { const a = [g].flat(5).filter(Boolean); if (at[0] || at[1] || at[2] || ry) put(a, { at, rot: [0, ry, 0] }); if (slot === 'stone') for (const g of a) P[g.userData.carved ? 'carved' : 'stone'].push(g); else P[slot].push(...a); };
   const both = f => { for (const s of [-1, 1]) f(s); };
   /** a whole window: moulded jambs to the wall face, glass and tracery `deep` behind it, a sloping sill */
