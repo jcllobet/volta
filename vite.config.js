@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { zip } from './tools/zip.mjs';
 import { HOLD } from './tools/hold.mjs';
@@ -13,7 +13,7 @@ const DATA = () => 'data-' + createHash('sha256').update([...prints('public/data
 const START = (app, data) => `(async () => { ${COUNT}
   ${HOLD}
   const at = self.APP = new URL('./assets/${app}.js', document.baseURI).href;
-  if (!self.DecompressionStream) { document.querySelector('.load p').textContent = 'This browser is too old for the ride. Please update it, or try another one.'; return; }
+  if (!self.DecompressionStream) { document.querySelector('.load p[role=status]').textContent = 'This browser is too old for the ride. Please update it, or try another one.'; return; }
   try { const r = await fetch('./assets/${app}.z'); if (!r.ok) throw r.status; const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     for (const n of ['streets', 'parked']) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: './${data}/' + n + '.z' }));
     document.head.append(Object.assign(document.createElement('script'), { type: 'importmap', textContent: JSON.stringify({ imports: { [at]: URL.createObjectURL(new Blob([b], { type: 'text/javascript' })) } }) })); } catch (e) { console.warn('zipped start failed', e); }
@@ -26,11 +26,13 @@ function start(out, data) {
 function freshData() {
   let name, out; const swap = code => code.includes('./data/') ? { code: code.replaceAll('./data/', `./${name}/`), map: null } : null;
   return { name: 'fresh-data', apply: 'build', configResolved(c) { out = c.build.outDir; name = DATA(); }, renderChunk: swap,
-    async closeBundle() { renameSync(`${out}/data`, `${out}/${name}`); const [a, b] = await zip(`${out}/${name}`); console.log(`data: ${(a / 1e6).toFixed(1)} MB zipped to ${(b / 1e6).toFixed(1)} MB`); start(out, name); } };
+    async closeBundle() { if (!existsSync(`${out}/data`)) return; /* the build has failed already: let its own error be seen */ renameSync(`${out}/data`, `${out}/${name}`); const [a, b] = await zip(`${out}/${name}`); console.log(`data: ${(a / 1e6).toFixed(1)} MB zipped to ${(b / 1e6).toFixed(1)} MB`); start(out, name); } };
 }
 // Relative paths, so the build can be hosted from any folder.
 export default defineConfig({
   base: './', server: { port: 5199, strictPort: true }, build: { chunkSizeWarningLimit: 1200, rollupOptions: { output: { entryFileNames: 'assets/app-[hash].js', assetFileNames: 'assets/app-[hash][extname]' } } },
+  // REPO_URL (such as https://github.com/you/barcelona) puts "Open the repository" on the card at the edge of the city; without it the line is left out.
+  define: { __REPO_URL__: JSON.stringify((process.env.REPO_URL || '').trim().replace(/\/+$/, '')) },
   // Link previews need the full web address of the picture. Set SITE_URL (such as https://example.com) when building.
   plugins: [publicCopy(), freshData(), { name: 'plain-tags', enforce: 'post', transformIndexHtml: h => { const site = (process.env.SITE_URL || '').trim().replace(/\/+$/, ''); h = h.replace(/ crossorigin(?=[ >])/g, ''); return site ? h.replace(/(<meta property="og:image" content=")[^"]*"/, `$1${site}/share.jpg"`).replace('</head>', `<meta property="og:url" content="${site}/">\n</head>`) : h; } }],
 });

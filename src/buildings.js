@@ -42,7 +42,7 @@ export class Houses {
   get surface() { return this.T.wall; }
   *add(c) { if (!c.pack.head.own) return; /* open sea */ useNames(c.pack.head.shops, c); this.relief.enter(c); yield* buildHouses(c, this); }
   *remove(c) { this.relief.leave(c); this.book.give(c); forgetNames(c); for (const m of c.houses || []) this.meshes.delete(m); c.houses = c.roofs = null; }
-  update(x, z, high, ms) { followNames(x, z); return this.relief.update(x, z, high, ms); }
+  update(x, z, rise, ms) { followNames(x, z); return this.relief.update(x, z, rise, ms); }
 }
 const names = r => paintNames(r); // out here, or every mesh would keep the whole building site of its cell alive
 function* buildHouses(cell, H) { let undo = null; const pack = cell.pack, S = H.s, skip = new Set(), gid = pack.get('gid'), own = pack.head.own, mine = i => ({ has: j => H.gone[i]?.has(gid[j]) }); skip.open = mine('open'); for (let i = 0; i < own; i++) if (H.gone.has(gid[i])) skip.add(i); for (const i of covered(pack)) skip.add(i);

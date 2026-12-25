@@ -3,6 +3,7 @@ import { hash } from '../data.js';
 import { KERB } from '../ground.js'; import { G } from './mat.js';
 import { Green, noise, TILE } from './grow.js';
 import { WOODS_GROUND, woodUniforms, groundAt, GROUND } from './woods.js';
+import { reachFrom } from '../sticky.js';
 const STEP = .8, REACH = 15, RIM = 42; // one patch every STEP metres; how far the fringe along the edges reaches
 const BLADE = (b, w, dry) => dry ? [.84 * (1 + w), .64 * (1 + w * .6), .52] : [.55 * (1 + w), .49 * (1 + w * .7), .4 * (1 + w * .5)];
 // 0: mown; 1: with daisies; 2: with fallen leaves; 3: longer, in tussocks; 4: one metre of edge, x along it, -z over the path
@@ -32,12 +33,12 @@ export class Lawn {
   *remove(c) { this.parts.delete(c); this.last = null; }
   /** The places for a fringe within r metres, nearest first. */
   rim(x, z, r) { const L = [], C = 12; for (const [q, { P, cells }] of this.parts) if (Math.abs(q.x - x) < 330 && Math.abs(q.z - z) < 330) for (let i = Math.floor((x - r) / C); i <= (x + r) / C; i++) for (let j = Math.floor((z - r) / C); j <= (z + r) / C; j++) { const c = cells.get((i + 2048) * 4096 + j + 2048); if (c) for (let q = c[0]; q < c[0] + c[1]; q++) { const X = (i + P[q * 4] / 65535) * C, Z = (j + P[q * 4 + 1] / 65535) * C, d = Math.hypot(X - x, Z - z); if (d < r) { const h = hash(Math.round(X * 9), Math.round(Z * 9)), t = noise(X * .23, 2, Z * .23) * .55 + noise(X * .9, 7, Z * .9) * .45; if (t > .36) L.push({ x: X, z: Z, y: KERB + .012, yaw: P[q * 4 + 2] / 65535 * 6.283185307, sx: P[q * 4 + 3] / 20000, sy: .35 + (t - .36) * 1.9, tint: .3 + noise(X * .3, 4, Z * .3) * .5, phase: h, d }); } } } return L.sort((a, b) => a.d - b.d); }
-  update(x, z, high) {
-    const i0 = Math.round(x / 2), j0 = Math.round(z / 2); if (this.last && this.last[0] === i0 && this.last[1] === j0 && this.high === high) return;
-    this.last = [i0, j0]; this.high = high; for (const k of this.kinds) k.begin();
-    if (!high) { const n = Math.ceil(REACH / STEP), ci = Math.round(x / STEP), cj = Math.round(z / STEP), o = { y: KERB + .015, sx: 1, sy: 1 }; for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) { if (Math.hypot(i - ci, j - cj) > n) continue; const a = hash(i, j), b = hash(j + 7, i), px = (i + a - .5) * STEP, pz = (j + b - .5) * STEP; if (this.s.surface(px, pz) !== 2 || this.s.surface(px + .7, pz + .7) !== 2 || this.s.surface(px - .7, pz + .7) !== 2 || this.s.surface(px - .7, pz - .7) !== 2 || this.s.surface(px + .7, pz - .7) !== 2) continue; const g = noise(px * .16, 1, pz * .16), v = g > .68 ? 1 : g < .27 ? 2 : a > .3 && noise(px * .5, 6, pz * .5) > .62 ? 3 : 0;
+  update(x, z, rise = 0) {
+    const i0 = Math.round(x / 2), j0 = Math.round(z / 2); if (this.last && this.last[0] === i0 && this.last[1] === j0 && Math.abs(this.last[2] - rise) < 1.5) return;
+    this.last = [i0, j0, rise]; for (const k of this.kinds) k.begin();
+    { const n = Math.ceil(reachFrom(REACH, rise) / STEP), ci = Math.round(x / STEP), cj = Math.round(z / STEP), o = { y: KERB + .015, sx: 1, sy: 1 }; if (n) for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) { if (Math.hypot(i - ci, j - cj) > n) continue; const a = hash(i, j), b = hash(j + 7, i), px = (i + a - .5) * STEP, pz = (j + b - .5) * STEP; if (this.s.surface(px, pz) !== 2 || this.s.surface(px + .7, pz + .7) !== 2 || this.s.surface(px - .7, pz + .7) !== 2 || this.s.surface(px - .7, pz - .7) !== 2 || this.s.surface(px + .7, pz - .7) !== 2) continue; const g = noise(px * .16, 1, pz * .16), v = g > .68 ? 1 : g < .27 ? 2 : a > .3 && noise(px * .5, 6, pz * .5) > .62 ? 3 : 0;
       o.x = px; o.z = pz; o.yaw = b * 6.283; o.tint = .3 + noise(px * .3, 4, pz * .3) * .5; o.phase = a; o.sx = 1 + a * .25; this.kinds[v].add(o, 0, REACH - .5); }
-      const R = G.uFull.value ? RIM : RIM * .35; for (const o of this.rim(x, z, R)) if (!this.kinds[4].add(o, 0, R)) break; }
+      const R = G.uFull.value ? RIM : RIM * .35; if (rise < R) for (const o of this.rim(x, z, R)) if (!this.kinds[4].add(o, 0, R)) break; }
     for (const k of this.kinds) k.end();
   }
   /** Adds dry patches, trodden lines and bare sauló to the lawn material that ground.js made, and turns its gravel into sauló, without touching ground.js. */

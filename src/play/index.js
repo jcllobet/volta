@@ -43,7 +43,7 @@ export class Play {
   where() { this.whereAt = (this.whereAt || 0) - 1; if (this.whereAt < 0) { this.whereAt = 20; const P = this.bike.pos, [fx, fz] = this.bike.fwd(); this.W = this.streets.where(P.x, P.z, fx, fz); } return this.W; }
   /** What is written at the side, ten times a second. */
   write() {
-    const H = this.hud, L = this.lesson.show(), R = this.runs.now; H.teach(this.mode() === 'foot' ? null : L); /* on foot the lesson waits: its card would lie over the signs of the walk */ H.heat(this.heat.stars); H.timer(R ? R.t : null, R ? num(this.runs.points) + ' points' : ''); H.todo(R ? this.runs.board() : L ? null : this.dares.board()); const m = !R && !L && !this.left && this.runs.at(); if (m && !this.hinted) { this.hinted = true; this.ui.hint(`${this.keys.cap('enter')} Run: ${m.name}. Two minutes, ten goals`); } else if (!m && this.hinted) { this.hinted = false; if (/Run: /.test(this.ui.h0 || '')) this.ui.hint(''); }
+    const H = this.hud, L = this.lesson.show(), R = this.runs.now; H.teach(this.mode() === 'foot' ? this.walk?.show() || null : L); /* on foot the lesson of the bike waits, and the walk has a short one of its own (walk.js) */ H.heat(this.heat.stars); H.timer(R ? R.t : null, R ? num(this.runs.points) + ' points' : ''); H.todo(R ? this.runs.board() : L ? null : this.dares.board()); const m = !R && !L && !this.left && this.runs.at(); if (m && !this.hinted) { this.hinted = true; this.ui.hint(`${this.keys.cap('enter')} Run: ${m.name}. Two minutes, ten goals`); } else if (!m && this.hinted) { this.hinted = false; if (/Run: /.test(this.ui.h0 || '')) this.ui.hint(''); }
   }
   /** The bell has been rung (told by src/main.js, whichever key or button it was). */
   rung() { this.lesson.up('bell'); if (!this.lesson.on) this.deeds.bell(); }
@@ -56,7 +56,7 @@ export class Play {
   }
   /** Once a picture: what is written on the screen. */
   frame(dt, seen) { this.cards.update(dt);
-    const t0 = performance.now(), H = this.hud, S = this.score, T = this.tricks; H.riding(seen); if (seen) { H.points(S, dt); H.chain(S); H.balance(['wheelie', 'stoppie', 'grind', 'castell'].includes(T.mode), T.bal, T.mode === 'wheelie' || T.mode === 'stoppie'); this.slow = (this.slow || 0) + dt; if (this.slow > .1) { this.slow = 0; H.hire(this.minutes, this.game.trip.fines || 0, this.day.text); this.write?.(); } } this.costHud = (this.costHud || 0) * .97 + (performance.now() - t0) * .03;
+    const t0 = performance.now(), H = this.hud, S = this.score, T = this.tricks; H.riding(seen); if (seen) { H.points(S, dt); H.chain(S); H.balance(['wheelie', 'stoppie', 'grind', 'castell'].includes(T.mode), T.bal, T.mode === 'wheelie' || T.mode === 'stoppie'); this.slow = (this.slow || 0) + dt; if (this.slow > .1) { this.slow = 0; H.hire(this.minutes, this.game.trip.fines || 0); this.write?.(); } } this.costHud = (this.costHud || 0) * .97 + (performance.now() - t0) * .03;
   }
 }
 export { on, emit };

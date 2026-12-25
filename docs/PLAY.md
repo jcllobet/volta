@@ -10,8 +10,20 @@ Everything is in `src/play/`. `src/main.js` makes one `Play` (index.js), calls `
 | `score.js`, `fare.js` | Sums without pictures. `node tools/play/check.mjs` tests them |
 | `deeds.js`, `heat.js` | Points of the city, and the Guardia Urbana |
 | `runs.js`, `dares.js`, `lesson.js`, `gaps.js` | Goals. All of them count through `Play.count(what, n, max)` |
-| `day.js` | `DAY.speed`: 1 second is 30 of the city. The sun, the meter and the hire go by it |
+| `day.js` | The light: it follows the city's one clock (`src/transit/clock.js`) and the true sun of the day. `DAY.speed`: only for the hire and its meter 1 second is 30 |
 | `bus.js` | Events between this and the street (react, honk, thieves). Not ours: see the list at its top |
+
+## Walking, the edge, and where to
+| File | What |
+|---|---|
+| `walk.js` | Walking as its own way to be in the city, beside bike and pigeon (the switch at the bottom right, `Z`, the first screen). It wraps `foot.js`, which says how she moves: mouse, seats, ways round posts, passers-by, steps by what is underfoot, four small lessons. `go('walk' / 'bike' / 'pigeon')`, `free`: no hire runs |
+| `trip.js` | Metro, FGC and bus on the maps, and the guide along a journey. The journey itself is worked out by `src/transit/journey.js` (rounds over the real timetable, a few milliseconds at a time) |
+| `edge.js`, `expand.js` | The card at the edge of what is built, and the prompt for the next square: `docs/EXPAND.md` |
+| `spawn.js`, `spawn-places.js` | Where to start: twelve places with pictures from the game, a search, any point of the map |
+
+Her bike is sunk below the street during a walk, not hidden: its lamp is one of the scene's lights, and one light less makes every material new (35 s).
+
+`node tools/play/robot.mjs tools/play/<script>`: `walk.mjs` the three ways and seats, `stroll.mjs` long walks along real ways (stuck? smooth?), `edge.mjs` card, prompt, chooser, `edges.mjs` the edge by bike, pigeon and from a station, `trip.mjs` a journey, `spawn-shots.mjs` draws the pictures again. `node tools/play/first-screen.mjs walk`; `node tools/transit/journey.mjs` checks journeys against the timetable.
 
 ## Rules of the points
 Value of a chain = sum of its tricks x how many. Banked .42 s after both wheels are down and nothing else has begun; lost in a fall. The same trick again gives three quarters, never under a fifth. 5,000 points fill the special bar.

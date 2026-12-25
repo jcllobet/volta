@@ -9,6 +9,7 @@ import { HIDDEN } from './hidden.js';
 import { shedAll } from './lean.js';
 import { whole } from './land.js';
 import * as masons from './mason.js';
+import { above } from './sticky.js';
 
 // ---- smaller vertices, because hundreds of models stay in memory
 function slim(g) {
@@ -17,7 +18,7 @@ function slim(g) {
   if (c?.array instanceof Float32Array) { const a = new Uint16Array(c.count * 4); for (let i = 0; i < c.count; i++) { for (let k = 0; k < 3; k++) a[i * 4 + k] = Math.min(65535, Math.max(0, Math.round(c.array[i * 3 + k] * 65535))); a[i * 4 + 3] = 65535; } g.setAttribute('color', new THREE.BufferAttribute(a, 4, true)); }
   for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color', 'aM', 'aGap'].includes(k)) g.deleteAttribute(k); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 }
-function pack(c) { // merge what can be merged, joint by joint
+export function pack(c) { // merge what can be merged, joint by joint
   const by = new Map(), out = []; for (const p of c.list) { if (!FINISH[p.slot]) { if (p.slot !== 'extra') slim(p.geo); out.push(p); continue; } if (!by.has(p.joint)) by.set(p.joint, []); by.get(p.joint).push(p); }
   for (const [joint, L] of by) { let n = 0; for (const p of L) n += p.geo.attributes.position.count; const P = new Float32Array(n * 3), N = new Int8Array(n * 4), C = new Uint16Array(n * 4), A = new Uint8Array(n * 4); let o = 0; for (const p of L) { const g = p.geo, m = g.attributes.position.count, f = FINISH[p.slot], q = g.attributes.normal, k = g.attributes.color; P.set(g.attributes.position.array.subarray(0, m * 3), o * 3); for (let i = 0; i < m; i++) { const j = (o + i) * 4; N[j] = q.getX(i) * 127; N[j + 1] = q.getY(i) * 127; N[j + 2] = q.getZ(i) * 127; C[j] = Math.min(1, k.getX(i)) * 65535; C[j + 1] = Math.min(1, k.getY(i)) * 65535; C[j + 2] = Math.min(1, k.getZ(i)) * 65535; C[j + 3] = 65535; A[j] = f[0] * 255; A[j + 1] = f[1] * 255; A[j + 2] = (f[2] || 0) * 255; A[j + 3] = Math.round((f[3] || 0) * 255); } o += m; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setAttribute('aM', new THREE.BufferAttribute(A, 4, true)); out.push({ joint, slot: 'uber', geo: slim(g), mat: uber() }); }
@@ -58,8 +59,8 @@ export class Fleet {
   leave(L) { for (const q of L) this.grid.take(q, q.x, q.z, q.x, q.z); this.dirty = true; }
   regrid() { this.grid = new Grid(48); for (const q of this.list) this.grid.add(q, q.x, q.z, q.x, q.z); }
   async load() { const [a, b] = await Promise.all([model(this.id, 0), model(this.id, 1)]); if (!a || a === 'later') return null; this.a = new Crowd(this.scene, a, this.o.maxNear); this.b = this.o.maxFar ? new Crowd(this.scene, b && b !== 'later' ? b : a, this.o.maxFar) : null; if (this.o.shadow === false) for (const m of this.a.meshes) m.castShadow = false; if (this.b && this.o.farShadow === false) for (const m of this.b.meshes) m.castShadow = false; this.moving = !!a.animate; this.moves = !!b?.animate; return this; }
-  place(x, z, high = false) {
-    const { near, far, maxNear, maxFar, live } = this.o, n = [], f = []; for (const q of live ? this.list : this.grid.near(x, z, far)) { if (q.gone) continue; const d = q.d = Math.hypot(q.x - x, q.z - z); if (d < near && !high) n.push(q); else if (d < far) f.push(q); }
+  place(x, z, rise = 0) {
+    const { near, far, maxNear, maxFar, live } = this.o, n = [], f = []; for (const q of live ? this.list : this.grid.near(x, z, far)) { if (q.gone) continue; const d = q.d = Math.hypot(q.x - x, q.z - z); if (Math.hypot(d, rise) < near) n.push(q); else if (d < far) f.push(q); }
     if (n.length > maxNear) { n.sort((p, q) => p.d - q.d); f.push(...n.splice(maxNear)); } if (f.length > maxFar) { f.sort((p, q) => p.d - q.d); f.length = maxFar; } this.a.items = n; this.b && (this.b.items = f);
   }
   draw(t) { this.a.pose(t, true); this.b?.pose(t, true); }
@@ -83,11 +84,11 @@ export class World {
   }
   async add(id, list, o) { if (!CAT[id]) return null; const f = await new Fleet(this.scene, id, list, o).load(); if (f) this.fleets.push(f); return f; }
   show(q, on) { if (q.on === on) return; q.on = on; for (const [b, id] of q.ids) b.setVisibleAt(id, on); if (q.far) q.far.visible = on; }
-  update(x, z, t, high, S = {}) {
-    const moved = !this.last || Math.hypot(this.last[0] - x, this.last[1] - z) > 5 || high !== this.high; if (moved) { this.last = [x, z]; this.high = high; }
-    for (const f of this.fleets) { if (f.o.live) continue; if (moved || f.dirty) { f.dirty = false; f.place(x, z, high); f.draw(t); } else f.tick(t); }
+  update(x, z, t, rise = 0, S = {}) {
+    const high = above('landmarks', rise, 88), moved = !this.last || Math.hypot(this.last[0] - x, this.last[1] - z) > 5 || Math.abs(this.last[2] - rise) > 5; if (moved) this.last = [x, z, rise];
+    for (const f of this.fleets) { if (f.o.live) continue; if (moved || f.dirty) { f.dirty = false; f.place(x, z, rise); f.draw(t); } else f.tick(t); }
     let want = null, wd = 1e9; for (const m of this.marks) {
-      const d = m.d = Math.max(0, Math.hypot(m.cx - x, m.cz - z) - m.r), near = d < m.reach && (!high || m.near || m.lazy); if (near && !m.near && d < wd) { wd = d; want = m; } const use = !!m.near && near, s = S[m.id]; if (m.near) m.near.visible = use; this.show(m, !use && (high || d < m.sight));
+      const d = m.d = Math.max(0, Math.hypot(m.cx - x, m.cz - z) - m.r), near = d < m.reach && (!high || m.near || m.lazy); if (near && !m.near && d < wd) { wd = d; want = m; } const use = !!m.near && near, s = S[m.id]; if (m.near) m.near.visible = use; this.show(m, !use && d < m.sight * (1 + rise / 8));
       if (use) m.near.tick(t, s); else if (m.on && m.far) m.far.tick(t, s);
       if (m.near && d > m.reach * 2 + 120) { this.scene.remove(m.near); for (const q of m.near.meshes) { q.geometry.dispose(); } cache.delete(m.id + 0 + false); if (this.lean) scans.clear(); m.near = null; }
     }
