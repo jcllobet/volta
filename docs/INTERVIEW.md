@@ -7,7 +7,8 @@ A job interview is played as a small film: a script of nodes, people at a table,
 | `src/play/interview/scripts/<company>.js` | One interview: people, lines, choices |
 | `src/play/interview/rules.js` | The rules: meters, memory, tasks, verdict; the checker; runs without a picture |
 | `src/play/interview/engine.js` | `play(companyId)`: the whole film from the door to the big words |
-| `room.js`, `sets.js` | The five rooms; street door, stairs, reception, bar, terrace |
+| `room.js`, `sets.js` | The five rooms; street door, reception, bar, terrace |
+| `stairs.js` | The way up: a staircase for each kind of house, the lift, the hallway of the ground floor, the company's door with its plate |
 | `view.js`, `public/data/skyline.json` | The city outside the window: 9,000 real houses as seen from the 22@ (made by `tools/skyline.mjs`) |
 | `actors.js`, `camera.js`, `ui.js`, `score.js` | People, shots and lens, words and choices, sound |
 | `after.js`, `progress.js` | Afterwards: greetings in the street, the bag on the handlebars; what is remembered in the browser |
@@ -21,7 +22,7 @@ A job interview is played as a small film: a script of nodes, people at a table,
     node tools/interview.mjs <script>                 mistakes, dead ends, nodes nobody reaches, share of blind players hired (aim: 25 to 45 %)
     node tools/interview.mjs <script> --read --seed 3 one way through as text; --tone honest,bold prefers those answers
     node tools/interview.mjs <script> --serve         prints an address where you can play it (&from=node begins there)
-    node tools/interview.mjs <script> --shots a,b     photographs nodes into work/interview/<script>/ (--shots all; also title door lift reception bar mate contract passed failed desk; with --dream also roof city)
+    node tools/interview.mjs <script> --shots a,b     photographs nodes into work/interview/<script>/ (--shots all; also title door reception bar mate contract passed failed desk and the way up, see below; with --dream also roof city)
 
 `<script>` is a name in `src/play/interview/scripts/` or a path. Code 1 means something is wrong.
 
@@ -60,7 +61,7 @@ export default {
 | `task` | instead of options, see below |
 | `end: 'hired'` or `'failed'`, `why` | ends the interview there and then, whatever the meters say |
 
-The engine sets flags too: `lift` or `stairs` (how the player came up), `again` (not the first try), `silent` (let a clock run out).
+The engine sets flags too: `lift` or `stairs` (how the player came up; neither on the ground floor), `again` (not the first try), `silent` (let a clock run out).
 
 `needs`: `'flag'`, `'!flag'`, `{ craft: 55 }` (at least), `{ nerve: -40 }` (at most), or a list of these (all). Meters begin at 50 and stay between 0 and 100; steps of 3 to 9 are usual. Hired: the average is `pass.total` or more and no meter is under `pass.floor`.
 
@@ -87,6 +88,20 @@ The engine sets flags too: `lift` or `stairs` (how the player came up), `again` 
 ### Voices
 
 `public/data/voices/int/<company>/<node>.mp3`; words from `says` number k: `<node>.<k>.mp3`; what you say for option k: `<node>-<k>.mp3`. List the names without `.mp3` in `public/data/voices/int/<company>/index.json`. Lines without a file are timed subtitles, and the lips follow the letters.
+
+## The way up
+
+After the bell the film cuts into the house: `up()` in `engine.js` plays `P.film` of `stairs.js`, shot by shot; Space goes to the next one. The script may say `level` (0 = ground floor; else 4), `floor` (what the plate says, "3r 2a", "Àtic 1a"), `house` (`eixample`, `modern`, `factory`, `tower`) and `logo` (address of a picture).
+
+| Level | What is shown | Shots |
+|---|---|---|
+| 0 | hallway, letter boxes, glass door | `hall boxes door light` |
+| 1 to 5 | the stair of the house | `below`, `turn` (level 1) or `landing` (`landing2` from level 4), `above door light` |
+| 6 and more, and every `tower` | lift with a mirror and a display that counts | `mirror count out door light` |
+
+    node tools/interview.mjs example --house factory --level 3 --floor "3r 2a" --logo amenitiz.webp --shots up-below,up-landing-1.5 --to work/interview/stairs
+
+`up-<shot>-<seconds>` is that shot after so many seconds. A shot is `{ F, from, pace, secs, light, shot, look, start }`: `F` are steps for `Actor.climb()`, one foot on each. A foot that is down does not move; `interview-test.mjs` checks that and that no toe goes through a step. The lamps are always the same ones, moved to where the shot is (`P.lit`).
 
 ## In the game
 
