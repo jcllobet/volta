@@ -86,7 +86,7 @@ export function tio(L = .52, R = .235) {
 /** Torro in its flat wooden box, the lid printed. The knot is at the origin. */
 export function turro() {
   const G = new THREE.Group(), w = .62, h = .11, d = .34, print = (W, H2, big) => tex(W, H2, (g) => { g.fillStyle = '#e3bd84'; g.fillRect(0, 0, W, H2); for (let i = 0; i < 90; i++) { g.strokeStyle = `rgba(130,80,36,${.06 + .14 * hash(i, 1)})`; g.lineWidth = 1 + 3 * hash(i, 2); const y = hash(i, 3) * H2; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(W * .3, y + 14 * (hash(i, 4) - .5), W * .6, y - 14 * (hash(i, 5) - .5), W, y); g.stroke(); } g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#8e1019'; if (big) { g.strokeStyle = '#8e1019'; g.lineWidth = 12; g.strokeRect(34, 34, W - 68, H2 - 68); g.lineWidth = 4; g.strokeRect(54, 54, W - 108, H2 - 108); g.font = "700 250px Georgia, serif"; g.fillText('TORRÓ', W / 2, H2 * .43); g.font = "italic 600 100px Georgia, serif"; g.fillText('de Xixona', W / 2, H2 * .74); } else { g.font = '700 120px Georgia, serif'; g.fillText('TORRÓ DE XIXONA', W / 2, H2 / 2 + 6); } }, { once: true });
-  const side = cloth({ map: print(1240, 220), roughness: .7 }), top = cloth({ map: print(1240, 680, true), roughness: .7 }), g = new THREE.BoxGeometry(w, h, d).translate(0, -h / 2, 0); G.add(new THREE.Mesh(g, [side, side, top, top, side, side])); G.add(mesh(merge([new RoundedBoxGeometry(.034, h + .008, d + .008, 2, .002).translate(-w * .36, -h / 2, 0), new RoundedBoxGeometry(.034, h + .008, d + .008, 2, .002).translate(w * .36, -h / 2, 0), bow(.11, 8).translate(w * .36, .002, 0), bow(.11, 5).translate(-w * .36, .002, 0)]), satin(0xc4101c))); return G;
+  const side = cloth({ map: print(1240, 220), roughness: .7 }), top = cloth({ map: print(1240, 680, true), roughness: .7 }), g = new THREE.BoxGeometry(w, h, d).translate(0, -h / 2, 0); G.add(new THREE.Mesh(g, [side, side, top, top, side, side])); G.add(mesh(merge([new RoundedBoxGeometry(.034, h + .008, d + .008, 2, .002).translate(-w * .36, -h / 2, 0), new RoundedBoxGeometry(.034, h + .008, d + .008, 2, .002).translate(w * .36, -h / 2, 0), bow(.062, 8).translate(w * .36, .002, d * .30), bow(.062, 5).translate(-w * .36, .002, -d * .30)]), satin(0xc4101c))); for (const m of G.children) m.position.set(0, -.15, .10); G.add(mesh(fuse([-1, 1].map(e => stick(V(0, 0, 0), V(e * w * .36, -.148, .10), .006, 0xc4101c))), dyed(.7))); return G;
 }
 /** A basket with cava, mandarins and a checked cloth, hung by its handle. */
 export function basket() {
@@ -105,7 +105,7 @@ export function panettone() {
   const L = []; for (const t of [0, Math.PI / 2]) { const p = []; for (let i = 0; i <= 60; i++) { const u = (i / 60 * 2 - 1), s = Math.sign(u), v = Math.abs(u); p.push(v < .55 ? V(Math.sin(v / .55 * 1.62) * R * 1.19 * s, -R * 1.04 + Math.cos(v / .55 * 1.62) * R * 1.13, 0) : V(s * R * lerp(1.17, .99, (v - .55) / .45), -R * 1.08 - (v - .55) / .45 * h, 0)); } L.push(band(p, V(0, 0, 1), .036).rotateY(t + .4)); } L.push(bow(.15, 6).translate(0, .012, 0)); G.add(mesh(merge(L), satin(0xe8b545))); return G;
 }
 /** A child's Bicing: the game's own, small, with a great bow. Hung by saddle and bars. */
-export async function littleBike(s = .5) { const G = new THREE.Group(), b = single(await model('bicing_bike', -2, false)); b.scale.setScalar(s); b.position.set(0, -.98 * s, 0); b.traverse(o => { if (o.isMesh) o.castShadow = false; }); G.add(b); const B = mesh(bow(.17, 2, 6), satin(0xf0bd4a)); B.position.set(0, -.36 * s, .02 * s); G.add(B); b.updateMatrixWorld = function (f) { THREE.Object3D.prototype.updateMatrixWorld.call(this, f); this.traverse(o => { const e = o.matrixWorld.elements; if (o.isMesh && !o.lifted) { e[13] -= H(e[12], e[14]); } }); }; return G; }
+export async function littleBike(s = .5) { const G = new THREE.Group(), b = single(await model('bicing_bike', -2, false)); b.scale.setScalar(s); b.position.set(0, -.98 * s, 0); b.traverse(o => { if (o.isMesh) o.castShadow = false; }); G.add(b); const B = mesh(bow(.17, 2, 6), satin(0xf0bd4a)); B.position.set(0, -.36 * s, .02 * s); G.add(B); { const l = new THREE.PointLight(0xffd9b0, 5, 4, 2); l.position.set(-1.3, .35, -.2); G.add(l); } b.updateMatrixWorld = function (f) { THREE.Object3D.prototype.updateMatrixWorld.call(this, f); this.traverse(o => { const e = o.matrixWorld.elements; if (o.isMesh && !o.lifted) { e[13] -= H(e[12], e[14]); } }); }; return G; }
 /** A parachute of red and white silk over whatever hangs at the origin. */
 export function chute(r = .9, c = [0xc8141f, 0xf7f0e0], up = 1.7) { const G = new THREE.Group(), n = 12, P = [], F = []; for (let i = 0; i < n; i++) { const g = new THREE.SphereGeometry(r, 10, 18, i / n * 6.2832, 6.2832 / n, .06, 1.32), p = g.attributes.position; for (let j = 0; j < p.count; j++) { const a = (j % 11) / 10, k = 1 - .10 * (1 - Math.sin(a * Math.PI)) * (1 - p.getY(j) / r); p.setXYZ(j, p.getX(j) * k, p.getY(j) * .74, p.getZ(j) * k); } g.computeVertexNormals(); P.push(tint(g.translate(0, up, 0), c[i % c.length])); const t = i / n * 6.2832, e = V(-Math.cos(t) * Math.sin(1.38) * r * .9, up + Math.cos(1.38) * r * .74, Math.sin(t) * Math.sin(1.38) * r * .9); F.push(stick(V(0, .04, 0), e, .005, 0xefe6d2)); } G.add(mesh(fuse(P), dyed(.6)), mesh(fuse(F), dyed(.7))); return G; }
 
@@ -136,21 +136,20 @@ const RED = 0xc4101c, GOLD = 0xeab23c, CREAM = 0xf6ecd6, GREEN = 0x0f6a43;
 const P = (...a) => () => parcel(...a);
 const KITS = {
   '2a': () => [
-    { s: .82, make: P(.52, .40, .44, 'stars', GOLD), tilt: [.10, .5, .20], dip: .10 },
-    { s: 1.62, make: P(.40, .56, .40, 'snow', CREAM), tilt: [-.10, -.35, -.16], dip: .12 },
-    { s: 2.44, make: P(.62, .34, .48, 'gold', RED), tilt: [.16, .3, .22], dip: .13 },
-    { s: 3.24, make: P(.50, .44, .50, 'candy', GREEN, { round: 1, under: 'dots' }), tilt: [-.06, .2, -.20], dip: .12 },
-    { s: 4.02, make: P(.46, .50, .46, 'tartan', GOLD), tilt: [.12, .55, .14], dip: .13 },
-    { s: 4.84, make: P(.60, .38, .44, 'mosaic', CREAM), tilt: [-.08, -.25, -.20], dip: .13 },
-    { s: 5.62, make: P(.42, .50, .42, 'dots', RED), tilt: [.10, .4, .18], dip: .12 },
-    { s: 6.38, make: P(.50, .36, .40, 'kraft', RED), tilt: [-.10, .2, -.12], dip: .10 }],
+    { s: 0.90, k: 1.24, make: P(.52, .40, .44, 'stars', GOLD), tilt: [.10, .5, .20], dip: .10 },
+    { s: 1.78, k: 1.24, make: P(.40, .56, .40, 'snow', CREAM), tilt: [-.10, -.35, -.16], dip: .12 },
+    { s: 2.68, k: 1.24, make: P(.62, .34, .48, 'gold', RED), tilt: [.16, .3, .22], dip: .13 },
+    { s: 3.56, k: 1.24, make: P(.50, .44, .50, 'candy', GREEN, { round: 1, under: 'dots' }), tilt: [-.06, .2, -.20], dip: .12 },
+    { s: 4.42, k: 1.24, make: P(.46, .50, .46, 'tartan', GOLD), tilt: [.12, .55, .14], dip: .13 },
+    { s: 5.32, k: 1.24, make: P(.60, .38, .44, 'mosaic', CREAM), tilt: [-.08, -.25, -.20], dip: .13 },
+    { s: 6.18, k: 1.24, make: P(.42, .50, .42, 'dots', RED), tilt: [.10, .4, .18], dip: .12 }],
   '2b': () => [
     { s: 1.62, reins: [.52, 2.40], along: 1, make: () => tio(), k: 1.2, tilt: [0, .98, -.06], nose: [.72, .16, .22], neck: [.19, .10, .245], tail: [-.52, .02, 0] },
     { s: 2.86, make: P(.50, .42, .44, 'dots', RED), tilt: [.08, -.4, -.16], dip: .10 },
-    { s: 3.64, make: turro, k: 1.2, tilt: [.70, -Math.PI / 2 + .12, .10], dip: .08 },
+    { s: 3.64, make: turro, k: 1.2, tilt: [.82, -Math.PI / 2 + .12, .08], dip: .08 },
     { s: 4.38, make: basket, k: 1.08, tilt: [.05, -1.2, .10], dip: .12 },
     { s: 5.06, make: panettone, k: 1.18, tilt: [-.08, .2, -.13], dip: .10 },
-    { s: 5.85, make: () => littleBike(.56), tilt: [.10, -.25, -.10], dip: .10 }],
+    { s: 5.88, make: () => littleBike(.64), tilt: [.12, .30, -.08], dip: .10 }],
   /** hundreds of metres: as many as fit, larger the farther they are */
   '2c': async (LEN, grow, o) => {
     const K = [P(.52, .40, .44, 'stars', GOLD), P(.40, .56, .40, 'snow', CREAM), P(.62, .34, .48, 'gold', RED), P(.50, .44, .50, 'candy', GREEN, { round: 1, under: 'dots' }), P(.46, .50, .46, 'tartan', GOLD), P(.60, .38, .44, 'mosaic', CREAM), P(.42, .50, .42, 'dots', RED), P(.50, .36, .40, 'kraft', RED), () => cracker(.9, .15, 'candy', GOLD)].map(f => f()), L = [], copy = i => () => K[i % K.length].clone();
