@@ -249,7 +249,7 @@ for k, (m, p) in enumerate(((57, -.7), (64, .6), (61, -.2), (69, .8), (57, -.5),
 
 # ---------- places for voices. words: (id, who, words, how, seconds it needs)
 SAID = next(s for s in CUT['shots'] if s['id'] == 'interview')['lines']  # who says what and when: one table for sound, lips (tools/film/mouths.py) and subtitles
-found = lambda id: next((f for f in (os.path.join(VOX, id + e) for e in ('.wav', '.mp3')) if os.path.exists(f)), None)
+found = lambda id: next((f for f in (os.path.join(VOX, id + e) for e in ('.wav', '.mp3', '.stand-in.wav')) if os.path.exists(f)), None)
 PLACE = [dict(id=l['id'], who=l['who'], words=l['words'], how=l['how'], shot='interview', at=T('interview') + l['at'], most=l['most'], needs=len(C.clip(found(l['id']))) / SR if found(l['id']) else l['most']) for l in SAID]
 AT = {p['id']: p['at'] for p in PLACE}
 def says(id, who, words, how, shot, at, most, **k): PLACE.append(dict(id=id, who=who, words=words, how=how, shot=shot, at=at, most=most, needs=most, **k)); AT[id] = at

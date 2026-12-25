@@ -3,9 +3,9 @@
     uv run --with numpy tools/film/mouths.py
 
 Lines and their times stand in tools/score2.cut.json ("lines" of a shot). A recording at work/film2/voices/<id>.wav or .mp3 is measured;
-until there is one, the Mac's own voice reads the line as a stand-in. Writes public/data/film-voices.json: { id: { secs, loud: [0..1, ...], from } }.
+until there is one, the Mac's own voice reads the line as a stand-in, kept as <id>.stand-in.wav so that tools/score2.py plays what the lips follow. Writes public/data/film-voices.json: { id: { secs, loud: [0..1, ...], from } }.
 """
-import json, os, subprocess, tempfile
+import json, os, subprocess, tempfile, wave
 import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 VOICES = os.path.join(ROOT, 'work', 'film2', 'voices')
@@ -36,6 +36,10 @@ def spoken(line, folder):
         x = trimmed(samples(path))
         if len(x) / RATE <= line['most']:
             break
+    os.makedirs(VOICES, exist_ok=True)
+    with wave.open(os.path.join(VOICES, line['id'] + '.stand-in.wav'), 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
+        w.writeframes((x / np.abs(x).max() * 26000).astype('<i2').tobytes())
     return x, 'stand-in'
 
 
