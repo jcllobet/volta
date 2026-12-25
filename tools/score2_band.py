@@ -49,7 +49,7 @@ def string(f, d, low, high, at=.18, width=.0006, noise=.05, corner=3000):
     for _ in range(40):
         a = (lo + hi) / 2; h = (1 - a) / np.sqrt(1 - 2 * a * np.cos(w) + a * a); lo, hi = (a, hi) if h > want else (lo, a)
     a = min((lo + hi) / 2, 1 - 1 / (period * .5)); k = max(4, int(width * SR)); p = np.hanning(k + 2)[1:-1]; p = p / p.sum() ** .5; p += noise * hiss(k) * p; lag = max(1, int(at * period)); e = np.zeros(k + lag + 1); e[:k] += p; e[lag:lag + k] -= p
-    n = int(d * SR); y = _string(n, period, g, a, e); m = min(n, 480); y[-m:] *= np.linspace(1, 0, m); return y / np.sqrt(np.mean(y[:7200] ** 2)) * .25  # equally strong at every pitch
+    n = int(round(d * SR)); y = _string(n, period, g, a, e); m = min(n, 480); y[-m:] *= np.linspace(1, 0, m); return y / np.sqrt(np.mean(y[:7200] ** 2)) * .25  # equally strong at every pitch
 
 def body(f0, seed, n=9000):
     """The answer of a wooden box: a few known low modes, then many close ones, with the broad hill near the bridge. Left and right stand a little apart."""

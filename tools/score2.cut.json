@@ -1,0 +1,23 @@
+{
+  "about": "The cut of the second film. beat: seconds. Each shot: length in beats, title, and cues in beats from its start (a negative cue counts from its end). tools/score2.py follows every number here.",
+  "beat": 0.6,
+  "shots": [
+    { "id": "sea",       "beats": 10, "title": "Dawn over the sea",            "cues": { "gull": 1.3, "grid": 6 } },
+    { "id": "sagrada",   "beats": 4,  "title": "Sagrada Familia",              "cues": { "cross": -1 } },
+    { "id": "batllo",    "beats": 3,  "title": "Casa Batllo",                  "cues": { "zoom": 0 } },
+    { "id": "glories",   "beats": 3,  "title": "Torre Glories, Encants",       "cues": { "scales": 1 } },
+    { "id": "guell",     "beats": 4,  "title": "Park Guell",                   "cues": {} },
+    { "id": "spire",     "beats": 3,  "title": "The spire from above",         "cues": { "spire": 0 } },
+    { "id": "fall",      "beats": 5,  "title": "The fall",                     "cues": { "stop": 3, "lock": 4 } },
+    { "id": "rambla",    "beats": 8,  "title": "La Rambla",                    "cues": { "shout": 0.9, "horn": 3.5, "thief": 4, "down": 6, "meter": 7 } },
+    { "id": "arc",       "beats": 4,  "title": "Wheelie, Arc de Triomf",       "cues": { "up": 0 } },
+    { "id": "macba",     "beats": 4,  "title": "360 at the MACBA",             "cues": { "slow": 1, "board": 2 } },
+    { "id": "look",      "beats": 3,  "title": "The pigeon looks up",          "cues": { "freeze": 1, "blink": 1.5, "off": 2 } },
+    { "id": "pigeon",    "beats": 10, "title": "Pigeon",                       "cues": { "towers": 2, "eyes": 3, "churro": 5, "drop": 6, "splat": 7, "land": 9 } },
+    { "id": "interview", "beats": 20, "title": "THE INTERVIEW",                "cues": { "cookie": -4, "bite": -3.25, "stamp": -1.5 } },
+    { "id": "carmel",    "beats": 5,  "title": "Bunkers del Carmel",           "cues": { "lamps": 0 } },
+    { "id": "ramp",      "beats": 5,  "title": "No brakes",                    "cues": { "coat": 2.5, "hush": -1 } },
+    { "id": "moon",      "beats": 8,  "title": "The moon: SANTA",              "cues": { "wave": 5 } },
+    { "id": "bonnadal",  "beats": 14, "title": "Bon Nadal",                    "cues": { "write": 0, "title": 10 } }
+  ]
+}
