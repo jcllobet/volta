@@ -6,7 +6,7 @@ Everything is in `src/play/`. `src/main.js` makes one `Play` (index.js), calls `
 |---|---|
 | `tricks.js` | The bike on one wheel, in the air, on an edge, on its side. One method for each: ground, air, wheelie, stoppie, grind, castell, down |
 | `poses.js` | The body in each trick, from outside (`poser`, called by `hero.js`) and through her own eyes (`Own`) |
-| `course.js`, `spots.js` | Kerbs, benches, and what was set down by hand: 22 ramps, ledges and steps, 14 gaps, 6 runs. `streets.height` knows them |
+| `course.js`, `spots.js` | Kerbs, benches, and what was set down by hand: 34 ramps, ledges and steps, 14 gaps, 11 runs (five in Sants, Gràcia, Sant Andreu, Carmel and at the Fòrum). Walls and paving are known only where cells stand, so each is settled when the rider comes near. `streets.height` knows them |
 | `score.js`, `fare.js` | Sums without pictures. `node tools/play/check.mjs` tests them |
 | `deeds.js`, `heat.js` | Points of the city, and the Guardia Urbana |
 | `runs.js`, `dares.js`, `lesson.js`, `gaps.js` | Goals. All of them count through `Play.count(what, n, max)` |

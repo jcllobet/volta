@@ -1,7 +1,7 @@
 // Dares that come up by themselves in free riding. Leave them alone and they go away.
 import { project } from '../data.js'; import { on, emit } from './bus.js'; import { km } from './hud.js';
 const at = (lat, lon, r) => { const [x, z] = project(lat, lon); return P => Math.hypot(P.x - x, P.z - z) < r; }, inn = re => (P, G) => re.test(G.street);
-const CATALUNYA = at(41.3870, 2.1700, 70), SAGRADA = at(41.4036, 2.1744, 260), BISBE = at(41.38328, 2.17644, 90), GRACIA = at(41.40066, 2.15677, 60), TIBIDABO = at(41.4225, 2.1187, 450), PASSEIG = inn(/^Passeig de Gràcia$/), ARAGO = inn(/^Carrer d'Aragó|^Carrer d’Aragó/), RAMBLA = inn(/^La Rambla|^Rambla d/), EIX = (P, G) => /Eixample/i.test(G.hood);
+const CATALUNYA = at(41.3870, 2.1700, 70), SAGRADA = at(41.4036, 2.1744, 260), BISBE = at(41.38328, 2.17644, 90), GRACIA = at(41.40066, 2.15677, 60), TIBIDABO = at(41.4225, 2.1187, 450), PASSEIG = inn(/^Passeig de Gràcia$/), ARAGO = inn(/^Carrer d'Aragó|^Carrer d’Aragó/), RAMBLA = inn(/^La Rambla|^Rambla d/), CARMEL = at(41.4190, 2.1590, 420), SANTS = inn(/^Carrer de Sants$|^Carrer de la Creu Coberta$/), ANDREU = inn(/^Carrer Gran de Sant Andreu$/), EIX = (P, G) => /Eixample/i.test(G.hood);
 /** when: may it come up here? k, n: what is counted and how much; max: the longest counts, not the sum; stop: events that end it; secs: time to do it in */
 export const DARES = [
   { id: 'pigeons', name: 'Colomaire', text: 'Scatter 50 pigeons in Plaça de Catalunya', when: CATALUNYA, k: 'pigeons', n: 50, pts: 500, gift: 'livery:pigeon' },
@@ -19,6 +19,9 @@ export const DARES = [
   { id: 'bisbe', name: 'Under the bishop', text: 'Pont del Bisbe on the back wheel', when: BISBE, k: 'gap:bisbe', n: 1, pts: 900 },
   { id: 'near', name: 'De poc, de poc!', text: 'Five near misses in 90 seconds', after: 'nearmiss', k: 'nearmiss', n: 5, secs: 90, pts: 800 },
   { id: 'long', name: 'Llarga i maca', text: 'One combo of 8 tricks', when: RAMBLA, k: 'tricks', n: 8, max: true, pts: 1200, gift: 'livery:sardana' },
+  { id: 'carmel', name: 'All downhill from here', text: '500 m of Carmel without braking', when: CARMEL, k: 'nobrake', n: 500, brake: true, pts: 900, unit: 'm' },
+  { id: 'sants', name: 'The longest shop window', text: 'Four near misses in 90 seconds on Carrer de Sants', when: SANTS, k: 'nearmiss', n: 4, secs: 90, pts: 700 },
+  { id: 'andreu', name: 'Main street, one wheel', text: 'A wheelie of 60 m in Sant Andreu', when: ANDREU, k: 'wheelie', n: 60, max: true, pts: 900, unit: 'm' },
   { id: 'escape', name: 'No em pillaràs', text: 'Shake off the Guardia Urbana', event: 'chase', k: 'escaped', n: 1, stop: ['fined'], pts: 600 },
 ];
 export class Dares {
