@@ -53,6 +53,15 @@ Listed in `special/list.js`: `whole` builds everything itself, `more` adds to wh
 - Zones: `S.floors.in('p0')` before a room and its floors, `S.floors.link(a, b)` for each doorway. Names begin with p (platform), h (hall), e (way to the street); a passage from hall to platform is h0s0. Only rooms at most three doors away are drawn, and walls count only in the zone she is in.
 - See it: `below.enter({ station: '<id>' })`. `kit/testhall.js` is a small one to copy from, `tools/transit/core.mjs` drives her through it.
 
+## Buses: `src/transit/buses.js`, `busride.js`, `bus/`
+- `ways.json`, made by `tools/ways.py`: the way of every line as a chain of our own streets. It names streets by number, so run it again whenever `streets.json` or the timetable is made anew.
+- `G.buses.v`: every bus about. `v.run` its trip, `v.route` its way, `v.late` seconds behind the timetable (less than nothing: early), `v.at` the stop it stands at, `v.open` its doors. The traffic drives them; buses of chance no longer exist. A bus beyond our streets follows the line of the timetable by itself (`rails`).
+- Who is over 55 s off is put right only where `hid()` says that nobody sees it: behind the eye, or beyond 225 m. No bus leaves a stop before its time, unless somebody waits behind it.
+- After a jump of the clock of 45 s or more all buses are set down anew; the one she is in drives on, its trip moved by the same time.
+- Within 44 m a bus gets an inside (`bus/real.js`, at most three). Its glass is the painted one of the far bus and clears between 35 and 15 m (`veil` in `src/models/tmb_bus.js`), so that nobody sees the change.
+- Aboard, she is no obstacle for the traffic, her bus is never dropped, and one that stands in a knot of cars squeezes out of it after 12 s.
+- Tests: `node tools/transit/buses.mjs drive | look | stops | inside | ride | far | kinds | edge | perf`.
+
 ## The card: `src/transit/card.js`
 A T-mobilitat card in her hand. `await tap(reader)`: the hand lifts the card to the reader, one beep, green light, glass opens. No money, no balance, no way to fail. TMB: in only; the way out opens by itself. FGC: in and out. Bus: the reader beside the driver. `emit('tap', { op, station | line })`.
 
