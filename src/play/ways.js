@@ -2,7 +2,7 @@
 //   bike, obey:      keeps one-way streets, likes bike lanes and quiet streets, goes round steep climbs when that is not much longer
 //   bike, shortest:  the fewest metres; only the ring roads stay taboo
 //   foot:            every street both ways, best where no cars are
-const WIDE = 64, key = (i, j) => (i + 4096) * 8192 + j + 4096, TAU = Math.PI * 2, wrap = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; };
+const WIDE = 64, key = (i, j) => (i + 4096) * 8192 + j + 4096, TAU = Math.PI * 2; export const wrap = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; };
 /** Metres a second: by bike on the flat, on foot. */
 export const PACE = { bike: 4.3, foot: 1.35 };
 
@@ -41,7 +41,7 @@ export class Ways {
     const A = this.nearest(from[0], from[1], 40, mode), B = this.nearest(to[0], to[1], 40, mode); if (!A || !B) return null; const N = this.n * 2, D = this.D ??= new Float64Array(N), P = this.P ??= new Int32Array(N); D.fill(Infinity); P.fill(-1);
     const H = [], push = (f, s) => { let i = H.length; H.push(null); while (i) { const p = i - 1 >> 1; if (H[p][0] <= f) break; H[i] = H[p]; i = p; } H[i] = [f, s]; }, pop = () => { const r = H[0], l = H.pop(); if (H.length) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1][0] < H[c][0]) c++; if (H[c][0] >= l[0]) break; H[i] = H[c]; i = c; } H[i] = l; } return r; };
     const hill = mode === 'obey' ? 9 : mode === 'foot' ? 5 : 0, low = mode === 'obey' ? .74 : mode === 'foot' ? .92 : 1, cost = (s, m) => m * this.toll(s, mode) + this.up[s] * hill * m / (this.len[s >> 1] || 1), guess = s => { const e = s >> 1, m = (s & 1 ? this.at[e] : this.at[e + 1] - 1) * 2; return Math.hypot(this.xy[m] - B.x, this.xy[m + 1] - B.z) * low; };
-    let best = Infinity, last = -1, same = -1; const against = s => heading === undefined ? 0 : Math.abs(wrap(this.course(A, s) - heading)) > 1.9 ? 30 : 0;
+    let best = Infinity, last = -1, same = -1; const wrong = s => mode === 'obey' && s & 1 && this.one[s >> 1] && !(this.lane[s >> 1] & 2) ? 160 : 0, against = s => wrong(s) + (heading === undefined ? 0 : Math.abs(wrap(this.course(A, s) - heading)) > 1.9 ? 70 : 0);
     for (const d of [0, 1]) { const s = A.e * 2 + d, rest = d ? A.s : this.len[A.e] - A.s, c = against(s); if (B.e === A.e && (d ? B.s <= A.s : B.s >= A.s)) { const q = c + cost(s, Math.abs(B.s - A.s)); if (q < best) { best = q; same = s; } } D[s] = c + cost(s, rest); push(D[s] + guess(s), s); }
     while (H.length) {
       const [f, s] = pop(), g = D[s]; if (f >= best) break; if (f > g + guess(s) + 1e-6) continue; const e = s >> 1, v = s & 1 ? this.a[e] : this.b[e], end = this.dirs[s * 2 + 1], alone = this.first[v + 1] - this.first[v] === 1;
