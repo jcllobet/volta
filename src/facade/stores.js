@@ -9,7 +9,7 @@ const PAVE = .12, NEAR = 84, FAR = 210, LIST = Object.values(STORES), at = {};
 export const stats = { placed: [], built: 0 };
 const note = q => { if (!stats.placed.some(p => p[0] === q[0] && p[1] === q[1] && p[2] === q[2])) stats.placed.push(q); }; // a cell may come back
 /** The fixed places of all stores: { m, x, z, nx, nz }. A third number after lat, lon is the compass direction the front faces. */
-let spots; const places = () => spots ??= LIST.flatMap(m => (m.meta.at || []).map(([lat, lon, face]) => { const [x, z] = project(lat, lon), a = face * Math.PI / 180; return { m, x, z, nx: face === undefined ? 0 : Math.sin(a), nz: face === undefined ? 0 : -Math.cos(a) }; }));
+let spots; const places = () => spots ??= LIST.filter(m => m.meta.on !== 'landmark').flatMap(m => (m.meta.at || []).map(([lat, lon, face]) => { const [x, z] = project(lat, lon), a = face * Math.PI / 180; return { m, x, z, nx: face === undefined ? 0 : Math.sin(a), nz: face === undefined ? 0 : -Math.cos(a) }; }));
 const NAMED = LIST.filter(m => !m.meta.at && m.meta.names?.length);
 /** The store with this shop name that may stand anywhere. */
 export const storeOf = name => name ? NAMED.find(m => m.meta.names.some(r => r.test(name))) : undefined;
@@ -59,12 +59,15 @@ export async function raise(s, detail, pause) {
 function fill(k, r, s) { const w = s.b - s.a, P = r.parts ||= {}, L = [], l = w / 2 - s.off - s.W / 2, q = w / 2 + s.off - s.W / 2; if (l > .02) L.push(k.box(l, s.H + PAVE, .4, s.wall, -(s.W + l) / 2, (s.H - PAVE) / 2, .2)); if (q > .02) L.push(k.box(q, s.H + PAVE, .4, s.wall, (s.W + q) / 2, (s.H - PAVE) / 2, .2)); if (L.length) P.plain = [P.plain, L].flat(3).filter(Boolean); }
 const shed = g => { for (const m of g.children) m.geometry.dispose(); };
 
+/** Stores that stand before a landmark model: at their place as it is, no wall is taken away. */
+function standing(known) { const L = LIST.filter(m => m.meta.on === 'landmark').flatMap(m => m.meta.at.map(([lat, lon, face], i) => { const [x, z] = project(lat, lon), a = face * Math.PI / 180, W = m.meta.width[1]; return { m, a: 0, b: W, W, H: m.meta.height, x, z, nx: Math.sin(a), nz: -Math.cos(a), off: 0, seed: i + 1, group: [null, null], d: 1e9 }; })); known.push(...L); for (const s of L) note([s.m.meta.id, Math.round(s.x), Math.round(s.z), s.W, s.H]); return L; }
+
 /** The stores near the rider. Relief owns one and tells it which squares are near; sites hang on the squares (c.S). */
 export class Stores {
   constructor(scene) { this.group = new THREE.Group(); this.group.name = 'stores'; scene.add(this.group); this.on = new Set(); this.busy = false; this.tris = 0; this.known = []; }
   /** squares: those near by, or none when the rider is up in the air. */
   update(squares, x, z) {
-    const now = new Set(); let next = null; this.tris = 0; for (const c of squares) for (const s of c.S || []) { s.d = Math.hypot(s.x - x, s.z - z) - s.W / 2; if (s.d < FAR + 20) now.add(s); }
+    const now = new Set(); let next = null; this.tris = 0; for (const c of [...squares, { S: this.free ??= standing(this.known) }]) for (const s of c.S || []) { s.d = Math.hypot(s.x - x, s.z - z) - s.W / 2; if (s.d < FAR + 20) now.add(s); }
     for (const s of this.on) if (!now.has(s)) { this.drop(s, 0); this.drop(s, 1); s.gone = true; } this.on = now;
     for (const s of now) { s.gone = false; const k = s.d < NEAR + 10 && !s.group[0] ? 0 : s.d > NEAR - 14 && !s.group[1] ? 1 : -1; if (k >= 0 && (!next || s.d < next[0].d)) next = [s, k]; if (s.d > NEAR + 40) this.drop(s, 0); const [a, b] = s.group, A = a && (s.d < NEAR || !b); if (a) a.visible = A; if (b) b.visible = !A; this.tris += A ? a.tris : b?.tris || 0; }
     if (next && !this.busy) { const [s, k] = next; this.busy = true; raise(s, k, () => new Promise(r => setTimeout(r))).then(g => { if (s.gone || s.group[k]) shed(g); else { s.group[k] = g; g.visible = false; this.group.add(g); } }).catch(e => { console.error(`store ${s.m.meta.id}: ${e.message}`); s.group[k] = Object.assign(new THREE.Group(), { tris: 0 }); }).finally(() => { this.busy = false; }); }
