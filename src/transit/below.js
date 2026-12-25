@@ -3,9 +3,9 @@
 //   mouth    the eye is under the ground but may look up through the opening: first the street, then this world over it, which covers everything but the opening
 //   below    only this world is drawn
 import * as THREE from 'three'; import { U, clamp, lerp } from '../data.js'; import { L } from '../light/chunks.js'; import { LOOK } from '../light/finish.js'; import { H } from '../land.js'; import { sunMap } from '../lean.js';
-import { emit } from '../play/bus.js'; import { COMMON } from './kit/surface.js'; import { Entrances, seen } from './entrance.js';
+import { emit } from '../play/bus.js'; import { COMMON } from './kit/surface.js'; import { breath } from './kit/shape.js'; import { Entrances, seen } from './entrance.js';
 
-const EXPOSURE = 1.15, INSIDE = { con: 1.6, sat: 1.08, cool: .35, warm: .12, bloom: .05, key: .33 };
+const EXPOSURE = 1.3, INSIDE = { con: 1.5, sat: .98, cool: .3, warm: .1, bloom: .05, key: .43 };
 const soft = (v, a, b) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 export class Below {
@@ -23,10 +23,13 @@ export class Below {
   // ---- stations
   /** Loads and builds a station beside the game; resolves with { id, floors, group, mouths } when it can be walked. */
   need(id) { let s = this.stations.get(id); if (!s) { this.stations.set(id, s = this.build(id)); s.catch(e => { console.error('station ' + id, e); this.stations.delete(id); }); } return s; }
-  async build(id) { const kit = await import('./kit/index.js'), S = await kit.build(id, this); S.group.updateMatrixWorld(true); await this.ready(S.group); this.scene.add(S.group); this.mouths.push(...S.mouths || []); S.live = true; this.here.add(S); S.enter?.(); emit('station', { id, on: true }); return S; }
-  drop(id) { const s = this.stations.get(id); if (!s) return; this.stations.delete(id); s.then(S => { S.live = false; this.here.delete(S); S.exit?.(); this.scene.remove(S.group); this.mouths = this.mouths.filter(m => !S.mouths?.includes(m)); S.dispose(); emit('station', { id, on: false }); }); }
+  async build(id) { const kit = await import('./kit/index.js'), S = await kit.build(id, this); S.group.updateMatrixWorld(true); await this.ready(S.group); await this.ship(S); this.scene.add(S.group); this.mouths.push(...S.mouths || []); S.live = true; this.here.add(S); if (S.lifts?.length) this.lifts?.add(S); S.enter?.(); emit('station', { id, on: true }); return S; }
+  drop(id) { const s = this.stations.get(id); if (!s) return; this.stations.delete(id); s.then(S => { S.live = false; this.here.delete(S); this.lifts?.drop(S); S.exit?.(); this.scene.remove(S.group); this.mouths = this.mouths.filter(m => !S.mouths?.includes(m)); S.dispose(); emit('station', { id, on: false }); }); }
   /** Shaders are made before anything is seen, and shapes go to the graphics card a few at a time. */
-  async ready(o) { const { renderer: r, camera, finish } = this.G, t = r.getRenderTarget(); r.setRenderTarget(finish.rt); const p = r.compileAsync(o, camera, this.scene); r.setRenderTarget(t); await p; }
+  async ready(o) { const { renderer: r, camera, finish } = this.G, L = [], P = []; o.traverse(q => q.isMesh && L.push(q)); for (const q of L) { const t = r.getRenderTarget(); r.setRenderTarget(finish.rt); P.push(r.compileAsync(q, camera, this.scene)); r.setRenderTarget(t); await breath(); } await Promise.all(P); }
+
+  /** To the graphics card one shape at a time, or the first step down the stairs would send them all at once. */
+  async ship(S) { const r = this.G.renderer, T = this.speck ??= new THREE.WebGLRenderTarget(1, 1), one = this.one ??= Object.assign(new THREE.Scene(), { matrixAutoUpdate: false }), q = this.flat ??= new THREE.Mesh(undefined, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })), L = []; await S.sheet?.seal(); await breath(); q.frustumCulled = false; one.add(q); for (const m of [S.sheet?.map, ...(S.screens || []).map(q => q.scr.map)]) if (m) { r.initTexture(m); await breath(); } S.group.traverse(o => o.isMesh && L.push(o)); for (const o of L) { q.geometry = o.geometry; const t = r.getRenderTarget(), a = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setRenderTarget(T); r.render(one, this.flatCam); r.setRenderTarget(t); r.shadowMap.autoUpdate = a; await breath(); } }
 
   // ---- in and out
   /** Straight to a place under the ground, without the way down: spawning, tests. entrance: { station } or { floors, x, z, y, yaw }. */
@@ -52,7 +55,7 @@ export class Below {
   /** Takes the place of finish.render in src/main.js. */
   render(finish, scene, camera, ex, dt = .016) {
     const F = this.foot, eye = camera.position.y + (F.deep ? F.lift : H(camera.position.x, camera.position.z)), near = this.near = this.mouth(camera), deep = F.deep, on = deep && near && F.floor === near.S.floors && near.S.floors.now === near.zone; let mode = 'street';
-    if (deep) mode = on ? eye > near.top - .02 ? 'street' : seen(near, camera, eye) ? 'mouth' : 'below' : F.car?.open ? 'street' : 'below';
+    if (deep) mode = on ? eye > near.top - .02 ? 'street' : seen(near, camera, eye) ? 'mouth' : 'below' : F.car?.outside ? 'street' : 'below';
     this.mode = mode; const top = near ? near.top : H(camera.position.x, camera.position.z); this.depth = mode === 'street' ? 0 : on ? soft(top - eye, 0, 3.2) : 1; this.rooms(mode); const home = mode === 'street' ? this.street : this.scene; if (this.hero.parent !== home) home.add(this.hero);
     for (const p of this.parts) p.frame?.(dt, camera); COMMON.uTime.value = U.uTime.value; COMMON.uSky.value.copy(L.lSky.value).multiplyScalar(.75).addScaledVector(L.lSunC.value, .035); this.blobs(); if (this.quick) this.quick(mode);
     if (mode === 'street') { this.open(F.on ? near : null); finish.render(scene, camera, ex); for (const p of this.parts) p.after?.(dt, camera); return; } this.open(null);
