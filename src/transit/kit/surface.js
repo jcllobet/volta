@@ -98,9 +98,10 @@ void main() {
   if (kind == 23) S *= 1.6;
   vec3 tm = mix((uBox[0].xyz - vP) / r, (uBox[1].xyz - vP) / r, step(0., r)); float hit = min(tm.x, min(tm.y, tm.z)); vec3 hp = vP + r * hit; vec3 env = mix(r.y > 0. ? uRoom[0] : uRoom[2], uRoom[1] * mix(.6, 1., smoothstep(uBox[0].y, uBox[0].y + 1.2, hp.y)), smoothstep(.6, 2.2, tm.y / max(min(tm.x, tm.z), .01))); /* no line where the mirrored ceiling meets the wall */
   if (sheet > .5 || (metal < .5 && kind == 0 && B.w > .95 && abs(n.y) < .5)) { float far2 = min(hit, 30.); vec3 b3 = vP + r * far2; float u = sheet > .5 ? dot(b3, grain) + 40. : dot(b3.xz, vec2(.8, .6)), band = ns(vec2(u * .34 + uSeed, 3.)) * .65 + ns(vec2(u * .95, 8.)) * .35, lit2 = smoothstep(.22, .75, band); env *= mix(.35, 1.75, lit2) * mix(.75, 1.15, smoothstep(-.5, .6, r.y)) * mix(vec3(1.05, 1., .9), vec3(.94, 1.01, 1.04), smoothstep(.35, .65, ns(b3.xz * .21 + 5.))); } // what stands about in the room, dark and bright, slides over the steel as one walks
+  if (kind == 23 && n.y > .7) { vec2 q = normalize(r.xz + 1e-4), b4 = hp.xz * .3; float band = ns(vec2(dot(b4, vec2(-q.y, q.x)) * 1.3 + uSeed, 5.)) * .6 + ns(b4 * 1.7 + 9.) * .4; env *= mix(.45, 1.9, smoothstep(.25, .72, band)); } // polished stone: walls and doorways stand in it as long soft streaks towards the eye
   vec3 day = vec3(0.); if (uDay[1].w > 0.) { vec3 d = uDay[0].xyz - vP; d.xz -= clamp(d.xz, -uDay[1].xy, uDay[1].xy) * .7; float l2 = dot(d, d), l = sqrt(l2), ar = 4. * uDay[1].x * uDay[1].y, up = clamp(d.y / l, 0., 1.); day = uSky * ar * up * max(dot(n, d / l) * .8 + .2, 0.) / (3.14159 * l2 + ar * .8); }
   E += uAmb * (.75 - .25 * n.y); vec3 lit = c * (E + day) * nook;
-  vec3 f0 = metal > .5 ? c * .85 : vec3(.04), spec = f0 + (1. - f0) * F * mix(.25, n.y > .7 ? .6 : .9, gloss); if (kind == 23) spec *= 1.7; vec3 o = metal > .5 ? c * (E + day) * (sheet > .5 ? .13 : .22) * nook : lit * (1. - spec);
+  vec3 f0 = metal > .5 ? c * .85 : vec3(.04), spec = f0 + (1. - f0) * F * mix(.25, n.y > .7 ? .6 : .9, gloss); if (kind == 23) spec *= 2.15; vec3 o = metal > .5 ? c * (E + day) * (sheet > .5 ? .13 : .22) * nook : lit * (1. - spec);
   o += spec * (S + (env + day * .5) * mix(.35, 1., gloss)) * mix(nook, 1., .4) * (metal > .5 ? 1. : smoothstep(.0, .25, gloss));
 #ifdef MAPPED
   o = mix(o, c * glow, step(.01, glow));
