@@ -178,7 +178,7 @@ AIR.put(C.babble(2 * B, 10, bright=1500), T(i, eyes + 1), .35); AIR.put(C.snatch
 if 'metro' in SH:
     i = 'metro'; n = L(i); tap_, train, doors, ride, beeps, close = (cue(i, k) for k in ('tap', 'train', 'doors', 'ride', 'beeps', 'close')); d = lambda a, b: (b - a) * B
     under = lambda x, f=420: shape(x, both(hp(30), lp(f)))  # what the ceiling lets through
-    hit(i, 0, 45, .9); [bass(i, k * .5, m, .4, .85) for k, m in enumerate((45, 43, 41, 40))]; [pz(i, k * .5 + .25, m, .6) for k, m in enumerate((69, 67, 65, 64))]; beat(i, 0, tap_, .6, .5); ST.put(C.steps(d(0, tap_), 5.2, .9), T(i, 0), 1.2)
+    hit(i, 0, 45, .9); [bass(i, k * .5, m, .4, .85) for k, m in enumerate((45, 43, 41, 40))]; [pz(i, k * .5 + .25, m, .6) for k, m in enumerate((69, 67, 65, 64))]; beat(i, 0, tap_, .6, .5); ST.put(C.steps(d(0, tap_), 1 / .3, .9), T(i, 0), 1.2)
     for k in range(int((close - tap_) * 2)):  # the same drum, one storey up: dull, and slowly farther
         b = tap_ + k / 2; FAR.put(under(np.stack([kick(.7)] * 2) if kick(.7).ndim == 1 else kick(.7), 260), T(i, b), (.9 if k % 2 == 0 else .5) * (1 - .5 * k / 18)); k % 2 and FAR.put(under(np.stack([tap(.6)] * 2) if tap(.6).ndim == 1 else tap(.6), 700), T(i, b), .5)
     AIR.put(C.beep(), T(i, tap_, 0), 1.4, .15); ST.put(C.whoosh(.35, .5), T(i, tap_ + .5), .9); ST.put(C.plank(.5, 150), T(i, tap_ + 1), .6); AIR.put(C.babble(d(tap_, ride), 9, bright=1200), T(i, tap_), .30)
