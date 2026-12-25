@@ -26,6 +26,8 @@ Buildings become turned boxes with a height and a kind; rows of like houses join
 
 **Landmarks that have a model of their own** (`spare` in `horizon-marks.js`, by the model's id) are drawn here only while the city does not draw the model: `marks.leave(id, gone)`, asked each frame by `main.js`.
 
+No plain box stands where a landmark does: `main.js` hands over `footprints()` of `src/world.js`, the outlines of all their `covers`.
+
 **Things on the roofs of the ride area.** `furnish()` in `src/buildings.js` sets out parapet copings, chimney pots, plant screens, air handlers, stair heads, tanks, rooflights, terraces, panels, green roofs, set-back storeys and dormers as plain numbers (`scene.userData.roofs`, 512 m tiles, biggest first). Here they become instanced boxes, kinds 9 to 20 of the roof material, uploaded with the other tiles and drawn only above 20 m: they cost nothing on the street. What a flat roof is covered with is drawn by the roof part of `src/facade/shader.js`.
 
 **How it stays cheap.** One worker builds; the game only uploads, 4 ms a frame, and shows each piece once with nothing in it so that it is on the graphics card before it is needed. Roofs are instanced boxes in tiles, biggest first, so far tiles draw only the start of their list. Ground colour comes from two maps: 3 m a dot near by, 9 m beyond. One 4096 shadow picture serves the whole ring and is taken again only when the sun moves.

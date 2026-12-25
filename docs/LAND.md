@@ -28,6 +28,10 @@ A stage of its own (an interview) calls `asleep(true)`: flat ground for everythi
 
 **On the processor.** `H(x, z)`; `lift(camera)` and `lower()` round everything that is drawn (Finish.render does it) or that casts a ray; `strike(origin, direction)` for a click on the ground; `under(camera)` for labels. Lamps need `+ H`. Culling knows the land. `whole(group)` for one thing in several pieces. Vehicles (`kind: 'vehicle'`) stand on the slope with their axles, `stance()`.
 
+**The pigeon** flies in the flat town as well. `src/pigeon/world.js` gives it houses, fronts and landmarks as they look from there (true height less the ground under each point); `hold()` in `src/pigeon/index.js` lets the land come up to bird and camera smoothly, through `camera.userData.hold`, which `under()` obeys. The bird itself is `based()`: one height for all its feathers.
+
+**Stores** (`src/facade/stores.js`) are bent when they are built: the front follows the pavement as the wall beside it does, the floor inside is level.
+
 **Houses** stand level on the height of the street at the front door. Below 3.4 m their walls and mouldings are drawn out or pressed together so that doors and shops meet the pavement all along (`settle()` in `src/facade/shader.js`), and the wall goes down into the ground on the low side.
 
 **The bike.** `CRUISE`, `SPRINT`, `POWER`, `DRAG` in `src/bike.js`: 20 km/h on the flat, 12 up 10 in 100, brakes needed downhill. Gold times in `src/game.js` (`PAR`) go by that speed.
