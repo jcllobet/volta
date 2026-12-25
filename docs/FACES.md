@@ -43,7 +43,7 @@ Hair writes alpha -1 into the picture: the sign for `src/light/finish.js` to lea
 - **Skin**: colour 2048, relief 1024 (tilt, roughness, open light), painted in the base's uv; pores from the tile in `src/hero/wet.js`. Red light creeps furthest into the shade, ears glow with light behind them (`thin`), as on the lead character.
 - **Eyes**: a ball with a cornea; the iris lies behind it and is seen through it bent, so it has depth from the side. Shade from the lid follows the lid.
 - **Hair**: ribbons that turn to the eye. Each shows some five hairs of its own, each hair with its own end. They are grown in guides that lie on the skull (without the ears), others follow the nearest guide.
-- **Clothes and hands**: the crowd's baker with a 1024 picture and 17,000 triangles, the head taken away (`out.split`).
+- **Clothes and hands**: the crowd's baker with a 1024 picture and up to 18,500 triangles, the head taken away (`out.split`), and the waist of the trousers cut away under the shirt.
 
 ## Real people
 
@@ -51,7 +51,7 @@ Rules: work/briefs3/common3.md, in short: a friendly likeness as in a good caric
 
 ## Measures
 
-A person has about 33,000 triangles in body, head, mouth and eyes, and 33,000 to 152,000 in hair (`detail` takes them down). Two people side by side, moving and talking, full HD on the Mac: 3.2 ms a frame. A file is 1.6 to 2.7 MB, most of it hair and movements.
+A person has about 34,000 triangles in body, head and mouth, 5,000 in the eyes, and 33,000 to 152,000 in hair (`detail` takes them down). Two people side by side, moving and talking, full HD on the Mac: 3.2 ms a frame. A file is 1.6 to 2.7 MB, most of it hair and movements.
 
 ## Still unlike
 
@@ -63,7 +63,7 @@ Seen beside the press pictures, front and three quarters:
 | Bernat Farrero | beard, short hair, smile | only one small picture found; hair too dark |
 | Evan Floden | hair, brows, moles, stubble | face a little too narrow, hair wilder than his |
 | Paolo Di Tommaso | cropped grey hair, tuft, lines | face a little too full, tuft too long |
-| André Bastié | jaw, hair | his shirt is a dense print of many colours, ours has yellow flowers on lilac |
+| André Bastié | jaw, hair | his shirt is a dense print of many colours, ours has small yellow flowers on purple |
 | Marc Assens | glasses, hair, stubble | jaw too broad |
 | Alexandre Guinefolleau | hair, nose, open white shirt | hair stands off too far at the sides |
 | Emmanuelle Guinefolleau | hair and its two colours | wears a blouse and trousers instead of the wrap dress; small picture |
@@ -76,4 +76,4 @@ Seen beside the press pictures, front and three quarters:
 | Dmytro Voloshyn | hair, beard, ears | hair a little too yellow in strong light |
 | Avi Meir | beard, brows, short hair | made from the writers' words alone: no public picture could be opened |
 
-For all of them: thin hairs flicker a little beyond 3 m; the neck of open shirts shows a darker inner edge; watches, bracelets, belts and lanyards are not made.
+For all of them: thin hairs flicker a little beyond 3 m; the neck of open shirts shows a darker inner edge; watches, bracelets, belts and lanyards are not made; seated, a long coat (Aina) lets the thighs through. Which of the two on the Happy Scribe picture is André and which is Marc rests on the order of names in its caption alone.
