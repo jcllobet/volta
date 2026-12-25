@@ -3,6 +3,7 @@
 // Bodies, clothes and the way they walk are those of the street (src/people/); here is one more crowd of a few of them for the world below.
 import { Crowd, loadBody } from '../people/crowd.js'; import { CAST, palette, looks } from '../people/cast.js'; import { things } from '../people/things.js'; import { solve, stride } from '../people/pose.js';
 import { H } from '../land.js'; import { weekday, dayAfter } from './clock.js'; 
+import { lull } from '../firsts.js';
 const WHO = ['office_man', 'dress_woman', 'student_f', 'student_m', 'hijab_woman', 'old_man', 'polo_man', 'linen_woman', 'shopper_woman'], MAX = 340, PACE = 1.25;
 const mix = (a, b) => { let h = Math.imul(a ^ b * 2654435761, 2246822519); h ^= h >>> 13; h = Math.imul(h, 3266489917); return (h ^ h >>> 16) >>> 0; }, U = (a, b) => mix(a, b) / 4294967296, seedOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 const bell = (x, m, w) => Math.exp(-(((x - m) / w) ** 2));
@@ -17,7 +18,7 @@ function holder(seed, q, i, fill) { let at = -Math.floor(U(seed, q.j * 64) * 7),
 
 export class Aboard {
   constructor(trains) { this.trains = trains; this.G = trains.G; this.on = new Map(); this.free = []; }
-  async start() { const B = []; for (const id of WHO) { const b = await loadBody(id); b.id = id; B.push(b); await new Promise(r => setTimeout(r, 30)); } this.B = B; const C = this.C = new Crowd(B, things().filter(t => t.id === 'phone'), MAX); C.frustumCulled = false; this.free = Array.from({ length: MAX }, (_, i) => MAX - 1 - i); this.trains.below.scene.add(C); C.under && this.trains.below.scene.add(C.under); await this.trains.below.ready(C); this.ok = true; return this; }
+  async start() { const B = []; for (const id of WHO) { const b = await loadBody(id); b.id = id; B.push(b); await new Promise(r => setTimeout(r, 30)); await lull(); } this.B = B; const C = this.C = new Crowd(B, things().filter(t => t.id === 'phone'), MAX); C.frustumCulled = false; this.free = Array.from({ length: MAX }, (_, i) => MAX - 1 - i); this.trains.below.scene.add(C); C.under && this.trains.below.scene.add(C.under); await this.trains.below.ready(C); this.ok = true; return this; }
   /** Somebody at a place, for this picture. */
   put(key, seed, x, y, z, yaw, v, sit, d) {
     let p = this.on.get(key); if (!p) { const row = this.free.pop(); if (row === undefined) return; const b = this.B[seed % this.B.length], C = CAST[b.id], h = k => U(seed, 700 + k), n = looks(b.id); p = { row, b, ph: h(1), scale: .955 + h(2) * .09, wide: .97 + h(3) * .07, seed: h(4) * 10, t: h(5) * 50, go: 0, tick: seed & 3, s: { ph: 0, v: 0, go: 0, t: 0, seed: h(4) * 10, scale: 1, gait: (C.gait || 1) * (.94 + h(6) * .12), stoop: C.stoop || 0, sway: 1, L: null, R: null, lean: 0, look: 0, nod: 0, twist: 0, sip: 0, tilt: 0, run: 0, sit: 0, eye: 0, eyeUp: 0, up: 1, gest: 0, skew: 0 }, fresh: 1 }; p.phone = h(7) < .5; p.s.scale = p.scale; this.C.colours(row, palette(b.id, Math.floor(h(8) * n), seed % 997)); this.on.set(key, p); }

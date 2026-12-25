@@ -1,21 +1,13 @@
 // Whatever will be seen soon is drawn once beforehand where nobody sees it: into a picture of a few points, of the same kind as the real one, a few things a frame. Only a true drawing makes all that a graphics card wants to have ready (shapes, pictures, bindings, its own version of the shader); left to the first sight of a thing it holds up that frame.
 //   ready(scene, L, breath)   for what is built below: stations, trains, tunnels
 //   tick()                    for the street, while only the world below is drawn: the city goes on being built over her head, and all of it would come at once in the first frame in which she sees daylight
-import * as THREE from 'three'; import { L as LIGHT } from '../light/chunks.js';
-const NEAR = 420, MS = 3, LAYER = 7; // metres round her; milliseconds a frame; the layer on which the small camera sees
+import * as THREE from 'three'; import { lull } from '../firsts.js';
+const NEAR = 420, MS = 3; // metres round her; milliseconds a frame
 
 export class Above {
-  constructor(G) { this.G = G; this.drawn = new WeakSet(); this.made = new WeakMap(); this.list = []; this.i = 0; this.at = 0; this.cam = new THREE.PerspectiveCamera(60, 1, .1, 4000); this.cam.layers.set(LAYER); this.lit = new Set(); }
-  /** A small picture like the one the world is drawn into. */
-  get spot() { const f = this.G.finish.rt; if (this.small?.samples !== f.samples) { this.small?.dispose(); this.small = new THREE.WebGLRenderTarget(4, 4, { type: f.texture.type, samples: f.samples, depthBuffer: true, stencilBuffer: true }); this.small.depthTexture = new THREE.DepthTexture(4, 4, f.depthTexture.type); this.small.depthTexture.format = f.depthTexture.format; } return this.small; }
-  /** Draws these objects of a scene once, and nothing else of it. */
-  draw(scene, L) {
-    const { renderer: r } = this.G, t = r.getRenderTarget(), s = r.shadowMap, a = s.autoUpdate, n = s.needsUpdate, m = scene.matrixWorldAutoUpdate, was = L.map(o => [o.frustumCulled, o.visible, o.layers.mask]); if (!this.lit.has(scene)) { this.lit.add(scene); scene.traverse(o => o.isLight && o.layers.enable(LAYER)); }
-    // a shadow map that was never drawn has no picture on the card, and then the card refuses to draw whoever reads it: nothing would be made ready
-    if (!this.shaded?.has(scene)) { (this.shaded ??= new Set()).add(scene); scene.traverse(o => o.isLight && o.shadow?.map && r.initRenderTarget(o.shadow.map)); } const far = LIGHT.lFar.value, late = !r.properties.get(far).__webglTexture && far !== this.pale; if (late) LIGHT.lFar.value = this.pale ??= Object.assign(new THREE.DepthTexture(1, 1, THREE.UnsignedShortType), { compareFunction: THREE.LessEqualCompare, needsUpdate: true });
-    for (const o of L) { o.frustumCulled = false; o.visible = true; o.layers.enable(LAYER); } s.autoUpdate = s.needsUpdate = scene.matrixWorldAutoUpdate = false; r.setRenderTarget(this.spot);
-    try { r.render(scene, this.cam); } finally { if (late) LIGHT.lFar.value = far; r.setRenderTarget(t); s.autoUpdate = a; s.needsUpdate = n; scene.matrixWorldAutoUpdate = m; L.forEach((o, i) => { [o.frustumCulled, o.visible, o.layers.mask] = was[i]; }); }
-  }
+  constructor(G, scene) { this.G = G; G.firsts.scenes.add(scene); this.drawn = new WeakSet(); this.made = new WeakMap(); this.list = []; this.i = 0; this.at = 0; }
+  /** Draws these objects of a scene once in secret, and nothing else of it: src/firsts.js. */
+  draw(scene, L) { this.G.firsts.draw(scene, L); }
   /** The shaders of an object, made beside the game; a promise, or null when they stand. */
   shaders(o, scene) {
     const { renderer: r, camera, finish } = this.G; let wait = null; for (const m of [].concat(o.material)) { const kind = m.uuid + !!o.isInstancedMesh + !!o.instanceColor; let K = this.made.get(m); if (!K) this.made.set(m, K = new Map()); let q = K.get(kind); if (q === undefined) { const t = r.getRenderTarget(); r.setRenderTarget(finish.rt); q = r.compileAsync(o, camera, scene).then(() => K.set(kind, null), () => K.set(kind, null)); r.setRenderTarget(t); K.set(kind, q); } if (q) wait = q; } return wait;
@@ -24,7 +16,7 @@ export class Above {
   picture(o) { const r = this.G.renderer; for (const m of [].concat(o.material)) for (const v of [...Object.values(m), ...Object.values(m.uniforms || {}).map(u => u?.value)]) if (v?.isTexture && !v.isRenderTargetTexture && v.image && v.version > 0 && r.properties.get(v).__version !== v.version) { r.initTexture(v); return true; } return false; }
 
   async ready(scene, o, breath) {
-    const L = [], P = []; o.traverse(q => q.isMesh && L.push(q)); for (const q of L) { P.push(this.shaders(q, scene)); await breath(); } await Promise.all(P);
+    const L = []; o.traverse(q => q.isMesh && L.push(q)); await this.G.firsts.ready(o, scene); await lull();
     const box = new THREE.Group(), home = o.parent; if (!home) { box.visible = false; box.add(o); scene.add(box); } for (const q of L) { do await breath(); while (this.picture(q)); if (!q.geometry) continue; const chain = []; q.traverseAncestors(a => { if (!a.visible) { chain.push(a); a.visible = true; } }); try { this.draw(scene, [q]); this.drawn.add(q); } finally { for (const a of chain) a.visible = false; } } if (!home) { box.remove(o); scene.remove(box); }
   }
   /** Once for every picture in which the street is not drawn. */

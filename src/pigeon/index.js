@@ -1,4 +1,4 @@
-// The other point of view: from the pigeon on her tray. Joins bird, flight, camera, model, world and switch to the game; main.js calls it in a few places.
+// The other point of view: a pigeon that takes off from her tray; while one rides there is none. Joins bird, flight, camera, model, world and switch to the game; main.js calls it in a few places.
 import * as THREE from 'three';
 import './mischief.js';
 import { bird, held, stick, press, parts, emit, on, FEET } from './bird.js';
@@ -43,7 +43,7 @@ export class Pigeon {
   turn() { this.go(bird.on ? 'bike' : 'pigeon'); }
   cam0() { const c = this.camera; return { p: c.position.clone(), q: c.quaternion.clone(), f: c.fov }; }
   leave() {
-    this.sound.bell(); this.traffic.people.bell(this.bike.pos.x, this.bike.pos.z); this.bike.hero?.bell(); bird.on = true; bird.t = 0; this.stood = null; this.wait = 0; bird.view = 0; this.swap.set(true); this.onTray(); const f = this.flight; f.rest = 0; this.model.watch = [Math.PI * .8, .5]; this.wait = .34; this.fly = { t: 0, d: OVER, from: this.cam0() }; this.view.reset(); this.view.a = bird.yaw; this.was = this.bike.view; emit('pigeon', { on: true }); for (const p of parts) p.turn?.(true); this.solid.look(bird.pos.x, bird.pos.z); if (!this.told) { this.told = true; this.ui.hint('<kbd>W</kbd> flap, <kbd>A</kbd> <kbd>D</kbd> bank, <kbd>Shift</kbd> dive, <kbd>S</kbd> brake and land, <kbd>Tab</kbd> back to the bike', 9000); }
+    this.sound.bell(); this.traffic.people.bell(this.bike.pos.x, this.bike.pos.z); this.bike.hero?.bell(); bird.on = true; bird.t = 0; this.stood = null; this.wait = 0; bird.view = 0; this.swap.set(true); this.onTray(); const f = this.flight; f.rest = 0; this.model.watch = [Math.PI * .8, .5]; this.wait = .34; this.fly = { t: 0, d: OVER, from: this.cam0() }; this.view.reset(); this.view.a = bird.yaw; emit('pigeon', { on: true }); for (const p of parts) p.turn?.(true); this.solid.look(bird.pos.x, bird.pos.z); if (!this.told) { this.told = true; this.ui.hint('<kbd>W</kbd> flap, <kbd>A</kbd> <kbd>D</kbd> bank, <kbd>Shift</kbd> dive, <kbd>S</kbd> brake and land, <kbd>Tab</kbd> back to the bike', 9000); }
   }
   back() { this.arrive?.(this.bike.pos.x, this.bike.pos.z); bird.on = false; this.swap.set(false); for (const k in held) held[k] = false; stick.x = stick.y = 0; this.fly = { t: 0, d: Math.min(2.6, OVER + this.camera.position.distanceTo(this.bike.pos) / 160), from: this.cam0(), home: true }; this.traffic.people.B0 = null; emit('pigeon', { on: false }); for (const p of parts) p.turn?.(false); }
   /** The bike rolls to the nearest street under the bird, and one is on it again. */
@@ -60,11 +60,10 @@ export class Pigeon {
   }
   /** Runs after the bike's own camera: puts the camera where the bird has it, and draws the bird. */
   draw(dt) {
-    const b = bird, m = this.model, cam = this.camera, ride = this.mode() === 'ride'; if (!b.on && this.bike.root.visible) { this.onTray(); this.flight.fold = this.flight.fan = this.flight.flap = this.flight.brake = 0; } if (!b.on) { this.flight.rest += dt; m.watch = null; } m.show(this.mode() !== 'aloft'); const lift = this.hold(dt); b.pos.y += lift; m.pose(dt, b, this.flight, this.t); b.pos.y -= lift; this.view.head = m.head; if (m.head) m.head.y -= lift;
+    const b = bird, m = this.model, cam = this.camera, ride = this.mode() === 'ride'; if (!b.on && this.bike.root.visible) { this.onTray(); this.flight.fold = this.flight.fan = this.flight.flap = this.flight.brake = 0; } if (!b.on) { this.flight.rest += dt; m.watch = null; } m.show(this.mode() !== 'aloft' && (b.on || !!this.fly)); /* on the bike there is none: the switch calls it */ const lift = this.hold(dt); b.pos.y += lift; m.pose(dt, b, this.flight, this.t); b.pos.y -= lift; this.view.head = m.head; if (m.head) m.head.y -= lift;
     if (b.on && (ride || this.mode() === 'photo')) { const f = cam.fov; this.view.put(cam, ride ? dt : 0); if (!ride) { cam.fov = f; cam.updateProjectionMatrix(); } } const inside = b.on && b.view === 1 && !this.fly; m.through(inside); if (inside !== this.vivid) { this.vivid = inside; this.canvas.style.filter = inside ? 'saturate(1.24) contrast(1.03)' : ''; }
     const F = this.fly; if (F) { F.t += dt / F.d; if (F.t >= 1) this.fly = null; else { const k = soft(clamp(F.t, 0, 1)), q = cam.quaternion.clone(), p = Z.copy(cam.position); cam.position.lerpVectors(F.from.p, p, k); cam.position.y += Math.sin(Math.PI * k) * (F.home ? .5 : .7); cam.quaternion.slerpQuaternions(F.from.q, q, k); cam.fov = F.from.f + (cam.fov - F.from.f) * k; cam.updateProjectionMatrix(); } }
-    // the rider is only seen from outside: not while the camera is still in her head, or already back in it
-    if (this.was === 0) { const p = this.bike.pos, out = Math.hypot(cam.position.x - p.x, cam.position.y - this.bike.y - 1.6, cam.position.z - p.z) > 1.9 ? 1 : 0; if (b.on || this.fly) { if (this.bike.view !== out) this.bike.setView(out); } else { if (this.bike.view) this.bike.setView(0); this.was = undefined; } } LEAVES.uPart.value = damp(LEAVES.uPart.value, b.on ? 1 : 0, 6, dt);
+    LEAVES.uPart.value = damp(LEAVES.uPart.value, b.on ? 1 : 0, 6, dt);
     this.down.update(dt, b); for (const p of parts) p.draw?.(dt); if (!b.on) this.wings.update(dt, b, this.flight, false);
   }
   /** The land comes up to bird and camera smoothly: at once near the ground, slowly from high above, or every fold of a hill would shake the picture. Gives how high the bird itself is lifted. */

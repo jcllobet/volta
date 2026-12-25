@@ -12,15 +12,15 @@ const soft = (v, a, b) => { const t = clamp((v - a) / (b - a), 0, 1); return t *
 export class Below {
   /** G: window.LDN, everything the game is made of. */
   constructor(G) {
-    this.G = G; this.foot = G.foot; this.hero = G.bike.hero.root; this.street = G.scene; this.scene = new THREE.Scene(); this.scene.background = null; this.scene.fog = new THREE.FogExp2(0x050505, .0008); this.mode = 'street'; this.depth = 0; this.stations = new Map(); this.parts = []; this.mouths = []; this.above = new Above(G); this.light();
+    this.G = G; this.foot = G.foot; this.hero = G.bike.hero.root; this.street = G.scene; this.scene = new THREE.Scene(); this.scene.background = null; this.scene.fog = new THREE.FogExp2(0x050505, .0008); this.mode = 'street'; this.depth = 0; this.stations = new Map(); this.parts = []; this.mouths = []; this.above = new Above(G, this.scene); this.light();
     this.here = new Set(); this.foot.before.add(dt => { for (const p of this.parts) p.update?.(dt); for (const S of this.here) for (const f of S.ticks) f(dt); }); this.cars = this.foot.cars; this.doors = this.use(new Entrances(this)); for (const [q, S] of [[this.doors.lid, this.street], [this.doors.pit, this.street], [this.back.children[0], this.back]]) this.above.shaders(q, S);
   }
   /** True while only this world is drawn: the street may rest. */
   get on() { return this.mode === 'below'; }
   /** Where she is, for the plate that names the street above ground: the station and its lines, or the train and its next stop. Null in the street. */
   get place() {
-    const F = this.foot, r = F.car?.train?.run; if (r) { const n = r.next?.[0]?.stop; return { street: `${r.line.id} ${r.headsign || ''}`.trim(), hood: n?.name ? 'Next: ' + n.name : 'Metro', cross: '' }; }
-    const S = F.floor && [...this.here].find(q => q.floors === F.floor); return S ? { street: S.facts.name, hood: [...new Set((S.facts.parts || []).flatMap(q => q.line.split('/')))].join(' · '), cross: '' } : null;
+    const F = this.foot, r = F.car?.train?.run; if (r) { const n = r.next?.[0]?.stop; return { street: `${r.line.id} ${r.headsign || ''}`.trim(), hood: n?.name ? 'Next: ' + n.name : 'Metro', cross: '', two: true }; }
+    const S = F.floor && [...this.here].find(q => q.floors === F.floor); return S ? { street: S.facts.name, hood: [...new Set((S.facts.parts || []).flatMap(q => q.line.split('/')))].join(' · '), cross: '', two: true } : null;
   }
   /** TRAINS, BUSES and others: { update(dt) before she moves, frame(dt, camera) before a picture }. */
   use(part) { this.parts.push(part); return part; }

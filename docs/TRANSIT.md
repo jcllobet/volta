@@ -113,3 +113,7 @@ The survey writes the facts (`work/transit/facts/<id>.json`), the kit builds fro
 `src/transit/index.js` starts the parts: each adds one line there.
 
 Everything of this folder loads after the first ride has begun, never before: the start may not grow by more than 100 kB.
+
+## Nothing new comes into the picture unprepared
+
+The first drawing of a material can stop the graphics card for half a second on a computer that has never run the game. `src/firsts.js` makes each one ready in secret, one at a time, and waits while somebody jumps or does a trick (`brace()`). Whoever adds things to a scene during the game calls `await LDN.firsts.ready(object, scene)` first. What comes without it is left out of the picture until it is ready.
