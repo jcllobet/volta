@@ -76,8 +76,8 @@ export class Stores {
   /** squares: those near by, or none when the rider is up in the air. */
   update(squares, x, z) {
     const now = new Set(); let next = null; this.tris = 0; for (const c of [...squares, { S: this.free ??= standing(this.known) }]) for (const s of c.S || []) { s.d = Math.hypot(s.x - x, s.z - z) - s.W / 2; if (s.d < FAR + 20) now.add(s); }
-    for (const s of this.on) if (!now.has(s)) { this.drop(s, 0); this.drop(s, 1); s.gone = true; } this.on = now;
-    for (const s of now) { s.gone = false; const k = s.d < NEAR + 10 && !s.group[0] ? 0 : s.d > NEAR - 14 && !s.group[1] ? 1 : -1; if (k >= 0 && (!next || s.d < next[0].d)) next = [s, k]; if (s.d > NEAR + 40) this.drop(s, 0); const [a, b] = s.group, A = a && (s.d < NEAR || !b); if (a) a.visible = A; if (b) b.visible = !A; this.tris += A ? a.tris : b?.tris || 0; }
+    for (const s of this.on) if (this.keep) now.add(s); /* the film sends nobody away */ else if (!now.has(s)) { this.drop(s, 0); this.drop(s, 1); s.gone = true; } this.on = now;
+    for (const s of now) { s.gone = false; const k = s.d < NEAR + 10 && !s.group[0] ? 0 : s.d > NEAR - 14 && !s.group[1] ? 1 : -1; if (k >= 0 && (!next || s.d < next[0].d)) next = [s, k]; if (s.d > NEAR + 40 && !this.keep) this.drop(s, 0); const [a, b] = s.group, A = a && (s.d < NEAR || !b); if (a) a.visible = A; if (b) b.visible = !A; this.tris += A ? a.tris : b?.tris || 0; }
     if (next && !this.busy) { const [s, k] = next; this.busy = true; raise(s, k, () => new Promise(r => setTimeout(r))).then(async g => { await this.ready?.(g); /* main.js: shaders and shapes go to the graphics card before anybody sees them */ if (s.gone || s.group[k]) { g.removeFromParent(); shed(g); } else { s.group[k] = g; g.visible = false; this.group.add(g); } }).catch(e => { console.error(`store ${s.m.meta.id}: ${e.message}`); s.group[k] = Object.assign(new THREE.Group(), { tris: 0 }); }).finally(() => { this.busy = false; }); }
     return this.busy || !!next;
   }

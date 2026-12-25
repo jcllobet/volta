@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { U, lerp, clamp } from '../data.js';
 import { TIMES } from '../sky.js';
 import { smooth } from './track.js';
+import { lift, lower } from '../land.js';
 
 // The nights of the second film come last: `lit` for the climb and the leap, `wish` for the moon and the letters.
 // More hours of the day than the game has, in the form of TIMES in sky.js. pic: the photograph to use; pg may be a colour.
@@ -67,7 +68,7 @@ export class Print {
     const r = this.r, auto = r.autoClear; r.autoClear = false; for (let i = 0; i < n; i++) {
       pose(i, n === 1 ? 0 : (i + .5) / n * open); const E = ex(), px = this.H / 2 / Math.tan(cam.fov * Math.PI / 360); let jx = n > 1 ? halton(i + 1, 2) - .5 : 0, jy = n > 1 ? halton(i + 1, 3) - .5 : 0;
       if (lens && n > 3) { const F = lens(), A = F.mm / 2000 / F.f, a = i * 2.39996, q = Math.sqrt((i + .5) / n) * A, dx = Math.cos(a) * q, dy = Math.sin(a) * q; cam.translateX(dx); cam.translateY(dy); cam.updateMatrixWorld(); jx = jx * this.ss - dx * px / F.d; jy = jy * this.ss + dy * px / F.d; } else { jx *= this.ss; jy *= this.ss; }
-      cam.setViewOffset(this.W, this.H, jx, jy, this.W, this.H); this.on = true; r.info.reset(); this.L.finish.fresh = true; /* the eye settles at once: else a shot's brightness would hang on how fast this machine draws */ r.shadowMap.autoUpdate = true; this.L.finish.render(scene, cam, E); this.on = false; this.layer(cam, i, n); cam.clearViewOffset(); if (i === 0) { this.set0(this.acc); r.setClearColor(0, 0); r.clear(); } this.add.uniforms.t.value = this.sub.texture; this.add.uniforms.raw.value = 0; this.add.uniforms.px.value.set(this.ss > 1.01 || n === 1 ? 1 / this.w : 0, this.ss > 1.01 || n === 1 ? 1 / this.h : 0); /* at the picture's own size the shaken slivers are filter enough */ this.add.uniforms.k.value = 1 / n; this.draw(this.add, this.acc);
+      cam.setViewOffset(this.W, this.H, jx, jy, this.W, this.H); this.on = true; r.info.reset(); this.L.finish.fresh = true; /* the eye settles at once: else a shot's brightness would hang on how fast this machine draws */ r.shadowMap.autoUpdate = true; this.L.finish.render(scene, cam, E); this.on = false; { const h = lift(cam); this.layer(cam, i, n); lower(cam, h); } cam.clearViewOffset(); if (i === 0) { this.set0(this.acc); r.setClearColor(0, 0); r.clear(); } this.add.uniforms.t.value = this.sub.texture; this.add.uniforms.raw.value = 0; this.add.uniforms.px.value.set(this.ss > 1.01 || n === 1 ? 1 / this.w : 0, this.ss > 1.01 || n === 1 ? 1 / this.h : 0); /* at the picture's own size the shaken slivers are filter enough */ this.add.uniforms.k.value = 1 / n; this.draw(this.add, this.acc);
     } r.autoClear = auto;
   }
   /** The fine layer of one sliver: same lens, same shake, hidden where the town or the rider stands before it. */

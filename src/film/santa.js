@@ -11,6 +11,7 @@ import { BONES, INDEX } from '../hero/rig.js';
 import { ride, solve } from '../hero/acts.js';
 import { track, smooth, drift } from './track.js';
 import { seat } from './lead.js';
+import { whole } from '../land.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v = value => ({ value }), E = (x, y = 0, z = 0) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, 'YXZ'));
 /** a place on his head, in centimetres from the middle between his eyes (to his left, up, forwards: the numbers of tools/film/santa_bake.py), to the game's */
 const onHead = (x, y, z) => V(-x / 100, y / 100 + 1.664, -z / 100);
@@ -112,7 +113,7 @@ const STRAND = { beard: { mode: 'head', c: [.92, .895, .85], root: .30 }, mousta
 const TRAY = V(0, .916, -.495); // the floor of the tray
 
 export class Santa {
-  constructor() { this.body = new Face(); this.root = new THREE.Group(); this.root.name = 'santa'; this.root.rotation.order = 'YXZ'; this.root.add(this.body.root); this.skel = new THREE.Skeleton(this.body.bones); this.M = {}; this.star = false; this.at = new THREE.Object3D(); this.o = {}; }
+  constructor() { this.body = new Face(); this.root = whole(new THREE.Group()); this.root.name = 'santa'; this.root.rotation.order = 'YXZ'; this.root.add(this.body.root); this.skel = new THREE.Skeleton(this.body.bones); this.M = {}; this.star = false; this.at = new THREE.Object3D(); this.o = {}; }
   async load(scene) {
     this.scene = scene; const pic = (u, srgb) => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.anisotropy = 16; if (srgb) t.colorSpace = THREE.SRGBColorSpace; ok(t); }, undefined, () => no(new Error('no ' + u)))), [J, B, face, faceN, bike] = await Promise.all([fetch('./data/film-santa.json').then(r => r.json()), fetch('./data/film-santa.bin.gz').then(async r => { const b = await r.arrayBuffer(), h = new Uint8Array(b, 0, 2); return h[0] === 31 && h[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; /* some servers unpack it themselves */ }), pic('./data/film-santa-face.webp', true), pic('./data/film-santa-face-n.webp'), model('bicing_bike', 0, false)]);
     const mats = stuffs(face, faceN); const lo = J.min, hi = J.max;
@@ -122,7 +123,7 @@ export class Santa {
     const gold = new THREE.MeshStandardMaterial({ color: rgb(.68, .44, .13), roughness: .24, metalness: 1 }); gold.name = 'santa-gold'; this.body.eye = [J.eye[0] / 100, J.eye[1] / 100, -J.eye[2] / 100]; U_.uEye.value.set(...this.body.eye); const head = new THREE.Group(); head.applyMatrix4(this.skel.boneInverses[INDEX.head]); this.body.bones[INDEX.head].add(head);
     // spectacles, low on the nose; he looks over them
     const wire = (pts, r = .00105) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 4, r, 8), gold), rim = s => Array.from({ length: 41 }, (_, i) => { const a = i / 40 * 6.2832, x = 3.6 + 2.3 * Math.cos(a), y = -2.55 + 1.65 * Math.sin(a) + (Math.sin(a) > 0 ? -.35 * Math.sin(a) : 0); return onHead(s * x, y, 14.35 - .030 * x * x - .10 * (y + 2.55)); }); this.specs = new THREE.Group(); for (const s of [-1, 1]) this.specs.add(wire(rim(s)), wire([onHead(s * 5.9, -2.3, 13.3), onHead(s * 7.6, -1.6, 11.2), onHead(s * 9.6, -.5, 6.4), onHead(s * 10.6, .2, 1)])); this.specs.add(wire([onHead(1.32, -2.2, 14.25), onHead(.7, -1.75, 14.6), onHead(0, -1.62, 14.7), onHead(-.7, -1.75, 14.6), onHead(-1.32, -2.2, 14.25)], .0013)); for (const m of this.specs.children) m.castShadow = true; head.add(this.specs);
-    this.bike = single(bike); scene.add(this.bike); scene.add(this.root); await this.passengers(); this.body.rest(); return this;
+    this.bike = whole(single(bike)); scene.add(this.bike); scene.add(this.root); await this.passengers(); this.body.rest(); return this;
   }
   skinned(name, g, mat) { const m = new THREE.SkinnedMesh(g, mat); m.name = 'santa-' + name; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.userData.film = 1; this.root.add(m); m.bind(this.skel, new THREE.Matrix4()); return this.M[name] = m; }
   /** The pigeon in the tray, with a cap of its own, and a parcel. */

@@ -6,7 +6,7 @@ import { shed, phone, plainColour } from '../lean.js';
 import { hash } from '../data.js';
 import { CELL } from '../pack.js';
 import { L, WALL_H } from './chunks.js'; import { H, LAND, landUniforms } from '../land.js';
-export const RES = 2.56, SUN_H = 80; const SIDE = 5, DOTS = CELL / RES, N = SIDE * DOTS, mod = v => ((v % SIDE) + SIDE) % SIDE; // cells across, dots a cell
+export const RES = 2.56, SUN_H = 80; const SIDE = typeof location !== 'undefined' && /[?&]film/.test(location.search) ? 16 : 5 /* the film sees more cells at once */, DOTS = CELL / RES, N = SIDE * DOTS, mod = v => ((v % SIDE) + SIDE) % SIDE; // cells across, dots a cell
 export const COL = { 0: [174, 148, 106], 1: [146, 74, 56], 2: [226, 220, 206], 3: [200, 192, 176], 4: [112, 132, 144], 5: [160, 156, 146], 6: [200, 190, 164], 7: [184, 190, 194], 8: [127, 139, 140] }, VS = 'varying vec2 u; uniform vec4 at; void main() { u = at.xy + (position.xy * .5 + .5) * at.zw; gl_Position = vec4(position.xy, 0., 1.); }';
 
 export class Town {
