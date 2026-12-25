@@ -1,5 +1,5 @@
 // From the platforms to the pavement: passages with stairs and escalators, the hall with its gates, corridors, and the stairs that come out where the doors of the city are (src/transit/doors.js).
-import * as THREE from 'three'; import { H } from '../../land.js'; import { Way, Shape, breath } from './shape.js'; import { signs, hang } from './signs.js'; import { surface } from './surface.js'; import { doorsOf } from '../doors.js'; import { T } from '../timetable.js';
+import * as THREE from 'three'; import { H } from '../../land.js'; import { Way, Shape, breath } from './shape.js'; import { signs, hang, plainStreet } from './signs.js'; import { surface } from './surface.js'; import { doorsOf } from '../doors.js'; import { T } from '../timetable.js';
 export const WELL = { half: .96, open: 4.8, lintel: .36, going: .3, riser: .165 }; // the hole in the pavement; src/models/metro_entrada.js has the same measures
 const SLOPE = WELL.riser / WELL.going, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mean = L => L.reduce((a, b) => a + b, 0) / (L.length || 1);
 
@@ -86,7 +86,7 @@ async function hall(S, h, i, below) {
   await breath(); F.in(zone);
   const sh = S.sheet, others = T.lines.filter(l => S.parts.some(p => p.V.line === l));
   S.room({ ...light, map: sh.map }, k => k.along(way, () => {
-    ways.forEach(q => { const r = signs.exit(sh, q.d.street || 'Carrer'); if (q.wall === 'far') hang(k, r, q.at, y + 2.42, -Lh + .03, 2, .28, 0, .4); else hang(k, r, q.wall === 'left' ? x0 + .03 : x1 - .03, y + 2.42, q.at, 2, .28, q.wall === 'left' ? Math.PI / 2 : -Math.PI / 2, .4); }); X.forEach((x, j) => { const q = ports[j].strip, r = signs.way(sh, P.V.line, others.length > 1 && !q.wall ? '' : S.facts.name, S.facts.name); hang(k, r, x, y + 2.42, -.03, 2, .28, Math.PI, .4); });
+    ways.forEach(q => { const r = signs.exit(sh, plainStreet(q.d.street) || 'Carrer'); if (q.wall === 'far') hang(k, r, q.at, y + 2.42, -Lh + .03, 2, .28, 0, .4); else hang(k, r, q.wall === 'left' ? x0 + .03 : x1 - .03, y + 2.42, q.at, 2, .28, q.wall === 'left' ? Math.PI / 2 : -Math.PI / 2, .4); }); X.forEach((x, j) => { const q = ports[j].strip, r = signs.way(sh, P.V.line, others.length > 1 && !q.wall ? '' : S.facts.name, S.facts.name); hang(k, r, x, y + 2.42, -.03, 2, .28, Math.PI, .4); });
     const go = signs.go(sh), no = signs.no(sh), rd = signs.card(sh); for (let j = 0; j <= nG; j++) { const x = g0 + j * pitch; if (j < nG) { hang(k, go, x, y + .62, gz - .785, .15, .15, Math.PI, .8); hang(k, rd, x, y + .8, gz - .784, .12, .12, Math.PI, .4); hang(k, j % 2 ? go : no, x, y + .62, gz + .785, .15, .15, 0, .8); } }
     const sell = signs.seller(sh), plan = signs.plan(sh, T.lines.filter(l => l.kind !== 'bus')); for (const sd of [0, 1]) { const x = sd ? x1 - .71 : x0 + .71, yw = sd ? -Math.PI / 2 : Math.PI / 2; if (small || sideGaps(sd ? 'right' : 'left').length) continue; for (let j = 0; j < 2; j++) hang(k, sell, x, y + .02, gz - 2.4 - j * 1.15, .94, 1.9, yw, .22); if (Lh > 11.4) hang(k, plan, sd ? x1 - .03 : x0 + .03, y + .8, gz - 5.6, 1.8, 1.35, yw, .3); hang(k, signs.art(sh, i * 2 + sd), sd ? x1 - .03 : x0 + .03, y + .55, -2.2, 1.1, 1.6, yw, .5); }
   }));

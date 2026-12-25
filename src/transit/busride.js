@@ -12,7 +12,7 @@ const clean = s => s.replace(/<M>/g, 'M'), esc = s => clean(s).replace(/[<&]/g, 
 
 export class BusRide {
   /** G: window.LDN, buses: src/transit/buses.js */
-  constructor(G, buses) { this.G = G; this.buses = buses; this.foot = G.foot; this.v = null; this.at = null; this.hand = 0; this.t = 0; this.tapped = false; this.asked = false; this.foot.more.push(this); on('ridealong', r => { if (r?.line?.kind === 'bus' && this.buses.way(r)) { r.aboard = true; this.join(r); } }); const g = G.ground, was = g.keepIn.bind(g); g.keepIn = p => this.v ? undefined : was(p); }
+  constructor(G, buses) { this.G = G; this.buses = buses; this.foot = G.foot; this.v = null; this.at = null; this.hand = 0; this.t = 0; this.tapped = false; this.asked = false; this.foot.more.push(this); on('ridealong', r => { if (r?.line?.kind === 'bus' && this.buses.way(r)) { r.aboard = true; this.join(r); } }); const g = G.ground, was = g.keepIn.bind(g); g.keepIn = p => this.v || this.joining ? undefined : was(p); }
   /** The stop of the timetable she stands at. */
   stop() { const p = this.foot.pos, S = NET.stops; if (this.near && Math.hypot(this.near.x - p.x, this.near.z - p.z) < HERE) return this.near; this.near = null; let bd = HERE; for (const s of S) { if (s.station || !s.at.length) continue; const d = Math.abs(s.x - p.x) + Math.abs(s.z - p.z); if (d < bd) { bd = d; this.near = s; } } return this.near; }
 
@@ -35,7 +35,7 @@ export class BusRide {
 
   // ---- aboard
   /** Metres from the reader beside the driver. */
-  byReader() { const a = this.foot.at, r = this.v?.car.spec.plan.reader; return a && r && Math.hypot(a.x - r.x, a.z - r.z) < 1.25; }
+  byReader() { const a = this.foot.at, r = this.v?.car?.spec.plan.reader; return a && r && Math.hypot(a.x - r.x, a.z - r.z) < 1.25; }
   board(v) { const F = this.foot; this.v = this.G.traffic.aboard = v; this.asked = this.tapped = false; this.at = null; this.view = F.view; this.wait = 0; this.out = false; F.glide(); F.view = 0; emit('busride', { on: true, line: v.run?.line.id }); }
   /** She taps by herself on the way in; E does it again if she walked past. */
   tap() {
@@ -63,8 +63,8 @@ export class BusRide {
     const w = F.way; T.aboard = w?.car?.v || null; if (w?.car?.v) { w.car.v.hold = true; const a = F.inside(w.car, p.x, p.z, F.y); if (a.x < 1.24) { F.board(w.car); this.board(w.car.v); } } for (const v of this.buses.real.shown) if (v !== T.aboard) v.hold = false;
     if (this.t > .5) { this.t = 0; this.at = this.stop(); this.board1 = this.at && departures(this.at, now(), 1)[0]; this.coming = this.at && this.buses.v.some(v => v.run.pattern.stops[v.next] === this.at && v.halt < 60); }
   }
-  /** Does a bus have to stop at its next stop? Those with nobody aboard whom we know always do. */
-  wants(v) { return v !== this.v || v.asked || v.next === 0 || v.next >= v.route.stops.length - 1 || Math.abs(Math.sin(v.hue * 991 + v.next * 57.3)) < .55; }
+  /** Does a bus have to stop at its next stop? Those with nobody aboard whom we know always do, and none passes a stop before its time. */
+  wants(v) { return v !== this.v || v.asked || v.late < 5 || v.next === 0 || v.next >= v.route.stops.length - 1 || Math.abs(Math.sin(v.hue * 991 + v.next * 57.3)) < .55; }
   /** After the traffic has moved the bus, she and her eye go with it: a step later she would tremble. */
   after(dt) {
     const F = this.foot, v = this.v; if (!v || !v.car || F.car !== v.car) return; F.carry(); F.tell(); const r = F.bike.hero.root; r.position.set(F.pos.x, F.y - F.lift, F.pos.z); r.rotation.y = -F.yaw;
@@ -76,7 +76,9 @@ export class BusRide {
   brink() { const v = this.v, b = this.G.ground.bounds, out = v.x < b[0] + 60 || v.z < b[1] + 60 || v.x > b[2] - 60 || v.z > b[3] - 60 || v.rm !== undefined && !this.G.streets.nearest(v.x, v.z, 90, 8); if (out && !this.out) { this.out = true; emit('edge', { x: v.x, z: v.z, line: v.run?.line.id, by: 'bus', name: v.run && clean(v.run.to) }); } }
   /** From the live map into the bus itself. */
   async join(run) {
-    const G = this.G, F = this.foot, W = this.buses.way(run); if (!W) return G.ui.toast(`The ${run.line.id} is outside the city`, 'It can be followed on the map.', '', 3000); const o = W.at(this.buses.target(run, now().s)); await G.A.to(o.x, o.z, Math.atan2(o.dx, -o.dz)); if (!F.on) G.play.walk ? G.play.walk.begin(true) : F.leave('drop'); this.buses.reset(F.pos, run);
+    const G = this.G, F = this.foot, W = this.buses.way(run); if (!W) return G.ui.toast(`The ${run.line.id} is outside the city`, 'It can be followed on the map.', '', 3000); const o = W.at(this.buses.target(run, now().s)); this.joining = true; try { return await this.enter(run, o); } finally { this.joining = false; } }
+  async enter(run, o) {
+    const G = this.G, F = this.foot; await G.A.to(o.x, o.z, Math.atan2(o.dx, -o.dz)); if (!F.on) G.play.walk ? G.play.walk.begin(true) : F.leave('drop'); this.buses.reset(F.pos, run);
     for (let i = 0; i < 400; i++) { const v = this.buses.v.find(v => v.run === run || v.run.id === run.id); if (v) { G.traffic.aboard = v; this.buses.keep = v; if (v.car) { F.act = null; F.land(null); F.board(v.car); F.at.x = 0; F.at.z = v.car.spec.plan.cab + .5; F.at.y = .36; F.at.yaw = 0; F.carry(); this.tapped = true; this.board(v); this.tapped = true; this.buses.keep = null; return v; } } await new Promise(r => setTimeout(r, 30)); } return null;
   }
 }
