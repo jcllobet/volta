@@ -11,7 +11,7 @@ export async function add(k, S) {
   const part = async (name, light, fn) => { const B = new Bag(); fn(B); return put(name, light, B); };
   const hall = { zone: 'p1', lines, sky: [.21, .197, .172], ground: [.205, .188, .158], hall: true };
   await part('platforms', hall, B => { platforms(B, at, S); screens(S, B, { c: 0x141416, gl: .5 }); });
-  await part('tunnel to the sea', { zone: 'p1', lines: deep, sky: [.010, .010, .012], ground: [.012, .011, .010] }, tunnel);
+  await part('tunnel to the sea', { zone: 'p1', lines: deep, sky: [.050, .045, .042], ground: [.034, .031, .030] }, tunnel);
   await part('lamps in the tunnels', { lines: [], sky: [0, 0, 0], ground: [0, 0, 0] }, B => { for (const [x, y, z] of GLIM) B.box([x - .03, y - .03, z - .3], [x + .03, y + .03, z + .3], { k: K.GLOW, c: 0xeef4ff, y: 120 }); });
   walk(k, S);
   await halls(part, at, S, put);
