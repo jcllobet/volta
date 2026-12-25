@@ -36,7 +36,7 @@
   "unwell": {"who":"a","say":"He answered from a summit! \"Give it to 3B, she likes it.\" 3B had written the most capitals of all. They are friends now.","do":"laugh","shot":"close"},
   "throw": {"who":"b","say":"And on Monday he stands there, sunburnt, and asks. Then you have a missing parcel instead of a smelly one. The first is worse.","do":"frown","shot":"close"},
   "box": {"who":"b","say":"One night. That box now exists, with a small drawing of a cheese. I drew it. It has been praised.","do":"nod","shot":"close"},
-  "bread": {"who":"a","say":"Eleven of them would have come. In the building in Sants, all sixty.","do":"laugh","shot":"close"} } },
+  "bread": {"who":"a","say":"Twenty of them would have come. In the building in Sants, all sixty.","do":"laugh","shot":"close"} } },
  "doubt": { "nodes": {
   "q": { "who": "b", "say": "In my first building there was a porter, Senyor Anton. He took in the parcels, and he also knew who had not come down for two days. The locker does not know that. What do we lose there?", "do": "think", "shot": "close", "options": [
    {"text":"Nothing, the locker is available round the clock.","tone":"safe","add":{"fit":-6,"nerve":-2},"then":"clock"},
@@ -55,15 +55,15 @@
    {"text":"What breaks first, and who drives out there on a Saturday?","tone":"bold","add":{"craft":4,"nerve":4},"sets":"asked","then":"breaks"},
    {"text":"No, that will do, thank you.","tone":"safe","add":{"nerve":-5,"fit":-3},"then":"none"}] },
   "cello": {"who":"b","say":"A lady from the second floor. She sat down and played. Forty minutes, in the middle of the working day. Then her neighbour came, whose it was. He had never dared to speak to her.","do":"nod","shot":"close"},
-  "slippers": {"who":"a","say":"The big doors at the bottom and the small ones at the top, because people come down with a child on their arm. And softer hinges. One cannot see that, one hears it.","do":"nod","shot":"close"},
+  "slippers": {"who":"a","say":"The big doors at the bottom and the small ones at the top, because people come down with a child on their arm. And softer hinges. You do not see that, you hear it.","do":"nod","shot":"close"},
   "fourteen": {"who":"a","say":"Cheese. Let us leave it at that. ... It had a name in the end. Isidre said goodbye to it.","do":"laugh","shot":"close"},
   "breaks": {"who":"b","say":"The lock on the lowest row, because of the feet. And I drive. I like it. On Saturdays people come out and tell me things.","do":"nod","shot":"close"},
   "none": {"who":"b","say":"Collected and signed for. That was quick.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"a","say":"Door number one. Go on, open it. ... There is a key in there, and it is yours. That is how we say yes."},{"who":"b","say":"I have oiled it specially. Welcome."}],
  "failed": {
-  "craft": {"who":"b","say":"I regret it: not yet. You were looking at the screen while the door was stuck. Repair three things at home, with your hands, slowly. After that you will hear it, too. Then please ring.","why":"They liked you, but you looked at the screen and not at the door."},
-  "fit": {"who":"a","say":"It would all work with you, on time and tidily. But a building is sixty people in slippers, and you said \"users\" the whole time. I cannot get past that. No.","why":"They believe it would work. You said \"users\" where they say \"neighbours\"."},
-  "nerve": {"who":"a","say":"Sixty people write in capitals, and you would have given way to each of them. Somebody has to stand in the entrance hall and say how it is going to be. Come back when you can.","why":"You had a good solution, and withdrew it at the first capital letter."} },
+  "craft": {"who":"b","say":"I regret it: not yet. You were looking at the screen while the door was stuck. Repair three things at home, with your hands, slowly. After that you will hear it, too. Then please ring.","why":"You looked at the screen while the door was stuck."},
+  "fit": {"who":"a","say":"It would all work with you, on time and tidily. But a building is sixty people in slippers, and you said \"users\" the whole time. I cannot get past that. No.","why":"You said \"users\" where they say \"neighbours\"."},
+  "nerve": {"who":"a","say":"Sixty people write in capitals, and you would have given way to each of them. Somebody has to stand in the entrance hall and say how it is going to be. Come back when you can.","why":"You took back a good solution at the first capital letter."} },
  "open": ["operations","hands","software"],
  "jobs": []
 }

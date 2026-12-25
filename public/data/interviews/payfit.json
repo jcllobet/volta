@@ -33,7 +33,7 @@
   "correct": {"who":"a","say":"And she says to him: \"The program is right.\" Next month he bakes somewhere else.","do":"frown","shot":"close"},
   "lines": {"who":"b","say":"Line six. Night hours: 22, before it was 24. You found it in a minute, and nobody was a thief.","do":"nod","shot":"close"},
   "count": {"who":"b","say":"Twenty nights in February, twenty-two in January. He knew it, of course. He was there. He only wanted somebody to say it.","do":"nod","shot":"close"},
-  "both": {"who":"b","say":"We did that. For a while one only heard the oven. Then he said: \"Ah. February.\" And she laughed for the first time.","do":"laugh","shot":"close"},
+  "both": {"who":"b","say":"We did that. For a while I only heard the oven. Then he said: \"Ah. February.\" And she laughed for the first time.","do":"laugh","shot":"close"},
   "peace": {"who":"b","say":"Now the social security is wrong, the tax is wrong, and in March I have thirteen people on the telephone.","do":"frown","shot":"close"} } },
  "doubt": { "nodes": {
   "q": { "who": "a", "say": "A payslip is the most private piece of paper there is. A friend asked me over dinner: \"So you could look up what my boss earns?\" The whole table stopped eating. What would you have said?", "do": "lean", "shot": "close", "options": [
@@ -59,9 +59,9 @@
   "none": {"who":"a","say":"After the settlement of the old job comes the start in the new one. You have skipped a line there.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"b","say":"I read it to you. Paragraph one: we would like you here. There is no paragraph two."},{"who":"a","say":"She has been working on that sentence since you sat down. Welcome. Start before a 27th, then you will know who we are."}],
  "failed": {
-  "craft": {"who":"b","say":"Not today. You were kind to everybody, but nobody knows now where the 38 euros are. Read your own payslip, all of it, with a pencil. Then ring us.","why":"You were pleasant, but the 38 euros are still missing."},
-  "fit": {"who":"a","say":"Your figures were right. But behind every payslip there is somebody who has not slept, and you spoke only to the payslip. I must say no.","why":"They trust your figures. They did not hear the baker in what you said."},
-  "nerve": {"who":"a","say":"As soon as one of us raised an eyebrow, you changed your answer. Payroll is the trade where one has to say: \"No, that is correct, and here is why.\" Come back with a because.","why":"Your first answers were good. You did not defend them."} },
+  "craft": {"who":"b","say":"Not today. You were kind to everybody, but nobody knows now where the 38 euros are. Read your own payslip, all of it, with a pencil. Then ring us.","why":"Everybody felt understood, and the 38 euros are still missing."},
+  "fit": {"who":"a","say":"Your figures were right. But behind every payslip there is somebody who has not slept, and you spoke only to the payslip. I must say no.","why":"You talked to the payslip and not to the baker."},
+  "nerve": {"who":"a","say":"As soon as one of us raised an eyebrow, you changed your answer. In payroll you have to be able to say: \"No, that is correct, and here is why.\" Come back with a because.","why":"You had the right answer and no \"because\"."} },
  "jobs": [
   {"title":"Senior Sales/SDR, English Speaker","url":"https://careers.payfit.com/jobs/7749950-senior-sales-sdr-barcelona-english-speaker","seen":"2026-12-25","team":"UK Sales, Barcelona","family":"sales","must":["completely fluent English","clear and short communication","energy for a day on the telephone"],"duties":["Ring British companies that do not know you yet","Find out who decides about payroll there"]},
   {"title":"Payroll Expert Spain / Asesor Laboral","url":"https://careers.payfit.com/jobs/8393653-payroll-expert-spain-asesor-laboral","seen":"2026-12-25","team":"Payroll, Barcelona","family":"finance","must":["five years or more of labour advice","native Spanish","a tidy eye for detail"],"duties":["Advise companies on labour law and agreements","Check complicated payslips and final settlements"]},

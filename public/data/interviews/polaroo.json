@@ -22,7 +22,7 @@
    {"text":"Is that why the gentleman in the lift was sitting in the dark?","tone":"bold","secret":"h_light","add":{"fit":4,"nerve":3},"sets":"homework","then":"lift"}] },
   "lemon": {"who":"a","say":"Eighty euros a year for a lemon! I have told them. They say it is the principle. Whose principle?","do":"laugh","shot":"close"},
   "modern": {"who":"b","say":"Modern things use electricity in a particularly quiet way.","do":"coffee","shot":"close"},
-  "you": {"who":"b","say":"He is on standby. All day. One cannot switch him off, we have tried.","do":"laugh","shot":"close"},
+  "you": {"who":"b","say":"He is on standby. All day. You cannot switch him off, we have tried.","do":"laugh","shot":"close"},
   "cost": {"who":"a","say":"Eighty. ... You asked for the figure before you were indignant. I still have to learn that.","do":"nod","shot":"close"},
   "lift": {"who":"a","say":"That was only four minutes! And he has written a poem in there. Damià, tell him the one about the lift.","do":"laugh","shot":"close"} } },
  "case": { "goal": {"text":"Tell from the bill what is going on","flag":"bills"}, "nodes": {
@@ -54,9 +54,9 @@
   "none": {"who":"a","say":"As day? Then we could switch off the light in here.","do":"laugh","shot":"close"} } },
  "hired": [{"who":"a","say":"I leave the light on for you. You do not know what that means in this place. It means yes."},{"who":"b","say":"He has never done that for me! Welcome. If you forget my name, that is fine, I have forgotten yours already."}],
  "failed": {
-  "craft": {"who":"b","say":"Not now. You saw the big number and had an opinion. One must first see the flat. Read your own bills for a year, each line, and find the one that is wrong. There is one. Then ring.","why":"They liked you, but you had an opinion before you had looked."},
-  "fit": {"who":"a","say":"You calculate well. But our landlady with the high blood pressure needs somebody who laughs with her about the cistern. I did not hear a laugh. So, no.","why":"They trust your sums. They could not hear you on the phone with the landlady."},
-  "nerve": {"who":"b","say":"I argue with suppliers. I tried it on you, a little, and you paid at once. Never pay at once! Learn that, then we shall see each other again. I shall not recognise you, but come.","why":"You were right, and you gave in at the first reminder."} },
+  "craft": {"who":"b","say":"Not now. You saw the big number and had an opinion. First you have to see the flat. Read your own bills for a year, each line, and find the one that is wrong. There is one. Then ring.","why":"You had an opinion about the bill before you had seen the flat."},
+  "fit": {"who":"a","say":"You calculate well. But our landlady with the high blood pressure needs somebody who laughs with her about the cistern. I did not hear a laugh. So, no.","why":"They could not imagine you laughing about a cistern with a worried landlady."},
+  "nerve": {"who":"b","say":"I argue with suppliers. I tried it on you, a little, and you paid at once. Never pay at once! Learn that, then we shall see each other again. I shall not recognise you, but come.","why":"You paid at the first reminder, although you were in the right."} },
  "open": ["operations","customers","finance"],
  "jobs": []
 }

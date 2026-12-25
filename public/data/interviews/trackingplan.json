@@ -24,7 +24,7 @@
   "cork": {"who":"a","say":"Ten minutes! It was the right moment. One second later I would have had one more cork.","do":"nod","shot":"close"},
   "glass": {"who":"a","say":"That is how four of the corks in my drawer came about. They were good evenings.","do":"laugh","shot":"close"} } },
  "case": { "goal": {"text":"Find out why the shop sells nothing","flag":"zero"}, "nodes": {
-  "q": { "who": "b", "say": "A different customer, a real one. Since 11:02 the shop has been selling nothing. Zero. The head of marketing has already stopped all the adverts. But in the warehouse they are packing as if it were Christmas. What do you look at?", "do": "lean", "shot": "screen", "seconds": 20, "options": [
+  "q": { "who": "b", "say": "Another customer. Since 11:02 the shop has been selling nothing. Zero. Marketing has already stopped all the adverts. But in the warehouse they are packing as if it were Christmas. What do you look at?", "do": "lean", "shot": "screen", "seconds": 20, "options": [
    {"text":"The warehouse is telling the truth. So what went live at 11:02, and who did it?","tone":"honest","add":{"craft":9,"fit":1},"sets":"zero","then":"live"},
    {"text":"I look for a sister of the event. \"Purchase\" with a capital letter, for example.","tone":"bold","secret":"h_buy","add":{"craft":9,"nerve":3},"sets":["homework","zero"],"then":"capital"},
    {"text":"Zero is zero. Then the campaign was bad.","tone":"safe","add":{"craft":-7},"then":"campaign"},
@@ -59,9 +59,9 @@
   "none": {"who":"a","say":"\"Very exciting\", zero questions. The two figures do not match.","do":"think","shot":"close"} } },
  "hired": [{"who":"a","say":"I have looked at it twice, because it was too good. It is still right. We would like to have you."},{"who":"b","say":"Counted once! Only once! Welcome. And now, please, the cork."}],
  "failed": {
-  "craft": {"who":"b","say":"Not this time. You believed the figure because it was a figure. Count something by hand for a week, anything, birds. And compare it with somebody who says he knows. Then come back.","why":"They liked you, but you believed the number."},
-  "fit": {"who":"a","say":"You would find the mistake. But then somebody has to be rung who has just opened a bottle, and one must do that kindly. I would not have wanted to be him. So, no.","why":"They trust your eye. They missed the kindness for the one with the bottle."},
-  "nerve": {"who":"a","say":"You saw that it was wrong, and you looked at the cava, and you said nothing. I know that. It is the most expensive kind of politeness. Try again with me.","why":"You had noticed it, and did not want to spoil the party."} },
+  "craft": {"who":"b","say":"Not this time. You believed the figure because it was a figure. Count something by hand for a week, anything, birds. And compare it with somebody who says he knows. Then come back.","why":"You believed a number because it was a number."},
+  "fit": {"who":"a","say":"You would find the mistake. But then somebody has to be rung who has just opened a bottle, and that has to be done kindly. I would not have wanted to be him. So, no.","why":"You found the mistake, and had no kind word for the man with the bottle."},
+  "nerve": {"who":"a","say":"You saw that it was wrong, and you looked at the cava, and you said nothing. I know that. It is the most expensive kind of politeness. Try again with me.","why":"You noticed it, and did not want to spoil the party."} },
  "open": ["data","software","customers"],
  "jobs": []
 }

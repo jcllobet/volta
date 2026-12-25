@@ -17,7 +17,7 @@
   "q": { "who": "b", "say": "You are coming just in time. The exercise begins with two words: \"Relax now.\" Something about them bothers me. What is it?", "do": "write", "shot": "wide", "options": [
    {"text":"It is an order. I do not think anybody has ever relaxed on command.","tone":"honest","add":{"craft":6,"fit":3},"then":"order"},
    {"text":"Nothing, I find it very calming.","tone":"safe","add":{"craft":-5,"nerve":-2},"then":"calming"},
-   {"text":"Cross it out. And whatever comes after it, probably as well. Begin with something one can do.","tone":"bold","add":{"nerve":5,"craft":3},"then":"cross"},
+   {"text":"Cross it out. And whatever comes after it, probably as well. Begin with something people can do.","tone":"bold","add":{"nerve":5,"craft":3},"then":"cross"},
    {"text":"Is that the voice from version 31? The one with the mattress?","tone":"funny","secret":"h_voice","add":{"fit":5,"craft":3},"sets":["laughed","homework"],"then":"voice"},
    {"text":"My dentist says that, too, just before it hurts.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"dentist"}] },
   "order": {"who":"a","say":"My first boss used to say it, loudly. We all sat there very upright and relaxed.","do":"laugh","shot":"close"},
@@ -33,7 +33,7 @@
    {"text":"It is anonymous, so there is no problem.","tone":"bluff","add":{"craft":-6},"then":"anon"}] },
   "report": {"who":"a","say":"And on Monday the four of them are invited to a \"friendly talk\". Nobody in that company ever opens our app again.","do":"frown","shot":"close"},
   "face": {"who":"a","say":"I practised that sentence with somebody very green. She took it well. She said: \"I had not thought of that, I had only thought of helping.\"","do":"nod","shot":"close"},
-  "what": {"who":"b","say":"\"Fewer late meetings,\" she wrote. For that one does not need to know who is tired. They did it for all two thousand.","do":"nod","shot":"close"},
+  "what": {"who":"b","say":"\"Fewer late meetings,\" she wrote. For that she does not need to know who is tired. They did it for all two thousand.","do":"nod","shot":"close"},
   "anon": {"who":"b","say":"Four people. One of them is on holiday and one is always cheerful. How anonymous are the other two?","do":"think","shot":"close"} } },
  "doubt": { "nodes": {
   "q": { "who": "b", "say": "Sometimes somebody writes to us: \"My company gives me an app to breathe with. I would have preferred two fewer meetings.\" I do not know what to reply. What would you write?", "do": "think", "shot": "close", "options": [
@@ -59,9 +59,9 @@
   "none": {"who":"b","say":"\"Totally.\" Into the jar with it.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"a","say":"I had prepared four sentences. I only need one: we would like you to come."},{"who":"b","say":"And put your feet on the floor. There. That was exercise one, you have already passed it."}],
  "failed": {
-  "craft": {"who":"b","say":"Not this time. You said beautiful things, and I would have had to cross out half of them. Try explaining something difficult in ten words, to somebody who is tired. Then send it to me.","why":"They liked your tone. They needed fewer words, and truer ones."},
-  "fit": {"who":"a","say":"You thought clearly today, but always about the matter, never about the person who is reading it at night. For us that comes first. So it is a no, and I mean it kindly.","why":"They value how you think. They missed the person reading it at night."},
-  "nerve": {"who":"a","say":"The customer wanted a number, and I saw how you would have looked for a way of giving it to her. Saying no can be learnt. I can lend you a plant. Come back.","why":"You knew it was wrong, and began to give way."} },
+  "craft": {"who":"b","say":"Not this time. You said beautiful things, and I would have had to cross out half of them. Try explaining something difficult in ten words, to somebody who is tired. Then send it to me.","why":"Beautiful words, but half of them would have ended up in the jar."},
+  "fit": {"who":"a","say":"You thought clearly today, but always about the matter, never about the person who is reading it at night. For us that comes first. So it is a no, and I mean it kindly.","why":"You thought about the subject and never about who reads it at night."},
+  "nerve": {"who":"a","say":"The customer wanted a number, and I saw how you would have looked for a way of giving it to her. Saying no can be learnt. I can lend you a plant. Come back.","why":"You knew the number must not go out, and were already looking for a way."} },
  "open": ["science","customers","software"],
  "jobs": []
 }

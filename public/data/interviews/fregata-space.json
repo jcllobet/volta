@@ -32,12 +32,12 @@
    {"text":"I send both pictures. Everybody can see it for themselves.","tone":"bluff","add":{"craft":-5,"nerve":-2},"then":"both"}] },
   "paper": {"who":"b","say":"And next spring the beach comes back, with parasols, and we are the ones who had buried it.","do":"frown","shot":"close"},
   "rumour": {"who":"b","say":"Not even one bus! I have been carrying that ruler from meeting to meeting. Somebody has finally picked it up.","do":"laugh","shot":"close"},
-  "march": {"who":"b","say":"My grandfather would have said that, and he never saw a satellite. Sand goes, sand comes. One must ask in the same month.","do":"nod","shot":"close"},
-  "tape": {"who":"a","say":"They sent the lifeguard. Eleven metres, and he had lost a flip-flop. Now we have a picture that has been checked on foot.","do":"laugh","shot":"close"},
+  "march": {"who":"b","say":"My grandfather would have said that, and he never saw a satellite. Sand goes, sand comes. You must ask in the same month.","do":"nod","shot":"close"},
+  "tape": {"who":"a","say":"They sent the lifeguard. Twelve metres, and he had lost a flip-flop. Now we have a picture that has been checked on foot.","do":"laugh","shot":"close"},
   "both": {"who":"a","say":"He saw what he wanted to see. That is not a picture, that is a mirror.","do":"think","shot":"close"} } },
  "doubt": { "nodes": {
   "q": { "who": "b", "say": "From up there I see a small boat fishing where it is not allowed. I know the village. He does not know that I see him. We are not the police. What do we do with a picture like that?", "do": "think", "shot": "close", "options": [
-   {"text":"Decide beforehand what one looks for and who gets it. Not on the day when one knows the boat.","tone":"honest","add":{"craft":4,"fit":4},"then":"before"},
+   {"text":"Decide beforehand what we look for and who gets it. Not on the day when you know the boat.","tone":"honest","add":{"craft":4,"fit":4},"then":"before"},
    {"text":"We only deliver data.","tone":"safe","add":{"fit":-5,"nerve":-4},"then":"data"},
    {"text":"Then first show the picture to him. Perhaps the line is only drawn on our map, and not on the water.","tone":"bold","add":{"nerve":4,"fit":4},"then":"him"},
    {"text":"I would wait for a cloud.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"cloud"}] },
@@ -59,9 +59,9 @@
   "none": {"who":"b","say":"\"Fantastic\" is the word people use before they ask for the price.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"a","say":"Can you see that? There, on the picture, that white spot. That is our roof. You are standing under it. Stay there, please."},{"who":"b","say":"He means yes. He has been rehearsing that since the lift."}],
  "failed": {
-  "craft": {"who":"b","say":"No, not yet. You saw something in the picture at once, and one must first see what is not there. Look at the same piece of sea every morning for a month. Write down the boring days, too.","why":"They liked you, but you saw a result too quickly."},
-  "fit": {"who":"b","say":"You are clever from a great height, my dear. But under each of those pixels somebody is mending a net. I did not hear them in what you said. So, no.","why":"They trust your eye. They missed the people under the pixels."},
-  "nerve": {"who":"a","say":"The mayor wanted a headline, and you would have written it for him. I need somebody who says \"nine metres is nothing\", to his face. Next orbit, perhaps.","why":"You knew it was only one square, and did not dare to say it."} },
+  "craft": {"who":"b","say":"No, not yet. You saw something in the picture at once, and the first thing to see is what is not there. Look at the same piece of sea every morning for a month. Write down the boring days, too.","why":"You had a result before you had a second picture."},
+  "fit": {"who":"b","say":"You are clever from a great height, my dear. But under each of those pixels somebody is mending a net. I did not hear them in what you said. So, no.","why":"You saw the pixel and not the person mending nets under it."},
+  "nerve": {"who":"a","say":"The mayor wanted a headline, and you would have written it for him. I need somebody who says \"nine metres is nothing\", to his face. Next orbit, perhaps.","why":"You knew that it was only one square, and kept it to yourself."} },
  "open": ["data","science","operations"],
  "jobs": []
 }

@@ -17,7 +17,7 @@
   "q": { "who": "a", "say": "Before you sit down: telephones go in the bread tin. Ours are already inside. We ask it of other people's children all day long, so it is only fair.", "do": "stand point", "shot": "wide", "options": [
    {"text":"Of course. I hardly ever use it.","tone":"bluff","add":{"fit":-5,"nerve":-1},"then":"hardly"},
    {"text":"Here. That feels strange. I suppose that is how it feels at thirteen, only with witnesses.","tone":"honest","add":{"fit":5,"craft":3},"then":"strange"},
-   {"text":"Who decides when I get it back, and can one negotiate? If there is a rule, I would like to know the reason.","tone":"bold","add":{"nerve":6,"craft":2},"then":"who"},
+   {"text":"Who decides when I get it back, and can I negotiate? If there is a rule, I would like to know the reason.","tone":"bold","add":{"nerve":6,"craft":2},"then":"who"},
    {"text":"Here you are. If my mother rings, one of you has to talk to her.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"mother"}] },
   "hardly": {"who":"b","say":"The tin has just hummed. Three times. I say nothing.","do":"laugh","shot":"close"},
   "strange": {"who":"a","say":"With witnesses! Yes. That is half of the trouble. Not the telephone, the witnesses.","do":"nod","shot":"close"},
@@ -41,7 +41,7 @@
    {"text":"Safety comes first.","tone":"safe","add":{"fit":-4,"nerve":-4},"then":"first"},
    {"text":"At eight she is wrong, at sixteen she may be right. On which birthday do you tell parents to switch it off?","tone":"bold","add":{"nerve":7,"craft":3},"then":"birthday"},
    {"text":"That there is a bread tin she should see.","tone":"funny","add":{"fit":5},"sets":"laughed","then":"tin"}] },
-  "rule": {"who":"a","say":"The first conversation is worth more than our whole program. It is a pity one cannot sell it.","do":"nod","shot":"close"},
+  "rule": {"who":"a","say":"The first conversation is worth more than our whole program. It is a pity that we cannot sell it.","do":"nod","shot":"close"},
   "first": {"who":"b","say":"She teaches teenagers. She eats sentences like that for breakfast, with their crusts.","do":"coffee","shot":"close"},
   "birthday": {"who":"a","say":"... We argue about that every spring. It should end with a handshake, not with a password that somebody has guessed.","do":"think","shot":"close"},
   "tin": {"who":"b","say":"She put hers in. After ten minutes she asked for it back. I have a photograph. On my telephone, in the tin.","do":"laugh","shot":"close"} } },
@@ -59,9 +59,9 @@
   "none": {"who":"b","say":"My daughter also says \"wonderful\" when she wants to get out of the room.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"a","say":"You can have your telephone back. And a yes as well. In that order, or you would not have listened."},{"who":"b","say":"Three missed calls from your mother. Tell her we were nice."}],
  "failed": {
-  "craft": {"who":"b","say":"Not this time. You wanted to protect everybody, and in the end nobody knew the rule. Explain one to a twelve-year-old, one that he keeps. Then you know our trade. Until then.","why":"They liked your heart. The rule was missing."},
-  "fit": {"who":"a","say":"Sensible, all of it. But I did not once see you wonder what it is like for the child. And that is the chair that is always empty here. No, sorry.","why":"They believe you can do the work. You forgot the person who was not in the room."},
-  "nerve": {"who":"a","say":"I contradicted you three times to see what you would do. Three times you said \"that is true as well\". Any child would eat you alive. Practise at home and come back.","why":"You had opinions, and let them go as soon as somebody pulled."} },
+  "craft": {"who":"b","say":"Not this time. You wanted to protect everybody, and in the end nobody knew the rule. Explain one to a twelve-year-old, one that he keeps. Then you know our trade. Until then.","why":"You wanted to protect everybody, and nobody knew the rule afterwards."},
+  "fit": {"who":"a","say":"Sensible, all of it. But I did not once see you wonder what it is like for the child. And that is the chair that is always empty here. No, sorry.","why":"You forgot the person who was not in the room: the child."},
+  "nerve": {"who":"a","say":"I contradicted you three times to see what you would do. Three times you said \"that is true as well\". Any child would eat you alive. Practise at home and come back.","why":"Three objections, and three times you said that this was true as well."} },
  "jobs": [
   {"title":"CRM Manager","url":"https://ats.rippling.com/qoria/jobs/16d3716b-7131-4abe-a79e-0e293f9e5ea6","seen":"2026-12-25","team":"Product, Barcelona","family":"marketing","must":["a grip on Braze and its data","testing messages again and again","keeping several priorities in order"],"duties":["Guide new parents until the first device is protected","Decide which message is sent when, and which never"]},
   {"title":"DevOps Engineer","url":"https://ats.rippling.com/qoria/jobs/9fc2b953-00fa-4c25-b780-d2f8b7241007","seen":"2026-12-25","team":"Ops, Barcelona","family":"software","must":["Kubernetes that you ran in production","strong AWS across the core services","infrastructure written as code"],"duties":["Move the services from EC2 to Kubernetes","Follow an incident down to its root, not to a restart"]} ]

@@ -19,7 +19,7 @@
    {"text":"A very nice picture.","tone":"safe","add":{"craft":-3,"fit":-4},"then":"nice"},
    {"text":"Naima, close your eyes. I am pressing. Where am I?","tone":"bold","secret":"h_ears","add":{"nerve":4,"fit":4},"sets":"homework","then":"ears"},
    {"text":"The news. A candidate has sat on something.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"news"},
-   {"text":"Eleven rows of pictures, and I still could not tell you one film.","tone":"bold","add":{"nerve":4,"craft":3},"then":"rows"}] },
+   {"text":"Fourteen rows of pictures, and I still could not tell you one film.","tone":"bold","add":{"nerve":4,"craft":3},"then":"rows"}] },
   "finnish": {"who":"b","say":"Everybody ends up in Finnish once. From there it is up, up, left, and trust.","do":"nod","shot":"close"},
   "nice": {"who":"b","say":"The picture comes from the factory. We are everything that you complained about just now, but quietly.","do":"coffee","shot":"close"},
   "ears": {"who":"b","say":"Settings. Sound. Second line. Now you are pressing back. ... And now you are pretending that you did not.","do":"laugh","shot":"close"},
@@ -54,9 +54,9 @@
   "none": {"who":"b","say":"We did not make the screens. We are what happens when you press.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"a","say":"That took us less than fifty minutes, so I did not choose alone. Yes. Come. The sofa is a workplace, but you will get a table as well."},{"who":"b","say":"One rule: nobody unplugs the snail. Welcome."}],
  "failed": {
-  "craft": {"who":"b","say":"Not now. You looked at the picture, and we live in the two seconds before the picture. Watch your family choose a film. Do not touch anything. Write it all down. Then come back.","why":"They enjoyed it, but you saw the screen and not the people in front of it."},
-  "fit": {"who":"a","say":"You know a lot. But there are thirty televisions and one sofa here, and I could not see all of us on it. That makes it a no.","why":"They believe you are good. They could not picture you on the sofa."},
-  "nerve": {"who":"a","say":"Whenever I changed the channel you came along. I am spoilt, I do that all day. I need somebody who takes the remote away from me. Next time, please do.","why":"Good ideas, but every time somebody disagreed you switched over."} },
+  "craft": {"who":"b","say":"Not now. You looked at the picture, and we live in the two seconds before the picture. Watch your family choose a film. Do not touch anything. Write it all down. Then come back.","why":"You watched the picture, not the family in front of it."},
+  "fit": {"who":"a","say":"You know a lot. But there are thirty televisions and one sofa here, and I could not see all of us on it. That makes it a no.","why":"Neither of them could picture you on that sofa at nine on a Saturday."},
+  "nerve": {"who":"a","say":"Whenever I changed the channel you came along. I am spoilt, I do that all day. I need somebody who takes the remote away from me. Next time, please do.","why":"Each time they changed the channel, you came along."} },
  "jobs": [
   {"title":"Global Business Development Manager, Apps and FAST","url":"https://apply.workable.com/j/F2D9EEAF93/","seen":"2026-12-25","team":"Business Development, Barcelona","family":"sales","must":["negotiating with content partners","business cases that hold","partnerships that last after the signature"],"duties":["Bring new apps and channels onto the television","Renegotiate the agreements that already exist"]},
   {"title":"Lead Data Scientist","url":"https://apply.workable.com/j/8C96A89572/","seen":"2026-12-25","team":"Data, hybrid in Barcelona","family":"data","must":["six years or more in data science","data products that went to production","solid statistics"],"duties":["Build audiences and models for advertising","Decide when the simple solution is good enough"]},

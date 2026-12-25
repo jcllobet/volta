@@ -15,18 +15,18 @@
   { "id":"h_hand","where":"bar","text":"A colleague with a fountain pen: \"Mercè still writes a birthday card to forty old customers. By hand. We offered to automate it. She put the cap on her pen and left the room.\"" } ],
  "hello": { "nodes": {
   "q": { "who":"b","say":"Careful, do not step on the K! A broker in Ulm has sent us his whole filing system. By post, eleven folders. We are looking for the bicycle of a certain Frau Vogel. Where would you look?","do":"stand","shot":"wide", "options": [
-   { "text":"Not under B for bicycle. Under Vogel, and there somewhere in the household contents.","tone":"honest","add":{"craft":8,"fit":2},"then":"contents" },
-   { "text":"In the margin, in pencil. The important things stand there.","tone":"funny","secret":"h_folder","add":{"craft":4,"fit":8},"sets":["laughed","homework"],"then":"margin" },
-   { "text":"Nowhere. I would ring the broker. He knows it by heart.","tone":"bold","add":{"craft":4,"fit":2,"nerve":5},"then":"heart" },
-   { "text":"I would digitise everything first.","tone":"safe","add":{"craft":-3,"fit":-3},"then":"scan" }] },
+   { "text":"Not under B for bicycle. Under Vogel, and there somewhere in the household contents.","tone":"honest","add":{"craft":7,"fit":2},"then":"contents" },
+   { "text":"In the margin, in pencil. The important things stand there.","tone":"funny","secret":"h_folder","add":{"craft":4,"fit":7},"sets":["laughed","homework"],"then":"margin" },
+   { "text":"Nowhere. I would ring the broker. He knows it by heart.","tone":"bold","add":{"craft":4,"fit":2,"nerve":4},"then":"heart" },
+   { "text":"I would digitise everything first.","tone":"safe","add":{"craft":-4,"fit":-3},"then":"scan" }] },
   "contents": { "who":"b","say":"Household contents, page four, \"one ladies' bicycle, green\". You have insured something in your life, or you have lost something.","do":"nod","shot":"close" },
   "margin": { "who":"a","say":"You looked at the screen! In that margin is the whole firm. We needed a year to teach the machine that pencil counts.","do":"laugh","shot":"close" },
   "heart": { "who":"b","say":"He did know it. \"The green one! With the basket!\" He was so pleased that somebody asked. We talked for an hour.","do":"laugh","shot":"close" },
   "scan": { "who":"a","say":"We did. Now we have eleven folders on a screen. It is just as hard to find the bicycle, but one no longer stumbles over it.","do":"coffee","shot":"close" } } },
  "case": { "goal": { "text":"Find the important sentence","flag":"why" }, "nodes": {
-  "q": { "who":"b","say":"An e-mail to a broker. \"Dear Herr Maier, we are well, the holiday was lovely. We have a dog now! By the way, the conservatory is finished at last. Kind regards.\" The assistant suggests: insurance for the dog. What do you say?","do":"point","shot":"screen","seconds":22, "options": [
-   { "text":"The dog, too. But the conservatory first: the house is worth more now, and the policy does not know it.","tone":"honest","add":{"craft":10,"fit":3},"sets":"why","then":"house" },
-   { "text":"Look behind \"by the way\". It is all glass, and the next hailstorm does not read the old policy.","tone":"bold","secret":"h_way","add":{"craft":12,"fit":2,"nerve":2},"sets":["why","homework"],"then":"glass" },
+  "q": { "who":"b","say":"An e-mail to a broker. \"Dear Herr Maier, we are well, the holiday was lovely. We have a dog now! By the way, the conservatory is finished at last. Regards.\" The assistant suggests: insurance for the dog. And you?","do":"point","shot":"screen","seconds":22, "options": [
+   { "text":"The dog, too. But the conservatory first: the house is worth more now, and the policy does not know it.","tone":"honest","add":{"craft":9,"fit":3},"sets":"why","then":"house" },
+   { "text":"Look behind \"by the way\". It is all glass, and the next hailstorm does not read the old policy.","tone":"bold","secret":"h_way","add":{"craft":8,"fit":2,"nerve":2},"sets":["why","homework"],"then":"glass" },
    { "text":"Send the offer for the dog. It is what the assistant says.","tone":"safe","add":{"craft":-6,"fit":-2,"nerve":-1},"then":"dog" },
    { "text":"Send them our complete range of products. Something will fit.","tone":"bluff","add":{"craft":-5,"fit":-4},"then":"range" }] },
   "house": { "who":"b","say":"And then ring them, and ask first about the dog. One always asks first about the dog. The house can wait for three minutes.","do":"laugh","shot":"close" },
@@ -34,21 +34,21 @@
   "dog": { "who":"a","say":"The dog is now excellently insured. It sits in a conservatory that does not exist.","do":"think","shot":"close" },
   "range": { "who":"b","say":"I had a colleague who did that. His customers were very well informed. They were my customers later.","do":"coffee","shot":"close" } } },
  "doubt": { "nodes": {
-  "q": { "who":"a","say":"We come to a family firm. Forty years old, father, daughter, a rubber plant. We bring technology and money, and we have a stake in how it grows. The daughter once asked me: \"Are you here to help us, or to become us?\" Well?","do":"lean","shot":"close", "options": [
-   { "text":"Ask her what must stay as it is. Write it down before the first euro. Then you both know.","tone":"honest","add":{"craft":5,"fit":6,"nerve":2},"then":"stay" },
-   { "text":"Both is possible, and she is right to ask. Whoever brings money also brings an opinion. Say so on the first day.","tone":"bold","add":{"craft":1,"fit":1,"nerve":8},"then":"opinion" },
-   { "text":"Two days with her and make the coffee. After that she will tell you by herself what you are.","tone":"honest","secret":"h_visit","add":{"craft":2,"fit":8,"nerve":1},"sets":"homework","then":"days" },
-   { "text":"That you are partners at eye level.","tone":"safe","add":{"fit":-5,"nerve":-3},"then":"eye" }] },
+  "q": { "who":"a","say":"We come to a family firm. Forty years old, father, daughter, a rubber plant. We bring technology and money. The daughter once asked me: \"Are you here to help us, or to become us?\" Well?","do":"lean","shot":"close", "options": [
+   { "text":"Ask her what must stay as it is. Write it down before the first euro. Then you both know.","tone":"honest","add":{"craft":5,"fit":5,"nerve":2},"then":"stay" },
+   { "text":"Both is possible, and she is right to ask. Whoever brings money also brings an opinion. Say so on the first day.","tone":"bold","add":{"craft":1,"fit":1,"nerve":7},"then":"opinion" },
+   { "text":"Two days with her and make the coffee. After that she will tell you by herself what you are.","tone":"honest","secret":"h_visit","add":{"craft":2,"fit":7,"nerve":1},"sets":"homework","then":"days" },
+   { "text":"That you are partners at eye level.","tone":"safe","add":{"fit":-6,"nerve":-3},"then":"eye" }] },
   "stay": { "who":"b","say":"With one of them it was the rubber plant. It stands in the contract. Paragraph nine. I insisted.","do":"laugh","shot":"close" },
   "opinion": { "who":"a","say":"That is more or less how I answered. She said: \"Good. Then I shall bring one, too.\" She now argues with me on the telephone, every Monday. It is going very well.","do":"nod","shot":"close" },
   "days": { "who":"b","say":"She does not only make the coffee. She also answers the telephone. On the second day somebody always asks whether she is new.","do":"laugh","shot":"close" },
   "eye": { "who":"b","say":"Child, that is written on every brochure I ever threw away.","do":"coffee","shot":"close" } } },
  "yours": { "nodes": {
   "q": { "who":"b","say":"You may ask me anything, I have been retired from selling. Only from selling.","do":"sit","shot":"two", "options": [
-   { "text":"Whom did you write a card to last, and why by hand?","tone":"honest","secret":"h_hand","add":{"craft":1,"fit":10},"sets":["asked","homework"],"then":"card" },
-   { "text":"What does a good broker do with four hours a day that he gets back?","tone":"honest","add":{"craft":7,"fit":4},"sets":"asked","then":"hours" },
-   { "text":"Which part of your old job should no machine ever do?","tone":"bold","add":{"craft":3,"fit":2,"nerve":7},"sets":"asked","then":"never" },
-   { "text":"Do I have to speak German?","tone":"safe","add":{"craft":1,"fit":-2,"nerve":-3},"then":"german" }] },
+   { "text":"Whom did you write a card to last, and why by hand?","tone":"honest","secret":"h_hand","add":{"craft":1,"fit":9},"sets":["asked","homework"],"then":"card" },
+   { "text":"What does a good broker do with four hours a day that he gets back?","tone":"honest","add":{"craft":6,"fit":4},"sets":"asked","then":"hours" },
+   { "text":"Which part of your old job should no machine ever do?","tone":"bold","add":{"craft":3,"fit":2,"nerve":6},"sets":"asked","then":"never" },
+   { "text":"Do I have to speak German?","tone":"safe","add":{"craft":1,"fit":-2,"nerve":-4},"then":"german" }] },
   "card": { "who":"b","say":"A roofer. He once fell off his own garage and laughed about it on the telephone. By hand, because one sees in the writing that I was not in a hurry.","do":"nod","shot":"close" },
   "hours": { "who":"a","say":"The best one drove to a customer without any reason. He was asked three times what was wrong. Nothing was wrong. He came back with cake and two contracts.","do":"laugh","shot":"close" },
   "never": { "who":"b","say":"Ring somebody whose house has burnt down. One does not say much. One says: \"I am on my way.\" And then one has to be.","do":"think","shot":"close" },

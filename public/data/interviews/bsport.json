@@ -6,13 +6,13 @@
   "a": { "cast":"student_m","name":"Arnau Fiol","title":"Runs the Barcelona office","voice":{"gender":"m","age":29,"accent":"Barcelona","mood":"fast, sporty, competitive about small things"} },
   "b": { "cast":"linen_woman","name":"Inês Ferreira","title":"Builds the waiting list","voice":{"gender":"f","age":35,"accent":"Lisbon","mood":"calm, exact, on the side of whoever comes too late"} } },
  "receptionist": { "cast":"student_f","name":"Mireia" },
- "posters": ["Breathe. Then book.","Mat number nine is free","Somebody is number 13"], "board": "Who is the thirteenth?",
+ "posters": ["Breathe. Then book.","Mat nine is free","Somebody is number 13"], "board": "Who is the thirteenth?",
  "goals": [],
  "hints": [
   { "id":"h_night","where":"demo","text":"A waiting list on the screen. Place 1: told at 23:11 that she is in. Under it, in grey: read at 06:52. The class was at 07:00." },
   { "id":"h_bowl","where":"bar","text":"On the bar stands a crooked clay bowl. A colleague: \"From a pottery studio, they book with us, too. It leaks. Inês keeps it so that we remember that not everybody does yoga.\"" },
   { "id":"h_seven","where":"desk","text":"Mireia at the desk: \"Arnau books the class at seven every single day. At ten to seven he cancels. The waiting list loves him.\"" },
-  { "id":"h_mat","where":"poster","text":"\"Mat number nine is free.\" Underneath, in pencil: \"It is behind the pillar. That is why.\"" } ],
+  { "id":"h_mat","where":"poster","text":"\"Mat nine is free.\" Underneath, in pencil: \"It is behind the pillar. That is why.\"" } ],
  "hello": { "nodes": {
   "q": { "who":"a","say":"Quiet, one second. Reformer class, twelve places, open since forty seconds. Eleven are gone. ... Do you do any sport? Quick, before the twelfth.","do":"stand point","shot":"screen", "options": [
    { "text":"Who cares about the twelfth? What happens to number thirteen?","tone":"bold","add":{"craft":5,"nerve":5},"then":"thirteen" },
@@ -24,9 +24,9 @@
   "lift": { "who":"b","say":"Four floors. In a studio that is called functional training, and it costs eighteen euros.","do":"nod","shot":"close" },
   "life": { "who":"b","say":"Lovely. And which class do you always cancel?","do":"coffee","shot":"close" } } },
  "case": { "goal": { "text":"Save the place on the waiting list","flag":"why" }, "nodes": {
-  "q": { "who":"b","say":"A real one. The class at seven is full. At ten past eleven at night somebody cancels, and the system moves up the first one who is waiting. She is asleep. At seven she is not there, and she pays for a class she never saw. What do we change?","do":"lean","shot":"screen","seconds":22, "options": [
+  "q": { "who":"b","say":"The class at seven is full. At ten past eleven at night somebody cancels, and the first one waiting moves up. She is asleep. At seven she is not there, and she pays for a class she never saw. What do we change?","do":"lean","shot":"screen","seconds":22, "options": [
    { "text":"At night, ask instead of moving her up. Nobody can say yes in their sleep.","tone":"honest","add":{"craft":9,"fit":3},"sets":"why","then":"ask" },
-   { "text":"The studio sets an hour. After that nobody is moved up any more, and the place goes to whoever taps first.","tone":"bold","secret":"h_night","add":{"craft":10,"nerve":4},"sets":["why","homework"],"then":"hour" },
+   { "text":"The studio sets an hour. After that nobody is moved up any more, and the place goes to whoever taps first.","tone":"bold","secret":"h_night","add":{"craft":9,"nerve":4},"sets":["why","homework"],"then":"hour" },
    { "text":"Nothing. It is in the terms, and she accepted them.","tone":"safe","add":{"craft":-5,"fit":-3},"then":"terms" },
    { "text":"Ring her at ten past eleven. Then nobody is asleep.","tone":"funny","add":{"craft":-1,"fit":5},"sets":"laughed","then":"ring" }] },
   "ask": { "who":"b","say":"And if she does not answer, the next one. It sounds simple. There are three time zones, a teacher with a cold and somebody with a voucher in it.","do":"nod","shot":"close" },

@@ -18,7 +18,7 @@
    {"text":"For another short appointment.","tone":"safe","add":{"craft":-5,"fit":-3},"then":"short"},
    {"text":"For notes, water, and an open window. The next person should not meet the last one in the room.","tone":"honest","add":{"craft":7,"fit":3},"then":"window"},
    {"text":"They belong to the psychologist. A calendar should not even ask.","tone":"bold","add":{"nerve":6,"craft":2},"then":"belong"},
-   {"text":"For looking for one's glasses, which are on one's head.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"glasses"},
+   {"text":"For looking for the glasses that are on your head.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"glasses"},
    {"text":"For nothing. It says so on your wall, and it is even underlined.","tone":"bold","secret":"h_gap","add":{"craft":5,"fit":3,"nerve":2},"sets":"homework","then":"nothing"}] },
   "short": {"who":"a","say":"And when does she breathe? ... Forgive me. I am asking that quite seriously.","do":"think","shot":"close"},
   "window": {"who":"a","say":"In the room of a customer in Mataró there really is a mark on the window handle. Twenty years of ten minutes.","do":"nod","shot":"close"},
@@ -28,7 +28,7 @@
  "case": { "goal": {"text":"Write a reminder that gives nothing away","flag":"lock"}, "nodes": {
   "q": { "who": "a", "say": "The evening before, we send patients a reminder by WhatsApp. The telephone lies on the table. The whole family is eating. It lights up. What is written there?", "do": "lean", "shot": "screen", "seconds": 20, "options": [
    {"text":"\"We look forward to your therapy session!\" And the logo.","tone":"safe","add":{"craft":-7,"fit":-1},"then":"logo"},
-   {"text":"Whatever the patient has chosen. One asks at the first visit: who else sees your telephone?","tone":"honest","add":{"craft":8,"fit":3},"sets":"lock","then":"chosen"},
+   {"text":"Whatever the patient has chosen. Ask at the first visit: who else sees your telephone?","tone":"honest","add":{"craft":8,"fit":3},"sets":"lock","then":"chosen"},
    {"text":"A time and one letter. Whoever has to know what it means, knows.","tone":"bold","secret":"h_lock","add":{"craft":9,"nerve":3},"sets":["homework","lock"],"then":"letter"},
    {"text":"Nobody reads other people's telephones.","tone":"bluff","add":{"craft":-6,"fit":-2},"then":"nobody"},
    {"text":"\"Dentist, 17:00.\" Everybody believes in dentists.","tone":"funny","add":{"fit":4,"craft":1},"sets":"laughed","then":"dentist"}] },
@@ -59,9 +59,9 @@
   "none": {"who":"a","say":"You say that with your coat on. I only mention it.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"a","say":"What would you say if I said yes? ... No, wait, I can do this. Yes. It is a yes. Without a question mark."},{"who":"b","say":"I have never heard her do that before. Come on Monday. Not Thursday at six."}],
  "failed": {
-  "craft": {"who":"a","say":"What did you notice today? I noticed that you filled every gap at once. In this work the gaps matter. Leave ten minutes free every day for a month, and then we talk.","why":"They liked you, but you filled every gap in the calendar."},
-  "fit": {"who":"a","say":"You could build it, I am convinced. But our customers spend all day noticing how somebody says something. And how you said it left me outside. No, for that reason.","why":"They trust your skill. In what you said, they could not find you."},
-  "nerve": {"who":"b","say":"I moved your idea three times, like an appointment, and each time you said \"fits me\". You may say no in here. It is practically a house rule. See you next time.","why":"Your ideas were good, and you let them be postponed."} },
+  "craft": {"who":"a","say":"What did you notice today? I noticed that you filled every gap at once. In this work the gaps matter. Leave ten minutes free every day for a month, and then we talk.","why":"You filled every gap, and in this trade the gaps are the work."},
+  "fit": {"who":"a","say":"You could build it, I am convinced. But our customers spend all day noticing how somebody says something. And how you said it left me outside. No, for that reason.","why":"They listened closely, and did not find you in what you said."},
+  "nerve": {"who":"b","say":"I moved your idea three times, like an appointment, and each time you said \"fits me\". You may say no in here. It is practically a house rule. See you next time.","why":"You let your idea be postponed three times and said it suited you."} },
  "open": ["customers","marketing","software"],
  "jobs": []
 }

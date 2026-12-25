@@ -20,7 +20,7 @@
    {"text":"A trouser button. What is the rate?","tone":"funny","add":{"fit":6},"sets":"laughed","then":"button"},
    {"text":"Nothing. I pay by card, and I have no idea at what rate. That is probably worse.","tone":"bold","add":{"nerve":3,"craft":4},"then":"card"}] },
   "euros": {"who":"b","say":"That is what our customers say as well. And then we ask where their cocoa comes from.","do":"coffee","shot":"close"},
-  "franc": {"who":"a","say":"Eleven cents. And you carried it for four years. We call that a long position with very low ambitions.","do":"laugh","shot":"close"},
+  "franc": {"who":"a","say":"Seven cents. And you carried it for four years. We call that a long position with very low ambitions.","do":"laugh","shot":"close"},
   "button": {"who":"b","say":"Stable. No central bank behind it, and still the only thing in the bowl that holds something together.","do":"laugh","shot":"close"},
   "card": {"who":"a","say":"Honest. Ninety-nine of a hundred do not know, and the hundredth works here and has got a headache from it.","do":"nod","shot":"close"} } },
  "case": { "goal": {"text":"Take the bet out of a holiday","flag":"yen"}, "nodes": {
@@ -53,15 +53,15 @@
    {"text":"When did you last tell a customer that they do not need you?","tone":"bold","add":{"nerve":7},"sets":"asked","then":"need"},
    {"text":"No questions. I trust you completely.","tone":"safe","add":{"nerve":-5,"craft":-2},"then":"none"}] },
   "rate": {"who":"b","say":"I had written the order the wrong way round. In the test, only in the test! I bought what I wanted to sell. Since then the program asks me twice. I built that myself.","do":"laugh","shot":"close"},
-  "swear": {"who":"a","say":"In Catalan. \"Ostres.\" It works in every accent, and one can say it in front of the board.","do":"laugh","shot":"close"},
+  "swear": {"who":"a","say":"In Catalan. \"Ostres.\" It works in every accent, and you can say it in front of the board.","do":"laugh","shot":"close"},
   "four": {"who":"a","say":"He says I am in love with averages. He is right. Never the best rate, never the worst, and dinner on time.","do":"nod","shot":"close"},
   "need": {"who":"a","say":"In June. He bought in euros and sold in euros. He simply liked our meetings. We still have coffee together.","do":"laugh","shot":"close"},
   "none": {"who":"a","say":"Please do not. Trust is a position without cover.","do":"think","shot":"close"} } },
  "hired": [{"who":"a","say":"I never guess. So I have checked it with Martí, twice, and the result is the same: we would like you here."},{"who":"b","say":"And I hope you will be terribly bored with us. I mean that as the highest praise."}],
  "failed": {
-  "craft": {"who":"b","say":"Not today. You had a feeling where one needs a rule. That is human, and it is what people pay us to take away. Write down fifty of your feelings and check them in half a year. Then come back.","why":"They liked you, but you were betting where they calculate."},
-  "fit": {"who":"a","say":"Forty-eight nationalities sit here, and what holds them together is that they ask each other things. You did not ask either of us anything. No. I regret it.","why":"Your work would be right. They missed your curiosity about them."},
-  "nerve": {"who":"a","say":"Your opinion moved with my face, up and down, all afternoon. I have screens for that. Come again when you are quoted at a fixed price.","why":"Your view was good, but it followed every movement of theirs."} },
+  "craft": {"who":"b","say":"Not today. You had a feeling where we need a rule. That is human, and it is what people pay us to take away. Write down fifty of your feelings and check them in half a year. Then come back.","why":"You had a feeling where they need a rule."},
+  "fit": {"who":"a","say":"Forty-eight nationalities sit here, and what holds them together is that they ask each other things. You did not ask either of us anything. No. I regret it.","why":"You asked neither of them anything. Here that is the glue."},
+  "nerve": {"who":"a","say":"Your opinion moved with my face, up and down, all afternoon. I have screens for that. Come again when you are quoted at a fixed price.","why":"Your opinion moved with every movement of their faces."} },
  "open": ["finance","sales","software"],
  "jobs": []
 }

@@ -14,41 +14,41 @@
   { "id":"h_drum","where":"bar","text":"A colleague in a scarf: \"The best idea of the season came from a gentleman with a drum in row four. Nil went and sat next to him for a whole evening. He was deaf until Thursday.\"" },
   { "id":"h_pencil","where":"poster","text":"\"Ask Rosario first.\" Below it, in pencil: \"I did. The answer was no. Then she improved it, and now it is a rule.\"" } ],
  "hello": { "nodes": {
-  "q": { "who":"a","say":"Stop! Nobody crosses that line before the music. ... Now you have made an entrance, and there was no music, and forty thousand people were watching on their telephones. How was it?","do":"stand point","shot":"wide", "options": [
-   { "text":"Too short. Again, please. This time from the lift, and with light.","tone":"bold","add":{"craft":4,"fit":2,"nerve":5},"then":"again" },
-   { "text":"A little embarrassing. But I think that people like to see that.","tone":"honest","add":{"craft":1,"fit":7},"then":"shy" },
-   { "text":"I will wait until Rosario blows the whistle.","tone":"funny","secret":"h_whistle","add":{"fit":8,"nerve":3},"sets":["laughed","homework"],"then":"whistle" },
-   { "text":"I am proud to be a part of this success story.","tone":"safe","add":{"fit":-5,"nerve":-2},"then":"proud" }] },
+  "q": { "who":"a","say":"Stop! Nobody crosses that line before the music. ... Now you have made an entrance, and there was no music, and everybody was watching. How was it?","do":"stand point","shot":"wide", "options": [
+   { "text":"Too short. Again, please. This time from the lift, and with light.","tone":"bold","add":{"craft":4,"fit":2,"nerve":4},"then":"again" },
+   { "text":"A little embarrassing. But I think that people like to see that.","tone":"honest","add":{"craft":1,"fit":6},"then":"shy" },
+   { "text":"I will wait until Rosario blows the whistle.","tone":"funny","secret":"h_whistle","add":{"fit":7,"nerve":3},"sets":["laughed","homework"],"then":"whistle" },
+   { "text":"I am proud to be a part of this success story.","tone":"safe","add":{"fit":-6,"nerve":-2},"then":"proud" }] },
   "again": { "who":"a","say":"From the lift! Rosario, why do we never use the lift? We have a lift!","do":"laugh","shot":"close" },
   "shy": { "who":"b","say":"Write that down, Nil. The best entrance last season was somebody who fell over his own bag.","do":"nod","shot":"close" },
-  "whistle": { "who":"b","say":"... It is in the handbag. One is a referee for life. It is like being a nun, only with more shouting.","do":"laugh","shot":"close" },
+  "whistle": { "who":"b","say":"... It is in the handbag. One is a referee for life. At my niece's wedding I showed the photographer a yellow card.","do":"laugh","shot":"close" },
   "proud": { "who":"b","say":"You are not a part of it yet. You are standing on the line.","do":"frown","shot":"close" } } },
  "case": { "goal": { "text":"Find the right minute","flag":"why" }, "nodes": {
-  "q": { "who":"a","say":"A sponsor. A giant crisp, two metres high, with legs. According to the contract it dances for thirty seconds, at minute nineteen. It is minute nineteen. It is two all. The whole hall is standing. And I have a crisp in the tunnel, warming up.","do":"stand","shot":"close","seconds":15, "options": [
-   { "text":"Keep it in the tunnel. Ring the sponsor now and offer something better than minute nineteen.","tone":"honest","add":{"craft":8,"fit":4,"nerve":1},"sets":"why","then":"tunnel" },
-   { "text":"Straight after the next goal. Those are the ten loudest seconds of the evening, and nobody will ever forget that crisp.","tone":"bold","secret":"h_noise","add":{"craft":11,"fit":2,"nerve":3},"sets":["why","homework"],"then":"goal" },
-   { "text":"Minute nineteen is in the contract. So it dances.","tone":"safe","add":{"craft":-6,"fit":-2},"then":"contract" },
-   { "text":"Put it in goal.","tone":"funny","add":{"craft":-1,"fit":7},"sets":"laughed","then":"keeper" }] },
+  "q": { "who":"a","say":"A sponsor. A giant crisp, two metres high, with legs. By contract it dances at minute nineteen. It is minute nineteen, two all, the whole hall is standing. And I have a crisp in the tunnel, warming up.","do":"stand","shot":"close","seconds":15, "options": [
+   { "text":"Keep it in the tunnel. Ring the sponsor now and offer something better than minute nineteen.","tone":"honest","add":{"craft":7,"fit":4,"nerve":1},"sets":"why","then":"tunnel" },
+   { "text":"Straight after the next goal. Those are the ten loudest seconds of the evening, and nobody will ever forget that crisp.","tone":"bold","secret":"h_noise","add":{"craft":7,"fit":2,"nerve":3},"sets":["why","homework"],"then":"goal" },
+   { "text":"Minute nineteen is in the contract. So it dances.","tone":"safe","add":{"craft":-7,"fit":-2},"then":"contract" },
+   { "text":"Put it in goal.","tone":"funny","add":{"craft":-1,"fit":6},"sets":"laughed","then":"keeper" }] },
   "tunnel": { "who":"b","say":"With a contract you always have one more call than you think. Usually they are in the hall themselves, and they are standing, too.","do":"nod","shot":"close" },
   "goal": { "who":"a","say":"After the goal! They hug the crisp! They hug a CRISP! ... Somebody has looked at my curve. I made that curve.","do":"laugh","shot":"close" },
-  "contract": { "who":"b","say":"I love contracts. But thirty thousand people would have booed a potato. It would not have been the fault of the potato.","do":"think","shot":"close" },
+  "contract": { "who":"b","say":"I love contracts. But a whole hall would have booed a potato. It would not have been the fault of the potato.","do":"think","shot":"close" },
   "keeper": { "who":"b","say":"Two metres, very light, falls to the side at once. We have had worse ones.","do":"laugh","shot":"close" } } },
  "doubt": { "nodes": {
-  "q": { "who":"b","say":"I was a referee for twenty years, on pitches with puddles. My brother watched one evening of ours and said: \"Rosario, that is not football.\" I told him he was old-fashioned. On the way home I was not so sure. What do you think?","do":"sit","shot":"close", "options": [
-   { "text":"He is right, it is something else. The question is whether somebody runs home afterwards and plays it.","tone":"honest","add":{"craft":4,"fit":7},"then":"home" },
-   { "text":"Then do not call it better football. Call it your own game, and be strict about it.","tone":"bold","add":{"craft":4,"nerve":7},"then":"own" },
-   { "text":"Today young people simply have a shorter attention span.","tone":"safe","add":{"craft":-1,"fit":-6},"then":"young" },
-   { "text":"Did he watch until the end, though?","tone":"funny","add":{"fit":7,"nerve":1},"sets":"laughed","then":"end" }] },
+  "q": { "who":"b","say":"I was a referee for twenty years, on pitches with puddles. My brother watched us for one evening and said: \"Rosario, that is not football.\" On the way home I was not sure that he was wrong. What do you think?","do":"sit","shot":"close", "options": [
+   { "text":"He is right, it is something else. The question is whether somebody runs home afterwards and plays it.","tone":"honest","add":{"craft":4,"fit":6},"then":"home" },
+   { "text":"Then do not call it better football. Call it your own game, and be strict about it.","tone":"bold","add":{"craft":4,"nerve":6},"then":"own" },
+   { "text":"Today young people simply have a shorter attention span.","tone":"safe","add":{"craft":-1,"fit":-7},"then":"young" },
+   { "text":"Did he watch until the end, though?","tone":"funny","add":{"fit":6,"nerve":1},"sets":"laughed","then":"end" }] },
   "home": { "who":"a","say":"On the square in front of my flat they play seven against seven. With a rule that they have invented themselves. I do not understand it. I have never been so happy.","do":"nod","shot":"close" },
   "own": { "who":"b","say":"Strict, yes. A silly rule that everybody keeps is a game. A clever rule that nobody keeps is a meeting.","do":"nod","shot":"close" },
   "young": { "who":"b","say":"They stood there for two hours and sang. I have seen shorter attention at the opera.","do":"frown","shot":"close" },
   "end": { "who":"b","say":"... Until the end. And the summary afterwards. He said it was because of the remote control.","do":"laugh","shot":"close" } } },
  "yours": { "nodes": {
   "q": { "who":"a","say":"Extra time! You ask. Short passes, please, Rosario is watching the clock.","do":"lean","shot":"two", "options": [
-   { "text":"What did the man with the drum tell you?","tone":"honest","secret":"h_drum","add":{"craft":4,"fit":8},"sets":["asked","homework"],"then":"drum" },
-   { "text":"Rosario, which rule did you say no to, and then you wrote it yourself?","tone":"bold","secret":"h_pencil","add":{"craft":3,"fit":3,"nerve":6},"sets":["asked","homework"],"then":"pencil" },
-   { "text":"What works in Mexico and does not work here at all?","tone":"honest","add":{"craft":8,"fit":1},"sets":"asked","then":"mexico" },
-   { "text":"How big is the team?","tone":"safe","add":{"fit":-3,"nerve":-3},"then":"big" }] },
+   { "text":"What did the man with the drum tell you?","tone":"honest","secret":"h_drum","add":{"craft":4,"fit":7},"sets":["asked","homework"],"then":"drum" },
+   { "text":"Rosario, which rule did you say no to, and then you wrote it yourself?","tone":"bold","secret":"h_pencil","add":{"craft":3,"fit":3,"nerve":5},"sets":["asked","homework"],"then":"pencil" },
+   { "text":"What works in Mexico and does not work here at all?","tone":"honest","add":{"craft":7,"fit":1},"sets":"asked","then":"mexico" },
+   { "text":"How big is the team?","tone":"safe","add":{"fit":-4,"nerve":-3},"then":"big" }] },
   "drum": { "who":"a","say":"That between two attacks it is too quiet for somebody who came alone. The others have friends. Now there is a song there. He starts it, every time, from row four.","do":"nod","shot":"close" },
   "pencil": { "who":"b","say":"I am not going to say it. Only this much: it was badly written, it was unfair, and I could not sleep because it was so good.","do":"laugh","shot":"close" },
   "mexico": { "who":"a","say":"The volume. I took our sound levels with me. They asked me politely whether something was broken.","do":"laugh","shot":"close" },

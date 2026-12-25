@@ -15,10 +15,10 @@
   { "id":"h_aunt","where":"desk","text":"Pep at the desk: \"The hardest tester is Bruno's aunt. She rings from Naples and orders for a christening, a dog and a cousin who may come. Nobody has ever got her into one booking.\"" } ],
  "hello": { "nodes": {
   "q": { "who":"b","say":"Do not sit down yet! It is Saturday, half past nine, you are on a scooter, you are hungry, and you ring a restaurant. I am the restaurant. Rrring. ... Say something!","do":"phone","shot":"you", "options": [
-   { "text":"Hola! A table for ... wait. PEP! HOW MANY ARE WE? ... He does not know either.","tone":"funny","add":{"craft":1,"fit":8,"nerve":1},"sets":"laughed","then":"pep" },
-   { "text":"Good evening, two people, in twenty minutes? If you are full, just say so.","tone":"honest","add":{"craft":4,"fit":4},"then":"full" },
-   { "text":"Doce! No, dos! Dos! The candle, not the banquet!","tone":"bold","secret":"h_doce","add":{"craft":6,"fit":5,"nerve":2},"sets":"homework","then":"doce" },
-   { "text":"Good evening. I should like to make a reservation.","tone":"safe","add":{"craft":-2,"fit":-4},"then":"polite" }] },
+   { "text":"Hola! A table for ... wait. PEP! HOW MANY ARE WE? ... He does not know either.","tone":"funny","add":{"craft":1,"fit":6,"nerve":1},"sets":"laughed","then":"pep" },
+   { "text":"Good evening, two people, in twenty minutes? If you are full, just say so.","tone":"honest","add":{"craft":3,"fit":3},"then":"full" },
+   { "text":"Doce! No, dos! Dos! The candle, not the banquet!","tone":"bold","secret":"h_doce","add":{"craft":4,"fit":5,"nerve":2},"sets":"homework","then":"doce" },
+   { "text":"Good evening. I should like to make a reservation.","tone":"safe","add":{"craft":-2,"fit":-6},"then":"polite" }] },
   "pep": { "who":"b","say":"PERFECT! That is exactly how people telephone! Nobody ever knows how many they are. I have eight thousand recordings, and in every second one somebody shouts a name.","do":"laugh","shot":"close" },
   "full": { "who":"a","say":"\"If you are full, just say so.\" For that sentence I would once have carried a table out onto the pavement for you.","do":"laugh","shot":"close" },
   "doce": { "who":"b","say":"You have looked at the poster! Three weeks of my life, that little \"ce\". On the scooter one hears only \"do\". I dreamt of it.","do":"laugh","shot":"close" },
@@ -30,20 +30,20 @@
   "miss": { "who":"b","say":"That line is all right. Go back to the pram. Seven chairs for six people, and at nine o'clock a waiter with a pram and no idea.","do":"think","shot":"close" } } },
  "doubt": { "nodes": {
   "q": { "who":"a","say":"Last week a gentleman booked a table for his anniversary. He told the voice for four minutes how they had met. It said: \"A table for two, at nine.\" It was correct. I listened to it three times. What is wrong there?","do":"think","shot":"close", "options": [
-   { "text":"Nobody was pleased for him. The voice should pass that on, so that a person at the restaurant is.","tone":"honest","add":{"craft":5,"fit":7},"then":"pass" },
-   { "text":"He ought to have known at once whom he was telling it to. Say in the first sentence that it is a machine.","tone":"bold","add":{"craft":2,"nerve":8},"then":"first" },
-   { "text":"You would have had the receiver on your shoulder and no time either. But you would have remembered it at nine.","tone":"honest","secret":"h_waitress","add":{"craft":2,"fit":8,"nerve":1},"sets":"homework","then":"shoulder" },
-   { "text":"Nothing. The booking was successful.","tone":"safe","add":{"craft":-1,"fit":-7},"then":"nothing" }] },
+   { "text":"Nobody was pleased for him. The voice should pass that on, so that a person at the restaurant is.","tone":"honest","add":{"craft":5,"fit":5},"then":"pass" },
+   { "text":"He ought to have known at once whom he was telling it to. Say in the first sentence that it is a machine.","tone":"bold","add":{"craft":2,"nerve":6},"then":"first" },
+   { "text":"You would have had the receiver on your shoulder and no time either. But you would have remembered it at nine.","tone":"honest","secret":"h_waitress","add":{"craft":2,"fit":6,"nerve":1},"sets":"homework","then":"shoulder" },
+   { "text":"Nothing. The booking was successful.","tone":"safe","add":{"craft":-1,"fit":-8},"then":"nothing" }] },
   "pass": { "who":"b","say":"\"Anniversary, met on a ferry, she was seasick.\" One line in the booking. I will build that tomorrow. No, tonight.","do":"write","shot":"close" },
   "first": { "who":"a","say":"Some people hang up when they hear it. I still think you are right. Whoever stays on the line then stays on purpose.","do":"nod","shot":"close" },
   "shoulder": { "who":"a","say":"... With a candle, without saying anything. Yes. That is what is missing. You know, in all these years nobody has explained my own problem to me so quickly.","do":"think","shot":"close" },
   "nothing": { "who":"b","say":"You are the voice! Ariadna, it is sitting here!","do":"laugh","shot":"close" } } },
  "yours": { "nodes": {
   "q": { "who":"a","say":"Your questions. The kitchen is open for another five minutes.","do":"sit","shot":"two", "options": [
-   { "text":"Has your aunt got a table by now?","tone":"funny","secret":"h_aunt","add":{"fit":10,"nerve":2},"sets":["asked","laughed","homework"],"then":"aunt" },
-   { "text":"What does Vicente the scooter do to a booking?","tone":"honest","secret":"h_paella","add":{"craft":9,"fit":2},"sets":["asked","homework"],"then":"scooter" },
-   { "text":"What does a good waiter still do better than your voice?","tone":"bold","add":{"craft":4,"nerve":7},"sets":"asked","then":"waiter" },
-   { "text":"What does a typical day look like?","tone":"safe","add":{"fit":-3,"nerve":-3},"then":"day" }] },
+   { "text":"Has your aunt got a table by now?","tone":"funny","secret":"h_aunt","add":{"fit":8,"nerve":2},"sets":["asked","laughed","homework"],"then":"aunt" },
+   { "text":"What does Vicente the scooter do to a booking?","tone":"honest","secret":"h_paella","add":{"craft":7,"fit":2},"sets":["asked","homework"],"then":"scooter" },
+   { "text":"What does a good waiter still do better than your voice?","tone":"bold","add":{"craft":4,"nerve":5},"sets":"asked","then":"waiter" },
+   { "text":"What does a typical day look like?","tone":"safe","add":{"fit":-5,"nerve":-3},"then":"day" }] },
   "aunt": { "who":"b","say":"No! She got as far as the dog. Then the voice asked: \"And how many guests is that?\" and she said: \"My child, that depends on the weather.\" It has a point, she has a point.","do":"laugh","shot":"close" },
   "scooter": { "who":"b","say":"He swallows the end of every word. Half past becomes half, twelve becomes two. That is why I gave him a name. One should know one's enemies.","do":"nod","shot":"close" },
   "waiter": { "who":"a","say":"Lie. \"The kitchen is asking whether you would mind the terrace.\" The kitchen asks nothing. The terrace is empty. The guest is happy.","do":"laugh","shot":"close" },

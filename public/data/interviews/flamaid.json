@@ -25,8 +25,8 @@
   "topic": { "who":"a","say":"It is a very important walk home. The topic I leave to other people.","do":"frown","shot":"close" } } },
  "case": { "goal": { "text":"Tell the contacts the right thing","flag":"why" }, "nodes": {
   "q": { "who":"a","say":"Ten past two at night. The ring has been pulled. The mother gets the message with the position. Four seconds later somebody presses \"false alarm\". It fell out of a handbag. What does the mother see now?","do":"lean","shot":"screen","seconds":20, "options": [
-   { "text":"A second message, at once: who cancelled it, when, and a button to ring her. Silence would be the worst.","tone":"honest","add":{"craft":10,"fit":4},"sets":"why","then":"second" },
-   { "text":"First the app asks for the word they agreed on. Only then does it say: all right.","tone":"bold","secret":"h_word","add":{"craft":12,"fit":2,"nerve":2},"sets":["why","homework"],"then":"word" },
+   { "text":"A second message, at once: who cancelled it, when, and a button to ring her. Silence would be the worst.","tone":"honest","add":{"craft":9,"fit":4},"sets":"why","then":"second" },
+   { "text":"First the app asks for the word they agreed on. Only then does it say: all right.","tone":"bold","secret":"h_word","add":{"craft":9,"fit":2,"nerve":2},"sets":["why","homework"],"then":"word" },
    { "text":"Nothing. It was a false alarm, one should not disturb her.","tone":"safe","add":{"craft":-7,"fit":-2},"then":"nothing" },
    { "text":"She can look it up in the settings.","tone":"bluff","add":{"craft":-6,"fit":-3},"then":"settings" }] },
   "second": { "who":"a","say":"Yes. The second message matters more than the first. After the first one she is standing in the hall with her keys in her hand.","do":"nod","shot":"close" },

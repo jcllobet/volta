@@ -20,7 +20,7 @@
    {"text":"None. I had already rung the bell. At the door, with my finger.","tone":"bold","add":{"nerve":5,"fit":3},"then":"none1"},
    {"text":"Mine is the nicest. It was good to hear that I had arrived.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"mine"}] },
   "hers": {"who":"b","say":"Seen once, quiet everywhere. It sounds like nothing. I have been working on that nothing for three years.","do":"nod","shot":"close"},
-  "three": {"who":"a","say":"And in the evening eleven devices wish you good night. I had that hotel once.","do":"coffee","shot":"close"},
+  "three": {"who":"a","say":"And in the evening seven devices wish you good night. I had that hotel once.","do":"coffee","shot":"close"},
   "none1": {"who":"a","say":"A finger, a wire, one ring. We have been trying to get back to that ever since.","do":"laugh","shot":"close"},
   "mine": {"who":"b","say":"That should be a feature. \"You are here. Well done.\"","do":"laugh","shot":"close"} } },
  "case": { "goal": {"text":"Let the gardeners sleep","flag":"sleep"}, "nodes": {
@@ -32,7 +32,7 @@
    {"text":"\"Then send everything twice, so that they notice it.\"","tone":"bluff","add":{"craft":-8},"then":"twice"}] },
   "sorry": {"who":"b","say":"He got that by e-mail, by push and by text. We are very thorough.","do":"laugh","shot":"close"},
   "doors": {"who":"b","say":"The frost before bedtime! Yes! That one has saved tomatoes. People write to us with photographs of tomatoes.","do":"nod","shot":"close"},
-  "list": {"who":"b","say":"And cake. Do not forget the cake. ... He laughed, and then he took \"urgent\" away from eleven kinds of message.","do":"laugh","shot":"close"},
+  "list": {"who":"b","say":"And cake. Do not forget the cake. ... He laughed, and then he took \"urgent\" away from eight kinds of message.","do":"laugh","shot":"close"},
   "person": {"who":"a","say":"He was quiet for a moment. Then: \"Not even my brother.\" That is a good test. I shall steal it.","do":"nod","shot":"close"},
   "twice": {"who":"a","say":"I have just switched you off. With one thumb. You see how quickly that goes.","do":"frown","shot":"close"} } },
  "doubt": { "nodes": {
@@ -49,19 +49,19 @@
   "q": { "who": "b", "say": "Now you may ring. Once.", "do": "sit", "shot": "two", "options": [
    {"text":"Laia, how did you find out about the really important things since 2019?","tone":"honest","secret":"h_off","add":{"fit":5,"craft":3},"sets":["asked","homework"],"then":"since"},
    {"text":"What was in the message that somebody regretted after five seconds?","tone":"funny","secret":"h_life","add":{"fit":7,"craft":1},"sets":["asked","laughed","homework"],"then":"regret"},
-   {"text":"Ivo, can one also give a thumb down here?","tone":"bold","secret":"h_thumb","add":{"nerve":7,"fit":1},"sets":["asked","homework"],"then":"thumb"},
+   {"text":"Ivo, can you also give a thumb down here?","tone":"bold","secret":"h_thumb","add":{"nerve":7,"fit":1},"sets":["asked","homework"],"then":"thumb"},
    {"text":"A message is lost on the way. How would you know, and who tells the customer?","tone":"bold","add":{"craft":7,"nerve":2},"sets":"asked","then":"lost"},
    {"text":"No, all received, thanks.","tone":"safe","add":{"nerve":-5,"fit":-2},"then":"none"}] },
   "since": {"who":"b","say":"Somebody comes. Or somebody shouts. When Barça won the league, I heard it from the street, a second before the others got it on their phones.","do":"laugh","shot":"close"},
   "regret": {"who":"b","say":"\"I quit!\" To the whole company. He meant the chess club. He is still here. He is a very friendly man.","do":"laugh","shot":"close"},
-  "thumb": {"who":"a","say":"... One can. Nobody ever has. Do it once, in your first month. I will know then that you are at home.","do":"laugh","shot":"close"},
+  "thumb": {"who":"a","say":"... You can. Nobody ever has. Do it once, in your first month. I will know then that you are at home.","do":"laugh","shot":"close"},
   "lost": {"who":"a","say":"We know it before he does, each one has its log. And we tell him. By telephone, oddly enough.","do":"nod","shot":"close"},
   "none": {"who":"a","say":"\"Delivered.\" Not the same as \"read\". We are strict about that.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"a","say":"Look at your phone. ... One thumb. A big one. That is a yes, and for me that was almost a speech."},{"who":"b","say":"He used both hands for that! Welcome. My desk is twenty-two steps away. Do come over."}],
  "failed": {
-  "craft": {"who":"b","say":"Not delivered, this time. You thought about how to send it, and never about where it lands. Switch everything on for one day, really everything, and keep a diary. Then ring again. Once.","why":"They liked you, but you thought of the sender and not of the one who is asleep."},
-  "fit": {"who":"a","say":"Technically good. But it arrived like a message from a system, correct and without a sender. We are few here, and we walk over to each other. No.","why":"They respect what you can do. They did not find out who had sent it."},
-  "nerve": {"who":"b","say":"The customer said \"urgent\", and you ran. Here somebody has to remain seated and ask: \"Really?\" Learn that word. Then try again.","why":"You knew that it was only a watering can, and you ran all the same."} },
+  "craft": {"who":"b","say":"Not delivered, this time. You thought about how to send it, and never about where it lands. Switch everything on for one day, really everything, and keep a diary. Then ring again. Once.","why":"You thought of the sender and not of the one who is asleep."},
+  "fit": {"who":"a","say":"Technically good. But it arrived like a message from a system, correct and without a sender. We are few here, and we walk over to each other. No.","why":"Your answers arrived like a system message: correct, with no sender."},
+  "nerve": {"who":"b","say":"The customer said \"urgent\", and you ran. Here somebody has to remain seated and ask: \"Really?\" Learn that word. Then try again.","why":"Somebody said \"urgent\", and you ran."} },
  "open": ["software","customers","marketing"],
  "jobs": []
 }

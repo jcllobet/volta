@@ -1,0 +1,63 @@
+{
+ "id": "omnisignal-ai", "name": "OmniSignal AI", "seen": "2026-12-25", "site": "https://www.omnisignal.ai/", "room": "loft", "gift": "mug",
+ "facts": ["Turns market signals into a calendar of 30 days of posts, in about 15 minutes (omnisignal.ai)","Looks at topics, buyers and what others in the market are doing (omnisignal.ai)","Open sample workspaces that anybody can click through (omnisignal.ai)","Free to try (omnisignal.ai)"],
+ "slots": { "product":"the calendar with thirty posts","customer":"a firm of two people that makes desks","customers":"marketing teams","mishap":"the summer greeting goes out in November" },
+ "people": {
+  "a": { "cast":"ame-giulia","name":"Noemí Escribà","title":"Runs the signals","voice":{"gender":"f","age":35,"accent":"Figueres","mood":"quick, sceptical, hates empty sentences"} },
+  "b": { "cast":"bomber_man","name":"Jordan Walsh","title":"Writes post number thirty","voice":{"gender":"m","age":32,"accent":"Cork, in Barcelona for six years","mood":"laconic, playful, always hunting for a verb"} } },
+ "receptionist": { "cast":"student_m","name":"Marçal" },
+ "posters": ["17 is the good one","Delete \"excited\"","Noise. Noise. Oh!"], "board": "Who said it first, and why?",
+ "goals": [],
+ "hints": [
+  { "id":"h_glass","where":"desk","text":"Marçal at the desk turns over an hourglass: \"Fifteen minutes. That is how long the calendar takes. Noemí uses the time to water the plants. All of them have survived, so it must be true.\"" },
+  { "id":"h_question","where":"demo","text":"A long list of signals. 412 likes, 390 likes, 367 likes. Right at the bottom, circled in green: one comment, no likes. \"Does this also work if I am left-handed?\"" },
+  { "id":"h_jar","where":"bar","text":"On the bar stands a jar full of coins. A colleague: \"Whoever writes 'we are excited to announce' pays a euro. In January we went out for dinner on that. Four courses.\"" },
+  { "id":"h_seventeen","where":"poster","text":"\"17 is the good one.\" Below it, in small print: \"By post 17 one has run out of what everybody says. J. W.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who":"a","say":"Marçal has just turned the hourglass. We are feeding the machine, and it needs a firm. Quick: invent one. What do you sell, and who needs it?","do":"write","shot":"board", "options": [
+   { "text":"My grandmother's croquettes. For people who say that they can cook.","tone":"honest","add":{"craft":3,"fit":6},"then":"croq" },
+   { "text":"Nothing yet. First I would look at what people complain about, and then I would invent the firm.","tone":"bold","add":{"craft":7,"nerve":4},"then":"first" },
+   { "text":"A jar. For firms that are always excited.","tone":"funny","secret":"h_jar","add":{"craft":1,"fit":7},"sets":["laughed","homework"],"then":"jar" },
+   { "text":"An innovative platform for innovative solutions.","tone":"safe","add":{"craft":-2,"fit":-7},"then":"platform" }] },
+  "croq": { "who":"b","say":"\"For people who say that they can cook.\" That is the first post. I do not have to do anything any more. Fourteen minutes, and I am unemployed.","do":"laugh","shot":"close" },
+  "first": { "who":"a","say":"Then you have understood in ten seconds what I explain in an hour. First listen. It is terribly unpopular.","do":"nod","shot":"close" },
+  "jar": { "who":"b","say":"Eleven of those euros are mine. I am Irish, we are excited very easily. Quietly, but easily.","do":"laugh","shot":"close" },
+  "platform": { "who":"b","say":"One euro. ... No, two. You said it twice.","do":"coffee","shot":"close" } } },
+ "case": { "goal": { "text":"Find the real signal","flag":"why" }, "nodes": {
+  "q": { "who":"b","say":"The customer makes desks. Two people and a saw. This week the whole market is writing about working from home. Four hundred likes, each. The machine says: hot topic. What do the two of them write?","do":"think","shot":"screen", "options": [
+   { "text":"Not that. If everybody says it, nobody hears the two with the saw. What are their own customers asking?","tone":"honest","add":{"craft":8,"fit":3},"sets":"why","then":"own" },
+   { "text":"The one about the left hand. No likes, but somebody has a credit card in the other one.","tone":"bold","secret":"h_question","add":{"craft":10,"fit":2},"sets":["why","homework"],"then":"left" },
+   { "text":"The same, only a little better.","tone":"safe","add":{"craft":-7,"nerve":-2},"then":"same" },
+   { "text":"Five posts a day about it, then it works by sheer quantity.","tone":"bluff","add":{"craft":-6,"fit":-3},"then":"five" }] },
+  "own": { "who":"a","say":"They asked what to do about cables. For three weeks. Nobody had answered, because it had only two likes. Two likes, and both of them wanted to buy a desk.","do":"nod","shot":"close" },
+  "left": { "who":"b","say":"You found her! Left-handed, drawer on the wrong side. They built her one. One post about it, and since then every tenth person in this country has known who they are.","do":"laugh","shot":"close" },
+  "same": { "who":"b","say":"\"Only a little better\" is what the other thirty-nine wrote on their notes, too.","do":"think","shot":"close" },
+  "five": { "who":"a","say":"Then I unfollow them. And I am paid to read them.","do":"frown","shot":"close" } } },
+ "doubt": { "nodes": {
+  "q": { "who":"a","say":"I am going to say it myself before you do. If everybody lets a machine work out what the market wants to hear, then in the end everybody writes the same. And we helped. How do I sleep at night?","do":"lean","shot":"close", "options": [
+   { "text":"Let the machine say what everybody is doing, so that one can leave it out. Then it helps against sameness.","tone":"honest","add":{"craft":6,"fit":3},"then":"leave" },
+   { "text":"Badly, I hope. The calendar needs empty days on which a person has to have an idea.","tone":"bold","add":{"craft":3,"fit":1,"nerve":6},"then":"empty" },
+   { "text":"Go on until post seventeen. After that comes what nobody could have calculated.","tone":"honest","secret":"h_seventeen","add":{"craft":4,"fit":5},"sets":"homework","then":"seventeen" },
+   { "text":"Artificial intelligence is only a tool.","tone":"safe","add":{"fit":-6,"nerve":-3},"then":"tool" }] },
+  "leave": { "who":"b","say":"A map of the places where everybody already is. I would only use it to get lost.","do":"nod","shot":"close" },
+  "empty": { "who":"a","say":"Empty days. The customers will say: \"There is something missing here.\" And we say: \"Yes. You.\" ... I like that very much. I hate that I did not think of it.","do":"write","shot":"close" },
+  "seventeen": { "who":"b","say":"One to five: what one is supposed to say. Six to sixteen: what the others say. And then one is tired, and tells the truth.","do":"nod","shot":"close" },
+  "tool": { "who":"b","say":"So is a bagpipe.","do":"coffee","shot":"close" } } },
+ "yours": { "nodes": {
+  "q": { "who":"b","say":"Your questions. The sand has almost run through. No pressure. Well, a little.","do":"sit","shot":"two", "options": [
+   { "text":"Who waters the plants when you make it in ten minutes?","tone":"funny","secret":"h_glass","add":{"craft":1,"fit":7},"sets":["asked","laughed","homework"],"then":"plants" },
+   { "text":"How do you notice that a signal is only an echo?","tone":"honest","add":{"craft":7,"fit":1},"sets":"asked","then":"echo" },
+   { "text":"Which post of yours went completely wrong?","tone":"bold","add":{"craft":1,"fit":2,"nerve":6},"sets":"asked","then":"wrong" },
+   { "text":"Which channels do you use?","tone":"safe","add":{"fit":-2,"nerve":-5},"then":"channels" }] },
+  "plants": { "who":"a","say":"That is the only reason why we do not make it any faster. The engineers believe that it is because of the servers. Please do not tell them.","do":"laugh","shot":"close" },
+  "echo": { "who":"a","say":"I look for who said it first. If I cannot find anybody, it is an echo. And if it was a man on a train, then it was a signal.","do":"nod","shot":"close" },
+  "wrong": { "who":"b","say":"\"Say goodbye to your desk.\" For the ones with the saw. I meant that one could stand. They got three condolences.","do":"laugh","shot":"close" },
+  "channels": { "who":"b","say":"The one on which somebody answers.","do":"coffee","shot":"close" } } },
+ "hired": [ { "who":"a","say":"The sand has run through. The result is one line long: take this one, before somebody else notices." }, { "who":"b","say":"We are ... no. We are very calmly pleased. That costs nothing, and it is true." } ],
+ "failed": {
+  "craft": { "who":"a","say":"No, not today. You followed the loudest voice, and the one who wanted to buy something was at the very bottom. Tonight read the comments, not the posts. From the bottom up. Then write to me.","why":"They liked you, but you took the noise for the signal." },
+  "fit": { "who":"b","say":"Well written, all of it. But I heard no voice in it, and I sat a metre away. We read each other's bad drafts aloud here. I could not picture that with you. It is a no.","why":"They saw good sentences and missed the person who says them." },
+  "nerve": { "who":"a","say":"You had an idea, and then you asked me whether it was allowed. By the time I had answered it was an ordinary idea. Next time simply say it. It costs a euro at most.","why":"You asked for permission instead of standing by your idea." } },
+ "jobs": [],
+ "open": ["marketing","product","data"]
+}

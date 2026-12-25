@@ -19,10 +19,10 @@
   "ok": { "who":"b","say":"Not bad. You forgot the rain, or you forgot the door. Everybody forgets the door.","do":"think","shot":"close" },
   "bad": { "who":"a","say":"Oh no. Then either it has not been cooked yet, or it has been cold for a long time. I hope that you are wrong. I had no breakfast.","do":"laugh","shot":"close" } } },
  "case": { "goal": { "text":"Stop the waiting at the counter","flag":"why" }, "nodes": {
-  "q": { "who":"b","say":"Friday evening, a small kitchen in Sants. It says: ready in five minutes. The courier is there after five minutes. It takes fourteen. She stands at the counter, the customer looks at a dot that does not move, and the cook gets shouted at. Where do we begin?","do":"point","shot":"screen","seconds":18, "options": [
-   { "text":"With the time. Send her off only when the food is nearly done. And for that we must know how long it really takes.","tone":"honest","add":{"craft":10,"fit":4},"sets":"why","then":"time" },
-   { "text":"Do not ask the kitchen, look at the last hundred Fridays. It says five and it means fourteen.","tone":"bold","secret":"h_oven","add":{"craft":12,"fit":2,"nerve":2},"sets":["why","homework"],"then":"hundred" },
-   { "text":"Send a reminder to the cook.","tone":"safe","add":{"craft":-6,"fit":-4},"then":"remind" },
+  "q": { "who":"b","say":"Friday evening, a small kitchen in Sants. It says: ready in five minutes. It takes fourteen. The courier stands at the counter, the customer stares at a dot, and the cook gets shouted at. Where do we begin?","do":"point","shot":"screen","seconds":18, "options": [
+   { "text":"With the time. Send her off only when the food is nearly done. And for that we must know how long it really takes.","tone":"honest","add":{"craft":9,"fit":4},"sets":"why","then":"time" },
+   { "text":"Do not ask the kitchen, look at the last hundred Fridays. It says five and it means fourteen.","tone":"bold","secret":"h_oven","add":{"craft":9,"fit":2,"nerve":2},"sets":["why","homework"],"then":"hundred" },
+   { "text":"Send a reminder to the cook.","tone":"safe","add":{"craft":-5,"fit":-3},"then":"remind" },
    { "text":"Give the courier an apron.","tone":"funny","add":{"craft":-1,"fit":6},"sets":"laughed","then":"apron" }] },
   "time": { "who":"a","say":"The most expensive thing in this city is somebody who is waiting. All three of them are waiting. And all three believe that it is the fault of the other two.","do":"nod","shot":"close" },
   "hundred": { "who":"b","say":"They do not lie. \"Five minutes\" is a feeling. Only one place really means it. A lady with croquettes. I drew the heart.","do":"laugh","shot":"close" },

@@ -59,9 +59,9 @@
   "none": {"who":"b","say":"That is what guests say who never come back.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"b","say":"Table for one, by the window, for a long time! Child, we would love to have you."},{"who":"a","say":"That means yes. In the first week you will carry plates for a customer of ours. We all did. Bring other shoes."}],
  "failed": {
-  "craft": {"who":"b","say":"No, my dear. You asked how it works, and never who is hungry. Do three Saturdays in a dining room, anywhere. Then come, and I will cook something for you.","why":"They liked you, but you saw the screen and not the Saturday."},
-  "fit": {"who":"a","say":"Your answers all arrived at the right table. But in a kitchen people shout, and five minutes later they laugh. I never heard you laugh. It will not be a yes.","why":"The work would be fine. They could not hear you in the noise of a kitchen."},
-  "nerve": {"who":"b","say":"I shouted a bit, and you put everything down. That is how plates get broken. Learn to say \"behind you!\", loudly. Then you come back.","why":"You knew where to go, and stepped aside every time somebody was loud."} },
+  "craft": {"who":"b","say":"No, my dear. You asked how it works, and never who is hungry. Do three Saturdays in a dining room, anywhere. Then come, and I will cook something for you.","why":"You saw the screen and not the Saturday."},
+  "fit": {"who":"a","say":"Your answers all arrived at the right table. But in a kitchen people shout, and five minutes later they laugh. I never heard you laugh. It will not be a yes.","why":"In the noise of a kitchen nobody would have heard you laugh."},
+  "nerve": {"who":"b","say":"I shouted a bit, and you put everything down. That is how plates get broken. Learn to say \"behind you!\", loudly. Then you come back.","why":"Somebody was loud, and you put all the plates down."} },
  "open": ["customers","sales","software"],
  "jobs": []
 }

@@ -32,7 +32,7 @@
    {"text":"I leave out the six. Ten is too few anyway.","tone":"bluff","add":{"craft":-8},"then":"leave"}] },
   "eighty": {"who":"a","say":"They will open a bottle now, and in March nobody will get past level two. And then they will remember who rang.","do":"frown","shot":"close"},
   "six": {"who":"a","say":"There is always a silence after that sentence. And then somebody asks: \"Where exactly?\" That is a good studio.","do":"nod","shot":"close"},
-  "nice": {"who":"b","say":"You read our wall! I once tested a game that was \"super\" eleven times. Nobody could tell me what it was called.","do":"laugh","shot":"close"},
+  "nice": {"who":"b","say":"You read our wall! I once tested a game that was \"super\" thirteen times. Nobody could tell me what it was called.","do":"laugh","shot":"close"},
   "ring": {"who":"b","say":"One said: \"There was a frog, and I thought I had won.\" It is in the report, word for word. The frog has gone.","do":"laugh","shot":"close"},
   "leave": {"who":"b","say":"Then four are left, and two of those work for the studio. I found them, I should know.","do":"frown","shot":"close"} } },
  "doubt": { "nodes": {
@@ -42,26 +42,26 @@
    {"text":"Both. So tell them beforehand how long it takes, what they get, and afterwards what has changed because of them.","tone":"honest","add":{"fit":5,"craft":3},"then":"both"},
    {"text":"My parents would say: neither.","tone":"funny","add":{"fit":6},"sets":"laughed","then":"neither"}] },
   "happy": {"who":"a","say":"Some are. I have also seen one asleep. He was still holding \"forward\".","do":"laugh","shot":"close"},
-  "work": {"who":"b","say":"Being bored is the most useful thing they do for us! You are right. For that one ought to pay extra.","do":"think","shot":"close"},
+  "work": {"who":"b","say":"Being bored is the most useful thing they do for us! You are right. For that we ought to pay extra.","do":"think","shot":"close"},
   "both": {"who":"b","say":"The last bit. A man from Lugo found out that his complaint had moved a bridge. He has printed the bridge.","do":"nod","shot":"close"},
   "neither": {"who":"a","say":"Mine still ask me when the job begins.","do":"laugh","shot":"close"} } },
  "yours": { "nodes": {
   "q": { "who": "a", "say": "Your move. We shall just sit here and not help you.", "do": "sit", "shot": "two", "options": [
    {"text":"What did the studio do with the duck?","tone":"funny","secret":"h_duck","add":{"fit":7,"craft":1},"sets":["asked","laughed","homework"],"then":"duck"},
-   {"text":"How does one find twelve left-handed dentists?","tone":"honest","secret":"h_dent","add":{"craft":6,"fit":3},"sets":["asked","homework"],"then":"dentists"},
+   {"text":"How do you find twelve left-handed dentists?","tone":"honest","secret":"h_dent","add":{"craft":6,"fit":3},"sets":["asked","homework"],"then":"dentists"},
    {"text":"Dídac, when did you last win?","tone":"funny","secret":"h_lose","add":{"fit":6,"nerve":2},"sets":["asked","laughed","homework"],"then":"win"},
    {"text":"Which game should never have come out, and did you tell them?","tone":"bold","add":{"nerve":7,"craft":1},"sets":"asked","then":"never"},
    {"text":"Everything is clear, thanks.","tone":"safe","add":{"nerve":-5,"fit":-3},"then":"none"}] },
   "duck": {"who":"b","say":"They wanted to take it out. We said: \"They look at it more than at your castle.\" Now it has a hat and a chapter of its own.","do":"laugh","shot":"close"},
-  "dentists": {"who":"b","say":"One finds one. That took three days. The other eleven were in her telephone. People who are rare know each other.","do":"nod","shot":"close"},
+  "dentists": {"who":"b","say":"I find one. That took three days. The others were in her telephone. People who are rare know each other.","do":"nod","shot":"close"},
   "win": {"who":"a","say":"2011. Against a child, at cards. She let me. I found out later.","do":"laugh","shot":"close"},
   "never": {"who":"a","say":"Yes, and yes. They brought it out all the same. The next one they tested with us from the first week. That is the longer sort of winning.","do":"nod","shot":"close"},
   "none": {"who":"b","say":"Six out of ten say that, and then they stop at level two.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"a","say":"You have found the door. Without help! Ferran, write down the time. We would like to have you here."},{"who":"b","say":"Thirty-seven minutes. That is quick. I needed two visits, and I had a map."}],
  "failed": {
-  "craft": {"who":"b","say":"Not this round. You listened to what people say, and here we look at what they do. Give a friend your favourite game and keep quiet for one hour. After that, ring again.","why":"They liked you, but you believed the word \"super\"."},
-  "fit": {"who":"a","say":"You are good at this. But a player sits behind that glass, and feels stupid, and somebody has to go in and be nice. I did not see you go in. So, no.","why":"Your analysis was right. They could not see you with the player who has just lost."},
-  "nerve": {"who":"a","say":"When the studio frowned, you found the game wonderful. We are the ones who are paid not to. Try again, there are no limits on tries here.","why":"You saw the wall and then would not say so."} },
+  "craft": {"who":"b","say":"Not this round. You listened to what people say, and here we look at what they do. Give a friend your favourite game and keep quiet for one hour. After that, ring again.","why":"You wrote down what people said. They look at what people do."},
+  "fit": {"who":"a","say":"You are good at this. But a player sits behind that glass, and feels stupid, and somebody has to go in and be nice. I did not see you go in. So, no.","why":"They could not see you going in to the player who has just lost."},
+  "nerve": {"who":"a","say":"When the studio frowned, you found the game wonderful. We are the ones who are paid not to. Try again, there are no limits on tries here.","why":"You saw the wall, and called it a door because the client was watching."} },
  "open": ["operations","customers","product"],
  "jobs": []
 }

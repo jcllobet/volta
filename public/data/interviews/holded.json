@@ -52,15 +52,15 @@
    {"text":"What happens here on the twentieth, when nobody looks at the sea?","tone":"honest","secret":"h_sea","add":{"craft":6,"fit":2},"sets":["asked","homework"],"then":"sea"},
    {"text":"What do customers beg you for that you will never build?","tone":"bold","add":{"nerve":6,"craft":2},"sets":"asked","then":"never"},
    {"text":"No, thank you, you have explained everything very well.","tone":"safe","add":{"nerve":-5,"fit":-4},"then":"none"}] },
-  "cent": {"who":"b","say":"In the rounding. One can round every line and add, or add and round once. We did the first, the bank did the second. Eleven days. I would do it again.","do":"write","shot":"close"},
+  "cent": {"who":"b","say":"In the rounding. You can round every line and add, or add and round once. We did the first, the bank did the second. Eleven days. I would do it again.","do":"write","shot":"close"},
   "frame": {"who":"a","say":"A girl in Reus who sharpens knives. Her first invoice. She rang us to ask whether it was real, now that it had a number.","do":"nod","shot":"close"},
   "sea": {"who":"b","say":"The VAT return. Half the country remembers it at the same minute. We eat standing up, and somebody always sings.","do":"laugh","shot":"close"},
   "never": {"who":"a","say":"A button that says \"Make it look better\". They ask every quarter. They are not joking.","do":"laugh","shot":"close"},
   "none": {"who":"b","say":"I have explained nothing. I have complained about a cent.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"a","say":"It adds up. I like it when it adds up. We would like you to come, and Friday afternoons belong to you, that is in writing."},{"who":"b","say":"And take the shoebox with you to your desk. That is not a joke. He has sent a second one."}],
  "failed": {
-  "craft": {"who":"b","say":"Not this time. You wanted to be nice to the customer, and the numbers had to pay for it. Keep the books of one small club for a year. Then come and tell me about it.","why":"They liked you, but you would have let the numbers bend."},
-  "fit": {"who":"a","say":"You know your trade, one can hear it. But our customers ring because they are ashamed of a shoebox, and I would not have let you open it. It is a no.","why":"They believe you can do it. They were not sure a customer would dare to ask you."},
+  "craft": {"who":"b","say":"Not this time. You wanted to be nice to the customer, and the numbers had to pay for it. Keep the books of one small club for a year. Then come and tell me about it.","why":"You were kind to the customer and let the numbers pay for it."},
+  "fit": {"who":"a","say":"You know your trade, I can hear it. But our customers ring because they are ashamed of a shoebox, and I would not have let you open it. It is a no.","why":"They doubt that anybody would have dared to show you the shoebox."},
   "nerve": {"who":"a","say":"You agreed with everybody, even when we did not agree with each other. Somebody here has to say \"that is not deductible\". Try us again.","why":"Your ideas were good. You gave them away at the first frown."} },
  "jobs": [
   {"title":"Sales Data Analyst","url":"https://jobs.holded.com/o/sales-data-analyst","seen":"2026-12-25","team":"Data, Barcelona","family":"data","must":["strong SQL","hands-on work with dbt and data models","real experience with untidy CRM data"],"duties":["Own the metrics and targets the sales teams run on","Keep the HubSpot data honest and complete"]},

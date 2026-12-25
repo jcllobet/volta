@@ -10,7 +10,7 @@
  "goals": [],
  "hints": [
   {"id":"h_say","where":"poster","text":"\"Say what is missing.\" Added in pencil: \"Not THAT something is missing. WHAT. K.\""},
-  {"id":"h_ten","where":"demo","text":"On the screen a gallery: \"The ten most beautiful.\" Number three is a payslip, photographed on a barbecue. Between two sausages one can read the net amount perfectly."},
+  {"id":"h_ten","where":"demo","text":"On the screen a gallery: \"The ten most beautiful.\" Number three is a payslip, photographed on a barbecue. Between two sausages you can read the net amount perfectly."},
   {"id":"h_stamp","where":"desk","text":"Aleix at the desk: \"Kinga collects stamps. Not the ones for letters. The ones from notaries. She has a favourite in Tarragona.\""},
   {"id":"h_card","where":"bar","text":"On the wall by the bar hangs a birthday card from Gemma: \"Received with thanks. No further documents are required.\""} ],
  "hello": { "nodes": {
@@ -21,7 +21,7 @@
    {"text":"Show me the message we wrote to him first. I believe the mistake is in there.","tone":"bold","add":{"nerve":5,"craft":4},"then":"message"}] },
   "door": {"who":"b","say":"And he is standing next to it. He is holding the post. He has thought of everything!","do":"laugh","shot":"close"},
   "reject": {"who":"a","say":"The office did that. He sent another photograph. The same door, from closer up.","do":"laugh","shot":"close"},
-  "word": {"who":"a","say":"Exactly. Since then we say: \"a bill with your name and your street on it\". Eleven words, and the doors have stopped.","do":"nod","shot":"close"},
+  "word": {"who":"a","say":"Exactly. Since then we say: \"a bill with your name and your street on it\". Longer, and the doors have stopped.","do":"nod","shot":"close"},
   "message": {"who":"a","say":"\"Kindly provide documentation in due form.\" I kept it. I read it out when somebody here gets above themselves.","do":"coffee","shot":"close"} } },
  "case": { "goal": {"text":"Ask for the empty page nicely","flag":"page"}, "nodes": {
   "q": { "who": "a", "say": "A couple want to rent a flat. One payslip is missing page two. They say: \"But it is empty, there is nothing on it!\" They are right. The landlord's office wants it anyway: \"Page 1 of 2\". What do you write to them?", "do": "lean", "shot": "over", "seconds": 20, "options": [
@@ -53,15 +53,15 @@
    {"text":"What does your program read wrongly again and again?","tone":"bold","add":{"craft":5,"nerve":4},"sets":"asked","then":"wrong"},
    {"text":"No further questions are required.","tone":"safe","add":{"nerve":-4,"fit":-3},"then":"none"}] },
   "barbecue": {"who":"b","say":"At once! Sharp, straight, good light. I use it to teach. \"Look, everybody: like the sausage man.\"","do":"laugh","shot":"close"},
-  "stamp": {"who":"b","say":"Violet, slightly crooked, and the lady always presses twice. One can see that she had a good breakfast. The machine and I both recognise her.","do":"nod","shot":"close"},
+  "stamp": {"who":"b","say":"Violet, slightly crooked, and the lady always presses twice. You can see that she had a good breakfast. The machine and I both recognise her.","do":"nod","shot":"close"},
   "love": {"who":"a","say":"\"Everything is in order.\" My husband knows what that means. ... Kinga, stop laughing.","do":"laugh","shot":"close"},
   "wrong": {"who":"b","say":"The seven of people from my country. It looks like a one with a belt. It took me two weeks, and it was my own passport.","do":"laugh","shot":"close"},
   "none": {"who":"a","say":"Oh dear. That is my sentence. Now I know how it feels.","do":"think","shot":"close"} } },
  "hired": [{"who":"a","say":"Everything is in order. ... Kinga, I said it. That means yes, with all my heart."},{"who":"b","say":"Only one thing is missing: your bank details. Not a photo of the bank, please."}],
  "failed": {
-  "craft": {"who":"b","say":"Something is missing, and I promised myself to say what: you never asked what the paper is for. Fill in one form for an old neighbour. Then come back with it.","why":"They liked you. What was missing: the question what the paper is for."},
-  "fit": {"who":"a","say":"All correct, all complete. But if I imagine you writing to a couple who only want a flat, I feel cold. That is why it is no.","why":"They trust your order. They missed a kind word in it."},
-  "nerve": {"who":"a","say":"You accepted every paper that I pushed across to you. Even the silly one. We need somebody who asks: \"What do you need that for?\" Come again with that sentence.","why":"You had doubts and signed anyway."} },
+  "craft": {"who":"b","say":"Something is missing, and I promised myself to say what: you never asked what the paper is for. Fill in one form for an old neighbour. Then come back with it.","why":"You asked for papers and never what they are for."},
+  "fit": {"who":"a","say":"All correct, all complete. But if I imagine you writing to a couple who only want a flat, I feel cold. That is why it is no.","why":"Complete, correct, and without one kind word in it."},
+  "nerve": {"who":"a","say":"You accepted every paper that I pushed across to you. Even the silly one. We need somebody who asks: \"What do you need that for?\" Come again with that sentence.","why":"You had doubts, and signed anyway."} },
  "open": ["customers","software","sales"],
  "jobs": []
 }

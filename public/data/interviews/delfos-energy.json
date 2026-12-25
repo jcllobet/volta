@@ -6,7 +6,7 @@
   "a": { "cast":"gilet_man","name":"Biel Fortuny","title":"Runs the office by the sea","voice":{"gender":"m","age":45,"accent":"Tortosa","mood":"calm, dry, looks at flags"} },
   "b": { "cast":"seq-ines","name":"Teresa Wagner","title":"Listens to gearboxes","voice":{"gender":"f","age":48,"accent":"Hamburg, long in Barcelona","mood":"exact, enthusiastic about bearings"} } },
  "receptionist": { "cast":"student_f","name":"Aina" },
- "posters": ["It hums. It should not.","No wind is also data","Bearing 3, be brave"], "board": "Is it the wind or the bearing?",
+ "posters": ["It hums. It shouldn't.","No wind is also data","Bearing 3, be brave"], "board": "The wind or the bearing?",
  "goals": [],
  "hints": [
   { "id":"h_calm","where":"demo","text":"A forecast on the screen. Friday is ringed in green: \"4 km/h. Nobody misses the turbine. Climbing day!\"" },
@@ -24,9 +24,9 @@
   "flat": { "who":"b","say":"You ... yes. A flat A! In the choir they take me for a snob. Here I am at last understood.","do":"laugh","shot":"close" },
   "ai": { "who":"a","say":"One can. And then somebody has to climb up ninety metres and look. That one wants to know why.","do":"coffee","shot":"close" } } },
  "case": { "goal": { "text":"Decide before the crane has to come","flag":"why" }, "nodes": {
-  "q": { "who":"a","say":"A bearing near Tortosa has been four degrees warmer than in the other turbines for nine days. Everything is within the limits. No alarm. The operator says: \"It turns, the wind is good, leave me alone.\" What do we tell him?","do":"lean","shot":"screen","seconds":22, "options": [
+  "q": { "who":"a","say":"For nine days one bearing near Tortosa has been four degrees warmer than its neighbours. Within the limits, no alarm. The operator says: \"It turns, the wind is good, leave me alone.\" What do we tell him?","do":"lean","shot":"screen","seconds":22, "options": [
    { "text":"Same wind, same model, and only this one is warm. So it is not the weather. Have a look inside, before it needs a crane.","tone":"honest","add":{"craft":10,"fit":2,"nerve":1},"sets":"why","then":"same" },
-   { "text":"Let it turn until Friday. There will be no wind, and climbing up then costs him nothing.","tone":"bold","secret":"h_calm","add":{"craft":12,"fit":2,"nerve":2},"sets":["why","homework"],"then":"friday" },
+   { "text":"Let it turn until Friday. There will be no wind, and climbing up then costs him nothing.","tone":"bold","secret":"h_calm","add":{"craft":9,"fit":2,"nerve":2},"sets":["why","homework"],"then":"friday" },
    { "text":"Within the limits is within the limits.","tone":"safe","add":{"craft":-6,"nerve":-2},"then":"limits" },
    { "text":"Stop it at once! Better safe than sorry.","tone":"bluff","add":{"craft":-5,"fit":-2},"then":"stop" }] },
   "same": { "who":"b","say":"The neighbours! One always asks the neighbours. A turbine by itself is only an anecdote.","do":"nod","shot":"close" },
@@ -34,7 +34,7 @@
   "limits": { "who":"b","say":"Whoever drew the limits had never met this bearing. I have. It is not itself.","do":"frown","shot":"close" },
   "stop": { "who":"a","say":"In the best wind of the month? After that he does not pick up the telephone any more. And the next time it is serious.","do":"think","shot":"close" } } },
  "doubt": { "nodes": {
-  "q": { "who":"b","say":"Now an uncomfortable one. We say that something will break. A person climbs up, ninety metres, with tools on the belt. And sometimes there is nothing. That person then looks at me. Out of a hundred warnings, how many may be wrong?","do":"think","shot":"two","task":{"kind":"slider","ask":"Wrong warnings out of a hundred","min":0,"max":60,"step":5,"start":0,"unit":"","best":[10,20],"fair":[5,30],"faces":[{"to":4,"do":"frown","say":"\"None? Then we warn only when it already smokes.\""},{"to":20,"do":"nod","say":"Teresa stops humming."},{"to":30,"do":"think","say":"Biel looks at the flag."},{"to":60,"do":"laugh","say":"\"I will tell the people with the ladder that it was your idea.\""}],"good":{"add":{"craft":6,"nerve":4},"then":"some"},"ok":{"add":{"craft":2,"fit":1},"then":"hm"},"bad":{"add":{"craft":-3,"nerve":-4},"then":"no"}} },
+  "q": { "who":"b","say":"Now an uncomfortable one. We say that something will break. Somebody climbs up, ninety metres, with tools on the belt. And sometimes there is nothing. Out of a hundred warnings, how many may be wrong?","do":"think","shot":"two","task":{"kind":"slider","ask":"Wrong warnings out of a hundred","min":0,"max":60,"step":5,"start":0,"unit":"","best":[10,20],"fair":[5,30],"faces":[{"to":4,"do":"frown","say":"\"None? Then we warn only when it already smokes.\""},{"to":20,"do":"nod","say":"Teresa stops humming."},{"to":30,"do":"think","say":"Biel looks at the flag."},{"to":60,"do":"laugh","say":"\"I will tell the people with the ladder that it was your idea.\""}],"good":{"add":{"craft":6,"nerve":4},"then":"some"},"ok":{"add":{"craft":2,"fit":1},"then":"hm"},"bad":{"add":{"craft":-3,"nerve":-4},"then":"no"}} },
   "some": { "who":"a","say":"Some, then. Never wrong means that we were silent too often. But I would write that into the contract, in big letters, and not explain it on the ladder.","do":"nod","shot":"close" },
   "hm": { "who":"b","say":"One can discuss that. I do, with myself, mostly at three in the morning. On the good days we land between ten and twenty.","do":"think","shot":"close" },
   "no": { "who":"b","say":"Think about it again when you have the belt on. Or when the gearbox lies in the field. Both help.","do":"frown","shot":"close" } } },

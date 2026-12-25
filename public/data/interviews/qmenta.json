@@ -1,0 +1,63 @@
+{
+ "id": "qmenta", "name": "QMENTA", "seen": "2026-12-25", "site": "https://www.qmenta.com/", "room": "lab", "gift": "mug",
+ "facts": ["One platform for brain scans in clinical trials: upload, checking, analysis, review (qmenta.com)","In use at more than 250 imaging sites (qmenta.com)","Checks the quality of scans as they come in (qmenta.com)","Keeps evidence that an auditor can follow (qmenta.com)","Office at Ciutat de Granada 150 (address)"],
+ "slots": { "product":"the upload for the scans","customer":"a hospital in Lyon","customers":"research hospitals","mishap":"a scan arrives that is dated 1970" },
+ "people": {
+  "a": { "cast":"tit-marta","name":"Elena Fabregat","title":"Runs the trials","voice":{"gender":"f","age":43,"accent":"Barcelona, Poblenou","mood":"clear, awake, allergic to \"roughly\""} },
+  "b": { "cast":"hoodie_man","name":"Marc Wu","title":"Checks every scan","voice":{"gender":"m","age":30,"accent":"Santa Coloma","mood":"dreamy, exact, says things late"} } },
+ "receptionist": { "cast":"recep_woman","name":"Glòria" },
+ "posters": ["Hold still. Thank you.","1970 is not a date","Left is right here"], "board": "What changed on 3 May?",
+ "goals": [],
+ "hints": [
+  { "id":"h_melon","where":"desk","text":"Glòria at the desk: \"Has Marc shown you the melon yet? He pushed one through a scanner once to see whether the machine measures straight. It has a file, a number, and a birthday.\"" },
+  { "id":"h_left","where":"poster","text":"\"Left is right here.\" Below it: \"On a scan you look at somebody from the front. So their left is on your right. Say it aloud before you click. Every time. E. F.\"" },
+  { "id":"h_1970","where":"demo","text":"A list of incoming scans. One is dated 1 January 1970. Comment: \"Nobody was scanned then. That is a computer that has forgotten what day it is, and starts at zero.\"" },
+  { "id":"h_song","where":"bar","text":"A colleague is humming something like a fax machine: \"That is the scanner. Marc has set it to music. Whoever has lain inside once gets to sing along. It lasts six minutes, and nobody is allowed to move.\"" } ],
+ "hello": { "nodes": {
+  "q": { "who":"b","say":"Hello. That on the wall is my brain. I volunteered, for a test. Everybody says something about it when they come in. I am collecting. What do you see?","do":"point","shot":"screen", "options": [
+   { "text":"A walnut that somebody has taken great care of. And that you held very still.","tone":"honest","add":{"craft":2,"fit":7},"then":"walnut" },
+   { "text":"The small L at the edge. Is it your left, or mine?","tone":"bold","secret":"h_left","add":{"craft":8,"fit":1,"nerve":3},"sets":"homework","then":"left" },
+   { "text":"That you were thinking about lunch.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"lunch" },
+   { "text":"A fascinating picture of the most complex organ of all.","tone":"safe","add":{"craft":-1,"fit":-5},"then":"complex" }] },
+  "walnut": { "who":"b","say":"Six minutes, without swallowing. ... \"Taken great care of.\" I am going to send that one to my mother.","do":"laugh","shot":"close" },
+  "left": { "who":"a","say":"Mine! No: his. ... You see, I have been doing this for fifteen years, and I still say it aloud. Whoever stops saying it aloud should stop altogether.","do":"nod","shot":"close" },
+  "lunch": { "who":"b","say":"Fideuà. One cannot see it. We did look for it.","do":"laugh","shot":"close" },
+  "complex": { "who":"b","say":"Number twenty-two. It is what most people say. After \"walnut\".","do":"coffee","shot":"close" } } },
+ "case": { "goal": { "text":"Find out what changed","flag":"why" }, "nodes": {
+  "q": { "who":"a","say":"A trial, thirty hospitals. Number fourteen has been sending pictures for two weeks that are a tiny bit different. Slices of 1.2 millimetres instead of 1. Nobody has said anything. Everything looks good. What do we do?","do":"lean","shot":"screen","seconds":22, "options": [
+   { "text":"Mark every scan since that day, throw nothing away, and ring them: what has changed at your place?","tone":"honest","add":{"craft":10,"fit":2},"sets":"why","then":"mark" },
+   { "text":"Ask them to push a melon through. The same thing in every scanner, then we see who measures differently.","tone":"bold","secret":"h_melon","add":{"craft":10,"fit":3},"sets":["why","homework"],"then":"melon" },
+   { "text":"Two tenths of a millimetre. Nobody will notice that.","tone":"safe","add":{"craft":-7,"nerve":-1},"then":"tenth" },
+   { "text":"Convert them quietly. In the end they all look the same.","tone":"bluff","add":{"craft":-8,"nerve":-1},"then":"convert" }] },
+  "mark": { "who":"b","say":"It was an update. Overnight, on the third of May. The technician there was glad that somebody rang. She had been wondering why her pictures were suddenly so quick.","do":"nod","shot":"close" },
+  "melon": { "who":"b","say":"Yes! Properly it is called a phantom, and it costs four thousand euros. But the melon has the better character.","do":"laugh","shot":"close" },
+  "tenth": { "who":"a","say":"In two years somebody will ask why the brains in Lyon grew in May. Then I would like to have an answer.","do":"frown","shot":"close" },
+  "convert": { "who":"a","say":"Quietly. ... That is the only word in this room that I am allergic to. Everything may happen here, but nothing quietly.","do":"frown","shot":"close" } } },
+ "doubt": { "nodes": {
+  "q": { "who":"b","say":"A machine looks at a scan and is done in seconds. A doctor needs twenty minutes and a coffee. Now the machine says \"nothing there\" and the doctor says \"hm\". Whom do you believe?","do":"think","shot":"close", "options": [
+   { "text":"The \"hm\". And then I would like to know what the machine did not look at.","tone":"honest","add":{"craft":7,"fit":3},"then":"hm" },
+   { "text":"Neither. A second doctor who does not know what the first two said.","tone":"bold","add":{"craft":6,"nerve":5},"then":"second" },
+   { "text":"First I ask whether the date is right. Whoever begins in 1970 has perhaps mixed up something else, too.","tone":"honest","secret":"h_1970","add":{"craft":7,"fit":3},"sets":"homework","then":"date" },
+   { "text":"The machine. It has seen many more pictures.","tone":"safe","add":{"craft":-5,"nerve":-2},"then":"machine" }] },
+  "hm": { "who":"a","say":"\"Hm\" is underestimated. We built a button for it. It is really called something else, but everybody says the hm button.","do":"laugh","shot":"close" },
+  "second": { "who":"a","say":"That is how it is done. Two who know nothing of each other, and a third for when they quarrel. It is slow, it is expensive, and I sleep well.","do":"nod","shot":"close" },
+  "date": { "who":"b","say":"First the date. Then left and right. Then the brain. People always want to begin with the brain.","do":"nod","shot":"close" },
+  "machine": { "who":"b","say":"Many, yes. But never one like this. That is just what the \"hm\" is about.","do":"think","shot":"close" } } },
+ "yours": { "nodes": {
+  "q": { "who":"a","say":"Your turn. Marc sometimes answers a question later, by e-mail, at night. That is not rudeness, that is quality.","do":"sit","shot":"two", "options": [
+   { "text":"Would you hum the scanner for us?","tone":"funny","secret":"h_song","add":{"fit":9},"sets":["asked","laughed","homework"],"then":"hum" },
+   { "text":"What does an auditor want to see first?","tone":"honest","add":{"craft":8,"fit":1},"sets":"asked","then":"audit" },
+   { "text":"When did you stop something although everybody was in a hurry?","tone":"bold","add":{"craft":2,"fit":1,"nerve":7},"sets":"asked","then":"stop" },
+   { "text":"Where do you see the firm in five years?","tone":"safe","add":{"fit":-4,"nerve":-3},"then":"five" }] },
+  "hum": { "who":"b","say":"Dn dn dn dn dn ... KRRR ... dn dn. In the second verse one wants to scratch one's nose. It is a song about longing.","do":"laugh","shot":"close" },
+  "audit": { "who":"a","say":"Not the result. Who touched it, when, and why. I would like to have that at home as well. For the last piece of cake.","do":"laugh","shot":"close" },
+  "stop": { "who":"b","say":"A Thursday, half past six in the evening. Two pictures had the same number. ... They were twins. Really. Twins, on the same day. I would stop it again.","do":"nod","shot":"close" },
+  "five": { "who":"b","say":"I shall send you an e-mail about that.","do":"coffee","shot":"close" } } },
+ "hired": [ { "who":"a","say":"Two reviewers, independently of each other. Marc has written \"yes\" on his note, and so have I. No third opinion needed." }, { "who":"b","say":"... I am pleased. I say that now, and not only tonight by e-mail." } ],
+ "failed": {
+  "craft": { "who":"a","say":"Not yet. You looked at the picture, and I had asked what had changed. Take two photographs of the same thing and look for the difference, for ten minutes. Then you are one of us. Come back then.","why":"They liked you, but you overlooked what had changed." },
+  "fit": { "who":"b","say":"You were quicker than me each time. ... I did have something to say, twice. You had already gone on. It is a no. I am sorry, I am only getting to it now.","why":"They saw how quick you are. They needed a little more room beside you." },
+  "nerve": { "who":"a","say":"\"Roughly the same,\" I said, and you nodded. I wanted to know when you would stop me. Nobody may say \"roughly\" here, not even me. Next time, please.","why":"You let the word \"roughly\" pass." } },
+ "jobs": [],
+ "open": ["data","deploy","science"]
+}

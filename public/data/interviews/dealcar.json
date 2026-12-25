@@ -59,9 +59,9 @@
   "none": {"who":"a","say":"That is how one talks about a car one is not going to buy.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"a","say":"No last price, no trick: I want you. Bring somebody along if you like, and have a look round."},{"who":"b","say":"There is room round the corner. For a bicycle, I mean. If you have one. We do not talk about it."}],
  "failed": {
-  "craft": {"who":"b","say":"Not yet. You looked at the ashtray. Go to a car park for used cars on a Saturday, stand still, and listen to what people ask. Then ring us again.","why":"They liked you, but you looked at the ashtray and not at the buyer."},
-  "fit": {"who":"a","say":"Clean, serviced, everything works. And I would not have gone for a drive with you, honestly. In this trade people have to want to. No, I am sorry.","why":"They believe you run perfectly. They missed the pleasure of the ride."},
-  "nerve": {"who":"a","say":"I only had to raise an eyebrow, and you went down with the price. A dealer has you for breakfast. Come back when you can keep quiet after a number.","why":"Your offer was good, and you lowered it yourself."} },
+  "craft": {"who":"b","say":"Not yet. You looked at the ashtray. Go to a car park for used cars on a Saturday, stand still, and listen to what people ask. Then ring us again.","why":"You looked at the ashtray while the buyer was looking at the boot."},
+  "fit": {"who":"a","say":"Clean, serviced, everything works. And I would not have gone for a drive with you, honestly. In this trade people have to want to. No, I am sorry.","why":"Everything runs, but nobody felt like going for a drive with you."},
+  "nerve": {"who":"a","say":"I only had to raise an eyebrow, and you went down with the price. A dealer has you for breakfast. Come back when you can keep quiet after a number.","why":"You lowered your own price at a raised eyebrow."} },
  "open": ["sales","customers","software"],
  "jobs": []
 }

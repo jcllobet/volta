@@ -16,7 +16,7 @@
  "hello": { "nodes": {
   "q": { "who":"b","say":"One moment, I am just reading something beautiful. \"I was driving along quite normally when the tree came from the right.\" ... What would you ask this person first?","do":"write","shot":"over", "options": [
    { "text":"Whether everybody is all right. And only then about the tree.","tone":"honest","add":{"craft":3,"fit":8},"then":"right" },
-   { "text":"For a drawing. Two boxes and an arrow, and the tree gets no arrow.","tone":"bold","secret":"h_drawing","add":{"craft":8,"fit":3,"nerve":3},"sets":"homework","then":"drawing" },
+   { "text":"For a drawing. Two boxes and an arrow, and the tree gets no arrow.","tone":"bold","secret":"h_drawing","add":{"craft":7,"fit":3,"nerve":3},"sets":"homework","then":"drawing" },
    { "text":"Whether the tree had its indicator on.","tone":"funny","add":{"fit":7},"sets":"laughed","then":"indicator" },
    { "text":"For the policy number.","tone":"safe","add":{"craft":-2,"fit":-5},"then":"number" }] },
   "right": { "who":"b","say":"That is exactly the first question. In our form it was the ninth. Pol moved it, and I bought him a cake for that.","do":"nod","shot":"close" },
@@ -25,8 +25,8 @@
   "number": { "who":"b","say":"He has just hit a tree. He does not even know his own telephone number.","do":"frown","shot":"close" } } },
  "case": { "goal": { "text":"Find out what the photo tells you","flag":"why" }, "nodes": {
   "q": { "who":"b","say":"A claim from this morning. \"Scratch on the door, happened yesterday, in the supermarket car park.\" Nice photo, sharp, no thumb. Only: there is rust in the scratch. Two hundred and forty euros. What do we do?","do":"point","shot":"screen","seconds":22, "options": [
-   { "text":"Ask him, without accusing him. Perhaps there are two scratches, and he has photographed the wrong one.","tone":"honest","add":{"craft":9,"fit":5},"sets":"why","then":"two" },
-   { "text":"Tell him what I see: rust takes longer than a night. And then be quiet and let him explain.","tone":"bold","add":{"craft":8,"fit":1,"nerve":5},"sets":"why","then":"rust" },
+   { "text":"Ask him, without accusing him. Perhaps there are two scratches, and he has photographed the wrong one.","tone":"honest","add":{"craft":8,"fit":5},"sets":"why","then":"two" },
+   { "text":"Tell him what I see: rust takes longer than a night. And then be quiet and let him explain.","tone":"bold","add":{"craft":7,"fit":1,"nerve":5},"sets":"why","then":"rust" },
    { "text":"Pay. For two hundred and forty euros it is not worth the trouble.","tone":"safe","add":{"craft":-5,"nerve":-4},"then":"pay" },
    { "text":"Refuse, and close the case. That is fraud.","tone":"bluff","add":{"craft":-5,"fit":-5,"nerve":1},"then":"fraud" }] },
   "two": { "who":"b","say":"There were two! The new one was ten centimetres lower down. He was so ashamed of the old one that he photographed it by mistake. He got his money, and not a cent for the rust.","do":"nod","shot":"close" },

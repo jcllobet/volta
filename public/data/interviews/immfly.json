@@ -27,7 +27,7 @@
   "captain": {"who":"a","say":"Ladies and gentlemen, we have a very attentive passenger on board. Please remain seated.","do":"laugh","shot":"close"} } },
  "case": { "goal": {"text":"Get the aircraft out by ten past six","flag":"night"}, "nodes": {
   "q": { "who": "b", "say": "The aircraft lands at 23:40, and at 06:10 it is full of people again. In between, a box and an antenna cable go in. Put the night in order. I will tell you when it gets expensive.", "do": "point", "shot": "board", "task": {"kind":"order","ask":"First thing first","items":["Sign it back to the airline","Take off the ceiling panel","Check that this is the aircraft on the paper","Test it with a normal telephone, from the last row","Fit the box and lay the cable"],"right":[2,1,4,3,0],"good":{"add":{"craft":9,"fit":2},"sets":"night","then":"good"},"ok":{"add":{"craft":3},"sets":"night","then":"ok"},"bad":{"add":{"craft":-7},"then":"bad"}} },
-  "good": {"who":"b","say":"First read the number on the tail. You laugh. There are eleven that look the same, and at night they are all grey.","do":"nod","shot":"close"},
+  "good": {"who":"b","say":"First read the number on the tail. You laugh. There are nine that look the same, and at night they are all grey.","do":"nod","shot":"close"},
   "ok": {"who":"b","say":"It would fly. But one thing you did twice, and at five in the morning you no longer have a twice.","do":"think","shot":"close"},
   "bad": {"who":"a","say":"The passengers are standing at the gate, and the ceiling is lying on seat 14A. I shall make the announcement. You will hand out the water.","do":"frown","shot":"close"} } },
  "doubt": { "nodes": {
@@ -54,9 +54,9 @@
   "none": {"who":"b","say":"He did not notice that we were still standing on the ground.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"a","say":"Ladies and gentlemen, we have arrived, twelve minutes ahead of time. The answer is yes. Please take all your luggage with you, to the desk at the back."},{"who":"b","say":"He has been wanting to say that all day. Welcome. Buy yourself a good torch."}],
  "failed": {
-  "craft": {"who":"b","say":"Not for the night shift, not yet. You began with the box, and one begins with the number on the tail. Build something together at home, against the clock, and then take it apart again. Then come.","why":"They liked you, but you had started before you had checked."},
-  "fit": {"who":"a","say":"A correct flight. Only, up there somebody is afraid, somebody is hungry, and somebody is both, and I did not see you walk through the cabin. It is a no, with regret.","why":"They trust your technique. They missed you among the passengers."},
-  "nerve": {"who":"a","say":"I made a bit of turbulence, and you fastened your belt. But at half past five in the morning somebody has to say: \"It is not ready.\" Will you try again some time?","why":"You knew what was missing, and let the aircraft roll anyway."} },
+  "craft": {"who":"b","say":"Not for the night shift, not yet. You began with the box, and I begin with the number on the tail. Build something together at home, against the clock, and then take it apart again. Then come.","why":"You began with the box and not with the number on the tail."},
+  "fit": {"who":"a","say":"A correct flight. Only, up there somebody is afraid, somebody is hungry, and somebody is both, and I did not see you walk through the cabin. It is a no, with regret.","why":"You never once walked through the cabin."},
+  "nerve": {"who":"a","say":"I made a bit of turbulence, and you fastened your belt. But at half past five in the morning somebody has to say: \"It is not ready.\" Will you try again some time?","why":"At half past five you would have let an unfinished aircraft roll."} },
  "open": ["hardware","operations","customers"],
  "jobs": []
 }

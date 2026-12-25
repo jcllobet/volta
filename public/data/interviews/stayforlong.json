@@ -12,7 +12,7 @@
   {"id":"h_unpack","where":"poster","text":"\"Unpack your suitcase.\" Someone has written: \"Before the third night nobody does. Look at the reviews.\" It is signed by the whole data team."},
   {"id":"h_seven","where":"demo","text":"On the screen a price that counts the nights: six nights, 84 each. Seven nights, 71 each. An arrow, by hand: \"People never look one night further!\""},
   {"id":"h_key","where":"desk","text":"Hèctor at the desk: \"Guillem once stayed in the same hotel in Cádiz for thirty-one nights. To try it out, he says. They had his name put on the key.\""},
-  {"id":"h_cock","where":"bar","text":"At the bar: \"One may work from anywhere for thirty days. Daniela went to her aunt in Cartagena. The cockerel was in every meeting.\""} ],
+  {"id":"h_cock","where":"bar","text":"At the bar: \"We may work from anywhere for thirty days. Daniela went to her aunt in Cartagena. The cockerel was in every meeting.\""} ],
  "hello": { "nodes": {
   "q": { "who": "b", "say": "Quick, you still have fresh eyes! \"Standard double.\" \"Classic double.\" \"Double or twin, garden side.\" Three suppliers, one and the same hotel. How many different rooms is that?", "do": "point", "shot": "wide", "options": [
    {"text":"Three. It says so.","tone":"safe","add":{"craft":-5,"nerve":-1},"then":"three"},
@@ -50,17 +50,17 @@
    {"text":"Does the cockerel still take part in the meetings?","tone":"funny","secret":"h_cock","add":{"fit":7},"sets":["asked","laughed","homework"],"then":"cock"},
    {"text":"Which hotel would you throw out today if its figures were not so good?","tone":"bold","add":{"nerve":6,"craft":3},"sets":"asked","then":"throw"},
    {"text":"After the third night they unpack. What else changes then?","tone":"honest","secret":"h_unpack","add":{"craft":7,"fit":2},"sets":["asked","homework"],"then":"third"},
-   {"text":"What does one do in Cádiz on the thirty-first night?","tone":"funny","secret":"h_key","add":{"fit":6,"nerve":2},"sets":["asked","laughed","homework"],"then":"cadiz"},
+   {"text":"What do you do in Cádiz on the thirty-first night?","tone":"funny","secret":"h_key","add":{"fit":6,"nerve":2},"sets":["asked","laughed","homework"],"then":"cadiz"},
    {"text":"Not at the moment, thank you.","tone":"safe","add":{"nerve":-5,"fit":-3},"then":"none"}] },
   "cock": {"who":"b","say":"Only when we talk about the budget. He has a feeling for it. We have kept his chair, on the screen.","do":"laugh","shot":"close"},
   "throw": {"who":"a","say":"... One on an island. Beautiful photographs, and every guest writes the same word: \"noise\". Come and see me about it on your second day.","do":"think","shot":"close"},
   "third": {"who":"b","say":"Until then they write about the towels. Afterwards about the baker, the cat, the bench. After the seventh, about themselves.","do":"nod","shot":"close"},
-  "cadiz": {"who":"a","say":"One helps with the breakfast. On the twenty-ninth they had given me an apron.","do":"laugh","shot":"close"},
+  "cadiz": {"who":"a","say":"You help with the breakfast. On the twenty-ninth they had given me an apron.","do":"laugh","shot":"close"},
   "none": {"who":"a","say":"Two nights, hand luggage. I know that kind of guest.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"b","say":"We are extending your stay. For quite a while, if you like. The longer you stay, the better it gets, that is on our wall and it happens to be true."},{"who":"a","say":"Do unpack, please. The desk in the garden is still free, and there is no cockerel until August."}],
  "failed": {
-  "craft": {"who":"b","say":"Not yet, I am afraid. You believed what it said on the sign, and we live on checking the room behind it. Compare ten hotels until you find the two that are one. Then write to me.","why":"You were good company, but you trusted the sign on the door."},
-  "fit": {"who":"a","say":"You could do this, no doubt about it. But all afternoon you had your coat on, so to speak. We look for people who unpack. I am sorry.","why":"They believe in your work. They had the feeling you were only passing through."},
+  "craft": {"who":"b","say":"Not yet, I am afraid. You believed what it said on the sign, and we live on checking the room behind it. Compare ten hotels until you find the two that are one. Then write to me.","why":"You trusted the sign on the door and not the room behind it."},
+  "fit": {"who":"a","say":"You could do this, no doubt about it. But all afternoon you had your coat on, so to speak. We look for people who unpack. I am sorry.","why":"You seemed to be passing through, with your coat on."},
   "nerve": {"who":"a","say":"You knew it, I saw it. Then you looked at me and rounded your opinion down. Suppliers do that to us all day. I need somebody who does not. Another time.","why":"You had the right price, and gave a discount without being asked."} },
  "jobs": [
   {"title":"Senior Product Manager, Growth","url":"https://careers.stayforlong.com/jobs/8838609-senior-product-manager-growth","seen":"2026-12-25","team":"Product, Barcelona","family":"product","must":["five years or more in product management","an understanding of margins","leading people who do not report to you"],"duties":["Own prices, distribution and paid channels as a product","Open new channels for hotel nights"]},

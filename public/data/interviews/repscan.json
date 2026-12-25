@@ -21,8 +21,8 @@
    {"text":"Did you look me up? I would like to know that first.","tone":"bold","add":{"nerve":6,"craft":2},"then":"you"}] },
   "tree": {"who":"b","say":"No legal basis for removal. I am sorry. The tree is in the public interest.","do":"laugh","shot":"close"},
   "old": {"who":"a","say":"Left it there. Do you know how rarely that sentence is said in this room? Sit down, please.","do":"nod","shot":"close"},
-  "never": {"who":"b","say":"Eleven times this year, I would guess. We are not judging. It is our living.","do":"coffee","shot":"close"},
-  "you": {"who":"a","say":"No. Only what you sent us. In this house one searches when somebody has asked for it, and then one writes down why.","do":"nod","shot":"close"} } },
+  "never": {"who":"b","say":"Nine times this year, I would guess. We are not judging. It is our living.","do":"coffee","shot":"close"},
+  "you": {"who":"a","say":"No. Only what you sent us. In this house we search when somebody has asked for it, and then we write down why.","do":"nod","shot":"close"} } },
  "case": { "goal": {"text":"Tell the restaurant the truth about its review","flag":"soup"}, "nodes": {
   "q": { "who": "b", "say": "A restaurant rings. One star: \"The soup was cold and the waiter was sad.\" The owner wants it gone, today, he will pay whatever it costs. What do you ask him?", "do": "phone", "shot": "over", "seconds": 20, "options": [
    {"text":"Nothing. He is a customer, I send the form off.","tone":"safe","add":{"craft":-7,"nerve":-1},"then":"form"},
@@ -50,18 +50,18 @@
    {"text":"What do you write in a form with fifty-eight fields so that somebody replies \"Wow\"?","tone":"honest","secret":"h_toni","add":{"craft":5,"fit":3},"sets":["asked","homework"],"then":"wow"},
    {"text":"What is your husband's name?","tone":"funny","secret":"h_names","add":{"fit":7,"nerve":2},"sets":["asked","laughed","homework"],"then":"husband"},
    {"text":"Humorous, for an undertaker. What did the answer say?","tone":"funny","secret":"h_tones","add":{"fit":6,"craft":2},"sets":["asked","laughed","homework"],"then":"tone"},
-   {"text":"The telephone rings at four in the morning. What does one say first?","tone":"bold","add":{"craft":4,"nerve":4},"sets":"asked","then":"four"},
+   {"text":"The telephone rings at four in the morning. What do you say first?","tone":"bold","add":{"craft":4,"nerve":4},"sets":"asked","then":"four"},
    {"text":"Nothing. Discretion comes first, of course.","tone":"safe","add":{"nerve":-4,"fit":-3},"then":"none"}] },
   "wow": {"who":"b","say":"In field fifty-eight it said \"Other\". I wrote down what the picture is doing to that person, in three plain sentences. No paragraph numbers. Somebody read it.","do":"nod","shot":"close"},
   "husband": {"who":"a","say":"... That is personal data. What is the purpose of your question?","do":"laugh","shot":"close"},
   "tone": {"who":"b","say":"\"We hope to see you again soon.\" It was online for four minutes. For four minutes I have never written so fast.","do":"laugh","shot":"close"},
-  "four": {"who":"a","say":"\"I am here, and it can be dealt with.\" Then a glass of water, for both. Only after that does one ask what has happened.","do":"nod","shot":"close"},
+  "four": {"who":"a","say":"\"I am here, and it can be dealt with.\" Then a glass of water, for both. Only after that do I ask what has happened.","do":"nod","shot":"close"},
   "none": {"who":"b","say":"I shall write under \"Questions\": not found.","do":"coffee","shot":"close"} } },
- "hired": [{"who":"a","say":"The affected party is to be hired. ... That is you. I am very pleased, and I am not telling anybody your name."},{"who":"b","say":"She is excited, one can tell by the passive. Welcome!"}],
+ "hired": [{"who":"a","say":"The affected party is to be hired. ... That is you. I am very pleased, and I am not telling anybody your name."},{"who":"b","say":"She is excited, I can tell by the passive. Welcome!"}],
  "failed": {
-  "craft": {"who":"b","say":"Rejected, with reasons: you wanted to delete before you had asked whether it is true. Take ten nasty reviews and sort them: false, private, merely rude. Then submit yourself again.","why":"They liked you, but you wanted to delete before asking."},
-  "fit": {"who":"a","say":"Correct in every point. But people who ring here have not slept, and you would have asked them for their file number. I cannot do that to them. No.","why":"They trust your work. They missed the voice for four in the morning."},
-  "nerve": {"who":"a","say":"The gentleman with the soup was loud, and you would have taken his money. We have to be able to say no to somebody who is waving a banknote. Come back with a no.","why":"You knew that the review was true, and did not want to tell him."} },
+  "craft": {"who":"b","say":"Rejected, with reasons: you wanted to delete before you had asked whether it is true. Take ten nasty reviews and sort them: false, private, merely rude. Then submit yourself again.","why":"You wanted to delete it before you had asked whether it was true."},
+  "fit": {"who":"a","say":"Correct in every point. But people who ring here have not slept, and you would have asked them for their file number. I cannot do that to them. No.","why":"At four in the morning people need a voice, and you had a file number."},
+  "nerve": {"who":"a","say":"The gentleman with the soup was loud, and you would have taken his money. We have to be able to say no to somebody who is waving a banknote. Come back with a no.","why":"You knew that the soup had been cold, and did not want to tell him."} },
  "open": ["finance","customers","operations"],
  "jobs": []
 }

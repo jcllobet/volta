@@ -59,9 +59,9 @@
   "none": {"who":"b","say":"\"Great\" is on the tally sixty times. Look at the wall.","do":"coffee","shot":"close"} } },
  "hired": [{"who":"b","say":"I would ask again. That is the highest mark there is here. Yes!"},{"who":"a","say":"Can you start before lunch? No, seriously. There are three plates in there, and I cannot see any more nuggets."}],
  "failed": {
-  "craft": {"who":"b","say":"No, not this time. You found everything good, and with \"good\" I cannot build anything. Cook the same dish ten times, change one thing each time, write it down. Then taste with us again.","why":"They liked you, but \"good\" was all they learnt from you."},
-  "fit": {"who":"a","say":"You know a great deal. But in this kitchen we eat out of the same pan, and you kept your plate in front of you all the time. That is a no, I am sorry.","why":"They respect what you know. They could not see you eating from the same pan."},
-  "nerve": {"who":"b","say":"I put cardboard in front of you, so to speak, and you nodded. I need somebody who spits it out. In a friendly way. Practise that. Then come and eat again.","why":"You noticed that something was wrong, and swallowed it."} },
+  "craft": {"who":"b","say":"No, not this time. You found everything good, and with \"good\" I cannot build anything. Cook the same dish ten times, change one thing each time, write it down. Then taste with us again.","why":"\"Good\" was all they learnt from you, and nothing can be built with that."},
+  "fit": {"who":"a","say":"You know a great deal. But in this kitchen we eat out of the same pan, and you kept your plate in front of you all the time. That is a no, I am sorry.","why":"At a table where all eat from one pan you guarded your plate."},
+  "nerve": {"who":"b","say":"I put cardboard in front of you, so to speak, and you nodded. I need somebody who spits it out. In a friendly way. Practise that. Then come and eat again.","why":"You tasted the cardboard, and swallowed it."} },
  "open": ["science","sales","marketing"],
  "jobs": []
 }
