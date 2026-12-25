@@ -9,7 +9,7 @@ export default {
   build: [['grade', { con: 1.5, sat: 1.16, cool: .7, warm: .5, bloom: .07, key: .24 }], ['heaven', { low: 0x4d3b4c, band: 0x1f2a50, high: 0x060c22, k: .62, stars: 2.6, seed: 8, moon: { az: AIM - 21.5 * K, el: UP + 10.6 * K, r: 1.9 * K, k: 1, halo: .9 } }], ['flare', STAR, { size: 90, k: [[0, .5], [5.84, .6], [5.98, 15], [6.6, 1.5], [8.4, .95]] }], ['trail', { from: 4.95, to: 5.95, rate: 2600, size: .045, far: 34 / K, life: 1.1, weight: .6 }]],
   wish: { at: seen(.6, 5.2, 34), yaw: AIM, width: 18.4, size: .70, drop: 4.15, times: [[.55, 3.1], [3.45, 5.0]], rider: { from: seen(-40, 13.6, 30), into: STAR, gone: 5.95, up: 1.0, ahead: .7, front: 1.2, soft: .2 } },
   lead: { who: 'santa', air: 'pen', along: [AIM + 90, 7], smile: 1, tray: ['parcel', 'pigeon', 'cap'], wind: 1 },
-  key: { p: [3.2, 2.8, 2.6], at: [0, 1.1, 0], k: 70, c: 0xffd9a0, angle: .8, reach: 14 },
+  key: { off: [-1.9, 2.8, -3], at: [0, 1.1, 0], k: 70, c: 0xffd9a0, angle: .8, reach: 14 },
   words: [{ t: 6.3, len: 2.2, hold: 1, kind: 'title', text: 'Barcelona by bike', size: .032, under: ADDRESS, y: .95 }],
   cam: { f: 0, hand: 0, keys: [{ t: 0, p: EYE, look: seen(0, 0, 60), mm: MM }] },
 };
