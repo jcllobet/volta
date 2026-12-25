@@ -28,6 +28,7 @@ for c in C:
     if own: twin = next((r for r in R if r['title'].lower() == own['title'].lower()), None); R = [{**(twin or {}), **own, 'long': True}] + [r for r in R if r is not twin]
     f2 = len(sys.argv) > 1 and f"{sys.argv[1]}/{c['id']}.json"; seen = json.load(open(f2)) if f2 and os.path.exists(f2) else {}
     if f2: c.pop('look', None); len(seen.get('look') or {}) > 2 and seen.get('photos') and c.update(look=seen['look'])
+    c['color'] = q['color']
     c['room'] = (c.get('look') or {}).get('base') or q['room']
     c['roles'] = R; jobs += len(R); c.pop('open', None)
     if q.get('open'): c['open'] = q['open']
