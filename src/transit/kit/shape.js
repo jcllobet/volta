@@ -1,7 +1,6 @@
 // Puts the shapes of one room together, in the frame of its station: metres, y up, -z north before the station is turned. Everything ends up in one mesh.
 import * as THREE from 'three';
-/** Building goes on beside the game: call it often; it lets the next frame through as soon as 4 ms are used up. */
-let since = 0; export const breath = () => { const t = performance.now(); if (t - since > 14 && window.SLOW) window.SLOW.push(Math.round(t - since) + ' ' + new Error().stack.split('\n').slice(2, 4).map(q => q.trim().split('/').pop()).join(' < ')); if (t - since < 4) return null; return new Promise(ok => { let on = true; const go = () => { if (on) { on = false; since = performance.now(); ok(); } }; requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 50); }); };
+export { breath } from './breath.js';
 import { surface } from './surface.js';
 const A = new THREE.Vector3(), B = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), W = new THREE.Vector3();
 
