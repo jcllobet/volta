@@ -1,0 +1,7 @@
+// FINE. Marco Guadalupi, Sateliot. A friendly likeness drawn from public press pictures that were only looked at (see docs/FACES.md); short dark curls, heavy black rectangular glasses, a broad smile.
+import { shirt } from '../fine/wardrobe.mjs';
+export default { fine: true, plain: true, as: 'ped_man', seed: 312, tall: 1.76, body: { male: 1, age: 51, muscle: .5, weight: .5, face: { 'head/head-oval': .35, 'head/head-triangular': .1, 'nose/nose-scale-vert-incr': .25, 'nose/nose-scale-horiz-incr': .35, 'nose/nose-point-width-incr': .35, 'mouth/mouth-scale-horiz-incr': .45, 'mouth/mouth-upperlip-volume-decr': .4, 'cheek/cheek-bones-incr': .2, 'chin/chin-width-incr': .1, 'chin/chin-height-decr': .1, 'eyes/l-eye-height2-decr': .25, 'eyes/r-eye-height2-decr': .25 } },
+  skin: { tone: 0xcb987c, red: .7, age: .75, tired: .5, shave: .4 }, hairC: 0x35261c, grey: .08, eyes: 0x4a3626, brows: { h: .046, arch: .03 },
+  hair: { n: 520, kids: 6, len: { top: .05, side: .022, back: .026 }, lift: .022, sideLift: .008, quiff: .008, comb: [.4, .3, .6], curl: .95, turns: 30, mess: 1.1, clump: .75, recede: .5, front: 8.0, w: .0009, hairs: 4, steps: 10 }, glasses: { w: .0262, h: .0175, square: .78, top: .3, rim: .0024, depth: .0034, color: 0x0e0e10, drop: .001 },
+  colours: { top: 0xf3f2f0, bottom: 0x8c7552, shoes: 0x4a3424 }, stand: { L: 'fold', R: 'fold' },
+  wear: shirt({ shoe: 'shoe', gap: .4 }) };

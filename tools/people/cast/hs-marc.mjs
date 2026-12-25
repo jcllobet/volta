@@ -1,0 +1,7 @@
+// FINE. Marc Assens, Happy Scribe. A friendly likeness drawn from public press pictures that were only looked at (see docs/FACES.md); light brown waves, round tortoiseshell glasses, light stubble.
+import { tee } from '../fine/wardrobe.mjs';
+export default { fine: true, plain: true, as: 'ped_man', seed: 306, tall: 1.87, body: { male: 1, age: 28, muscle: .45, weight: .38, face: { 'head/head-oval': .5, 'head/head-rectangular': .3, 'chin/chin-height-incr': .3, 'chin/chin-width-incr': .2, 'nose/nose-scale-vert-incr': .3, 'nose/nose-width1-decr': .2, 'mouth/mouth-scale-horiz-incr': .15, 'mouth/mouth-lowerlip-volume-incr': .2, 'cheek/cheek-volume-decr': .4, 'cheek/cheek-bones-incr': .2, 'neck/neck-scale-vert-incr': .3 } },
+  skin: { tone: 0xd9a284, red: .7, age: .12, tired: .25, shave: .5, beardC: 0x7a5636 }, hairC: 0x6e4c30, hairTip: 0x9a7048, eyes: 0x54483a, brows: { h: .044, arch: .03 }, browC: 0x5a3e28, beard: { style: 'short', len: .0024, n: 5000, w: .00016, bed: .15, neck: 6.02 },
+  hair: { n: 520, kids: 6, len: { top: .055, side: .022, back: .028 }, lift: .024, sideLift: .007, quiff: .01, comb: [.5, .3, .5], curl: .6, turns: 22, mess: .9, clump: .75, recede: .4, front: 7.98, w: .001, hairs: 5, steps: 10 }, glasses: { w: .0238, h: .0215, square: .2, rim: .0021, depth: .0022, color: 0x2a1a12 },
+  colours: { top: 0xf0f0ee, bottom: 0x2c4468, shoes: 0xb99a78 }, stand: { L: 'lap', R: 'lap' },
+  wear: tee({ jeans: 1, sleeve: .66 }) };

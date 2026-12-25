@@ -1,0 +1,7 @@
+// FINE. André Bastié, Happy Scribe. A friendly likeness drawn from public press pictures that were only looked at (see docs/FACES.md); short brown hair, clean shaven, square jaw, a loud shirt.
+import { shirt } from '../fine/wardrobe.mjs';
+export default { fine: true, plain: true, as: 'ped_man', seed: 305, tall: 1.83, body: { male: 1, age: 27, muscle: .5, weight: .42, face: { 'head/head-square': .4, 'head/head-rectangular': .3, 'chin/chin-width-incr': .45, 'chin/chin-prominent-incr': .3, 'nose/nose-scale-vert-incr': .15, 'nose/nose-point-width-incr': .15, 'mouth/mouth-scale-horiz-decr': .15, 'mouth/mouth-upperlip-volume-decr': .3, 'mouth/mouth-angles-up': .3, 'eyebrows/eyebrows-trans-down': .6, 'eyes/l-eye-height2-decr': .2, 'eyes/r-eye-height2-decr': .2, 'cheek/cheek-volume-decr': .2, 'ears/ear-wing-incr': .2 } },
+  skin: { tone: 0xe0ab90, red: .8, age: .08, tired: .2, shave: .12 }, hairC: 0x4a3426, eyes: 0x5e4a34, brows: { h: .05, arch: .012, drop: .015, y: 7.44, thick: 1.2, n: 700 },
+  hair: { n: 540, kids: 6, len: { top: .045, side: .014, back: .016 }, lift: .022, sideLift: .004, quiff: .012, comb: [-.8, .4, .25], mess: .5, clump: .6, recede: .2, front: 7.98, fade: .3, w: .0011, hairs: 6, steps: 8 },
+  colours: { top: 0xcaa6d8, bottom: 0x18181c, shoes: 0xe8e4dc }, stand: { L: 'fold', R: 'fold' },
+  wear: shirt({ sleeve: .68, gap: .34, shoe: 'trainer', jeans: 1, pat: { kind: 'flower', c: [.95, .85, .2], size: .035, fix: 1 } }) };

@@ -1,0 +1,7 @@
+// FINE. Jaume Sanpera, Sateliot. A friendly likeness drawn from public press pictures that were only looked at (see docs/FACES.md); bald on top, grey at the sides, blue eyes, big ears, a lined smile.
+import { suit } from '../fine/wardrobe.mjs';
+export default { fine: true, plain: true, as: 'ped_man', seed: 311, tall: 1.78, body: { male: 1, age: 58, muscle: .5, weight: .42, face: { 'head/head-oval': .4, 'head/head-round': .2, 'nose/nose-scale-vert-incr': .3, 'nose/nose-scale-horiz-incr': .15, 'nose/nose-point-width-incr': .3, 'mouth/mouth-scale-horiz-incr': .3, 'mouth/mouth-upperlip-volume-decr': .6, 'mouth/mouth-lowerlip-volume-decr': .3, 'mouth/mouth-angles-up': .3, 'ears/ear-wing-incr': .7, 'ears/ear-scale-incr': .45, 'cheek/cheek-bones-incr': .3, 'chin/chin-width-decr': .1, 'eyes/l-eye-height2-decr': .4, 'eyes/r-eye-height2-decr': .4 } },
+  skin: { tone: 0xd89a80, red: .95, age: .9, tired: .4, shave: .15, beardC: 0x9a948e }, hairC: 0x77706a, grey: .75, eyes: 0x5c86a8, brows: { h: .036, arch: .03, n: 380 }, browC: 0x7a6a5c,
+  hair: { n: 700, kids: 6, len: { top: .004, side: .008, back: .008 }, mess: .4, clump: .2, recede: 1, front: 8.15, bald: { r: 1.05, k: .97, z: .45 }, w: .0006, hairs: 3, steps: 4, roots: .45 },
+  colours: { top: 0xf2f1ee, jacket: 0x857d72, bottom: 0x857d72, shoes: 0x3a2c22 }, stand: { L: 'fold', R: 'fold' },
+  wear: suit({ under: 'tee', fab: 'wool', cloth: { kind: 'check', c: 1.12, size: .06 } }) };

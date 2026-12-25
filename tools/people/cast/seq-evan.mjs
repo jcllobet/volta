@@ -1,0 +1,7 @@
+// FINE. Evan Floden, Seqera. A friendly likeness drawn from public press pictures that were only looked at (see docs/FACES.md); thick wavy hair pushed up, stubble, broad and friendly.
+import { shirt } from '../fine/wardrobe.mjs';
+export default { fine: true, plain: true, as: 'ped_man', seed: 303, tall: 1.9, body: { male: 1, age: 36, muscle: .6, weight: .64, face: { 'head/head-square': .35, 'head/head-oval': .2, 'chin/chin-width-incr': .4, 'chin/chin-jaw-drop-incr': .2, 'neck/neck-scale-horiz-incr': .4, 'nose/nose-scale-horiz-incr': .25, 'nose/nose-point-width-incr': .35, 'mouth/mouth-scale-horiz-incr': .3, 'mouth/mouth-upperlip-volume-decr': .3, 'eyebrows/eyebrows-trans-down': .3, 'eyes/l-eye-height2-decr': .15, 'eyes/r-eye-height2-decr': .15, 'ears/ear-scale-incr': .2 } },
+  skin: { tone: 0xd6a488, red: .75, age: .3, tired: .35, shave: .8, moles: [[-.43, 7.03, .8], [-.5, 6.82, .7], [.5, 6.8, .8], [-.2, 6.5, .4]] }, hairC: 0x2c2019, grey: .04, eyes: 0x5a3c26, brows: { h: .058, arch: .035, thick: 1.4, n: 760 }, beard: { style: 'short', len: .0028, n: 6500, w: .00018, bed: .3, neck: 6.0 },
+  hair: { n: 560, kids: 6, len: { top: .085, side: .034, back: .04 }, lift: .036, sideLift: .009, quiff: .016, comb: [-.25, .3, 1], curl: .45, turns: 16, mess: .8, clump: .8, recede: .15, front: 7.98, burn: 6.95, w: .0012, hairs: 6, steps: 10 },
+  colours: { top: 0xa9c0e4, bottom: 0x222a44, shoes: 0x6a4a34 }, stand: { L: 'pocket', R: 'pocket' },
+  wear: shirt({ shoe: 'shoe', gap: .36 }) };

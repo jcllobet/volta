@@ -1,0 +1,7 @@
+// FINE. Oriol Fuertes, Qida. A friendly likeness drawn from public press pictures that were only looked at (see docs/FACES.md); thick black hair with a straight fringe line, clear glasses, a warm smile with dimples.
+import { jumper } from '../fine/wardrobe.mjs';
+export default { fine: true, plain: true, as: 'ped_man', seed: 309, tall: 1.8, body: { male: 1, age: 38, muscle: .52, weight: .56, face: { 'head/head-oval': .3, 'head/head-square': .25, 'cheek/cheek-volume-incr': .15, 'chin/chin-width-incr': .3, 'chin/chin-cleft-incr': .25, 'nose/nose-scale-vert-incr': .25, 'nose/nose-scale-horiz-incr': .25, 'nose/nose-point-width-incr': .25, 'mouth/mouth-scale-horiz-incr': .4, 'mouth/mouth-dimples-in': .8, 'mouth/mouth-angles-up': .35, 'mouth/mouth-upperlip-volume-decr': .2, 'ears/ear-wing-incr': .2 } },
+  skin: { tone: 0xc7957a, red: .55, age: .3, tired: .4, shave: .75 }, hairC: 0x17120f, eyes: 0x2e2018, brows: { h: .052, arch: .04, thick: 1.3, n: 760 },
+  hair: { n: 560, kids: 7, len: { top: .04, side: .016, back: .02 }, lift: .02, sideLift: .006, quiff: .008, comb: [.7, .25, -.35], mess: .6, clump: .5, recede: .05, front: 7.92, soft: .04, w: .0012, hairs: 6, steps: 7 }, glasses: { w: .0245, h: .02, square: .38, top: .4, rim: .0022, depth: .0026, color: 0x8c8f92 },
+  colours: { top: 0x3a3a2e, acc2: 0xd4dcea, bottom: 0xa8967a, shoes: 0x5a4230 }, stand: { L: 'fold', R: 'fold' },
+  wear: jumper({ collar: 1, shoe: 'shoe' }) };
