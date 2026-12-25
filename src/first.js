@@ -42,7 +42,6 @@ export default [
  "m/camel_bench_mid.json",
  "m/camel_bench_base.json",
  "m/camel_bench_far.json",
- "green.json",
  "green-leaf.webp",
  "green-tilt.webp",
  "green-bark.webp",
