@@ -1,6 +1,6 @@
 """OpenStreetMap + Cadastre + open data of the city + Bicing stations -> compact binary world for the browser.
 usage: build_map.py osm.pkl cadastre.pkl opendata_dir station_information.json outdir
-  osm.pkl from tools/extract.py, cadastre.pkl from tools/cadastre.py; opendata_dir holds trees/, objects/, shops/ and admin/ from
+  the ride area is public/data/outline.json from tools/outline.py. osm.pkl from tools/extract.py, cadastre.pkl from tools/cadastre.py; opendata_dir holds trees/, objects/, shops/ and admin/ from
   Open Data BCN (CC BY 4.0); station_information.json is the GBFS feed of Bicing.
 World axes: x = metres east, z = metres south of the origin in src/city.js. y is up, streets sit at y=0. Traffic keeps right.
 """
@@ -16,15 +16,16 @@ from shapely.strtree import STRtree
 import mapbox_earcut as earcut
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # python -I leaves it out
 import city, cadastre
+from outline import ride_area, sea_faces
 
 TILE = 256.0
 T0 = time.time()
 def log(*a): print('%5.1fs' % (time.time() - T0), *a, flush=True)
 def P(lon, lat): return city.project(lat, lon)
 def PL(pts): return [P(a, b) for a, b in pts]
-X0, Z0 = P(city.WEST, city.NORTH); X1, Z1 = P(city.EAST, city.SOUTH)
-AREA = box(X0, Z0, X1, Z1)
-EDGE = AREA.buffer(100, join_style=2)   # the detailed ground stops here; beyond it lies the ground of tools/horizon.py
+X0, Z0 = P(city.WEST, city.NORTH); X1, Z1 = P(city.EAST, city.SOUTH)   # the box round the ride area
+AREA = ride_area(); shapely.prepare(AREA)
+EDGE = AREA.buffer(100, quad_segs=2)   # the detailed ground stops here; beyond it lies the ground of tools/horizon.py
 
 def num(v, d=None):
     if v is None: return d
@@ -33,6 +34,9 @@ def num(v, d=None):
     f = float(m.group(1))
     if "'" in str(v) or 'ft' in str(v): f *= 0.3048
     return f
+def yard(t):
+    """ground that is paved although the map says no more than whose it is"""
+    return t.get('landuse') in ('industrial', 'commercial', 'retail', 'harbour', 'port', 'depot', 'garages', 'military', 'cemetery', 'education', 'religious') or t.get('leisure') in ('sports_centre', 'stadium', 'track', 'marina', 'pitch', 'playground', 'swimming_pool', 'water_park') or t.get('amenity') in ('parking', 'school', 'university', 'college', 'hospital', 'grave_yard', 'monastery', 'fuel') or t.get('tourism') in ('zoo', 'theme_park', 'museum') or t.get('man_made') in ('pier', 'breakwater', 'quay', 'wastewater_plant', 'works')
 def rnd(i, k=0):
     return int(hashlib.md5(f'{i}:{k}'.encode()).hexdigest()[:8], 16) / 0xffffffff
 
@@ -48,15 +52,27 @@ def polys(g):
     if g.is_empty: return []
     if g.geom_type == 'Polygon': return [g]
     return [p for q in getattr(g, 'geoms', []) for p in polys(q)]
+def split(g, size=512):
+    """polygons cut in halves until none is wider than `size`: a wood of many square kilometres is slow to cut a tile from"""
+    out, todo = [], polys(g)
+    while todo:
+        p = todo.pop(); x0, z0, x1, z1 = p.bounds
+        if max(x1 - x0, z1 - z0) <= size: out.append(p); continue
+        if not p.is_valid: p = p.buffer(0)
+        m, a = ((x0 + x1) / 2, (z0 + z1) / 2), x1 - x0 > z1 - z0
+        for b in ((x0, z0, m[0], z1), (m[0], z0, x1, z1)) if a else ((x0, z0, x1, m[1]), (x0, m[1], x1, z1)): todo += polys(p.intersection(box(*b)))
+    return out
 def lines(g):
     if g.is_empty: return []
     if g.geom_type in ('LineString', 'LinearRing'): return [g]
     return [p for q in getattr(g, 'geoms', []) for p in lines(q)]
 
 LANE = 3.1
-ROADW = dict(trunk=(7, 13), primary=(7, 12), secondary=(6.6, 10.5), tertiary=(6.2, 9), unclassified=(5.2, 7.6), residential=(5, 7.2),
+ROADW = dict(motorway=(9, 16), motorway_link=(5.5, 9), trunk=(7, 13), primary=(7, 12), secondary=(6.6, 10.5), tertiary=(6.2, 9), unclassified=(5.2, 7.6), residential=(5, 7.2),
              living_street=(4.4, 5.5), service=(3.6, 4.2), trunk_link=(5, 8), primary_link=(5, 8), secondary_link=(5, 7), tertiary_link=(5, 7), road=(5, 7), pedestrian=(4, 4))
 RANK = {k: i for i, k in enumerate(['trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'pedestrian', 'cycleway', 'footway', 'path'])}
+RANK.update(motorway=0, track=11, bridleway=11)
+TRACKS = ('track', 'path', 'bridleway', 'cycleway', 'footway')   # ways through the woods: in the graph, but without kerbs, lamps or cars
 WALLED = ('living_street', 'pedestrian')   # paving from wall to wall, no kerbs
 def oneway(t): return t.get('oneway') in ('yes', '1', '-1', 'true') or t.get('junction') == 'roundabout'
 def way_width(t):
@@ -68,6 +84,12 @@ def way_width(t):
     ww = num(t.get('width'))
     if ww and 3 < ww < 22: w = ww
     return w
+def nobike(t):
+    """motorways and ring roads: drawn and driven on, never ridden"""
+    k = t['highway'].replace('_link', ''); return k == 'motorway' or t.get('motorroad') == 'yes' or k == 'trunk' and t.get('bicycle') == 'no'
+def fast_width(t):
+    """a ring road from edge to edge, hard shoulders included"""
+    return min(22, (num(t.get('lanes')) or (1 if t['highway'].endswith('_link') else 3)) * 3.5 + 2)
 def parked(t):
     """metres that parked cars take beside the lanes"""
     k = sum(1 for s in ('left', 'right') if (t.get('parking:' + s) or t.get('parking:both')) in ('lane', 'parallel', 'street_side', 'yes', 'half_on_kerb'))
@@ -80,6 +102,10 @@ def carriageway(t, W):
     if ln and W < 24: w = max(w, min(ln * 2.75 + .3, W - 2.4))
     return max(2.6, min(w, W - 1.8))
 def tunnel(t): return t.get('tunnel') in ('yes', 'culvert') or (num(t.get('layer'), 0) or 0) < 0 or t.get('indoor') == 'yes' or t.get('level', '0').startswith('-')
+
+def buried(t):
+    """a street one cannot see from above; one below ground level without a roof is a cutting, like most of the Ronda de Dalt"""
+    return tunnel(t) and (t.get('tunnel', 'no') != 'no' or t.get('covered') == 'yes' or t.get('indoor') == 'yes' or t['highway'] in ('service', 'pedestrian', *TRACKS))
 
 # ---------------------------------------------------------------- walls: numbers of the game's materials
 STUCCO, STONE, BRICK, GLASS, CONCRETE, PLAIN, METAL = 2, 3, 1, 4, 5, 6, 7
@@ -96,8 +122,10 @@ def colour(v):
     if re.match(r'^#[0-9a-f]{3}$', v): return int(''.join(c * 2 for c in v[1:]), 16)
     return None
 ROOFS = {'flat': 0, 'gabled': 1, 'hipped': 2, 'pyramidal': 3, 'dome': 4, 'skillion': 5, 'round': 6, 'mansard': 7, 'gambrel': 7, 'onion': 8, 'cone': 3, 'half-hipped': 2, 'conical': 3, 'saltbox': 1}
-def wall_of(year, use, h, r):
+SHED = 600   # square metres from which a one-storey workshop is a big shed
+def wall_of(year, use, h, r, shed=False):
     """what a Barcelona house of that year is made of; r is a steady number for the plot"""
+    if shed and year > 1955: return METAL if r < .45 else CONCRETE if r < .75 else STUCCO if r < .92 else BRICK
     if year > 1960 and (use == '1_office' or h > 45): return GLASS if r < .55 else CONCRETE if r < .85 else STONE
     if use == 'industrial': return BRICK if r < .45 else STUCCO if r < .85 else CONCRETE
     for until, brick, stone, concrete in ((1860, 0, .22, 0), (1939, .02, .36, 0), (1954, .18, .12, 0), (1980, .52, .08, .05), (9999, .27, .2, .1)):
@@ -107,6 +135,7 @@ def hue(mat, r, s):
     """one colour of the material, a touch lighter or darker for each plot"""
     c = HUES[mat][int(r * .999 * len(HUES[mat]))]; k = .94 + .12 * s
     return sum(min(255, round(((c >> b) & 255) * k)) << b for b in (16, 8, 0))
+def shed_height(area, r): return (8 if area < 3000 else 10.5) + r * 3
 def storeys(floors, year, old):
     """height of a house with that many floors above ground, parapet included"""
     if floors <= 1: return 4.5
@@ -244,7 +273,7 @@ def spots(path, lat='latitud', lon='longitud'):
     for r in read(path):
         if not r[lat] or not r[lon]: continue
         x, z = P(float(r[lon]), float(r[lat]))
-        if X0 <= x <= X1 and Z0 <= z <= Z1: yield x, z, r
+        if AREA.contains(Point(x, z)): yield x, z, r
 
 TREE = (('platanus', 1), ('celtis', 2), ('tipuana', 3), ('styphnolobium', 4), ('sophora', 4), ('tilia', 5), ('pinus', 7), ('cedrus', 7), ('cupressus', 8), ('hesperocyparis', 8), ('platycladus', 8), ('jacaranda', 9),
         ('citrus', 10), ('prunus', 10), ('pyrus', 10), ('malus', 10), ('eriobotrya', 10), ('punica', 10), ('olea', 10), ('robinia', 11), ('gleditsia', 11), ('melia', 12), ('koelreuteria', 12), ('populus', 13), ('quercus', 14), ('ulmus', 15), ('zelkova', 15))
@@ -293,9 +322,16 @@ def premises(d, census, spell):
         else: units[free][2:] = [q[2], q[3], True]
     return [tuple(u[:4]) for u in units] + new, Counter(confirmed=sum(u[4] for u in units), census_only=sum(not u[4] for u in units), only_on_the_map=len(new))
 
+HILLS = ('Parc del Carmel', 'Parc del Guinardó', 'Parc de la Creueta del Coll', 'Parc de Guinardó', 'Parc del Turó de la Peira', 'Parc del Putxet', 'Parc Central de Nou Barris', 'Parc de Can Mora')
 HOLY = ('cathedral', 'church', 'chapel', 'basilica', 'monastery', 'convent', 'castle', 'tower', 'triumphal_arch')
 def main(osm, cad, open_data, stations, outdir):
     d = pickle.load(open(osm, 'rb')); blds = pickle.load(open(cad, 'rb')); log('loaded')
+    zone = AREA.buffer(450, quad_segs=1); shapely.prepare(zone)
+    def span(p): c = np.array(p); return *c.min(0), *c.max(0)
+    def keep_near(L, ring):
+        b = np.array([span(ring(q)) for q in L]); (a0, z1), (a1, z0) = P(b[:, 0], b[:, 1]), P(b[:, 2], b[:, 3]); return [q for q, ok in zip(L, shapely.intersects(zone, shapely.box(a0, z0, a1, z1))) if ok]
+    coastal = [w for w in d['ways'] if w[1].get('natural') == 'coastline']; d['areas'] = keep_near([a for a in d['areas'] if a[3]], lambda a: [q for o, _ in a[3] for q in o]); d['ways'] = keep_near([w for w in d['ways'] if w[1].get('natural') != 'coastline'], lambda w: w[2])
+    c = np.array([n[1:3] for n in d['nodes']]); d['nodes'] = [n for n, ok in zip(d['nodes'], shapely.contains_xy(AREA, *P(c[:, 0], c[:, 1]))) if ok]; log('near the ride area: nodes', len(d['nodes']), 'ways', len(d['ways']), 'areas', len(d['areas']))
     names = []; nameix = {}
     def nm(s):
         if not s: return 0
@@ -306,13 +342,14 @@ def main(osm, cad, open_data, stations, outdir):
     old = next(shape(f['geometry']) for f in units if f['properties'].get('TIPUS_UA') == 'DISTRICTE' and f['properties'].get('DISTRICTE') == '01')   # Ciutat Vella
     old = shapely.transform(old, lambda c: np.column_stack(cadastre.world(c[:, 0], c[:, 1]))); oldp = shapely.prepared.prep(old)
     # ---- buildings: the Cadastre's, but churches, towers and whatever has a measured height on the map come from OpenStreetMap
-    REACH = AREA.buffer(100, join_style=2)
+    REACH = AREA.buffer(100, quad_segs=2); shapely.prepare(REACH)   # no house stands further out: there the horizon begins
     outline, parts = [], []
     for a in d['areas']:
         t = a[2]; isb, isp = t.get('building', 'no') not in ('no', 'construction', 'air_shaft', 'ruins'), t.get('building:part', 'no') != 'no'
+        if t.get('man_made') in ('storage_tank', 'silo', 'gasometer') and not isp: t = {**t, 'building': 'storage_tank'}; isb = True
         if not (isb or isp) or t.get('location') == 'underground' or (num(t.get('layer'), 0) or 0) < 0: continue
         g = area_poly(a)
-        if not g.is_empty and g.intersects(REACH) and g.area > 1.2: (outline if isb else parts).append((a[0], t, g))
+        if not g.is_empty and REACH.covers(g) and g.area > 1.2: (outline if isb else parts).append((a[0], t, g))
     log('on the map: buildings', len(outline), 'parts', len(parts))
     refs = [r for r in sorted(blds)]; cadp = [(ref, unary_union([cadastre.polygon(r) for f, r in blds[ref]['parts'] if f > 0])) for ref in refs]; cadp = [(k, p) for k, p in cadp if not p.is_empty]
     ctree = STRtree([p for _, p in cadp])
@@ -329,7 +366,7 @@ def main(osm, cad, open_data, stations, outdir):
             if t.get('name') and best[1]: named.append((best[1], t['name']))
             if num(t.get('height')) and best[1]: taller.append((best[1], num(t['height'])))
     taller = dict(taller); named = dict(named)
-    pieces = sorted(cadastre.shells(blds, [(k, m[1]) for k, m in marks.items()]), key=lambda q: (q[0], -q[1], q[2].bounds)); pieces = [q for q in pieces if q[2].intersects(REACH)]
+    pieces = sorted(cadastre.shells(blds, [(k, m[1]) for k, m in marks.items()]), key=lambda q: (q[0], -q[1], q[2].bounds)); pieces = [q for q in pieces if REACH.covers(q[2])]
     log('pieces', len(pieces), 'own shapes', len(marks))
     census = list(spots(open_data + '/shops/cens_2024.csv', 'Latitud', 'Longitud')); shops = {r['Referencia_Cadastral'][:14] for _, _, r in census if not any(k in r['Nom_Activitat'] for k in ('emmagatzematge', 'industrials', 'Pàrquings'))}
     recs, foot, plots = [], [], {}
@@ -340,11 +377,17 @@ def main(osm, cad, open_data, stations, outdir):
             if p.area < 1: continue
             recs.append((h, mh, rh, rdir if rdir is not None else -1, mat, -1 if col is None else col, -1 if rcol is None else rcol, roof, use, nm(name), int(rnd(key, 9) * 65535), lm, year, plot(key)))
             foot.append([np.asarray(p.exterior.coords)[:-1]] + [np.asarray(i.coords)[:-1] for i in p.interiors if Polygon(i).area > 2])
+    def unit(kind, code): return shapely.transform(next(shape(f['geometry']) for f in units if f['properties'].get('TIPUS_UA') == kind and f['properties'].get(kind) == code), lambda c: np.column_stack(cadastre.world(c[:, 0], c[:, 1])))
+    leafy = unit('DISTRICTE', '05').union(unit('BARRI', '21')).intersection(AREA); shapely.prepare(leafy)   # Sarrià-Sant Gervasi and Pedralbes: the ground between houses that stand apart is garden, whoever owns it
+    reserve = unary_union([area_poly(a) for a in d['areas'] if a[2].get('leisure') == 'nature_reserve']); shapely.prepare(reserve)   # Collserola
+    def in_park(p): return reserve.contains(Point(p))
     # streets that run through a building, for archways
     drive, passages = [], []
     for w in d['ways']:
         t = w[1]; k = t.get('highway')
-        if k not in ROADW or len(w[2]) < 2 or tunnel(t) and t.get('tunnel') != 'building_passage' or t.get('area') == 'yes': continue
+        if k in TRACKS and len(w[2]) > 1 and not tunnel(t) and t.get('access') not in ('no', 'private') and t.get('bicycle') != 'no' and t.get('area') != 'yes' and (k in ('track', 'path', 'bridleway') or in_park(P(*w[2][len(w[2]) // 2])) and (k == 'cycleway' or t.get('bicycle') in ('yes', 'designated', 'permissive'))):
+            drive.append(w); continue
+        if k not in ROADW or len(w[2]) < 2 or buried(t) and t.get('tunnel') != 'building_passage' or t.get('area') == 'yes': continue
         if k == 'service' and (t.get('service') in ('parking_aisle', 'driveway', 'drive-through', 'emergency_access', 'alley_private') or t.get('access') in ('no', 'private')): continue
         if k == 'pedestrian' and t.get('bicycle') == 'no' and 'name' not in t: continue
         drive.append(w)
@@ -358,28 +401,41 @@ def main(osm, cad, open_data, stations, outdir):
             if mh < 2.4 and h > .9: collide.append(g)
             return
         lo = g.difference(unary_union(cut).buffer(.4)); emit(key, g, h, 5.2, mat, col, **k); k.update(roof=0, rh=0); emit(key, lo, 5.2, mh, mat, col, **k); collide.append(lo)
+    around = STRtree([g.representative_point() for *_, g in pieces]); sizes = np.array([g.area for *_, g in pieces])
+    def crowded(points, r=40):
+        """the share of the ground within r metres that houses cover"""
+        i, j = around.query(points, 'dwithin', r); out = np.zeros(len(points)); np.add.at(out, i, sizes[j]); return out / (math.pi * r * r)
+    full = crowded([g.representative_point() for *_, g in pieces]); villas = []
     top = {}
     for key, fl, _ in pieces: top[key] = max(top.get(key, 0), fl)
     whole = Counter(k for k, *_ in pieces); church = defaultdict(list)
-    for key, fl, g in pieces:
+    for (key, fl, g), dense in zip(pieces, full):
         if key in marks: church[key].append(g); continue
         b = blds[key]; year = b['year']; c = g.representative_point(); inold = oldp.contains(c); r, s = rnd(key, 1), rnd(key, 2)
         h = storeys(fl, year or 1920, inold)
         if key in taller and fl == top[key] and .5 * h - 4 < taller[key] < 1.6 * h + 12: h = taller[key]   # the map has slips of a digit
-        mat = wall_of(year or 1920, b['use'], storeys(top[key], year or 1920, inold), r); roof = rh = 0; rcol = None
+        shed = b['use'] == 'industrial' and top[key] <= 2 and g.area > SHED
+        if shed: h = max(h, shed_height(g.area, s))
+        mat = wall_of(year or 1920, b['use'], storeys(top[key], year or 1920, inold), r, shed); roof = rh = 0; rcol = None
         col = hue(mat, rnd(key, 3), s)
         if inold and year < 1900 and whole[key] == 1 and g.area < 90 and 2 < fl and not g.interiors and g.area / g.minimum_rotated_rectangle.area > .85 and rnd(key, 4) < .45: roof, rh, rcol = 1, 1.5, TERRACOTTA
+        if b['use'] == 'residential' and top[key] <= 3 and not inold:   # outside the old town: villas in their gardens, and the small houses of the villages Barcelona swallowed
+            square = not g.interiors and g.area / g.minimum_rotated_rectangle.area > .85
+            if dense < .3 and g.area < 700 and (not leafy.contains(c) or reserve.contains(c)):
+                villas.append(g)
+                if square and g.area > 45 and fl > 1 and rnd(key, 4) < .6: roof, rh, rcol = 2, min(2.4, g.area ** .5 * .18), TERRACOTTA
+            elif square and (year or 1920) < 1930 and whole[key] <= 2 and g.area < 110 and fl > 1 and rnd(key, 4) < .4: roof, rh, rcol = 1, 1.4, TERRACOTTA
         solidify(key, g, h, 0, mat, col, roof=roof, rh=rh, rcol=rcol, use=int(key in shops), name=named.get(key), year=year)
     # ---- shapes from OpenStreetMap
     for key, gs in church.items():
         t, _, inside, ref, lm = marks[key]; g = unary_union(gs); year = int(num(t.get('start_date'), 0) or 0) or (blds[ref]['year'] if ref else 0); year = year if 1000 < year < 2100 else 0
         lm = int(lm or 'historic' in t or t.get('tourism') == 'attraction'); theatre = t.get('amenity') == 'theatre'; use = 3 if theatre else int(ref in shops)
         made = dict(glass=GLASS, mirror=GLASS, metal=METAL, steel=METAL, brick=BRICK, concrete=CONCRETE, plaster=STUCCO, stucco=STUCCO, stone=STONE, sandstone=STONE, limestone=STONE)
-        lv = num(t.get('building:levels')); mr = g.minimum_rotated_rectangle.area
+        big = t['building'] in ('warehouse', 'industrial', 'hangar') and g.area > SHED; lv = num(t.get('building:levels')); mr = g.minimum_rotated_rectangle.area
         said = num(t.get('height')); said = said if said and (t['building'] in HOLY or inside or said < (1.6 * storeys(lv, year or 1950, False) + 12 if lv else 60)) else None   # the map has slips of a digit
-        h = said or (lv and storeys(lv, year or 1950, False)) or (min(26, 8 + g.area ** .5 * .5) if t['building'] in HOLY or t.get('amenity') == 'place_of_worship' else 3.2 if g.area < 40 else 5 + min(7, g.area ** .5 * .12))
+        h = said or (lv and storeys(lv, year or 1950, False)) or (min(26, 8 + g.area ** .5 * .5) if t['building'] in HOLY or t.get('amenity') == 'place_of_worship' else min(18, g.area ** .5 * .6) if t['building'] == 'storage_tank' else shed_height(g.area, rnd(key, 2)) if big else 3.2 if g.area < 40 else 5 + min(7, g.area ** .5 * .12))
         def walls(T, h):
-            m = made.get(T.get('building:material', '').split(';')[0]) or (PLAIN if t['building'] in HOLY else wall_of(year or 1990, blds[ref]['use'] if ref else '', h, rnd(key, 1)))
+            m = made.get(T.get('building:material', '').split(';')[0]) or (PLAIN if t['building'] in HOLY else METAL if t['building'] == 'storage_tank' else wall_of(year or 1990, blds[ref]['use'] if ref else '', h, rnd(key, 1), big))
             c = colour(T.get('building:colour') or T.get('building:facade:colour')); return m, c if c is not None else 0xb7a184 if t['building'] in HOLY else hue(m, rnd(key, 3), rnd(key, 2))
         cover = unary_union([p[2] for p in inside]).area / g.area if inside else 0
         if cover < .9:
@@ -397,17 +453,11 @@ def main(osm, cad, open_data, stations, outdir):
     solid_tree = STRtree(collide)
     for oid, t, g in roofs:   # canopies: a slab one can ride under
         g = g.difference(unary_union([collide[i] for i in solid_tree.query(g, 'intersects')]).buffer(.05)); h = num(t.get('height')) or 4.6; h = h if h > 3 else 4.6
-        if not g.is_empty and g.intersects(REACH): emit(f'o{oid}', g.simplify(.12), h, max(2.8, num(t.get('min_height')) or h - .5), METAL, 0xb4aea2, name=t.get('name'))
+        if not g.is_empty and REACH.covers(g): emit(f'o{oid}', g.simplify(.12), h, max(2.8, num(t.get('min_height')) or h - .5), METAL, 0xb4aea2, name=t.get('name'))
     log('buildings', len(recs), 'plots', len(plots), 'materials', Counter(r[4] for r in recs), 'roofs', Counter(r[7] for r in recs))
     # ---- sea and harbour, ponds, bridges. The coast has land on its left
-    frame = AREA.buffer(300, join_style=2)   # tools/extract.py keeps the coast whole this far out
-    coast = [LineString(PL(w[2])) for w in d['ways'] if w[1].get('natural') == 'coastline']
-    faces = list(polygonize(unary_union([*[l.intersection(frame) for l in coast], frame.boundary]))); ftips = STRtree(faces); wet = Counter()
-    for l in coast:   # every stretch of coast votes for the water on its right and against the land on its left
-        c = np.asarray(l.coords); u = c[1:] - c[:-1]; L = np.maximum(np.hypot(*u.T), 1e-6); n = np.column_stack([-u[:, 1], u[:, 0]]) / L[:, None] * .3; m = (c[1:] + c[:-1]) / 2
-        for sign in (1, -1):
-            for k, f in ftips.query(shapely.points(m + n * sign), 'within').T: wet[f] += sign * L[k]
-    sea = [f for i, f in enumerate(faces) if wet[i] > 0]; brim = unary_union(sea).boundary.intersection(frame.boundary)
+    frame = AREA.buffer(300, quad_segs=2)   # tools/extract.py keeps the coast whole this far out
+    sea = sea_faces(coastal, frame); brim = unary_union(sea).boundary.intersection(frame.boundary)
     sea += [q.buffer(600, cap_style=2, join_style=2).difference(frame) for q in lines(linemerge(MultiLineString(lines(brim))) if len(lines(brim)) > 1 else brim)]   # and on out to the open sea
     ponds, piers = [], []
     for a in d['areas']:
@@ -423,7 +473,7 @@ def main(osm, cad, open_data, stations, outdir):
         t = w[1]; k = t.get('highway')
         if k and k not in ('proposed', 'construction', 'corridor', 'steps') and len(w[2]) > 1 and not tunnel(t):
             l = LineString(PL(w[2]))
-            if t.get('bridge', 'no') != 'no' and l.intersects(sea): bridges.append(l.buffer((way_width(t) / 2 + 2.6) if k in ROADW else max(2.4, (num(t.get('width')) or 0) / 2), cap_style=2).intersection(sea.buffer(12)))
+            if t.get('bridge', 'no') != 'no' and l.intersects(sea): bridges.append(l.buffer(((fast_width(t) if k in ROADW and nobike(t) else way_width(t)) / 2 + 2.6) if k in ROADW else max(2.4, (num(t.get('width')) or 0) / 2), cap_style=2).intersection(sea.buffer(12)))
             elif t.get('bridge', 'no') != 'no' and l.intersects(pond): bridges.append(l.buffer(2.2, cap_style=2))
     for a in d['areas']:
         if a[2].get('man_made') == 'bridge':
@@ -466,7 +516,7 @@ def main(osm, cad, open_data, stations, outdir):
                 if LineString(seg).length > .3 and any(EDGE.contains(Point(p)) for p in seg): raw.append([w, n, ids[s], ids[j], np.array(seg, float)])
                 s = j
     log('stretches', len(raw)); sect = []
-    for w, n, _, _, p in raw: sect.append(section(LineString(p), n, w[1]['highway'] in ('service', *WALLED)) if len(p) > 1 else None)
+    for w, n, _, _, p in raw: sect.append(None if w[1]['highway'] in TRACKS or nobike(w[1]) else section(LineString(p), n, w[1]['highway'] in ('service', *WALLED)) if len(p) > 1 else None)
     # the middle of the street moves to the middle between the fronts: every node takes the shift that suits its streets best
     push = defaultdict(list); shift = []
     for (w, _, a, b, p), q in zip(raw, sect):
@@ -476,20 +526,22 @@ def main(osm, cad, open_data, stations, outdir):
     for i, L in push.items():
         A = sum(k * np.outer(v, v) for v, _, k in L) + np.eye(2) * 1.5; move[i] = np.linalg.solve(A, sum(k * o * v for v, o, k in L))
     by_street = defaultdict(list)
-    gid, gxy, edges, epts, tags, flush, front_gap = {}, [], [], [], [], [], []
+    gid, gxy, edges, epts, tags, flush, front_gap, fast, level = {}, [], [], [], [], [], [], [], []
     def gn(i, p):
         if i not in gid: gid[i] = len(gxy); gxy.append(tuple(p))
         return gid[i]
     for (w, _, a, b, p), q, off in zip(raw, sect, shift):
-        t = w[1]; walled = t['highway'] in WALLED; m = len(p); r = p.copy(); r[0] += move.get(a, 0); r[-1] += move.get(b, 0)
+        t = w[1]; wood = t['highway'] in TRACKS; walled = t['highway'] in WALLED; m = len(p); r = p.copy(); r[0] += move.get(a, 0); r[-1] += move.get(b, 0)
         if off and m > 2:
             u = p[2:] - p[:-2]; u /= np.maximum(np.hypot(*u.T), 1e-6)[:, None]; r[1:-1] += np.column_stack([-u[:, 1], u[:, 0]]) * off
-        if walled: ww = max(2.2, min(q[0], 14)) if q else num(t.get('width')) or 5
+        if wood: ww = min(5, num(t.get('width')) or (2.8 if t['highway'] == 'track' else 1.4 if t['highway'] == 'path' else 2.4))
+        elif nobike(t): ww = fast_width(t)
+        elif walled: ww = max(2.2, min(q[0], 14)) if q else num(t.get('width')) or 5
         else: ww = carriageway(t, q[0]) if q and t['highway'] != 'service' else min(3.6, q[0] - 1.8) if q and q[0] > 4.4 else way_width(t) + (parked(t) if not num(t.get('width')) else 0)
         if not any(AREA.contains(Point(z)) for z in r): continue
         by_street[(t.get('name') or w[0], t['highway'], oneway(t), num(t.get('lanes')))].append((len(edges), ww, LineString(r).length))
-        edges.append([gn(a, r[0]), gn(b, r[-1]), nm(t.get('name')), RANK.get(t['highway'].replace('_link', ''), 5), int(oneway(t)), ww, 0, int(num(t.get('maxspeed'), 30))])
-        epts.append(r.astype(np.float32)); tags.append(t); flush.append(int(walled)); front_gap.append(q[0] if q else 0)
+        edges.append([gn(a, r[0]), gn(b, r[-1]), nm(t.get('name')), RANK.get(t['highway'].replace('_link', ''), 5), int(oneway(t)), ww, 0, int(num(t.get('maxspeed'), 10 if wood else 80 if nobike(t) else 30))])
+        epts.append(r.astype(np.float32)); tags.append(t); flush.append(int(walled or wood)); fast.append(int(nobike(t))); level.append(int(num(t.get('layer')) or t.get('bridge', 'no') != 'no')); front_gap.append(q[0] if q else 0)
     for L in by_street.values():   # a street keeps one width where its fronts only wobble
         wd = sorted((w, l) for _, w, l in L); half = sum(l for _, l in wd) / 2; mid = next(w for w, c in zip([w for w, _ in wd], np.cumsum([l for _, l in wd])) if c >= half)
         for i, w, _ in L: edges[i][5] = mid if abs(w - mid) < 1.3 else w
@@ -497,11 +549,11 @@ def main(osm, cad, open_data, stations, outdir):
     for e, t in zip(edges, tags):   # bus lanes: 1 on the right of the edge's own direction, 2 on the left, 3 both
         ls = next((t[k].split('|') for k in ('psv:lanes', 'bus:lanes', 'psv:lanes:forward', 'bus:lanes:forward') if k in t), []); right = 'designated' in ls[-1:] or t.get('busway:right') == 'lane' or t.get('busway') == 'lane' or not ls and bool(num(t.get('lanes:psv')) or num(t.get('lanes:bus')))
         left = e[4] and 'designated' in ls[:1] and len(ls) > 1 or t.get('busway:left') in ('lane', 'opposite_lane') or not e[4] and BUS(t, ':backward'); e[6] = int(right) + 2 * int(left); e[5] = int(round(e[5] * 10))
-    dl = [LineString(p) for p in epts]; dtree = STRtree(dl); deg = Counter(v for e in edges for v in e[:2])
+    dl = [LineString(p) for p in epts]; dtree = STRtree(dl); deg = Counter(v for e in edges if e[3] <= 8 for v in e[:2])   # a path that joins a street makes no crossroads
     streets_named = set(t.get('name') for t in tags)   # pavements and bike lanes that only repeat their street's name are left out
-    walkw = [w for w in d['ways'] if w[1].get('highway') in ('pedestrian', 'cycleway', 'footway', 'path') and w[1].get('name') and not tunnel(w[1]) and len(w[2]) > 1 and w[1].get('footway') not in ('sidewalk', 'crossing', 'traffic_island') and (w[1]['name'] not in streets_named)]
+    riding = {w[0] for w in drive}; walkw = [w for w in d['ways'] if w[0] not in riding and w[1].get('highway') in ('pedestrian', 'cycleway', 'footway', 'path') and w[1].get('name') and not tunnel(w[1]) and len(w[2]) > 1 and w[1].get('footway') not in ('sidewalk', 'crossing', 'traffic_island') and (w[1]['name'] not in streets_named)]
     eix = [i for i in range(len(edges)) if 19 <= front_gap[i] <= 21 and edges[i][3] <= 5]
-    log('graph nodes', len(gxy), 'edges', len(edges), 'wall to wall', sum(flush), 'bus', Counter(e[6] for e in edges), 'Eixample streets', len(eix), 'carriageway there', Counter(edges[i][5] / 10 for i in eix).most_common(5), 'named paths', len(walkw))
+    log('graph nodes', len(gxy), 'edges', len(edges), 'wall to wall', sum(flush), 'not for bikes', sum(fast), 'layers', Counter(level), 'through the woods', sum(e[3] > 8 for e in edges), 'bus', Counter(e[6] for e in edges), 'Eixample streets', len(eix), 'carriageway there', Counter(edges[i][5] / 10 for i in eix).most_common(5), 'named paths', len(walkw))
     # ---- carriageways, and the open octagons where the corners of the blocks are cut off
     roads = [l.buffer(e[5] / 20, cap_style=1, quad_segs=4) for e, l, f in zip(edges, dl, flush) if not f]
     arms = defaultdict(list)
@@ -638,17 +690,40 @@ def main(osm, cad, open_data, stations, outdir):
     for f in ('viari', 'zona', 'parcs'):
         for x, z, r in spots(f'{open_data}/trees/arbrat-{f}.csv'):
             v = tree_value(r['cat_nom_cientific'] or 'x', SIZE.get(r['categoria_arbrat'], 2)); treepts.append((x, z)); species[v // 10] += 1; add('tree', round(x, 2), round(z, 2), round(rnd(r['codi']) * 6.28, 2), None, v)
-    ttree = STRtree([Point(p) for p in treepts]); wild_trees = 0
-    for a in d['areas']:
-        if a[2].get('natural') != 'wood': continue
-        g = area_poly(a).intersection(AREA)
-        if g.is_empty or g.area < 400: continue
-        x0, z0, x1, z1 = g.bounds
-        for x in np.arange(x0, x1, 10):
-            for z in np.arange(z0, z1, 10):
-                k = f'{x:.0f},{z:.0f}'; q = Point(x + rnd(k, 1) * 8, z + rnd(k, 2) * 8)
-                if g.contains(q) and not len(ttree.query(q, 'dwithin', 8)): add('tree', round(q.x, 2), round(q.y, 2), round(rnd(k) * 6.28, 2), None, (7 if rnd(k, 3) < .7 else 14) * 10 + 2); wild_trees += 1
-    log('trees', len(treepts), 'in woods', wild_trees, 'by group', sorted(species.items()))
+    ttree = STRtree([Point(p) for p in treepts]); wild_trees = garden_trees = 0
+    ridden = STRtree([l for l, e in zip(dl, edges) if e[3] <= 8 or in_park(l.interpolate(.5, normalized=True))])
+    def scatter(gs, step):
+        """places on a loose grid inside the polygons, each with its own steady number"""
+        for g in split(unary_union(gs).intersection(AREA)):
+            x0, z0, x1, z1 = g.bounds; i, j = np.meshgrid(np.arange(math.floor(x0 / step), x1 / step), np.arange(math.floor(z0 / step), z1 / step)); x, z = i.ravel() * step, j.ravel() * step
+            k = [f'{a:.0f},{b:.0f}' for a, b in zip(x, z)]; x = x + [rnd(q, 1) * step * .8 for q in k]; z = z + [rnd(q, 2) * step * .8 for q in k]
+            for a, b, q, ok in zip(x, z, k, shapely.contains_xy(g, x, z)):
+                if ok: yield a, b, q
+    trodden = [(l, e[5] / 20 + (1 if e[3] > 8 else 2.5)) for l, e in zip(dl, edges)] + [(LineString(PL(w[2])), 2) for w in d['ways'] if w[1].get('highway') in ('footway', 'path', 'track', 'steps', 'cycleway', 'pedestrian', 'service') and not tunnel(w[1]) and len(w[2]) > 1]
+    ways_tree = STRtree([l for l, _ in trodden]); free = lambda q: all(trodden[i][0].distance(q) > trodden[i][1] for i in ways_tree.query(q, 'dwithin', 14))   # no trunk on a path or against a kerb
+    is_wood = lambda t: t.get('natural') in ('wood', 'forest') or t.get('landuse') == 'forest'
+    for x, z, k in scatter([g for a in d['areas'] if is_wood(a[2]) for g in [area_poly(a)] if g.area > 400], 12):   # dense where one rides past, half as dense deep in the wood
+        q = Point(x, z)
+        if rnd(k, 5) > .45 and not len(ridden.query(q, 'dwithin', 25)) or len(ttree.query(q, 'dwithin', 8)) or not free(q): continue
+        add('tree', round(x, 2), round(z, 2), round(rnd(k) * 6.28, 2), None, (7 if rnd(k, 3) < .7 else 14) * 10 + 2); wild_trees += 1
+    # scrub on the slopes has a pine here and there, and so have the parks on the hills the inventory knows little about
+    bushy = [area_poly(a) for a in d['areas'] if a[2].get('natural') in ('scrub', 'heath') or a[2].get('leisure') == 'park' and a[2].get('name') in HILLS]
+    for x, z, k in scatter([g for g in bushy if g.area > 1000], 11):
+        if rnd(k, 6) > .5 or len(ttree.query(Point(x, z), 'dwithin', 14)) or not free(Point(x, z)): continue
+        add('tree', round(x, 2), round(z, 2), round(rnd(k) * 6.28, 2), None, (7 if rnd(k, 3) < .8 else 14) * 10 + 1 + (rnd(k, 4) < .5)); wild_trees += 1
+    # the gardens of the villas: the ground round each house up to the pavement. Pines, cypresses, olives, fruit trees and palms
+    kerbside = STRtree([l.buffer(e[5] / 20 + (.4 if f or e[3] > 6 else 2.6), cap_style=2) for l, e, f in zip(dl, edges, flush)])
+    plots_of = [p for p in polys(unary_union([g.buffer(16, join_style=2) for g in villas]).buffer(6, join_style=2).buffer(-6, join_style=2))]; gardens = []
+    estate = STRtree([g.buffer(9, quad_segs=1) for (*_, g), dense in zip(pieces, full) if dense > .38]); yards = unary_union([area_poly(a) for a in d['areas'] if yard(a[2])]); shapely.prepare(yards)
+    nature = unary_union([area_poly(a) for a in d['areas'] if is_wood(a[2]) or a[2].get('natural') in ('scrub', 'heath', 'grassland') or a[2].get('leisure') in ('park', 'nature_reserve')])
+    for g in split(leafy.difference(nature), 128):
+        g = g.difference(unary_union([estate.geometries[i] for i in estate.query(g, 'intersects')])).difference(yards.intersection(g)).difference(unary_union([collide[i].buffer(1.2, join_style=2) for i in solid_tree.query(g, 'dwithin', 2)])); plots_of += polys(g)
+    for g in [q for p in plots_of for q in split(p, 256)]:
+        g = g.difference(unary_union([kerbside.geometries[i] for i in kerbside.query(g, 'intersects')])).buffer(-1).buffer(1); gardens += [p for p in polys(g) if p.area > 25]
+    for x, z, k in scatter(gardens, 8):
+        if rnd(k, 5) > .3 or len(ttree.query(Point(x, z), 'dwithin', 4)) or len(solid_tree.query(Point(x, z), 'dwithin', 2)): continue
+        t = rnd(k, 3); add('tree', round(x, 2), round(z, 2), round(rnd(k) * 6.28, 2), None, (7 if t < .35 else 8 if t < .55 else 10 if t < .85 else 6) * 10 + 1 + (rnd(k, 4) < .4)); garden_trees += 1
+    log('trees', len(treepts), 'in woods', wild_trees, 'in gardens', garden_trees, 'of villas', len(villas), 'by group', sorted(species.items()))
     for x, z, r in spots(open_data + '/objects/bancs.csv'): add('bench', x, z)
     stations_of = [(Point(P(n[1], n[2])), n[3]['name']) for n in d['nodes'] if 'name' in n[3] and (n[3].get('railway') in ('station', 'halt', 'stop') and n[3].get('station', 'subway') == 'subway' or n[3].get('station') == 'subway')]; stree = STRtree([q for q, _ in stations_of])
     lamps = [P(n[1], n[2]) for n in d['nodes'] if n[3].get('highway') == 'street_lamp']; lamptree = STRtree([Point(p) for p in lamps])
@@ -662,7 +737,8 @@ def main(osm, cad, open_data, stations, outdir):
         elif a == 'waste_basket': add('bin', x, z)
         elif t.get('man_made') == 'street_cabinet': add('cabinet', x, z)
     for i, e in enumerate(edges):   # the map knows few lamps: elsewhere they alternate along the kerbs, or along the walls of a street without kerbs
-        if e[3] > 6 and not (flush[i] and e[5] >= 30): continue
+        if e[3] > 8 or e[3] > 6 and not (flush[i] and e[5] >= 30): continue
+        if in_park(dl[i].interpolate(.5, normalized=True)) and not len(ftree.query(dl[i].interpolate(.5, normalized=True), 'dwithin', 45)): continue   # the roads over the hill are dark
         l = dl[i]; side = 1 if i % 2 else -1; s = 9.0
         while s < l.length - 5:
             a = l.interpolate(s); b = l.interpolate(s + .5); dx, dz = (b.x - a.x) * 2, (b.y - a.y) * 2; off = (e[5] / 20 + (-.45 if flush[i] else .75)) * side; x, z = a.x - dz * off, a.y + dx * off
@@ -679,12 +755,14 @@ def main(osm, cad, open_data, stations, outdir):
     log('stations placed from the map', on_map, 'moved from a house to the kerb', to_kerb)
     log('points', {k: n for k, i in KIND.items() for n in [sum(p[0] == i for p in pts)]})
     # ---- lawns, sandy walks (sauló), beaches and hard squares
-    grass, hard, paths, wild, sand, parks = [], [], [], [], [], []
+    grass, hard, paths, wild, sand, parks = list(gardens), [], [], [], [], []
+    built = []   # what keeps its paving although the map draws nothing on it
     for a in d['areas']:
         t = a[2]; lei, use, nat, sf = t.get('leisure'), t.get('landuse'), t.get('natural'), t.get('surface', '')
         if t.get('garden:type') == 'roof_garden' or (num(t.get('layer'), 0) or 0) > 0 or (num(t.get('level'), 0) or 0) > 0 or t.get('indoor') == 'yes': continue
-        to = sand if nat in ('beach', 'sand') else hard if sf in ('paved', 'asphalt', 'concrete', 'paving_stones', 'tartan', 'rubber') and (lei or use) else grass if lei == 'garden' or use in ('grass', 'flowerbed', 'village_green') or nat in ('wood', 'scrub', 'grassland') or lei == 'pitch' and sf in ('grass', 'artificial_turf') \
-            else parks if lei == 'park' else wild if lei in ('playground', 'pitch') and sf in ('sand', 'dirt', 'ground', 'clay', 'compacted', 'fine_gravel', '') or sf in ('compacted', 'fine_gravel', 'gravel', 'ground') and (t.get('highway') or t.get('place')) else hard if t.get('highway') == 'pedestrian' or t.get('area:highway') or t.get('place') == 'square' else None
+        to = sand if nat in ('beach', 'sand') else hard if sf in ('paved', 'asphalt', 'concrete', 'paving_stones', 'tartan', 'rubber') and (lei or use) else grass if lei == 'garden' or use in ('grass', 'flowerbed', 'village_green') or nat in ('wood', 'forest', 'scrub', 'grassland', 'heath', 'fell', 'shrubbery') or use in ('forest', 'meadow', 'farmland', 'orchard', 'vineyard', 'greenfield', 'plant_nursery') or lei == 'golf_course' or lei == 'pitch' and sf in ('grass', 'artificial_turf') \
+            else parks if lei == 'park' else wild if use in ('railway', 'brownfield', 'construction', 'quarry', 'allotments') or nat in ('bare_rock', 'scree') or lei in ('playground', 'pitch') and sf in ('sand', 'dirt', 'ground', 'clay', 'compacted', 'fine_gravel', '') or sf in ('compacted', 'fine_gravel', 'gravel', 'ground') and (t.get('highway') or t.get('place')) else hard if t.get('highway') == 'pedestrian' or t.get('area:highway') or t.get('place') == 'square' else None
+        if to is None and (use in ('industrial', 'commercial', 'retail', 'harbour', 'port', 'depot', 'garages', 'military', 'cemetery', 'education', 'religious') or lei in ('sports_centre', 'stadium', 'track', 'marina', 'pitch', 'playground', 'swimming_pool', 'water_park') or t.get('amenity') in ('parking', 'school', 'university', 'college', 'hospital', 'grave_yard', 'monastery', 'fuel') or t.get('tourism') in ('zoo', 'theme_park', 'museum') or t.get('man_made') in ('pier', 'breakwater', 'quay', 'wastewater_plant', 'works')): to = built
         if to is None: continue
         g = area_poly(a)
         if not g.is_empty and g.intersects(EDGE): to.append(g)
@@ -695,16 +773,24 @@ def main(osm, cad, open_data, stations, outdir):
         beach = unary_union([g for g in sand if g.distance(sea) < 40]); sand.append(beach.buffer(30).intersection(sea.buffer(30)).difference(sea).difference(unary_union(piers)))
     for w in d['ways']:
         t = w[1]; k = t.get('highway')
+        if w[0] in riding and k in TRACKS: continue   # these follow their line in the graph
         if k in ('footway', 'path', 'pedestrian', 'cycleway', 'steps', 'bridleway', 'track') and not tunnel(t) and len(w[2]) > 1:
             g = LineString(PL(w[2])).buffer({'pedestrian': 3, 'cycleway': 1.4, 'path': .8, 'track': 1.6}.get(k, 1.35), cap_style=1, quad_segs=2); paths.append(g)
             if t.get('surface') in ('paved', 'asphalt', 'concrete', 'paving_stones', 'sett', 'wood') or k == 'cycleway': hard.append(g)
     for l, e, f in zip(dl, edges, flush):
-        if f: hard.append(l.buffer(e[5] / 20, cap_style=2))
+        if e[3] > 8: g = l.buffer(e[5] / 20, cap_style=1, quad_segs=2); paths.append(g); wild.append(g)
+        elif f: hard.append(l.buffer(e[5] / 20, cap_style=2))
+    # open country: what lies away from houses, streets and yards is green even where the map draws nothing. Roads over the hill and ring roads have verges, not pavements
+    lonely = [not fast[i] and e[3] <= 8 and in_park(l.interpolate(.5, normalized=True)) and not len(ftree.query(l.interpolate(.5, normalized=True), 'dwithin', 30)) for i, (e, l) in enumerate(zip(edges, dl))]
+    busy = crowded([l.interpolate(.5, normalized=True) for l in dl])
+    town = unary_union([*built, *hard, *wild, *sand, *[g.buffer(22 if q > .3 else 5, quad_segs=1) for g, q in zip(collide, crowded([g.representative_point() for g in collide])) if g.area > 12], *[l.buffer(e[5] / 20 + (9 if busy[i] > .2 else 2.6), quad_segs=1) for i, (l, e) in enumerate(zip(dl, edges)) if e[3] <= 8 and not fast[i] and not lonely[i]]])
+    fields = [p for p in polys(EDGE.difference(town).difference(sea).difference(pond).buffer(-7, quad_segs=1).buffer(7, quad_segs=1)) if p.area > 2500]
+    verges = unary_union([l.buffer(e[5] / 20 + 9, cap_style=2) for l, e, f in zip(dl, edges, fast) if f]); keepoff = unary_union([g.buffer(3, quad_segs=1) for g in collide if g.distance(verges) < 3] + [l.buffer(e[5] / 20 + 3.2) for i, (l, e) in enumerate(zip(dl, edges)) if e[3] <= 8 and not fast[i]] + built[:0] + hard)
+    fields += polys(verges.difference(keepoff).buffer(-.6).buffer(.6)); log('open country, hectares %.0f' % (sum(p.area for p in fields) / 1e4), 'gardens %.0f' % (sum(p.area for p in gardens) / 1e4)); grass += fields
     log('roads', len(roads), 'grass', len(grass), 'sandy', len(wild), 'beach and sand', len(sand))
     # ---- tiles
     def T(gs):
-        gs = [p for g in gs for p in polys(g)]; return (STRtree(gs), gs)
-    big = lambda g, n=8: [p for x in np.arange(X0 - 300, X1 + 300, 512) for z in np.arange(Z0 - 300, Z1 + 300, 512) for p in polys(g.intersection(box(x, z, x + 512.01, z + 512.01)))]
+        gs = [p for g in gs for p in split(g)]; return (STRtree(gs), gs)
     water = sea.union(pond)
     bypt = defaultdict(list)
     for i, p in enumerate(pts): bypt[(math.floor(p[1] / TILE), math.floor(p[2] / TILE))].append((i, (p[1], p[2]), 2.5 if p[0] == KIND['signal'] else 9))   # a signal pushed further would end up on the wrong side of its street
@@ -715,8 +801,8 @@ def main(osm, cad, open_data, stations, outdir):
             for q in lines(l.intersection(collide[i])):
                 if q.length > .3 and e[3] <= 7 and not flush[k]: under += 1; passages.append(l.intersection(q.buffer(2.6)).buffer(e[5] / 20, cap_style=2, join_style=2))
     log('streets under buildings', under)
-    share = dict(bld=T(collide), water=T(big(water)), bridge=T(polys(bridge)), roads=T(roads), passages=T(passages), grass=T(grass), wild=T(wild), sand=T(sand), hard=T(hard), paths=T(paths), nomark=T(nomark), pts=dict(bypt))
-    jobs = [(tx, tz) for tx in range(math.floor(X0 / TILE), math.ceil(X1 / TILE)) for tz in range(math.floor(Z0 / TILE), math.ceil(Z1 / TILE)) if AREA.intersects(box(tx * TILE, tz * TILE, (tx + 1) * TILE, (tz + 1) * TILE))]
+    share = dict(bld=T(collide), water=T([water]), bridge=T([bridge]), roads=T(roads), passages=T(passages), grass=T(grass), wild=T(wild), sand=T(sand), hard=T(hard), paths=T(paths), nomark=T(nomark), pts=dict(bypt))
+    jobs = [(tx, tz) for tx in range(math.floor(X0 / TILE) - 1, math.ceil(X1 / TILE) + 1) for tz in range(math.floor(Z0 / TILE) - 1, math.ceil(Z1 / TILE) + 1) if EDGE.intersects(box(tx * TILE, tz * TILE, (tx + 1) * TILE, (tz + 1) * TILE))]
     log('tiles', len(jobs))
     if os.environ.get('CACHE'): pickle.dump((share, jobs), open(os.environ['CACHE'], 'wb'))
     with Pool(12, init, (share,)) as pool: res = pool.map(safe_tile, jobs, chunksize=2)
@@ -769,8 +855,12 @@ def main(osm, cad, open_data, stations, outdir):
     s.add('pts', np.array([(a, x, z, y, n, v) for a, x, z, y, n, v in q], np.float32).ravel()); log('kept points', Counter(p[0] for p in q))
     s.add('signals', np.array(sig, np.float32).ravel())
     s.add('flush', np.array(flush, np.uint8))   # 1: paved from wall to wall, no kerbs; its surface is the pavement's
+    s.add('nobike', np.array(fast, np.uint8))   # 1: a motorway or ring road, for cars only
+    s.add('layer', np.array(level, np.int16))   # 0 on the ground, 1 and more on a bridge, below 0 in a cutting
+    steps = [(w[1].get('incline', ''), np.asarray(PL(w[2]), np.float32)) for w in d['ways'] if w[1].get('highway') == 'steps' and len(w[2]) > 1 and not tunnel(w[1])]; steps = [(i, l) for i, l in steps if AREA.contains(Point(l[0]))]
+    s.polylines('steps', [l[::-1] if i == 'down' or i.startswith('-') else l for i, l in steps]); log('flights of steps', len(steps), 'with a known way up', sum(bool(i) for i, _ in steps))   # each line climbs, where the map knows
     s.polylines('bike', bike); s.add('bikeinfo', np.array(bikeinfo, np.int32).ravel())
-    hoods = [[round(x), round(z), n[3]['name']] for n in d['nodes'] if n[3].get('place') in ('neighbourhood', 'quarter') and 'name' in n[3] for x, z in [P(n[1], n[2])]]
+    hoods = [[round(x), round(z), n[3]['name']] for n in d['nodes'] if n[3].get('place') in ('neighbourhood', 'quarter') and 'name' in n[3] for x, z in [P(n[1], n[2])] if AREA.contains(Point(x, z))]
     s.save(outdir + '/streets.json', dict(names=names, hoods=hoods, kinds=list(KIND)))
     # ---- the names over the shops
     sold, how = premises(d, census, spell); sold = [q for q in sold if road_at(q[0], q[1], 45, 8)]

@@ -1,8 +1,8 @@
 // Where a street changes its width the map makes the kerb jump sideways in one step. This eases every such step into a taper of about 1 in 4, as kerbs are really laid,
 // in the road, the paving, the kerb line and the yellow lines alike, by moving points that are already there. Run it once after tools/build_map.py:
-//   node tools/kerb-ease.mjs [--dry]      changes public/data/ground.json in place. Running it again finds next to nothing left to do
+//   node tools/kerb-ease.mjs [folder] [--dry]      changes ground.json there (work/world, or public/data if none is named) in place. Running it again finds next to nothing left to do
 import fs from 'node:fs'; import path from 'node:path'; import { ROOT } from './serve.mjs';
-const file = path.join(ROOT, 'public/data/ground.json'), parts = JSON.parse(fs.readFileSync(file)).map(s => Buffer.from(s, 'base64')), sizes = parts.map(p => p.length), all = Buffer.concat(parts), B = all.buffer.slice(all.byteOffset, all.byteOffset + all.length), hl = new DataView(B).getUint32(4, true), head = JSON.parse(Buffer.from(B, 8, hl).toString());
+const file = path.join(ROOT, process.argv.slice(2).find(a => !a.startsWith('-')) || 'public/data', 'ground.json'), parts = JSON.parse(fs.readFileSync(file)).map(s => Buffer.from(s, 'base64')), sizes = parts.map(p => p.length), all = Buffer.concat(parts), B = all.buffer.slice(all.byteOffset, all.byteOffset + all.length), hl = new DataView(B).getUint32(4, true), head = JSON.parse(Buffer.from(B, 8, hl).toString());
 const TY = { uint8: Uint8Array, uint16: Uint16Array, uint32: Uint32Array, float32: Float32Array }, get = k => { const [t, o, n] = head.sections[k]; return new TY[t](B, 8 + hl + o, n); }, V = get('v'), I = get('i'), KA = get('kerb.at'), KX = get('kerb.xy'), YA = get('yellow.at'), YX = get('yellow.xy'), W = x => Math.atan2(Math.sin(x), Math.cos(x)), T = head.tile;
 
 /** Steps in one line: long piece a, a few short ones, long piece b that runs the same way a little to the side. */
