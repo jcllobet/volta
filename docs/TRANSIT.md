@@ -74,7 +74,7 @@ The survey writes the facts (`work/transit/facts/<id>.json`), the kit builds fro
 | TIME | `tools/transit.py`, `public/data/transit/`, `src/transit/{clock,timetable,live}.js`, the line on the map |
 | TRAINS | `src/transit/{trains,tunnel,ride}.js`, `src/transit/stock/` |
 | BUSES | `src/transit/{buses,busride}.js`, `src/transit/bus/`, buses in `src/traffic.js`, `src/models/parada_bus.js` |
-| WALK | how a walk begins and ends (`src/play/walk.js`, the menu, the first screen), `src/play/edge.js` (the city's edge), `src/play/spawn.js` |
+| WALK | how a walk begins and ends (`src/play/walk.js`, the menu, the first screen), `src/play/edge.js` (the city's edge), `src/play/spawn.js`, `src/play/trip.js` and `src/transit/journey.js` (go there by metro) |
 
 `src/transit/index.js` starts the parts: each adds one line there.
 

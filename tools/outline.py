@@ -24,7 +24,8 @@ def ride_area(): return Polygon(json.loads(FILE.read_text())['ring'])
 def sea_faces(ways, frame):
     """The parts of `frame` that are sea. The coast has land on its left; every stretch votes for the water on its right and against the land on its left."""
     coast = [LineString([city.project(b, a) for a, b in w[2]]) for w in ways if w[1].get('natural') == 'coastline']
-    faces = list(polygonize(unary_union([*[l.intersection(frame) for l in coast], frame.boundary]))); tips = STRtree(faces); wet = Counter()
+    wide = frame.buffer(20)   # the coast runs on a little beyond: cut at the frame itself, its ends may miss it by a hair, and then all the land is sea
+    faces = list(polygonize(unary_union([*[l.intersection(wide) for l in coast], frame.boundary]))); tips = STRtree(faces); wet = Counter()
     for l in coast:
         c = np.asarray(l.coords); u = c[1:] - c[:-1]; L = np.maximum(np.hypot(*u.T), 1e-6); n = np.column_stack([-u[:, 1], u[:, 0]]) / L[:, None] * .3; m = (c[1:] + c[:-1]) / 2
         for sign in (1, -1):
