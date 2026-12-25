@@ -2,7 +2,7 @@
 
 "Who is riding?" A film of about 70 seconds shot inside the real game, in 3840 x 2160 at 60 frames a second. A commuter in a long navy overcoat, scarf and helmet goes through Barcelona; nobody shows us the face until the moon does. Everything is written down as data and drawn frame by frame, so the same files always give the same film.
 
-Shot so far: 9 `arc`, 15 `leap`, 16 `moon`, 17 `wish`. The other pages come with the whole city.
+Shot so far: 1 `sea`, 2 `sagrada`, 3 `batllo`, 4 `glories`, 5 `guell`, 6 `spire`, 7 `fall`, 9 `arc`, 14 `carmel`, 15 `leap`, 16 `moon`, 17 `wish`.
 
 ## Make it again
 
@@ -37,15 +37,21 @@ A page in `src/film/shots`, named in `index.js`. The music runs at 100 beats a m
 | `cam.snap: [[t, mm, seconds], ...]` | **snap zoom**: at t the lens jumps to mm in so many seconds (.18), swings a little past it and rests |
 | `cam.f`, `cam.fine`, `cam.close` | depth of field (0: everything sharp); so many times more slivers, for a wide open lens close up (4); nearest thing drawn, in metres |
 | `cam.hand`, `bank`, `log`, `leave` | hand shake, leaning with the bike, falling evenly by height, when the camera leaves the rider's eyes |
+| `cam.keys[].stop` | the camera comes to rest at this key, however fast it arrives |
+| `sea: 1` | **heights above the sea** in this shot, for camera and flight. Without it every height is metres above the ground at that very place, so a shot on a slope is written as on the flat |
+| `cells: { reach, max, ring, add }` | which cells of the city stand: `ring` (1) round lens, rider and `centre`, and all that lie in the picture up to `reach` metres (1500; 3200 from the air), at most `max` (90), the nearest first. All are built before the first frame |
+| `marks: { reach, max }` | landmarks in the picture up to `reach` metres (3000) are built in full, at most `max` (70) |
 | `cuts: [{ t, cam, from }, ...]` | **quick cuts inside the shot**: from second t another camera, whose keys count from the cut. `from` sets the rider's clock to another second of the story |
 | `words: [{ t, len, kind, text, ... }]` | **words on the screen**: `combo` (`times`, `at`), `points`, `passed` (MISSION PASSED, `under`), `stamp`, `say` (`who`), `meter`, `title` (`under`, `y`, `size`; `hold: 1` does not fade). Drawn at the size of the picture: `src/film/words.js` |
 | `lead.who` | `'hidden'` (when left out): navy overcoat with its collar up, grey scarf over the chin, wool cap, bike helmet, gloves, face in the shade; `'santa'`; `'rosie'`, the rider of the game |
 | `lead.ride: { pts, speed, start }`, `lead.wheelie` | road and speed; the angle of the front wheel, `[[t, degrees], ...]` |
 | `lead.air: [[t, [x, y, z]], ...]` or `'pen'` | in the air; `nose`, `tilt`, `along` steer the bike: see `Part.fly` in `lead.js` |
-| `lead.off` | the second at which overcoat, scarf and helmet fly off and the red cap springs up. They are gone 1.6 s later, about 5 m behind him |
+| `lead.off` | the second at which overcoat, scarf and helmet fly off and the red cap springs up. They are gone 1.6 s later, about 5 m behind him. `veil: 1`: the wool cap stays on and nothing on his head gives him away |
 | `lead.smile`, `laugh`, `wink`, `brow`, `open`, `blink` | 0 to 1.2; 0 to 1 ("ho, ho, ho": jaw, belly and shoulders, 2.6 a second); 0 to 1 (his right eye); brows up; mouth open; the seconds at which he blinks |
 | `lead.cuff`, `eye`, `look`, `wave`, `stand`, `wind`, `tray` | a white cuff peeps out; how much he looks into the lens; `[right, up]`; ...; `tray: ['parcel', 'pigeon', 'cap']`. Tracks: a number or `[[t, value], ...]` |
-| `key: { p, at, k, c, angle, reach }` | the film lamp, held beside the bike |
+| `key: { p, at, k, c, angle, reach }` | the film lamp, held beside the bike; `off: [east, up, south]` instead of `p` keeps it on one side of the world, however he turns |
+| `free: [x, z]`, `lock` | the nearest hire bike leaves its dock, the lead has it; at second `lock` the lamp of that dock turns from red to green |
+| `bird: 1`, `leaves: 0` | the game's own pigeon on the tray; no leaves in the wind |
 | `wish: { at, yaw, width, size, drop, times, rider }` | the letters: see `src/film/wish.js` |
 | `build` | `heaven` (sky, moon, stars), `flare` (the star with rays), `trail` (sparks behind the bike), `ramp`, `folk`, `grade` and more: `props.js`, `heaven.js` |
 | `cues`, `crowd`, `pigeons`, `traffic`, `gap`, `empty`, `dress`, `free`, `cloud`, `lights` | vehicles on cue, people in a square, birds and when they rise, how busy, clear road ahead, places kept free, any game model, the dock that is emptied, cloud to fall through, city lights from the air |
@@ -70,6 +76,8 @@ A page in `src/film/shots`, named in `index.js`. The music runs at 100 beats a m
 
 ## How it works
 
+- **The city.** `Film.views()` looks through the camera at 33 moments; `Town.stand()` pins the cells these see (`cells.pin`, `cells.stand`), `Town.landmarks()` builds the monuments, `Town.fronts()` the mouldings and shops along the way. Nothing arrives while the camera runs. The light map is 16 cells wide with `?film` (5 in the game).
+- **Heights.** The game is flat and lifts things when it draws. The film's camera is worked out in true heights and handed over as height above the ground, with the ground in `camera.userData.hold`. `q.out()` gives true heights too, so lamps, sparks and lenses agree on a hill; `q.y` stays the height above the ground.
 - `src/film.js` stages a shot and draws it. `track.js`: curves and roads. `camera.js`: lens, snap zoom, cuts. `look.js`: hours and the print. `lead.js`: where the rider is. `santa.js`: who it is. `heaven.js`, `wish.js`: night sky and letters. `town.js`: a settled, detailed town. `actors.js`, `folk.js`: extras.
 - The game steps at exactly 1/60 s. Camera, rider and extras are plain functions of time, and traffic is read between two steps, so each final frame is the average of 12 moments with the shutter open for half the frame. The same 12 pictures give smooth edges and a real lens blur.
 - `Star` in `lead.js` is the only place that knows `src/hero.js`.
