@@ -1,6 +1,6 @@
 // Pictures for the client's choice, proposals 1 (the girl in the metro) and 8 (Marta and Oriol): one still each, not in the cut. The making is in src/film/pitch.js.
 //   node tools/film.mjs still p1a@1 --final --size 1920x1080 --ss 1.5 --subs 64 --fps 240      (p8b@7.2). Without --final the lens has no depth
-import metro from './12b_metro.js'; import interview from './13_interview.js';
+import metro from './10_metro.js'; import interview from './16_interview.js';
 const CAR = [1.595, 2.95], car = (x, y, z) => [CAR[0] + x, y, CAR[1] + z], M = metro.play;
 const girl = (id, { cam, ev, look, neta, iaia, spots, pitch, warmth, grain, halation, speed }) => ({ ...metro, id, file: 'pitch_faces', words: undefined, cuts: undefined, beats: 6, ev, warmth: warmth ?? .25, grain: grain ?? .7, halation, look: { ...metro.look, ...look }, cam: { fine: 1, close: .03, hand: 0, alone: 1, ...cam },
   play: { ...M, parts: [[0, 'ride']], speed: speed ?? M.speed, spots: { ...M.spots, ...spots }, neta: { ...M.neta, id: 'film-neta2', blink: [], ...neta }, iaia: { ...M.iaia, nod: -.17, tilt: -.18, ...iaia }, pitch } });
