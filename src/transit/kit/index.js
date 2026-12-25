@@ -5,7 +5,7 @@ import { Shape } from './shape.js'; import { Finishes, surface, COMMON } from '.
 /** An empty station in its frame: x, z in game metres, y the true height of the platform, yaw the way its tracks run. In the frame -z is that way, +x its right hand, y 0 the platform. */
 export function station(id, frame, facts = {}) {
   const group = new THREE.Group(); group.name = 'station ' + id; group.position.set(frame.x, frame.y, frame.z); group.rotation.y = -(frame.yaw || 0);
-  const S = { id, facts, frame, group, floors: new Floors(frame), finishes: new Finishes(), mouths: [], ticks: [], readers: [], seats: [], lifts: [], spots: [], screens: [], zones: new Map(), start: null, live: false,
+  const S = { id, facts, frame, group, floors: new Floors(frame), finishes: new Finishes(), mouths: [], ticks: [], readers: [], seats: [], lifts: [], spots: [], screens: [], routes: [], zones: new Map(), start: null, live: false,
     /** One room: fn(shape) puts the shapes in, light says how it is lit (surface.js). Its mesh is added and given back. */
     room(light, fn) { const s = new Shape(); fn(s); const m = s.mesh(S.finishes, light); m.updateMatrix(); m.matrixAutoUpdate = false; const z = light.zone || S.floors.zone; if (z) { m.userData.zone = z; if (!S.zones.has(z)) S.zones.set(z, []); S.zones.get(z).push(m); } group.add(m); return m; },
     /** A place of the frame in the world: { x, z, y, yaw }. */

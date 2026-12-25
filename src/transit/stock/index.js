@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { SERIES, seriesOf, train, body } from './facts.js';
 import { build, wall, windows } from './car.js';
-import { Ink, LAMP } from './ink.js';
+import { Ink, LAMP } from './ink.js'; import { nose } from './fronts.js';
 import { material, uniforms, instanced } from './paint.js';
 import { sheet, live, R, Q, uv } from './signs.js';
 export { SERIES, seriesOf, train };
@@ -19,13 +19,13 @@ function lettering(F, kind, c) {
       // over the door: the map with its lamps, and beside it a screen; signs on the posts
       const t = F.floor + F.door.high, xa = F.w - .2, xb = F.w - .38, y0 = t - .1, y1 = 3.135, L = Math.min(1.66, 2 * hw + .5), q = (k, z0, z1, lo, hi, r, B) => { const yl = y0 + (y1 - y0) * lo, yh = y0 + (y1 - y0) * hi, x0 = xa + (xb - xa) * lo - .003, x1 = xa + (xb - xa) * hi - .003, a = side > 0 ? z0 : z1, b = side > 0 ? z1 : z0; k.set({ inside: 1, leaf: 0, ro: .3, ao: 1 }); k.quad([side * x0, yl, a], [side * x0, yl, b], [side * x1, yh, b], [side * x1, yh, a], [-side, -.4, 0], uv(r, ...B)); }; if (i % 2) q(v, z - .52, z + .52, .06, .94, Q.screen, big); else q(v, z - L / 2, z + L / 2, .34, .72, Q.map, big);
       stick(s, F, side, z - hw - .13, 1.62, .1, .15, R.exit, { inside: 1, x: F.w - .204 }); stick(s, F, side, z + hw + .13, 1.6, .1, .15, R.sos, { inside: 1, x: F.w - .204 }); stick(s, F, side, z + hw + .13, 2.35, .085, .12, R.notice, { inside: 1, x: F.w - .204 }); });
-    wi.forEach((w, i) => { const m = (w[0] + w[1]) / 2; if (tmb && i % 2 === (F.id === '9000' ? 1 : 0)) stick(s, F, side, m, 1.36, .4, .4, R.tmbRed); }); stick(s, F, side, kind === 'cab' ? c.doors[0] + 1.1 : c.doors[0] + 1.1, F.floor + F.door.high + .0, .3, .09, side > 0 ? R.number : R.car1); stick(s, F, side, c.windows[0] ? (c.windows[0][0] + c.windows[0][1]) / 2 : 0, F.window.y[1] + .005, .001, .001, R.number, { inside: 1, x: F.w - .1 });
+    wi.forEach((w, i) => { const m = (w[0] + w[1]) / 2; if (tmb && i % 2 === (F.id === '9000' ? 1 : 0)) stick(s, F, side, m, 1.36, .4, .4, R.tmbRed); if (!tmb && !i) stick(s, F, side, c.doors[0] - F.door.wide / 2 - .42, 1.2, .34, .34, F.logo === 'green' ? R.fgcGreen : R.fgcOrange); }); stick(s, F, side, kind === 'cab' ? c.doors[0] + 1.1 : c.doors[0] + 1.1, F.floor + F.door.high + .0, .3, .09, side > 0 ? R.number : R.car1); stick(s, F, side, c.windows[0] ? (c.windows[0][0] + c.windows[0][1]) / 2 : 0, F.window.y[1] + .005, .001, .001, R.number, { inside: 1, x: F.w - .1 });
     for (let i = 0; i < wi.length; i++) if (i % 3 === 1) stick(s, F, side, (wi[i][0] + wi[i][1]) / 2, 2.0, .3, .06, R.seat, { inside: 1, x: F.w - .088 });
     // number of the car on its end wall
     const ez = E - .345, a = side * .98; s.set({ inside: 1 }); s.quad([a + .11, 2.72, ez], [a - .11, 2.72, ez], [a - .11, 2.79, ez], [a + .11, 2.79, ez], [0, 0, -1], uv(side > 0 ? R.car1 : R.car2, 1024, 1024)); s.quad([a + .05, 2.45, ez], [a - .05, 2.45, ez], [a - .05, 2.6, ez], [a + .05, 2.6, ez], [0, 0, -1], uv(side > 0 ? R.cam : R.sos, 1024, 1024));
   }
   { const e = E - .345, q = (z, n) => { v.set({ inside: 1 }); const a = n < 0 ? .3 : -.3; v.quad([a, 3.125, z], [-a, 3.125, z], [-a, 3.185, z], [a, 3.185, z], [0, 0, n], uv(Q.led, 2048, 256)); }; q(e, -1); if (kind === 'mid') q(-e, 1); }
-  if (kind === 'cab') { const f = (k, cx, y0, w, h, z0, z1, r, B) => { k.set({ inside: 0, ro: .4, leaf: 0 }); k.quad([cx + w / 2, y0, z0], [cx - w / 2, y0, z0], [cx - w / 2, y0 + h, z1], [cx + w / 2, y0 + h, z1], null, uv(r, ...B)); }; if (F.signs) F.signs(f, R, Q, [1024, 1024], big, -E); else if (F.front === 'slope') { f(v, .42, 1.66, .3, .115, -E + .028, -E + .085, Q.front, big); f(s, 0, 3.22, .26, .2, -E + .905, -E + 1.115, R.tmbRed, [1024, 1024]); f(s, .93, 1.24, .001, .001, -E, -E, R.wheel, [1024, 1024]); } else if (F.front === 'flat') { f(v, .0, 2.08, .36, .14, -E + .09, -E + .115, Q.front, big); f(s, 0, 1.52, .34, .34, -E + .003, -E + .026, R.tmbWhite, [1024, 1024]); f(s, .62, 1.72, .12, .13, -E + .02, -E + .028, R.wheel, [1024, 1024]); } }
+  if (kind === 'cab') { const f = (k, cx, y0, w, h, z0, z1, r, B) => { k.set({ inside: 0, ro: .4, leaf: 0 }); k.quad([cx + w / 2, y0, z0], [cx - w / 2, y0, z0], [cx - w / 2, y0 + h, z1], [cx + w / 2, y0 + h, z1], null, uv(r, ...B)); }; if (F.front === 'slope') { const Z = nose(F), at = (k, y, h, w, r, B, cx = 0) => f(k, cx, y, w, h, -E + Z(y, cx) - .02, -E + Z(y + h, cx) - .02, r, B); if (F.id === '9000') { at(v, 1.66, .115, .3, Q.front, big, .42); at(s, 3.22, .2, .26, R.tmbRed, [1024, 1024]); } else if (tmb) { const old = /[56]000/.test(F.id); at(v, old ? 3.12 : 1.5, .115, .3, Q.front, big, old ? 0 : 0); at(s, old ? 1.5 : 3.13, .17, .2, R.tmbRed, [1024, 1024]); at(s, 1.3, .1, .1, R.wheel, [1024, 1024], old ? -.5 : 0); } else { at(v, 3.06, .13, .8, Q.side, big); at(s, 1.58, .22, .22, F.logo === 'green' ? R.fgcGreen : R.fgcOrange, [1024, 1024]); } } else if (F.front === 'flat') { f(v, .0, 2.08, .36, .14, -E + .09, -E + .115, Q.front, big); f(s, 0, 1.52, .34, .34, -E + .003, -E + .026, F.face ? R.tmbRed : R.tmbWhite, [1024, 1024]); f(s, .62, 1.72, .12, .13, -E + .02, -E + .028, R.wheel, [1024, 1024]); } }
   return { signs: s.geometry(), live: v.geometry() };
 }
 /** The same car from afar: painted windows with their light, no room behind them. */
@@ -52,7 +52,7 @@ export class Train {
   }
   detail(near) { this.near.visible = near; this.far.visible = !near; }
   /** Map over the doors, screens, number in front: drawn only when something on them changes. */
-  tell(s) { const k = [s.i, s.at, s.beat, s.to, s.side, s.clock].join(); if (k === this.told) return; this.told = k; live(this.canvas, { ...this.line, line: this.line.id, ...s }); this.pic.needsUpdate = true; }
+  tell(s) { const k = [s.i, s.at, s.beat, s.to, s.side, s.clock].join(); if (k === this.told) return; this.told = k; live(this.canvas, { ...this.line, name: this.line.id.replace(/^(L\d+)[NS]$/, '$1'), ...s }); this.pic.needsUpdate = true; }
   dispose() { for (const s of this.sets) for (const m of s.meshes) { m.material.dispose(); m.dispose(); } this.pic.dispose(); this.group.removeFromParent(); }
 }
 /** For the live map: a whole train as one plain shape in the colour of its line, `cars` long pieces with their middle at 0. */

@@ -1,8 +1,8 @@
 // The trains of this minute, drawn where the timetable has them. src/transit/stock/ makes them, src/transit/ride.js lets her ride.
 import * as THREE from 'three';
 import { H } from '../land.js'; import { now } from './clock.js'; import { net, T, runs, place, path } from './timetable.js';
-import { shapes, Train, seriesOf } from './stock/index.js'; import { Floors } from './floor.js'; import { Tunnels, halfOf } from './tunnel.js';
-import { survey } from './kit/platform.js'; import { Ride } from './ride.js';
+import { ON } from './stock/facts.js'; import { shapes, Train, seriesOf } from './stock/index.js'; import { Floors } from './floor.js'; import { Tunnels, halfOf } from './tunnel.js';
+import { survey } from './kit/platform.js'; import { Ride } from './ride.js'; import { Riders } from './riders.js';
 const SIGHT = 420, CLOSE = 150, soft = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** What one walks on in a car, in its own frame: the floor, benches, both ends. */
 export function carFloor(F, S, kind) {
@@ -13,20 +13,23 @@ export function carFloor(F, S, kind) {
 
 export class Trains {
   constructor(below) { this.below = below; this.G = below.G; this.views = new Map(); this.pool = []; this.tunnels = new Tunnels(below); this.t = 9; this.sides = new Map(); this.list = []; this.rail = { kind: ['metro', 'rail', 'funicular'], near: { x: 0, z: 0, r: SIGHT } }; this.wait = null; }
-  async start() { await net(); T.ground = T.ground || H; for (const id of ['9000', '2100']) { await shapes(id); await new Promise(r => setTimeout(r, 60)); } const v = await this.make('9000', T.lines.find(l => l.id === 'L4')); this.pool.push(v); new Ride(this); this.ready = true; return this; }
+  async start() { await net(); T.ground = T.ground || H; this.stock = new Map(); for (const id of ['9000', '2100']) { this.stock.set(id, await shapes(id)); await new Promise(r => setTimeout(r, 60)); } const v = await this.make('9000', T.lines.find(l => l.id === 'L4')); this.pool.push(v); new Ride(this); this.ready = true; this.riders = new Riders(this); this.riders.start().catch(e => console.error('riders', e)); return this; }
   /** A new train of a series, its shaders made before it is seen. */
-  async make(series, line) { const S = await shapes(series), t = new Train(S, line); t.series = series; t.lineId = line.id; await this.below.ready(t.group); t.carriers = t.cars.map((c, i) => { const K = S.kinds[c.kind], F = S.F; S.floors ||= {}; S.floors[c.kind] ||= carFloor(F, S, c.kind); return { train: t, i, matrix: new THREE.Matrix4(), floor: S.floors[c.kind], seats: K.seats.map(s => ({ x: s.x, y: s.y - F.floor, z: s.z, yaw: s.yaw })), doors: K.doors.flatMap(z => [-1, 1].map(side => ({ x: side * (F.w - .1), z, w: F.door.wide, side, open: 0 }))), half: K.half + F.gap / 2 }; }); return t; }
+  async make(series, line) { const S = await shapes(series); this.stock.set(series, S); const t = new Train(S, line); t.series = series; t.lineId = line.id; await this.below.ready(t.group); t.carriers = t.cars.map((c, i) => { const K = S.kinds[c.kind], F = S.F; S.floors ||= {}; S.floors[c.kind] ||= carFloor(F, S, c.kind); return { train: t, i, matrix: new THREE.Matrix4(), floor: S.floors[c.kind], seats: K.seats.map(s => ({ x: s.x, y: s.y - F.floor, z: s.z, yaw: s.yaw })), doors: K.doors.flatMap(z => [-1, 1].map(side => ({ x: side * (F.w - .1), z, w: F.door.wide, side, open: 0 }))), half: K.half + F.gap / 2 }; }); return t; }
   get(run) { // the drawn train of a run: a used one of the same series and line, or a new one, one at a time
     const s = seriesOf(run.line.id, run.id), k = this.pool.findIndex(t => t.series === s && t.lineId === run.line.id); if (k >= 0) return this.pool.splice(k, 1)[0]; if (!this.wait) this.wait = this.make(s, run.line).then(t => { this.pool.push(t); this.wait = null; }, e => { console.error('train', e); this.wait = null; }); return null; }
   /** Which side of the train the platform is on: away from the other track, but between the two at an island. */
-  side(run, stop = run.stop) { if (!stop) return 1; const key = run.pattern.way + ' ' + stop.id; let s = this.sides.get(key); if (s !== undefined) return s; s = 1; const st = stop.station; for (const S of this.below.here) if (S.id === st) { for (const p of S.facts.parts || []) { const V = survey(st, p), q = V?.all.find(q => q.i === run.pattern.way); if (!q) continue; const o = q === V.A ? V.B : V.A, right = o ? Math.sign((o.x - q.x) * Math.cos(q.yaw) + (o.z - q.z) * Math.sin(q.yaw)) : -1; s = p.layout === 'island' ? right || 1 : -right || 1; if (p.layout === 'both') s = 1; } this.sides.set(key, s); } return s; }
+  side(run, stop = run.stop) { return stop ? this.sideOf(run.pattern.way, stop) : 1; }
+  sideOf(way, stop) { const key = way + ' ' + stop.id; let s = this.sides.get(key); if (s !== undefined) return s; s = 1; const st = stop.station; for (const S of this.below.here) if (S.id === st) { for (const p of S.facts.parts || []) { const V = survey(st, p), q = V?.all.find(q => q.i === way); if (!q) continue; const o = q === V.A ? V.B : V.A, right = o ? Math.sign((o.x - q.x) * Math.cos(q.yaw) + (o.z - q.z) * Math.sin(q.yaw)) : -1; s = p.layout === 'island' ? right || 1 : -right || 1; if (p.layout === 'both') s = 1; } this.sides.set(key, s); } return s; }
   /** Before she moves: every train to its place, so that she stands still in hers. */
   update(dt) {
     if (!this.ready) return; const F = this.G.foot, W = this.below, p = F.pos, c = this.clock = now(), deep = F.deep; if (!deep && !W.here.size && !this.keep) { if (this.views.size) this.clear(); return; }
-    this.rail.near.x = p.x; this.rail.near.z = p.z; const L = this.list = runs(c, this.rail); if ((this.t += dt) > .4) { this.t = 0; this.tunnels.follow(p.x, p.z, F.deep ? F.y : H(p.x, p.z)); }
-    const seen = new Set(), lights = []; for (const r of L) { const o = place(r, 0, r.o ||= {}), d = Math.hypot(o.x - p.x, o.z - p.z); let v = this.views.get(r.id); if (!v) { v = this.get(r); if (!v) continue; v.run = r; this.views.set(r.id, v); W.scene.add(v.group); v.told = null; } seen.add(r.id); v.run = r; v.d = d; this.lay(v, r, c); const b = place(r, v.length, v.tail ||= {}); lights.push({ d, x: o.x, z: o.z, y: o.y, bx: b.x, bz: b.z }); }
+    this.rail.near.x = p.x; this.rail.near.z = p.z; const L = this.list = runs(c, this.rail).filter(r => ON[r.line.id]), mine = this.ride?.run;
+    if (mine && !L.includes(mine)) { const r = runs(c, q => q.id === mine.id)[0]; if (r) L.push(r); } // after a jump of the clock hers is far off, and she with it
+    if ((this.t += dt) > .4) { this.t = 0; this.tunnels.follow(p.x, p.z, F.deep ? F.y : H(p.x, p.z)); }
+    const seen = new Set(), lights = []; for (const r of L) { const o = place(r, 0, r.nose ||= {}), d = Math.hypot(o.x - p.x, o.z - p.z); let v = this.views.get(r.id); if (!v) { v = this.get(r); if (!v) continue; v.run = r; this.views.set(r.id, v); W.scene.add(v.group); v.told = null; } seen.add(r.id); v.run = r; v.d = d; this.lay(v, r, c); const b = place(r, v.length, v.tail ||= {}); lights.push({ d, x: o.x, z: o.z, y: o.y, bx: b.x, bz: b.z }); }
     for (const [id, v] of this.views) if (!seen.has(id)) { this.views.delete(id); v.group.removeFromParent(); for (const q of v.carriers) F.cars.delete(q); if (F.car && v.carriers.includes(F.car)) this.lost?.(v); if (this.pool.length < 5) this.pool.push(v); else v.dispose(); }
-    lights.sort((a, b) => a.d - b.d); this.tunnels.light(lights); this.pass(); this.ride?.update(dt);
+    lights.sort((a, b) => a.d - b.d); this.tunnels.light(lights); this.pass(); this.ride?.update(dt); this.riders?.update(dt);
   }
   lay(v, r, c) {
     const F = this.G.foot, at = r.pattern.at, L = v.length, stop = r.stop, left = r.leaves ? r.leaves - c.s : 99, closing = stop && r.open > 0 && left < 3.2, side = v.side = stop ? this.side(r) : v.side || 1, lamp = closing && (c.s * 3 % 1) < .55 ? 1 : 0;

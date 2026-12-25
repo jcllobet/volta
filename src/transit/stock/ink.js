@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 const lin = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }, B = v => Math.max(0, Math.min(255, Math.round(v * 255)));
 /** Lamps: what a vertex with this number shines with. src/transit/stock/paint.js reads them. */
-export const LAMP = { none: 0, strip: 1, head: 2, tail: 3, door: 4, desk: 5, button: 6 };
+export const LAMP = { none: 0, strip: 1, head: 2, tail: 3, door: 4, desk: 5, button: 6, both: 7 };
 const PLAIN = { c: 0xffffff, ro: .5, me: 0, ao: 1, inside: 0, lamp: 0, leaf: 0, bend: 0 };
 
 export class Ink {
