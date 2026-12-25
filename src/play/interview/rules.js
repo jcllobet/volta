@@ -13,9 +13,9 @@ export function holds(need, s) {
 
 export class Talk {
   /** known: ids of hints the player found before the talk. nodes: the script's nodes, for the final one with those of `dream` laid over them. */
-  constructor(script, { known = [], dream = false } = {}) {
+  constructor(script, { known = [], dream = false, tries = 0 } = {}) {
     const d = dream && script.dream; this.script = script; this.dream = !!d; this.nodes = d ? { ...script.nodes, ...d.nodes } : script.nodes; this.people = d ? { ...script.people, ...d.people } : script.people; this.room = d?.room || script.room; this.goals = d?.goals || script.goals || [];
-    this.pass = { ...PASS, ...script.pass, ...(d ? { total: Math.max(66, script.pass?.total || 60), floor: 40, ...d.pass } : {}) }; this.s = { craft: START, fit: START, nerve: START, flags: new Set(known), ...(script.begin || {}) }; this.said = []; this.at = null; this.go(d?.start || script.start); this.moved = {};
+    this.pass = { ...PASS, ...script.pass, ...(d ? { total: Math.max(66, script.pass?.total || 60), floor: 40, ...d.pass } : {}) }; this.s = { craft: START, fit: START, nerve: START, flags: new Set(known), ...(script.begin || {}) }; this.said = []; this.at = null; const S = [d?.start || script.start].flat(); if (tries) this.s.flags.add('again'); this.go(S[tries % S.length]); this.moved = {};
   }
   get node() { return this.nodes[this.at]; }
   get total() { return (this.s.craft + this.s.fit + this.s.nerve) / 3; }
@@ -58,10 +58,10 @@ const text = (e, n, w, v, max) => { if (typeof v !== 'string' || !v.trim()) e.pu
 /** Mistakes in a script: errors stop it from being played, warnings do not. */
 export function check(q) {
   const e = [], w = [], P = q.people || {}, all = { ...q.nodes, ...q.dream?.nodes }, ids = new Set(Object.keys(all)), aim = (n, id, what) => { if (id !== END && !ids.has(id)) e.push(`${n}: ${what} leads to "${id}", which does not exist`); };
-  if (!q.company) e.push('company is missing'); for (const k of ['title', 'url', 'seen']) if (!q.role?.[k]) e.push(`role.${k} is missing`); if (!ROOMS.includes(q.room)) e.push(`room "${q.room}" is not one of ${ROOMS}`); if (!ids.has(q.start)) e.push(`start "${q.start}" does not exist`); if (!Object.keys(P).length || Object.keys(P).length > 3) e.push('one to three people');
+  if (!q.company) e.push('company is missing'); for (const k of ['title', 'url', 'seen']) if (!q.role?.[k]) e.push(`role.${k} is missing`); if (!ROOMS.includes(q.room)) e.push(`room "${q.room}" is not one of ${ROOMS}`); for (const s of [q.start, q.dream?.start || []].flat()) if (!ids.has(s)) e.push(`start "${s}" does not exist`); if (!Object.keys(P).length || Object.keys(P).length > 3) e.push('one to three people');
   for (const [k, p] of Object.entries({ ...P, ...q.dream?.people })) for (const f of ['cast', 'name', 'title']) if (!p[f]) e.push(`people.${k}.${f} is missing`);
   const sets = new Set((q.hints || []).map(h => h.id)), needs = []; const need = (n, x) => list(x).forEach(f => { if (typeof f === 'string') needs.push([n, f.replace('!', '')]); else for (const k in f) if (!METERS.includes(k)) e.push(`${n}: needs has unknown meter ${k}`); }), add = (n, a) => { for (const k in a || {}) if (!METERS.includes(k)) e.push(`${n}: add has unknown meter ${k}`); else if (Math.abs(a[k]) > 25) w.push(`${n}: ${k} ${a[k]} is a very big step`); };
-  sets.add('silent');
+  for (const f of ['silent', 'again', 'lift', 'stairs']) sets.add(f); // set by the engine
   for (const [id, n] of Object.entries(all)) {
     if (!n.routes || n.say || n.options) { if (!['you', 'both'].includes(n.who) && !P[n.who] && !q.dream?.people?.[n.who]) e.push(`${id}: who "${n.who}" is nobody`); if (!n.says || n.say) text(e, id, 'say', n.say, 320); if (n.say?.length > 220) w.push(`${id}: ${n.say.length} letters are long for one breath`); }
     for (const s of n.says || []) { text(e, id, 'says', s.say, 320); need(id, s.needs); } for (const d of String(n.do || '').split(' ')) if (d && !DOES.includes(d)) e.push(`${id}: do "${d}" is not one of ${DOES}`); if (n.shot && !SHOTS.includes(n.shot)) e.push(`${id}: shot "${n.shot}" is not one of ${SHOTS}`);
