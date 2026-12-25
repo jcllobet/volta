@@ -14,6 +14,9 @@ The city is cut into cells of 512 m (2 x 2 tiles), named by `floor(x / 512)` and
     node tools/bake.mjs                    # all cells: half a minute for the middle, under two minutes for the municipality
     node tools/bake.mjs 0_1 0_2            # after a change in one quarter: only these cells, beside what their neighbours have
 
+    node tools/cells-check.mjs <folder>    # was anything lost in the cut?
+    node tools/window-test.mjs             # jumps, broken-off windows, and whether anything is left behind; two minutes
+
 `DATA=folder` before a tool lets it use another map than `public/data`. A house belongs to the cell of its middle, and all parts of one house go with the first. A cell also carries the houses close beyond its rim (`head.own` says how many are its own), so that party walls, shade and light come out alike on both sides. Without a `.street.json` a cell shows what the map knows: lamps, benches, trees, bins, signals, docks.
 
 ## A system that has something in a cell
