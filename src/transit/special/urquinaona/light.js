@@ -61,9 +61,9 @@ void main() {
     vec2 size = vec2(.075, .15), g = u / size; float row = floor(g.x); g.y += mod(row, 2.) * .5 + (h1(vec2(row, 3.)) - .5) * .12; vec2 c = vec2(row, floor(g.y)), fg = f / size; vec3 h = h3(c + 11.);
     float jw = .035 + .05 * ns(c * .21); float j = max(ln(g.x, jw, fg.x), ln(g.y, jw * .5, fg.y)); float far = smoothstep(.25, 1.1, max(fg.x, fg.y));
     float dirt = fb(u * vec2(.55, .38) + 4.), patch_ = fb(u * vec2(.9, .7) + 31.);
-    vec3 tile = mix(vec3(.60, .555, .48), vec3(.47, .43, .365), h.x * h.x); tile = mix(tile, vec3(.43, .345, .12), step(.955, h.y) * smoothstep(.45, .6, patch_)); tile *= .80 + .34 * dirt + .10 * (h.z - .5);
+    vec3 tile = mix(vec3(.66, .60, .505), vec3(.55, .495, .41), h.x * h.x); tile = mix(tile, vec3(.43, .345, .12), step(.965, h.y) * smoothstep(.5, .65, patch_) * .7); tile *= .80 + .34 * dirt + .10 * (h.z - .5);
     float worn = smoothstep(.60, .70, patch_ + .10 * (h.x - .5)); tile = mix(tile, tile * vec3(.60, .57, .52), worn * (.35 + .65 * h.z));
-    float gone = step(.985, h.z) * step(.5, patch_) ; tile = mix(tile, vec3(.16, .135, .11), gone);
+    float gone = step(.993, h.z) * step(.55, patch_) ; tile = mix(tile, vec3(.16, .135, .11), gone);
     float black = smoothstep(.5, .85, dirt) * .55 + worn * .35; vec3 joint = mix(vec3(.50, .47, .41), vec3(.10, .085, .07), clamp(black + .25 * ns(u * 5.), 0., 1.));
     if (k == ${K.BLUE}) { tile = vec3(.006, .007, .017) * (.7 + .6 * h.x); joint = vec3(.018, .018, .022); }
     col = mix(tile, joint, j); gl = mix(.93 - .2 * worn, .25, max(j, gone)); float amp = .034 * (1. - .75 * far) * (1. - j); vec2 e = (fract(g) - .5);
@@ -76,11 +76,11 @@ void main() {
     col = mix(cream, gr, grey) * (.93 + .12 * h.x); float w = fb(u * vec2(1.7, 1.1)); col *= .86 + .24 * w; col = mix(col, col * vec3(.72, .66, .58), smoothstep(.62, .8, fb(u * 2.6 + 9.)) * .6);
     float l = ln(x / .021, .22, f.x / .021); col = mix(col, vec3(.21, .205, .20), rib * l * .8); col = mix(col, vec3(.085, .075, .065), j * .92); col = mix(col, vec3(.075, .075, .078) * (.7 + .9 * ns(u * vec2(90., 60.))), dj);
     if (vK.y > .5) { float stripe = step2(.5, fract(u.y / .5), f.y / .5), z = 1. - step2(.30, x, f.x), chip = smoothstep(.60, .66, fb(u * 9.)); col = mix(col, mix(mix(vec3(.60, .045, .04), vec3(.70, .68, .65), stripe), vec3(.30, .27, .24), chip * .8), z); }
-    gl = mix(.80, .3, max(max(j, dj), rib * .6)) - .10 * w; n = normalize(n + vec3(h.y - .5, 0., h.z - .5) * .012 + vec3(rib * (fract(x / .021) - .5) * .5 * (1. - smoothstep(.1, .5, f.x / .021)), 0., 0.));
+    gl = mix(.72, .3, max(max(j, dj), rib * .6)) - .10 * w; n = normalize(n + vec3(h.y - .5, 0., h.z - .5) * .012 + vec3(rib * (fract(x / .021) - .5) * .5 * (1. - smoothstep(.1, .5, f.x / .021)), 0., 0.));
   } else if (k == ${K.TILES}) { // floors of the halls: size in cm in kind.y, joint in kind.z
     float T = vK.y * .01; vec2 g = u / T, fg = f / T, c = floor(g); vec3 h = h3(c + seed); float j = max(ln(g.x, .012, fg.x), ln(g.y, .012, fg.y)); float w = fb(u * 1.3); col = base * (.90 + .13 * h.x) * (.84 + .28 * w); col = mix(col, base * .16, j * (vK.z > .5 ? vK.z / 255. : .85)); gl = gl * mix(1., .4, j) - .08 * w; n = normalize(n + vec3(h.y - .5, 0., h.z - .5) * .010);
     { vec2 q = u / .9, i = floor(q); vec3 r = h3(i + seed + 50.); float d = length((q - i - .15 - .7 * r.xy) * .9); col = mix(col, vec3(.05, .045, .04), step(.72, r.z) * (1. - smoothstep(.011, .017, d + .004 * ns(u * 160.))) * .75); }
-  } else if (k == ${K.RUBBER}) { float l = ln(u.x / .04, .24, f.x / .04), j = ln(u.y / .34, .012, f.y / .34); col = mix(base, base * .22, max(l, j)) * (.85 + .3 * fb(u * 2.)); gl = mix(gl, .2, l); }
+  } else if (k == ${K.RUBBER}) { float w = vK.z > .5 ? vK.z / 1000. : .04, l = ln(u.x / w, .24, f.x / w), j = ln(u.y / .34, .012, f.y / .34); col = mix(base, base * (vK.y > .5 ? vK.y / 100. : .36), max(l, j)) * (.85 + .3 * fb(u * 2.)); gl = mix(gl, .2, l); }
   else if (k == ${K.STRIPS}) { // 1972: strips across the station, u.y along the station
     float w = .20, g = u.y / w, c = floor(g), j = ln(g, .035, f.y / w), h = h1(vec2(c, seed)); float d = fb(vec2(u.x * .35, u.y * .5) + 20.); col = base * (.90 + .13 * h) * (.66 + .56 * d); col = mix(col, vec3(.045, .036, .028), j * .9); gl = .35; float e = fract(g) - .5; n = normalize(n + vec3(0., 0., e * e * e * 1.1));
   } else if (k == ${K.PANEL}) { // the bent walls: narrow boards lying along the platform; kind.y the height in cm where yellow begins, kind.z how worn
@@ -94,10 +94,10 @@ void main() {
   else if (k == ${K.BED}) { float d = fb(u * vec2(1.2, .5) + 2.), e = ns(u * vec2(34., 26.)); col = base * (.55 + .8 * d) * (.82 + .3 * e); float j = ln(u.y / 6.1, .0022, f.y / 6.1); col = mix(col, vec3(.02), j); col = mix(col, vec3(.05, .032, .022), smoothstep(.5, .8, fb(u * 3.1 + 40.)) * .35); gl = .22; }
   else if (k == ${K.GRATE}) { vec2 g = u / .034; vec2 fg = f / .034; float b = max(ln(g.x, .17, fg.x), ln(g.y, .17, fg.y)); col = mix(vec3(.006), base, b); gl = .35; }
   else if (k == ${K.STONE}) { float s = h1(floor(u * 260.)), t = ns(u * 90.), far = smoothstep(.002, .008, max(f.x, f.y)); col = base * mix(.62 + .55 * s * t + .25 * t, .93, far) * (.78 + .4 * fb(u * 1.9 + seed)); }
-  else if (k == ${K.MOSAIC}) { vec2 g = u / .1, c = floor(g), fg = f / .1; vec3 h = h3(c + 5.); float j = max(ln(g.x, .05, fg.x), ln(g.y, .05, fg.y)); col = base * (.86 + .16 * h.x) * (.75 + .4 * fb(u * 1.5)); col = mix(col, vec3(.07, .055, .045), j * .85); gl = .78; n = normalize(n + (tU * (h.y - .5) + tV * (h.z - .5)) * .05); }
+  else if (k == ${K.MOSAIC}) { vec2 g = u / .058, c = floor(g), fg = f / .058; vec3 h = h3(c + 5.); float j = max(ln(g.x, .05, fg.x), ln(g.y, .05, fg.y)); col = base * (.86 + .16 * h.x) * (.75 + .4 * fb(u * 1.5)); col = mix(col, vec3(.13, .11, .09), j * .8); gl = .78; n = normalize(n + (tU * (h.y - .5) + tV * (h.z - .5)) * .05); }
   else if (k == ${K.SLATS}) { float w = .115, g = u.x / w, j = ln(g, .16, f.x / w); col = mix(base * (.75 + .5 * h1(vec2(floor(g), seed))), vec3(.002), j); gl = .4; }
   else if (k == ${K.BROWN}) { float w = .30, g = u.x / w, j = ln(g, .03, f.x / w); col = base * (.72 + .5 * fb(u * vec2(2.2, 3.4))); vec2 q = vec2(fract(g) - .5, fract(u.y / .3 + .5 * mod(floor(g), 2.)) - .5) * .3; col *= 1. - .8 * clamp((.011 - length(q)) / max(f.x, 1e-3) + .5, 0., 1.); col = mix(col, vec3(.34, .31, .29), j * .75); gl = .66; }
-  else if (k == ${K.SIGN}) { vec4 t = texture2D(uInk, u); if (vK.y > 1.5 && t.a < .5) discard; col = t.rgb; if (vK.z > .5) glow = t.rgb * vK.z * .02; gl = vT.a; }
+  else if (k == ${K.SIGN}) { vec4 t = texture2D(uInk, u); if (vK.y > 1.5 && t.a < .5) discard; col = t.rgb * (vK.y > .5 && vK.y < 1.5 ? .56 : 1.); if (vK.z > .5) glow = t.rgb * vK.z * .02; gl = vT.a; }
   else if (k == ${K.GLOW}) glow = base * vK.y * .1;
   else { col = base * (.90 + .16 * fb(u * 2.3 + seed)); }
 
@@ -108,7 +108,7 @@ void main() {
     vec3 h = normalize(l + V); float nh = max(dot(n, h), 0.), wide = clamp(a2 + uA[i].w / (d * 3.), 0., 1.), D = nh * nh * (a2 - 1.) + 1.; D = a2 / (PI * D * D); float norm = a2 / max(wide * wide, 1e-5) * wide * .5; vec3 F = F0 + (1. - F0) * pow(1. - max(dot(h, V), 0.), 5.);
     float gap = uB[i].w > 0. ? mix(1., .12, ln(t * len / uB[i].w, .045, d * .006 + ro * 2.)) : 1.; float kk = ro * .5; float G = 1. / ((nl * (1. - kk) + kk) * (nv * (1. - kk) + kk) * 4.); spe += uC[i].rgb * F * (D * norm * G * nl * s * gap * 2.2 / max(d, .12)); }
   vec3 amb = mix(uGround, uSky, n.y * .5 + .5); if (uHall > .5) { amb *= P.y < 0. ? .30 * mix(1., .55, smoothstep(0., -1.1, P.y)) : 1.; amb *= smoothstep(66., 47., abs(P.z)) * .85 + .15; }
-  vec3 F = F0 + (max(vec3(gl), F0) - F0) * pow(1. - nv, 5.); vec3 c = col * (1. - metal) * (dif + amb) * occ + spe + room(P, R) * F * smoothstep(.25, .8, gl) * (metal > .3 ? 1.3 : 1.) + glow;
+  vec3 F = F0 + (max(vec3(gl), F0) - F0) * pow(1. - nv, 5.); vec3 c = col * (1. - metal * .42) * (dif + amb) * occ + spe + room(P, R) * F * smoothstep(.25, .8, gl) * (metal > .3 ? 1.3 : 1.) + glow;
   gl_FragColor = vec4(c, k == ${K.PLAIN} && vK.y > .5 ? vK.y / 255. : 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
