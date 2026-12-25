@@ -1,7 +1,7 @@
 // A front: one plot's wall on one street. A style fills in its layout; this file turns that into the record the wall shader reads
 // and into the list of openings the mouldings are placed by. See docs/FACADES.md.
 import { hash, clamp } from '../data.js';
-import { sign } from './names.js';
+import { sign, callers } from './names.js';
 import { aged } from './lived.js';
 import { lease } from './chains.js';
 import { pierced, complete, put4, rise } from './openings.js';
@@ -37,7 +37,7 @@ export class Front {
 const inkOn = (c, i) => { const l = v => ((v & 255) / 255) ** 2.2; return l(c >> 16) * .3 + l(c >> 8) * .6 + l(c) * .1 > .22 ? 0x2a2a2a : i & 1 ? 0xedc46b : 0xe8e6da; };
 const FL = { h: 3, n: 1, kind: 'windows' };
 /** Does business go on on this ground floor? */
-const trading = (q, f) => (q.shops || f.main && f.plot.use !== 'house' && (q.kind ?? 'windows') !== 'curtain' && f.W > 3.4) && !f.y0;
+const trading = (q, f) => !f.y0 && (q.shops || f.W > 3.4 && (f.main && f.plot.use !== 'house' && (q.kind ?? 'windows') !== 'curtain' || f.e >= 0 && !/public|church/.test(f.plot.style?.meta.id) && callers(f).length > 0));
 /** Checks and completes what a style returned. Every floor gets y (its base), x0, bw (bay width), win and a list of openings on demand. */
 export function finish(L, f) {
   L.wall ??= 'stock'; L.color ??= 0xa58d62; L.trim ??= 0xc9c2b2; L.frame ??= 0xe4e2da; L.dirt ??= .5; if (L.floors.length > 8) { const more = L.floors.splice(8); L.floors[7].h += more.reduce((a, q) => a + q.h, 0); L.floors[7].repeat = more.length + 1; } let y = f.y0;

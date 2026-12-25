@@ -28,7 +28,7 @@ vec3 skin(float kind, vec3 base, vec2 p, vec4 nA, vec4 nB, float dirt, float far
     float crust = smoothstep(.55, .85, W.g * .3 + nA.r * .5 + W.r * .22 + (dirt - .5) * .2); c *= mix(vec3(1.), vec3(.52, .5, .47), crust * dirt * .6); c *= mix(1., .8 + .4 * nA.r, dirt) * (1. - .16 * dirt * W.r); rough = .88; }
   else if (kind < 5.5) { c = base * (.8 + .35 * nA.r) * (.94 + .12 * nB.r) * (.95 + .1 * W.a) * (1. - .2 * W.r * dirt); n.xy = (W.aa - .5) * .14 * (1. - far); }
   else if (kind < 7.5) { c = base * (.9 + .2 * nA.r); rough = .42; }
-  else if (kind < 8.5) { vec2 t = p / vec2(.3, .15), f = fract(vec2(t.x + mod(floor(t.y), 2.) * .5, t.y)); float j = max(step(f.x, .025), step(f.y, .05)) * (1. - far); c = base * (.88 + .22 * h1(floor(t.x + mod(floor(t.y), 2.) * .5), floor(t.y))) * (1. - .4 * j) * (1. - .3 * blot * dirt); rough = .16 + .5 * j; n.xy = (vec2(h1(floor(t.x), t.y - f.y), h1(floor(t.y), 3.)) - .5) * .05 * (1. - far); }
+  else if (kind < 8.5) { vec2 t = p / vec2(.2, .1), f = fract(vec2(t.x + mod(floor(t.y), 2.) * .5, t.y)); float j = max(step(f.x, .025), step(f.y, .05)) * (1. - far); c = base * (.88 + .22 * h1(floor(t.x + mod(floor(t.y), 2.) * .5), floor(t.y))) * (1. - .4 * j) * (1. - .3 * blot * dirt); rough = .16 + .5 * j; n.xy = (vec2(h1(floor(t.x), t.y - f.y), h1(floor(t.y), 3.)) - .5) * .05 * (1. - far); }
   else if (kind < 9.5) { c = base * (.65 + .7 * texture2D(tNoise, p * 2.3).a); rough = .12; }
   else if (kind < 10.5) { float b = fract(p.x / .14); c = base * (.75 + .5 * texture2D(tNoise, vec2(p.x * 3., p.y * .25)).r) * (1. - .5 * step(b, .05) * (1. - far)); rough = .7; }
   else { vec3 raw = bricks(vec3(.27, .17, .1), p, g, 0., .6, far, n, m); c = base * (.94 + .1 * nA.r) * mix(.8, 1., m) * (1. - dirt * (.22 * blot + .22 * W.r)); float bare = smoothstep(.7, .78, W.g * .7 + W.a * .22 + dirt * .1) * .85; c = mix(c, raw, bare); n.xy *= .75; rough = mix(.6, .9, bare); }
@@ -128,7 +128,7 @@ void front() {
   if (r1.w > 0. && under >= 0.) surf *= mix(.5, 1., smoothstep(0., .42, under)); if (top < .14 && mat < 4.) surf = trim * (.72 + .35 * nB.r);
   if (uWet > .01) surf = soaked(surf, mat, clamp(.5 + 1.1 * (st - .4) + .5 * run, .25, 1.) * smoothstep(.1, 1.3, under + (nB.g - .5) * .6 + step(under, 0.) * 9.));
   float band = f2.w; if (!over && band > 0. && y < band) { surf = trim * (.8 + .22 * nB.r); n = vec3(0., 0., 1.); }
-  if (low) surf *= 1. - .4 * smoothstep(.02, .0, abs(y - f1.x)); fCol = surf; fN = normalize(n); fRough = rough; if (over || kind > 3.5 && kind < 4.5) return;
+  if (low) surf *= 1. - .4 * smoothstep(.02, .0, abs(y - f1.x)); fCol = surf; fN = normalize(n); fRough = low ? max(rough, .36) : rough; /* cladding at street level is rubbed dull */ if (over || kind > 3.5 && kind < 4.5) return;
   if (low) { int e = R + int(f3.w), n1 = int(f0.z); for (int j = 0; j < 14; j++) { if (j >= n1) break; vec4 a = fr(e + j * 4); if (abs(p.x - a.x) < a.y + .12 && y < a.z + .12) { opening(a, fr(e + j * 4 + 1), fr(e + j * 4 + 2), fr(e + j * 4 + 3), p.x - a.x, y, rd, iz, aa, nB, seed, float(j), trim); break; } } return; }
   float x = p.x - f0.x, bw = f0.y, i = floor(x / bw), lx = x - (i + .5) * bw; if (x < 0. || i >= f0.z) return;
   float glz = f2.x, sur = f2.y, cols = mod(glz, 16.), rows = mod(floor(glz / 16.), 16.), meet = mod(floor(glz / 256.), 2.), fw = mod(floor(glz / 512.), 32.) * .01, lights = max(1., floor(glz / 16384.));

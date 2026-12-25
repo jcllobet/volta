@@ -7,6 +7,7 @@ import { project, clamp } from '../data.js';
 
 const PAVE = .12, NEAR = 84, FAR = 210, LIST = Object.values(STORES), at = {};
 export const stats = { placed: [], built: 0 };
+const note = q => { if (!stats.placed.some(p => p[0] === q[0] && p[1] === q[1] && p[2] === q[2])) stats.placed.push(q); }; // a cell may come back
 /** The fixed places of all stores: { m, x, z, nx, nz }. A third number after lat, lon is the compass direction the front faces. */
 let spots; const places = () => spots ??= LIST.flatMap(m => (m.meta.at || []).map(([lat, lon, face]) => { const [x, z] = project(lat, lon), a = face * Math.PI / 180; return { m, x, z, nx: face === undefined ? 0 : Math.sin(a), nz: face === undefined ? 0 : -Math.cos(a) }; }));
 const NAMED = LIST.filter(m => !m.meta.at && m.meta.names?.length);
@@ -30,7 +31,7 @@ export function claim(f, L, called) {
       const n = clamp(Math.round(Math.min(W, Math.max(w0, (w0 + w1) / 2)) / q.bw), 1, q.n), i = clamp(Math.round((X - q.x0) / q.bw - n / 2), 0, q.n - n); a = i ? q.x0 + i * q.bw : 0; b = i + n < q.n ? q.x0 + (i + n) * q.bw : f.W; } else { a = X - W / 2; b = X + W / 2; }
     a = Math.max(a, lo); b = Math.min(b, hi); if (a - lo < .5) a = lo; if (hi - b < .5) b = hi; if (out.some(s => a < s.b - .05 && b > s.a + .05) || f.gaps?.some(g => a < g[1] && b > g[0])) continue;
     W = Math.min(w1, b - a); let H = 0; for (let i = 0; i < (m.meta.floors || 1) && i < L.floors.length; i++) H += L.floors[i].h; H = Math.min(H, f.H - .3); const c = clamp(X, a + W / 2, b - W / 2); f.at(c, at);
-    out.push({ m, a, b, W, H: H - PAVE, x: at.x, z: at.z, nx: at.nx, nz: at.nz, off: c - (a + b) / 2, seed: f.seed, wall: L.bare ?? L.color, group: [null, null], d: 1e9 }); (f.gaps ??= []).push([a, b, H]); stats.placed.push([m.meta.id, Math.round(at.x), Math.round(at.z), +W.toFixed(1), +H.toFixed(1)]);
+    out.push({ m, a, b, W, H: H - PAVE, x: at.x, z: at.z, nx: at.nx, nz: at.nz, off: c - (a + b) / 2, seed: f.seed, wall: L.bare ?? L.color, group: [null, null], d: 1e9 }); (f.gaps ??= []).push([a, b, H]); note([m.meta.id, Math.round(at.x), Math.round(at.z), +W.toFixed(1), +H.toFixed(1)]);
   }
   return out;
 }
@@ -69,7 +70,8 @@ export class Stores {
     if (next && !this.busy) { const [s, k] = next; this.busy = true; raise(s, k, () => new Promise(r => setTimeout(r))).then(g => { if (s.gone || s.group[k]) shed(g); else { s.group[k] = g; g.visible = false; this.group.add(g); } }).catch(e => { console.error(`store ${s.m.meta.id}: ${e.message}`); s.group[k] = Object.assign(new THREE.Group(), { tris: 0 }); }).finally(() => { this.busy = false; }); }
     return this.busy || !!next;
   }
-  /** Every place where a store stands. */
+  /** Remembers where a store stands, once. */
+  know(s) { const i = this.known.findIndex(q => q.m === s.m && Math.abs(q.x - s.x) + Math.abs(q.z - s.z) < 1); if (i < 0) this.known.push(s); else this.known[i] = s; }
   sites() { return this.known; }
   drop(s, k) { const g = s.group[k]; if (g) { this.group.remove(g); shed(g); s.group[k] = null; } }
 }
