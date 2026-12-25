@@ -47,7 +47,7 @@ export function panelled(B, a, b, y0, y1, to, look = 'w', w = .62, { joint = 0x2
   B.corner(a, b, y0, y1, to, .5); if (foot) B.quad([[a[0] + to[0] * .012, y0, a[1] + to[1] * .012], [b[0] + to[0] * .012, y0, b[1] + to[1] * .012], [b[0] + to[0] * .012, y0 + .10, b[1] + to[1] * .012], [a[0] + to[0] * .012, y0 + .10, a[1] + to[1] * .012]], N, { ...DULL, c: 0x817e78 });
 }
 /** A plain face from a to b. */
-export const face = (B, a, b, y0, y1, to, o, len = Math.hypot(b[0] - a[0], b[1] - a[1])) => { if (y1 - y0 > 1.8) B.corner(a, b, y0, y1, to, .5); B.quad([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]], [to[0], 0, to[1]], o, [[0, y0], [len, y0], [len, y1], [0, y1]]); };
+export const face = (B, a, b, y0, y1, to, o, len = Math.hypot(b[0] - a[0], b[1] - a[1])) => { if (y1 - y0 > 1.8) B.corner(a, b, y0, y1, to, .32); B.quad([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]], [to[0], 0, to[1]], o, [[0, y0], [len, y0], [len, y1], [0, y1]]); };
 
 /** A row of tubes from a to b ([x, y, z]) under a steel tray. */
 export function tubes(B, a, b, { tray = 0x6b6964, wide = .16, y = 190, c = 0xfffcf2 } = {}) {
@@ -60,7 +60,7 @@ export const glow = (a, b, power = 2, color = [1, .925, .83], o = {}) => ({ a, b
 
 /** A way through the gates: cabinet i of a row along x, people pass along z; it stands from z 0 to 1.9 and one comes in from +z. sign: what its face shows, 'go' or 'stop' or nothing. */
 export function cabinet(B, at, x, sign, sign2, number = '') {
-  const w = .14, h = .98, S = { c: 0xa09a92, gl: .82, k: K.STEEL }, o = (p, q, s) => B.box(p, q, { ...S, seed: x * 9 }, s);
+  const w = .14, h = .98, S = { c: 0xb2b1af, gl: .84, k: K.STEEL }, o = (p, q, s) => B.box(p, q, { ...S, seed: x * 9 }, s);
   B.under(x - w, 0, x + w, 1.9, .003, .75, .28); o([x - w, .04, 0], [x + w, h, 1.90], 'y-'); B.box([x - w + .02, 0, .03], [x + w - .02, .04, 1.87], BLACK, 'y-y+'); for (const [z0, z1, f] of [[.52, .72, 1], [1.38, 1.18, -1]]) { const a = [x - w, h, z0], b = [x + w, h, z0], c = [x + w, h + .13, z1], d = [x - w, h + .13, z1]; B.quad([a, b, c, d], [0, 1, -f], { c: 0xb5b2ab, gl: .6 }); B.quad([[x - w * .5, h + .045, z0 + (z1 - z0) * .34], [x + w * .8, h + .045, z0 + (z1 - z0) * .34], [x + w * .8, h + .095, z0 + (z1 - z0) * .72], [x - w * .5, h + .095, z0 + (z1 - z0) * .72]].map(p => [p[0], p[1] + .006, p[2]]), [0, 1, -f], { c: 0x23262a, gl: .8 }); for (const e of [-1, 1]) B.quad([[x + e * w, h, z0], [x + e * w, h + .13, z1], [x + e * w, h + .13, .95], [x + e * w, h, .95]], [e, 0, 0], S); } B.quad([[x - w, h + .13, .72], [x + w, h + .13, .72], [x + w, h + .13, 1.18], [x - w, h + .13, 1.18]], [0, 1, 0], S);
   for (const e of [-1, 1]) for (const [y, zs] of [[.80, [.25, 1.0, 1.25, 1.5]], [.52, [.95, 1.2, 1.45]], [.48, [.25]]]) for (const z of zs) B.quad([[x + e * (w + .002), y, z - .07], [x + e * (w + .002), y, z + .07], [x + e * (w + .002), y + .022, z + .07], [x + e * (w + .002), y + .022, z - .07]], [e, 0, 0], BLACK);
   for (const [z, f, s] of [[-.003, -1, sign], [1.903, 1, sign2]]) if (s) board(B, at, s, [x, .72, z], .15, .15, [0, 0, f], [-f, 0, 0], { z: 55 }); B.box([x - .075, h - .06, -.012], [x + .075, h - .025, .0], { c: 0xe08a1a }, 'z+');
