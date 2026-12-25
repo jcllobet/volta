@@ -12,6 +12,7 @@ import { macba } from './macba.js';
 import { heaven, flare, trail, breath, fairLights } from './heaven.js';
 import { tray, drop } from './pigeon.js';
 import { players } from './player.js';
+import { motes } from './keyart.js';
 import { fell } from '../green/woods.js';
 const COL = [0xb3202c, 0xf1ead8, 0x1f4b8f, 0xe0a83a, 0x2e7d5b, 0xd8697a], RAD = Math.PI / 180;
 const paintM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 }), solid = L => { const m = new THREE.Mesh(merge(L), paintM); m.castShadow = m.receiveShadow = true; return m; };
@@ -33,6 +34,8 @@ export const PROPS = {
   gulls(L, list) { return gulls(L, list); },
   /** Finely made people for close shots (player.js); the pigeon in the tray, and what it drops (pigeon.js). */
   players, tray, drop,
+  /** Dust that glows in a low sun (keyart.js). */
+  motes,
   /** Something that slips out of a hand (folk.js), and the white front of the MACBA (macba.js). */
   slip, macba,
   /** The night sky of the end of the film, a star with rays, a trail of sparks, breath in the cold, the lamps on the Tibidabo: see heaven.js. */

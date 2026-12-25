@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { U, clamp } from './data.js';
 import { LAT0, LON0 } from './city.js';
-import { SHOTS, BEAT } from './film/shots/index.js';
+import { SHOTS, KEYART, BEAT } from './film/shots/index.js';
 import { track, smooth } from './film/track.js';
 import { Cuts } from './film/camera.js';
 import { Words } from './film/words.js';
@@ -20,6 +20,8 @@ const SETS = { office: async (...a) => (await import('./film/office.js')).office
 
 export class Film {
   constructor(L) { this.L = L; this.shots = SHOTS; this.beat = BEAT; }
+  /** A shot of the cut, or a picture of the key art, by its name. */
+  shot(id) { return this.shots.find(s => s.id === id) || KEYART.find(s => s.id === id); }
   async load() {
     const L = this.L; TEMPLE.on = true; L.hold(true); L.shot(LAT0, LON0, 200, 0); document.getElementById('ui').style.display = 'none'; document.body.style.background = '#000'; L.fly = null; const s = L.sky.sun.shadow, n = Math.min(8192, L.renderer.capabilities.maxTextureSize); s.mapSize.set(n, n); s.map?.dispose(); s.map = null; L.sky.res = n;
     this.town = new Town(L); this.day = new Day(L.sky, L.renderer); this.print = new Print(L); this.words = new Words(L.renderer); L.film = this; this.between = new Between(L); this.bars = new Bars(L); this.cloud = new Cloud(L.scene); this.lights = new Lights(L); this.stars = {}; this.cam = new THREE.PerspectiveCamera(40, 16 / 9, .1, 12000); this.cam.rotation.order = 'YXZ'; { const p = L.pigeon, m = p?.model, show = m?.show.bind(m); if (m) { m.show = on => show(on && (p.on || !!this.S?.bird)); m.root.visible = false; } } /* the game's own pigeon rides along on the tray only where a shot asks for it: bird: 1 */
@@ -27,8 +29,8 @@ export class Film {
   }
   /** Sets the stage for a shot: light, landmarks, extras, a warm town, and the first frame ready to draw. */
   async stage(id, o = {}) {
-    this.set?.dispose(); this.set = null; { const S = typeof id === 'string' ? this.shots.find(s => s.id === id) : id; if (S.set) return this.indoors(S); }
-    const L = this.L, S = this.S = typeof id === 'string' ? this.shots.find(s => s.id === id) : id, H = (x, z) => Math.max(0, L.streets.height(x, z)); this.strike?.(); this.strike = null; this.f = -1; this.len = S.beats * BEAT; L.shot(LAT0, LON0, 200, 0);
+    this.set?.dispose(); this.set = null; { const S = typeof id === 'string' ? this.shot(id) : id; if (S.set) return this.indoors(S); }
+    const L = this.L, S = this.S = typeof id === 'string' ? this.shot(id) : id, H = (x, z) => Math.max(0, L.streets.height(x, z)); this.strike?.(); this.strike = null; this.f = -1; this.len = S.beats * BEAT; L.shot(LAT0, LON0, 200, 0);
     await this.day.load(Day.pics(S.time.map(k => k[1]), S.wet)); { const w = S.lead?.who ?? 'hidden', k = w === 'rosie' || w === 'pigeon' ? w : 'santa'; if (S.lead) { this.lead = this.stars[k] ??= await cast(L, k); this.lead.role?.(S.lead); } for (const o of Object.values(this.stars)) if (o !== this.lead) o.hide(); } this.eye = null; this.wish = S.wish ? await new Wish().load(L, S.wish) : null; const act = () => { this.part = S.lead ? new Part({ sea: S.sea, ...S.lead }, H, this.lead?.star ? this.lead : null, this.wish) : null; this.eye = null; this.eye = new Cuts(S, t => this.pose(t)); }; act(); await this.words.load(S.words); this.wetT = track(S.wet ?? 0); this.expT = track(S.ev ?? 0); this.fade = track(S.fade ?? 0); this.dens = S.traffic ?? 1; this.town.nofox = !!S.cues?.some(c => c.kind === 'red_fox'); this.town.nodog = S.dogs === 0; this.keyT = track(S.key?.k ?? 0); this.keyP = track(S.key?.p ?? 0); this.keyAt = track(S.key?.at ?? 1.4);
     // the city stands wherever the camera looks before anything is drawn; then the rider's road is laid once more, for only now the kerbs are known
     const v = this.views(); await this.town.stand(v.eyes, v.near, { reach: v.high > 40 ? 3200 : 1500, ...S.cells }); act(); await this.town.landmarks(v.eyes, v.near, S.marks);
