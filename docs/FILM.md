@@ -1,45 +1,72 @@
 # The launch film
 
-A 64.8 second film shot inside the real game. Rosie takes a hire bike from its dock, and we ride London with her from midday to night. Everything is written down as data and drawn frame by frame, so the same files always give the same film.
+"Who is riding?" A film of about 70 seconds shot inside the real game, in 3840 x 2160 at 60 frames a second. A rider in a dark coat with a hood goes through Barcelona; nobody shows us the face until the moon does. Everything is written down as data and drawn frame by frame, so the same files always give the same film.
+
+Shot so far: 9 `arc`, 15 `leap`, 16 `moon`, 17 `wish`. The other pages come with the whole city.
 
 ## Make it again
 
-    node tools/film.mjs all          the soundtrack, then the final film: work/film/film.mp4 (1920x1080, 60 fps, motion blur)
-    node tools/film.mjs preview      the whole film small and fast: work/film/preview.mp4 and work/film/sheet.png, one picture a second
+    node tools/film.mjs final [ids]      3840x2160, 60 fps, 12 slivers of time a frame -> work/film/film.mp4 (--hd: 1920x1080)
+    node tools/film.mjs preview [ids]    960x540, 15 fps, fast -> work/film/preview.mp4; with ids only those, e.g. preview-leap-wish.mp4
+    node tools/film.mjs still "wish@7.8" [--final]      large single pictures in work/film/stills
 
 Finished shots are kept in `work/film/final` (or `preview`). If the job stops, run it again: only missing or changed shots are drawn. Any change to the game (code or data files) counts, so after a merge every shot is drawn again. `node tools/film.mjs plan` lists what is still to do; naming a shot always films it again.
 
 | Also | |
 |---|---|
-| `still opening@10.5 soho@1` | large single pictures in `work/film/stills`; `--final` for full quality |
-| `preview mall soho` / `final mall` | only these shots |
-| `sheet opening 5` | five pictures a second of one shot |
+| `sheet arc 5` | five pictures a second of one shot |
 | `check` | cameras or riders through walls, posts and trees |
 | `look name "x,y,z>x,y,z@35" --time gold` | try a camera anywhere |
-| `python3 tools/score.py` | music and city sound: `work/film/score.wav`, spectrogram in `score.png` |
+| `still id@1.5 --set '{"ev":.4}'` | try other values without touching the page |
+| `node tools/santa.mjs sheet` | the man himself in a studio, without the city (10 s) |
+| `node --test tools/film/film.test.mjs` | checks that need no browser |
+| `python3 tools/score.py` | the soundtrack. **Still the score of the London film**: it has to be written anew |
 
-In a browser, `?film` plays the film, `?film=soho` one shot, `?film&standin` uses the old rider instead of Rosie. No film code is loaded without `?film`, and the soundtrack stays out of `public/`.
+In a browser, `?film` plays the film, `?film=wish` one shot. No film code is loaded without `?film`.
 
 ## A shot
 
-`src/film/shots/index.js` lists the shots in order. The music runs at 100 beats a minute (one beat is 0.6 s) and each shot lasts a whole number of beats. Shot by shot:
+A page in `src/film/shots`, named in `index.js`. The music runs at 100 beats a minute (one beat is 0.6 s) and each shot lasts a whole number of beats.
 
 | Field | Meaning |
 |---|---|
 | `beats`, `take`, `warm`, `clock` | length; a number that picks other traffic and people; unseen seconds of town life before the first frame |
-| `time: [[0, 'gold'], [3, 'dusk']]` | hours, blended smoothly: two, afternoon, late, gold, sunset, dusk, blue, dark. `sun: { az, el }` moves the sun |
-| `wet`, `ev`, `haze`, `warmth`, `fade`, `title` | rain, exposure in stops, air, colour; a number or `[[t, value], ...]` |
-| `cam.keys: { t, p, look, mm, on }` | place, target and lens. `on: 'lead'` or `'bars'` counts `[right, up, ahead]` from the bike; `lk: 1` stands still and looks at Rosie |
-| `cam.f`, `hand`, `bank`, `log`, `leave` | depth of field, hand shake, leaning with the bike, falling evenly by height, when the camera leaves her eyes |
-| `lead: { ride: { pts, speed, start }, hero, dock, how }` | her road and speed, and her own actions (`hire`, `go`, `wheelie`) with their times |
-| `cues`, `crowd`, `pigeons`, `traffic`, `gap`, `empty` | vehicles on cue, people in a square, birds and when they rise, how busy, clear road ahead, places kept free |
-| `build`, `dress`, `free`, `cloud`, `lights` | film props (`src/film/props.js`), any game model, the dock she empties, cloud to fall through, city lights from the air |
+| `time: [[0, 'gold'], [3, 'dusk']]` | hours, blended smoothly: dawn, two, afternoon, late, gold, sunset, dusk, blue, dark, lit, wish. `sun: { az, el }` moves the sun |
+| `wet`, `ev`, `haze`, `warmth`, `fade` | rain, exposure in stops, air, colour; a number or `[[t, value], ...]` |
+| `cam.keys: { t, p, look, mm, on }` | place, target and lens. `on: 'lead'` or `'bars'` counts `[right, up, ahead]` from the bike; `lk: 1` stands still and looks at the rider. Any key on `'bars'` is seen through the rider's eyes, with gloves and sleeves |
+| `cam.snap: [[t, mm, seconds], ...]` | **snap zoom**: at t the lens jumps to mm in so many seconds (.18), swings a little past it and rests |
+| `cam.f`, `cam.fine`, `cam.close` | depth of field (0: everything sharp); so many times more slivers, for a wide open lens close up (4); nearest thing drawn, in metres |
+| `cam.hand`, `bank`, `log`, `leave` | hand shake, leaning with the bike, falling evenly by height, when the camera leaves the rider's eyes |
+| `cuts: [{ t, cam, from }, ...]` | **quick cuts inside the shot**: from second t another camera, whose keys count from the cut. `from` sets the rider's clock to another second of the story |
+| `words: [{ t, len, kind, text, ... }]` | **words on the screen**: `combo` (`times`, `at`), `points`, `passed` (MISSION PASSED, `under`), `stamp`, `say` (`who`), `meter`, `title` (`under`, `y`, `size`; `hold: 1` does not fade). Drawn at the size of the picture: `src/film/words.js` |
+| `lead.who` | `'hidden'` (when left out): dark coat, hood with nothing but black in it, gloves, boots; `'santa'`; `'rosie'`, the rider of the game |
+| `lead.ride: { pts, speed, start }`, `lead.wheelie` | road and speed; the angle of the front wheel, `[[t, degrees], ...]` |
+| `lead.air: [[t, [x, y, z]], ...]` or `'pen'` | in the air; `nose`, `tilt`, `along` steer the bike: see `Part.fly` in `lead.js` |
+| `lead.off` | the second at which the coat flies off. It is gone 1.6 s later, about 5 m behind him |
+| `lead.cuff`, `eye`, `look`, `wave`, `smile`, `brow`, `blink`, `stand`, `wind`, `tray` | a white cuff peeps out; how much he looks into the lens; `[right, up]`; ...; `tray: ['parcel', 'pigeon', 'cap']`. Tracks: a number or `[[t, value], ...]` |
+| `key: { p, at, k, c, angle, reach }` | the film lamp, held beside the bike |
+| `wish: { at, yaw, width, size, drop, times, rider }` | the letters: see `src/film/wish.js` |
+| `build` | `heaven` (sky, moon, stars), `flare` (the star with rays), `trail` (sparks behind the bike), `ramp`, `folk`, `grade` and more: `props.js`, `heaven.js` |
+| `cues`, `crowd`, `pigeons`, `traffic`, `gap`, `empty`, `dress`, `free`, `cloud`, `lights` | vehicles on cue, people in a square, birds and when they rise, how busy, clear road ahead, places kept free, any game model, the dock that is emptied, cloud to fall through, city lights from the air |
+
+## Santa, and the coat that hides him
+
+`src/film/santa.js`, on the bones and poses of `src/hero` (rig, body, `ride`). Made by `tools/film/santa_bake.py` (45 s): body and clothes are distance functions, 281,000 hairs of beard, fur and nap are single curves, wool and leather are worked out in the shader, so nothing gets coarse in a close-up. The face is a character of the Rocketbox library (`santa_head.py` takes it out with Blender), rounded and given lines of age.
+
+    blender -b --factory-startup --python tools/film/santa_head.py -- Male_Adult_03.fbx head.npz
+    python tools/film/santa_bake.py head.npz folder/of/Male_Adult_03
+
+`tinyCap()` is the pigeon's cap: put it on any bird's head, its foot is at the origin.
+
+## The letters
+
+`tools/film/letters_bake.py` turns the outlines of Great Vibes into triangles and finds the way of the pen (`WAY`: the points each letter's stroke passes). `Print.fine` in `look.js` draws them apart from the town, at every sliver, and lays them over the finished print: no glow, grain or film curve touches their edge. Anything else that must stay razor sharp can be added to `Print.fine`.
 
 ## How it works
 
-- `src/film.js` stages a shot and draws it. `src/film/track.js`: curves and roads. `camera.js`: the lens. `look.js`: hours and the print. `lead.js`: Rosie. `town.js`: a settled, detailed town. `actors.js`: extras.
-- The game steps at exactly 1/60 s. Camera, Rosie and extras are plain functions of time, and traffic is read between two steps, so each final frame is the average of 12 moments with the shutter open for half the frame. The same 12 pictures give smooth edges and a real lens blur.
-- `Star` in `lead.js` is the only place that knows `src/hero.js`. If that file is missing, the old rider takes the part.
+- `src/film.js` stages a shot and draws it. `track.js`: curves and roads. `camera.js`: lens, snap zoom, cuts. `look.js`: hours and the print. `lead.js`: where the rider is. `santa.js`: who it is. `heaven.js`, `wish.js`: night sky and letters. `town.js`: a settled, detailed town. `actors.js`, `folk.js`: extras.
+- The game steps at exactly 1/60 s. Camera, rider and extras are plain functions of time, and traffic is read between two steps, so each final frame is the average of 12 moments with the shutter open for half the frame. The same 12 pictures give smooth edges and a real lens blur.
+- `Star` in `lead.js` is the only place that knows `src/hero.js`.
 - `tools/score.py` reads the cut, so music and street sound follow when a shot changes length. Every shot opens a bar, so any whole number of beats works. Voices: work/film/voices/README.md.
 
 ## Extras with a part, and the film stock
@@ -48,5 +75,8 @@ In a browser, `?film` plays the film, `?film=soho` one shot, `?film&standin` use
 - `['gulls', [[x, y, z, heading, speed, bank], ...]]`, `['board', x, z, yaw, [big word, lines...]]`, `['prune', [[x, z, radius], ...]]` (street trees out of the camera's way).
 - `['grade', { con, sat, cool, warm, bloom, key }]`: the look of this shot, and an eye that settles at once, so that exposure does not depend on how fast the machine draws. `sun: { az, el, si, exp }` also sets the sun's strength and the exposure.
 
-## Voices: credit
-The film's 29 spoken lines are machine-made with **Kokoro-82M** by hexgrad (Apache 2.0, https://huggingface.co/hexgrad/Kokoro-82M), run locally. They are not recordings of real people. The voices are only in the film, not in the game, so the game's credits do not list them.
+## Credits
+
+- Face: "Male_Adult_03", Microsoft Rocketbox avatar library, MIT licence (`docs/licences/rocketbox-MIT.txt`).
+- Letters: Great Vibes, The Great Vibes Pro Project Authors, SIL Open Font License 1.1 (`docs/licences/great-vibes-OFL.txt`).
+- Moon: NASA's Scientific Visualization Studio, CGI Moon Kit (Lunar Reconnaissance Orbiter), public domain.
