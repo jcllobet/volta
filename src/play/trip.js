@@ -1,6 +1,6 @@
 // Metro, FGC and bus on the maps, and the guide: a journey of src/transit/journey.js followed leg by leg, with the line on the ground to the right entrance and a small card that says what comes next.
 //   offer(card, row, goal)   puts the journey into the goal's card on the big map      start(journey, goal)   stop()      draw(g, X, Y, d)   its lines on the big map
-import { net, T, departures } from '../transit/timetable.js';
+import { net, T, departures, path } from '../transit/timetable.js';
 import { now, text } from '../transit/clock.js';
 import { plan } from '../transit/journey.js';
 import { metres } from './gps.js';
@@ -47,12 +47,14 @@ export class Trip {
   reach() { if (this.now?.how === 'walk') { this.i++; this.leg(); } }
   /** She has got on something: is it one that goes where the journey goes? */
   board(car) { this.car = car; if (!this.on) return; const l = this.now, r = l?.how === 'ride' ? this.i : this.i + 1, q = this.J.legs[r]; if (q?.how === 'ride') { if (this.i !== r) { this.i = r; this.leg(); } } this.t = 9; }
+  /** The train or bus she is in. */
+  get run() { return this.car?.train?.run || (this.car && this.w.traffic.aboard?.run) || null; }
   /** The next one that goes there from this stop. */
   next(l, n = 1, after = 0) { const at = l.stop.station ? T.stations.get(l.stop.station).stops : [l.stop]; const c = now(); return departures(at, { day: c.day, s: c.s + after }, n, P => { if (P.line !== l.line) return false; const j = P.stops.findIndex(s => s === l.off || s.station && s.station === l.off.station); return j > 0 && P.stops.findIndex(s => at.includes(s)) < j; }); }
   step(dt) {
     if (!this.on || (this.t += dt) < .5) return; this.t = 0; const l = this.now, F = this.w.foot, p = this.w.bike.pos; if (!l) return this.stop(true); if (l.how === 'walk' && !l.last && F.deep) return this.reach(); const near = s => Math.hypot(s.x - p.x, s.z - p.z);
-    if (l.how === 'ride') { const run = this.car?.run, wrong = run && run.line !== l.line; if (this.car) this.rode = !wrong; else if (this.rode && near(l.off) < 190) { this.rode = false; this.i++; return this.leg(); }
-      if (this.car && !wrong) { const N = run?.next?.findIndex(q => q.stop === l.off || q.stop.station && q.stop.station === l.off.station); this.say(N === 0 ? 'Get off at the next stop' : `Get off at ${l.off.name}`, N > 0 ? `${N + 1} stops, there at ${text(run.next[N].s)}` : N === 0 ? `${l.off.name}, at ${text(run.next[0].s)}` : `${l.n} stops`); }
+    if (l.how === 'ride') { const run = this.run, wrong = run && run.line !== l.line; if (this.car) this.rode = !wrong; else if (this.rode && near(l.off) < 190) { this.rode = false; this.i++; return this.leg(); }
+      if (this.car && !wrong) { const N = run?.next?.findIndex(q => q.stop === l.off || q.stop.station && q.stop.station === l.off.station); this.say(N === 0 ? 'Get off at the next stop' : N < 0 || N === undefined && run ? 'Get off here' : `Get off at ${l.off.name}`, N > 0 ? `${N + 1} stops, there at ${text(run.next[N].s)}` : N === 0 ? `${l.off.name}, at ${text(run.next[0].s)}` : `${l.n} stops`); }
       else if (wrong) this.say(`This is the ${run.line.id}`, `Get off and take the ${l.line.id} towards ${l.to}`); else { const d = this.next(l)[0], w = d ? d.wait : 0; this.say(`${l.line.id} towards ${d?.headsign || l.to}`, d ? `${w < 45 ? 'Coming in now' : w < 3600 ? `In ${mins(w)} min` : `At ${text(d.s)}`}. Get off at ${l.off.name}, ${l.n} ${l.n === 1 ? 'stop' : 'stops'}` : 'Nothing goes there today'); } return; }
     if (l.last) { const way = this.gps.way, left = way ? way.len - this.gps.done : l.m; if (!this.gps.goal) return this.stop(true); this.say(this.goal.name || 'Your goal', F.deep ? `Up to the street${l.exit?.street ? `: ${l.exit.street}` : ''}` : `${metres(left)} on foot`); return; }
     const r = this.J.legs[this.i + 1], way = this.gps.way, d = this.next(r, 1, (way ? way.len - this.gps.done : l.m) / 1.45 + (l.entrance ? 60 : 0))[0]; this.say(r.stop.name, `${l.entrance?.street ? `Entrance ${l.entrance.street}. ` : ''}${r.line.id} towards ${d?.headsign || r.to}${d ? ` at ${text(d.s)}` : ''}`);
@@ -61,6 +63,6 @@ export class Trip {
 
   /** Each ride in its own colour, on the big map. */
   draw(g, X, Y, d) {
-    const J = this.on ? this.J : this.gps.goal && this.gps.big.chosen?.goal ? this.seen : null; if (!J) return; g.lineCap = g.lineJoin = 'round'; for (const l of J.legs) { if (l.how !== 'ride') continue; g.beginPath(); for (let i = l.i; i <= l.j; i++) { const s = l.P.stops[i]; i === l.i ? g.moveTo(X(s.x), Y(s.z)) : g.lineTo(X(s.x), Y(s.z)); } g.strokeStyle = '#fff'; g.lineWidth = 9 * d; g.stroke(); g.strokeStyle = l.line.color; g.lineWidth = 5.5 * d; g.stroke(); for (let i = l.i; i <= l.j; i++) { const s = l.P.stops[i], big = i === l.i || i === l.j; g.beginPath(); g.arc(X(s.x), Y(s.z), (big ? 6 : 3.4) * d, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = big ? '#14161a' : l.line.color; g.lineWidth = (big ? 2.4 : 1.6) * d; g.stroke(); } }
+    const J = this.on ? this.J : this.gps.goal && this.gps.big.chosen?.goal ? this.seen : null; if (!J) return; g.lineCap = g.lineJoin = 'round'; for (const l of J.legs) { if (l.how !== 'ride') continue; const W = path(l.P), m0 = l.P.at[l.i], m1 = l.P.at[l.j]; g.beginPath(); g.moveTo(X(l.stop.x), Y(l.stop.z)); for (let i = 0; i < W.m.length; i++) if (W.m[i] > m0 && W.m[i] < m1) g.lineTo(X(W.x[i]), Y(W.z[i])); g.lineTo(X(l.off.x), Y(l.off.z)); g.strokeStyle = '#fff'; g.lineWidth = 9 * d; g.stroke(); g.strokeStyle = l.line.color; g.lineWidth = 5.5 * d; g.stroke(); for (let i = l.i; i <= l.j; i++) { const s = l.P.stops[i], big = i === l.i || i === l.j; g.beginPath(); g.arc(X(s.x), Y(s.z), (big ? 6 : 3.4) * d, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = big ? '#14161a' : l.line.color; g.lineWidth = (big ? 2.4 : 1.6) * d; g.stroke(); } }
   }
 }

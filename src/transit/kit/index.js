@@ -25,10 +25,12 @@ export async function build(id, below) {
   await file?.add?.(K, S); S.start ??= S.world(0, 0, 0); return S;
 }
 
+/** A station nobody has surveyed yet: plain platforms along its tracks, so that one can get off there (TRAINS). Lines that share a track share the platform. */
+export function bare(id, facts = {}) { const S = T.stations.get(id), L = [], at = []; facts.name ??= S?.name; for (const line of S?.lines || []) { if (T.lines.find(l => l.id === line)?.kind === 'bus') continue; const p = { line, layout: 'side', shape: 'box', length: /^L\d/.test(line) && !/^L([678]|12)$/.test(line) ? 90 : 84, platform: 3.4, bare: true }, V = survey(id, p); if (!V || at.some(q => Math.hypot(q.x - V.A.x, q.z - V.A.z) < 6 || V.B && Math.hypot(q.x - V.B.x, q.z - V.B.z) < 6)) continue; at.push(V.A); L.push(p); } facts.parts = L; return L; }
 /** A station from its facts: first the platforms of every line, then halls, gates and ways out. */
 async function plan(id, facts, below, file) {
   for (const [i, t] of T.tracks.entries()) if (t.stops.some(s => s.stop.station === id)) { track(i); await breath(); }
-  const parts = (facts.parts || []).map(p => ({ part: p, V: survey(id, p) })).filter(q => q.V); if (!parts.length) throw new Error('no plan of ' + id);
+  const parts = (facts.parts || bare(id, facts)).map(p => ({ part: p, V: survey(id, p) })).filter(q => q.V); if (!parts.length) throw new Error('no plan of ' + id);
   const A = parts[0].V.A, S = station(id, { x: A.x, z: A.z, y: A.y, yaw: A.yaw }, facts); S.station = T.stations.get(id); S.sheet = new Sheet(2048, file?.pictures ? 3072 : 1536); S.parts = []; S.pictures = file?.pictures || {}; await file?.before?.(K, S);
   for (const [i, { part, V }] of parts.entries()) { S.parts.push(platform(S, part, V, S.sheet, 'p' + i)); await breath(); }
   await halls(S, below); for (const P of S.parts) { S.floors.in(P.zone); await P.finish(P.holes); await breath(); } S.floors.in(null);

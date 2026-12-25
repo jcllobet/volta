@@ -58,7 +58,7 @@ export class Below {
     if (deep) mode = on ? eye > near.top - .02 ? 'street' : seen(near, camera, eye) ? 'mouth' : 'below' : F.car?.outside ? 'street' : 'below';
     this.mode = mode; const top = near ? near.top : H(camera.position.x, camera.position.z); this.depth = mode === 'street' ? 0 : on ? soft(top - eye, 0, 3.2) : 1; this.rooms(mode); const home = mode === 'street' ? this.street : this.scene; if (this.hero.parent !== home) home.add(this.hero);
     for (const p of this.parts) p.frame?.(dt, camera); COMMON.uTime.value = U.uTime.value; COMMON.uSky.value.copy(L.lSky.value).multiplyScalar(.75).addScaledVector(L.lSunC.value, .035); this.blobs(); if (this.quick) this.quick(mode);
-    if (mode === 'street') { this.open(F.on ? near : null); finish.render(scene, camera, ex); return; } this.open(null);
+    if (mode === 'street') { this.open(F.on ? near : null); finish.render(scene, camera, ex); for (const p of this.parts) p.after?.(dt, camera); return; } this.open(null);
     const p = F.pos; this.sun.target.position.set(p.x, F.y, p.z); this.sun.position.set(p.x + 1.2, F.y + 9, p.z + .8); this.sun.shadow.autoUpdate = true;
     const k = this.depth, keep = {}, night = U.uNight.value, wet = U.uWet.value; for (const q in INSIDE) { keep[q] = LOOK[q]; LOOK[q] = lerp(LOOK[q], INSIDE[q], k); }
     finish.paint = (r, s, c) => { if (mode === 'mouth') { r.render(this.street, c); r.render(this.back, this.flatCam); } this.swap(); try { r.render(this.scene, c); } finally { this.swap(); } if (mode === 'below') { U.uNight.value = U.uWet.value = 0; } };
