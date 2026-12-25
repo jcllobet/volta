@@ -35,7 +35,7 @@ export class BusRide {
 
   // ---- aboard
   /** Metres from the reader beside the driver. */
-  byReader() { const a = this.foot.at, r = this.v?.car.spec.plan.reader; return a && r && Math.hypot(a.x - r.x, a.z - r.z) < 1.25; }
+  byReader() { const a = this.foot.at, r = this.v?.car?.spec.plan.reader; return a && r && Math.hypot(a.x - r.x, a.z - r.z) < 1.25; }
   board(v) { const F = this.foot; this.v = this.G.traffic.aboard = v; this.asked = this.tapped = false; this.at = null; this.view = F.view; this.wait = 0; this.out = false; F.glide(); F.view = 0; emit('busride', { on: true, line: v.run?.line.id }); }
   /** She taps by herself on the way in; E does it again if she walked past. */
   tap() {
@@ -63,8 +63,8 @@ export class BusRide {
     const w = F.way; T.aboard = w?.car?.v || null; if (w?.car?.v) { w.car.v.hold = true; const a = F.inside(w.car, p.x, p.z, F.y); if (a.x < 1.24) { F.board(w.car); this.board(w.car.v); } } for (const v of this.buses.real.shown) if (v !== T.aboard) v.hold = false;
     if (this.t > .5) { this.t = 0; this.at = this.stop(); this.board1 = this.at && departures(this.at, now(), 1)[0]; this.coming = this.at && this.buses.v.some(v => v.run.pattern.stops[v.next] === this.at && v.halt < 60); }
   }
-  /** Does a bus have to stop at its next stop? Those with nobody aboard whom we know always do. */
-  wants(v) { return v !== this.v || v.asked || v.next === 0 || v.next >= v.route.stops.length - 1 || Math.abs(Math.sin(v.hue * 991 + v.next * 57.3)) < .55; }
+  /** Does a bus have to stop at its next stop? Those with nobody aboard whom we know always do, and none passes a stop before its time. */
+  wants(v) { return v !== this.v || v.asked || v.late < 5 || v.next === 0 || v.next >= v.route.stops.length - 1 || Math.abs(Math.sin(v.hue * 991 + v.next * 57.3)) < .55; }
   /** After the traffic has moved the bus, she and her eye go with it: a step later she would tremble. */
   after(dt) {
     const F = this.foot, v = this.v; if (!v || !v.car || F.car !== v.car) return; F.carry(); F.tell(); const r = F.bike.hero.root; r.position.set(F.pos.x, F.y - F.lift, F.pos.z); r.rotation.y = -F.yaw;
