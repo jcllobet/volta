@@ -67,7 +67,7 @@ export class Finish {
   draw(mat, to) { this.mesh.material = mat; this.r.setRenderTarget(to); this.r.render(this.sc, this.cam); }
   render(scene, camera, ex) { const h = lift(camera); try { this.picture(scene, camera, ex); } finally { lower(camera, h); } }
   picture(scene, camera, ex) {
-    LOOK.level = this.level; const r = this.r, nice = this.ao, wet = U.uWet.value > .3; r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera); const t = Math.tan(camera.fov * Math.PI / 360), P = (this.P ??= new THREE.Vector4()).set(t * camera.aspect, t, 0, 0), full = this.level > 1 || this.warm;
+    LOOK.level = this.level; const r = this.r, nice = this.ao, wet = U.uWet.value > .3; r.setRenderTarget(this.rt); r.clear(); if (this.paint) this.paint(r, scene, camera); else r.render(scene, camera); /* src/transit/below.js draws two worlds into one picture */ const t = Math.tan(camera.fov * Math.PI / 360), P = (this.P ??= new THREE.Vector4()).set(t * camera.aspect, t, 0, 0), full = this.level > 1 || this.warm;
     if (nice) {
       let u = this.mZ.uniforms; u.tD.value = this.rt.depthTexture; u.nf.value.set(camera.near, camera.far); this.draw(this.mZ, this.z);
       u = this.mAO.uniforms; u.tZ.value = this.z.texture; u.P.value.copy(P); u.res.value.copy(this.half); const s = L.lSun.value, d = (this.d ??= new THREE.Vector3()).set(s.x, s.y, s.z).transformDirection(camera.matrixWorldInverse); u.sun.value.set(d.x, d.y, d.z, full ? s.w : 0); this.draw(this.mAO, this.a); this.mBlur.uniforms.tA.value = this.a.texture; this.draw(this.mBlur, this.a2);
