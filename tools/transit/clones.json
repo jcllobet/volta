@@ -581,34 +581,34 @@
   "1": {
    "part": 0,
    "p": [
-    13.2,
+    -13.4,
+    1.55,
+    26
+   ],
+   "yaw": 9,
+   "pitch": -1,
+   "f": 24,
+   "photo": "C_metro-2018.jpg"
+  },
+  "2": {
+   "part": 0,
+   "p": [
+    13.4,
     1.6,
     24
    ],
    "yaw": -4,
    "pitch": 0,
    "f": 24,
-   "photo": "P4260335.jpg"
-  },
-  "2": {
-   "part": 0,
-   "p": [
-    -13.4,
-    1.6,
-    24
-   ],
-   "yaw": 8,
-   "pitch": 0,
-   "f": 24,
-   "photo": "P4260339.jpg"
+   "photo": "C_Train-S-rie-4000-TMB-Ligne-1-Station-Arc-de-Triomf-Barc_2023.jpg"
   },
   "h0": {
    "hall": "h0",
-   "f": 24,
-   "far": 4,
-   "photo": "P4260347.jpg",
-   "side": -2,
-   "yaw": 10
+   "f": 20,
+   "far": 7,
+   "side": 0,
+   "yaw": 8,
+   "photo": "C_hall-2020.jpg"
   }
  },
  "drassanes": {
@@ -639,13 +639,32 @@
   "3": {
    "part": 0,
    "p": [
-    5,
-    1.6,
+    -5.6,
+    1.3,
     24
    ],
-   "yaw": 0,
-   "pitch": 0,
-   "f": 22
+   "yaw": 12,
+   "pitch": 2,
+   "f": 24,
+   "photo": "C_2016.jpg"
+  },
+  "4": {
+   "part": 0,
+   "p": [
+    4.5,
+    1.2,
+    24
+   ],
+   "yaw": -2,
+   "pitch": 4,
+   "f": 24,
+   "photo": "C_2012.jpg"
+  },
+  "h0": {
+   "hall": "h0",
+   "f": 22,
+   "far": 4,
+   "side": 0
   }
  },
  "fontana": {
