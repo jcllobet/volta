@@ -37,7 +37,7 @@ for (const k in PAL) PAL[k] = PAL[k].map(h => parseInt(h.slice(1), 16));
 export class Houses {
   constructor(streets, T, signs, scene, renderer) { T.wall ??= wallSurface(); this.T = T; this.s = streets; this.scene = scene; this.front = { value: null }; this.mat = wallMat(T, signs.tex, this.front); this.relief = new Relief(scene, T, signs.tex); this.book = new Book(renderer, this.front); this.meshes = new Set(); this.styled = {}; this.oops = new Set(); this.gone = replaced(); startNames(signs.tex); }
   get surface() { return this.T.wall; }
-  *add(c) { useNames(c.pack.head.shops, c); this.relief.enter(c); yield* buildHouses(c, this); }
+  *add(c) { if (!c.pack.head.own) return; /* open sea */ useNames(c.pack.head.shops, c); this.relief.enter(c); yield* buildHouses(c, this); }
   *remove(c) { this.relief.leave(c); this.book.give(c); forgetNames(c); for (const m of c.houses || []) this.meshes.delete(m); c.houses = c.roofs = null; }
   update(x, z, high, ms) { followNames(x, z); return this.relief.update(x, z, high, ms); }
 }
