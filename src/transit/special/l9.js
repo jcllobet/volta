@@ -135,3 +135,9 @@ export async function gatehouse(S, below, w, line, h, i = 7) {
 }
 /** The open end of a hall's side wall as something `link` can lead to. */
 export const doorway = (H, wall, at = -2.35) => { const o = H.way.at(-at), d = wall === 'right' ? 1 : -1; return { door: H.way.out(d > 0 ? H.x1 : H.x0, at), dir: [Math.cos(o.yaw) * d, Math.sin(o.yaw) * d], y: H.y, zone: H.zone }; };
+
+/** A floor polished like dark glass: what stands on it (meshes) is drawn once more upside down, and the floor lets k of it through. The light of a room is worked out in its own frame, so the copies need nothing of their own. */
+export function mirror(S, floor, meshes, k = .2, y = 0) {
+  for (const m of meshes) { const a = m.material, b = new THREE.ShaderMaterial({ uniforms: a.uniforms, vertexShader: a.vertexShader, fragmentShader: a.fragmentShader, defines: a.defines, side: a.side }); for (const q of ['transparent', 'depthWrite', 'blending', 'blendSrc', 'blendDst', 'blendSrcAlpha', 'blendDstAlpha', 'landKind', 'name']) b[q] = a[q]; const c = m.isInstancedMesh ? new THREE.InstancedMesh(m.geometry, b, m.count) : new THREE.Mesh(m.geometry, b); if (m.isInstancedMesh) { c.instanceMatrix = m.instanceMatrix; c.frustumCulled = false; } c.position.y = 2 * y; c.scale.y = -1; c.updateMatrix(); c.matrixAutoUpdate = false; c.renderOrder = -2; c.userData = { zone: m.userData.zone, land: null }; if (m.userData.zone) S.zones.get(m.userData.zone)?.push(c); S.group.add(c); }
+  const f = floor.material; f.transparent = true; f.blending = THREE.CustomBlending; f.blendSrc = THREE.OneFactor; f.blendDst = THREE.ConstantColorFactor; f.blendColor = new THREE.Color(k, k, k); f.blendSrcAlpha = THREE.OneFactor; f.blendDstAlpha = THREE.ZeroFactor; floor.renderOrder = -1;
+}

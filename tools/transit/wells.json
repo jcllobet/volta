@@ -458,5 +458,66 @@
 "pitch": 60,
 "f": 17
 }
+},
+"aeroport-t1": {
+"2": {
+"photo": "Barcelona-metro-Aeroport-T1-L9.jpg",
+"part": 0,
+"p": [
+-6.3,
+1.6,
+30
+],
+"yaw": -8,
+"f": 24
+},
+"4": {
+"photo": "Estaci-metro-Aeroport-T1-01-2018.jpg",
+"part": 0,
+"p": [
+4.6,
+1.6,
+38
+],
+"yaw": -38,
+"pitch": 0,
+"f": 22
+},
+"5": {
+"photo": "Estaci-metro-Aeroport-T1-02-2018.jpg",
+"part": 0,
+"p": [
+5.6,
+1.6,
+33
+],
+"yaw": -50,
+"pitch": 2,
+"f": 22
+},
+"6": {
+"photo": "Estaci-metro-Aeroport-T1-03-2018.jpg",
+"part": 0,
+"p": [
+-6.0,
+1.6,
+20
+],
+"yaw": -16,
+"pitch": 2,
+"f": 22
+},
+"7": {
+"photo": "Nou-tram-de-la-l-nia-9-L9-del-Metro-de-Barcelona-3.jpg",
+"part": 0,
+"p": [
+6.2,
+1.6,
+30
+],
+"yaw": 18,
+"pitch": 4,
+"f": 24
+}
 }
 }
