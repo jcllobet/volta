@@ -51,7 +51,7 @@ A page in `src/film/shots`, named in `index.js`. The music runs at 100 beats a m
 
 ## Santa, and the coat that hides him
 
-`src/film/santa.js`, on the bones and poses of `src/hero` (rig, body, `ride`). Made by `tools/film/santa_bake.py` (45 s): body and clothes are distance functions, 281,000 hairs of beard, fur and nap are single curves, wool and leather are worked out in the shader, so nothing gets coarse in a close-up. The face is a character of the Rocketbox library (`santa_head.py` takes it out with Blender), rounded and given lines of age.
+`src/film/santa.js`, on the bones and poses of `src/hero` (rig, body, `ride`). Made by `tools/film/santa_bake.py` (45 s): body and clothes are distance functions, 288,000 hairs of beard, fur and nap are single curves, wool and leather are worked out in the shader, so nothing gets coarse in a close-up. The face is a character of the Rocketbox library (`santa_head.py` takes it out with Blender), rounded and given lines of age.
 
     blender -b --factory-startup --python tools/film/santa_head.py -- Male_Adult_03.fbx head.npz
     python tools/film/santa_bake.py head.npz folder/of/Male_Adult_03
