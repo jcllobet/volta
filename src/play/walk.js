@@ -18,14 +18,14 @@ export class Walk {
   hook() {
     const F = this.foot, B = this.bike, G = this.game, W = (o, n, f) => { const was = o[n].bind(o); o[n] = (...a) => f(was, ...a); };
     W(F, 'update', (was, dt, I) => this.update(was, dt, I)); W(F, 'watch', (was, c, dt, I) => this.watch(was, c, dt, I)); W(F, 'key', (was, k) => this.key(was, k)); W(F, 'hint', was => was() || this.word());
-    W(F, 'back', was => { was(); this.end(); }); W(F, 'leave', (was, how) => { const ok = was(how); if (ok) this.mark(); return ok; });
+    W(F, 'carry', was => { const y = F.yaw; was(); this.head += F.yaw - y; }); W(F, 'step', (was, half) => F.away ? was(half) : this.tread(half)); W(F, 'back', was => { was(); this.end(); }); W(F, 'leave', (was, how) => { const ok = was(how); if (ok) this.mark(); return ok; });
     W(B, 'place', (was, x, z, yaw) => this.free && !this.calling ? this.stand(x, z, yaw) : was(x, z, yaw)); // the map sets a walker down as a walker
     for (const [o, n] of [[G, 'start'], [this.play.runs, 'start'], [this.play.lesson, 'start']]) W(o, n, (was, ...a) => { if (this.free) this.ride(true); return was(...a); }); // these need the bike under her
   }
 
   // ---------- from one way to another
   get way() { return bird.on ? 'pigeon' : this.foot.active ? 'walk' : 'bike'; }
-  get above() { return !this.foot.floor && !this.foot.carrier; }
+  get above() { return !this.foot.away; }
   go(way) {
     if (this.mode() !== 'ride' || this.busy()) return; const from = this.way; if (way === 'call') { this.pigeon.go('call'); return this.mark(); } if (way === from && !(way === 'walk' && !this.free)) return; if (!this.above) return this.ui.toast('Up in the street first', way === 'bike' ? 'There is no riding down here.' : 'A pigeon needs the sky.', '', 2400);
     if (from === 'pigeon') { this.home = way; way === 'bike' ? this.pigeon.go('bike') : this.alight(); } else if (way === 'pigeon') { this.home = from; if (from === 'walk' && !this.ride(true)) return; this.pigeon.go('pigeon'); } else if (way === 'walk') this.begin(); else this.ride();
@@ -109,6 +109,9 @@ export class Walk {
     const F = this.foot, B = this.bike, act = F.act, eyes = this.seat && !F.view; if (eyes) { F.act = null; F.eyeY = F.y - .42; } if (!this.locked || F.shot) { was(cam, dt, I); if (eyes) F.act = act; return; }
     const k = 1 - Math.exp(-dt * (F.act ? 2.5 : 5)), look = I.looking; B.camYaw = this.head; B.look = -angleTo(this.head, F.yaw) * k + (I.back ? Math.PI : 0); I.looking = true; was(cam, dt, I); I.looking = look; B.camYaw = this.head; B.look = 0; if (eyes) F.act = act;
   }
+
+  /** What a step sounds like in the street: 0 road, 1 paving, 2 grass, 3 gravel, 4 sand. */
+  tread(half) { const F = this.foot, M = this.sound.m, u = this.streets.surface(F.pos.x, F.pos.z), n = Math.abs(half * 7) % 3, v = Math.abs(F.v), o = { gain: .05 + v * .022, bus: M?.bike, send: .12, rate: .95 + (Math.abs(half * 13) % 5) * .025 }; if (!M) return; if (u === 2) { o.low = 620; o.gain *= .8; o.rate *= .8; return M.shot('grit' + n, o); } if (u === 3) return M.shot('grit' + n, { ...o, gain: o.gain * 1.25 }); if (u === 4) return M.shot('grit' + n, { ...o, low: 1500, rate: o.rate * .7, gain: o.gain * .9 }); M.shot('step' + n, o); }
 
   // ---------- seats
   /** A free place on a bench or at a table of a terrace, an arm's length away. */
