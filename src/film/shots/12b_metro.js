@@ -11,10 +11,13 @@ export default {
   play: {
     parts: [[0, 'steps'], [GATE, 'gate'], [HALL, 'platform'], [DOORS, 'doors'], [RIDE, 'ride'], [CLOSE, 'leave']], tap: TAP, open: DOORS - .10, shut: CLOSE + .04, wind: TRAIN + .55,
     steps: { n: 7, T: .3 }, gate: { at: 1, x: 29.50, z: -82.72, hand: [.47, 1.075, -.44], from: [.38, 1.26, -.18], fingers: [.10, -.30, -.95], palm: [0, -1, .25], reader: [29.02, 10.686, -82.12] },
-    train: { in: TRAIN, v: 14.2, stop: STOP, lamps: 130 }, wait: [4.12, 0, 27.05, -Math.PI / 2], enter: { at: DOORS + .1, from: .2, v: 1.35, T: .46, x: 3.5, z: CAR[1] + 2.1 }, speed: 16.67, seat: [1.0, .72], off: [CAR[0] + 1.95, 0, CAR[1] + 2.1, Math.PI / 2],
+    train: { in: TRAIN, v: 14.2, stop: STOP, lamps: 130 }, wait: [4.22, 0, 27.05, -Math.PI / 2], enter: { at: DOORS + .1, from: .2, v: 1.35, T: .46, x: 3.5, z: CAR[1] + 2.1 }, speed: 16.67, seat: [1.0, .78], off: [CAR[0] + 1.95, 0, CAR[1] + 2.1, Math.PI / 2],
     spots: { lap: car(-.20, .62, .05), him: car(.95, 1.28, .66), door: car(1.9, 1.35, 2.2) },
+    others: [ // far down the platforms; all of them invented people of the game
+      { id: 'qid-rosa', at: [-4.7, 37.2], yaw: 62, look: [[0, [-1.6, 1.4, 52]], [TRAIN + .7, [1.6, 1.4, 30]]], L: [[0, 'clutch']], R: [[0, 'hang']], blink: [2.2, 3.4] }, { id: 'eng-pol', at: [-4.45, 41.0], yaw: 95, look: [[0, [-3.4, .9, 40.9]]], L: [[0, 'paper']], R: [[0, 'paper']], blink: [2.6] },
+      { id: 'seq-ines', at: [4.75, 42.4], yaw: -70, look: [[0, [1.6, 1.2, 50]], [TRAIN + .5, [1.6, 1.4, 36]]], L: [[0, 'hang']], R: [[0, 'clutch']], blink: [2.9] }, { id: 'pre-ola', at: [-4.9, 31.8], yaw: 80, look: [[0, [0, 1.5, 44]], [TRAIN + .9, [1.6, 1.5, 28]]], L: [[0, 'hang']], R: [[0, 'hang']], blink: [2.0, 3.1] }],
     neta: { at: [-.93, 0], yaw: 90, look: [[0, 'lap'], [RIDE + .30, 'him'], [CLOSE + .02, 'door']], brow: [[0, 0], [RIDE + .5, .1], [RIDE + .95, .95]], jaw: [[0, 0], [RIDE + .7, 0], [RIDE + 1.15, .5], [CLOSE, .42]], smile: [[0, 0], [RIDE + 1.2, .1], [CLOSE, .55], [CLOSE + .5, .8]], lean: [[0, .06], [RIDE + .5, 0], [RIDE + 1.1, .10]], L: [[0, 'lap']], R: [[0, 'lap']], blink: [RIDE + .34, RIDE + .74] },
-    iaia: { at: [-.93, -.46], yaw: 90, look: [[0, car(-.2, .45, -.40)]], smile: .3, nod: -.20, tilt: -.16, lean: -.02, jaw: .10, blink: [], asleep: 1, L: [[0, 'lap']], R: [[0, 'lap']] },
+    iaia: { at: [-.93, -.46], yaw: 90, look: [[0, car(-.2, .45, -.40)]], smile: .45, brow: .3, nod: -.20, tilt: -.16, lean: -.02, jaw: .10, blink: [], asleep: 1, L: [[0, 'lap']], R: [[0, 'lap']] },
   },
   cam: { f: 4, close: .05, hand: .25, keys: [key(0, [28.86, 10.80, -88.75], [28.10, 11.05, -91.3], 35), key(GATE, [28.82, 10.62, -88.65], [28.10, 10.78, -90.6], 34)] },
   cuts: [

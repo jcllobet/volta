@@ -13,7 +13,7 @@ export function skinAt(s, q, S) {
   c = mix(c, [t[0] * 1.02, t[1] * 1.0, t[2] * .93], .5 * fore); c = mul(c, 1 - .05 * smooth(6.35, 6.1, y));
   // round the eyes the skin is thin
   const ex = x - .31, ey = y - 7.285, er = Math.hypot(ex, ey * 1.15), under = bell(ex - (-.02), .17) * bell(ey + .15 + .05 * (ex / .17) ** 2 * -1, .055) * front, lid = smooth(.24, .15, er) * smooth(-.02, .05, ey) * front, inner = bell(x - .15, .045) * bell(ey - .0, .08) * front; c = mix(c, [t[0] * .84, t[1] * .73, t[2] * .74], clamp(under * (s.tired ?? .35) * .95)); c = mix(c, [t[0] * .9, t[1] * .7, t[2] * .66], clamp(lid * .1 + inner * .2)); if (s.shadow) c = mix(c, rgb(s.shadow), lid * .4);
-  const rim = smooth(.172, .148, Math.hypot(ex, ey * 1.6)) * smooth(1.33, 1.37, z) * front; c = mix(c, [.72 * t[0] + .1, .38 * t[1] + .08, .36 * t[2] + .08], rim * .4); r = lerp(r, .3, rim * .8);
+  const rim = smooth(.172, .148, Math.hypot(ex, ey * 1.6)) * smooth(1.33, 1.37, z) * front; c = mix(c, [.72 * t[0] + .1, .38 * t[1] + .08, .36 * t[2] + .08], rim * (s.rim ?? .4)); r = lerp(r, .3, rim * .8);
   // lips
   const lk = q.lip, crease = noise(cx * 46, y * 5, S) - .5; if (lk > .002) { const lc = s.lips ? rgb(s.lips) : [t[0] * .85, t[1] * .62, t[2] * .61], e = clamp(lk * (s.lipK ?? 1)); c = mix(c, mul(lc, 1 + n2 * .25 + crease * .12 + .05 * smooth(6.6, 6.56, y)), e * .85); h += e * crease * .00022; r = lerp(r, s.gloss ?? .4, e); const deep = smooth(1.53, 1.5, z) * smooth(.12, 0, x) + bell(y - 6.637 + .02 * (x / .27) ** 2, .009); c = mix(c, [.3, .11, .1], clamp(deep * .5) * e); }
   c = mix(c, [t[0] * .72, t[1] * .5, t[2] * .47], .45 * bell(x - .275, .02) * bell(y - 6.62, .02)); // corners of the mouth
