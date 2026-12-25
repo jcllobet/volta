@@ -17,6 +17,7 @@ import { Grid } from '../streets.js';
 import { shapeOf } from './solid.js';
 import { keep, triangles } from './keep.js';
 import { H } from '../land.js';
+import { treesNear, crownOf } from '../green/woods.js';
 
 const SEE = 150, FORGET = 330, MARKS = 260, MS = 1.6; // metres within which houses are made solid, and beyond which they are forgotten; milliseconds a frame for that work
 const FLAT = /drift|tree_pit|puddle|decal|notice|manhole|gully|plaque|bicing_dock|leaf|grating|vent|waste$/, HEAD = 5 * 12;
@@ -91,7 +92,7 @@ export class PigeonWorld {
     if (d.y < -1e-3) { const t = (p.y - KERB) / -d.y; if (t > 0 && t < o.t) { o.t = t; o.x = o.z = 0; o.y = 1; o.what = 'ground'; o.ref = null; hit = true; } } return hit ? o : null;
   }
   /** Tree crowns within r of x, z as half balls: middle, radius, foot of the crown and height. */
-  *crowns(x, z, r) { const F = this.props.green?.forest; if (!F?.grid) return; for (const o of F.grid.near(x, z, r + 9)) { if (!o.tall || !o.kind) continue; const c = o.kind.geo.userData.crown, R = (c?.r || 3.5) * o.sx; if ((o.x - x) ** 2 + (o.z - z) ** 2 > (R + r) ** 2) continue; yield { o, x: o.x, z: o.z, r: R, y: o.y + o.tall * .42, h: o.tall * .56 }; } }
+  *crowns(x, z, r) { { const L = []; treesNear(x, z, r + 4.5, (X, Z, h, k) => { const R = crownOf(k, h); if ((X - x) ** 2 + (Z - z) ** 2 < (R + r) ** 2) L.push({ o: { x: X, z: Z, y: KERB, yaw: 0, wood: true }, x: X, z: Z, r: R, y: KERB + h * .42, h: h * .56 }); }); yield* L; } /* the woods on the hills */ const F = this.props.green?.forest; if (!F?.grid) return; for (const o of F.grid.near(x, z, r + 9)) { if (!o.tall || !o.kind) continue; const c = o.kind.geo.userData.crown, R = (c?.r || 3.5) * o.sx; if ((o.x - x) ** 2 + (o.z - z) ** 2 > (R + r) ** 2) continue; yield { o, x: o.x, z: o.z, r: R, y: o.y + o.tall * .42, h: o.tall * .56 }; } }
   leaves(p) { let k = 0; for (const t of this.crowns(p.x, p.z, 0)) { const v = p.y - t.y, h = v < 0 ? t.h * .35 : t.h, q = 1 - ((p.x - t.x) ** 2 + (p.z - t.z) ** 2) / (t.r * t.r) - (v / h) ** 2; if (q > k) k = q; } return k; }
   people(x, z, r) {
     const P = this.traffic.people, L = []; for (const p of P.p) { if (p.gone) continue; const d = Math.hypot(p.x - x, p.z - z); if (d > r + .6) continue; L.push({ ref: p, d, x: p.x, y: p.y, z: p.z, yaw: p.yaw, v: p.v || 0, tall: p.body.H * p.scale, sit: !!p.sit, look: p.id, head: this.head(p) }); } return L.sort((a, b) => a.d - b.d);

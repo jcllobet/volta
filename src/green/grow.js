@@ -2,7 +2,7 @@
 //   index order: [coarse wood][leaf cards, most important first][fine wood]. Far away only the front part is drawn.
 import * as THREE from 'three';
 import { hash, clamp, lerp } from '../data.js';
-import { mat, load, TILE, BARK, SOLID, FAR, ROWS } from './mat.js';
+import { mat, load, TILE, BARK, SOLID, FAR, WOOD, ROWS } from './mat.js';
 export { TILE, BARK };
 const TAU = Math.PI * 2, PETALS = [.51, .52, .99, .99], FAN = [.51, .01, .99, .485], V = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(a[0], a[1], a[2]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, C3 = new THREE.Color();
 /** hex colour -> linear rgb */
@@ -55,8 +55,8 @@ export class Green {
   done(info = {}) {
     const g = new THREE.BufferGeometry(), n = this.p.length / 3, N = new Int8Array(n * 4), T = new Uint8Array(n * 4), U = new Uint16Array(n * 2); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) { N[i * 4 + k] = clamp(Math.round(this.nr[i * 3 + k] * 127), -127, 127); T[i * 4 + k] = Math.round(Math.sqrt(clamp(this.t[i * 4 + k] / 2, 0, 1)) * 255); } T[i * 4 + 3] = clamp(this.t[i * 4 + 3], 0, 1) * 255; U[i * 2] = clamp(this.uv[i * 2], 0, 1) * 65535; U[i * 2 + 1] = clamp(this.uv[i * 2 + 1], 0, 1) * 65535; }
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2, true)); g.setAttribute('aC', new THREE.BufferAttribute(new Float32Array(this.c), 3)); g.setAttribute('aT', new THREE.BufferAttribute(T, 4, true)); g.setAttribute('aG', new THREE.BufferAttribute(new Float32Array(this.g), 4));
-    this.cards.sort((a, b) => a[0] - b[0]); const ix = [...this.wood[1]], w = ix.length; let b = w, b2 = w, c = w, e = w; for (const [r, a] of this.cards) { ix.push(a, a + 1, a + 2, a, a + 2, a + 3); if (r * .94 < FAR.keep) b = ix.length; if (r * .94 < FAR.less) b2 = ix.length; if (r * .94 < FAR.shade) e = ix.length; if (r * .94 < .1) c = ix.length; } for (const i of this.wood[0]) ix.push(i);
-    g.setIndex(n > 65535 ? ix : new THREE.BufferAttribute(new Uint16Array(ix), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); g.userData = { a: [w, ix.length - w], b: [0, b], b2: [0, b2], c: [0, c], s: [0, e], ...info }; return g;
+    this.cards.sort((a, b) => a[0] - b[0]); const ix = [...this.wood[1]], w = ix.length; let b = w, b2 = w, c = w, e = w, d = w; for (const [r, a] of this.cards) { ix.push(a, a + 1, a + 2, a, a + 2, a + 3); if (r * .94 < FAR.keep) b = ix.length; if (r * .94 < FAR.less) b2 = ix.length; if (r * .94 < FAR.shade) e = ix.length; if (r * .94 < .1) c = ix.length; if (r * .94 < WOOD.keep) d = ix.length; } for (const i of this.wood[0]) ix.push(i);
+    g.setIndex(n > 65535 ? ix : new THREE.BufferAttribute(new Uint16Array(ix), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); g.userData = { a: [w, ix.length - w], b: [0, b], b2: [0, b2], c: [0, c], s: [0, e], w: [0, d], ...info }; return g;
   }
 }
 const paint = (g, col, foot = .75) => { const c = Array.isArray(col) ? col : rgb(col), P = g.attributes.position, a = new Float32Array(P.count * 3); g.computeBoundingBox(); const { min, max } = g.boundingBox; for (let i = 0; i < P.count; i++) { const k = lerp(foot, 1, (P.getY(i) - min.y) / (max.y - min.y || 1)); a.set([c[0] * k, c[1] * k, c[2] * k], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };

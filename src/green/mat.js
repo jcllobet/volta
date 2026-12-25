@@ -8,6 +8,10 @@ import { U } from '../data.js';
 export const TILE = Object.fromEntries(['planeA', 'planeB', 'planeC', 'lime', 'chestnut', 'cherry', 'birch', 'holly', 'box', 'willow', 'ivy', 'laurel', 'flowerA', 'flowerB', 'tall', 'lawn', 'feather', 'palm', 'pine', 'cypress'].map((n, i) => [n, i]));
 export const BARK = { plane: 1, ridged: 2, cherry: 3, birch: 4, scaly: 5, smooth: 6, plain: 7, leafy: 8 }, ROWS = 5, SOLID = [.96875, 3.875 / ROWS]; // ROWS: tiles down the leaf sheet, four across. SOLID: a white spot on it
 export const FAR = { a: 36, b: 84, band: 8, keep: .74, less: .36, shade: .3 }; // full tree up to a, thinned tree up to b, then a picture; share of cards kept by the thinned tree at high quality, and below
+/** Trees of the woods stand close and are many: full to a, a few large cards to b, then a picture to c, then only the canopy (woods.js). keep: share of cards from a on. */
+export const WOOD = { a: 12, b: 38, c: 230, keep: .24 };
+/** The dry grey-green of the hills in June, held against the orthophoto: over every tree of the woods, near and as a picture. The canopy in woods.js has colours of its own, matched to these. */
+export const DRY = 'vec3(.78, .64, .93)';
 export const G = { uEye: { value: new THREE.Vector4(0, 0, 0, 0) }, tLeaf: { value: null }, tTilt: { value: null }, tBark: { value: null }, uFull: { value: 1 }, uPart: { value: 0 } }; // uPart: 1 = leaves make way for the camera, for one who flies among them. uEye: rider x, z; w: 1 = seen from high above. uFull: 1 at high quality, 0 below
 
 // ---------- pictures. A plain colour stands in until they have loaded
@@ -41,7 +45,11 @@ export const LIGHT = `
       #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
         DirectionalLightShadow ds = directionalLightShadows[0]; if (receiveShadow) sh = getShadow(directionalShadowMap[0], ds.shadowMapSize, ds.shadowIntensity, ds.shadowBias, ds.shadowRadius, vDirectionalShadowCoord[0]);
         #if defined(SHADOWMAP_TYPE_PCF) && defined(LIGHT_PARS)
-          { vec2 e = abs(vDirectionalShadowCoord[0].xy / vDirectionalShadowCoord[0].w - .5); float k = smoothstep(.86, .98, max(e.x, e.y) * 2.); if (k > 0. && lQ.y > .5) sh = mix(sh, farShade(landEye + P * mat3(viewMatrix), vec3(0., 1., 0.), 1.3), k); } // beyond the near map: the long shade of the houses
+          { vec2 e = abs(vDirectionalShadowCoord[0].xy / vDirectionalShadowCoord[0].w - .5); float k = smoothstep(.86, .98, max(e.x, e.y) * 2.); 
+#ifndef WILD
+ if (k > 0. && lQ.y > .5) sh = mix(sh, farShade(landEye + P * mat3(viewMatrix), vec3(0., 1., 0.), 1.3), k);
+#endif
+ } // beyond the near map: the long shade of the houses
         #endif
       #endif
     #elif NUM_SUN_LIGHTS > 0
@@ -59,7 +67,7 @@ export const LIGHT = `
     #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_PMREM)
       ir += getIBLIrradiance(N);
     #endif
-    #ifdef LIGHT_PARS
+    #if defined(LIGHT_PARS) && !defined(WILD) // WILD: it reaches beyond the window, where the maps of the town mean nothing
       { vec3 w = landEye + P * mat3(viewMatrix); vec2 q = lUv(w.xz, 0.).xy; float v = mix(texture(lTown, vec3(q, 0.)).r, texture(lTown, vec3(q, 1.)).r, clamp((w.y - 1.5) / 12.5, 0., 1.)); ir = ir * mix(.34, 1., v) + lSky * (1. - v) * .22; } // roofs hide the sky from street trees too
       ir += lSunC * max(lSun.y, 0.) * vec3(.85, 1., .62) * (.085 + .075 * step(.001, thin) - .055 * (N * mat3(viewMatrix)).y); // sunlit ground and neighbouring leaves throw light back into the shade
     #endif
@@ -71,7 +79,7 @@ export const LIGHT = `
         #pragma unroll_loop_end
       }
     #endif
-    #ifdef LIGHT_PARS
+    #if defined(LIGHT_PARS) && !defined(WILD)
       if (uNight > .3) { vec3 w = landEye + P * mat3(viewMatrix), g = texture(lTown, lUv(w.xz, 3.)).rgb; float y = max(w.y - 4., 0.) / 5.; o += g * g * 5. * alb * (.7 - .3 * (N * mat3(viewMatrix)).y) * (.35 + .65 * sky) / (1. + y * y); } // street lamps light a crown from below
     #endif
     return o * RECIPROCAL_PI; }`;
@@ -88,8 +96,8 @@ const VERT = `
 const MOVE = shadow => `
   { float f = 1., hole = 1., ph = 0., d = 0., keep = 1.; vec2 o = vec2(0.); vFade = 1.;
     #ifdef USE_INSTANCING
-      o = instanceMatrix[3].xz; d = distance(o, uEye.xy); f = mix(mix(.56, 1., uFull), mix(${FAR.less.toFixed(2)}, ${FAR.keep.toFixed(2)}, uFull), smoothstep(16., ${FAR.a.toFixed(1)}, d)); ph = aI.w * 6.283; if (aI.z > .5) keep = mix(.7, 1., smoothstep(0., .4, fract(aI.x * 61.7))); // some crowns are thinner than others
-       ${shadow ? `f = min(f, d > ${FAR.b.toFixed(1)} ? .1 : ${FAR.shade.toFixed(2)}); if (aI.z > .5) hole = .8; // flecks of sun on the road under a crown` : `if (aI.z > .5) vFade = 1. - smoothstep(${(FAR.b).toFixed(1)}, ${(FAR.b + FAR.band).toFixed(1)}, d); else { vFade = 1. - smoothstep(aI.y * .8, aI.y, d); if (aI.y < 45.) transformed.y *= 1. - .85 * smoothstep(aI.y * .35, aI.y, d); }`} // grass sinks into the painted lawn long before it ends
+      o = instanceMatrix[3].xz; d = distance(o, uEye.xy); f = mix(mix(.56, 1., uFull), mix(${FAR.less.toFixed(2)}, ${FAR.keep.toFixed(2)}, uFull), smoothstep(16., ${FAR.a.toFixed(1)}, d)); ph = aI.w * 6.283; if (aI.z > .5) keep = mix(.7, 1., smoothstep(0., .4, fract(aI.x * 61.7))); if (aI.z > 1.5) { keep = 1.; f = mix(1., ${WOOD.keep.toFixed(2)}, smoothstep(5., ${WOOD.a.toFixed(1)}, d)); } // some crowns are thinner than others
+       ${shadow ? `f = min(f, d > ${FAR.b.toFixed(1)} ? .1 : ${FAR.shade.toFixed(2)}); if (aI.z > .5) hole = .8; // flecks of sun on the road under a crown` : `if (aI.z > 1.5) vFade = 1. - smoothstep(${WOOD.b.toFixed(1)}, ${(WOOD.b + 8).toFixed(1)}, d); else if (aI.z > .5) vFade = 1. - smoothstep(${(FAR.b).toFixed(1)}, ${(FAR.b + FAR.band).toFixed(1)}, d); else { vFade = 1. - smoothstep(aI.y * .8, aI.y, d); if (aI.y < 45.) transformed.y *= 1. - .85 * smoothstep(aI.y * .35, aI.y, d); }`} // grass sinks into the painted lawn long before it ends
     #endif
     vec2 at = o + position.xz; float gust = .3 + .95 * smoothstep(-.7, 1.5, sin(dot(at, vec2(.043, .027)) - uTime * .62) + .6 * sin(dot(at, vec2(-.037, .081)) - uTime * .97 + 1.7)); // gusts cross the town, so that trees stir one after another
     if (aG.y < -.5) { float q = dot(aC, vec3(1.7, .9, 2.3)) + ph; transformed += vec3(sin(uTime * 1.1 + q), sin(uTime * 1.7 + q * 1.9) * .8 + .3 * sin(uTime * 4.3 + q * 3.), cos(uTime * .9 + q * 1.4)) * .13 * aG.w * aG.w * uWind * gust; } // a palm frond never shrinks or thins, it nods
@@ -106,7 +114,7 @@ mat.onBeforeCompile = s => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', `#include <begin_vertex>\n vL = position; vB = aC.xy; ${MOVE(false)} if (aG.x > .5) vB = aC.xy;
     vKind = aG.x; vT = vec4(aT.rgb * aT.rgb * 2., aT.a);
     #ifdef USE_INSTANCING
-      if (aG.x < .5 && aI.z > .5) vT.rgb *= treeTint(aI.x); else if (aG.x < .5) vT.rgb *= mix(vec3(.86, .93, .95), vec3(1.16, 1.06, .92), aI.x) * (.93 + .14 * fract(aI.x * 7.3));
+      if (aG.x < .5 && aI.z > .5) vT.rgb *= treeTint(aI.x) * (aI.z > 1.5 ? ${DRY} : vec3(1.)); else if (aG.x < .5) vT.rgb *= mix(vec3(.86, .93, .95), vec3(1.16, 1.06, .92), aI.x) * (.93 + .14 * fract(aI.x * 7.3));
     #endif`);
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n uniform sampler2D tTilt; uniform highp sampler2DArray tBark; uniform float uNight, uWet; varying vec4 vT; varying vec2 vB; varying vec3 vL; varying float vFade; flat varying float vKind; ${NOISE}`)
     .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + LIGHT)

@@ -33,7 +33,7 @@ Metres, foot at 0, 0, 0, y up. With several shapes: `green = { variants: 3, make
 | `hang` | curtains of this length (willow) |
 | `lush`, `thick` | light inside the crown; how much each card shades those below |
 
-Limits: 10,500 triangles near, about a third of that thinned. At most 17 shapes with `pic` in all (16 x 10 pictures of 256 px, nine each); there are 15 now. For more, raise `ROWS` in `forest.js`.
+Limits: 10,500 triangles near, about a third of that thinned. At most 24 shapes with `pic` in all (16 x 14 pictures of 256 px, nine each); there are 24 now, so the sheet is full. For more, raise `ROWS` in `forest.js`.
 
 A leaf on the sheet is drawn at its true size for a card of about 1 m: with `size` over 1.3 the leaves look like dinner plates.
 
@@ -79,3 +79,28 @@ Added in the night of 23 December:
 The leaf and bark sheets are painted by `tools/green-paint.js`; `node tools/green-bake.mjs` writes them to `public/data/green-*.webp`. Only the fine height detail in the bark comes from a photograph, the CC0 one already in `tx-bark-h.webp`.
 
 Run `node tools/bake.mjs` again whenever lamps, cafes, benches, docks or walls move.
+
+## The woods on the hills
+
+Collserola, Montjuïc and the parks on the hills are not planted by `place.js`. `public/data/woods.json` (5 MB) knows one tree for every square of 5 m, measured from the air by the ICGC's laser scan: place, height, kind, the ground under it and the undergrowth. `src/green/woods.js` reads the bytes and hands the same bytes to the shaders, so every distance shows the same tree:
+
+| from the rider | what stands there |
+|---|---|
+| to 12 m | the whole tree; bushes (`scrub`) to 29 m |
+| to 38 m (`WOOD` in `mat.js`) | the same tree with a quarter of its cards, each larger |
+| to 230 m, from the air 575 m round the spot looked at | its picture, placed by the vertex shader out of the texture (`woodTree()`): no work for the processor |
+| everywhere beyond, to the rim of the file | the canopy: one skin over the crowns, in squares of 64 m to 1 km. Under the pictures it lies lower and is the shade between them |
+
+- `crown()` in the shader, `crownOf()` and `CROWN` in `woods.js`, and `CROWN` in `tools/woods.py` say how wide a crown is. Change all or none.
+- `groundAt(x, z)` is 0 where the woods are not ours. Elsewhere the city's own trees are left out, except those in a pit in the pavement.
+- `lawn.js` paints litter, scrub, lawn and bare earth by `groundOf()`, over the map's grass and gravel.
+- `WILD` before `LIGHT` leaves out the town's light maps, which wrap round and mean nothing beyond the window.
+
+Make it again (needs 25 GB of scan; `tools/woods_scan.py` says where from), then check it:
+
+    python tools/woods_scan.py laz/ scan/
+    python tools/woods.py pictures wms/
+    python tools/woods.py pack scan/ wms/
+    python tools/woods.py check scan/        # crown cover and height against the scan, place by place
+    node tools/woods-check.mjs               # is the file sound, does a trunk stand on a road
+    node tools/woods_look.mjs <tag>          # the same twenty pictures every time; MS=1 times a frame

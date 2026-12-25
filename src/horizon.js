@@ -7,6 +7,7 @@ import { marks } from './horizon-marks.js';
 import { RIDE, FINE, FINE_W, rimAt } from './outline.js';
 import { MASK, GROUND, IN_TOWN, ON_GROUND } from './cells.js';
 import { SIDE } from './city.js';
+import { WOODS_GROUND, woodUniforms } from './green/woods.js';
 import { aloof, FLAT } from './land.js'; import './light/chunks.js'; // its haze must be in place before it is changed here
 
 // ---- two small additions to every lit surface in the game, both switched off at street level (uHz = 0): cloud shadows and haze that turns blue with distance
@@ -42,7 +43,7 @@ export class Horizon {
     const fh = Math.round((FINE[3] - FINE[1]) / ((FINE[2] - FINE[0]) / FW)), ch = Math.round((BOX[3] - BOX[1]) * 4096 / (BOX[2] - BOX[0])); this.tex = { fine: tex(FW, fh, THREE.RGBAFormat), coarse: tex(4096, ch, THREE.RGBAFormat, THREE.SRGBColorSpace), light: tex(4096, ch, THREE.RedFormat) };
     // one shadow picture of the whole ring, taken again only when the hour changes
     const rt = this.srt = plainColour(new THREE.WebGLRenderTarget(SH, SH, { depthBuffer: true, generateMipmaps: false })); rt.depthTexture = new THREE.DepthTexture(SH, SH, THREE.UnsignedIntType); rt.depthTexture.compareFunction = THREE.LessEqualCompare; rt.depthTexture.magFilter = rt.depthTexture.minFilter = THREE.LinearFilter; this.scam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 40000);
-    this.u = { tFine: { value: this.tex.fine }, tCoarse: { value: this.tex.coarse }, tWay: this.uWay = { value: null }, tLight: { value: this.tex.light }, uF: { value: v4(FINE) }, uB: { value: v4(BOX) }, uR: { value: new THREE.Vector4(...RIDE) }, tReady: MASK, tGround: GROUND, uNight: U.uNight, uT: U.uTime, uWet: U.uWet, tSun: { value: rt.depthTexture }, uSunM: { value: new THREE.Matrix4() }, uSunOn: { value: 0 }, uLamp: { value: 0 }, uAir: { value: 0 }, uPx: { value: 1000 }, uNear: { value: 0 }, uHz: hz };
+    this.u = { tFine: { value: this.tex.fine }, tCoarse: { value: this.tex.coarse }, tWay: this.uWay = { value: null }, tLight: { value: this.tex.light }, uF: { value: v4(FINE) }, uB: { value: v4(BOX) }, uR: { value: new THREE.Vector4(...RIDE) }, tReady: MASK, tGround: GROUND, uNight: U.uNight, uT: U.uTime, uWet: U.uWet, tSun: { value: rt.depthTexture }, uSunM: { value: new THREE.Matrix4() }, uSunOn: { value: 0 }, ...woodUniforms, uLamp: { value: 0 }, uAir: { value: 0 }, uPx: { value: 1000 }, uNear: { value: 0 }, uHz: hz };
     this.materials(); this.shapes(); this.water(ground); this.marks = marks(this, scene); this.warmUp(); this.t = 0; this.at = performance.now();
   }
   /** A lit material that the game's sun, sky and haze treat like any other. vert/frag are pieces put into three's own shader. */
@@ -53,7 +54,7 @@ export class Horizon {
   }
   materials() {
     // ---- the ground: roads, pavements, yards, parks and railways from the two maps
-    this.mGround = this.mat('ground', { roughness: 1 }, { pos: 'vec3 transformed = position; transformed.y -= .15;' }, { pars: `float hB; ${ON_GROUND}`, main: `vec2 w = vHw.xz; if (onGround(w)) discard; hB = 0.;
+    this.mGround = this.mat('ground', { roughness: 1 }, { pos: 'vec3 transformed = position; transformed.y -= .15;' }, { pars: `float hB; ${ON_GROUND} ${WOODS_GROUND}`, main: `vec2 w = vHw.xz; if (onGround(w)) discard; hB = 0.;
       vec2 fu = (w - uF.xy) * uF.zw, bu = (w - uB.xy) * uB.zw; float px = max(length(dFdx(w)), length(dFdy(w))); vec4 c = texture2D(tCoarse, bu); float inF = step(0., fu.x) * step(fu.x, 1.) * step(0., fu.y) * step(fu.y, 1.), inB = step(0., bu.x) * step(bu.x, 1.) * step(0., bu.y) * step(bu.y, 1.), n1 = hn(w / 37.), n2 = hn(w / 9.), n3 = hn(w / 210.); vec3 col = c.rgb; float wat = smoothstep(.45, .58, c.a), wood = smoothstep(.12, .26, c.a) * smoothstep(.5, .4, c.a), li = texture2D(tLight, bu).r, glow = li;
       if (inB > .5 && inF < .5 && c.a > .82) discard;
       if (inF > .5) { vec4 f = texture2D(tFine, fu); float r = (f.r * 255. - 128.) / 8., rl = (f.a * 255. - 128.) / 8., a = max(px * .7, .35), close = 1. - smoothstep(3.5, 8., px); if (f.b > .5 && f.g < .5 && r > 2.4 && rl > 1.8) discard; float up = smoothstep(4., 30., vHw.y), sand = smoothstep(.16, .22, f.g) * smoothstep(.36, .28, f.g); wood = smoothstep(.8, .95, f.g) * (1. - f.b) * smoothstep(0., 1.5 + a, r);
@@ -62,6 +63,7 @@ export class Horizon {
       else if (inB > .5) col *= (.86 + .28 * n1) * mix(1., .72 + .56 * n2, smoothstep(9., 3., px));
       float e = max(max(uB.x - w.x, w.x - (uB.x + 1. / uB.z)), max(uB.y - w.y, w.y - (uB.y + 1. / uB.w))); if (e > -900.) { // land that nobody mapped here: fields and villages low down, oak and pine above
         float h = vHw.y + 90. * (n3 - .5) + 260. * (hn(w / 1500.) - .5), steep = 1. - normalize(vNormal).y; vec3 field = mix(S(150., 136., 100.), S(108., 106., 70.), step(.5, hh(floor(w / vec2(330., 270.) + n3)))); field = mix(field, S(176., 160., 146.), step(.74, hn(w / 900. + 9.)) * .6); float g = smoothstep(60., 190., h), out1 = smoothstep(-900., 0., e); col = mix(col, field, out1); wood = mix(wood, g, out1); col = mix(col, S(150., 138., 122.), out1 * smoothstep(850., 1150., h) * .6); wat *= step(e, 0.); glow = mix(glow, step(.93, hh(floor(w / 60.))) * (1. - g) * .5, out1); }
+      { vec4 gw = groundOf(w + (vec2(n2, n1) - .5) * 6.); float on = min(1., dot(gw, vec4(1.))) * (inF > .5 ? smoothstep(0., 2., (texture2D(tFine, fu).r * 255. - 128.) / 8.) : 1.); if (on > 0.) { vec3 k = (gw.x * S(74., 62., 45.) + gw.y * mix(S(150., 136., 92.), S(110., 108., 68.), n2) + gw.z * mix(S(88., 98., 52.), S(122., 118., 72.), n1) + gw.w * S(142., 126., 100.)) / max(dot(gw, vec4(1.)), .01) * (.8 + .4 * n2); col = mix(col, k, on); wood *= 1. - on; } } // the canopy of woods.js stands here: only its ground
       if (wood > .01) { // from afar a wood is its crowns: light tops, dark gaps, clearings of dry grass and red earth
         float k1 = smoothstep(9., 2.5, px), k2 = smoothstep(26., 8., px), c1 = hn(w / 5.2), c2 = hn(w / 13. + 5.), c3 = hn(w / 95.), c4 = hn(w / 420.); vec3 t = mix(S(46., 62., 36.), S(80., 90., 52.), .5 + (c1 - .5) * 1.5 * k1 + (c2 - .5) * .7 * k2); t *= mix(1., .45 + 1.1 * c1, k1 * .7) * (.72 + .56 * c3); t = mix(t, S(58., 74., 50.), smoothstep(.45, .75, c4) * .6); t = mix(t, S(150., 132., 92.) * (.8 + .4 * c2), smoothstep(.7, .8, c3 * .75 + c2 * .25) * .75); col = mix(col, t, wood * .94); hB = wood * k2; glow *= 1. - .9 * wood; }
       hR = mix(.95, .12, wat); hE = warm(mix(2., 7., hn(w / 400.))) * glow * uLamp * mix(.16, .02, wat) * (.12 + col * 2.4); diffuseColor.rgb = col * mix(1., .6, uWet * (1. - wat));`,
@@ -212,6 +214,7 @@ export class Horizon {
   }
   /** Call once a frame, after the sky has followed the camera. */
   update(cam) {
+    this.scene.userData.canopy?.update(cam, cam.position.y > 60);
     if (!this.started) { if (performance.now() - this.at > 1500 || this.hurry) this.start(); return; } if (this.queue.length || this.fresh.length) this.take(this.hurry ? 60 : 4);
     const y = cam.position.y, sky = this.sky, wet = sky.wet || 0, night = U.uNight.value, up = y > 20, X = cam.position.x, Z = cam.position.z, k = clamp((y - 25) / 115, 0, 1), fog = this.scene.fog, rim = !up; this.air.visible = !!this.land; if (!up && this.fresh.length) { this.low = 'new'; for (const o of this.air.children) o.visible = this.fresh.includes(o); } /* shown for one frame, so that they reach the graphics card before they are needed */ else if (rim && this.land) this.street(X, Z); else if (up && this.low) { this.low = null; for (const o of this.air.children) o.visible = true; for (const o of this.land || []) o.visible = true; }
     HZ[0] = up ? k * (1 - wet) * (1 - night) * (this.clouds ?? .62) : 0; HZ[1] = k; HZ[2] = U.uTime.value * 9; const lamp = clamp((night - .04) / .5, 0, 1); HZ[3] = (this.spill ?? .25) * lamp * clamp((y - 45) / 130, 0, 1); this.u.uLamp.value = lamp * lamp * (3 - 2 * lamp); this.u.uAir.value = clamp((y - 45) / 130, 0, 1); this.u.uPx.value = (this.r?.domElement.height || 1000) / (2 * Math.tan(cam.fov * Math.PI / 360));
