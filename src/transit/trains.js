@@ -26,7 +26,7 @@ export class Trains {
     if (!this.ready) return; const F = this.G.foot, W = this.below, p = F.pos, c = this.clock = now(), deep = F.deep; if (!deep && !W.here.size && !this.keep) { if (this.views.size) this.clear(); return; }
     this.rail.near.x = p.x; this.rail.near.z = p.z; const L = this.list = runs(c, this.rail).filter(r => ON[r.line.id]), mine = this.ride?.run;
     if (mine && !L.includes(mine)) { const r = runs(c, q => q.id === mine.id)[0]; if (r) L.push(r); } // after a jump of the clock hers is far off, and she with it
-    if ((this.t += dt) > .4) { this.t = 0; this.tunnels.follow(p.x, p.z, F.deep ? F.y : H(p.x, p.z)); this.country.follow(p.x, p.z); }
+    if ((this.t += dt) > .4) { this.t = 0; this.tunnels.follow(p.x, p.z, F.deep ? F.y : H(p.x, p.z)); this.country.follow(p.x, p.z, F.deep ? F.y : H(p.x, p.z), mine); }
     const seen = new Set(), lights = []; for (const r of L) { const o = place(r, 0, r.nose ||= {}), d = Math.hypot(o.x - p.x, o.z - p.z); let v = this.views.get(r.id); if (!v) { v = this.get(r); if (!v) continue; v.run = r; this.views.set(r.id, v); W.scene.add(v.group); v.told = null; } seen.add(r.id); v.run = r; v.d = d; this.lay(v, r, c); const b = place(r, v.length, v.tail ||= {}); lights.push({ d, x: o.x, z: o.z, y: o.y, bx: b.x, bz: b.z }); }
     for (const [id, v] of this.views) if (!seen.has(id)) { this.views.delete(id); v.group.removeFromParent(); for (const q of v.carriers) F.cars.delete(q); if (F.car && v.carriers.includes(F.car)) this.lost?.(v); if (this.pool.length < 5) this.pool.push(v); else v.dispose(); }
     lights.sort((a, b) => a.d - b.d); this.tunnels.light(lights); this.pass(); this.ride?.update(dt); this.people?.update(dt);
