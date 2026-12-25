@@ -1,15 +1,14 @@
-// Small true London moments, acted: people who hold out a cup, lean from a cab or bump umbrellas, and what they hold. A shot lists them among its `cues`:
+// Small true moments, acted: people who hold out a cup, lean from a car or bump umbrellas, and what they hold. A shot lists them among its `cues`:
 //   { who: 'gilet_man' (src/people/cast.js), pal, seed, at: [x, z, yaw degrees, height] | walk: { pts, speed, start }, in: { cue: 0, p: [right, up, ahead], yaw, roll } (rides in a cue), cut (nothing below this height, for those who sit behind a door),
 //     L, R: an arm by name (HOLD in src/people/pose.js) or [from, to, how far]; hold: [['cup', 'R', { text }], ...]; do: t => ({ look, nod, twist, lean, L, R, turn: { R: [x, y, z] } }) }
 import * as THREE from 'three';
 import { model } from '../world.js';
-import { compile, decal, card } from '../kit.js';
+import { decal, card } from '../kit.js';
 import { box, rbox, cyl, lathe, rod, merge, tube, ball } from '../shapes.js';
 import { loadBody, unpack } from '../people/crowd.js';
 import { solve, stride, NB, HOLD } from '../people/pose.js';
 import { palette, CAST } from '../people/cast.js';
 import { things } from '../people/things.js';
-import * as FX4 from '../models/taxi_classic.js';
 import { Ride } from './track.js';
 const RAD = Math.PI / 180, bodies = new Map(), HAND = "'Bradley Hand', 'Marker Felt', 'Comic Sans MS', cursive";
 Object.assign(HOLD, { // arms the crowd does not need
@@ -20,7 +19,7 @@ const picture = (w, h, draw) => { const c = document.createElement('canvas'); c.
 /** Things held, each made round the hand: y up, -z ahead of the holder. */
 const ITEMS = {
   /** A paper cup with a name on it, the way it was heard. */
-  cup({ text = 'Rosie', size = 1, face = 0, tea = 0 }) {
+  cup({ text = 'Marta', size = 1, face = 0, tea = 0 }) {
     const T = picture(1024, 420, (g, w, h) => { g.fillStyle = '#f4efe4'; g.fillRect(0, 0, w, h); g.fillStyle = '#0c5f43'; g.fillRect(0, h - 26, w, 26); g.fillStyle = '#191714'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const x of [w * .25, w * .75]) { g.save(); g.translate(x, h * .46); g.rotate(-.07); g.font = `700 118px ${HAND}`; g.fillText(text, 0, 0); g.restore(); } });
     const G = new THREE.Group(), b = new THREE.Mesh(new THREE.CylinderGeometry(.0425, .034, .125, 40, 1, true), new THREE.MeshStandardMaterial({ map: T, roughness: .75 })); b.rotation.y = face; G.add(b, solid([lathe([[.0445, .06], [.0445, .068], [.039, .078], [.037, .076], [0, .076]], 0x2a2625, 30), cyl(.034, .034, .002, 0xd8d0c0, 24, 0, -.062, 0)])); if (tea) { const s = new THREE.Mesh(new THREE.PlaneGeometry(.02, .02), new THREE.MeshStandardMaterial({ color: 0xc8302a, roughness: .8, side: THREE.DoubleSide })), l = new THREE.Mesh(new THREE.BoxGeometry(.0012, .018, .0012), new THREE.MeshStandardMaterial({ color: 0xf6f1e6 })), g = new THREE.Group(); l.position.set(0, .06, .0455); s.position.set(0, .042, .0452); g.add(l, s); g.rotation.y = tea === 1 ? -1.45 : tea; G.add(g); } /* the string and tag of a teabag, over the rim */ G.scale.setScalar(size); return G;
   },
@@ -55,5 +54,4 @@ export class Folk {
   clear() { for (const a of this.A || []) { this.scene.remove(a.G); a.g.dispose(); } this.A = []; }
 }
 /** Models that only the film needs: a black cab with an empty seat, for a cabbie who leans out. */
-let cab = null; const OWN = { cab_open: () => cab ||= compile({ meta: { ...FX4.meta, id: 'cab_open' }, build: (k, d) => FX4.build({ ...k, crew: () => ({}) }, d) }, 0) };
-export const cast = id => OWN[id] ? OWN[id]() : model(id, 0, true);
+export const cast = id => model(id, 0, true);

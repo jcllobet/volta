@@ -65,6 +65,7 @@ Map data, scans and textures come from many authors under open licences. Each is
 | `public/data/signs.json` | Made from [Inventari dels senyals](https://opendata-ajuntament.barcelona.cat/data/ca/dataset/infraestructures-inventari-senyals), Ajuntament de Barcelona, Open Data BCN: CC BY 4.0. Which streets have buses (`buslines.json`): GTFS timetables of TMB and AMB |
 | `public/data/woods.json` | Made from LiDAR Territorial, Cobertes del sòl 2023 and the 25 cm orthophoto of 2023, all [Institut Cartogràfic i Geològic de Catalunya](https://www.icgc.cat): CC BY 4.0 |
 | Scanned 3D models in `public/data/m/` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) or CC0, as said in `src/credits/<id>.json` |
+| `public/data/film-*`, only for the launch film | Santa's face from Microsoft Rocketbox (MIT), letters from Great Vibes (SIL OFL 1.1), moon from NASA (public domain): [docs/FILM.md](docs/FILM.md) |
 | Photographs of skies, surfaces and shop windows | CC0, from Poly Haven and ambientCG |
 | Everything else, the game's own code included | [MIT](LICENSE) |
 
