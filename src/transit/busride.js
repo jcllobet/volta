@@ -17,11 +17,11 @@ export class BusRide {
 
   // ---- keys and what they are called
   key(k) {
-    if (this.v) { if (k === 'bell') { this.press(); return true; } if (k === 'use' && !this.foot.act && !this.tapped && this.byReader()) { this.tap(); return true; } return false; }
+    if (this.v) { if (k === 'bell' && this.v.open < .5) { this.press(); return true; } if (k === 'use' && !this.foot.act && !this.tapped && this.byReader()) { this.tap(); return true; } return false; }
     if (!this.at) return false; if (k === 'use') { this.wave(); return true; } if (k === 'bell') { this.sooner(); return true; } return false;
   }
   hint() {
-    const F = this.foot; if (this.v) { if (F.act?.name === 'tap') return ''; const n = this.v.run && this.next(); if (this.v.open > .5) return ''; return `${!F.sat && F.seatNear() ? '<kbd class="tap">E</kbd> Sit down &nbsp; ' : ''}${this.asked ? `Next stop: ${esc(n?.name || '')}` : '<kbd class="tap">B</kbd> Press STOP'}`; }
+    const F = this.foot; if (this.v) { if (F.act?.name === 'tap' || F.act?.name === 'rise') return ''; const n = this.v.run && this.next(); if (this.v.open > .5) return ''; return `${F.sat ? '<kbd class="tap">E</kbd> Stand up &nbsp; ' : F.seatNear() ? '<kbd class="tap">E</kbd> Sit down &nbsp; ' : ''}${this.asked ? `Next stop: ${esc(n?.name || '')}` : '<kbd class="tap">B</kbd> Press STOP'}`; }
     if (!this.at || !this.board1) return ''; const b = this.board1, m = Math.round(b.wait / 60); if (this.coming) return this.hand ? `The ${esc(b.line.id)} has seen you` : '<kbd class="tap">E</kbd> Raise your hand'; return `${esc(b.line.id)} to ${esc(b.headsign)} in ${m < 1 ? 'less than a minute' : m > 90 ? Math.round(m / 60) + ' hours' : m + ' min'}${b.wait > 45 ? ' &nbsp; <kbd class="tap">B</kbd> Skip the wait' : ''}`;
   }
   /** The wait is over: the clock goes on to a little before the next bus, behind closed eyes. */
@@ -48,7 +48,7 @@ export class BusRide {
   before(dt) {
     const F = this.foot, p = F.pos, T = this.G.traffic; this.hand = Math.max(0, this.hand - dt); this.t += dt;
     if (F.car?.v && F.car.v !== this.v) this.board(F.car.v); else if (this.v && F.car !== this.v.car) this.left();
-    if (this.v) { const v = this.v, a = F.at; if (!this.tapped && !F.act && !F.air && this.byReader() && v.hue !== undefined && a.x < .75) this.tap(); v.hold = v.open > .3 && a.x > .55 && F.v > .1; if (v.at !== undefined && v.open > .9) { this.asked = false; v.asked = false; } if (this.t > .5) { this.t = 0; this.write(); this.brink(); } if (F.sat && !this.was) this.was = F.sat; if (this.was && !F.sat && F.act?.name !== 'rise') { F.glide(); a.x = Math.sign(this.was.x) * .05; if (this.was.z > v.car.spec.plan.H - 1.1) a.z = this.was.z - .75; this.was = null; F.carry(); } return; }
+    if (this.v) { const v = this.v, a = F.at; if (!this.tapped && !F.act && !F.air && this.byReader() && v.hue !== undefined && a.x < .75) this.tap(); v.hold = v.open > .3 && a.x > .55 && F.v > .1; if (v.at !== undefined && v.open > .9) { this.asked = false; v.asked = false; } if (this.t > .5) { this.t = 0; this.write(); this.brink(); if (F.sat) { F.h = ''; const h = this.hint(); if (h !== this.said) this.G.ui.hint(this.said = h); } else this.said = null; } if (F.sat && !this.was) this.was = F.sat; if (this.was && !F.sat && F.act?.name !== 'rise') { F.glide(); a.x = Math.sign(this.was.x) * .05; if (this.was.z > v.car.spec.plan.H - 1.1) a.z = this.was.z - .75; this.was = null; F.carry(); } return; }
     if (!F.on || F.away) { this.at = null; T.aboard = null; return; }
     // the open door she stands before lets her in although a bus is a wall for walkers
     const w = F.way; T.aboard = w?.car?.v || null; if (w?.car?.v) { w.car.v.hold = true; const a = F.inside(w.car, p.x, p.z, F.y); if (a.x < 1.24) { F.board(w.car); this.board(w.car.v); } } for (const v of this.buses.real.shown) if (v !== T.aboard) v.hold = false;
