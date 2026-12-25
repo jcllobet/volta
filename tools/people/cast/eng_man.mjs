@@ -1,0 +1,5 @@
+// FINE. The engineer: nobody in particular. Short beard, round glasses, T-shirt under an open overshirt.
+export default { fine: true, as: 'ped_man', seed: 52, tall: 1.8, body: { male: 1, age: 33, muscle: .5, weight: .48, race: { caucasian: 1 }, face: {} }, skin: { tone: 0xd09f82, red: .5, age: .25, shave: .3 }, hairC: 0x33221a, eyes: 0x4c6478, brows: { h: .048, n: 480 }, beard: { style: 'short', len: .006, n: 5200, w: .00026, bed: .5 },
+  hair: { n: 560, kids: 7, len: { top: .06, side: .02, back: .026 }, lift: .02, sideLift: .005, quiff: .012, comb: [.5, 0, 1], mess: .7, clump: .6, recede: .3, fade: .6, w: .0012, hairs: 6 }, glasses: { w: .0235, h: .021, square: .12, rim: .0011, color: 0x2b2018 },
+  colours: { top: 0xdedcd6, jacket: 0x3d4a45, bottom: 0x2c3442, shoes: 0xe6e2da },
+  wear: (p, k) => { const s = k.shoes(p, { kind: 'trainer' }), t = k.trousers(p, { jeans: 1, fit: .8 }), h = k.top(p, { slot: 'top', fit: .95, sleeve: .5 }), j = k.top(p, { slot: 'jacket', shirt: 1, layer: .006, open: .12, buttons: [], fit: 1.05 }), c = k.collar(p, j, { gap: .7 }); return [s, t, h, j, c]; } };
