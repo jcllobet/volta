@@ -16,7 +16,7 @@ export class UI {
     this.root = root; this.A = A; let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {} this.saved = Object.assign({ found: [], docks: [], metres: 0, time: 'morning', rain: 0, quality: 'auto', vol: .8, city: 1, album: {}, medals: {}, best: {}, bells: [], liveries: ['blue'], livery: 'blue', trips: 0, races: 0, plaques: [], houses: [] }, s); this.shots = {}; try { this.shots = JSON.parse(localStorage.getItem(KEY + '-shots')) || {}; } catch {}
     this.loadEl = root.querySelector('.load') || /* the page itself brings one, to be seen before the game has arrived */ el('div', 'load keep', '<h1>Barcelona by bike<span>From the sea to Gràcia</span></h1><p role="status">Unfolding the map</p><div class="bar"><i></i></div>', root);
   }
-  /** The cover lays its floor and names what is being prepared (src/cover/panot.js); a page without it shows the text and the bar. */
+  /** The cover turns its O and names what is being prepared (src/cover/cover.js); a page without it shows the text and the bar. */
   progress(f, text) { if (self.FLOOR) return self.FLOOR.progress(f); this.loadEl.querySelector('i').style.width = (f * 100).toFixed(1) + '%'; if (text) this.loadEl.querySelector('p[role=status]').textContent = text; }
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.saved)); } catch {} }
   saveShots() { try { localStorage.setItem(KEY + '-shots', JSON.stringify(this.shots)); } catch { const k = Object.keys(this.shots); if (k.length > 4) { for (const q of k.slice(0, 4)) delete this.shots[q]; this.saveShots(); } } }
