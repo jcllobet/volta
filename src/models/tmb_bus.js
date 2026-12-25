@@ -12,6 +12,18 @@ const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
 export const LINES = [['H16', 'Pg. Zona Franca'], ['V15', "Vall d'Hebron"], ['V13', 'Av. Tibidabo'], ['D50', 'Paral·lel'], ['24', 'El Carmel'], ['59', 'Pl. Reina M. Cristina'], ['7', 'Fòrum'], ['H12', 'Besòs Verneda']];
 export const WR = .48;
 
+/** The lit signs of all buses: one picture with 24 rows, each with number and place for the front and the number alone for back and side. A bus shows the row in `v.row`; every light is a dot of 4 x 4. */
+export const LED = {
+  N: 24, W: 640, H: 80, rows: [], c: null, font: 'sans-serif', mat: null, dirty: false,
+  on(c, font, lines) { this.c = c; this.font = font; for (let i = 0; i < this.N; i++) this.draw(i, ...lines[i % lines.length]); },
+  draw(i, n, to) {
+    const { c, W, H } = this, y = i * H; if (!c) return; c.save(); c.beginPath(); c.rect(0, y, W, H); c.clip(); c.fillStyle = '#060606'; c.fillRect(0, y, W, H); const T = (t, x, px, w, al) => { c.font = `700 ${px}px ${this.font}`; c.textAlign = al; c.textBaseline = 'middle'; c.fillStyle = '#ffb13d'; let s = px; while (s > 26 && c.measureText(t).width > w) c.font = `700 ${s -= 3}px ${this.font}`; c.fillText(t, x, y + H / 2 + 3, w); };
+    const w = n ? 26 + n.length * 34 : 10; if (n) T(n, 8, 70, w - 14, 'left'); T(to, w, 52, 392 - w, 'left'); T(n, 520, 74, 210, 'center'); c.fillStyle = 'rgba(4,4,4,.5)'; for (let x = 0; x < W; x += 4) c.fillRect(x, y, 1, H); for (let q = 0; q < H; q += 4) c.fillRect(0, y + q, W, 1); c.restore(); this.dirty = true;
+  },
+  /** The row that says this; the one longest out of use is written anew. */
+  row(n, to) { to = to.replace(/<M>/g, 'M').trim(); const key = n + '|' + to; let i = this.rows.findIndex(r => r?.key === key); if (i < 0) { i = 0; for (let j = 0; j < this.N; j++) { if (!this.rows[j]) { i = j; break; } if (this.rows[j].t < this.rows[i].t) i = j; } this.rows[i] = { key }; this.draw(i, n, to); } this.rows[i].t = performance.now(); return i; },
+  tick(V) { const t = performance.now(); for (const v of V) if (v.row !== undefined && this.rows[v.row]) this.rows[v.row].t = t; if (this.dirty && this.mat) { this.dirty = false; this.mat.map.needsUpdate = true; } },
+};
 /** o: { key, L length, axles [z], doors [[z0, z1]] on the right, fold: [z0, z1] of the bellows, lines, led, skin(z, y, part, k) -> hex (part: 'low' | 'post' | 'top' | 'roof'), front, open: top deck without a roof, pods: [[z, length, height]], side(c, w, h) lettering } */
 export function bus(k, detail, o) {
   const { THREE } = k, far = detail > 0, V = (...p) => new THREE.Vector3(...p), W = 1.275, H = o.L / 2, RF = .5, RR = .26, A = W - RF, B = A + RF * Math.PI / 2, C = B + 2 * H - RF - RR, D = C + RR * Math.PI / 2, HALF = D + W - RR, LEN = HALF * 2, AR = .56;
@@ -54,10 +66,10 @@ export function bus(k, detail, o) {
   if (!inside.mat.userData.cabin) { inside.mat.userData.cabin = true; k.cabin(inside.mat, { half: [1.2, H - .2], decks: [[.36, 2.46, BELT, HEAD, .3]], split: 99, full: .46, driver: [-.68, .82, -H + 1.25] }); } inside.mat.map.wrapS = THREE.RepeatWrapping; inside.mat.emissive.set(0xfff0d8); extra.push(inside);
 
   // ---------- the lit signs: line and place in front, beside the first door and at the back. Each bus picks its own by the seed in its colour
-  const nl = o.lines.length, rowH = 1 / nl, sheet = (a, b, y0, y1, [x, w], off) => surf(cols(a, b), [y0, y1], 0xffffff, { off, uv: (u, y) => [x + (b - u) / (b - a) * w, (y - y0) / (y1 - y0)] }), up = far ? .05 : .016, box = o.open ? [2.62, 2.92] : [HEAD + .02, TOP - .28];
+  const sheet = (a, b, y0, y1, [x, w], off) => surf(cols(a, b), [y0, y1], 0xffffff, { off, uv: (u, y) => [x + (b - u) / (b - a) * w, (y - y0) / (y1 - y0)] }), up = far ? .05 : .016, box = o.open ? [2.62, 2.92] : [HEAD + .02, TOP - .28];
   if (!far) add('glass', patch(-1.12, 1.12, box[0] - .02, box[1] + .02, 0x07080a, .01)); const dz = o.doors[0][1] + .15;
   const sg = [sheet(-.84, .84, ...box, [0, .62], up), sheet(uR(dz + .05), uR(dz + 1.25), 2.12, 2.36, [0, .62], up + .012), sheet(uB(.5), uB(-.1), 2.12, 2.37, [.64, .36], up + .01)];
-  extra.push(pickRow(k.decal(k.merge(sg), 1024, 160 * nl, c => { c.fillStyle = '#060606'; c.fillRect(0, 0, 1024, 160 * nl); o.lines.forEach(([n, to], i) => { const y = i * 160 + 84, T = (t, x, px, w, al) => { c.font = `700 ${px}px ${k.FONT}`; c.textAlign = al; c.textBaseline = 'middle'; c.fillStyle = o.led ?? '#ffb13d'; c.fillText(t, x, y, w); }; T(n, 18, 142, n.length > 2 ? 206 : 150, 'left'); T(to, n.length > 2 ? 242 : 186, 88, n.length > 2 ? 380 : 436, 'left'); T(n, 838, 150, 340, 'center'); }); c.fillStyle = 'rgba(4,4,4,.42)'; for (let x = 0; x < 1024; x += 5) c.fillRect(x, 0, 1.4, 160 * nl); for (let y = 0; y < 160 * nl; y += 5) c.fillRect(0, y, 1024, 1.4); }, { key: o.key + '-lines', glow: 2.3, rough: .45 }), nl));
+  extra.push(pickRow(k.decal(k.merge(sg), LED.W, LED.H * LED.N, c => LED.on(c, k.FONT, o.lines), { key: 'bus-led', glow: 2.3, rough: .45 }), LED.N)); LED.mat = extra[extra.length - 1].mat;
   if (o.sides) extra.push(k.decal(k.merge(o.sides.flatMap(([side, a, b, y0, y1, r]) => { const f = side === 'right' ? [uR(a), uR(b)] : side === 'left' ? [uL(b), uL(a)] : side === 'back' ? [uB(b), uB(a)] : [a, b]; return surf(cols(...f), [y0, y1], 0xffffff, { off: far ? .035 : .018, uv: (u, y) => [(r[0] + (f[1] - u) / (f[1] - f[0]) * r[2]) / 2048, 1 - (r[1] + (1 - (y - y0) / (y1 - y0)) * r[3]) / 512] }); })), 2048, 512, c => { c.clearRect(0, 0, 2048, 512); o.art(c, k); }, { key: o.key + '-sides', clear: true, rough: .4, shiny: 1 }));
   if (!far) { const pl = [...on(k.card(.52, .111), 0, .47, .022), ...on(k.card(.52, .111), HALF, .8, .03)]; pl.forEach((g, b) => { const a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setX(i, (a.getX(i) * .9985 + .0007 + b) / 2); }); extra.push({ geo: k.merge(pl), mat: regPlates(k), tint: true }); add('matte', on(k.box(.54, .13, .02, BLACK), 0, .47, .01), on(k.box(.54, .13, .03, BLACK), HALF, .8, .012)); }
 
