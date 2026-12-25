@@ -33,10 +33,18 @@ Use them in places where every firm fits: "It happens to one customer in five hu
 - `src/play/interview/door.js` finds the wall of each company, `bells.js` hangs sign and bell on it (a post where there is no wall), `families.js` names the kinds of work, `src/play/map-work.js` is the list on the big map.
 - `LDN.A.door.jump(id)` sets her down beside a bell. Companies outside the city limits are left out.
 
+## Where a company sits
+
+- `companies.json`: `address` (street and number as the city writes them), `x z` (that house number in the city's own list), `floor`, `level`, `house`, `look`, `near: true` when only the pin was known and the nearest number stands for it, `out: true` for another town.
+- `python -I tools/addresses.py <carrerer.csv and direle.csv of Open Data BCN> <folder with one <id>.json per company>` places them. A file there: `{ id, address: { street, number, floor, cp, town, kind, source }, level, house }`. Then run `tools/firms.py <folder of looks>`: `{ id, photos, sure, look }`, the words of a look are in `docs/INTERVIEW.md`.
+- `src/buildings.js` notes every front door while it builds a house (`cell.doors`); the bell hangs beside the nearest one within 34 m. A house without a door gets a glass one.
+- `src/play/interview/place.js` makes up what nobody knows: storey, plate, kind of house, an office in the colour of the company. Always the same for the same company.
+- Offices seen on pictures: 34 companies. The pictures were only looked at.
+
 ## New jobs
 
 1. The adverts of a company go into `jobs` of `public/data/interviews/<id>.json`; without any, `jobs: []` and `open: [families]`. Only jobs in or round Barcelona, or remote from Spain; no "open applications".
 2. `uv run --with 'pillow>=12' python -I tools/firms.py` brings them into `companies.json` and takes the colour from the logo.
 3. `node tools/interviews.mjs` must end with 0 mistakes.
 
-State of the jobs: 25 December 2026. Facts that nobody could confirm: whether Inari, XRHealth and Harmonix have an office in Barcelona; the site of RawData; everything beyond one sentence about gamestry, Ukio, wipass, Danelfin, fregata space, buscoresi and Smart Point.
+State: 25 December 2026. Supersonik's address (Avinguda Diagonal 407) comes from a market report of Colliers (Q2 2026) and a job advert that says "offices on Diagonal"; its storey is made up. Without any confirmed address: Beau, MagicBell, Trackingplan, Flyboard, OmniSignal, Picker, Optimus Price, Tecfys. Not confirmed that they work in Barcelona: Inari, XRHealth, Harmonix.
