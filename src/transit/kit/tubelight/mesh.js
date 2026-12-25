@@ -27,6 +27,12 @@ export class Bag {
     f('y-', [[x, y, z], [X, y, z], [X, y, Z], [x, y, Z]], [0, -1, 0], [[x, z], [X, z], [X, Z], [x, Z]]); f('y+', [[x, Y, z], [X, Y, z], [X, Y, Z], [x, Y, Z]], [0, 1, 0], [[x, z], [X, z], [X, Z], [x, Z]]);
     f('z-', [[x, y, z], [X, y, z], [X, Y, z], [x, Y, z]], [0, 0, -1], [[y, x], [y, X], [Y, X], [Y, x]]); f('z+', [[x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]], [0, 0, 1], [[y, x], [y, X], [Y, X], [Y, x]]);
   }
+  /** Soft dark where two things meet, drawn over what is there: q as in quad; k how dark (0 to 1). Without `blob` it is darkest along the first edge and gone at the opposite one, with it darkest in the middle. */
+  shade(q, to, k = .5, blob = false) { const D = this.dark ||= new Bag(); D.f = this.f; D.quad(q, to, { y: k * 255, z: blob ? 1 : 0 }, blob ? [[-1, -1], [1, -1], [1, 1], [-1, 1]] : [[0, 0], [1, 0], [1, 1], [0, 1]]); }
+  /** Dark under a thing that stands on a floor of height y. */
+  under(x0, z0, x1, z1, y = 0, k = .55, more = .2) { this.shade([[x0 - more, y + .007, z0 - more], [x1 + more, y + .007, z0 - more], [x1 + more, y + .007, z1 + more], [x0 - more, y + .007, z1 + more]], [0, 1, 0], k, true); }
+  /** Dark along the foot and the head of a wall from a to b ([x, z]) that faces `to`, and on the floor before it. */
+  corner(a, b, y0, y1, to, k = .5) { const at = (p, y, d) => [p[0] + to[0] * d, y, p[1] + to[1] * d], N = [to[0], 0, to[1]], h = Math.min(.55, (y1 - y0) / 2); this.shade([at(a, y0 + .008, 0), at(b, y0 + .008, 0), at(b, y0 + .008, .6), at(a, y0 + .008, .6)], [0, 1, 0], k); this.shade([at(a, y0, .014), at(b, y0, .014), at(b, y0 + h, .014), at(a, y0 + h, .014)], N, k * .7); this.shade([at(a, y1, .014), at(b, y1, .014), at(b, y1 - h, .014), at(a, y1 - h, .014)], N, k * .8); }
   /** A box of size [w, h, l] about its middle, turned by yaw. */
   turned(c, [w, h, l], yaw, o = {}) {
     const s = Math.sin(yaw), k = Math.cos(yaw), P = (x, y, z) => [c[0] + x * k + z * s, c[1] + y, c[2] - x * s + z * k], X = w / 2, Y = h / 2, Z = l / 2, d = (x, z) => [x * k + z * s, 0, -x * s + z * k];
@@ -61,3 +67,6 @@ export class Bag {
     const m = new THREE.Mesh(g, material); m.name = name; m.matrixAutoUpdate = false; this.p = this.n = this.t = this.u = this.k = this.i = null; return m;
   }
 }
+
+/** A sign of the sheet on a wall: middle [x, y, z], w by h, facing `to`; right is the way its lettering runs. */
+export const board = (B, at, id, [x, y, z], w, h, to, right, o = {}) => { const r = at[id], [a, b] = [w / 2, h / 2], up = o.up || [0, 1, 0], P = (i, j) => [x + right[0] * i * a + up[0] * j * b, y + right[1] * i * a + up[1] * j * b, z + right[2] * i * a + up[2] * j * b]; B.quad([P(-1, -1), P(1, -1), P(1, 1), P(-1, 1)], to, { k: K.SIGN, gl: .6, ...o }, [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]); };

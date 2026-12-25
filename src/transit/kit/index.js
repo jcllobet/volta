@@ -22,7 +22,13 @@ export async function build(id, below) {
   await net(); const facts = await fetch(`./data/transit/stations/${id}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   if (own === 'whole') S = station(id, file.frame(facts, below), facts); else { file?.facts?.(facts, K); S = await plan(id, facts, below, file); }
   S.station = T.stations.get(id);
-  await file?.add?.(K, S); S.start ??= S.world(0, 0, 0); return S;
+  await file?.add?.(K, S); if (file?.beside) await beside(S, below, file.beside(facts)); S.start ??= S.world(0, 0, 0); return S;
+}
+
+/** The other lines of a station that builds one of them itself: made by the kit from their facts, and joined to it, so that one floor carries both. `skip`: the doors that are not theirs. */
+async function beside(S, below, { facts, skip }) {
+  const Q = await plan(S.id, facts, below, { before: (K, Q) => { Q.skip = new Set(skip); } }); S.group.updateMatrixWorld(true); Q.group.updateMatrixWorld(true); S.group.attach(Q.group); Q.group.updateMatrix(); const own = Q.floors, f = Q.frame; Q.world = (x, y, z, yaw = 0) => { const [X, Z] = own.out(x, z); return { x: X, z: Z, y: y + (f.y || 0), yaw: yaw + (f.yaw || 0) }; }; S.floors.join(own); Q.floors = S.floors; Object.defineProperty(Q, 'live', { get: () => S.live, set() {} });
+  for (const [z, L] of Q.zones) S.zones.set(z, [...S.zones.get(z) || [], ...L]); for (const k of ['ticks', 'mouths', 'readers', 'seats', 'lifts', 'screens']) S[k].push(...Q[k]); const old = S.dispose, too = Q.dispose; S.dispose = () => { too?.(); old?.(); };
 }
 
 /** A station nobody has surveyed yet: plain platforms along its tracks, so that one can get off there (TRAINS). Lines that share a track share the platform. */

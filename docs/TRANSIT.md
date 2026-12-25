@@ -23,7 +23,7 @@ From the GTFS files of TMB, AMB and FGC and from OpenStreetMap; packed as the ot
 - No frame may take more than .3 ms for this. No drawing here, and no three.js: it runs in tests and in a worker.
 
 ## Two worlds: `src/transit/below.js`
-Under the street a second scene, `below.scene`, stands in **true height** (metres above the sea) and in the same x and z. Materials there are `aloof` (`docs/LAND.md`). While the eye is under the ground only this scene is drawn, with the same renderer and `Finish`: the street costs nothing then, and 60 frames hold. On open tracks and viaducts the train is drawn in the street's scene.
+Under the street a second scene, `below.scene`, stands in **true height** (metres above the sea) and in the same x and z. Materials there are `aloof` (`docs/LAND.md`). While the eye is under the ground only this scene is drawn, with the same renderer and `Finish`: the street costs nothing then, and 60 frames hold. On open tracks and viaducts the trains stay in this scene too, and `src/transit/country.js` lays the land, the sky and the light of the hour round them.
 - `below.enter(entrance)`, `below.leave(entrance)`, `below.on`, `below.need(stationId)` (loads and builds beside the game, resolves when it can be walked), `below.drop(id)`. At most three stations and the tunnels between them stand at once.
 - No black screen, no loading screen: she walks down real steps from the pavement, and light and sound change on the way.
 
@@ -54,6 +54,15 @@ Listed in `special/list.js`: `whole` builds everything itself, `more` adds to wh
 - Zones: `S.floors.in('p0')` before a room and its floors, `S.floors.link(a, b)` for each doorway. Names begin with p (platform), h (hall), e (way to the street); a passage from hall to platform is h0s0. Only rooms at most three doors away are drawn, and walls count only in the zone she is in.
 - See it: `below.enter({ station: '<id>' })`. `kit/testhall.js` is a small one to copy from, `tools/transit/core.mjs` drives her through it.
 
+## Buses: `src/transit/buses.js`, `busride.js`, `bus/`
+- `ways.json`, made by `tools/ways.py`: the way of every line as a chain of our own streets. It names streets by number, so run it again whenever `streets.json` or the timetable is made anew.
+- `G.buses.v`: every bus about. `v.run` its trip, `v.route` its way, `v.late` seconds behind the timetable (less than nothing: early), `v.at` the stop it stands at, `v.open` its doors. The traffic drives them; buses of chance no longer exist. A bus beyond our streets follows the line of the timetable by itself (`rails`).
+- Who is over 55 s off is put right only where `hid()` says that nobody sees it: behind the eye, or beyond 225 m. No bus leaves a stop before its time, unless somebody waits behind it.
+- After a jump of the clock of 45 s or more all buses are set down anew; the one she is in drives on, its trip moved by the same time.
+- Within 44 m a bus gets an inside (`bus/real.js`, at most three). Its glass is the painted one of the far bus and clears between 35 and 15 m (`veil` in `src/models/tmb_bus.js`), so that nobody sees the change.
+- Aboard, she is no obstacle for the traffic, her bus is never dropped, and one that stands in a knot of cars squeezes out of it after 12 s.
+- Tests: `node tools/transit/buses.mjs drive | look | stops | inside | ride | far | kinds | edge | perf`.
+
 ## The card: `src/transit/card.js`
 A T-mobilitat card in her hand. `await tap(reader)`: the hand lifts the card to the reader, one beep, green light, glass opens. No money, no balance, no way to fail. TMB: in only; the way out opens by itself. FGC: in and out. Bus: the reader beside the driver. `emit('tap', { op, station | line })`.
 
@@ -82,7 +91,7 @@ The survey writes the facts (`work/transit/facts/<id>.json`), the kit builds fro
 |---|---|
 | CORE | `src/transit/{index,below,floor,card,entrance,doors,lifts,riders,echo}.js`, `src/transit/kit/`, movement in `src/play/foot.js` |
 | TIME | `tools/transit*.py`, `tools/transit-check.mjs`, `public/data/transit/`, `src/transit/{clock,timetable,live,live-air}.js`, `src/play/day.js`, the line on the map |
-| TRAINS | `src/transit/{trains,tunnel,ride}.js`, `src/transit/stock/` |
+| TRAINS | `src/transit/{trains,tunnel,ride,aboard,say,country}.js`, `src/transit/stock/` (`docs/TRAINS.md`) |
 | BUSES | `src/transit/{buses,busride}.js`, `src/transit/bus/`, buses in `src/traffic.js`, `src/models/parada_bus.js` |
 | WALK | how a walk begins and ends (`src/play/walk.js`, the menu, the first screen), `src/play/edge.js` (the city's edge), `src/play/spawn.js`, `src/play/trip.js` and `src/transit/journey.js` (go there by metro) |
 

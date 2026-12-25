@@ -1,6 +1,6 @@
 // What stands round the two openings in the pavement, from the first look at the square: polished red-brown granite with a white frieze and iron bars, panes of green glass in steel at the corner of Jonqueres, the maps and the red signs.
 import * as THREE from 'three';
-import { aloof, H } from '../../../land.js'; import { Bag } from './mesh.js'; import { FRAME, WELLS } from './plan.js'; import { text, rect, lozenge, tmb } from './signs.js';
+import { aloof, H } from '../../../land.js'; import { Bag } from '../../kit/tubelight/mesh.js'; import { FRAME, WELLS } from './plan.js'; import { text, rect, lozenge, tmb } from './signs.js';
 
 const RUST = { c: 0x5a352d, gl: 0 }, PALE = { c: 0xc9c3b7, gl: 0 }, IRON = { c: 0x6a655d, gl: 0 }, STEEL = { c: 0x8f8d88, gl: 0 }, CASE = { c: 0x4d5a57, gl: 0 }, DEEP = { c: 0x171513, gl: 0 };
 const range = (a, b, d) => { const r = []; for (let v = a; v < b - 1e-6; v += d) r.push(v); return r; }, DOWN = -.6;
