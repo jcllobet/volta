@@ -45,7 +45,7 @@ export class BikeLoss {
   shoo() { const p = this.eye; this.eye = null; if (p && !p.gone && p !== this.A?.p) this.F.street.bodies.free(p, true); }
 
   // ---- the theft
-  steal(head = 0) {
+  steal(head = 14) { // so many metres away when she hears of it
     const L = this.left, F = this.F, id = this.eye && !this.eye.gone ? this.eye.id : ANYBODY[Math.floor(this.dice() * ANYBODY.length)]; const p = this.eye && !this.eye.gone && this.eye.id === id ? this.eye : null; this.eye = null; this.state = 'stolen'; this.at = 0; L.away = true; L.wall = null; L.roll = 0; L.how = 'drop';
     const A = this.A = { id, p: null, x: L.x, z: L.z, yaw: L.yaw, v: 0, mode: 'ride', way: this.route(L.x, L.z), i: 1, off: 1.3, hideAt: 65 + this.dice() * 35, wait: 0 }; if (p) this.board(p); for (let d = 0; d < head; d += .5) this.ride(.5 / RIDE, true); this.said = 0;
     this.say('stolen', { id, after: +this.t.toFixed(0) }); this.gone('bike'); emit('bikestolen', { id, x: A.x, z: A.z }); F.sound.ping(330, .5, .08, 'sawtooth'); F.sound.ping(262, .7, .08, 'sawtooth', .2); F.ui.toast('Your bike is moving', 'You are not on it. Run! Press J to let the police do it.', '', 6000);
@@ -54,7 +54,7 @@ export class BikeLoss {
   /** What the map may know: the place itself, or, while the thief hides, only about where. */
   shown() { const A = this.A; return A.mode === 'hide' ? [A.x + A.fx, A.z + A.fz] : [A.x, A.z]; }
   /** A way through the streets, away from her, some 700 m long. */
-  route(x, z) { const F = this.F, S = F.s, p = F.pos, [x0, z0, x1, z1] = F.game.bounds; let best = null, bs = -1e9; for (let i = 0; i < 9; i++) { const a = this.dice() * 6.283, r = 420 + this.dice() * 260, tx = clamp(x + Math.sin(a) * r, x0 + 60, x1 - 60), tz = clamp(z - Math.cos(a) * r, z0 + 60, z1 - 60), w = F.game.path(x, z, tx, tz); if (!w || w.len < 150) continue; const q = w.pts[Math.min(w.pts.length - 1, 4)], sc = Math.min(120, Math.hypot(q[0] - p.x, q[1] - p.z)) - Math.abs(w.len - 650) * .1 + this.dice() * 25; if (sc > bs) { bs = sc; best = w.pts; } } return best || [[x, z], [x + 40, z]]; }
+  route(x, z) { const F = this.F, S = F.s, p = F.pos, [x0, z0, x1, z1] = F.game.bounds; let best = null, bs = -1e9; for (let i = 0; i < 12; i++) { const a = this.dice() * 6.283, r = 420 + this.dice() * 260, tx = clamp(x + Math.sin(a) * r, x0 + 60, x1 - 60), tz = clamp(z - Math.cos(a) * r, z0 + 60, z1 - 60), w = F.game.path(x, z, tx, tz); if (!w || w.len < 150) continue; let near = 1e9, gone = 0; for (let k = 0; k < w.pts.length - 1 && gone < 110; k++) { const [ax, az] = w.pts[k], [bx, bz] = w.pts[k + 1], l = Math.hypot(bx - ax, bz - az); for (let m = 0; m < l; m += 6) near = Math.min(near, Math.hypot(ax + (bx - ax) * m / l - p.x, az + (bz - az) * m / l - p.z) - (gone + m) * .55); gone += l; } /* the first streets must lead away from her, not past her */ const sc = near * 3 - Math.abs(w.len - 650) * .1 + this.dice() * 25; if (sc > bs) { bs = sc; best = w.pts; } } return best || [[x, z], [x + 40, z]]; }
   board(p) { const A = this.A, F = this.F, D = F.street.bodies; if (!p) return; A.p = p; A.id = p.id; D.held.delete(p); if (p.g) D.drop(p); p.has = []; p.team = null; p.mode = 'walk'; p.spot = null; D.lead(p, 900, () => {}); this.seat(p, A.mode === 'ride'); }
   seat(p, on) { p.sit = on ? 1.0 : 0; p.s0.stoop = on ? .3 : 0; p.s0.pedal = on ? 0 : undefined; p.L = p.R = p.s0.L = p.s0.R = on ? 'bars' : null; }
   /** Is there a body to see? Only near her; further off the thief is a point on the map. */

@@ -6,7 +6,7 @@ const pic = n => p.screenshot({ path: path.join(out, n + '.jpg'), type: 'jpeg', 
 /** Runs f in the page with the world held still; it steps the world itself. */
 const run = (f, a) => p.evaluate(f, a), step = (sec, keys = {}) => p.evaluate(([sec, keys]) => { const L = LDN; for (const k in L.K) L.K[k] = false; Object.assign(L.K, keys); L.step(sec, 1 / 60); for (const k in L.K) L.K[k] = false; L.step(1 / 60, 1 / 60); }, [sec, keys]);
 const show = async n => { await p.evaluate(async () => { LDN.hold(false); for (let i = 0; i < 2; i++) await new Promise(r => requestAnimationFrame(r)); LDN.hold(true); }); await pic(n); };
-const place = (lat, lon, yaw) => p.evaluate(async ([a, b, c]) => { const L = LDN; if (L.foot.active) L.foot.back(); L.hold(true); L.ui.saved.time = 'noon'; L.A.weather(); L.go(a, b, c); L.step(2, 1 / 30); await new Promise(r => setTimeout(r, 1200)); }, [lat, lon, yaw]);
+const place = (lat, lon, yaw) => p.evaluate(async ([a, b, c]) => { const L = LDN; delete L.foot.watch; document.getElementById('ui').style.display = ''; if (L.foot.active) L.foot.back(); L.hold(true); L.ui.saved.time = 'noon'; L.A.weather(); L.go(a, b, c); L.step(2, 1 / 30); await new Promise(r => setTimeout(r, 1200)); }, [lat, lon, yaw]);
 const act = k => p.evaluate(k => LDN.act(k), k), say = (f, a) => p.evaluate(f, a), results = {};
 const RUNS = {
   async moves() {
@@ -25,4 +25,7 @@ RUNS.side = async () => {
 };
 const { WAYS } = await import('./foot-ways.mjs').catch(() => ({ WAYS: {} })); Object.assign(RUNS, WAYS);
 for (const [n, f] of Object.entries(RUNS)) { if (want.length && !want.includes(n)) continue; try { results[n] = await f({ p, run, step, show, place, act, say }); console.log(T(), n, JSON.stringify(results[n])); } catch (e) { console.log(n, 'FAILED', e.message.slice(0, 500)); } }
-fs.writeFileSync(path.join(out, 'foot.json'), JSON.stringify(results, null, 1)); console.log('errors', [...new Set(g.errors)].slice(0, 8)); await Promise.race([g.close(), new Promise(r => setTimeout(r, 3000))]); s.close(); process.exit();
+// what each way must end with
+const MUST = { moves: r => !r.active, docked: r => r.meterStood && r.nerve === 10 && !r.active, dropped: r => r.nerve === -5 && !r.active && r.meter > 5 && !r.bill, caught: r => r.events.includes('bikeback tackle') && r.theft.after.after >= 20 && !r.theft.seen && !r.active, found: r => r.events.includes('bikeback found') && !r.active, reported: r => r.bill?.how === 'report' && r.bill.total < 20 && r.hired, nothing: r => r.bill?.total === 1630.02, more: r => r.watched.still === 'left' && r.miss.act === 'fall' && r.wall && r.map.onFoot && r.map.bikeStays && r.interview.during === 'left' };
+let bad = 0; for (const n in MUST) if (!want.length || want.includes(n)) { let ok = false; try { ok = !!MUST[n](results[n]); } catch {} if (!ok) bad++; console.log(ok ? 'good' : 'BAD ', n); }
+fs.writeFileSync(path.join(out, 'foot.json'), JSON.stringify(results, null, 1)); console.log('errors', [...new Set(g.errors)].slice(0, 8)); await Promise.race([g.close(), new Promise(r => setTimeout(r, 3000))]); s.close(); process.exit(bad ? 1 : 0);
