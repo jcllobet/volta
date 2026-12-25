@@ -7,8 +7,9 @@ import { MASK, IN_TOWN } from '../cells.js';
 import { Grid } from '../streets.js';
 import { L } from '../light/chunks.js';
 import { owns } from '../land.js';
+import { woodUniforms, WOODS_GROUND, WOOD_TREE } from './woods.js';
 import { mat, depthMat, load, G, FAR, WOOD, LIGHT, NOISE, TINT } from './mat.js';
-const VIEWS = 8, PX = phone ? 128 : 256, COLS = 16, ROWS = 12, SHADE = 178; // pictures per tree, their size, the sheet; how far trees still throw a shadow
+const AHEAD = new THREE.Vector3(), VIEWS = 8, PX = phone ? 128 : 256, COLS = 16, ROWS = 12, SHADE = 178; // pictures per tree, their size, the sheet; how far trees still throw a shadow
 
 const view = (geo, [s, n]) => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g.setDrawRange(s, n); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox; return g; };
 export class Copies { // one InstancedMesh with a tint, a reach and a wind phase for each copy
@@ -35,14 +36,17 @@ const bakeMat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE
   fragmentShader: `precision highp sampler2DArray; in vec2 vU, vB; in vec3 vN, vP; in vec4 vT; flat in float vK; out vec4 o; uniform float mode; uniform sampler2D tLeaf, tTilt; uniform sampler2DArray tBark;
     void main() { vec3 c = vT.rgb, n = normalize(vN); if (vK < .5) { vec4 t = texture(tLeaf, vU); vec3 fn = normalize(cross(dFdx(vP), dFdy(vP))); if (t.a * smoothstep(.0, .3, abs(fn.z)) < .4) discard; c *= t.rgb; vec3 k = texture(tTilt, vU).rgb; n = normalize(n + vec3(k.x * 2. - 1., 0., k.y * 2. - 1.) * .5); } else if (vK < 6.5) c *= texture(tBark, vec3(vB, vK - 1.)).rgb;
       o = mode < .5 ? vec4(sqrt(clamp(c, 0., 1.)), 1.) : vec4(n * .5 + .5, max(vT.a, .06)); }` });
-const farMat = owns(new THREE.MeshStandardMaterial({ roughness: 1, alphaToCoverage: true, side: THREE.DoubleSide })); farMat.name = 'green-far';
+/** wood: the trees are read out of the bytes of woods.js by the graphics card, a square of uGrid.z trees a side round uGrid.xy, instead of coming as attributes. */
+const uGrid = { value: new THREE.Vector4(0, 0, 1, 0) }, uKinds = { value: Array.from({ length: 16 }, () => new THREE.Vector4(1, 1, 1, 0)) };
+const pictureMat = wood => { const farMat = owns(new THREE.MeshStandardMaterial({ roughness: 1, alphaToCoverage: true, side: THREE.DoubleSide })); farMat.name = wood ? 'green-wood-far' : 'green-far';
 farMat.onBeforeCompile = s => {
-  Object.assign(s.uniforms, pic, { uEye: G.uEye, uNight: U.uNight, uWet: U.uWet, tReady: MASK });
+  if (wood) Object.assign(s.uniforms, woodUniforms, { uGrid, uKinds }); Object.assign(s.uniforms, pic, { uEye: G.uEye, uNight: U.uNight, uWet: U.uWet, tReady: MASK });
   s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-    attribute vec4 aP, aQ; attribute vec3 aR; uniform vec4 uEye; uniform vec3 uSun; varying vec2 vA, vA2; varying float vMix, vFade, vTint, vYaw; varying vec3 vSide; ${IN_TOWN}`)
+    ${wood ? `vec4 aP, aQ; vec3 aR; uniform highp vec4 uGrid; uniform vec4 uKinds[16]; ${WOODS_GROUND} ${WOOD_TREE}` : 'attribute vec4 aP, aQ; attribute vec3 aR;'} uniform vec4 uEye; uniform vec3 uSun; varying vec2 vA, vA2; varying float vMix, vFade, vTint, vYaw; varying vec3 vSide; ${IN_TOWN}`)
     .replace('#include <begin_vertex>', `
+      ${wood ? `{ int side = int(uGrid.z); ivec2 e = ivec2(uGrid.xy) + ivec2(gl_InstanceID % side, gl_InstanceID / side); highp vec2 at; float h, r, c; uint k = woodTree(e, at, h, r, c); if (k == 0u) { gl_Position = vec4(2., 2., 2., 1.); return; } vec4 K = uKinds[int(k) * 2 + int(fract(c * 7.31) * 2.)]; /* height, crown, size, row */ aP = vec4(at.x, .07, at.y, mod(c * 57., 6.283)); aQ = vec4(r / K.y * .97, h / K.x, K.w, c); aR = vec3(K.z, K.y, 2.); }` : ''}
       float landOwn = abs(aR.z - 1.) < .5 ? 0. : landAt(aP.xz); /* those beyond the map know their true height */ vec2 to = cameraPosition.xz - aP.xz; float d = distance(uEye.xy, aP.xz), flat_ = length(to), up = cameraPosition.y - landOwn - aP.y - aQ.y * aR.x * .4; vec2 dir = to / max(flat_, .01); bool top = up > flat_ * .95;
-      vFade = uEye.w > .5 ? 1. - aR.z : aR.z > 1.5 ? smoothstep(${WOOD.b.toFixed(1)}, ${(WOOD.b + 8).toFixed(1)}, d) * (1. - smoothstep(${(WOOD.c - 30).toFixed(1)}, ${WOOD.c.toFixed(1)}, d)) : aR.z > .5 ? smoothstep(24., 40., d) : smoothstep(${(FAR.b - 6).toFixed(1)}, ${FAR.b.toFixed(1)}, d); vYaw = aP.w; vTint = aQ.w;
+      vFade = uEye.w > .5 ? (aR.z > 1.5 ? 1. : 1. - aR.z) : aR.z > 1.5 ? smoothstep(${WOOD.b.toFixed(1)}, ${(WOOD.b + 8).toFixed(1)}, d) : aR.z > .5 ? smoothstep(24., 40., d) : smoothstep(${(FAR.b - 6).toFixed(1)}, ${FAR.b.toFixed(1)}, d); ${wood ? 'vFade *= 1. - smoothstep(.8, 1., distance(aP.xz, (uGrid.xy + uGrid.z * .5) * uWoods.w + uWoods.xy) / (uGrid.z * .5 * uWoods.w));' : ''} vYaw = aP.w; vTint = aQ.w;
       vec3 transformed; vec2 c = position.xy; float w = aR.x * aQ.x, h = aR.x * aQ.y, a = atan(dir.x, dir.y) + aP.w, k = mod(a / 6.2831853 * ${VIEWS.toFixed(1)}, ${VIEWS.toFixed(1)}), f0 = floor(k), row = aQ.z * ${(VIEWS + 1).toFixed(1)};
       vec2 q = vec2(c.x + .5, c.y); if (top) { f0 = ${VIEWS.toFixed(1)}; vec2 r = vec2(c.x, c.y - .5) * aR.x; float cs = cos(aP.w), sn = sin(aP.w); r *= vec2(aQ.x, aQ.x); transformed = aP.xyz + vec3(cs * r.x + sn * r.y, h * .55, sn * r.x - cs * r.y); vMix = 0.; } else { transformed = aP.xyz + vec3(dir.y * c.x * w, (c.y - .02) * h, -dir.x * c.x * w); vMix = smoothstep(.3, .7, fract(k)); }
       if (vFade <= 0. || d > 2600. || abs(aR.z - 1.) < .5 && inTown(aP.xz)) transformed = vec3(0., -900., 0.);
@@ -55,7 +59,8 @@ farMat.onBeforeCompile = s => {
     .replace('#include <alphatest_fragment>', '').replace('#include <normal_fragment_begin>', 'vec3 wn = normalize(gN.xyz * 2. - 1.); { float cs = cos(vYaw), sn = sin(vYaw); wn = vec3(cs * wn.x - sn * wn.z, wn.y, sn * wn.x + cs * wn.z); } vec3 normal = normalize((viewMatrix * vec4(wn, 0.)).xyz), nonPerturbedNormal = normal; float faceDirection = 1.;')
     .replace('#include <lights_physical_fragment>', '').replace('#include <lights_fragment_begin>', `float leafy = gLeafy; // trunks and limbs do not glow, and stand in the shade of the crown
       reflectedLight.directDiffuse = greenLight(diffuseColor.rgb * mix(.3, .64, clamp(gN.a * 1.1, 0., 1.)) * mix(.8, 1., leafy), normal, normalize(vViewPosition), .36 * leafy, gN.a, 0., -vViewPosition, normal);`).replace('#include <lights_fragment_maps>', '').replace('#include <lights_fragment_end>', '').replace('#include <aomap_fragment>', '');
-}; farMat.customProgramCacheKey = () => 'green-far';
+}; farMat.customProgramCacheKey = () => farMat.name; return farMat; };
+const farMat = pictureMat(false), woodMat = pictureMat(true);
 
 export class Forest {
   constructor(scene) { this.scene = scene; this.kinds = []; this.by = new Map(); this.grid = new Grid(48); this.last = null; const seed = this.pictures([[0, -900, 0, 0]], [[0, 0, 0, 0]], [[1, 1, 0]]); seed.visible = false; scene.add(seed); /* so that its shader is made while loading */ }
@@ -94,8 +99,13 @@ export class Forest {
     const W = this.woods; if (!W?.by) return; for (const k of this.stands) { k.near.begin(); k.mid.begin(); }
     if (!high) { for (const o of W.near(x, z, WOOD.b + 11)) { const k = o.kind.stand; if (!(o.d < WOOD.a + 3 && k.near.add(o, 2, 0))) k.mid.add(o, 2, 0); } for (const o of W.bushes(x, z, 36)) { const k = o.kind; if (!(o.d < 15 && k.near.add(o, 0, k.o.see))) k.mid.add(o, 0, k.o.see); } }
     for (const k of this.stands) { k.near.end(); k.mid.end(); }
-    const p = this.stood ??= this.pictures(Array.from({ length: 3600 }, () => [0, -900, 0, 0]), Array.from({ length: 3600 }, () => [0, 0, 0, 0]), Array.from({ length: 3600 }, () => [1, 1, 2])); if (!p.parent) { p.frustumCulled = false; p.name = 'green:wood pictures'; this.scene.add(p); } p.visible = !high; if (high || this.stoodAt && Math.hypot(this.stoodAt[0] - x, this.stoodAt[1] - z) < 12) return; this.stoodAt = [x, z];
-    const { aP, aQ, aR } = p.geometry.attributes; let n = 0; for (const o of W.near(x, z, WOOD.c + 12)) { if (o.d < WOOD.b - 12) continue; if (n >= 3600) break; const k = o.kind; aP.setXYZW(n, o.x, o.y, o.z, o.yaw); aQ.setXYZW(n, o.sx, o.sy, k.row, o.tint); aR.setXYZ(n, k.size ?? 20, k.geo.userData.crown?.r ?? 4, 2); n++; } p.geometry.instanceCount = n; for (const a of [aP, aQ, aR]) a.needsUpdate = true;
+    const p = this.stood ??= (() => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 0; const m = new THREE.Mesh(g, woodMat); m.name = 'green:wood pictures'; m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 1; this.scene.add(m); return m; })();
+    for (const [k, L] of Object.entries(W.by)) for (let v = 0; v < 2; v++) { const K = L[v % L.length], u = K.geo.userData; uKinds.value[k * 2 + v].set(u.h, u.crown?.r ?? 3, K.size ?? 20, K.row); }
+  }
+  /** Where the pictures of the wood stand: round the rider, or from the air round the spot looked at. Called once a frame with the camera. */
+  spread(cam, high) {
+    const p = this.stood, w = woodUniforms.uWoods.value; if (!p) return; let x = cam.position.x, z = cam.position.z, n = 2 * Math.ceil(WOOD.c / w.w); if (high) { const y = cam.position.y, d = cam.getWorldDirection(AHEAD), l = Math.hypot(d.x, d.z), go = clamp(d.y < -.05 ? y / -d.y * l : 1e4, 0, 420); n = y > 1100 ? 0 : 230; x += d.x / (l || 1) * go; z += d.z / (l || 1) * go; }
+    if (!G.uFull.value) n >>= 1; uGrid.value.set(Math.floor((x - w.x) / w.w - n / 2), Math.floor((z - w.y) / w.w - n / 2), n || 1, 0); p.geometry.instanceCount = n * n; p.visible = n > 0;
   }
   /** Says what the trees of the woods look like: kind of woods.js -> kinds of this forest. */
   dress(by, scrub) { this.stands = [...new Set(Object.values(by).flat())].map(k => k.stand = new Stand(this.scene, k)); this.woods.dress(by, scrub); }

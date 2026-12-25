@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url'; import { open } from './chrome.mjs';
 const ROOT = path.resolve(process.env.ROOT_OF || '.'), { serve } = await import(pathToFileURL(path.join(ROOT, 'tools/serve.mjs')));
 export const VIEWS = {
-  vallvidrera: ['Carretera de Sarrià a Vallvidrera', .5], vallvidrera2: ['Carretera de Vallvidrera a Barcelona', .5], aigues: ['Carretera de les Aigües', .5], aigues2: ['Carretera de les Aigües', .3], cliff: ['Carretera de Miramar', .5], montjuic: ['Avinguda de Miramar', .5], castle: ['Carretera de Montjuïc', .5], guell: ['Carretera del Carmel', .5], arrabassada: ['Carretera d\'Horta a Cerdanyola', .5],
+  vallvidrera: ['Carretera de Sarrià a Vallvidrera', .5], vallvidrera2: ['Carretera de Vallvidrera a Barcelona', .5], aigues: ['Carretera de les Aigües', .8], aigues2: ['Carretera de les Aigües', .3], cliff: ['Carretera de Miramar', .5], montjuic: ['Avinguda de Miramar', .5], castle: ['Carretera de Montjuïc', .5], guell: ['Carretera del Carmel', .5], arrabassada: ['Carretera d\'Horta a Cerdanyola', .5],
   collserola150: [41.4085, 2.1105, 150, 330, -.35], collserola600: [41.4000, 2.1200, 600, 330, -.4], tibidabo: [41.4185, 2.1290, 60, 340, -.1], montjuic150: [41.3625, 2.1690, 150, 330, -.4], montjuic600: [41.3560, 2.1720, 600, 330, -.55], cliff150: [41.3585, 2.1720, 90, 300, -.15], guell150: [41.4110, 2.1530, 150, 340, -.4], rovira: [41.4160, 2.1560, 120, 60, -.35], laberint: [41.4360, 2.1450, 150, 330, -.4], down: [41.4180, 2.1080, 250, 0, -1.55], downm: [41.3640, 2.1650, 250, 0, -1.55], city: [41.3600, 2.1900, 1500, 325, -.35],
 };
 const [tag = 'x', ...want] = process.argv.slice(2), out = path.join('work/woods/look', tag); fs.mkdirSync(out, { recursive: true });

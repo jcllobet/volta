@@ -26,20 +26,30 @@ vec4 groundKind(uint g) { return g == 1u ? vec4(1., 0., 0., 0.) : g == 2u ? vec4
 vec4 groundOf(highp vec2 p) { highp vec2 q = (p - uWoods.xy) * uWoods.z - .5; ivec2 c = ivec2(floor(q)); vec2 f = q - vec2(c); f = f * f * (3. - 2. * f); return mix(mix(groundKind(woodAt(c).b), groundKind(woodAt(c + ivec2(1, 0)).b), f.x), mix(groundKind(woodAt(c + ivec2(0, 1)).b), groundKind(woodAt(c + 1).b), f.x), f.y); }
 #endif
 `;
-const CANOPY = /* glsl */`${WOODS_GROUND}
+/** woodTree(square, place, height, radius, chance): the tree of one square, exactly as treesNear() below reads it. Returns its kind, 0 for none. */
+export const WOOD_TREE = /* glsl */`
+#ifndef WOOD_TREE
+#define WOOD_TREE
+float woodHash(ivec2 e) { uint h = uint(e.x) * 374761393u + uint(e.y) * 668265263u; h = (h ^ (h >> 13u)) * 1274126177u; return float((h ^ (h >> 16u)) >> 8u) / 16777216.; }
+float crownOf(uint k, float h) { vec3 t = ${CROWN.slice(1).map((c, i) => (i < CROWN.length - 2 ? `k == ${i + 1}u ? ` : '') + `vec3(${c.map(v => v.toFixed(2))})`).join(' : ')}; return min(t.z, t.x + t.y * h); }
+uint woodTree(ivec2 e, out highp vec2 at, out float h, out float r, out float c) { uvec4 v = woodAt(e); uint k = v.g & 7u; h = float(v.r) * .125; if (v.r == 0u) k = 0u; r = crownOf(k, h); c = woodHash(e); at = uWoods.xy + (vec2(e) + (vec2(float((v.g >> 3u) & 3u), float((v.g >> 5u) & 3u)) + .5) * .25) * uWoods.w; return k; }
+#endif
+`;
+const CANOPY = /* glsl */`${WOODS_GROUND} ${WOOD_TREE}
 struct Crown { float y; vec2 d; float r; float h; float kind; float seed; };
 float wh(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float wn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(wh(i), wh(i + vec2(1., 0.)), f.x), mix(wh(i + vec2(0., 1.)), wh(i + 1.), f.x), f.y); }
+float w3(vec3 p) { float i = floor(p.y), f = p.y - i; return mix(wn(p.xz + i * 17.3), wn(p.xz + (i + 1.) * 17.3), f * f * (3. - 2. * f)); } // the same on a steep side as on top
 Crown crown(highp vec2 p) { // the highest crown over p. Its outline is ragged: the place is shaken a little first
   p += (vec2(wn(p * .42), wn(p.yx * .42 + 19.)) - .5) * 1.7; Crown b; b.y = 0.; b.d = vec2(0.); b.r = 1.; b.h = 1.; b.kind = 0.; b.seed = 0.; highp vec2 q = (p - uWoods.xy) * uWoods.z; ivec2 c = ivec2(floor(q)); vec2 f = (q - vec2(c)) * uWoods.w;
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { ivec2 e = c + ivec2(i, j); uvec4 v = woodAt(e); if (v.b == 0u) continue; uint k = v.g & 7u; vec2 o = f - vec2(i, j) * uWoods.w;
-    if (k > 0u) { vec3 t = k == 1u ? vec3(1.6, .17, 4.1) : k == 2u ? vec3(1.7, .2, 4.2) : k == 3u ? vec3(1.7, .2, 4.4) : k == 4u ? vec3(.75, .03, 1.2) : k == 5u ? vec3(1.6, .14, 2.8) : vec3(1.7, .16, 3.); float h = float(v.r) * .125, r = min(t.z, t.x + t.y * h); vec2 d = o - (vec2(float((v.g >> 3u) & 3u), float((v.g >> 5u) & 3u)) + .5) * 1.25; float g = dot(d, d) / (r * r), y = h * (1. - .5 * g); if (g < 1. && y > b.y) { b.y = y; b.d = d; b.r = r; b.h = h; b.kind = float(k); b.seed = wh(vec2(e)); } }
-    uint thick = v.a >> 4u; float u = float(v.a & 15u) * .25; if (v.b < 3u && thick > 4u && u > .4) { float s = wh(vec2(e) + 71.); vec2 d = o - vec2(1.6 + 1.8 * s, 1.6 + 1.8 * fract(s * 37.)); float r = 2.3 + 1.1 * fract(s * 91.), g = dot(d, d) / (r * r), y = (u + .5) * (1. - .6 * g); if (g < 1. && y > b.y) { b.y = y; b.d = d; b.r = r; b.h = u + .5; b.kind = 7.; b.seed = s; } } }
+    if (k > 0u) { float h = float(v.r) * .125, r = crownOf(k, h); vec2 d = o - (vec2(float((v.g >> 3u) & 3u), float((v.g >> 5u) & 3u)) + .5) * 1.25; float g = dot(d, d) / (r * r), y = h * (1. - .5 * g); if (g < 1. && y > b.y) { b.y = y; b.d = d; b.r = r; b.h = h; b.kind = float(k); b.seed = woodHash(e); } }
+    uint thick = v.a >> 4u; float u = float(v.a & 15u) * .25; if (v.b < 3u && thick > 2u && u > .4) { float s = wh(vec2(e) + 71.); vec2 d = o - vec2(1.6 + 1.8 * s, 1.6 + 1.8 * fract(s * 37.)); float r = 2.6 + 1.5 * fract(s * 91.), g = dot(d, d) / (r * r), y = (u + .5) * (1. - .6 * g); if (g < 1. && y > b.y) { b.y = y; b.d = d; b.r = r; b.h = u + .5; b.kind = 7.; b.seed = s; } } }
   return b; }`;
 const NEAR = [WOOD.b - 8, WOOD.b + 16]; // the canopy rises between these distances from the rider
 const VPARS = `attribute vec4 aW; uniform vec4 uEye; varying float vTop; ${CANOPY}`, VPOS = /* glsl */`
   highp vec2 wp = aW.xy + position.xz * aW.z; float landOwn = landAt(wp); Crown wc = crown(wp); float rise = uEye.w > .5 ? 1. : smoothstep(${NEAR[0].toFixed(1)}, ${NEAR[1].toFixed(1)}, distance(uEye.xy, wp)); float wy = wc.y * rise;
-  vec3 transformed = vec3(wp.x, wy < .3 ? -2.5 : wy, wp.y); transformed.y -= position.y * (3. + aW.z * .25); vTop = wy;`;
+  vec3 transformed = vec3(wp.x, wy < .3 ? -2.5 : wy, wp.y); if (wy >= .3) transformed.y *= mix(1., .84, smoothstep(700., 450., distance(cameraPosition.xz, wp))); transformed.y -= position.y * (3. + aW.z * .25); vTop = wy; /* under the pictures the skin lies lower: it is the shade between the crowns */`;
 
 const canopyMat = owns(new THREE.MeshStandardMaterial({ roughness: 1 })); canopyMat.name = 'green-canopy';
 canopyMat.onBeforeCompile = s => {
@@ -48,14 +58,14 @@ canopyMat.onBeforeCompile = s => {
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying highp vec3 vP; varying float vTop; uniform float uNight, uWet; ${CANOPY} ${NOISE} ${TINT} vec3 wN; float wSky; vec3 S3(float r, float g, float b) { return pow(vec3(r, g, b) / 255., vec3(2.2)); }`).replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + LIGHT)
     .replace('#include <map_fragment>', /* glsl */`
       float px = max(length(dFdx(vP.xz)), length(dFdy(vP.xz))), near = smoothstep(5., 1.2, px); Crown c = crown(vP.xz); if (c.kind < .5) { if (px < 2.5 || vP.y < .5) discard; c.kind = 7.; c.h = 2.; }
-      float g = clamp(dot(c.d, c.d) / (c.r * c.r), 0., 1.), n1 = wn(vP.xz * 1.15 + vP.y * .9), n2 = wn(vP.zx * 2.7 - vP.y * 2.1), leaf = mix(.5, n1 * .6 + n2 * .4, smoothstep(1.6, .3, px)), hue = wn(vP.xz / 47.), seed = fract(c.seed * 61.7);
-      vec3 a = c.kind < 1.5 ? mix(S3(86., 95., 56.), S3(104., 109., 66.), hue) : c.kind < 2.5 ? mix(S3(56., 68., 37.), S3(68., 80., 42.), hue) : c.kind < 3.5 ? S3(78., 100., 44.) : c.kind < 4.5 ? S3(44., 60., 36.) : c.kind < 5.5 ? S3(118., 122., 94.) : c.kind < 6.5 ? S3(78., 90., 44.) : mix(S3(78., 82., 46.), S3(108., 100., 62.), seed);
-      float e = .55; vec2 lump = vec2(wn((vP.xz + vec2(e, 0.)) * .95 + vP.y * .7) - wn((vP.xz - vec2(e, 0.)) * .95 + vP.y * .7), wn((vP.xz + vec2(0., e)) * .95 + vP.y * .7) - wn((vP.xz - vec2(0., e)) * .95 + vP.y * .7)) * smoothstep(2.4, .5, px);
+      float g = clamp(dot(c.d, c.d) / (c.r * c.r), 0., 1.), n1 = w3(vP * 1.05), n2 = w3(vP.zyx * 2.6), leaf = mix(.5, n1 * .6 + n2 * .4, smoothstep(1.6, .3, px)), hue = wn(vP.xz / 47.), seed = fract(c.seed * 61.7);
+      vec3 a = c.kind < 1.5 ? mix(S3(82., 90., 58.), S3(98., 102., 68.), hue) : c.kind < 2.5 ? mix(S3(58., 68., 42.), S3(68., 78., 48.), hue) : c.kind < 3.5 ? S3(76., 94., 50.) : c.kind < 4.5 ? S3(46., 60., 40.) : c.kind < 5.5 ? S3(112., 116., 94.) : c.kind < 6.5 ? S3(76., 86., 48.) : mix(S3(72., 76., 48.), S3(96., 90., 60.), seed);
+      float e = .5; vec3 lp = vP * .95; vec2 lump = vec2(w3(lp + vec3(e, 0., 0.)) - n1, w3(lp + vec3(0., 0., e)) - n1) * smoothstep(2.4, .5, px);
       wN = normalize(vec3(c.d.x / c.r * 1.25 - lump.x * 1.5, .62 + .4 * (1. - g), c.d.y / c.r * 1.25 - lump.y * 1.5)); wN = normalize(mix(vec3(0., 1., 0.), wN, mix(.55, 1., near)));
       float deep = clamp(vP.y / max(c.h, .5), 0., 1.); wSky = mix(.62, smoothstep(.25, 1., deep) * (.45 + .75 * leaf) * (1. - .35 * g), mix(.35, 1., near)); // light tops, dark gaps
-      diffuseColor = vec4(a * mix(vec3(1.), treeTint(c.seed), .85) * (.55 + .9 * leaf) * mix(1., .82, uWet), 1.);`)
+      diffuseColor = vec4(a * mix(vec3(1.), treeTint(c.seed), .6) * (.3 + .85 * leaf) * mix(1., .82, uWet), 1.);`)
     .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize((viewMatrix * vec4(wN, 0.)).xyz), nonPerturbedNormal = normal; float faceDirection = 1.;')
-    .replace('#include <lights_physical_fragment>', '').replace('#include <lights_fragment_begin>', 'reflectedLight.directDiffuse = greenLight(diffuseColor.rgb, normal, normalize(vViewPosition), .3, clamp(wSky, 0., 1.), 0., -vViewPosition, normal); if (uHz.x > 0.) reflectedLight.directDiffuse *= mix(1., hzCloud(cameraPosition.xz + (vec4(-vViewPosition, 0.) * viewMatrix).xz), .8);').replace('#include <lights_fragment_maps>', '').replace('#include <lights_fragment_end>', '').replace('#include <aomap_fragment>', '');
+    .replace('#include <lights_physical_fragment>', '').replace('#include <lights_fragment_begin>', 'reflectedLight.directDiffuse = greenLight(diffuseColor.rgb, normal, normalize(vViewPosition), .3, clamp(wSky, 0., 1.), 0., -vViewPosition, normal); if (uHz.x > 0.) reflectedLight.directDiffuse *= mix(1., hzCloud(cameraPosition.xz + (vec4(-vViewPosition, 0.) * viewMatrix).xz), .8);').replace('#include <lights_fragment_maps>', '').replace('#include <lights_fragment_end>', '').replace('#include <aomap_fragment>', '').replace('#include <opaque_fragment>', 'gl_FragColor = vec4(outgoingLight, .9);'); // alpha: a note to light/finish.js, no mirror here
 }; canopyMat.customProgramCacheKey = () => 'green-canopy';
 const canopyDepth = owns(new THREE.MeshDepthMaterial()); canopyDepth.onBeforeCompile = s => { Object.assign(s.uniforms, woodUniforms, { uEye: G.uEye }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VPARS).replace('#include <begin_vertex>', VPOS + ' transformed.y *= .86;'); }; canopyDepth.customProgramCacheKey = () => 'green-canopy-depth';
 
@@ -86,7 +96,7 @@ export class Canopy {
   /** Which squares hold anything at all, from 64 m up. */
   index() { const { a, nx, nz, x0, z0, step } = D; this.has = SIZES.map(s => ({ s, w: Math.ceil(nx * step / s), h: Math.ceil(nz * step / s) })); for (const l of this.has) l.a = new Uint8Array(l.w * l.h); const L = this.has[0]; for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k += 4) if (a[k] || a[k + 2] && a[k + 2] < 3 && a[k + 3] > 79) L.a[Math.floor((j + .5) * step / L.s) * L.w + Math.floor((i + .5) * step / L.s)] = 1; for (let q = 1; q < SIZES.length; q++) { const u = this.has[q - 1], v = this.has[q]; for (let j = 0; j < u.h; j++) for (let i = 0; i < u.w; i++) if (u.a[j * u.w + i]) v.a[(j >> 1) * v.w + (i >> 1)] = 1; } }
   update(cam, high) {
-    if (!D) return; if (!this.has) this.index(); const near = [], far = [], y = cam.position.y + under(cam), X = cam.position.x, Z = cam.position.z, reach = high ? Math.min(2600, cam.position.y * 1.6) : 190, y0 = cam.position.y; cam.position.y = y; cam.updateMatrixWorld(); this.mx.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.fr.setFromProjectionMatrix(this.mx); cam.position.y = y0; cam.updateMatrixWorld();
+    if (!D) return; this.forest?.spread(cam, high); if (!this.has) this.index(); const near = [], far = [], y = cam.position.y + under(cam), X = cam.position.x, Z = cam.position.z, reach = high ? Math.min(2600, cam.position.y * 1.6) : 190, y0 = cam.position.y; cam.position.y = y; cam.updateMatrixWorld(); this.mx.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.fr.setFromProjectionMatrix(this.mx); cam.position.y = y0; cam.updateMatrixWorld();
     const go = (q, i, j) => { const l = this.has[q]; if (i >= l.w || j >= l.h || !l.a[j * l.w + i]) return; const s = l.s, x = D.x0 + (i + .5) * s, z = D.z0 + (j + .5) * s, dx = Math.max(0, Math.abs(X - x) - s / 2), dz = Math.max(0, Math.abs(Z - z) - s / 2), g = H(x, z), dy = Math.max(0, y - g - 15), d = Math.hypot(dx, dz, dy); this.sp.center.set(x, g + 8, z); this.sp.radius = s * .78 + 16; const close = Math.hypot(dx, dz) < reach, seen = this.fr.intersectsSphere(this.sp); if (!seen && !close) return; if (q && d < s * 1.15) { for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) go(q - 1, i * 2 + a, j * 2 + b); return; } (close ? near : far).push([x - s / 2, z - s / 2, s, d]); };
     const T = this.has.at(-1); for (let j = 0; j < T.h; j++) for (let i = 0; i < T.w; i++) go(SIZES.length - 1, i, j); near.sort((a, b) => a[3] - b[3]); far.sort((a, b) => a[3] - b[3]); const A = this.I.array; let n = 0; for (const L of [near, far]) for (const q of L) if (n < MAX) A.set(q, n++ * 4); this.shade = Math.min(near.length, MAX); this.n = n; this.I.clearUpdateRanges(); this.I.addUpdateRange(0, n * 4); this.I.needsUpdate = true; this.g.instanceCount = n; this.m.visible = n > 0;
   }
@@ -96,7 +106,7 @@ export class Canopy {
 export class Woods {
   constructor(forest, streets, scene) { this.f = forest; this.s = streets; this.canopy = new Canopy(scene); this.scene = scene; }
   /** by: kind -> list of {kind, tall, wide}: what a tree of that kind looks like. */
-  dress(by, scrub) { this.by = by; this.scrub = scrub; }
+  dress(by, scrub) { this.canopy.forest = this.f; this.by = by; this.scrub = scrub; }
   /** One tree as the forest draws it. */
   tree(x, z, h, k, c) { const L = this.by[k], K = L[Math.floor(c * 7.31 % 1 * L.length)], u = K.geo.userData, sy = h / u.h, sx = crownOf(k, h) / (u.crown?.r ?? 3) * .97; return { x, z, y: KERB - .05, yaw: c * 57 % 6.283, sx, sy, tint: c, phase: c * 13 % 1, kind: K }; }
   near(x, z, r) { const L = []; treesNear(x, z, r, (X, Z, h, k, c) => { const o = this.tree(X, Z, h, k, c); o.d = Math.hypot(X - x, Z - z); L.push(o); }); return L.sort((a, b) => a.d - b.d); }
