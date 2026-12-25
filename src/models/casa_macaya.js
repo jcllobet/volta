@@ -6,7 +6,7 @@ const A = Math.atan2(-.703, .711), OX = -11.75, OZ = 10.65;
 const PLOT = [[-3.6, 18.7], [-19.9, 2.6], [-12.7, -4.7], [-11.5, -3.5], [-4.9, -10], [-6.2, -11.2], [-1.5, -16], [5, -9.6], [6.9, -11.6], [11.6, -6.9], [9.6, -5], [18.1, 3.5], [12.6, 7.4], [9.8, 4.6], [7.6, 6.9], [9.9, 9.2], [7.5, 10.9], [5.6, 8.9], [2.2, 12.2], [3.6, 13.6]];
 export const meta = {
   id: 'casa_macaya', name: 'Casa Macaya',
-  about: 'Beside the door a stone cyclist rides by: the architect came by bicycle when he was building the Casa Amatller at the same time.',
+  about: 'Look beside the door: among the carved leaves and flowers a cyclist in stone has been pedalling since about 1901.',
   kind: 'landmark',
   at: [41.39993, 2.16955],
   covers: [PLOT],
