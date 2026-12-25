@@ -2,7 +2,7 @@
 import { breath } from '../../kit/shape.js'; import { hang } from '../../kit/signs.js';
 /** o by the name of the hall, or one for all under '*': { beams: { f, every, h, w }, piers: { f, w, d, lintel }, columns: { f, r, at: [[u, v], ...], collar }, frieze: [draw, y, h, glow], globes, spots, more(k, d, fin) }. u and v run 0..1 across the hall and along it, from the gates' side of the platforms outwards. */
 export const dressing = O => async (S, h, d) => {
-  const o = { ...O['*'], ...O[h.id] }, { way, x0, x1, Lh, y, hh, light, X, ports, far, dw } = d, fin = f => S.finishes.add(f), at = (u, v) => [x0 + (x1 - x0) * u, -Lh * v], F = S.floors;
+  const o = { ...O['*'], ...O[h.id] }, { way, x0, x1, Lh, y, hh, light, X, ports, far, dw } = d, fin = f => S.finishes.add(f === 'steelcol' ? { kind: 'metal', color: '#a7aaab', gloss: .7 } : f), at = (u, v) => [x0 + (x1 - x0) * u, -Lh * v], F = S.floors;
   await S.room(light, k => k.along(way, () => {
     if (o.beams) { const { f, every = 1.7, h: b = .3, w = .14 } = o.beams, id = fin(f); for (let z = -every / 2; z > -Lh; z -= every) k.box(x0, y + hh - b, z - w / 2, x1, y + hh, z + w / 2, id, 'YxX'); }
     if (o.piers) { const { f, w = .55, d: e = .32, lintel } = o.piers, id = fin(f), li = lintel && fin(lintel); X.forEach((x, i) => { const r = ports[i].w; for (const s of [-1, 1]) { const a = x + s * r, b = Math.max(x0, Math.min(x1, a + s * w)); if (Math.abs(b - a) > .08) k.box(Math.min(a, b), y, -e, Math.max(a, b), y + hh, 0, id, 'yYZ'); } if (li) k.box(x - r, y + 2.36, -e, x + r, y + hh, 0, li, 'YxXZ'); }); }
