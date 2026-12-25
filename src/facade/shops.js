@@ -12,7 +12,7 @@ const ANY = { shelves: ['books shop books', 'store goods veg', 'wine goods wine'
 const LETTERS = { old: [0, 0, 1, 2, 3, 3, 4, 4, 2, 0], plain: [1, 1, 5, 6, 6, 1, 0, 7, 2, 1] };
 /** Everything about one shop that its name and kind do not say, in one number for the record: room + 16 middle + 128 display + 4096 lettering. s.rooms: what its trade calls for. */
 export function look(s, f, i) {
-  const r = k => hash(f.seed + i * 53, 900 + k), L = s.rooms ? s.rooms.split('|') : ANY[s.sells] || ANY.shelves, [a, b, c] = L[Math.floor(r(1) * L.length)].split(' '), dark = (s.paint >> 16 & 255) + (s.paint >> 8 & 255) * 2 + (s.paint & 255) < 480; let y = LETTERS[r(2) < .4 ? 'old' : 'plain'][Math.floor(r(3) * 10)]; if (!dark && (y === 4 || y > 5)) y = 3;
+  const r = k => hash(f.seed + i * 53, 900 + k), L = s.rooms ? s.rooms.split('|') : ANY[s.sells] || ANY.shelves, [a, b, c] = L[Math.floor(r(1) * L.length)].split(' '), dark = (s.paint >> 16 & 255) + (s.paint >> 8 & 255) * 2 + (s.paint & 255) < 480; let y = LETTERS[r(2) < .4 ? 'old' : 'plain'][Math.floor(r(3) * 10)]; y = s.sty ?? y; if (!dark && (y === 4 || y === 7 || y === 5)) y = s.sty === undefined ? 3 : 1;
   return ROOM[a] + 16 * MID[b] + 128 * SHOW[c] + 4096 * y;
 }
 export const letters = l => Math.floor(l / 4096);

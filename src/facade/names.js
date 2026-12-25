@@ -4,12 +4,15 @@
 import * as THREE from 'three';
 import { hash, clamp } from '../data.js';
 import { SIGN } from '../textures.js';
+import { CHAIN, chain, chainOf, loadBrands } from './brands.js';
+import { tradeOf } from './trades.js';
 
 const N = SIGN.cols * SIGN.rows;
 /** What each kind of business shows: what it sells, and pictures from the sheet of shops.js (room, furniture, display) to choose from. A kind that is missing here is left to the style. */
 const KIND = {
   bar: ['cafe', 'bar bar none|bar bar table|cafe cafe table|cafe bar none'], restaurant: ['cafe', 'rest rest table|rest rest none|lounge rest table'], bakery: ['cafe', 'bakery cafe bake|bakery shop bake'], pharmacy: ['shelves', 'store goods none|salon goods none|wine goods none'], clothes: ['clothes', 'clothes cloth cloth|clothes cloth dress|clothes shop dress|clothes shop bags|clothes shop shoes'],
   supermarket: ['shelves', 'store goods veg|store goods none|store goods veg'], hairdresser: ['shelves', 'salon empty none|salon shop none'], bank: ['office', 'lobby office none'], hotel: ['office', 'lounge office none|lobby office none'], bookshop: ['shelves', 'books shop books|study shop books'], optician: ['shelves', 'salon shop frames|gallery shop frames'], phone: ['shelves', 'store shop media|gallery shop media'], office: ['office', 'lobby office cards|lobby office none|salon office none'],
+  cafe: ['cafe', 'cafe cafe table|cafe cafe none|bakery cafe bake'], gym: ['office', 'lobby empty none'], tobacco: ['shelves', 'store goods none'],
   // finer kinds, for the made-up names only
   greens: ['shelves', 'store goods veg'], fish: ['shelves', 'store goods fish'], meat: ['shelves', 'store goods meat|store goods cheese'], wine: ['shelves', 'wine goods wine'], tools: ['shelves', 'store goods tools|store empty tools'], flowers: ['shelves', 'gallery empty flowers'], shoes: ['clothes', 'clothes shop shoes'], gifts: ['shelves', 'study shop antiques|gallery shop frames|wool shop media'], wool: ['shelves', 'wool shop dress'], laundry: ['shelves', 'store empty none|salon empty none'],
 };
@@ -21,7 +24,7 @@ const made = (s, t) => { const [n, kind] = MADE[Math.floor(hash(s, 6 + t * 97) *
 // ---------- the businesses of the map
 const BIZ = 32, biz = { ready: true, n: 0, grid: new Map(), used: null, X: null, Z: null, K: null, name: null };
 /** Fetches the businesses. The game asks only when the map is Barcelona's, so that nothing is missed when the file is not there. */
-export async function loadNames(url = './data/shopnames.json') { biz.ready = false; try { const r = await fetch(url); if (!r.ok) throw new Error(r.status); useNames(await r.json()); } catch (e) { console.warn('Shops keep made-up names:', e.message); } biz.ready = true; }
+export async function loadNames(url = './data/shopnames.json') { biz.ready = false; await loadBrands(); try { const r = await fetch(url); if (!r.ok) throw new Error(r.status); useNames(await r.json()); } catch (e) { console.warn('Shops keep made-up names:', e.message); } biz.ready = true; }
 export function useNames(d) { const n = biz.n = d.name.length; biz.X = Float32Array.from(d.x, v => v / 10); biz.Z = Float32Array.from(d.z, v => v / 10); biz.K = d.kind.map(k => d.kinds?.[k] ?? 'other'); biz.name = d.name; biz.used = new Uint8Array(n); biz.grid.clear(); for (let i = 0; i < n; i++) { const k = Math.floor(biz.X[i] / BIZ) * 8192 + Math.floor(biz.Z[i] / BIZ); if (!biz.grid.has(k)) biz.grid.set(k, []); biz.grid.get(k).push(i); } }
 export const namesReady = () => biz.ready;
 const round = (x, z, r, fn) => { if (!biz.n) return; for (let i = Math.floor((x - r) / BIZ); i <= Math.floor((x + r) / BIZ); i++) for (let j = Math.floor((z - r) / BIZ); j <= Math.floor((z + r) / BIZ); j++) for (const b of biz.grid.get(i * 8192 + j) || []) fn(b); };
@@ -44,10 +47,14 @@ function place(u) { // a shop of the same name shares its place; else the place 
 /** The name over shop i of a front, as its number on the sheet. Asked once per front while loading, then remembered, so near and far agree. p.named: what the map calls the house itself. */
 export function sign(f, i = 0) {
   let m = UNITS.get(f.plot); if (!m) UNITS.set(f.plot, m = new Map()); const key = `${i} ${f.pts[0].toFixed(1)} ${f.pts[1].toFixed(1)}`; if (m.has(key)) return m.get(key).slot; const X = clamp((i + .5) * 6, Math.min(1, f.W / 2), Math.max(f.W - 1, f.W / 2)); let u;
-  if (f.plot.named && !i && !m.size) u = { name: f.plot.named, kind: f.plot.use === 'pub' ? 'bar' : 'other' }; else { const b = real(f, X); if (b >= 0) { u = { name: biz.name[b], kind: biz.K[b] }; stats.real++; } }
+  if (f.plot.named && !i && !m.size) u = { name: f.plot.named, kind: f.plot.use === 'pub' ? 'bar' : 'other' }; else { const b = real(f, X); if (b >= 0) { u = { name: biz.name[b], kind: biz.K[b], real: true }; stats.real++; } }
   f.at(X, O); const { x, z } = O; if (!u) for (let t = 0; t < 12; t++) { u = made(f.seed + i * 131, t); const r = / /.test(u.name) ? 300 : 90; if (!(called.get(u.name) || []).some(v => Math.hypot(v.x - x, v.z - z) < r)) break; } // no made-up name comes twice within sight
-  u.x = x; u.z = z; m.set(key, place(u)); return u.slot;
+  u.x = x; u.z = z; const t = u.kind === 'other' && f.plot.named ? null : tradeOf(u.name, u.kind), c = t?.id === 'emblem' ? -1 : chainOf(u.name, hash(f.seed, 641 + i)); if (c >= 0) { u.slot = c; u.kind = chain(c).kind; } else { u.trade = t; place(u); } /* a chain has its own letters and needs no place on the sheet */ m.set(key, u); return u.slot;
 }
+/** The shop with this number on this plot: { name, kind, trade, x, z }. */
+export const unit = (p, slot) => { for (const u of UNITS.get(p)?.values() || []) if (u.slot === slot) return u; };
+/** What a kind of business sells and shows: { sells, rooms } or undefined. */
+export const goods = kind => { const k = KIND[kind]; return k && { sells: k[0], rooms: k[1] }; };
 /** What the shop with this number on this plot sells and shows: { sells, rooms } or undefined if the style may choose. */
 export function trade(p, slot) { for (const u of UNITS.get(p)?.values() || []) if (u.slot === slot) { const k = KIND[u.kind]; return k && { sells: k[0], rooms: k[1] }; } }
 /** The name over unit i of a front whose layout is L. */

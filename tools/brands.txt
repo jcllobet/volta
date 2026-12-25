@@ -241,3 +241,10 @@ Casa Gracia | =casa gracia | - g:Casa_Gràcia | hotel | p 2b2b2b ffffff | 2b2b2b
 Torrons Vicens | torrons vicens | - k:Torrons_Vicens | bakery | p 5a1f1a f2dfb0 | 5a1f1a | bakery shop bake |
 Natura Bissé | natura bisse | ? d:NATURA_BISSÉ | pharmacy | l efe7da 1a1a1a | 2a2622 | salon goods none |
 Naturhouse | natur house, naturhouse | ? S:NaturHouse | pharmacy | b ffffff 00833e | 00833e | store goods none |
+# Trades whose board says the same everywhere. "Name~2" is another look of the same; the seed of the shop picks one. x1: the cross that is lit
+Tabacs | ~tabacs, ~tabac, ~estanc, ~estanco, ~expenedoria | - S:TABACS | tobacco | b 5a1a1c ffd200 | 4a2412 | store goods none|store shop cards | k5a1a1c
+Tabacs~2 | - | - S:TABACS | tobacco | p 4a2412 ffd200 | 4a2412 | store goods none|store shop cards | k4a2412
+Farmàcia | ~farmacia, ~farmacies | - S:FARMÀCIA | pharmacy | l e8eaea 00843d | b9bdbf | store goods none|salon goods none | x1
+Farmàcia~2 | - | - S:FARMÀCIA | pharmacy | b 00843d ffffff | 8d9295 | store goods none|salon goods none | x1
+Farmàcia~3 | - | - g:FARMÀCIA | pharmacy | l 2a2c2b ffffff | 2a2c2b | store goods none|salon goods none | x1
+Farmàcia~4 | - | - t:Farmàcia | pharmacy | p 5b4030 e9d6a4 | 5b4030 | store goods none|salon goods none | x1 s70
