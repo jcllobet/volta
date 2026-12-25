@@ -14,17 +14,17 @@ export const meta = {
 // what aW.z says: 0 sail, 1 block, 2 pale metal with a line of light, 3 grey bands, 4 milky glass frames, 5 the letter, 6 lattice of the roof, 7 solar panels, 8 pool, 9 dark recess
 const GLASS = /* glsl */`
 float vh(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-// lines w wide at a, a + P, ... as one pixel of width f sees them: an exact mean, so they thin out with distance and never crawl
+// lines w wide at a, a + P, ... as a spot of width f (two pixels) sees them: an exact mean, so they thin out with distance and never crawl
 float rule(float x, float P, float a, float w, float f) { x += w * .5 - a; vec2 e = vec2(x + f * .5, x - f * .5), I = floor(e / P) * w + min(mod(e, P), w); return clamp((I.x - I.y) / f, 0., 1.); }
 vec3 vSky(vec3 d, float ro) { vec3 c = textureLod(envMap, normalize(vec3(d.x, max(d.y, .015), d.z)), roughnessToMip(ro)).rgb * envMapIntensity; return max(mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1.35), 0.); }
 vec3 vMirror(vec3 R, float ro, vec3 amb) { // the sky of the hour; under the horizon the sea, and towards the town a low line of houses
-  vec2 h = normalize(R.xz + 1e-5); float town = smoothstep(.25, .75, dot(h, vec2(-.64, -.77))), soft = .012 + ro * .5 + fwidth(R.y), az = atan(h.x, h.y) * 40.; vec3 sky = vSky(R, ro);
+  vec2 h = normalize(R.xz + 1e-5); float town = smoothstep(.25, .75, dot(h, vec2(-.64, -.77))), soft = .034 + ro * .5, az = atan(h.x, h.y) * 40.; vec3 sky = vSky(R, ro);
   float fr = pow(1. - min(abs(R.y), 1.), 5.); vec3 sea = mix(vec3(.018, .075, .095) * amb * 1.6, vSky(vec3(R.x, abs(R.y) + .04, R.z), .25), .03 + .8 * fr) , land = (amb * .8 + lSunC * max(-dot(h, normalize(lSun.xz + 1e-5)), 0.) * .26) * vec3(.36, .335, .30) + vec3(1., .66, .34) * uNight * .035;
-  float roofs = .03 + .022 * mix(.5, vh(vec2(floor(az), 3.)), smoothstep(1., .3, fwidth(az))); sky = mix(sky, land, town * smoothstep(roofs + soft, roofs - soft, R.y)); return mix(sky, mix(sea, land, town), smoothstep(soft, -soft, R.y)); }
+  float roofs = .03 + .022 * (.5 + .25 * sin(az * 1.7) + .25 * sin(az * 4.1 + 1.)); sky = mix(sky, land, town * smoothstep(roofs + soft, roofs - soft, R.y)); return mix(sky, mix(sea, land, town), smoothstep(soft, -soft, R.y)); }
 vec3 vL; // the light that falls on the face, worked out once
 vec3 vLit(vec3 al) { return al * vL; }
 vec3 velaLight(vec3 n, vec3 V) {
-  vL = textureLod(envMap, n, ENVMAP_MAX_LOD).rgb * envMapIntensity + lSunC * max(dot(n, lSun.xyz), 0.) * .3183; float kind = floor(aV.z + .5); vec2 p = aV.xy, f = max(vec2(length(vec2(dFdx(p.x), dFdy(p.x))), length(vec2(dFdx(p.y), dFdy(p.y)))) * 1.15, 1e-4); vec3 up = textureLod(envMap, vec3(0., 1., 0.), ENVMAP_MAX_LOD).rgb * envMapIntensity, led = vec3(.40, .33, 1.) * smoothstep(.25, .9, uNight);
+  vL = textureLod(envMap, n, ENVMAP_MAX_LOD).rgb * envMapIntensity + lSunC * max(dot(n, lSun.xyz), 0.) * .3183; float kind = floor(aV.z + .5); vec2 p = aV.xy, f = max(vec2(length(vec2(dFdx(p.x), dFdy(p.x))), length(vec2(dFdx(p.y), dFdy(p.y)))) * 1.9, 1e-4); vec3 up = textureLod(envMap, vec3(0., 1., 0.), ENVMAP_MAX_LOD).rgb * envMapIntensity, led = vec3(.40, .33, 1.) * smoothstep(.25, .9, uNight);
   if (kind > 1.5 && kind < 5.5 && kind != 4.) { if (kind < 2.5) { float j = rule(p.x, 1.3, 0., .035, f.x); return vLit(vec3(.375, .375, .365) * (1. - .45 * j)) + vMirror(reflect(-V, n), .5, up) * .10 + led * 2.6 * exp(-pow((p.y - .5) * 3.2, 2.)); }
     if (kind < 3.5) return vLit(vec3(.27, .275, .28) * (1. - .5 * rule(p.x, 1.6, 0., .03, f.x))); return vLit(vec3(.9)) * 1.25 + up * .3 + vec3(.72, .8, 1.) * smoothstep(.25, .9, uNight) * 1.5; }
   if (kind > 8.5) return vLit(vec3(.07, .072, .075)) + vec3(1., .7, .42) * uNight * .03;
@@ -36,12 +36,12 @@ vec3 velaLight(vec3 n, vec3 V) {
   // ---- the curtain wall: rooms of 3.95 m, two narrow panes and a wide one; floors of 3.5 m, two tall rows and a low one in front of the slab
   float M = 3.95, H = 3.5; if (kind == 4.) { M = 2.7; H = 3.5; } vec2 room = vec2(floor(p.x / M), floor(p.y / H)), q = p - room * vec2(M, H); float c = kind == 4. ? step(1.35, q.x) : step(1.15, q.x) + step(2.3, q.x), r = step(1.36, q.y) + step(2.72, q.y);
   float ln = 1. - (1. - rule(p.x, M, 0., .05, f.x) - rule(p.x, M, kind == 4. ? 1.35 : 1.15, .05, f.x) - (kind == 4. ? 0. : rule(p.x, M, 2.3, .05, f.x))) * (1. - rule(p.y, H, 0., .055, f.y) - rule(p.y, H, 1.36, .055, f.y) - rule(p.y, H, 2.72, .055, f.y));
-  float px = max(f.x, f.y), k = smoothstep(1.05, .35, px), kr = smoothstep(4., 1.6, px); vec2 id = room * 3. + vec2(c, r) + aV.w * 31., lo = vec2(c > 1.5 ? (q.x - 2.3) / 1.65 : fract(q.x / 1.15), r > 1.5 ? (q.y - 2.72) / .78 : fract(q.y / 1.36)) - .5; vec2 h = vec2(vh(id), vh(id + 57.)) - .5; float h3 = vh(id + 113.) - .5, a = vh(room + aV.w * 17.), b = vh(room + 91. + aV.w * 17.);
-  vec3 m = normalize(n + (T * (h.x * .024 + lo.x * .008) + B * (h.y * .013 + lo.y * .006)) * k), R = reflect(-V, m); nv = max(dot(m, V), 0.); F = .40 + .60 * pow(1. - nv, 4.);
-  vec3 tint = kind == 1. ? vec3(.86, 1., 1.02) : vec3(.88, .98, 1.06); vec3 mir = vMirror(R, .015, up) * tint * (1. + h3 * .16 * k);
+  float px = max(f.x, f.y) * .6, k = smoothstep(1.05, .35, px), kt = k * mix(.22, 1., smoothstep(.24, .05, px)), kr = smoothstep(4., 1.6, px); vec2 id = room * 3. + vec2(c, r) + aV.w * 31., lo = vec2(c > 1.5 ? (q.x - 2.3) / 1.65 : fract(q.x / 1.15), r > 1.5 ? (q.y - 2.72) / .78 : fract(q.y / 1.36)) - .5; vec2 h = vec2(vh(id), vh(id + 57.)) - .5; float h3 = vh(id + 113.) - .5, a = vh(room + aV.w * 17.), b = vh(room + 91. + aV.w * 17.);
+  vec3 m = normalize(n + (T * (h.x * .024 + lo.x * .008) + B * (h.y * .006 + lo.y * .003)) * kt), R = reflect(-V, m); nv = max(dot(m, V), 0.); F = .40 + .60 * pow(1. - nv, 4.);
+  vec3 tint = kind == 1. ? vec3(.86, 1., 1.02) : vec3(.88, .98, 1.06); vec3 mir = vMirror(R, .015, up) * tint * (1. + h3 * .16 * kt);
   float s = max(dot(R, lSun.xyz), 0.), g = 1. - s; mir += lSunC * step(0., dot(n, lSun.xyz)) * (exp(-g * 5200.) * 26. * (1. + h3) + exp(-g * 420.) * .55 + exp(-g * 24.) * .26 + exp(-g * 6.) * .06); // the sun itself, and its glow in the salt on the panes
-  float wall = step(1.5, r), open_ = mix(.42, b, kr), cur = mix(.3, step(.45, a) * step(abs(q.x / M - .29), .3 * (.35 + open_)), k) * (1. - wall), fold = .8 + .2 * sin(p.x * 34. + h.x * 4.) * smoothstep(.07, .02, f.x);
-  vec3 day = vLit(mix(vec3(.030, .056, .074), vec3(.20, .225, .235) * fold, cur * .62)); day = mix(day, vLit(vec3(.066, .10, .122)), wall * k + .22 * (1. - k)); vec3 col = mix(day * vec3(.75, .97, 1.), mir, F);
+  float wall = step(1.5, r), open_ = mix(.42, b, kr), cur = mix(.3, step(.45, a) * step(abs(q.x / M - .29), .3 * (.35 + open_)), kt) * mix(.78, 1. - wall, kt), fold = .8 + .2 * sin(p.x * 34. + h.x * 4.) * smoothstep(.07, .02, f.x);
+  vec3 day = vLit(mix(vec3(.030, .056, .074), vec3(.20, .225, .235) * fold, cur * .62 * mix(.55, 1., kt))); day = mix(day, vLit(vec3(.066, .10, .122)), mix(.22, wall, kt)); vec3 col = mix(day * vec3(.75, .97, 1.), mir, F);
   if (kind == 4.) col = mix(vLit(vec3(.34, .46, .435) * (.9 + .2 * h3 + .1)), mir, F * .5) + vec3(.5, .62, .6) * uNight * .02 + led * .9 * step(7.5, aV.w);
   else if (uNight > .05) { float on = step(a, .25), part = b < .4 ? 1. - step(1.5, c) : b < .7 ? step(1.5, c) : 1., see = on * (1. - wall) * mix(.6, part * (.55 + .6 * cur), k) * (.3 + .55 * fract(b * 7.)) * (.62 + .38 * r); vec3 warm = mix(vec3(1., .52, .20), vec3(1., .74, .44), vh(room + 7.)); col += uNight * mix(vec3(1., .62, .31) * .055, warm * see, kr); // most guests are out or asleep; far off the lit rooms melt into their mean
     if (kind < .5) col += uNight * vec3(.95, .16, .72) * .5 * smoothstep(82.7, 82.9, p.y) * smoothstep(84.1, 83.9, p.y) * smoothstep(9., 10., p.x) * smoothstep(27., 26., p.x) * (.35 + .65 * vh(vec2(floor(p.x / 1.3), 5.))) * step(aV.w, 1.5); }
