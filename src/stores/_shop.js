@@ -14,6 +14,16 @@ export function shop(k, detail, { W, H, seed = 1 }, id) {
   // ---------- building
   /** Wall with openings [{x, y, w, h, rise}] (x middle, y foot); its face lies at z. */
   s.wall = (slot, hex, openings, { w = W, h = H, d = .3, x = 0, y = 0, z = 0 } = {}) => add(slot, put(wallWith(w, h, d, hex, openings.map(o => ({ y: 0, ...o, rise: o.rise ?? 'flat' }))), { at: [x, y, z - d / 2] }));
+  /** The ground floor of a real house: stone down to the pavement, cut by openings [{x, y, w, h, rise}], with its courses and a foot of granite. jamb: colour of the stones round the openings. */
+  s.house = ({ stone = 0xc2b59b, openings, course = .46, foot = .7, footHex = 0x8f8a80, jamb, slot = 'plain', d = .45, z = 0 }) => {
+    s.wall(slot, stone, openings, { d, z }); const cut = (y0, y1) => { let a = [[-W / 2, W / 2]]; for (const o of openings) { if ((o.y || 0) > y1 || (o.y || 0) + o.h < y0) continue; const m = jamb ? .16 : 0; a = a.flatMap(([p, q]) => [[p, Math.min(q, o.x - o.w / 2 - m)], [Math.max(p, o.x + o.w / 2 + m), q]].filter(([p, q]) => q - p > .03)); } return a; };
+    if (foot) for (const [p, q] of cut(0, foot)) add('plain', box(q - p, foot, .07, footHex, (p + q) / 2, foot / 2, z + .035)); if (far) return; if (course) for (let y = foot + course; y < H - .1; y += course) for (const [p, q] of cut(y - .01, y + .01)) add('matte', box(q - p, .014, .008, 0x6f6655, (p + q) / 2, y, z + .002));
+    if (jamb) for (const o of openings) for (const q of [-1, 1]) { const t = o.h - (o.rise === 'flat' || !o.rise ? 0 : o.rise === 'segment' ? o.w * .16 : o.w / 2); add('plain', box(.16, t, .05, jamb, o.x + q * (o.w / 2 + .08), (o.y || 0) + t / 2, z + .02)); }
+  };
+  /** Roller shutter of ribbed steel; draw(c, w, h) paints it. */
+  s.shutter = (x, y, w, h, { hex = 0x9a9c9c, z = -.16, draw } = {}) => { add('metal', box(w, h, .03, hex, x, y + h / 2, z), box(w, .16, .1, hex, x, y + .06, z)); if (!far) for (let i = 1; i < h / .11; i++) add('metal', box(w, .022, .02, hex, x, y + i * .11, z + .018)); if (draw) s.picture(w - .04, h - .2, x, y + h / 2 + .06, z + .034, draw, { px: 110 }); };
+  /** Two-leaved house door of dark wood with panels, or of iron and glass. */
+  s.gate = (x, w, h, { hex = 0x3a2419, z = -.2, iron = 0 } = {}) => { add(iron ? 'paint' : 'timber', box(w, h, .08, iron ? 0x15191a : hex, x, h / 2, z)); for (const q of [-1, 1]) { if (iron) { add('glass', box(w / 2 - .14, h * .52, .02, 0x2a3236, x + q * w / 4, h * .62, z + .05)); if (!far) for (let i = -1; i < 2; i++) add('paint', box(.018, h * .52, .03, 0x15191a, x + q * w / 4 + i * w * .11, h * .62, z + .07)); } else if (!far) for (const [a, b] of [[.2, .26], [.5, .28], [.79, .2]]) add('timber', box(w / 2 - .18, h * b, .03, hex, x + q * w / 4, h * a, z + .05)); add('gold', box(.035, .16, .05, 0xa8864a, x + q * .05, 1.05, z + .07)); } };
   /** Empty room behind the glass, from x0 to x1: floor, ceiling and three walls. */
   s.box = ({ x0 = -W / 2, x1 = W / 2, y = .02, h = H - .3, z = -.12, deep = 2.35, wall = 0xd8d2c6, floor = 0x9a9184, ceil = 0xe8e4da, back = wall } = {}) => {
     const w = x1 - x0, m = (x0 + x1) / 2; room(box(w, .04, deep, floor, m, y, z - deep / 2), box(w, .04, deep, ceil, m, y + h, z - deep / 2), box(w, h, .04, back, m, y + h / 2, z - deep), box(.04, h, deep, wall, x0, y + h / 2, z - deep / 2), box(.04, h, deep, wall, x1, y + h / 2, z - deep / 2));
