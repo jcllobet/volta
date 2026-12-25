@@ -23,7 +23,7 @@ Everything is in `src/play/`. `src/main.js` makes one `Play` (index.js), calls `
 
 Her bike is sunk below the street during a walk, not hidden: its lamp is one of the scene's lights, and one light less makes every material new (35 s).
 
-`node tools/play/robot.mjs tools/play/<script>`: `walk.mjs` the three ways and seats, `stroll.mjs` long walks along real ways (stuck? smooth?), `edge.mjs` card, prompt, chooser, `trip.mjs` a journey, `spawn-shots.mjs` draws the pictures again. `node tools/play/first-screen.mjs walk`; `node tools/transit/journey.mjs` checks journeys against the timetable.
+`node tools/play/robot.mjs tools/play/<script>`: `walk.mjs` the three ways and seats, `stroll.mjs` long walks along real ways (stuck? smooth?), `edge.mjs` card, prompt, chooser, `edges.mjs` the edge by bike, pigeon and from a station, `trip.mjs` a journey, `spawn-shots.mjs` draws the pictures again. `node tools/play/first-screen.mjs walk`; `node tools/transit/journey.mjs` checks journeys against the timetable.
 
 ## Rules of the points
 Value of a chain = sum of its tricks x how many. Banked .42 s after both wheels are down and nothing else has begun; lost in a fall. The same trick again gives three quarters, never under a fifth. 5,000 points fill the special bar.
