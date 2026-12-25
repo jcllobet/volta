@@ -30,7 +30,7 @@ void main() { int k = int(vQ.w + .5); vec3 n = normalize(vN), v = normalize(vE);
 
 /** Where platforms lie: middle of the platform and half its length, for every stop of the rails. half(station id) may answer later. */
 const halves = new Map([['urquinaona', { L4: 105, L1: 50 }]]); // Urquinaona brings the first metres of its tunnels with it
-export function half(id) { const h = halves.get(id); if (h !== undefined) return h; halves.set(id, null); fetch(`./data/transit/stations/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(j => halves.set(id, j?.parts ? Object.fromEntries(j.parts.map(p => [p.line, (p.length || 90) / 2])) : Object.fromEntries((T.stations.get(id)?.lines || []).map(l => [l, /^L\d/.test(l) && !/^L([678]|12)$/.test(l) ? 45 : 42]))) /* as bare() of the kit */); return null; }
+export function half(id) { const h = halves.get(id); if (h !== undefined) return h; halves.set(id, null); fetch(`./data/transit/stations/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(j => halves.set(id, j?.parts ? Object.fromEntries(j.parts.map(p => [p.line, p.reach || (p.length || 90) / 2])) : Object.fromEntries((T.stations.get(id)?.lines || []).map(l => [l, /^L\d/.test(l) && !/^L([678]|12)$/.test(l) ? 45 : 42]))) /* as bare() of the kit */); return null; }
 export const halfOf = (stop, lines) => { const h = halves.get(stop.station); if (!h) return null; for (const l of lines) for (const k in h) if (k.split(/[\/:, ]+/).some(q => q === l || q === l.replace(/[NS]$/, ''))) return h[k]; return Object.values(h)[0] ?? 0; };
 
 /** Piece p as the trains of track t run on it: a station may have laid its rails anew (settle of Urquinaona). */
