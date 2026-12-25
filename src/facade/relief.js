@@ -65,7 +65,7 @@ function card(f, q) {
   ink.ix.set([n, n + 1, n + 2, n, n + 2, n + 3], ink.m); ink.m += 6;
 }
 
-const SHOPS_OWN = new Set(['awning', 'shopfront', 'fascialamp', 'hangsign', 'bcnv_shutter']);
+const SHOPS_OWN = new Set(['awning', 'shopfront', 'fascialamp', 'hangsign', 'bcnv_shutter', 'board']);
 /** What a style's dress(f, h) can call. x runs from the left, y up from the road, z out from the wall; all in metres. */
 export const TOOLS = {
   /** Places a part. o: the part's own sizes. far: keep it (in its simple version) out to 180 m. color paints its tint slot. */
