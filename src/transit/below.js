@@ -3,7 +3,7 @@
 //   mouth    the eye is under the ground but may look up through the opening: first the street, then this world over it, which covers everything but the opening
 //   below    only this world is drawn
 import * as THREE from 'three'; import { U, clamp, lerp } from '../data.js'; import { L } from '../light/chunks.js'; import { LOOK } from '../light/finish.js'; import { H } from '../land.js'; import { sunMap } from '../lean.js';
-import { emit } from '../play/bus.js'; import { COMMON } from './kit/surface.js'; import { breath } from './kit/shape.js'; import { Entrances, seen } from './entrance.js'; import { Above } from './above.js'; import { WELL } from './kit/halls.js';
+import { emit } from '../play/bus.js'; import { COMMON } from './kit/surface.js'; import { Mirror } from './kit/mirror.js'; import { breath } from './kit/shape.js'; import { Entrances, seen } from './entrance.js'; import { Above } from './above.js'; import { WELL } from './kit/halls.js';
 
 /** How a picture is developed under the ground. */
 export const EXPOSURE = 1.3, INSIDE = { con: 1.5, sat: .98, cool: .3, warm: .1, bloom: .05, key: .43 };
@@ -61,7 +61,7 @@ export class Below {
     if (mode === 'street') { this.open(F.on ? near : null); finish.render(scene, camera, ex); for (const p of this.parts) p.after?.(dt, camera); return; } this.open(null); if (mode === 'below') this.above.tick();
     const p = F.pos; this.sun.target.position.set(p.x, F.y, p.z); this.sun.position.set(p.x + 1.2, F.y + 9, p.z + .8); this.sun.shadow.autoUpdate = true;
     const k = this.depth, keep = {}, night = U.uNight.value, wet = U.uWet.value; for (const q in INSIDE) { keep[q] = LOOK[q]; LOOK[q] = lerp(LOOK[q], INSIDE[q], k); }
-    finish.paint = (r, s, c) => { if (mode === 'mouth') { this.through(near, c, eye); r.render(this.back, this.flatCam); } this.swap(); try { r.render(this.scene, c); } finally { this.swap(); } if (mode === 'below') { U.uNight.value = U.uWet.value = 0; } };
+    finish.paint = (r, s, c) => { if (mode === 'mouth') { this.through(near, c, eye); r.render(this.back, this.flatCam); } this.swap(); try { if (mode === 'below' && finish.level > 0) this.glass(dt).draw(r, this.scene, c); r.render(this.scene, c); } finally { this.mirror?.rest(); this.swap(); } if (mode === 'below') { U.uNight.value = U.uWet.value = 0; } };
     try { finish.render(this.scene, camera, lerp(ex, EXPOSURE, k)); } finally { finish.paint = null; Object.assign(LOOK, keep); U.uNight.value = night; U.uWet.value = wet; }
   }
   /** The street as it shows through one opening: only that part of the picture is drawn, and only what lies in it. */
@@ -73,6 +73,8 @@ export class Below {
       const P = (this.whole ||= new THREE.Matrix4()).copy(c.projectionMatrix), I = (this.wholeI ||= new THREE.Matrix4()).copy(c.projectionMatrixInverse), sx = W / (x1 - x0), sy = H / (y1 - y0), ox = sx - 2 * x0 / (x1 - x0) - 1, oy = sy - 2 * y0 / (y1 - y0) - 1, cut = (this.cut ||= new THREE.Matrix4()).set(sx, 0, 0, ox, 0, sy, 0, oy, 0, 0, 1, 0, 0, 0, 0, 1); c.projectionMatrix.premultiply(cut); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); rt.viewport.set(x0, y0, x1 - x0, y1 - y0); r.setRenderTarget(rt);
       try { r.render(this.street, c); } finally { c.projectionMatrix.copy(P); c.projectionMatrixInverse.copy(I); rt.viewport.set(0, 0, W, H); r.setRenderTarget(rt); } } finally { sh.autoUpdate = auto; }
   }
+  /** The mirror in the floor she walks on; none on stairs and in trains. */
+  glass(dt) { const F = this.foot, p = F.pos, q = F.floor && !F.car && F.floor.piece(p.x, p.z, F.y), M = this.mirror ??= new Mirror(); M.follow(q && q.y0 === q.y1 && !q.lift ? q.y0 : null, dt); return M; }
   /** The entrance whose opening may be in the picture, or null. */
   mouth(camera) { const F = this.foot, S = F.floor && this.mouths.find(m => m.S.floors === F.floor && m.zone === F.floor.now); return S || this.doors.pick(camera.position.x, camera.position.z); }
   open(m) { this.doors.open(m); }

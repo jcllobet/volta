@@ -1,6 +1,6 @@
 // One station alone on a page, for tools/clones.mjs. Not part of the game.
 import * as THREE from 'three';
-import { Finish, LOOK } from '../../light/finish.js'; import { build } from '../kit/index.js'; import { loadLand, asleep } from '../../land.js';
+import { Finish, LOOK } from '/src/light/finish.js'; import { build } from '/src/transit/kit/index.js'; import { loadLand, asleep } from '/src/land.js';
 
 const cv = document.getElementById('view'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, preserveDrawingBuffer: true }); R.autoClear = false; R.info.autoReset = false; R.setPixelRatio(1);
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(48, 1.5, .05, 400), fin = new Finish(R); let S = null; scene.background = new THREE.Color(0);
