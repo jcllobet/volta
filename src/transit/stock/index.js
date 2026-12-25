@@ -1,12 +1,12 @@
 // The rolling stock: await stock(line, id) gives a page of facts and its shapes; Train is one of them on its way. Read docs/TRAINS.md.
 import * as THREE from 'three';
 import { SERIES, seriesOf, train, body } from './facts.js';
-import { build, wall, windows } from './car.js';
+import { build, wall, windows } from './car.js'; import { breath } from '../kit/breath.js';
 import { Ink, LAMP } from './ink.js'; import { nose } from './fronts.js';
 import { material, uniforms, instanced } from './paint.js';
 import { sheet, live, R, Q, uv } from './signs.js';
 export { SERIES, seriesOf, train };
-const kept = new Map(), breath = () => new Promise(r => setTimeout(r)), xAt = (P, y) => { for (let i = 1; i < P.length; i++) if (y <= P[i][1]) return P[i - 1][0] + (P[i][0] - P[i - 1][0]) * Math.max(0, (y - P[i - 1][1]) / (P[i][1] - P[i - 1][1])); return P.at(-1)[0]; };
+const kept = new Map(), xAt = (P, y) => { for (let i = 1; i < P.length; i++) if (y <= P[i][1]) return P[i - 1][0] + (P[i][0] - P[i - 1][0]) * Math.max(0, (y - P[i - 1][1]) / (P[i][1] - P[i - 1][1])); return P.at(-1)[0]; };
 
 /** Stickers on the walls. side 1 right, -1 left; seen from outside, or from the room with inside. */
 function stick(k, F, side, z, y, w, h, r, { inside = 0, off = .004, leaf = 0, x, big = [1024, 1024], lean = true } = {}) {
