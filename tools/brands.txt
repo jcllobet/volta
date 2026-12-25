@@ -76,7 +76,7 @@ Aldi | =aldi, aldi | Q125054 S:ALDI | supermarket | b ffffff 00387b | 6d7174 | s
 Lidl | =lidl, lidl | Q151954 S:LIDL | supermarket | b ffffff 0050aa | 6d7174 | store goods veg | v0050aa cfff000
 Carrefour Express | carrefour express | Q217599 S:Carrefour_express | supermarket | b 00813e ffffff | 00813e | store goods veg | v00813e cffffff
 Carrefour | carrefour | Q217599 S:Carrefour | supermarket | b ffffff 1e5bc6 | 6d7174 | store goods veg | v1e5bc6 cffffff
-Veritas | veritas | ? f:Veritas | supermarket | l f4f1e8 3c6e3a | 5a5348 | store goods veg|wine goods veg | a3c6e3a
+Veritas | veritas | - f:Veritas | supermarket | l f4f1e8 3c6e3a | 5a5348 | store goods veg|wine goods veg | a3c6e3a
 Sorli | sorli, =sorli discau | ? S:Sorli | supermarket | b ffffff d3121a | d3121a | store goods veg | vd3121a
 Spar | =spar, spar | Q610492 S:SPAR | supermarket | b ffffff e2001a | 00843d | store goods veg | v00843d
 Alcampo | alcampo, mi alcampo | - S:Alcampo | supermarket | b ffffff d3121a | 6d7174 | store goods veg | v00a03c
@@ -173,14 +173,14 @@ Levi's | =levis, levis, levi s | Q127962 S:Levi’s | clothes | b c41230 ffffff 
 Adidas | adidas | Q3895 F:adidas | clothes | l 0c0c0c ffffff | 0c0c0c | clothes shop shoes|clothes cloth cloth |
 Nike | =nike, nike | Q483915 F:NIKE | clothes | l 101010 ffffff | 101010 | clothes shop shoes |
 Foot Locker | foot locker | Q63335 S:Foot_Locker | shoes | l 101010 ffffff | 101010 | clothes shop shoes | cd4002a
-JD Sports | jd sports, =jd | Q6108019 S:JD | shoes | l 101010 ffffff | 101010 | clothes shop shoes | cffd500
-Skechers | skechers | Q2945643 S:SKECHERS | shoes | l 0a4ea2 ffffff | 2a2a2a | clothes shop shoes |
-Vans | =vans | Q1135366 S:VANS | shoes | l c8102e ffffff | 1a1a1a | clothes shop shoes |
+JD Sports | jd sports, =jd | - S:JD | shoes | l 101010 ffffff | 101010 | clothes shop shoes | cffd500
+Skechers | skechers | - S:SKECHERS | shoes | l 0a4ea2 ffffff | 2a2a2a | clothes shop shoes |
+Vans | =vans | - S:VANS | shoes | l c8102e ffffff | 1a1a1a | clothes shop shoes |
 Dr. Martens | dr martens | Q653941 S:Dr._Martens | shoes | l 101010 ffdd00 | 101010 | clothes shop shoes |
 Clarks | =clarks | Q1095857 k:Clarks | shoes | l 24472e ffffff | 24472e | clothes shop shoes |
 Geox | =geox | Q588001 S:GEOX | shoes | l ffffff | e8e8e6 | clothes shop shoes |
 Camper | =camper | Q1030922 F:CAMPER | shoes | l c8102e ffffff | e8e8e6 | gallery shop shoes | cc8102e
-Munich | =munich | ? S:MUNICH | shoes | l ffffff d0021b | 1a1a1a | clothes shop shoes |
+Munich | =munich | - S:MUNICH | shoes | l ffffff d0021b | 1a1a1a | clothes shop shoes |
 Tascón | tascon | - f:TASCÓN | shoes | l 1a1a1a ffffff | 1a1a1a | clothes shop shoes |
 Casas | =casas | - f:CASAS | shoes | l 1a1a1a ffffff | 1a1a1a | clothes shop shoes |
 Toni Pons | toni pons | - f:TONI_PONS | shoes | p efe6d4 1a1a1a | b59a72 | clothes shop shoes |
