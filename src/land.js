@@ -59,6 +59,7 @@ vec2 landSlope(highp vec2 p) { highp vec2 q = clamp((p - lLandG.xy) * lLandG.z, 
 //   LAND_NONE       no height: sky, sea, things that know their true height
 const C = THREE.ShaderChunk, swap = (k, a, b) => { if (!C[k].includes(a)) throw new Error('land: three.js changed ' + k); C[k] = C[k].replace(a, b); };
 C.common += LAND + 'varying highp float vLand;\n#define landEye (cameraPosition - vec3(0., vLand, 0.))\n'; // vLand: how far this point was lifted. True height less vLand is the height above the street, by which all the rules of light and dirt go
+C.cube_vert = '#define LAND_NONE\n' + C.cube_vert; // the cube on which three.js filters the sky stands nowhere: lifted, or taken for out of the picture (kind), it left the whole city without the light of the sky
 swap('project_vertex', 'mvPosition = modelViewMatrix * mvPosition;', /* glsl */`
 #if defined(LAND_NONE)
   vLand = 0.;
@@ -104,7 +105,7 @@ export const based = m => say(m, 'LAND_BASE');
 let dark; export const baseDepth = () => dark ??= based(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }));
 /** This material knows true heights already. */
 export const aloof = m => say(m, 'LAND_NONE');
-const kind = m => (Array.isArray(m) ? m[0] : m)?.landKind || 0; // 0 at its origin, 1 lies, 2 owns, 3 knows its height
+const kind = m => { const q = Array.isArray(m) ? m[0] : m; return q?.landKind || (q?.vertexShader === C.cube_vert ? 3 : 0); }; // 0 at its origin, 1 lies, 2 owns, 3 knows its height
 /** Its shadow must follow the ground too: the depth material for a mesh whose own material lies on it. */
 let depth; export const lyingDepth = () => depth ??= lies(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }));
 
