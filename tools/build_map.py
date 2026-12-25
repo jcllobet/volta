@@ -34,6 +34,9 @@ def num(v, d=None):
     f = float(m.group(1))
     if "'" in str(v) or 'ft' in str(v): f *= 0.3048
     return f
+def yard(t):
+    """ground that is paved although the map says no more than whose it is"""
+    return t.get('landuse') in ('industrial', 'commercial', 'retail', 'harbour', 'port', 'depot', 'garages', 'military', 'cemetery', 'education', 'religious') or t.get('leisure') in ('sports_centre', 'stadium', 'track', 'marina', 'pitch', 'playground', 'swimming_pool', 'water_park') or t.get('amenity') in ('parking', 'school', 'university', 'college', 'hospital', 'grave_yard', 'monastery', 'fuel') or t.get('tourism') in ('zoo', 'theme_park', 'museum') or t.get('man_made') in ('pier', 'breakwater', 'quay', 'wastewater_plant', 'works')
 def rnd(i, k=0):
     return int(hashlib.md5(f'{i}:{k}'.encode()).hexdigest()[:8], 16) / 0xffffffff
 
@@ -319,6 +322,7 @@ def premises(d, census, spell):
         else: units[free][2:] = [q[2], q[3], True]
     return [tuple(u[:4]) for u in units] + new, Counter(confirmed=sum(u[4] for u in units), census_only=sum(not u[4] for u in units), only_on_the_map=len(new))
 
+HILLS = ('Parc del Carmel', 'Parc del Guinardó', 'Parc de la Creueta del Coll', 'Parc de Guinardó', 'Parc del Turó de la Peira', 'Parc del Putxet', 'Parc Central de Nou Barris', 'Parc de Can Mora')
 HOLY = ('cathedral', 'church', 'chapel', 'basilica', 'monastery', 'convent', 'castle', 'tower', 'triumphal_arch')
 def main(osm, cad, open_data, stations, outdir):
     d = pickle.load(open(osm, 'rb')); blds = pickle.load(open(cad, 'rb')); log('loaded')
@@ -373,6 +377,8 @@ def main(osm, cad, open_data, stations, outdir):
             if p.area < 1: continue
             recs.append((h, mh, rh, rdir if rdir is not None else -1, mat, -1 if col is None else col, -1 if rcol is None else rcol, roof, use, nm(name), int(rnd(key, 9) * 65535), lm, year, plot(key)))
             foot.append([np.asarray(p.exterior.coords)[:-1]] + [np.asarray(i.coords)[:-1] for i in p.interiors if Polygon(i).area > 2])
+    def unit(kind, code): return shapely.transform(next(shape(f['geometry']) for f in units if f['properties'].get('TIPUS_UA') == kind and f['properties'].get(kind) == code), lambda c: np.column_stack(cadastre.world(c[:, 0], c[:, 1])))
+    leafy = unit('DISTRICTE', '05').union(unit('BARRI', '21')).intersection(AREA); shapely.prepare(leafy)   # Sarrià-Sant Gervasi and Pedralbes: the ground between houses that stand apart is garden, whoever owns it
     reserve = unary_union([area_poly(a) for a in d['areas'] if a[2].get('leisure') == 'nature_reserve']); shapely.prepare(reserve)   # Collserola
     def in_park(p): return reserve.contains(Point(p))
     # streets that run through a building, for archways
@@ -415,7 +421,7 @@ def main(osm, cad, open_data, stations, outdir):
         if inold and year < 1900 and whole[key] == 1 and g.area < 90 and 2 < fl and not g.interiors and g.area / g.minimum_rotated_rectangle.area > .85 and rnd(key, 4) < .45: roof, rh, rcol = 1, 1.5, TERRACOTTA
         if b['use'] == 'residential' and top[key] <= 3 and not inold:   # outside the old town: villas in their gardens, and the small houses of the villages Barcelona swallowed
             square = not g.interiors and g.area / g.minimum_rotated_rectangle.area > .85
-            if dense < .3 and g.area < 700:
+            if dense < .3 and g.area < 700 and (not leafy.contains(c) or reserve.contains(c)):
                 villas.append(g)
                 if square and g.area > 45 and fl > 1 and rnd(key, 4) < .6: roof, rh, rcol = 2, min(2.4, g.area ** .5 * .18), TERRACOTTA
             elif square and (year or 1920) < 1930 and whole[key] <= 2 and g.area < 110 and fl > 1 and rnd(key, 4) < .4: roof, rh, rcol = 1, 1.4, TERRACOTTA
@@ -520,7 +526,7 @@ def main(osm, cad, open_data, stations, outdir):
     for i, L in push.items():
         A = sum(k * np.outer(v, v) for v, _, k in L) + np.eye(2) * 1.5; move[i] = np.linalg.solve(A, sum(k * o * v for v, o, k in L))
     by_street = defaultdict(list)
-    gid, gxy, edges, epts, tags, flush, front_gap, fast, layer = {}, [], [], [], [], [], [], [], []
+    gid, gxy, edges, epts, tags, flush, front_gap, fast, level = {}, [], [], [], [], [], [], [], []
     def gn(i, p):
         if i not in gid: gid[i] = len(gxy); gxy.append(tuple(p))
         return gid[i]
@@ -535,7 +541,7 @@ def main(osm, cad, open_data, stations, outdir):
         if not any(AREA.contains(Point(z)) for z in r): continue
         by_street[(t.get('name') or w[0], t['highway'], oneway(t), num(t.get('lanes')))].append((len(edges), ww, LineString(r).length))
         edges.append([gn(a, r[0]), gn(b, r[-1]), nm(t.get('name')), RANK.get(t['highway'].replace('_link', ''), 5), int(oneway(t)), ww, 0, int(num(t.get('maxspeed'), 10 if wood else 80 if nobike(t) else 30))])
-        epts.append(r.astype(np.float32)); tags.append(t); flush.append(int(walled or wood)); fast.append(int(nobike(t))); layer.append(int(num(t.get('layer')) or t.get('bridge', 'no') != 'no')); front_gap.append(q[0] if q else 0)
+        epts.append(r.astype(np.float32)); tags.append(t); flush.append(int(walled or wood)); fast.append(int(nobike(t))); level.append(int(num(t.get('layer')) or t.get('bridge', 'no') != 'no')); front_gap.append(q[0] if q else 0)
     for L in by_street.values():   # a street keeps one width where its fronts only wobble
         wd = sorted((w, l) for _, w, l in L); half = sum(l for _, l in wd) / 2; mid = next(w for w, c in zip([w for w, _ in wd], np.cumsum([l for _, l in wd])) if c >= half)
         for i, w, _ in L: edges[i][5] = mid if abs(w - mid) < 1.3 else w
@@ -547,7 +553,7 @@ def main(osm, cad, open_data, stations, outdir):
     streets_named = set(t.get('name') for t in tags)   # pavements and bike lanes that only repeat their street's name are left out
     riding = {w[0] for w in drive}; walkw = [w for w in d['ways'] if w[0] not in riding and w[1].get('highway') in ('pedestrian', 'cycleway', 'footway', 'path') and w[1].get('name') and not tunnel(w[1]) and len(w[2]) > 1 and w[1].get('footway') not in ('sidewalk', 'crossing', 'traffic_island') and (w[1]['name'] not in streets_named)]
     eix = [i for i in range(len(edges)) if 19 <= front_gap[i] <= 21 and edges[i][3] <= 5]
-    log('graph nodes', len(gxy), 'edges', len(edges), 'wall to wall', sum(flush), 'not for bikes', sum(fast), 'layers', Counter(layer), 'through the woods', sum(e[3] > 8 for e in edges), 'bus', Counter(e[6] for e in edges), 'Eixample streets', len(eix), 'carriageway there', Counter(edges[i][5] / 10 for i in eix).most_common(5), 'named paths', len(walkw))
+    log('graph nodes', len(gxy), 'edges', len(edges), 'wall to wall', sum(flush), 'not for bikes', sum(fast), 'layers', Counter(level), 'through the woods', sum(e[3] > 8 for e in edges), 'bus', Counter(e[6] for e in edges), 'Eixample streets', len(eix), 'carriageway there', Counter(edges[i][5] / 10 for i in eix).most_common(5), 'named paths', len(walkw))
     # ---- carriageways, and the open octagons where the corners of the blocks are cut off
     roads = [l.buffer(e[5] / 20, cap_style=1, quad_segs=4) for e, l, f in zip(edges, dl, flush) if not f]
     arms = defaultdict(list)
@@ -698,9 +704,18 @@ def main(osm, cad, open_data, stations, outdir):
         q = Point(x, z)
         if rnd(k, 5) > .45 and not len(ridden.query(q, 'dwithin', 25)) or len(ttree.query(q, 'dwithin', 8)): continue
         add('tree', round(x, 2), round(z, 2), round(rnd(k) * 6.28, 2), None, (7 if rnd(k, 3) < .7 else 14) * 10 + 2); wild_trees += 1
+    # scrub on the slopes has a pine here and there, and so have the parks on the hills the inventory knows little about
+    bushy = [area_poly(a) for a in d['areas'] if a[2].get('natural') in ('scrub', 'heath') or a[2].get('leisure') == 'park' and a[2].get('name') in HILLS]
+    for x, z, k in scatter([g for g in bushy if g.area > 1000], 11):
+        if rnd(k, 6) > .5 or len(ttree.query(Point(x, z), 'dwithin', 14)): continue
+        add('tree', round(x, 2), round(z, 2), round(rnd(k) * 6.28, 2), None, (7 if rnd(k, 3) < .8 else 14) * 10 + 1 + (rnd(k, 4) < .5)); wild_trees += 1
     # the gardens of the villas: the ground round each house up to the pavement. Pines, cypresses, olives, fruit trees and palms
     kerbside = STRtree([l.buffer(e[5] / 20 + (.4 if f or e[3] > 6 else 2.6), cap_style=2) for l, e, f in zip(dl, edges, flush)])
     plots_of = [p for p in polys(unary_union([g.buffer(16, join_style=2) for g in villas]).buffer(6, join_style=2).buffer(-6, join_style=2))]; gardens = []
+    estate = STRtree([g.buffer(9, quad_segs=1) for (*_, g), dense in zip(pieces, full) if dense > .38]); yards = unary_union([area_poly(a) for a in d['areas'] if yard(a[2])]); shapely.prepare(yards)
+    nature = unary_union([area_poly(a) for a in d['areas'] if is_wood(a[2]) or a[2].get('natural') in ('scrub', 'heath', 'grassland') or a[2].get('leisure') in ('park', 'nature_reserve')])
+    for g in split(leafy.difference(nature), 128):
+        g = g.difference(unary_union([estate.geometries[i] for i in estate.query(g, 'intersects')])).difference(yards.intersection(g)).difference(unary_union([collide[i].buffer(1.2, join_style=2) for i in solid_tree.query(g, 'dwithin', 2)])); plots_of += polys(g)
     for g in [q for p in plots_of for q in split(p, 256)]:
         g = g.difference(unary_union([kerbside.geometries[i] for i in kerbside.query(g, 'intersects')])).buffer(-1).buffer(1); gardens += [p for p in polys(g) if p.area > 25]
     for x, z, k in scatter(gardens, 8):
@@ -765,7 +780,8 @@ def main(osm, cad, open_data, stations, outdir):
         elif f: hard.append(l.buffer(e[5] / 20, cap_style=2))
     # open country: what lies away from houses, streets and yards is green even where the map draws nothing. Roads over the hill and ring roads have verges, not pavements
     lonely = [not fast[i] and e[3] <= 8 and in_park(l.interpolate(.5, normalized=True)) and not len(ftree.query(l.interpolate(.5, normalized=True), 'dwithin', 30)) for i, (e, l) in enumerate(zip(edges, dl))]
-    town = unary_union([*built, *hard, *wild, *sand, *[g.buffer(22, quad_segs=1) for g in collide if g.area > 12], *[l.buffer(e[5] / 20 + 9, quad_segs=1) for i, (l, e) in enumerate(zip(dl, edges)) if e[3] <= 8 and not fast[i] and not lonely[i]]])
+    busy = crowded([l.interpolate(.5, normalized=True) for l in dl])
+    town = unary_union([*built, *hard, *wild, *sand, *[g.buffer(22 if q > .3 else 5, quad_segs=1) for g, q in zip(collide, crowded([g.representative_point() for g in collide])) if g.area > 12], *[l.buffer(e[5] / 20 + (9 if busy[i] > .2 else 2.6), quad_segs=1) for i, (l, e) in enumerate(zip(dl, edges)) if e[3] <= 8 and not fast[i] and not lonely[i]]])
     fields = [p for p in polys(EDGE.difference(town).difference(sea).difference(pond).buffer(-7, quad_segs=1).buffer(7, quad_segs=1)) if p.area > 2500]
     verges = unary_union([l.buffer(e[5] / 20 + 9, cap_style=2) for l, e, f in zip(dl, edges, fast) if f]); keepoff = unary_union([g.buffer(3, quad_segs=1) for g in collide if g.distance(verges) < 3] + [l.buffer(e[5] / 20 + 3.2) for i, (l, e) in enumerate(zip(dl, edges)) if e[3] <= 8 and not fast[i]] + built[:0] + hard)
     fields += polys(verges.difference(keepoff).buffer(-.6).buffer(.6)); log('open country, hectares %.0f' % (sum(p.area for p in fields) / 1e4), 'gardens %.0f' % (sum(p.area for p in gardens) / 1e4)); grass += fields
@@ -838,7 +854,7 @@ def main(osm, cad, open_data, stations, outdir):
     s.add('signals', np.array(sig, np.float32).ravel())
     s.add('flush', np.array(flush, np.uint8))   # 1: paved from wall to wall, no kerbs; its surface is the pavement's
     s.add('nobike', np.array(fast, np.uint8))   # 1: a motorway or ring road, for cars only
-    s.add('layer', np.array(layer, np.int16))   # 0 on the ground, 1 and more on a bridge, below 0 in a cutting
+    s.add('layer', np.array(level, np.int16))   # 0 on the ground, 1 and more on a bridge, below 0 in a cutting
     steps = [(w[1].get('incline', ''), np.asarray(PL(w[2]), np.float32)) for w in d['ways'] if w[1].get('highway') == 'steps' and len(w[2]) > 1 and not tunnel(w[1])]; steps = [(i, l) for i, l in steps if AREA.contains(Point(l[0]))]
     s.polylines('steps', [l[::-1] if i == 'down' or i.startswith('-') else l for i, l in steps]); log('flights of steps', len(steps), 'with a known way up', sum(bool(i) for i, _ in steps))   # each line climbs, where the map knows
     s.polylines('bike', bike); s.add('bikeinfo', np.array(bikeinfo, np.int32).ravel())

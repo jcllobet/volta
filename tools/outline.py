@@ -1,7 +1,7 @@
 """The edge of the ride area -> public/data/outline.json {"ring": [[x, z], ...]} in world metres, not closed: the last corner is not the first again.
 usage: outline.py work/osm.pkl opendata_dir
 It is the municipality of Barcelona (Open Data BCN, CC BY 4.0) with its harbour and 300 m of open sea, made simple to 10 m. Santa Creu d'Olorda, which
-belongs to the city but does not touch it, hangs on it by a neck of land. tools/build_map.py, the horizon and the game all cut along this one line.
+belongs to the city but does not touch it, hangs on it by the 900 m of the road BV-1468 that lead there and the land beside them. tools/build_map.py, the horizon and the game all cut along this one line.
 """
 import json, pickle, sys
 from collections import Counter
@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))   # python -I leaves it
 import city
 
 FILE = Path(__file__).resolve().parents[1] / 'public/data/outline.json'
-SEA, HARBOUR, NECK, SIMPLE = 300, 600, 250, 8   # metres: open sea kept, half the widest harbour mouth, half the width of the neck, how far the line may stray
+SEA, HARBOUR, NECK, SIMPLE = 300, 600, 150, 8   # metres: open sea kept, half the widest harbour mouth, land on each side of the road between the two parts, how far the line may stray
 
 
 def ride_area(): return Polygon(json.loads(FILE.read_text())['ring'])
@@ -43,9 +43,9 @@ def main(osm, open_data):
     ways = pickle.load(open(osm, 'rb'))['ways']; town = municipality(open_data); parts = sorted(town.geoms, key=lambda p: -p.area)
     sea = unary_union(sea_faces(ways, town.buffer(SEA + 60)))
     area = unary_union([town, town.buffer(HARBOUR).buffer(-HARBOUR).intersection(sea), town.buffer(SEA).intersection(sea)])
-    for p in parts[1:]:   # what still lies apart
-        main_part = max(shapely.get_parts(area), key=lambda q: q.area)
-        if main_part.distance(p) > 1: area = area.union(shapely.shortest_line(main_part, p).buffer(NECK).difference(sea))
+    road = unary_union([LineString([city.project(b, a) for a, b in w[2]]) for w in ways if w[1].get('ref') == 'BV-1468' and len(w[2]) > 1]).difference(town)
+    road = [l for l in shapely.get_parts(shapely.line_merge(road)) if sum(l.distance(p) < 1 for p in parts) == 2]; assert road, 'the road to Santa Creu d\'Olorda is missing'
+    area = area.union(unary_union(road).buffer(NECK))
     area = max(shapely.get_parts(area.buffer(12).buffer(-12)), key=lambda q: q.area); area = Polygon(area.exterior).simplify(SIMPLE)
     ring = [[round(x), round(z)] for x, z in area.exterior.coords[:-1]]; area = Polygon(ring); assert area.is_valid
     FILE.write_text(json.dumps(dict(ring=ring), separators=(',', ':')) + '\n')
