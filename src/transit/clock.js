@@ -4,7 +4,7 @@ import { emit } from '../play/bus.js';
 
 const NIGHT = 4 * 3600, ZONE = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 /** The menu's times of day, in seconds since midnight. */
-export const TIMES = { morning: 8.5 * 3600, noon: 12.5 * 3600, golden: 0, night: 22 * 3600 };
+export const TIMES = { morning: 8.5 * 3600, noon: 12.5 * 3600, night: 22 * 3600 };
 
 let shift = 0, base = null, last = 0; // shift: how far the city's time was moved from the real one, in ms
 function wall() { // finer than Date.now(), which moves trains in steps of a millisecond; anchored anew when the computer has slept
@@ -42,12 +42,14 @@ export function real() { shift = 0; tell('real'); }
 
 /** The day of the calendar in Barcelona, by the real clock. */
 export const today = () => { const t = wall(); return name(t + ahead(t)); };
-/** Sunset at Barcelona in seconds since midnight, within two minutes; golden hour is forty minutes before it. */
-export function sunset(day = today()) {
-  const u = utc(day), n = (u - Date.UTC(+day.slice(0, 4), 0, 0)) / 864e5, g = 2 * Math.PI * (n - 81) / 364, eot = 9.87 * Math.sin(2 * g) - 7.53 * Math.cos(g) - 1.5 * Math.sin(g), dec = .4093 * Math.sin(2 * Math.PI * (n - 81) / 365.25), lat = 41.387 * Math.PI / 180;
-  const h = Math.acos((-.01454 - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))) * 12 / Math.PI; return (12 + h - eot / 60 - 2.17 / 15) * 3600 + ahead(u + 432e5) / 1000;
-}
-export const timeOf = place => place === 'golden' ? sunset() - 2400 : TIMES[place];
+const LAT = 41.387 * Math.PI / 180, LON = 2.17, DEG = Math.PI / 180;
+/** The sun's declination and how far a sundial is ahead of the clock (minutes), for a day of the year. */
+const sundial = u => { const n = (u - Date.UTC(new Date(u).getUTCFullYear(), 0, 0)) / 864e5, g = 2 * Math.PI * (n - 81) / 364; return [.4093 * Math.sin(2 * Math.PI * (n - 81) / 365.25), 9.87 * Math.sin(2 * g) - 7.53 * Math.cos(g) - 1.5 * Math.sin(g)]; };
+/** Sunrise, the sun's noon and sunset at Barcelona, in seconds since midnight, right within two minutes. */
+export function sunTimes(day = today()) { const u = utc(day) + 432e5, [dec, eot] = sundial(u), h = Math.acos((-.01454 - Math.sin(LAT) * Math.sin(dec)) / (Math.cos(LAT) * Math.cos(dec))) / DEG * 240, noon = 43200 - eot * 60 - LON * 240 + ahead(u) / 1000; return { rise: noon - h, noon, set: noon + h }; }
+/** Where the sun stands now: compass bearing and height in degrees. */
+export function sun(t = moment()) { const [dec, eot] = sundial(t), H = ((t / 6e4 % 1440 + eot + LON * 4) / 4 - 180) * DEG, el = Math.asin(Math.sin(LAT) * Math.sin(dec) + Math.cos(LAT) * Math.cos(dec) * Math.cos(H)), az = Math.atan2(-Math.cos(dec) * Math.sin(H), Math.sin(dec) * Math.cos(LAT) - Math.cos(dec) * Math.sin(LAT) * Math.cos(H)); return { az: (az / DEG + 360) % 360, el: el / DEG }; }
+export const timeOf = place => place === 'golden' ? sunTimes().set - 2400 /* forty minutes before the sun is gone */ : TIMES[place];
 /** One of the menu's places: now, morning, noon, golden or night, always on today's date. */
 export function go(place) { if (place === 'now') real(); else at(today(), timeOf(place), place); }
 
