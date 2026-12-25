@@ -12,7 +12,7 @@ import { macba } from './macba.js';
 import { heaven, flare, trail, breath, fairLights } from './heaven.js';
 import { tray, drop } from './pigeon.js';
 import { players } from './player.js';
-import { motes, sunglow, birds } from './keyart.js';
+import { motes, sunglow, birds, lamp } from './keyart.js';
 import { fell } from '../green/woods.js';
 const COL = [0xb3202c, 0xf1ead8, 0x1f4b8f, 0xe0a83a, 0x2e7d5b, 0xd8697a], RAD = Math.PI / 180;
 const paintM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 }), solid = L => { const m = new THREE.Mesh(merge(L), paintM); m.castShadow = m.receiveShadow = true; return m; };
@@ -35,7 +35,7 @@ export const PROPS = {
   /** Finely made people for close shots (player.js); the pigeon in the tray, and what it drops (pigeon.js). */
   players, tray, drop,
   /** Dust that glows in a low sun, and the sun with its glare (keyart.js). */
-  motes, sunglow,
+  motes, sunglow, lamp,
   /** Other pigeons in the air (keyart.js). */
   birds,
   /** Something that slips out of a hand (folk.js), and the white front of the MACBA (macba.js). */

@@ -32,7 +32,20 @@ export function sunglow(L, { az, el, k = .5, disc = 14, size = 26, color = 0xffa
 
 /** Other pigeons in the air: [{ at: [x, metres above the sea, z], yaw, roll, pitch (degrees), flap, beat: where in the stroke 0..1, watch }, ...]. */
 export function birds(L, list) {
-  const G = new THREE.Group(), R = Math.PI / 180, B = list.map(o => { const p = new Pigeon(L.scene); p.rate = 6.6; p.role({ flap: o.flap ?? .8, rate: 6.6, watch: o.watch ?? [0, 0] }); return p; });
+  const G = new THREE.Group(), R = Math.PI / 180, B = list.map(o => { const p = new Pigeon(L.scene); p.rate = 6.6; p.role({ flap: o.flap ?? .8, rate: 6.6, plumes: o.plumes, watch: o.watch ?? [0, 0] }); return p; });
   G.userData.tick = t => B.forEach((p, i) => { const o = list[i], [x, y, z] = o.at; p.set({ x, y: y - H(x, z), z, yaw: (o.yaw || 0) * R, pitch: (o.pitch || 0) * R, lean: (o.roll || 0) * R, v: 9, t: t + (o.beat || 0) / 6.6 }); });
   G.dispose = () => { for (const p of B) { p.hide(); p.m.root.removeFromParent(); p.eyes.removeFromParent(); } }; return G;
+}
+
+/** One more lamp of the studio beside the film's own (`key` of a shot), for an edge of light: p and at: [right, up, ahead] of the lead. */
+export function lamp(L, { p, at = [0, 1.2, 0], k = 40, c = 0xffa050, angle = .5, reach = 14, soft = .8, shadow = false }) {
+  const G = new THREE.Group(), s = new THREE.SpotLight(c, k, reach, angle, soft, 2); s.castShadow = shadow; if (shadow) { s.shadow.mapSize.set(2048, 2048); s.shadow.bias = -.0004; s.shadow.normalBias = .01; } G.add(s, s.target);
+  G.userData.tick = t => { const q = L.film.pose(t); s.position.set(...q.out(p)); s.target.position.set(...q.out(at)); s.target.updateMatrixWorld(); }; return G;
+}
+
+/** The pigeon's best clothes, for a picture where it is as large as a person: feathers that let the low sun through, and a neck that shines green and purple. sun: towards it, in the world; k: how much comes through, sheen: how much the neck shines. */
+export function plumes(model, { sun = [0, 1, 0], k = 1, sheen = 1, color = 0xff9a50 }) {
+  const u = { sunW: { value: new THREE.Vector3(...sun).normalize() }, thru: { value: new THREE.Color(color).multiplyScalar(k) }, sheenK: { value: sheen } }, patch = (m, key, f) => { if (m.userData.plumes) { Object.assign(m.userData.plumes, u); return; } m.userData.plumes = u; const was = m.onBeforeCompile, id = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { was.call(m, s, r); Object.assign(s.uniforms, m.userData.plumes); s.fragmentShader = f(s.fragmentShader); }; m.customProgramCacheKey = () => id + key; m.needsUpdate = true; };
+  patch(model.mat, '-lit', f => f.replace('#include <common>', '#include <common>\nuniform vec3 sunW, thru;').replace('#include <opaque_fragment>', '{ float t = max(0., dot(-normal, normalize((viewMatrix * vec4(sunW, 0.)).xyz))); outgoingLight += thru * t * (diffuseColor.rgb * 1.6 + .05); }\n#include <opaque_fragment>'));
+  patch(model.skin.material, '-sheen', f => f.replace('#include <common>', '#include <common>\nuniform float sheenK;').replace('#include <opaque_fragment>', '{ float l = clamp(dot(normal, normalize(vViewPosition)), 0., 1.); vec3 c = mix(vec3(.62, .08, .50), vec3(.05, .62, .34), smoothstep(.35, .8, l + .15 * sin(vF.x * 25. + vF.y * 40.))); outgoingLight += c * gSheen * sheenK * (.25 + .75 * dot(outgoingLight, vec3(.33)) * 4.); }\n#include <opaque_fragment>'));
 }

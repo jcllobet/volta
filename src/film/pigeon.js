@@ -24,7 +24,7 @@ export class Pigeon {
     m.own.matrixAutoUpdate = false; const at = new THREE.Matrix4().compose(m.own.position, m.own.quaternion, m.own.scale); m.own.onBeforeRender = (r, s, c) => { m.own.matrixWorld.multiplyMatrices(c.matrixWorld, at); }; this.role({});
   }
   /** o: { flap: how hard it beats its wings 0..1, rate: beats a second, fold: wings drawn in for a dive, brake, sits: 1 on its feet, watch: [right, up] radians the head turns, stretch, blink: 0..1, food: 1 a churro in the beak, bow }: numbers or [[t, value], ...] in the shot's story time */
-  role(o) { const T = (k, d) => track(o[k] ?? d); this.T = { flap: T('flap', .8), fold: T('fold', 0), brake: T('brake', 0), sits: T('sits', 0), watch: T('watch', [0, 0]), blink: T('blink', 0), food: T('food', 0), bow: T('bow', 0), fan: T('fan', 0), size: T('size', 1), tall: T('tall', 0) }; this.rate = o.rate ?? 6.4; }
+  role(o) { const T = (k, d) => track(o[k] ?? d); this.T = { flap: T('flap', .8), fold: T('fold', 0), brake: T('brake', 0), sits: T('sits', 0), watch: T('watch', [0, 0]), blink: T('blink', 0), food: T('food', 0), bow: T('bow', 0), fan: T('fan', 0), size: T('size', 1), tall: T('tall', 0) }; this.rate = o.rate ?? 6.4; if (o.plumes) import('./keyart.js').then(K => K.plumes(this.m, o.plumes)); }
   /** q: { x, y (over the ground), z, yaw, pitch, lean, v, t } */
   set(q) {
     const T = this.T, t = q.t, m = this.m, sits = T.sits(t) > .5, F = { beat: t * this.rate, flap: T.flap(t), v: Math.max(3, Math.min(q.v || 0, 16)), fold: T.fold(t), brake: T.brake(t), fan: T.fan(t), x: 0, paces: 0, walk: 0, peck: 0 }, w = T.watch(t); m.watch = [w[0], w[1]]; m.through(false); m.root.scale.setScalar(T.size(t)); m.own.visible = false; m.show(true);
