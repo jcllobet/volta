@@ -56,8 +56,8 @@ def body(f0, seed, n=9000):
     r = np.random.default_rng(seed); t = np.arange(n) / SR; out = []
     for c in (0, 1):
         ir = np.zeros(n)
-        for q, g, T in ((1, .9, .10), (1.66, 1, .09), (2.0, .95, .08), (2.6, .5, .06), (3.6, .55, .05)): f = f0 * q * (1 + r.normal(0, .008)); ir += g * np.sin(2 * np.pi * f * t) * np.exp(-6.9 * t / T) * f / f0 * .055
-        for f in np.exp(r.uniform(np.log(f0 * 4), np.log(9500), 90)): ir += r.normal(0, 1) * (.35 + 1.1 * np.exp(-(np.log2(f / 2300) / .75) ** 2)) * np.sin(2 * np.pi * f * t + r.uniform(0, 6)) * np.exp(-6.9 * t / (.012 + 14 / f)) * .06
+        for q, g, T in ((1, .9, .10), (1.66, 1, .09), (2.0, .95, .08), (2.6, .5, .06), (3.6, .55, .05)): f = f0 * q * (1 + r.normal(0, .008)); ir += g * np.sin(2 * np.pi * f * t) * np.exp(-6.9 * t / T) * f / f0 * .026
+        for f in np.exp(r.uniform(np.log(f0 * 4), np.log(9500), 90)): ir += r.normal(0, 1) * (.30 + 1.5 * np.exp(-(np.log2(f / 2700) / .85) ** 2)) * np.sin(2 * np.pi * f * t + r.uniform(0, 6)) * np.exp(-6.9 * t / (.012 + 14 / f)) * .06
         ir[0] += .55; out.append(ir)
     return np.stack(out)
 def through(x, ir): return np.stack([fftconvolve(x[c], ir[c])[:x.shape[1]] for c in (0, 1)])
@@ -76,7 +76,7 @@ def pizz(m, v=.6, players=5, ring=1.0):
     """A section plucking: every finger a little early or late, a little sharp or flat."""
     d = min(1.6, .55 + 28 / hz(m) * ring); n = int((d + .06) * SR); y = np.zeros((2, n))
     for p in range(players):
-        f = hz(m) * 2 ** (R.normal(0, 4) / 1200); x = string(f, d, (.30 + 55 / f) * ring, .035 + .05 * v, at=R.uniform(.12, .24), width=max(.0004, .0011 - .0006 * v + .00004 * (76 - min(76, m))), noise=.12)
+        f = hz(m) * 2 ** (R.normal(0, 4) / 1200); x = string(f, d, (.34 + 60 / f) * ring, .07 + .09 * v, at=R.uniform(.12, .24), width=max(.00022, .0008 - .0005 * v + .00004 * (76 - min(76, m))), noise=.12)
         i = int(abs(R.normal(0, .007)) * SR); a = ((p + .5) / players * 1.2 - .6 + 1) * np.pi / 4; y[0, i:i + len(x)] += x * np.cos(a); y[1, i:i + len(x)] += x * np.sin(a)
     return y * v ** 1.3 * .55 / players ** .6
 
@@ -115,7 +115,7 @@ def bowed(m, d, v=.6, players=8, attack=.08, release=.22, swell=None, bend=None,
         if tremolo: e = e * (.45 + .55 * np.abs(np.sin(np.pi * (tremolo + R.normal(0, .5)) * t + phase)))
         x = _bow(np.broadcast_to(f, n).astype(np.float64), hiss(n) * (.10 + .10 * (attack < .02))) * e; a = ((p + .5) / players * 1.3 * wide - .65 * wide + 1) * np.pi / 4; y[0] += x * np.cos(a); y[1] += x * np.sin(a)
     if swell is not None: y *= swell(u)
-    f0 = hz(m); return shape(y, both(hp(f0 * .8, 1), lp(900 + 3600 * v + f0 * .8, 1), lp(6500, 1))) * v * .20 / players ** .55
+    f0 = hz(m); return shape(y, both(hp(f0 * .8, 1), lp(2200 + 6500 * v + f0, 1), lp(9000, 1))) * v * .20 / players ** .55
 bowed_once = once(lambda m, v, players: bowed(m, .11, v, players, attack=.007, release=.10))
 def spicc(m, v=.6, players=7): return bowed_once(m, round(v, 1), players)
 
@@ -140,7 +140,7 @@ def brass(notes, beat, edge=.86, vib=16, breath=.05, scoop=.7):
         e = ease((u + .004) / .022) * (1 + .35 * np.exp(-np.maximum(u, 0) / .05)) * (.86 - .12 * ease(u / (l * beat))) * (1 - ease((u - l * beat * .9) / .055)) * g; a[k] = np.maximum(np.where(u < .02, a[k] * (1 - ease(u / .02)), 0), e); prev = m
     j = np.interp(t, np.arange(0, d + .1, .05), R.normal(0, .035, len(np.arange(0, d + .1, .05)))); y = _brass(hz(f + j), np.clip(a, 0, 1.2), edge, 26); return y + shape(hiss(len(t)), bp(2100, .7)) * a * breath
 HARMON = both(hp(420, 2), bump(1450, .35, 9), bump(3100, .5, 8), bump(700, .4, -7), lp(7500, 2))  # a metal mute pushed right in: thin, close, a little sour
-OPEN = both(hp(160, 1), bump(1250, .8, 4), lp(6500, 1)); HORN = both(hp(80, 1), bump(420, .7, 5), lp(1500, 1), lp(3800, 1))
+OPEN = both(hp(160, 1), bump(1250, .8, 4), lp(6500, 1)); HORN = both(hp(80, 1), bump(420, .7, 5), lp(2300, 1), lp(5200, 1))
 
 # ---------- things that are struck
 def modal(f, modes, d, knock=0.0, knock_hz=2500, soft=.0006):

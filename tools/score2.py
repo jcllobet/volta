@@ -149,7 +149,7 @@ for k, (m, c) in enumerate(((33, (57, 64, 69, 76)), (32, (56, 64, 68, 76)), (33,
 AIR.put(C.board(), T(i, land + .25), 1.25, .5); SQ.put(C.board(), T(i, land + .25), 1.0, .5); SQ.put(C.clip('trick-es-02'), T(i, land + .8), .8, -.5); SQ.put(C.applause(1.0, .7, 30), T(i, land + .9), .6); SQ.put(C.babble(n * B, 8), T(i), .4)
 
 # ---------- 11. the pigeon sees the face
-i = 'look'; n = L(i); fz, wink, off = (cue(i, k) for k in ('freeze', 'blink', 'off')); [pz(i, q, m, .7) for q, m in ((0, 57), (.25, 60), (.5, 64), (.75, 68))]; bass(i, 0, 33, .3, .7); AIR.put(C.coo(.9, 1), T(i, .12), 1.1, .1); [DRM.put(tap(.4), T(i, q), .4) for q in (0, .5)]
+i = 'look'; n = L(i); fz, wink, off = (cue(i, k) for k in ('freeze', 'blink', 'off')); [pz(i, q, m - o, .7) for q, m in ((0, 57), (.25, 60), (.5, 64), (.75, 68)) for o in (0, 12)]; bass(i, 0, 33, .3, .7); AIR.put(C.coo(.9, 1), T(i, .12), 1.1, .1); [DRM.put(tap(.4), T(i, q), .4) for q in (0, .5)]
 AIR.put(C.bell(.3), T(i, fz + .02), .22, .25); [cel(i, wink + q, m, .7, .1) for q, m in ((0, 81), (.25, 80))]
 AIR.put(C.wings((n - off) * B + .5, lambda u: 11 - 3 * u, .9), T(i, off - .05), 1.5, .1); [hp_(i, off + k / 12, m, .5) for k, m in enumerate((60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79))]; FX.put(plate(.3, .6, swell=(n - off) * B * .9), T(i, off), .7); [sp(i, off + k / 4, m, .5 + .1 * k) for k, m in enumerate((69, 72, 76, 81))]
 
@@ -173,8 +173,8 @@ AIR.put(C.babble(2 * B, 10, bright=1500), T(i, eyes + 1), .35); AIR.put(C.snatch
 
 # ---------- 13. the interview: no music. A clock, a machine behind glass, paper, a biscuit
 i = 'interview'; n = L(i); stp = cue(i, 'stamp'); bite = cue(i, 'bite')
-for k in range(n): GL.put(C.tick(k % 2), T(i, k, 0), .50 if k < stp else .3, -.45); AIR.put(C.tick(k % 2), T(i, k, 0), .42, -.45)
-AIR.put(C.coffee(n * B), T(i), .75, .5); AIR.put(shape(wide_air := C.wide(n * B * SR), both(hp(60), lp(300))) * ease(sec(n * B) / .2) * ease((n * B - sec(n * B)) / .2), T(i), .010)
+for k in range(n): GL.put(C.tick(k % 2), T(i, k, 0), 1.6 if k < stp else .8, -.45); AIR.put(C.tick(k % 2), T(i, k, 0), 1.2 if k < stp else .6, -.45)
+AIR.put(C.coffee(n * B), T(i), 1.0, .5); AIR.put(shape(wide_air := C.wide(n * B * SR), both(hp(60), lp(300))) * ease(sec(n * B) / .2) * ease((n * B - sec(n * B)) / .2), T(i), .03)
 
 # ---------- 14. blue hour: the lamps, and the first line of it, far away and alone
 i = 'carmel'; n = L(i); jingle(i, 0, n, .16, .36)
@@ -188,7 +188,7 @@ DRM.put(roll(.95 * B, .45), T(i, n - 1)); AIR.put(C.wind(n * B, lambda u: .28 + 
 # ---------- 15. no brakes: fum, fum, fum. Then one beat of nothing
 i = 'ramp'; n = L(i); hush = cue(i, 'hush'); coat = cue(i, 'coat')
 for q, m, d in FUM:
-    if q < hush: hit(i, q, 28 if m == 68 else 33, 1); c = (56, 59, 64, 68, 76) if m == 68 else (57, 60, 64, 69, 76); stab(i, q, c, .9); [bow(i, q, k, .42, .9, attack=.012, release=.12) for k in c + (m + 12,)]; horns(i, q, [(0, m - 12, .42, 1)], 1); tpt(i, q, [(0, m, .42, 1)], 1.0, 0); PAL.put(clap(.9), T(i, q), .8); FX.put(plate(.9, .5), T(i, q), .7)
+    if q < hush: hit(i, q, 28 if m == 68 else 33, 1); c = (56, 59, 64, 68, 76) if m == 68 else (57, 60, 64, 69, 76); stab(i, q, c, .9); pz(i, q, c[0] - 12, .9); pz(i, q, c[2] - 12, .9); [bow(i, q, k, .42, .9, attack=.012, release=.12) for k in c + (m + 12,)]; horns(i, q, [(0, m - 12, .42, 1)], 1); tpt(i, q, [(0, m, .42, 1)], 1.0, 0); PAL.put(clap(.9), T(i, q), .8); FX.put(plate(.9, .5), T(i, q), .7)
 for k in range(int(hush * 4)): sp(i, k / 4, 52 + (0, 5, 4, 5)[k % 4] if k < 8 else SCALE[k - 8 + 7], .6, .2); sp(i, k / 4, 64 + (0, 5, 4, 5)[k % 4] if k < 8 else SCALE[k - 8 + 13], .6, -.2)
 DRM.put(roll(hush * B - .03, .75), T(i)); FX.put(plate(.1, .9, swell=(hush - 1) * B), T(i, 1), .9); [hp_(i, 2 + k / 12, m, .6) for k, m in enumerate((57, 59, 60, 62, 64, 65, 68, 69, 71, 72, 74, 76)) if 2 + k / 12 < hush]
 q = 0.0
@@ -215,7 +215,7 @@ if L('moon') + 1 < fum3: FX.put(plate(.5, .5, swell=2.6 * B), G(fum3 - 2.8), .8)
 # fum, fum, fum: and that is him laughing
 for q, m, d in FUM:
     c = (40, 56, 59, 64, 68) if m == 68 else (33, 57, 60, 64, 69) if q < 2 else (33, 57, 61, 64, 69, 73, 76, 81); b = fum3 + q; last = q == 2; hold = END - b - .3 if last else .5
-    DRM.put(timpani(c[0] + 12 if c[0] < 40 else 40, .9), G(b), .9, -.2); DRM.put(drum(.9), G(b), .8); bass(i, b, c[0], min(hold, 2), .9); [pz(i, b, k, .8) for k in c[1:]]; BEL.put(tubular(m, .9), G(b), .8, .1); SLB.put(sleigh(.9), G(b), 1.0, .3); cel(i, b, m + 12, .8)
+    DRM.put(timpani(c[0] + 12 if c[0] < 40 else 40, .9), G(b), .9, -.2); DRM.put(drum(.9), G(b), .8); bass(i, b, c[0], min(hold, 2), .9); [pz(i, b, k, .8) for k in c[1:] + (c[1] - 12, c[3] - 12)]; BEL.put(tubular(m, .9), G(b), .8, .1); SLB.put(sleigh(.9), G(b), 1.0, .3); cel(i, b, m + 12, .8)
     [bow(i, b, k, hold, .72, attack=.015 if not last else .03, release=.10 if not last else .5, swell=(lambda u: 1 - .72 * ease(u * 1.15)) if last else None) for k in c]; horns(i, b, [(0, m - 12, min(hold, 2.4), .8)], .9)
 last = fum3 + 2; FX.put(plate(3.6, .6), G(last), .8); [hp_(i, last + .5 + k / 6, m, .5, -.6 + k * .1) for k, m in enumerate((57, 61, 64, 69, 73, 76, 81, 85, 88, 93))]; [BEL.put(glock(m, .5), G(last + q), .5, p) for q, m, p in ((1, 93, .5), (1.5, 97, -.4), (2, 100, .3))]
 for k in range(int(max(0, END - last - 1.5) * 2)): SLB.put(sleigh(.5), G(last + 1 + k / 2), .5 * .88 ** k, .35)
@@ -254,12 +254,22 @@ GLS(C.stamp(1), T(i, stp), 1.7); DRM.put(drum(.9, 46), T(i, stp), .7); hit(i, st
 clock = np.arange(N + SR * 8) / SR; gate = lambda a, b, i, o: ease((clock - a + i) / i) * ease((b + o - clock) / o)
 HALL = hall((22, 34, 13), (2.0, 1.8, 1.5, .7), seed=3, tail=.9); STAGE = hall((22, 34, 13), (1.6, 1.4, 1.1, .6), src=(-3.5, 9), seed=4, tail=1.0); STREETS = hall((14, 60, 22), (1.0, 1.1, .9, .4), wall=.72, src=(-3, 9), seed=5, tail=.6); SQUARE = hall((60, 70, 30), (1.5, 1.6, 1.3, .5), wall=.75, src=(-6, 14), seed=6, tail=.7); GLASS = hall((6.2, 8.5, 2.9), (.5, .55, .5, .35), wall=.86, src=(-1.1, 1.7), seed=7, tail=.6); SKY = hall((60, 90, 40), (3.4, 3.4, 2.4, .9), src=(-8, 20), seed=8, first=False)
 wood = lambda bus, f, seed: through(bus.b, body(f, seed))
-strings = wood(VLN, 275, 11) * .95 + wood(VLC, 105, 12) * 1.15; plucked = wood(PIZ, 280, 13) * 1.25 + wood(PZC, 110, 14) * 1.2; low = wood(BAS, 62, 15); low = shape(low, both(hp(34, 2), bump(125, .6, 1.5), bump(900, .9, 5), lp(5000, 1))) * .92
-mute = np.stack([shape(x, HARMON) for x in TPT.b]) * .62; open_ = shape(TPO.b, OPEN) * .55; horn_ = shape(HRN.b, HORN) * 1.0; bells = BEL.b * .8; drums = np.tanh(DRM.b * .95) * .92
-dry = strings * .85 + plucked * 1.0 + low * 1.0 + mute + open_ * .8 + horn_ * .7 + CEL.b * .95 + HRP.b * .9 + bells * .8 + SLB.b * 1.25 + drums + PAL.b * .85 + FX.b * .9
-near = strings * .34 + plucked * .20 + low * .035 + CEL.b * .28 + HRP.b * .25 + PAL.b * .22 + drums * .07 + mute * .20 + SLB.b * .25; back = horn_ * .75 + open_ * .5 + bells * .55 + FX.b * .3 + strings * .10
-G16 = SH['moon']['at'] * B; big = ease((clock - G16 + .05) / .05); music = dry + ring(near, HALL) + ring(back, STAGE) + ring((strings * .22 + horn_ * .3 + bells * .5 + CEL.b * .3 + SLB.b * .2) * big, SKY)
+def power(x): y = shape(x, both(hp(60, 2), lambda w: 1 + .585 / (1 + (1600 / w) ** 4))) ** 2; e = np.cumsum(np.concatenate([[0], y.sum(0)])); k = np.arange(0, x.shape[1] - 19200, 4800); return (e[k + 19200] - e[k]) / 19200
+def level(x, lufs):
+    if not x.any(): return x
+    e = power(x); e = e[e > e.max() * 1e-5]; e = e[e > e.mean() * .1]; return x * db(lufs + .69 - 10 * np.log10(e.mean() + 1e-15))  # each track is set by how loud it sounds while it plays
+TRACK = {'violins': level(wood(VLN, 275, 11), -17.5), 'cellos': level(wood(VLC, 105, 12), -22), 'pizz': level(shape(wood(PIZ, 280, 13), both(hp(170), bump(2600, 1, 3))), -18), 'pizzlow': level(wood(PZC, 110, 14), -25),
+    'bass': level(shape(wood(BAS, 62, 15), both(hp(36, 2), bump(110, .8, -2), bump(900, 1, 8), lp(6000, 1))), -19.5), 'trumpet': level(np.stack([shape(x, HARMON) for x in TPT.b]), -17.5), 'open': level(shape(TPO.b, OPEN), -19), 'horns': level(shape(HRN.b, HORN), -20), 'celesta': level(shape(CEL.b, bump(3500, 1.2, 5)), -23), 'harp': level(shape(HRP.b, bump(2500, 1.2, 4)), -25),
+    'bells': level(BEL.b, -23), 'drums': level(np.tanh(shape(DRM.b, both(hp(38), bump(3500, 1.6, 8), bump(75, .8, -2))) * .8), -17), 'palmas': level(PAL.b, -22.5), 'sleigh': level(SLB.b, -25), 'cymbals': level(FX.b, -23)}
+if any(np.isnan(x).any() for x in TRACK.values()): sys.exit('not a number in: ' + ', '.join(k for k, x in TRACK.items() if np.isnan(x).any()))
+if 'only' in ARG: TRACK = {k: x if k in ARG['only'].split(',') else x * 0 for k, x in TRACK.items()}
+send = lambda **g: sum(TRACK[k] * v for k, v in g.items()); dry = sum(TRACK.values())
+near = send(violins=.34, cellos=.3, pizz=.26, pizzlow=.2, bass=.05, trumpet=.24, open=.2, celesta=.3, harp=.3, palmas=.28, drums=.11, sleigh=.2); back = send(violins=.10, horns=.55, open=.3, bells=.4, cymbals=.2)
+G16 = SH['moon']['at'] * B; big = ease((clock - G16 + .05) / .05); music = dry + ring(near, HALL) + ring(back, STAGE) + ring(send(violins=.15, horns=.2, bells=.35, celesta=.2, sleigh=.12) * big, SKY)
 city = AIR.b + ring(ST.b, STREETS) * .8 + ring(SQ.b, SQUARE) * .8 + ring(GL.b, GLASS) * .5 + ring(FAR.b, SKY) * .9 + FAR.b * .25
+TOWN = {'sea': -20, 'sagrada': -26, 'batllo': -25, 'glories': -27, 'guell': -26, 'spire': -23, 'fall': -15.5, 'rambla': -19.5, 'arc': -19, 'macba': -20, 'look': -22, 'pigeon': -20, 'interview': -33, 'carmel': -27, 'ramp': -19, 'moon': -26, 'bonnadal': -27}; k, g = [], []  # how loud the city is in each shot
+for s in SHOTS: e = power(city[:, int(s['at'] * B * SR):int((s['at'] + s['beats']) * B * SR)]); v = TOWN[s['id']] + .69 - 10 * np.log10((np.median(e) if s['id'] == 'interview' else e.mean()) + 1e-12); k += [s['at'] * B + .01, (s['at'] + s['beats']) * B - .01]; g += [v, v]
+city *= db(np.interp(clock, k, g))
 i0, i1 = T('interview'), T('interview') + L('interview') * B; shut = 1 - gate(i0 + .10, T('interview', stp) - .06, .10, .05); music *= shut  # the band stops dead at the office door
 h0 = T('ramp', hush, 0); h1 = G16; still = 1 - .9992 * gate(h0 + .035, h1 - .004, .035, .004); music *= still; city *= still; air = gate(h0 + .1, h1 - .01, .1, .01) * .0022 * shape(hiss(len(clock)), lp(900)); city += air  # one beat of nothing
 s0, s1 = T('fall', stop, 0), T('fall', click, 0); music *= 1 - .97 * gate(s0 + .04, s1 + .5 * B - .02, .04, .02); f0, f1 = T('look', fz, 0), T('look', wink, 0); quiet = 1 - .96 * gate(f0 + .05, f1 - .01, .05, .01); music *= quiet; city *= 1 - .8 * (1 - quiet) / .96
@@ -274,9 +284,9 @@ for p in PLACE:
     if long > m + .1: print('%s lasts %.2f s; its place is %.2f s' % (p['id'], long, m))
 talk = talk + ring(echo.b, STREETS) * .35 + ring(inside.b, GLASS) * .22
 speech = lambda w: np.exp(-np.clip(np.abs(np.log2(w / 1500)) - 1.2, 0, 9) ** 2 / .4); room_for = lambda x, wide_, mid: (x - shape(x, speech) * (1 - db(mid * dip))) * db(wide_ * dip); music = room_for(music, -4.0, -6); city = room_for(city, -2.0, -4)
-ARC = {'sea': -.5, 'sagrada': 0, 'batllo': -.3, 'glories': 0, 'guell': 0, 'spire': .3, 'fall': 0, 'rambla': 0, 'arc': .4, 'macba': .3, 'look': 0, 'pigeon': 0, 'interview': 0, 'carmel': .5, 'ramp': .8, 'moon': 1.4, 'bonnadal': 1.2}; k = [q for s in SHOTS for q in (s['at'] * B + .02, (s['at'] + s['beats']) * B - .05)]; arc = db(np.interp(clock, k, [ARC[s['id']] for s in SHOTS for _ in (0, 1)]))
+ARC = {'sea': -.5, 'sagrada': 0, 'batllo': -.3, 'glories': 0, 'guell': 0, 'spire': .3, 'fall': 0, 'rambla': 0, 'arc': .4, 'macba': .3, 'look': 0, 'pigeon': 0, 'interview': 0, 'carmel': .5, 'ramp': .5, 'moon': -.5, 'bonnadal': -.5}; k = [q for s in SHOTS for q in (s['at'] * B + .02, (s['at'] + s['beats']) * B - .05)]; arc = db(np.interp(clock, k, [ARC[s['id']] for s in SHOTS for _ in (0, 1)]))
 tone = lambda w: (1 + .42 / (1 + (3000 / w) ** 2)) * (1 - .14 * np.exp(-(np.log2(w / 300) / .8) ** 2)); t = np.arange(N) / SR; last_ = (1 - ease((t - (LEN - 1.1)) / 1.05)) * ease(t / .012)
-stems = {'music': shape(shape(music * arc, hp(30, 2))[:, :N], tone) * last_ * .60, 'city': shape(shape(city, hp(38, 2))[:, :N], tone) * last_ * .62, 'voices': talk[:, :N] * last_}
+stems = {'music': shape(shape(music * arc, hp(30, 2))[:, :N], tone) * last_, 'city': shape(shape(city, hp(38, 2))[:, :N], tone) * last_, 'voices': talk[:, :N] * last_}
 def save(x, p):
     with wave.open(p, 'wb') as f: f.setnchannels(2); f.setsampwidth(3); f.setframerate(SR); q = np.clip(np.round(x.T.reshape(-1) * 8388607), -8388608, 8388607).astype('<i4'); f.writeframes(q.view('u1').reshape(-1, 4)[:, :3].tobytes())
 def loud(p): j = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', p, '-af', 'loudnorm=I=-14:TP=-1:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; j = json.loads(re.findall(r'\{[^{}]*\}', j)[-1]); return float(j['input_i']), float(j['input_tp']), float(j['input_lra'])

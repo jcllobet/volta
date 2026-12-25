@@ -149,9 +149,9 @@ def crunch(v=.6):
     return shape(y, both(hp(260), bump(1900, 1, 5), lp(9000))) * v * .5
 def coffee(d):
     """The machine in the next room: pump, steam, a cup; the glass lets little of it through."""
-    n = int(round(d * SR)); t = np.arange(n) / SR; pump = sum(np.sin(2 * np.pi * 50 * k * t + k) / k ** .7 for k in (1, 2, 3, 4, 6, 8, 10)) * .06 * (1 + .1 * wander(n, 9, -1, 1)); on = ease((t - .6) / .25) * (1 - ease((t - d * .42) / .3)); steam = ease((t - d * .5) / .3) * (1 - ease((t - d * .74) / .5)); x = pump * on + shape(hiss(n), bp(1500, .8)) * (.10 * on + .5 * steam * wander(n, 12, .7, 1.1))
+    n = int(round(d * SR)); t = np.arange(n) / SR; pump = sum(np.sin(2 * np.pi * 50 * k * t + k) / k ** .7 for k in (2, 3, 4, 6, 8, 10, 13, 16)) * .022 * (1 + .1 * wander(n, 9, -1, 1)); on = ease((t - .6) / .25) * (1 - ease((t - d * .42) / .3)); steam = ease((t - d * .5) / .3) * (1 - ease((t - d * .74) / .5)); x = pump * on + shape(hiss(n), bp(1500, .8)) * (.30 * on + .8 * steam * wander(n, 12, .7, 1.1))
     for q in (d * .46, d * .465, d * .80, d * .86): add(x, modal(2100 * R.uniform(.95, 1.1), ((1, 1, .25), (2.6, .5, .15)), .4, .3, 5000), q, .25)
-    return shape(x, both(hp(70), lp(620, 2)))
+    return shape(x, both(hp(70), lp(900, 1), lp(2600, 2)))
 def stamp(v=.9):
     """HIRED. Rubber on paper on wood."""
     y = np.zeros(int(.7 * SR)); add(y, modal(1, ((1450, .5, .02), (2600, .3, .02)), .05, .8, 2600), 0, .22); add(y, thud(1.0, 92), .045); add(y, plank(1.0, 165), .045, 1.5); t = sec(.05); add(y, shape(hiss(len(t)), both(hp(700), lp(4500))) * np.exp(-t * 130), .045, .9); add(y, modal(1, ((820, .4, .05), (1900, .3, .04)), .1, .3, 2000), .23, .16); return y * v
