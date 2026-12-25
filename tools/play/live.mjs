@@ -10,5 +10,5 @@ export default async ({ ev, say, shot, wait, tap, p }) => {
   await ev(() => [...document.querySelectorAll('.gps-card .go button')].find(b => b.textContent === 'Whole line').click()); await wait(1600); await shot('6-line');
   await ev(async () => { const M = LDN.gps.big, { halts } = await import('/src/transit/live.js'), s = halts().find(s => s.label === 'Passeig de Gràcia'); M.live.whole = null; M.glide(s.x, s.z, .8); M.pick(s); }); await wait(1600); await shot('7-station');
   say('ms a frame', await ev(async () => { const M = LDN.gps.big, out = {}; M.pick(null); for (const k of [.1, .35, 1, 2.6]) { M.glide(0, 0, k); await NAP(1200); const F = [], f = M.live.frame.bind(M.live); M.live.frame = dt => { const t = performance.now(); f(dt); F.push(performance.now() - t); }; await NAP(1500); delete M.live.frame; F.sort((a, b) => a - b); out[k] = [F[F.length >> 1], F[F.length * .95 | 0], F.length]; } return out; }));
-  await ev(() => { LDN.ui.saved.time = 'night'; LDN.A.weather(); CLOCK.at('20261225', 22 * 3600); LDN.gps.big.glide(-200, 200, .4); }); await wait(2500); await shot('8-night');
+  await ev(() => { CLOCK.at('20261225', 22 * 3600); LDN.gps.big.glide(-200, 200, .4); }); await wait(2500); await shot('8-night');
 };
