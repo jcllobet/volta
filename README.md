@@ -63,6 +63,7 @@ Map data, scans and textures come from many authors under open licences. Each is
 |---|---|
 | Map data in `public/data/` (streets, buildings, ground, horizon and what is placed from them) | Made from © OpenStreetMap contributors and Overture Maps: [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Dock positions: Powered by TfL Open Data |
 | `public/data/signs.json` | Made from [Inventari dels senyals](https://opendata-ajuntament.barcelona.cat/data/ca/dataset/infraestructures-inventari-senyals), Ajuntament de Barcelona, Open Data BCN: CC BY 4.0. Which streets have buses (`buslines.json`): GTFS timetables of TMB and AMB |
+| `public/data/woods.json` | Made from LiDAR Territorial, Cobertes del sòl 2023 and the 25 cm orthophoto of 2023, all [Institut Cartogràfic i Geològic de Catalunya](https://www.icgc.cat): CC BY 4.0 |
 | Scanned 3D models in `public/data/m/` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) or CC0, as said in `src/credits/<id>.json` |
 | Photographs of skies, surfaces and shop windows | CC0, from Poly Haven and ambientCG |
 | Everything else, the game's own code included | [MIT](LICENSE) |
