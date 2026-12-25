@@ -5,6 +5,8 @@ import { platforms, lines, GLIM, tunnel, deep } from './urquinaona/platforms.js'
 export const frame = () => { settle(); return { ...plan.FRAME }; };
 const breath = () => new Promise(r => setTimeout(r));
 
+/** L1 lies behind Carrer de Trafalgar with halls and doors of its own: the kit builds it. */
+export const beside = facts => ({ skip: ['E.42401', 'E.42411'], facts: { ...facts, parts: facts.parts.filter(p => p.line === 'L1'), halls: facts.halls.filter(h => /^l1/.test(h.id)), entrances: facts.entrances.filter(e => /^E\.127/.test(e.id)), links: [], own: [] } });
 export async function add(k, S) {
   await document.fonts?.ready; const { map, at } = signs(), own = S.own = { at, map, bands: null }; map.userData.own = true;
   S.gateSets = []; S.glass = []; const put = async (name, light, B) => { const m = B.mesh(material({ ink: map, ...light }), 'urquinaona ' + name); if (light.day) S.daylit.push({ m, light }); const all = [m]; if (B.dark) all.push(B.dark.mesh(shades(), 'shade of ' + name)); for (const q of all) { q.matrixAutoUpdate = false; S.group.add(q); if (light.zone) { if (!S.zones.has(light.zone)) S.zones.set(light.zone, []); S.zones.get(light.zone).push(q); } } await breath(); return m; };
