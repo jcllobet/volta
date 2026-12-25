@@ -11,7 +11,7 @@ const clean = s => s.replace(/<M>/g, 'M'), esc = s => clean(s).replace(/[<&]/g, 
 
 export class BusRide {
   /** G: window.LDN, buses: src/transit/buses.js */
-  constructor(G, buses) { this.G = G; this.buses = buses; this.foot = G.foot; this.v = null; this.at = null; this.hand = 0; this.t = 0; this.tapped = false; this.asked = false; this.foot.more.push(this); on('ridealong', r => r?.line?.kind === 'bus' && this.join(r)); const g = G.ground, was = g.keepIn.bind(g); g.keepIn = p => this.v ? undefined : was(p); }
+  constructor(G, buses) { this.G = G; this.buses = buses; this.foot = G.foot; this.v = null; this.at = null; this.hand = 0; this.t = 0; this.tapped = false; this.asked = false; this.foot.more.push(this); on('ridealong', r => { if (r?.line?.kind === 'bus' && this.buses.way(r)) { r.aboard = true; this.join(r); } }); const g = G.ground, was = g.keepIn.bind(g); g.keepIn = p => this.v ? undefined : was(p); }
   /** The stop of the timetable she stands at. */
   stop() { const p = this.foot.pos, S = NET.stops; if (this.near && Math.hypot(this.near.x - p.x, this.near.z - p.z) < HERE) return this.near; this.near = null; let bd = HERE; for (const s of S) { if (s.station || !s.at.length) continue; const d = Math.abs(s.x - p.x) + Math.abs(s.z - p.z); if (d < bd) { bd = d; this.near = s; } } return this.near; }
 

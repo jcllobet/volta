@@ -21,14 +21,14 @@ export function lightAt(h, true_ = sun()) {
 export function wake(saved) { if (FILM) return; saved.clock ??= 'now'; go(saved.clock); const [key, T] = lightAt(hour()); saved.time = key; Object.assign(TIMES[key], T); }
 
 export class Day {
-  constructor(sky, saved) { this.sky = sky; this.saved = saved; this.key = saved.time; this.since = 9; this.full = false; this.lit = null; this.on = !FILM; on('clock', () => { this.since = 9; this.full = true; }); }
+  constructor(sky, saved) { this.sky = sky; this.saved = saved; this.key = saved.time; this.since = 9; this.lit = null; this.on = !FILM; on('clock', () => this.look(true)); }
   get hour() { return hour(); }
   get text() { return text(); }
   /** A place on the clock: now, morning, noon, golden, night. */
-  choose(place) { this.saved.clock = place; go(place); this.look(true); }
+  choose(place) { this.saved.clock = place; go(place); }
   update(dt) {
     if (!this.on) return; if (this.saved.time !== this.key) { this.key = this.saved.time; this.choose(this.key); return; } // set from outside, by a tool
-    this.since += dt; if (this.since < .5) return; this.since = 0; this.look(this.full); this.full = false;
+    this.since += dt; if (this.since < .5) return; this.since = 0; this.look(false);
   }
   look(all) {
     if (!this.on) return; const [key, T] = lightAt(this.hour), S = this.sky, L0 = this.lit, moved = !L0 || Math.abs(L0.az - T.az) + Math.abs(L0.el - T.el) > .25, other = !L0 || Math.abs(L0.exp - T.exp) + Math.abs(L0.si - T.si) / 9 + Math.abs(L0.night - T.night) > .02;

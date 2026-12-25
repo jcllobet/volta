@@ -10,7 +10,7 @@ Everything is in `src/play/`. `src/main.js` makes one `Play` (index.js), calls `
 | `score.js`, `fare.js` | Sums without pictures. `node tools/play/check.mjs` tests them |
 | `deeds.js`, `heat.js` | Points of the city, and the Guardia Urbana |
 | `runs.js`, `dares.js`, `lesson.js`, `gaps.js` | Goals. All of them count through `Play.count(what, n, max)` |
-| `day.js` | `DAY.speed`: 1 second is 30 of the city. The sun, the meter and the hire go by it |
+| `day.js` | The light: it follows the city's one clock (`src/transit/clock.js`) and the true sun of the day. `DAY.speed`: only for the hire and its meter 1 second is 30 |
 | `bus.js` | Events between this and the street (react, honk, thieves). Not ours: see the list at its top |
 
 ## Walking, the edge, and where to
