@@ -1,5 +1,7 @@
 // The interview of the film: a glass room over the city in the last sun, two people who ask, and a guest of whom one sees a shoulder and a glove.
 // A stage of its own: its own scene, its own light, no streets. Everything on it is a plain function of the shot's time.
+/** Whose room it is. 'amazon': the mark on the glass, the poster, parcels and jackets. 'none': the same room, poster and jackets without any mark, and an invented name on the glass. */
+export const BRAND = 'amazon';
 import * as THREE from 'three';
 import { clamp, lerp, hash } from '../data.js';
 import { asleep } from '../land.js';
@@ -12,7 +14,9 @@ import { INDEX } from '../hero/rig.js';
 import { Santa } from './santa.js';
 import { Line, Player } from './player.js';
 import { track, smooth } from './track.js';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, TOP = TABLE.h, FIRM = 'NIT DE REIS LOGISTICS', PLATE = V(.10, TOP, .06), PAPER = V(-.24, TOP + .003, .06), GUEST = V(0, 0, 1.0);
+import { mark, smile } from './amazon.js';
+import { jacket } from './jacket.js';
+const REAL = BRAND === 'amazon', V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, TOP = TABLE.h, FIRM = 'NIT DE REIS LOGISTICS', PLATE = V(.10, TOP, .06), PAPER = V(-.24, TOP + .003, .06), GUEST = V(0, 0, 1.0);
 
 // ---------- the light of the town must not reach in here: no roofs around, no lamps, no far shade
 export function alone() {
@@ -36,12 +40,38 @@ const INK = (c, w, h) => {
   c.clearRect(0, 0, w, h); c.strokeStyle = c.fillStyle = '#b3161a'; c.lineWidth = 15; c.strokeRect(22, 22, w - 44, h - 44); c.font = "700 190px 'Archivo Narrow', 'Arial Narrow', sans-serif"; c.textAlign = 'center'; c.fillText('HIRED', w / 2, h * .5 + 66);
   c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 1500; i++) { c.globalAlpha = .25 + .6 * hash(i, 3); c.beginPath(); c.arc(hash(i, 1) * w, hash(i, 2) * h, .6 + 2.4 * hash(i, 5) ** 3, 0, 7); c.fill(); }
 };
+/** The picture on the wall: a van and its parcels on a road under the stars. */
+const NIGHT = (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#071a3a'); g.addColorStop(.45, '#0d4a86'); g.addColorStop(.72, '#2a9ad6'); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 240; i++) { c.globalAlpha = .3 + .7 * hash(i, 3); c.fillStyle = '#fff'; c.beginPath(); c.arc(hash(i, 1) * w, hash(i, 2) ** 1.4 * h * .62, 1 + 3.6 * hash(i, 4) ** 4, 0, 7); c.fill(); } c.globalAlpha = 1;
+  c.fillStyle = '#fff3d2'; c.beginPath(); c.arc(w * .77, h * .135, w * .085, 0, 7); c.fill();
+  c.fillStyle = '#0a2c55'; c.beginPath(); c.moveTo(0, h * .70); c.bezierCurveTo(w * .2, h * .60, w * .35, h * .67, w * .55, h * .63); c.bezierCurveTo(w * .75, h * .59, w * .9, h * .66, w, h * .62); c.lineTo(w, h); c.lineTo(0, h); c.fill(); c.fillStyle = '#071c38'; c.fillRect(0, h * .745, w, h); c.fillStyle = '#ffd27a'; for (let i = 0; i < 6; i++) c.fillRect(w * (.03 + i * .17), h * .79, w * .09, h * .006);
+  c.save(); c.translate(w * .16, h * .505); c.scale(w, w); c.fillStyle = '#1d3a57'; c.beginPath(); c.moveTo(0, .335); c.lineTo(0, .035); c.quadraticCurveTo(0, 0, .035, 0); c.lineTo(.45, 0); c.quadraticCurveTo(.52, .005, .56, .07); c.lineTo(.605, .165); c.lineTo(.665, .195); c.quadraticCurveTo(.69, .21, .69, .245); c.lineTo(.69, .335); c.closePath(); c.fill(); c.fillStyle = '#9fdcff'; c.beginPath(); c.moveTo(.455, .045); c.lineTo(.51, .045); c.quadraticCurveTo(.53, .05, .545, .085); c.lineTo(.58, .165); c.lineTo(.455, .165); c.closePath(); c.fill(); c.fillStyle = '#ffe6a0'; c.beginPath(); c.ellipse(.675, .245, .013, .024, 0, 0, 7); c.fill(); c.globalAlpha = .28; c.beginPath(); c.moveTo(.68, .23); c.lineTo(.84, .30); c.lineTo(.84, .37); c.lineTo(.68, .262); c.fill(); c.globalAlpha = 1; for (const x of [.13, .56]) { c.fillStyle = '#050b14'; c.beginPath(); c.arc(x, .335, .062, 0, 7); c.fill(); c.fillStyle = '#8fa3b5'; c.beginPath(); c.arc(x, .335, .03, 0, 7); c.fill(); } if (REAL) smile(c, .06, .12, .33, '#4cc3ff'); c.restore();
+  for (const [x, y, s] of [[.05, .335, .10], [.055, .235, .085]]) { const X = w * x, Y = h * .765 - w * (.335 - y), S = w * s; c.fillStyle = '#c99a63'; c.fillRect(X, Y - S, S, S); c.fillStyle = '#2a3440'; c.fillRect(X + S * .42, Y - S, S * .16, S); }
+  c.fillStyle = '#fff'; c.font = `700 ${w * .098}px Cabin, sans-serif`; ['work hard.', 'have fun.', 'make history.'].forEach((t, i) => c.fillText(t, w * .08, h * (.115 + i * .063))); if (REAL) smile(c, w * .08, h * .885, w * .36, '#ffa02e');
+};
+/** Framed, on two wires before the glass; x, y: its middle. */
+function poster(P, x, y, z, w = .66, h = .93) { const map = P.paint(1400, 1973, NIGHT), q = P.panel(w, h, x, y, z + .022, 0, { map, rough: .6 }); q.material.emissive.set(0xffffff); q.material.emissiveMap = map; q.material.emissiveIntensity = .55; const t = .024, o = 0xb98d5e; P.add('wood', put([box(w + t * 2, t, .04, o, 0, h / 2 + t / 2), box(w + t * 2, t, .04, o, 0, -h / 2 - t / 2), box(t, h, .04, o, -w / 2 - t / 2), box(t, h, .04, o, w / 2 + t / 2), box(w, h, .01, 0x2a2420, 0, 0, 0)], { at: [x, y, z] })); P.add('metal', ...[-1, 1].map(s => rod([x + s * w * .4, y + h / 2, z], [x + s * w * .4, 3.1, z], .0025, 0x9aa0a4))); }
+/** Parcels: brown board, the smile on the long side, dark tape over the lid and down both ends. */
+const BOARD = (c, w, h, seed) => { c.fillStyle = '#b88a58'; c.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { c.globalAlpha = .05; c.fillStyle = hash(i, seed) < .5 ? '#5a3c1e' : '#f0d0a0'; c.fillRect(hash(i, seed + 1) * w, hash(i, seed + 2) * h, 20 + 90 * hash(i, 3), 2); } c.globalAlpha = 1; };
+const FACES = { side: (c, w, h) => { BOARD(c, w, h, 1); c.fillStyle = 'rgba(60,36,14,.35)'; c.fillRect(0, 0, w, 5); c.fillRect(0, h - 5, w, 5); if (REAL) smile(c, w * .24, h * .38, w * .52, '#1c2530'); }, end: (c, w, h) => { BOARD(c, w, h, 2); c.fillStyle = '#1f2a36'; c.fillRect(w * .39, 0, w * .22, h * .46); }, lid: (c, w, h) => { BOARD(c, w, h, 3); c.fillStyle = '#1f2a36'; c.fillRect(0, h * .39, w, h * .22); c.fillStyle = '#f3f1ea'; c.fillRect(w * .62, h * .08, w * .3, h * .27); c.fillStyle = '#222'; for (let i = 0; i < 26; i++) c.fillRect(w * (.64 + i * .0098), h * .20, w * (.002 + .005 * hash(i, 6)), h * .11); c.fillRect(w * .64, h * .11, w * .17, h * .02); c.fillRect(w * .64, h * .145, w * .12, h * .02); } };
+function goods(P) {
+  const M = Object.fromEntries(Object.entries(FACES).map(([k, f]) => [k, P.keep(new THREE.MeshStandardMaterial({ map: P.paint(1024, k === 'side' ? 640 : 768, f), roughness: .86 }))])), cube = P.keep(new THREE.BoxGeometry(1, 1, 1)), parcel = (x, y, z, w, h, d, ry = 0) => { const m = new THREE.Mesh(cube, [M.end, M.end, M.lid, M.lid, M.side, M.side]); m.scale.set(w, h, d); m.position.set(x, y + h / 2, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; P.g.add(m); };
+  // a bench along the glass with what goes out tonight
+  P.add('wood', box(4.9, .035, .42, 0x8a6240, 1.35, .44, -3.72)); P.add('metal', ...[-1.0, .55, 2.1, 3.7].flatMap(x => [box(.04, .43, .04, 0x23272b, x, .215, -3.86), box(.04, .43, .04, 0x23272b, x, .215, -3.58)]));
+  for (const q of [[-.62, 0, .46, .30, .32, .06], [-.10, 0, .38, .24, .30, -.08], [-.14, .24, .28, .16, .22, .12], [.42, 0, .50, .34, .34, .03], [1.62, 0, .44, .30, .32, -.05], [2.62, 0, .52, .36, .34, .05], [2.58, .36, .40, .26, .30, -.10], [2.63, .62, .26, .15, .20, .16], [3.16, 0, .42, .28, .32, -.06], [3.18, .28, .32, .20, .26, .09]]) parcel(q[0], .458 + q[1], -3.70, q[2], q[3], q[4], q[5]);
+  parcel(.05, TOP, -.37, .25, .125, .17, .16); // one on the table
+  // a hand scanner, lying on its side
+  P.add('paint', put([rbox(.075, .05, .115, .016, 0x20262d, 0, .026, -.03), put(rbox(.036, .034, .115, .013, 0x20262d), { at: [.0, .020, .065], rot: [.0, .35, 0] }), rbox(.077, .012, .05, .005, 0xf2b632, 0, .046, -.045)], { at: [.71, TOP, -.10], rot: [0, .7, 0] })); P.add('glow', put(box(.05, .022, .002, 0x7a1410, 0, .027, -.0885), { at: [.71, TOP, -.10], rot: [0, .7, 0] }));
+  if (REAL) { /* the smile goes round the mug */ const g = P.keep(new THREE.CylinderGeometry(.0404, .0404, .042, 32, 1, true, -.85, 1.7)), m = new THREE.Mesh(g, P.keep(new THREE.MeshStandardMaterial({ map: P.paint(1024, 640, (c, w, h) => { c.clearRect(0, 0, w, h); smile(c, w * .12, h * .3, w * .76, '#fff'); }), transparent: true, alphaTest: .02, roughness: .3 }))); m.position.set(.84, TOP + .052, -.34); P.g.add(m); }
+}
 function room() {
   const P = new Place('film-office'), floor = P.paint(1024, 1024, DRAW.planks([134, 100, 70]), true), wall = P.paint(512, 512, DRAW.plaster([222, 214, 200]), true), H = 3.1;
   shell(P, { w: 9, d: 8.6, h: H, floor, wall, tileF: [1.8, 1.8], tileW: [3, 3], roughF: .42, bumpF: .3, back: false, ceil: 0xd9d4c8 });
   // glass from wall to wall; the posts stand where no head is
   for (const x of [-4.4, -2.75, -1.15, 1.2, 2.8, 4.4]) P.add('metal', box(.06, H, .13, 0x23272b, x, H / 2, -4.22)); P.add('metal', box(9, .09, .16, 0x23272b, 0, .045, -4.22), box(9, .12, .16, 0x23272b, 0, H - .06, -4.22)); P.add('metal', box(8.8, .2, .24, 0x8f9498, 0, .1, -3.98));
-  const sign = P.paint(1536, 192, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = "700 118px 'Archivo Narrow', 'Arial Narrow', sans-serif"; c.textAlign = 'center'; c.letterSpacing = '10px'; c.fillText(FIRM, w / 2, 134); }); P.panel(2.1, .2625, .02, 1.98, -4.19, 0, { map: sign, clear: true, glow: 1.15, color: 0xfff1dc });
+  if (REAL) P.panel(1.12, .42, .42, 1.93, -4.19, 0, { map: P.paint(2240, 840, (c, w, h) => { c.clearRect(0, 0, w, h); mark(c, 'amazon', w / 2, 480, 2060, '#fff', '#ffb04a'); }), clear: true, glow: 1.15, color: 0xfff1dc });
+  else P.panel(2.1, .2625, .02, 1.98, -4.19, 0, { map: P.paint(1536, 192, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = "700 118px 'Archivo Narrow', 'Arial Narrow', sans-serif"; c.textAlign = 'center'; c.letterSpacing = '10px'; c.fillText(FIRM, w / 2, 134); }), clear: true, glow: 1.15, color: 0xfff1dc });
+  poster(P, -.76, 1.50, -4.02); goods(P);
   light(P, { sun: [-7.4, 2.35, -6.6], sunC: 0xffb878, sunK: 6.5, sky: 0xcfd6e6, ground: 0x8a7666, skyK: .8, key: 15, keyC: 0xfff3e6, keyAt: [1.5, 2.45, .75], rim: 5, rimAt: [-2.2, 2.3, -2.9], rimC: 0xffa868 });
   THING.table(P, 0, TABLE.z, TABLE.w, TABLE.d, 0x7a5236, 0x23272b); for (const x of [-.52, .56]) THING.chair(P, x, -1.0, Math.PI, 0x3b4148, 0x6a4a32); THING.chair(P, GUEST.x, GUEST.z + .05, 0, 0x3b4148, 0x6a4a32);
   THING.glassOf(P, -.86, -.22, TOP); THING.glassOf(P, -.26, .30, TOP); THING.jug(P, .98, -.1, TOP); P.add('gloss', at(THING.mug(0x2b5f86), .84, -.34, 2.4, TOP)); THING.notebook(P, .5, -.36, .12, TOP, 0x1d3b5c); THING.paper(P, -.36, -.3, -.12, TOP, 2);
@@ -81,7 +111,7 @@ class Guest {
 /** S.play: { lines, marta, oriol, guest: { reach, cuff, grab }, bite, stamp }: seconds of the shot. */
 export async function office(L, S) {
   const back = alone(), scene = new THREE.Scene(), P = room(), q = S.play, [sound, out] = await Promise.all([fetch('./data/film-voices.json').then(r => r.json()), view(scene, true)]); scene.add(P.g);
-  const says = who => q.lines.filter(l => l.who === who).map(l => new Line(l, sound[l.id])), M = await new Player({ id: 'film-marta', sit: .475, seed: 4, at: [-.52, -.93], yaw: 170, ...q.marta }, says('Marta')).load(), O = await new Player({ id: 'film-oriol', sit: .475, seed: 7, at: [.56, -.92], yaw: 190, ...q.oriol }, says('Oriol')).load(), G = await new Guest(q.guest).load(scene); scene.add(M.face, O.face);
+  const says = who => q.lines.filter(l => l.who === who).map(l => new Line(l, sound[l.id])), M = await new Player({ id: 'film-marta', sit: .475, seed: 4, at: [-.52, -.93], yaw: 170, ...q.marta }, says('Marta')).load(), O = await new Player({ id: 'film-oriol', sit: .475, seed: 7, at: [.56, -.92], yaw: 190, ...q.oriol }, says('Oriol')).load(), G = await new Guest(q.guest).load(scene); for (const s of [M, O]) P.keep(jacket(s.face, BRAND)); scene.add(M.face, O.face);
   out.show({ kind: 'sunset', height: 66, turn: S.turn ?? 0 }); out.u.uSun.value.set(-.70, .15, -.70).normalize(); out.u.uSunC.value.multiplyScalar(1.15);
   // things that move: the biscuit, the paper, the stamp; and the helmet that lies there
   const cookie = biscuit(), cv = P.paint(840, 1188, CV), paper = P.panel(.21, .297, 0, 0, 0, 0, { map: cv, rough: .9 }); paper.castShadow = true; { const back = new THREE.Mesh(paper.geometry, P.keep(new THREE.MeshStandardMaterial({ color: 0xf2eee4, roughness: .9, side: THREE.BackSide }))); back.receiveShadow = true; paper.add(back); } const ink = P.panel(.112, .047, 0, 0, 0, 0, { map: P.paint(720, 302, INK), clear: true, rough: .6 }); ink.rotation.set(-Math.PI / 2, 0, .15, 'YXZ'); ink.position.copy(PAPER).add(V(.034, .0012, .062)); scene.add(cookie);
