@@ -7,7 +7,7 @@ export function fall(d, dt) { const v = Math.hypot(d.vx, d.vy, d.vz), k = Math.e
 export function aim(d, cut, out = {}) { const q = { ...d }, a = { x: d.x, y: d.y, z: d.z }; let t = 0, w = null; while (t < 6 && !w) { a.x = q.x; a.y = q.y; a.z = q.z; for (let i = 0; i < 6; i++) fall(q, 1 / 30); t += .2; w = cut(a, q); } if (w) t -= .2 * (1 - Math.min(1, (a.y - w.y) / (a.y - q.y || 1))); out.x = (w || q).x; out.y = (w || q).y; out.z = (w || q).z; out.t = t; const k = 1.62 / Math.max(1, -q.vy); out.hx = out.x - q.vx * k; out.hz = out.z - q.vz * k; out.ht = Math.max(.1, t - k); return out; }
 /** What part of somebody a drop at x, z meets. p: { x, z, yaw, top (height of the crown), hands: [[x, y, z, what]] }, easy: how much larger a head is for a beginner. */
 export function part(p, d, easy = 1) {
-  const r = Math.hypot(d.x - p.x, d.z - p.z); for (const [x, y, z, what] of p.hands || []) if (Math.hypot(d.x - x, d.z - z) < .17 * easy && d.y < y + .25 && d.y > y - .5) return what;
+  const r = Math.hypot(d.x - p.x, d.z - p.z); if (!p.shade) for (const [x, y, z, what] of p.hands || []) { const h = Math.hypot(d.x - x, d.z - z); if (h < .17 * easy && h < r) return d.y < y + .25 && d.y > y - .5 ? what : null; } /* nearer to the hand than to the head: it falls past the one onto the other */
   if (d.y > p.top + .06) return null; if (p.shade && r < .56) return 'umbrella'; if (r < .19 * easy && d.y > p.top - .45) return 'head'; if (r < .36 * easy && d.y > p.top - .75) return 'shoulder'; return null;
 }
 
