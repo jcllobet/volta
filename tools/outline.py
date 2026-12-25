@@ -1,5 +1,6 @@
 """The edge of the ride area -> public/data/outline.json {"ring": [[x, z], ...]} in world metres, not closed: the last corner is not the first again.
 usage: outline.py work/osm.pkl opendata_dir
+       outline.py add x0 z0 x1 z1        a square in game metres that somebody builds beyond the city: it is joined to the edge that is there (docs/EXPAND.md)
 It is the municipality of Barcelona (Open Data BCN, CC BY 4.0) with its harbour and 300 m of open sea, made simple to 10 m. Santa Creu d'Olorda, which
 belongs to the city but does not touch it, hangs on it by the 900 m of the road BV-1468 that lead there and the land beside them. tools/build_map.py, the horizon and the game all cut along this one line.
 """
@@ -39,6 +40,14 @@ def municipality(open_data):
     return shapely.transform(next(shape(f['geometry']) for f in units if f['properties'].get('TIPUS_UA') == 'TERME'), world)
 
 
+def add(x0, z0, x1, z1):
+    old = ride_area(); more = shapely.box(x0, z0, x1, z1); assert old.buffer(1).intersects(more), 'this square does not touch the city: build the one between them first'
+    area = max(shapely.get_parts(old.union(more).buffer(12).buffer(-12)), key=lambda q: q.area); area = Polygon(area.exterior).simplify(2); ring = [[round(x), round(z)] for x, z in area.exterior.coords[:-1]]; assert Polygon(ring).is_valid
+    FILE.write_text(json.dumps(dict(ring=ring), separators=(',', ':')) + '\n'); b = area.bounds; box = city.project(city.NORTH, city.WEST) + city.project(city.SOUTH, city.EAST)
+    print('km2 %.2f, %.2f more' % (area.area / 1e6, (area.area - old.area) / 1e6))
+    if b[0] < box[0] or b[1] < box[1] or b[2] > box[2] or b[3] > box[3]: print('the box in src/city.js is too small. It must reach', dict(NORTH=round(city.LAT0 - min(b[1], box[1]) / city.KZ, 4), WEST=round(city.LON0 + min(b[0], box[0]) / city.KX, 4), SOUTH=round(city.LAT0 - max(b[3], box[3]) / city.KZ, 4), EAST=round(city.LON0 + max(b[2], box[2]) / city.KX, 4)))
+
+
 def main(osm, open_data):
     ways = pickle.load(open(osm, 'rb'))['ways']; town = municipality(open_data); parts = sorted(town.geoms, key=lambda p: -p.area)
     sea = unary_union(sea_faces(ways, town.buffer(SEA + 60)))
@@ -54,4 +63,4 @@ def main(osm, open_data):
     assert box[0] <= b[0] and box[1] <= b[1] and box[2] >= b[2] and box[3] >= b[3], 'the box in src/city.js is too small'
 
 
-if __name__ == '__main__': main(*sys.argv[1:3])
+if __name__ == '__main__': add(*map(float, sys.argv[2:6])) if sys.argv[1] == 'add' else main(*sys.argv[1:3])
