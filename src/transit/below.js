@@ -3,7 +3,7 @@
 //   mouth    the eye is under the ground but may look up through the opening: first the street, then this world over it, which covers everything but the opening
 //   below    only this world is drawn
 import * as THREE from 'three'; import { U, clamp, lerp } from '../data.js'; import { L } from '../light/chunks.js'; import { LOOK } from '../light/finish.js'; import { H } from '../land.js'; import { sunMap } from '../lean.js';
-import { emit } from '../play/bus.js'; import { COMMON } from './kit/surface.js';
+import { emit } from '../play/bus.js'; import { COMMON } from './kit/surface.js'; import { Entrances, seen } from './entrance.js';
 
 const EXPOSURE = 1.15, INSIDE = { con: 1.6, sat: 1.08, cool: .35, warm: .12, bloom: .05, key: .33 };
 const soft = (v, a, b) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -12,7 +12,7 @@ export class Below {
   /** G: window.LDN, everything the game is made of. */
   constructor(G) {
     this.G = G; this.foot = G.foot; this.hero = G.bike.hero.root; this.street = G.scene; this.scene = new THREE.Scene(); this.scene.background = null; this.scene.fog = new THREE.FogExp2(0x050505, .0008); this.mode = 'street'; this.depth = 0; this.stations = new Map(); this.parts = []; this.mouths = []; this.light();
-    this.here = new Set(); this.foot.before.add(dt => { for (const p of this.parts) p.update?.(dt); for (const S of this.here) for (const f of S.ticks) f(dt); }); this.cars = this.foot.cars;
+    this.here = new Set(); this.foot.before.add(dt => { for (const p of this.parts) p.update?.(dt); for (const S of this.here) for (const f of S.ticks) f(dt); }); this.cars = this.foot.cars; this.doors = this.use(new Entrances(this));
   }
   /** True while only this world is drawn: the street may rest. */
   get on() { return this.mode === 'below'; }
@@ -51,20 +51,22 @@ export class Below {
   // ---- drawing
   /** Takes the place of finish.render in src/main.js. */
   render(finish, scene, camera, ex, dt = .016) {
-    const F = this.foot, eye = camera.position.y + (F.deep ? F.lift : H(camera.position.x, camera.position.z)), near = this.near = this.mouth(camera), deep = F.deep; let mode = 'street';
-    if (deep) { const top = near ? near.top : H(camera.position.x, camera.position.z); mode = near && eye > top - .02 ? 'street' : near && near.seen(camera, eye) ? 'mouth' : 'below'; if (!near && F.car?.open) mode = 'street'; }
-    this.mode = mode; const top = near ? near.top : H(camera.position.x, camera.position.z); this.depth = mode === 'street' ? 0 : near ? soft(top - eye, 0, 3.2) : 1; const home = mode === 'street' ? this.street : this.scene; if (this.hero.parent !== home) home.add(this.hero);
+    const F = this.foot, eye = camera.position.y + (F.deep ? F.lift : H(camera.position.x, camera.position.z)), near = this.near = this.mouth(camera), deep = F.deep, on = deep && near && F.floor === near.S.floors && near.S.floors.now === near.zone; let mode = 'street';
+    if (deep) mode = on ? eye > near.top - .02 ? 'street' : seen(near, camera, eye) ? 'mouth' : 'below' : F.car?.open ? 'street' : 'below';
+    this.mode = mode; const top = near ? near.top : H(camera.position.x, camera.position.z); this.depth = mode === 'street' ? 0 : on ? soft(top - eye, 0, 3.2) : 1; this.rooms(mode); const home = mode === 'street' ? this.street : this.scene; if (this.hero.parent !== home) home.add(this.hero);
     for (const p of this.parts) p.frame?.(dt, camera); COMMON.uTime.value = U.uTime.value; COMMON.uSky.value.copy(L.lSky.value).multiplyScalar(.75).addScaledVector(L.lSunC.value, .035); this.blobs(); if (this.quick) this.quick(mode);
-    if (mode === 'street') { this.open(near); finish.render(scene, camera, ex); return; } this.open(null);
+    if (mode === 'street') { this.open(F.on ? near : null); finish.render(scene, camera, ex); for (const p of this.parts) p.after?.(dt, camera); return; } this.open(null);
     const p = F.pos; this.sun.target.position.set(p.x, F.y, p.z); this.sun.position.set(p.x + 1.2, F.y + 9, p.z + .8); this.sun.shadow.autoUpdate = true;
     const k = this.depth, keep = {}, night = U.uNight.value, wet = U.uWet.value; for (const q in INSIDE) { keep[q] = LOOK[q]; LOOK[q] = lerp(LOOK[q], INSIDE[q], k); }
     finish.paint = (r, s, c) => { if (mode === 'mouth') { r.render(this.street, c); r.render(this.back, this.flatCam); } this.swap(); try { r.render(this.scene, c); } finally { this.swap(); } if (mode === 'below') { U.uNight.value = U.uWet.value = 0; } };
     try { finish.render(this.scene, camera, lerp(ex, EXPOSURE, k)); } finally { finish.paint = null; Object.assign(LOOK, keep); U.uNight.value = night; U.uWet.value = wet; }
   }
   /** The entrance whose opening may be in the picture, or null. */
-  mouth(camera) { let b = null, bd = 30; for (const m of this.mouths) { const d = Math.hypot(m.x - camera.position.x, m.z - camera.position.z); if (d < bd) { bd = d; b = m; } } return b; }
-  /** Opens the pavement over an entrance: src/transit/entrance.js says how. */
-  open() {}
+  mouth(camera) { const F = this.foot, S = F.floor && this.mouths.find(m => m.S.floors === F.floor && m.zone === F.floor.now); return S || this.doors.pick(camera.position.x, camera.position.z); }
+  open(m) { this.doors.open(m); }
+  /** Only the rooms a few doors away are drawn: old stations cross themselves on the plan. */
+  rooms(mode) { for (const S of this.here) { if (!S.zones?.size) continue; const mine = this.foot.floor === S.floors && S.floors.now, near = mine ? S.floors.round(S.floors.now, 3) : null, key = mine || (this.foot.car ? 'car' : ''); if (S.shownFor === key) continue; S.shownFor = key; for (const [z, L] of S.zones) for (const o of L) o.visible = near ? near.has(z) : /^p|s\d+$/.test(z); } }
+  told(m, down) { emit('below', { on: down, station: m.station, entrance: m.id }); }
   /** Soft shade under her and those round her. */
   blobs() { const L = COMMON.uBlob.value, F = this.foot; for (const q of L) q.w = 0; if (F.deep && !F.car) this.blob = { x: F.pos.x, y: F.y, z: F.pos.z }; else this.blob = null; }
 }
