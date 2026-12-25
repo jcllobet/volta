@@ -25,6 +25,7 @@ import { Horizon } from './horizon.js';
 import { Pace } from './pace.js';
 import { wallSurface } from './facade/surface.js';
 import { settleDown, look as nearGround } from './settle.js';
+import { After } from './play/interview/after.js';
 import { shedAll, send, phone, sunMap } from './lean.js';
 
 const canvas = document.getElementById('view'), root = document.getElementById('ui'), wait = () => new Promise(r => setTimeout(r));
@@ -39,7 +40,7 @@ const A = {
   race() { if (mode === 'docked') A.hire(); const j = game.random(); if (j) { ui.toast('Race to ' + j.dock.name, 'Dock there before the time runs out.', `Gold: ${Math.floor(j.par / 60)}:${String(j.par % 60).padStart(2, '0')}`, 4000); } return j; },
   job(id) { if (game.docked) { game.docked.slot.p.state.light = 0; game.docked = null; bike.rider(true); } ui.receipt(null); const p = game.start(id); if (!p) return; const g = streets.nearest(p.x, p.z, 90, 6); if (mode === 'pause') { mode = 'ride'; ui.close(); } put(g, p.to ? Math.atan2(p.to[0] - g.x, -(p.to[1] - g.z)) * 180 / Math.PI : undefined); fly = { t: 0, d: 1.6, from: cam0(), down: true }; ui.riding(true); ui.toast(game.job.j.name, game.job.j.go, '', 7000); canvas.focus(); }, key(k) { act(k); }, hold(k, v) { K[k] = !!v; },
 };
-let roads, plaques, back = 'ride', auto = true, fly = null, frames = 0; const pace = new Pace();
+let after, roads, plaques, back = 'ride', auto = true, fly = null, frames = 0; const pace = new Pace();
 
 function quality(k, self) { const ms = q?.ms; q = self ? { ...Q[k], ms } : Q[k]; const d = Math.min(devicePixelRatio, q.dpr), w = innerWidth, h = innerHeight; renderer.setPixelRatio(d); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); finish.ao = q.ao; finish.level = { low: 0, medium: 1, high: 2 }[k]; finish.resize(Math.max(2, Math.round(w * d)), Math.max(2, Math.round(h * d)), q.ms); const s = sky.sun.shadow, sh = phone ? Math.min(2048, q.sh) : q.sh; if (s.mapSize.x !== sh || !s.map) { s.mapSize.set(sh, sh); s.map?.depthTexture?.dispose(); s.map?.dispose(); s.map = sunMap(sh); } sky.res = sh; if (traffic) traffic.density = +ui.saved.city * q.cars; props?.clutter?.quality(finish.level); quality.k = k; }
 function put(g, yaw) { // join the left-hand side of the road
@@ -86,6 +87,7 @@ async function boot() {
   window.LDN = { warm: allWarm, waiting, get plaques() { return plaques; }, sound, light: lightState, get clock() { return clock; }, set clock(v) { clock = v; }, Props, world, life, game, act, set fly(v) { fly = v; }, get dock() { return dock; }, step: advance, see, hold(v) { frozen = v; }, A, bike, sky, streets, props, traffic, city, ui, camera, scene, renderer, finish, I, K, ground, get mode() { return mode; }, go(lat, lon, yaw) { const [a, b] = project(lat, lon); A.land(a, b, yaw); fly = null; ui.riding(true); }, shot(lat, lon, y, yaw, pitch = 0, fov = 60) { const [a, b] = project(lat, lon); mode = 'still'; camera.position.set(a, y, b); camera.rotation.set(pitch, -yaw * Math.PI / 180, 0, 'YXZ'); camera.fov = fov; camera.updateProjectionMatrix(); }, ride() { mode = 'ride'; } };
   ui.progress(1, 'Ready'); mode = 'ride'; fly = intro(); prev = performance.now(); tick(prev); requestAnimationFrame(() => { ui.ready(); self.COUNT?.('ride'); }); warmed(); setTimeout(() => { ui.riding(mode === 'ride'); ui.hint(root.classList.contains('touch') ? 'Hold anywhere to pedal. Slide to steer.' : '<kbd>W</kbd> to pedal, <kbd>Shift</kbd> to sprint, <kbd>A</kbd> <kbd>D</kbd> to steer, <kbd>S</kbd> to brake, <kbd>M</kbd> for the map', 12000); }, 6200);
   A.interview = async (id, o) => { const E = await import('./play/interview/engine.js'); E.setStage({ renderer, volume: () => ui.saved.vol, pause() { frozen = true; root.classList.add('off'); sound.volume(0); }, resume() { root.classList.remove('off'); sound.volume(ui.saved.vol); quality(quality.k); frozen = false; } }); return E.play(id, o); }; // a job interview; the city sleeps meanwhile
+  after = new After({ bike, people: traffic.people, toast: (a, b) => ui.toast(a, b, '', 3200) });
   if (/[?&]film/.test(location.search)) (await import('./film.js')).start(window.LDN);
 }
 /** Shaders are most of the wait on a first visit. So the loading screen only waits for what the opening flight can see; the rest is compiled in the background during the ride, and each thing appears once the graphics card is ready for it. */
@@ -130,7 +132,7 @@ function sim(dt) {
   const live = mode !== 'pause' && mode !== 'load' && mode !== 'photo'; if (live) clock += dt; U.uTime.value = clock; const p = bike.pos;
   I.go = !!K.go || touch.on; I.brake = !!K.brake; I.brakeHeld = I.brake ? I.brakeHeld + dt : 0; I.sprint = !!K.sprint; I.skid = !!K.skid; I.back = !!K.back; I.steer = clamp((K.right ? 1 : 0) - (K.left ? 1 : 0) + touch.steer, -1, 1); if (fly && mode === 'ride') { I.go = I.hop = false; I.steer = 0; }
   if (mode === 'ride') { bike.update(dt, I, bus); I.hop = false; if (traffic.hit(p, bike.v)) { if (bike.v > 2) sound.thud(.35); if (bike.v > 0) bike.v *= .3; } const [x0, z0, x1, z1] = ground.bounds; p.x = clamp(p.x, x0 + 6, x1 - 6); p.z = clamp(p.z, z0 + 6, z1 - 6); ground.keepIn(p); if (traffic.touch && bike.v > 1) bike.v *= Math.exp(-dt * 7); ui.saved.metres += Math.abs(bike.v) * dt; const n = game.update(dt, clock, !fly); if (n) ui.toast(n.title, n.text, n.note); ui.trip(game.trip); ui.route = game.route; } else if (mode === 'docked') game.update(dt, clock, false);
-  traffic.bf = bike.fwd(); traffic.bv = Math.abs(bike.v); if (live) traffic.update(dt, mode === 'still' ? camera.position : p, clock, mode !== 'aloft'); ground.update(live ? dt : 0); if (live && mode !== 'still') life.update(dt, p.x, p.z, clock, mode === 'aloft', Math.abs(bike.v)); else if (mode === 'still') life.update(dt, camera.position.x, camera.position.z, clock, false, 0);
+  if (mode === 'ride') after?.update(dt, { x: p.x, z: p.z, yaw: bike.yaw }, bike.v); traffic.bf = bike.fwd(); traffic.bv = Math.abs(bike.v); if (live) traffic.update(dt, mode === 'still' ? camera.position : p, clock, mode !== 'aloft'); ground.update(live ? dt : 0); if (live && mode !== 'still') life.update(dt, p.x, p.z, clock, mode === 'aloft', Math.abs(bike.v)); else if (mode === 'still') life.update(dt, camera.position.x, camera.position.z, clock, false, 0);
 }
 function render(raw, dt) {
   const p = bike.pos, live = mode !== 'pause';
