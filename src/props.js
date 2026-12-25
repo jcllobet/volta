@@ -45,7 +45,7 @@ const STREET = {
 // The lists keep the names roads, people and trees know them by; this is what is drawn for each: [model, places].
 const OLD_TOWN = new Set(['gotic', 'raval', 'born', 'barceloneta']), oldTown = o => OLD_TOWN.has(district(o.x, o.z)), split = (L, f, a, b) => [[a, L.filter(f)], [b, L.filter(o => !f(o))]];
 const DRAWN = { traffic_light: 'semafor', bus_stop: 'parada_bus', tube_entrance: 'metro_entrada', litter_bin: 'paperera', bollard: 'pilona' };
-const EARS = ['terrace', 'cafe_set', 'bistro'], modelsOf = id => id === 'street_lamp' ? ['fanal_antic', 'fanal_eixample'] : id === 'park_bench' ? ['cadira', 'banc_fusta'] : [DRAWN[id] || id];
+const EARS = ['terrace', 'cafe_set', 'bistro', 'metro_entrada'], modelsOf = id => id === 'street_lamp' ? ['fanal_antic', 'fanal_eixample'] : id === 'park_bench' ? ['cadira', 'banc_fusta'] : [DRAWN[id] || id];
 const drawn = (id, L) => id === 'street_lamp' ? split(L, oldTown, 'fanal_antic', 'fanal_eixample') : id === 'park_bench' ? split(L, o => hash(o.x * 10 | 0, o.z * 10 | 0) < .16, 'cadira', 'banc_fusta') : [[DRAWN[id] || id, L]];
 // nothing that has stood in a pavement for twenty years is quite upright: radians, and how many are far worse
 const LEAN = { k2: [.004], k6: [.007], pillar_box: [.006], street_lamp: [.009, .04], dolphin_lamp: [.004], park_bench: [.008], bollard: [.03, .1], litter_bin: [.018, .06], belisha_beacon: [.012, .04], traffic_light: [.01, .05], bus_stop: [.005], news_stand: [.006], cafe_set: [.006] };
@@ -57,7 +57,7 @@ export class Props {
     this.kinds = sp.head.kinds; this.names = sp.head.names; this.scene = scene; this.s = streets; this.w = world; this.last = null; this.docks = []; const D = sp.get('docks'), id = sp.get('dockid'); this.dockBy = new Map(); for (let i = 0; i < id.length; i++) { const d = { ...this.point(D, i, id[i]), slots: [] }; this.docks.push(d); this.dockBy.set(d.id, d); }
     // a dock deep inside a plaza is moved to the kerb of the nearest street
     for (const d of this.docks) { const g = streets.nearest(d.x, d.z, 140, 6); if (g && Math.hypot(g.x - d.x, g.z - d.z) > 34) { const l = Math.hypot(g.x - d.x, g.z - d.z), k = streets.w[g.e] / 2 + 2.2, dx = (d.x - g.x) / l, dz = (d.z - g.z) / l; d.x = g.x + dx * k; d.z = g.z + dz * k; d.raw = Math.atan2(g.dz, g.dx); } d.road = streets.nearest(d.x, d.z, 40); }
-    this.T = T; this.jobs = []; this.crowds = new Map(); this.trees = new Grid(24); this.vents = new Grid(48); this.L = { things: {} }; // L: the few lists that the ears go through
+    this.T = T; this.jobs = []; this.crowds = new Map(); this.trees = new Grid(24); this.vents = new Grid(48); this.L = { things: {} }; // L: the few lists that the ears and the thieves go through
     // lamps at the heads of traffic lights, one shared phase per compass direction
     const m = this.lights = new THREE.InstancedMesh(new THREE.SphereGeometry(.088, 10, 8), new THREE.MeshBasicMaterial({ toneMapped: false }), 1800); m.count = 0; m.frustumCulled = false; scene.add(m); this.sigGrid = new Grid(48);
     this.pools = Array.from({ length: 6 }, () => { const l = new THREE.PointLight(0xffc67e, 0, 17, 1.6); scene.add(l); return l; }); this.lampGrid = new Grid(48); this.phase = ''; m.onBeforeRender = (r, s, cam) => cam.getWorldDirection(VIEW.d);
