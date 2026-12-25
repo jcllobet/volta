@@ -9,7 +9,7 @@ export const TILE = Object.fromEntries(['planeA', 'planeB', 'planeC', 'lime', 'c
 export const BARK = { plane: 1, ridged: 2, cherry: 3, birch: 4, scaly: 5, smooth: 6, plain: 7, leafy: 8 }, ROWS = 5, SOLID = [.96875, 3.875 / ROWS]; // ROWS: tiles down the leaf sheet, four across. SOLID: a white spot on it
 export const FAR = { a: 36, b: 84, band: 8, keep: .74, less: .36, shade: .3 }; // full tree up to a, thinned tree up to b, then a picture; share of cards kept by the thinned tree at high quality, and below
 /** Trees of the woods stand close and are many: full to a, a few large cards to b, then a picture to c, then only the canopy (woods.js). keep: share of cards from a on. */
-export const WOOD = { a: 16, b: 42, c: 320, keep: .26 };
+export const WOOD = { a: 12, b: 38, c: 230, keep: .24 };
 export const G = { uEye: { value: new THREE.Vector4(0, 0, 0, 0) }, tLeaf: { value: null }, tTilt: { value: null }, tBark: { value: null }, uFull: { value: 1 } }; // uEye: rider x, z; w: 1 = seen from high above. uFull: 1 at high quality, 0 below
 
 // ---------- pictures. A plain colour stands in until they have loaded
@@ -94,7 +94,7 @@ const VERT = `
 const MOVE = shadow => `
   { float f = 1., hole = 1., ph = 0., d = 0., keep = 1.; vec2 o = vec2(0.); vFade = 1.;
     #ifdef USE_INSTANCING
-      o = instanceMatrix[3].xz; d = distance(o, uEye.xy); f = mix(mix(.56, 1., uFull), mix(${FAR.less.toFixed(2)}, ${FAR.keep.toFixed(2)}, uFull), smoothstep(16., ${FAR.a.toFixed(1)}, d)); ph = aI.w * 6.283; if (aI.z > .5) keep = mix(.7, 1., smoothstep(0., .4, fract(aI.x * 61.7))); if (aI.z > 1.5) { keep = 1.; f = mix(1., ${WOOD.keep.toFixed(2)}, smoothstep(6., ${WOOD.a.toFixed(1)}, d)); } // some crowns are thinner than others
+      o = instanceMatrix[3].xz; d = distance(o, uEye.xy); f = mix(mix(.56, 1., uFull), mix(${FAR.less.toFixed(2)}, ${FAR.keep.toFixed(2)}, uFull), smoothstep(16., ${FAR.a.toFixed(1)}, d)); ph = aI.w * 6.283; if (aI.z > .5) keep = mix(.7, 1., smoothstep(0., .4, fract(aI.x * 61.7))); if (aI.z > 1.5) { keep = 1.; f = mix(1., ${WOOD.keep.toFixed(2)}, smoothstep(5., ${WOOD.a.toFixed(1)}, d)); } // some crowns are thinner than others
        ${shadow ? `f = min(f, d > ${FAR.b.toFixed(1)} ? .1 : ${FAR.shade.toFixed(2)}); if (aI.z > .5) hole = .8; // flecks of sun on the road under a crown` : `if (aI.z > 1.5) vFade = 1. - smoothstep(${WOOD.b.toFixed(1)}, ${(WOOD.b + 8).toFixed(1)}, d); else if (aI.z > .5) vFade = 1. - smoothstep(${(FAR.b).toFixed(1)}, ${(FAR.b + FAR.band).toFixed(1)}, d); else { vFade = 1. - smoothstep(aI.y * .8, aI.y, d); if (aI.y < 45.) transformed.y *= 1. - .85 * smoothstep(aI.y * .35, aI.y, d); }`} // grass sinks into the painted lawn long before it ends
     #endif
     vec2 at = o + position.xz; float gust = .3 + .95 * smoothstep(-.7, 1.5, sin(dot(at, vec2(.043, .027)) - uTime * .62) + .6 * sin(dot(at, vec2(-.037, .081)) - uTime * .97 + 1.7)); // gusts cross the town, so that trees stir one after another

@@ -86,9 +86,9 @@ Collserola, Montjuïc and the parks on the hills are not planted by `place.js`. 
 
 | from the rider | what stands there |
 |---|---|
-| to 16 m | the whole tree; bushes (`scrub`) to 29 m |
-| to 42 m (`WOOD` in `mat.js`) | the same tree with a quarter of its cards, each larger |
-| to 320 m, from the air 575 m round the spot looked at | its picture, placed by the vertex shader out of the texture (`woodTree()`): no work for the processor |
+| to 12 m | the whole tree; bushes (`scrub`) to 29 m |
+| to 38 m (`WOOD` in `mat.js`) | the same tree with a quarter of its cards, each larger |
+| to 230 m, from the air 575 m round the spot looked at | its picture, placed by the vertex shader out of the texture (`woodTree()`): no work for the processor |
 | everywhere beyond, to the rim of the file | the canopy: one skin over the crowns, in squares of 64 m to 1 km. Under the pictures it lies lower and is the shade between them |
 
 - `crown()` in the shader, `crownOf()` and `CROWN` in `woods.js`, and `CROWN` in `tools/woods.py` say how wide a crown is. Change all or none.
