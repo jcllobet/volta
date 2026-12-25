@@ -28,7 +28,7 @@ export async function build(k, detail) {                      // 0 near (150,000
   await M.figures();                                          // only if you use figure(). After this line and before m.done(): no await
   const m = M.mason(meta.id, detail), flood = { color: 0xffd9a0, power: 1, lamps: [[0, .3, 9, 12]] };                 // lamps: x, y, z, reach
   const rock = M.stone('montjuic', { flood }), glass = M.stone('stained');
-  m.add(rock, M.wall({ w: 12, h: 9, d: 1, openings: [{ kind: 'pointed', w: 2, h: 6, y: 1, reveal: .6, splay: .2 }] }));
+  m.add(rock, M.put(M.wall({ w: 12, h: 9, d: 8, back: true, openings: [{ kind: 'pointed', w: 2, h: 6, y: 1, reveal: .6, splay: .2 }] }), { at: [0, 0, 4] }));   // back: true, or it is open behind
   m.add(rock, M.moulding('cornice', M.plan(12, 8), { closed: true, y: 9, out: .5, h: .6 }));
   if (m.near) m.add(rock, ...);                               // m.near, m.mid, m.far
   return m.done({ at: [ox, 0, oz], rot: angle });             // build square to the axes, then turn and place the whole

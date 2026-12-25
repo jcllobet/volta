@@ -3,6 +3,7 @@
 # --turn: the front looks this compass way (default: from what the model returns as the turn of its `site`, else 180 = south). Four views: front, right side, back, left side.
 # Classes: 6 is buildings, but monuments that are no houses (arches, columns, statues) lie in 1 and 12 (which also hold trees and lamps): these are all taken; use --classes 6 where trees stand close.
 # Writes work/scan/<id>-scan.png (points, near ones bright), <id>-overlay.png (points grey, our outline red), <id>-plan.png (heights from above, scan | model | difference) and prints the numbers.
+# At steep edges (domes, crowns, pinnacles) a small step sideways is a big step in height: the second pair of numbers lets each column look 25 cm to either side.
 # Tiles are taken from $LAZ or /Users/jans-agent/Code/bicing-bcn/work/monuments/laz (330 MB each, fetched once if missing, in the background: run again when it is there). The cut-out is kept in work/scan/<id>.npz.
 import sys, os, re, math, json, subprocess, pathlib
 import numpy as np
@@ -78,7 +79,7 @@ for k, name in enumerate(['front', 'right side', 'back', 'left side']):
     for q in np.where(g)[0]:
         y = (top - theirs[q]) * S; d3.line([(q * step * S, y), ((q + 1) * step * S, y)], fill=(80, 255, 120), width=2)
     if g.any():
-        A = np.abs(D[g]); w1 = int(np.nanargmax(np.abs(D))); nums[name] = dict(mean=round(float(A.mean()), 2), median=round(float(np.median(A)), 2), within_half_metre=f'{100 * float((A < .5).mean()):.0f}%', largest=round(float(D[w1]), 2), at_metres_from_middle=round((w1 + .5) * step - R, 1), width_ours=round(float(np.ptp(np.where(~np.isnan(ours))[0]) * step), 1), width_scan=round(float(np.ptp(np.where(g)[0]) * step), 1)); d3.rectangle([50, 0, 760, 20], fill=(14, 14, 14)); d3.text((60, 4), f'{name}: skyline off by {A.mean():.2f} m on average, most {D[w1]:+.1f} m; green = scan, red = ours', fill=(255, 255, 255))
+        A = np.abs(D[g]); near3 = np.nanmin(np.abs(np.stack([np.roll(ours, k0) for k0 in (-1, 0, 1)]) - theirs)[:, g], axis=0); w1 = int(np.nanargmax(np.abs(D))); nums[name] = dict(mean=round(float(A.mean()), 2), median=round(float(np.median(A)), 2), within_half_metre=f'{100 * float((A < .5).mean()):.0f}%', within_half_metre_if_25cm_sideways=f'{100 * float((near3 < .5).mean()):.0f}%', largest_then=round(float(near3.max()), 2), largest=round(float(D[w1]), 2), at_metres_from_middle=round((w1 + .5) * step - R, 1), width_ours=round(float(np.ptp(np.where(~np.isnan(ours))[0]) * step), 1), width_scan=round(float(np.ptp(np.where(g)[0]) * step), 1)); d3.rectangle([50, 0, 760, 20], fill=(14, 14, 14)); d3.text((60, 4), f'{name}: skyline off by {A.mean():.2f} m on average, most {D[w1]:+.1f} m; green = scan, red = ours', fill=(255, 255, 255))
     over.append(pic2)
 def sheet(L, p): o = Image.new('RGB', (W * 2 + 6, H * 2 + 6)); [o.paste(q, ((i % 2) * (W + 6), (i // 2) * (H + 6))) for i, q in enumerate(L)]; o.thumbnail((2400, 2400)); o.save(p); print('  ', p.relative_to(ROOT))
 sheet(shots, OUT / f'{ID}-scan.png')
