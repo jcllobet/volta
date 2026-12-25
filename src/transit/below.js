@@ -76,7 +76,7 @@ export class Below {
   mouth(camera) { const F = this.foot, S = F.floor && this.mouths.find(m => m.S.floors === F.floor && m.zone === F.floor.now); return S || this.doors.pick(camera.position.x, camera.position.z); }
   open(m) { this.doors.open(m); }
   /** Corridors to other lines lead under and over the rest of a station: from inside one its two halls, and where it had to cross something not their ways to the street; from elsewhere only those that open into her own room. */
-  seenFrom(F) { const z = F.now, k = z[0] === 'k', N = F.round(z, k ? 2 : 3), mine = F.links.get(z); for (const q of N) if (q !== z && (k ? q[0] === 'k' || F.crossed?.has(z) && q[0] === 'e' : q[0] === 'k' && !mine?.has(q))) N.delete(q); return N; }
+  seenFrom(F) { const z = F.now, k = z[0] === 'k', N = F.round(z, k ? 2 : 3), mine = F.links.get(z); for (const q of N) if (q !== z && (k ? q[0] === 'k' || F.crossed?.has(z) && q[0] === 'e' : F.crossed?.has(q) && !mine?.has(q))) N.delete(q); return N; }
   /** Only the rooms a few doors away are drawn: old stations cross themselves on the plan. */
   rooms(mode) { for (const S of this.here) { if (!S.zones?.size) continue; const mine = this.foot.floor === S.floors && S.floors.now, near = mine ? this.seenFrom(S.floors) : null, key = mine || (this.foot.car ? 'car' : ''); if (S.shownFor === key) continue; S.shownFor = key; for (const [z, L] of S.zones) for (const o of L) o.visible = near ? near.has(z) : /^p|s\d+$/.test(z); } }
   /** The tubes of the lines pass beside and under the halls, where nobody can see them. */

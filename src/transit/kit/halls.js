@@ -56,12 +56,13 @@ export async function halls(S, below) {
   // two halls at one end: the second goes to the other end if that is empty, unless they lie on either side of the tracks
   for (const [key, L] of [...seats]) if (L.length > 1) { const P = L[0].P, lat = h => { const o = P.way.at(-h.e * P.half), q = P.way.out(0, h.e * P.half); return (h.x - q[0]) * Math.cos(o.yaw) + (h.z - q[1]) * Math.sin(o.yaw); }; L.forEach(h => h.lat = lat(h)); L.sort((a, b) => a.lat - b.lat); const deep = L.every(h => riseOf(h) >= 4.6) || P.strips.filter(q => q.x1 - q.x0 > 1.8).length < L.length; if (deep) { L[0].gates = L.reduce((a, h) => a + (h.gates || 4), 0); for (const h of L.slice(1)) { L[0].D.push(...h.D); h.P = null; } } else L.forEach((h, i) => h.share = [i, L.length]); }
   // lines that are joined and have no hall of their own get a small one without gates, where the passages meet
+  if (S.outer) { const h = plans.find(h => h.id === S.outer.hall && h.P); if (h) { (h.want ||= []).push({ to: S.outer, at: S.outer.at }); S.outer.h = h; } } // a hall that another builder has made: Urquinaona's of L4
   for (const [a, b] of own) { const p = plans.find(h => h.id === a), q = plans.find(h => h.id === b); if (p?.P && q?.P) for (let i = B.length - 1; i >= 0; i--) if (joined(S, plans, own, ...B[i])) B.splice(i, 1); }
   const halls = plans.filter(h => h.P && (h.D.length || h.turn)), centre = P => P.way.out(0, 0), foot = h => h.P.way.out(0, h.e * (h.P.half + 12)), gap = (a, b) => { const p = foot(a), q = foot(b); return Math.hypot(p[0] - q[0], p[1] - q[1]); };
   for (const [P, Q] of [...B, ...B.map(b => b.slice().reverse())]) if (!halls.some(h => h.P === P)) { const o = centre(Q), e = [-1, 1].sort((a, b) => { const p = P.way.out(0, a * P.half), q = P.way.out(0, b * P.half); return Math.hypot(p[0] - o[0], p[1] - o[1]) - Math.hypot(q[0] - o[0], q[1] - o[1]); })[0], top = D.length ? mean(D.map(d => d.top)) : P.y + 12, h = { id: 't' + halls.length, turn: true, gates: 2, D: [], P, e, x: o[0], z: o[1], top, depth: Math.max(3.3, top - P.y - 4.6) }; plans.push(h); halls.push(h); }
   const joins = B.map(([P, Q]) => { let b = null; for (const p of halls) if (p.P === P) for (const q of halls) if (q.P === Q) { const d = gap(p, q) + 30 * ((p.want?.length || 0) + (q.want?.length || 0)); if (!b || d < b[2]) b = [p, q, d]; } if (!b) return null; const [p, q] = b; for (const [a, c] of [[p, q], [q, p]]) (a.want ||= []).push({ to: c, at: foot(c) }); return [p, q]; }).filter(Boolean);
   S.plans = plans; let n = 0; for (const h of plans) if (h.P) { try { await hall(S, h, n++, below); } catch (e) { console.warn('hall', S.id, h.id, e); } await breath(); }
-  for (const [i, [p, q]] of joins.entries()) await join(S, p, q, 'k' + i); ways(S);
+  for (const [i, [p, q]] of joins.entries()) await join(S, p, q, 'k' + i); if (S.outer?.h) await reach(S, S.outer); ways(S);
 }
 
 /** Doorways to the passages that lead on to other halls (S.passages: [{ from, to, half, sides }], names of halls; sides: 'left' or 'right' at both, as one walks out): in the paid part of the hall, on the side where the other hall lies. The station's own file builds what is behind them (S.doorways). */
@@ -139,6 +140,11 @@ async function join(S, p, q, zone) {
   { const y = s => { let q = 0, h = a.y; for (const [l, r] of c.segs) { if (s <= q + l) return h + (r ? r * (s - q) / l : 0); q += l; h += r; } return h; }; S.routes2 = [...(S.routes2 || []), { kit: 1, zones: [a.zone, zone, b.zone], y0: a.y, pts: [[...a.in, a.y], ...pts.map((q, i) => [...q, i === pts.length - 1 ? b.y : y(i * 1.5)]), [...b.in, b.y]].map(([x, z, h]) => S.world(x, h, z)) }]; } // people walk here too (flow.js)
   const W = L => L.map(([x, z]) => S.world(x, 0, z)); p.joint = { ...p.joint, [q.id]: [a.in, ...pts, b.in] }; q.joint = { ...q.joint, [p.id]: [b.in, ...pts.slice().reverse(), a.in] };
   for (const g of p.ports) for (const k of q.ports) S.links.push({ from: p.P.zone, to: q.P.zone, side: g.side, sideTo: k.side, halls: [p, q], zones: [p.P.zone, g.zone, p.zone, zone, q.zone, k.zone, q.P.zone], pts: W([...g.pts, a.in, ...pts, b.in, ...k.pts.slice().reverse()]) });
+}
+/** The corridor from a hall of the kit to the doorway of one that stands in another frame; leaves its points in o.pts, from the hall to the doorway. */
+async function reach(S, o) {
+  const h = o.h, a = h.plugs?.find(k => k.to === o), c = a && await corridor(S, a, o, flights); if (!c) { console.warn('station: no way for a corridor', S.id, h.id); return; } const F = S.floors, k = o.name = 'kx'; if (!c.clear) (F.crossed ||= new Set()).add(k); F.in(k); F.link(a.zone, k); passage(S, c.way, { y: a.y, segs: c.segs, w: 1.3, zone: k, h: 2.5, ...h.base });
+  o.pts = [[...a.in, a.y]]; for (let s = 0; s <= c.way.s1; s += 1.5) { const q = c.way.at(s); let u = 0, y = a.y; for (const [l, r] of c.segs) { if (s <= u + l) { y += r ? r * (s - u) / l : 0; break; } u += l; y += r; } o.pts.push([q.x, q.z, y]); } o.pts.push([...o.at, o.y]);
 }
 /** Platforms without stairs of their own to the street: their way out leads through the corridor and the other line's hall. */
 function ways(S) {
