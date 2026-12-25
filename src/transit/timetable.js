@@ -32,7 +32,7 @@ async function take(D, bus) {
   });
   if (bus) await breath();
   let k = 0;
-  for (const [p, q] of D.profiles) { let e = 0; for (const v of q) if (v > 0) e += v; const P = T.patterns[p0 + p], R = { id: T.profiles.length, P, q, end: e, printed: e, arr: null, groups: [] }; T.profiles.push(R); P.profiles.push(R); if (bus && ++k % 2500 === 0) await breath(); }
+  for (const [p, q] of D.profiles) { let e = 0; for (let i = 0; i < q.length - 1; i++) if (q[i] > 0) e += q[i]; const P = T.patterns[p0 + p], R = { id: T.profiles.length, P, q, end: e, printed: e, arr: null, groups: [] }; T.profiles.push(R); P.profiles.push(R); if (bus && ++k % 2500 === 0) await breath(); }
   for (const [r, sv, starts] of D.trips) {
     const R = T.profiles[r0 + r], op = R.P.line.op, M = T.groups[op], g = { R, sv, starts: Int32Array.from(sum(starts)) }; R.groups.push(g); if (!M.has(sv)) M.set(sv, []); M.get(sv).push(g); if (bus && ++k % 2500 === 0) await breath();
   }
