@@ -92,10 +92,14 @@ The survey writes the facts (`work/transit/facts/<id>.json`), the kit builds fro
 
 ## The way down (CORE)
 - `public/data/transit/doors.json`, `[station, x, z, yaw, kind, id, street]`: every way down of the municipality on a free piece of pavement, found in the real game by `tools/transit/doors.mjs`. The street shows these and no others (`src/transit/doors.js`, `wells()` in `src/props.js`). Run it again when facts of the entrances change.
-- Within 75 m the station is built beside the game (`breath()` in `kit/shape.js` lets a frame through every 4 ms). Then the painted card of the well goes, a stencil opens the pavement and the real steps show through it (`src/transit/entrance.js`).
+- Within 75 m the station is built beside the game. All that is built below shares one slot of 4.5 ms after each picture: write `await breath()` (`kit/breath.js`) between two pieces of work, none longer than a few ms. `below.ready(o)` before anything is added to `below.scene`: it makes the shaders, sends pictures and shapes up and draws all of it once in secret (`above.js`), which also keeps the street ready over her head. Then the painted card of the well goes, a stencil opens the pavement and the real steps show through it (`src/transit/entrance.js`).
 - `below.mode`: `street`, `mouth` (eye under the ground, the opening may be in the picture: first the street, then this world over it), `below` (this world only; street, traffic and birds rest).
 - `kit/halls.js` fits a hall between the platforms and the stairs and gives each corridor the way that is short and crosses nothing. Where nothing fits, or a station lies above the street, the door is a lift.
 - Tests: `node tools/transit/facts.mjs` brings the survey in; `node tools/transit/core.mjs all` builds every station and walks every route both ways (30 s); `plan:<id>`, `look:<id>`, `hall:<id>`, `walk:<id>`, `lift:<id>`, `train:<id>`, `seam:<id>:<time>`, `pace:<id>`, `prof:<id>` for one.
+
+- **A lamp may never be hidden, added or lost with the thing it hangs on**: every lit shader of the city knows their number and all are built again, 17 to 37 s of standstill. A stolen bike hands its lamp to the street (`Bike.show`). `node tools/transit/shaders.mjs [built game]` stands guard: down, aboard, up, bike stolen, bus.
+- From line to line (`kit/links.js`): `links` of the facts, and whatever would lie apart else, get a corridor (zones `k0`, `k1`) between two halls, found so that it crosses no room and no track. A platform with no stairs of its own gets a small hall without gates and leads out through the other line's. `S.links`: `{ from, to, zones, pts }`.
+- Pace: `node tools/transit/pace-ride.mjs <built game> <name> liceu passeig-de-gracia/L3 universitat/L2` rides in real time and measures every frame; with `src` and `--prof` it names the work inside the long ones, `--film` keeps small pictures. Sound: `node tools/transit/sound.mjs` tapes stairs, hall, platform, train, aboard and bus.
 
 ## Files and who owns them
 | Part | Files |
