@@ -8,7 +8,7 @@ export class Ride {
   constructor(trains) {
     this.trains = trains; this.below = trains.below; this.G = trains.G; this.foot = this.G.foot; this.got = new Map(); this.none = new Set(); this.t = 9; this.said = ''; this.sound = new Rail(this.G.sound); trains.ride = this; trains.lost = v => this.out(v);
     const d = this.box = document.createElement('div'); d.style.cssText = 'position:fixed;left:50%;bottom:11vh;transform:translateX(-50%);max-width:min(620px,86vw);padding:9px 16px 10px;border-radius:9px;background:rgba(14,16,18,.78);color:#fff;font:500 17px/1.35 Cabin,system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .35s;pointer-events:none'; d.setAttribute('role', 'status'); this.G.ui.root.append(d); const f = this.veil = document.createElement('div'); f.style.cssText = 'position:fixed;inset:0;background:#07080a;opacity:0;pointer-events:none;transition:opacity .22s'; this.G.ui.root.before(f);
-    this.foot.more.push({ key: k => this.key(k), hint: () => this.hint() }); on('board', ({ car }) => { if (car.train) { this.t = 9; this.gap = 0; } }); on('ridealong', ({ run }) => this.along(run)); on('station', ({ id, on: is }) => { if (!is) this.got.delete(id); });
+    this.foot.more.push({ key: k => this.key(k), hint: () => this.hint() }); on('board', ({ car }) => { if (car.train) { this.t = 9; this.gap = 0; } }); on('ridealong', run => { if (run.pattern.bus) return; run.aboard = true; this.along(run); }); on('station', ({ id, on: is }) => { if (!is) this.got.delete(id); });
   }
   /** The run she is aboard of, or null. */
   get run() { return this.foot.car?.train?.run || null; }

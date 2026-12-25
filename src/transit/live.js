@@ -177,7 +177,7 @@ export class Live {
   turn(r) { this.whole ? this.whole = null : this.show(r); this.map.dirty = true; return !!this.whole; }
   show(r) { const M = this.map, bus = r.pattern.bus, P = bus ? path(r.pattern) : drawn().find(q => q.id === (SAME[r.line.id] || r.line.id)).P; this.whole = { id: SAME[r.line.id] || r.line.id, line: r.line, bus, run: r }; this.follow = null; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let i = 0; i < P.x.length; i++) { a = Math.min(a, P.x[i]); b = Math.max(b, P.x[i]); c = Math.min(c, P.z[i]); d = Math.max(d, P.z[i]); } M.glide((a + b) / 2, (c + d) / 2, clamp(.84 * Math.min(innerWidth / (b - a + 300), innerHeight / (d - c + 300)), M.least(), 1.2)); }
   /** She goes along: whoever draws the train puts her aboard and says so with run.aboard; else the map stays with it. */
-  ride(r) { this.whole = null; emit('ridealong', r); if (r.aboard) { this.map.leave(); return; } this.follow = r; this.near = false; place(r, r.line.length / 2, this.p); this.map.glide(this.p.x, this.p.z, 2.2); }
+  ride(r) { this.whole = null; r.aboard = false; emit('ridealong', r); if (r.aboard) { this.map.pick(null); this.map.leave(); return; } this.follow = r; this.near = false; place(r, r.line.length / 2, this.p); this.map.glide(this.p.x, this.p.z, 2.2); }
   /** Her hand on the map ends the following. */
   loose() { this.follow = null; }
   tell(clock) { const t = text(clock.s), k = t + isReal(); if (k === this.told) return; this.told = k; const [i, b, s] = this.top.children; b.textContent = t; i.className = isReal() ? 'real' : ''; s.textContent = isReal() ? 'Trains and buses by their timetable' : new Date(moment()).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }); }

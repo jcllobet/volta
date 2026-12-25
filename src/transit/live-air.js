@@ -70,5 +70,5 @@ export class Air {
   close() { this.pick(null); }
   goal(b) { this.G.gps.set({ x: b.x, z: b.z, name: b.label }); this.pick(null); }
   turn(r) { this.whole = this.whole ? null : { id: SAME[r.line.id] || r.line.id, line: r.line, bus: r.pattern.bus }; return !!this.whole; }
-  ride(r) { this.whole = null; emit('ridealong', r); if (r.aboard) this.pick(null); }
+  ride(r) { this.whole = null; r.aboard = false; emit('ridealong', r); if (r.aboard) this.pick(null); }
 }
