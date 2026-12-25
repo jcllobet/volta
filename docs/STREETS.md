@@ -137,3 +137,8 @@ Sizes are width x depth x height in metres. The things already made are `bike_st
 48. **Satellite dishes and aerials**: .6 across; aerial 1.2 tall. Upper walls and chimneys.
 49. **Christmas or jubilee bunting** across a street: 8 to 12 m span at 6 m. Soho, Carnaby, three or four streets.
 50. **Delivery trolley cage**: .7 x .8 x 1.7 wire, half full. Shops, mornings.
+
+## Traffic signs and buses
+- `node tools/signs.mjs [folder with the map] [--land folder]` writes `public/data/signs.json`; `src/signs.js` draws it cell by cell and `src/models/senyal.js` holds the faces. The city's own inventory (Open Data BCN) says what stands where, the street graph which way it looks and whether it is true there. No new sign goes up by chance: add a rule to `suits()` or `put()` in the tool, and a face with the same name to `FACES`.
+- `python3 tools/buslines.py <gtfs.zip> ...` writes `public/data/buslines.json`, the streets that real bus lines use. It names streets by number, so run it, too, after the map is made anew: a file for another map is ignored.
+- `node tools/right.mjs [traffic] [parked] [signs]` checks that everybody keeps to the right and that the signs tell the truth.
