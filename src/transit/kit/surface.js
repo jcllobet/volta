@@ -2,7 +2,7 @@
 // A room is one mesh in the frame of its station: position, normal, uv in metres along the surface, f (which finish), k (how open the corner is, 0..1).
 import * as THREE from 'three';
 
-export const TUBES = 10, FINISHES = 52;
+export const TUBES = 10, FINISHES = 68;
 /** Kinds of finish, by the number the shader knows them by. */
 export const KIND = { plain: 0, tile: 1, panel: 2, mosaic: 3, concrete: 4, brick: 5, terrazzo: 6, tactile: 7, glow: 8, ribs: 9, stone: 10, metal: 11, ballast: 12, enamel: 2, paint: 0, glass: 13, vault: 4, wood: 14, dark: 15, rail: 16 };
 
