@@ -12,7 +12,7 @@ export const meta = {
 };
 export function build(k, detail) {
   // ---------- mason's tools. A group G builds in its own frame (x along the wall, +z out of it) and is then laid in place
-  const { THREE, paint, box, cyl, lathe, prism, put, merge, hash, body, skin } = k, PI = Math.PI, C = new THREE.Color(); let P = {}, far = detail > 0;
+  const { THREE, paint, box, cyl, lathe, prism, put, merge, hash, skin } = k, PI = Math.PI, C = new THREE.Color(); let P = {}, far = detail > 0;
   const add = (slot, g, at, ry = 0) => { const a = [g].flat(5).filter(Boolean); if (at || ry) put(a, { at: at || [0, 0, 0], rot: [0, ry, 0] }); (P[slot] ||= []).push(...a); };
   const G = (o, f) => { const was = P; P = {}; f(); const got = P; P = was; for (const s in got) add(s, put(got[s], o)); };
   const both = f => { G({}, f); G({ scale: [-1, 1, 1] }, f); };
@@ -43,7 +43,9 @@ export function build(k, detail) {
   const gable = (l, h, hex, field, d = .7, out = .55) => { const a = Math.atan2(h, l / 2), s = Math.hypot(h, l / 2) + out; add('stone', k.plate([[-l / 2, 0], [l / 2, 0], [0, h]], .3, field), [0, 0, -.1]); add('plain', run(l + out * 2, scaleP(CORN, out, .55), hex, 0, -.05, 0)); for (const e of [-1, 1]) { const g = run(s, scaleP(CORN, out, .6), hex); put(g, { rot: [0, 0, -e * a] }); g.translate(e * (l / 4 + out * .25), h / 2 - .02, 0); add('plain', g); } if (!far) { const n = Math.floor(l / 1.1); for (let i = 0; i < n; i++) add('plain', box(.26, .2, .3, hex, (i - (n - 1) / 2) * l / n, .12, .24)); } };
   const vase = (h, hex, at, seg = far ? 4 : 6) => add('plain', lathe((far ? [[.17, 0], [.08, .2], [.22, .45], [.07, .64], [.01, 1]] : [[.17, 0], [.17, .1], [.07, .18], [.2, .38], [.22, .48], [.07, .64], [.1, .72], [.05, .84], [.01, 1]]).map(([r, y]) => [r * h, y * h]), hex, seg), at);
   // ---------- figures: limbs are drawn out from joint to joint
-  const limb = (pts, hex, seg = 7) => body(pts.map(([x, y, z, r, q]) => ({ at: [x, y, z], r: [r, q ?? r] })), hex, seg);
+  /** a tube through rings of two radii that carries its own sideways direction along, so that upright limbs do not twist */
+  const loft = (list, hex, seg = 7) => { const P = list.map(q => new THREE.Vector3(...q.at)), n = P.length, T = P.map((_, i) => P[Math.min(n - 1, i + 1)].clone().sub(P[Math.max(0, i - 1)]).normalize()), S = new THREE.Vector3(0, 1, 0).cross(T[0]); if (S.length() < .35) S.set(1, 0, 0); const rows = P.map((p, i) => { S.addScaledVector(T[i], -S.dot(T[i])); if (S.lengthSq() < 1e-5) S.set(0, 0, 1).cross(T[i]); S.normalize(); const W = T[i].clone().cross(S), [a, b] = list[i].r; return Array.from({ length: seg }, (_, j) => { const t = j / seg * 2 * PI, q = p.clone().addScaledVector(S, Math.cos(t) * a).addScaledVector(W, Math.sin(t) * b); return [q.x, q.y, q.z]; }); }), cap = i => rows[i].map(() => P[i].toArray()); return k.skin([cap(0), ...rows, cap(n - 1)], hex, { closeU: true }); };
+  const limb = (pts, hex, seg = 7) => loft(pts.map(([x, y, z, r, q]) => ({ at: [x, y, z], r: [r, q ?? r] })), hex, seg);
   const orb = (x, y, z, a, b, c, hex) => put(paint(new THREE.SphereGeometry(1, 8, 6), hex), { at: [x, y, z], scale: [a, b, c] });
   const cloth = (rows, hex, fold = 11, deep = .09, seg = 26) => skin(rows.map(([y, rx, rz, x = 0, z = 0, t = 0]) => Array.from({ length: seg }, (_, j) => { const a = j / seg * 2 * PI, f = 1 + deep * Math.sin(a * fold + t) + deep * .5 * Math.sin(a * 5 + y * 3 + t); return [x + Math.sin(a) * rx * f, y, z + Math.cos(a) * rz * f]; })), hex, { closeU: true });
   const head = (x, y, z, hex, hair = true) => [limb([[x, y - .16, z - .01, .052], [x, y - .06, z, .05]], hex), orb(x, y + .02, z + .01, .082, .115, .1, hex), orb(x, y + .035, z - .018, .096, .108, .1, hex), orb(x, y + .01, z + .108, .016, .03, .02, hex), ...(hair ? [orb(x, y + .05, z - .1, .055, .05, .05, hex)] : [])];
