@@ -14,3 +14,6 @@ roadDecals();
 // ---- shops everybody knows: every file in src/stores/ exports `meta` and `build`; those that begin with _ are shared pieces
 export function stores() { const d = path.join(ROOT, 'src/stores'); if (!fs.existsSync(d)) return; const L = fs.readdirSync(d).filter(f => /^[a-z0-9][a-z0-9_]*\.js$/.test(f) && f !== 'index.js').map(f => f.slice(0, -3)).sort(); fs.writeFileSync(path.join(d, 'index.js'), `// Written by tools/catalogue.mjs. Do not edit.\n${L.map((f, i) => `import * as s${i} from './${f}.js';`).join('\n')}\nexport const STORES = { ${L.map((f, i) => `${f}: s${i}`).join(', ')} };\n`); console.log(L.length, 'stores'); }
 stores();
+{ // companies whose interview can be played
+  const d = path.join(ROOT, 'src/play/interview'), L = fs.readdirSync(path.join(d, 'scripts')).filter(f => f.endsWith('.js') && f !== 'example.js').map(f => f.slice(0, -3)).sort(); fs.writeFileSync(path.join(d, 'plays.js'), `// Written by tools/catalogue.mjs. Do not edit.\nexport const PLAYS = ${JSON.stringify(L)};\n`); console.log(L.length, 'interviews');
+}

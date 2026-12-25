@@ -1,7 +1,7 @@
 // The way from the map to an interview: the wish made on the map, leaving the bike, the street door of the company, the interview, what comes after.
 //   hint(), key(name)   what E does at the door; src/play/foot.js asks both while she walks
-import { on } from '../bus.js'; import { progress, dreamOpen } from './progress.js';
-const SCRIPTS = new Set(Object.keys(import.meta.glob('./scripts/*.js')).map(f => f.slice(10, -3)).filter(id => id !== 'example')), REACH = 3, clean = s => s.replace(/[<&]/g, '');
+import { on } from '../bus.js'; import { progress, dreamOpen } from './progress.js'; import { PLAYS } from './plays.js';
+const SCRIPTS = new Set(PLAYS), REACH = 3, clean = s => s.replace(/[<&]/g, '');
 /** Is there an interview to play at this company? */
 export const plays = id => SCRIPTS.has(id);
 export class Door {
