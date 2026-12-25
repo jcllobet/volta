@@ -32,6 +32,8 @@ export class Spawn {
   }
   /** The big map, on which every place has "Start here". */
   map() { this.hide(); this.w.ui.close(); this.gps.big.show(); this.w.ui.toast('Click a place, then "Start here"', '', '', 4200); }
-  /** Down there, still on foot, on the bike or in the air. Without a direction she looks along the street. */
-  go(x, z, yaw) { this.hide(); const S = this.w.streets, g = S.nearest(x, z, 260, 9); if (yaw === undefined) yaw = g ? Math.atan2(g.dx, -g.dz) : 0; this.w.land(x, z, yaw, g); }
+  /** Down there, still on foot, on the bike or in the air. Without a direction it is a door or a street: she stands on the pavement before it and looks at it, or along the street. */
+  go(x, z, yaw) {
+    this.hide(); const S = this.w.streets, g = S.nearest(x, z, 260, 9); if (yaw === undefined && g) { const m = (x - g.x) * -g.dz + (z - g.z) * g.dx, k = Math.sign(m) || 1, off = S.w[g.e] / 2 + 1.5; if (Math.abs(m) > off) { x = g.x - g.dz * off * k; z = g.z + g.dx * off * k; yaw = Math.atan2(-g.dz * k, -g.dx * k) - k * .9; } else yaw = Math.atan2(g.dx, -g.dz); } this.w.land(x, z, yaw || 0, g);
+  }
 }

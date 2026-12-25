@@ -31,6 +31,8 @@ export class Walk {
     if (from === 'pigeon') { this.home = way; way === 'bike' ? this.pigeon.go('bike') : this.alight(); } else if (way === 'pigeon') { this.home = from; if (from === 'walk' && !this.ride(true)) return; this.pigeon.go('pigeon'); } else if (way === 'walk') this.begin(); else this.ride();
     this.mark(); this.canvas.focus();
   }
+  /** What was chosen on the first screen: the opening flies down to her feet, or the bird takes off as soon as it has landed. */
+  first(way) { this.ui.saved.way = way || 'bike'; this.ui.save(); if (way === 'walk') { this.begin(true); const x = this.foot.pos.x, z = this.foot.pos.z; this.stand(x, z, this.foot.yaw); this.foot.blend = null; if (!this.play.saved.strolled) this.at = 0; } else if (way === 'pigeon') { const go = () => this.busy() ? setTimeout(go, 200) : this.go('pigeon'); go(); } }
   /** Tab: to the bird, and back to whatever one was before. */
   turn() { this.go(bird.on ? this.home : 'pigeon'); }
   mark() { this.pigeon.swap.mark(this.way); }
@@ -38,7 +40,7 @@ export class Walk {
   async land(x, z, yaw, g) { this.spawner?.hide(); const far = Math.hypot(x - this.bike.pos.x, z - this.bike.pos.z) > 150; if (!this.free) return this.A.land(g?.x ?? x, g?.z ?? z, yaw * 180 / Math.PI); const there = this.A.to(x, z, yaw); if (far) this.glide(0); /* no flight through the houses between */ await there; if (this.free) this.stand(x, z, yaw); }
   /** Once a step of the world, on whichever way. The edge of the city and the choice of places come once the ride runs. */
   step(dt) { this.edge?.step(dt); this.trip?.step(dt); if (this.asked || (this.age = (this.age || 0) + dt) < 4) return; this.asked = true; this.rest(); }
-  async rest() { const [{ Edge }, { Trip }] = await Promise.all([import('./edge.js'), import('./trip.js')]); this.trip = new Trip(this); this.edge = new Edge({ walk: this, foot: this.foot, bike: this.bike, ground: this.ground, ui: this.ui, A: this.A, mode: this.mode }); }
+  async rest() { const [{ Edge }, { Trip }] = await Promise.all([import('./edge.js'), import('./trip.js')]);  this.edge = new Edge({ walk: this, foot: this.foot, bike: this.bike, ground: this.ground, ui: this.ui, A: this.A, mode: this.mode }); this.trip = new Trip(this); }
   /** The menu's "Start somewhere else". */
   async somewhere() { const { Spawn } = await import('./spawn.js'); (this.spawner ||= new Spawn(this)).show(null); }
   /** Off the bike at once, wherever that is. The hire ends without a bill: this is a walk, not a bike left in the street. */
