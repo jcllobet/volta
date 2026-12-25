@@ -5,7 +5,7 @@ import { sign } from './kit.js';
 const mats = new Map(), asked = new Map(); let W = null;
 export const far = (id, c) => { mats.set(id, c.list.filter(p => p.slot === 'extra').map(p => p.mat)); };
 function hands() {
-  if (W) return W; W = new Worker(new URL('./mason-worker.js', import.meta.url), { type: 'module' }); W.postMessage({ base: new URL('./', location.href).href, fonts: 'https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=Archivo+Narrow:wght@700&display=swap' }); // as in style.css
+  if (W) return W; W = new Worker(new URL('./mason-worker.js', import.meta.url), { type: 'module' }); W.postMessage({ base: new URL('./data/', location.href).href /* the build puts the folder's real name here, in a worker it cannot */, fonts: 'https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=Archivo+Narrow:wght@700&display=swap' }); // as in style.css
   W.onmessage = e => { const q = asked.get(e.data.id); asked.delete(e.data.id); q?.(e.data); }; W.onerror = e => { e.preventDefault?.(); console.warn('masons: ' + e.message); for (const q of asked.values()) q({ no: 'broken' }); asked.clear(); mats.clear(); }; return W;
 }
 export async function near(id, meta, slots) {
