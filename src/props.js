@@ -11,6 +11,7 @@ import { Clutter, KINDS, notices } from './clutter/index.js';
 import { weather } from './clutter/age.js';
 import { district } from './facade/quarters.js';
 import { squeeze, loosen } from './pack.js';
+import { H } from './land.js';
 const Q = Math.PI / 2, face = o => o.yaw + Q; // the map's angles point at the road; models look along -z
 
 // id: [how near the full model shows, how far the light one does, how many; width of the obstacle]
@@ -142,7 +143,7 @@ export class Props {
     const night = U.uNight.value, ph = lightState(0, t) + '' + lightState(1, t), moved = !this.last || Math.hypot(this.last[0] - x, this.last[1] - z) > 7 || this.all !== all; if (moved || ph !== this.phase) { this.phase = ph; this.signals(x, z, t, all); }
     { const d = VIEW.d, l = Math.hypot(d.x, d.z); if (l > .2 && (d.x * VIEW.x + d.z * VIEW.z) / l < .94) { VIEW.x = d.x / l; VIEW.z = d.z / l; for (const f of this.stills || []) f.dirty = true; if (this.clutter) this.clutter.dirty = true; } } // turned round: other things are in sight
     if (!moved) return; this.last = [x, z]; this.all = all;
-    const L = [...this.lampGrid.near(x, z, 40)].map(o => [o, (o.x - x) ** 2 + (o.z - z) ** 2]).sort((a, b) => a[1] - b[1]); this.pools.forEach((p, i) => { const o = L[i]?.[0]; p.intensity = o && night > .3 ? 26 * night : 0; if (o) p.position.set(o.x, 3.9, o.z); });
+    const L = [...this.lampGrid.near(x, z, 40)].map(o => [o, (o.x - x) ** 2 + (o.z - z) ** 2]).sort((a, b) => a[1] - b[1]); this.pools.forEach((p, i) => { const o = L[i]?.[0]; p.intensity = o && night > .3 ? 26 * night : 0; if (o) p.position.set(o.x, 3.9 + H(o.x, o.z), o.z); });
   }
   signals(x, z, t, all) { const D = this.D ??= new THREE.Object3D(), C = this.C ??= new THREE.Color(), m = this.lights; let n = 0; D.rotation.set(0, 0, 0); D.scale.setScalar(1); if (!all) for (const o of this.sigGrid.near(x, z, 340)) { if (Math.hypot(o.x - x, o.z - z) > 340 || n > 1790) continue; const st = lightState(greenGroup(o.raw), t); for (let i = 0; i < 3; i++) { const on = i === 0 ? st === 0 || st === 3 : i === 1 ? st === 1 || st === 3 : st === 2, k = on ? 2.6 : .045, c = [[1, .05, .03], [1, .5, .03], [.05, 1, .35]][i]; const h = 3.14 - i * .28, R = o.roll || 0; D.position.set(o.x + Math.sin(o.yaw) * .25 - R * Math.cos(o.yaw) * h, KERB + h, o.z - Math.cos(o.yaw) * .25 + ((o.pitch || 0) - R * Math.sin(o.yaw)) * h); D.updateMatrix(); m.setMatrixAt(n, D.matrix); m.setColorAt(n++, C.setRGB(c[0] * k, c[1] * k, c[2] * k)); } } m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
 }

@@ -6,6 +6,7 @@ import { U, clamp, hash } from '../data.js';
 import { MASK, IN_TOWN } from '../cells.js';
 import { Grid } from '../streets.js';
 import { L } from '../light/chunks.js';
+import { owns } from '../land.js';
 import { mat, depthMat, load, G, FAR, LIGHT, NOISE, TINT } from './mat.js';
 const VIEWS = 8, PX = phone ? 128 : 256, COLS = 16, ROWS = 10, SHADE = 178; // pictures per tree, their size, the sheet; how far trees still throw a shadow
 
@@ -30,19 +31,19 @@ const bakeMat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE
   fragmentShader: `precision highp sampler2DArray; in vec2 vU, vB; in vec3 vN, vP; in vec4 vT; flat in float vK; out vec4 o; uniform float mode; uniform sampler2D tLeaf, tTilt; uniform sampler2DArray tBark;
     void main() { vec3 c = vT.rgb, n = normalize(vN); if (vK < .5) { vec4 t = texture(tLeaf, vU); vec3 fn = normalize(cross(dFdx(vP), dFdy(vP))); if (t.a * smoothstep(.0, .3, abs(fn.z)) < .4) discard; c *= t.rgb; vec3 k = texture(tTilt, vU).rgb; n = normalize(n + vec3(k.x * 2. - 1., 0., k.y * 2. - 1.) * .5); } else if (vK < 6.5) c *= texture(tBark, vec3(vB, vK - 1.)).rgb;
       o = mode < .5 ? vec4(sqrt(clamp(c, 0., 1.)), 1.) : vec4(n * .5 + .5, max(vT.a, .06)); }` });
-const farMat = new THREE.MeshStandardMaterial({ roughness: 1, alphaToCoverage: true, side: THREE.DoubleSide }); farMat.name = 'green-far';
+const farMat = owns(new THREE.MeshStandardMaterial({ roughness: 1, alphaToCoverage: true, side: THREE.DoubleSide })); farMat.name = 'green-far';
 farMat.onBeforeCompile = s => {
   Object.assign(s.uniforms, pic, { uEye: G.uEye, uNight: U.uNight, uWet: U.uWet, tReady: MASK });
   s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
     attribute vec4 aP, aQ; attribute vec3 aR; uniform vec4 uEye; uniform vec3 uSun; varying vec2 vA, vA2; varying float vMix, vFade, vTint, vYaw; varying vec3 vSide; ${IN_TOWN}`)
     .replace('#include <begin_vertex>', `
-      vec2 to = cameraPosition.xz - aP.xz; float d = distance(uEye.xy, aP.xz), flat_ = length(to), up = cameraPosition.y - aP.y - aQ.y * aR.x * .4; vec2 dir = to / max(flat_, .01); bool top = up > flat_ * .95;
+      float landOwn = aR.z > .5 ? 0. : landAt(aP.xz); /* those beyond the map know their true height */ vec2 to = cameraPosition.xz - aP.xz; float d = distance(uEye.xy, aP.xz), flat_ = length(to), up = cameraPosition.y - landOwn - aP.y - aQ.y * aR.x * .4; vec2 dir = to / max(flat_, .01); bool top = up > flat_ * .95;
       vFade = uEye.w > .5 ? 1. - aR.z : aR.z > .5 ? smoothstep(24., 40., d) : smoothstep(${(FAR.b - 6).toFixed(1)}, ${FAR.b.toFixed(1)}, d); vYaw = aP.w; vTint = aQ.w;
       vec3 transformed; vec2 c = position.xy; float w = aR.x * aQ.x, h = aR.x * aQ.y, a = atan(dir.x, dir.y) + aP.w, k = mod(a / 6.2831853 * ${VIEWS.toFixed(1)}, ${VIEWS.toFixed(1)}), f0 = floor(k), row = aQ.z * ${(VIEWS + 1).toFixed(1)};
       vec2 q = vec2(c.x + .5, c.y); if (top) { f0 = ${VIEWS.toFixed(1)}; vec2 r = vec2(c.x, c.y - .5) * aR.x; float cs = cos(aP.w), sn = sin(aP.w); r *= vec2(aQ.x, aQ.x); transformed = aP.xyz + vec3(cs * r.x + sn * r.y, h * .55, sn * r.x - cs * r.y); vMix = 0.; } else { transformed = aP.xyz + vec3(dir.y * c.x * w, (c.y - .02) * h, -dir.x * c.x * w); vMix = smoothstep(.3, .7, fract(k)); }
       if (vFade <= 0. || d > 2600. || aR.z > .5 && inTown(aP.xz)) transformed = vec3(0., -900., 0.);
       float t0 = row + f0, t1 = row + (top ? f0 : mod(f0 + 1., ${VIEWS.toFixed(1)})); vec2 g = vec2(${COLS.toFixed(1)}, ${ROWS.toFixed(1)}), e = clamp(q, .004, .996); vA = (vec2(mod(t0, g.x), floor(t0 / g.x)) + e) / g; vA2 = (vec2(mod(t1, g.x), floor(t1 / g.x)) + e) / g;`)
-    .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0., 1., 0.);').replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(transformed + uSun * aR.y * aQ.x * 1.25, 1.);');
+    .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0., 1., 0.);').replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(transformed + uSun * aR.y * aQ.x * 1.25 + vec3(0., vLand, 0.), 1.);');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n uniform sampler2D tC, tN; uniform float uNight, uWet; varying vec2 vA, vA2; varying float vMix, vFade, vTint, vYaw; vec4 gN; float gLeafy; ${NOISE} ${TINT}`).replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + LIGHT)
     .replace('#include <map_fragment>', `
       if (vFade < 1. && gh(vec3(gl_FragCoord.xy, 7.)) > vFade) discard; vec4 c = mix(texture2D(tC, vA, -.4), texture2D(tC, vA2, -.4), vMix); if (c.a < .08) discard; vec2 px = dFdx(vA) * vec2(${COLS * PX}., ${ROWS * PX}.), py = dFdy(vA) * vec2(${COLS * PX}., ${ROWS * PX}.); float lod = max(0., .5 * log2(max(dot(px, px), dot(py, py))) - .6);

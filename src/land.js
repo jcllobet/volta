@@ -1,7 +1,8 @@
 // The lie of the land. The game itself is flat (road y = 0, pavement .12 everywhere); this file adds the height of the ground when things are drawn. Read docs/LAND.md first.
 // Import it before anything that builds a shader: src/light/chunks.js does.
 import * as THREE from 'three';
-import { unpack, heightOf } from './land-grid.js';
+import { unpack, heightOf, cutOn, BEND } from './land-grid.js';
+export { compact } from './land-grid.js';
 
 /** ?flat in the address: the town as flat as a table, to compare. */
 export const FLAT = typeof location !== 'undefined' && /[?&]flat\b/.test(location.search);
@@ -144,36 +145,20 @@ export function under(cam) {
 export function lift(cam) { if (!FLAT) refine(cam.position.x, cam.position.z, cam.position.y > 60); const h = under(cam); cam.position.y += h; cam.updateMatrixWorld(); return h; }
 export function lower(cam, h) { cam.position.y -= h; cam.updateMatrixWorld(); }
 
-// ---------- cutting
-const BEND = .012; // metres a straight edge may lie off the ground
-/** Splits triangles where the ground bends, always on the lines of its grid, so that what is laid on the ground lies on it (within `tol`, and three times that in the middle of a large piece). Where the ground is even nothing is cut. Whether and where an edge is cut depends on that edge alone, so neighbours always agree.
- *  P: x, y, z of every corner; I: three corners to a triangle; more: { name: [array, size] } of what else belongs to a corner. ox, oz: where the mesh stands. tol: how far off the ground an edge may lie. rim: the size of a square tile whose outline is always cut finely, so that a coarse tile meets a fine one without a gap. -> { P, I, more } */
-export function cut(P, I, more = {}, ox = 0, oz = 0, tol = BEND, rim = 0) {
-  if (FLAT) return { P, I, more }; const STEP = G.step, n0 = P.length / 3, names = Object.keys(more), A = [[P, 3], ...names.map(k => more[k])], out = A.map(([a, s]) => { const b = new Float32Array(Math.max(64, n0 * 1.5 | 0) * s); b.set(a); return b; }), ix = [], seen = new Map(), slack = new Map(), name = (a, b) => a < b ? a * 67108864 + b : b * 67108864 + a; let n = n0, p = out[0], room = p.length / 3 | 0;
-  const put = (x, z, w) => { if (n >= room) { room *= 2; for (let j = 0; j < out.length; j++) { const o = out[j]; out[j] = new Float32Array(room * A[j][1]); out[j].set(o); } p = out[0]; } for (let j = 0; j < out.length; j++) { const o = out[j], s = A[j][1]; for (let c = 0; c < s; c++) { let v = 0; for (const [i, k] of w) v += o[i * s + c] * k; o[n * s + c] = v; } } p[n * 3] = x; p[n * 3 + 2] = z; return n++; };
-  const mid = (a, b) => { // the place on this edge where the ground lies farthest off it, as a new corner; -1 where it is straight enough
-    const key = name(a, b), old = seen.get(key); if (old !== undefined) return old; let xa = p[a * 3], za = p[a * 3 + 2], xb = p[b * 3], zb = p[b * 3 + 2]; if (xb < xa || xb === xa && zb < za) { [a, b, xa, za, xb, zb] = [b, a, xb, zb, xa, za]; } // from the western end, whichever way the triangle runs
-    const X = xa + ox, Z = za + oz, dx = xb - xa, dz = zb - za, h0 = H(X, Z), dh = H(xb + ox, zb + oz) - h0; const edge = rim && (Math.abs(dx) < .01 && (xa < .02 || xa > rim - .02) || Math.abs(dz) < .01 && (za < .02 || za > rim - .02)); let best = slack.get(key) ?? (edge ? BEND / 3 : tol), at = -1; for (let f = 0; f < 3; f++) { const u = (f === 0 ? X : f === 1 ? Z : X - Z) / STEP, d = (f === 0 ? dx : f === 1 ? dz : dx - dz) / STEP; if (Math.abs(d) < 1e-6) continue; const lo = Math.min(u, u + d), hi = Math.max(u, u + d); for (let k = Math.ceil(lo); k <= hi; k++) { const t = (k - u) / d; if (t < 1e-3 || t > .999) continue; const e = Math.abs(H(X + dx * t, Z + dz * t) - h0 - dh * t); if (e > best) { best = e; at = t; } } }
-    const m = at < 0 ? -1 : put(xa + dx * at, za + dz * at, [[a, 1 - at], [b, at]]); seen.set(key, m); return m; };
-  if (rim) { const once = new Set(); for (let i = 0; i < I.length; i++) { const k = name(I[i], I[i % 3 === 2 ? i - 2 : i + 1]); if (!once.delete(k)) once.add(k); } for (const k of once) slack.set(k, BEND / 3); } // outlines finer still: beyond them lies another layer with corners of its own
-  const todo = []; for (let t = 0; t < I.length; t += 3) { todo.push(I[t], I[t + 1], I[t + 2]); while (todo.length) {
-    const c = todo.pop(), b = todo.pop(), a = todo.pop(); let l = -1, cut = null; for (const [q, r, s] of [[a, b, c], [b, c, a], [c, a, b]]) { const m = mid(q, r); if (m < 0) continue; const e = (p[q * 3] - p[r * 3]) ** 2 + (p[q * 3 + 2] - p[r * 3 + 2]) ** 2; if (e > l) { l = e; cut = [q, m, s, m, r, s]; } } // the longest side first: the new edge is shorter than it. But a splinter beside an edge that is only just straight enough would be cut for ever; so inside splinters each new edge is allowed a little more than the ones around it. What an edge is allowed is settled when it is made, for the triangles on both its sides: no slits
-    if (cut) {
-      const [q, m, s, , r] = cut, give = slack.get(name(q, r)); if (give) { slack.set(name(q, m), give); slack.set(name(m, r), give); } const thin = Math.abs((p[b * 3] - p[a * 3]) * (p[c * 3 + 2] - p[a * 3 + 2]) - (p[c * 3] - p[a * 3]) * (p[b * 3 + 2] - p[a * 3 + 2])) < .6 * Math.sqrt(l);
-      if (thin) slack.set(name(m, s), 1.5 * Math.max(tol, give || 0, slack.get(name(r, s)) || 0, slack.get(name(s, q)) || 0)); todo.push(...cut); }
-    else { const xa = p[a * 3], xb = p[b * 3], xc = p[c * 3], za = p[a * 3 + 2], zb = p[b * 3 + 2], zc = p[c * 3 + 2], area = Math.abs((xb - xa) * (zc - za) - (xc - xa) * (zb - za)); if (area > 300) { const x = (xa + xb + xc) / 3, z = (za + zb + zc) / 3; if (Math.abs(H(x + ox, z + oz) - (H(xa + ox, za + oz) + H(xb + ox, zb + oz) + H(xc + ox, zc + oz)) / 3) > tol * 3) { const m = put(x, z, [[a, 1 / 3], [b, 1 / 3], [c, 1 / 3]]); todo.push(a, b, m, b, c, m, c, a, m); continue; } } ix.push(a, b, c); } } }
-  return { P: p.slice(0, n * 3), I: ix, more: Object.fromEntries(names.map((k, j) => [k, [out[j + 1].slice(0, n * A[j + 1][1]), A[j + 1][1]]])) };
+// ---------- cutting (the sums are in land-grid.js)
+/** cutOn() with the land of the game. */
+export const cut = (P, I, more = {}, ...r) => FLAT ? { P, I, more } : cutOn(G, P, I, more, ...r);
+
+// Two workers cut the ground, so that no frame waits for it. What the rider needs now goes before what a far cell needs.
+let hands = null; const jobs = [];
+const next = w => { const j = jobs.shift(); w.job = j; if (j) w.postMessage(j.ask); };
+function crew() {
+  if (hands && hands.land === G) return hands; hands ??= [0, 1].map(() => { const w = new Worker(new URL('./land-worker.js', import.meta.url), { type: 'module' }); w.job = null; w.onmessage = e => { const j = w.job; next(w); j.done(e.data); }; w.onerror = e => console.error('land: ' + e.message); return w; });
+  hands.land = G; for (const w of hands) w.postMessage({ land: G }); return hands;
 }
-/** Makes the triangles of a level piece of ground compact, by turning the diagonal of any two that would be better the other way (Lawson). The map comes in splinters up to a tile long, and a splinter crosses a hundred bends of the ground. Only corners of the same height take part. Gives a new list of corners; the outline stays. */
-export function compact(P, I) {
-  const n = P.length / 3, spot = new Map(), one = Int32Array.from({ length: n }, (_, i) => { const k = P[i * 3] + ',' + P[i * 3 + 1] + ',' + P[i * 3 + 2]; if (!spot.has(k)) spot.set(k, i); return spot.get(k); }), T = Int32Array.from(I, i => one[i]), E = new Map(), key = (a, b) => a < b ? a * n + b : b * n + a, todo = []; for (let i = 0; i < T.length; i++) { const t = i / 3 | 0, k = key(T[i], T[i % 3 === 2 ? i - 2 : i + 1]), e = E.get(k); if (!e) E.set(k, [t, -1]); else if (e[1] < 0) { e[1] = t; todo.push(k); } else { e[0] = e[1] = -1; } }
-  const X = i => P[i * 3], Z = i => P[i * 3 + 2], turn = (a, b, c) => (X(b) - X(a)) * (Z(c) - Z(a)) - (X(c) - X(a)) * (Z(b) - Z(a)), other = (t, a, b) => { for (let i = 0; i < 3; i++) { const v = T[t * 3 + i]; if (v !== a && v !== b) return v; } return -1; }; let left = T.length * 6;
-  while (todo.length && left-- > 0) { const k = todo.pop(), e = E.get(k); if (!e || e[0] < 0 || e[1] < 0) continue; let a = k / n | 0, b = k - a * n; const [t, u] = e, c = other(t, a, b), d = other(u, a, b); if (c < 0 || d < 0 || c === d || P[a * 3 + 1] !== P[b * 3 + 1] || P[c * 3 + 1] !== P[a * 3 + 1] || P[d * 3 + 1] !== P[a * 3 + 1]) continue;
-    for (let i = 0; i < 3; i++) if (T[t * 3 + i] === b && T[t * 3 + (i + 1) % 3] === a) { const q = a; a = b; b = q; break; } // t runs a, b, c and u runs b, a, d
-    const s = turn(a, b, c) < 0 ? -1 : 1, w1 = turn(c, a, d) * s, w2 = turn(d, b, c) * s; if (w1 <= 1e-4 || w2 <= 1e-4) continue; // the two do not make a convex shape
-    const ax = X(a) - X(d), az = Z(a) - Z(d), bx = X(b) - X(d), bz = Z(b) - Z(d), cx = X(c) - X(d), cz = Z(c) - Z(d), inside = ((ax * ax + az * az) * (bx * cz - cx * bz) - (bx * bx + bz * bz) * (ax * cz - cx * az) + (cx * cx + cz * cz) * (ax * bz - bx * az)) * s; if (inside <= 1e-3 || E.has(key(c, d))) continue;
-    T.set([c, a, d], t * 3); T.set([d, b, c], u * 3); E.delete(k); E.set(key(c, d), [t, u]); const m = E.get(key(a, d)), q = E.get(key(b, c)); if (m) m[m[0] === u ? 0 : 1] = t; if (q) q[q[0] === t ? 0 : 1] = u; todo.push(key(a, d), key(b, c), key(a, c), key(b, d)); }
-  return T;
+/** compact() if `tidy`, then cut(), beside the game. P, N: corners and normals. -> a promise of { P, N, I, T }, T the corners' list before the cut. */
+export function cutBeside(P, N, I, ox, oz, tol, rim, tidy, now) {
+  if (FLAT) return Promise.resolve({ P, N, I, T: I }); const W = crew(); return new Promise(done => { const j = { ask: { P, N, I, ox, oz, tol, rim, tidy }, done }; if (now) jobs.unshift(j); else jobs.push(j); const w = W.find(w => !w.job); if (w) next(w); });
 }
 /** More points on a flat line [x, z, x, z, ...] wherever the ground bends away from it. */
 export function follow(l, tol = BEND) {
@@ -182,16 +167,18 @@ export function follow(l, tol = BEND) {
 }
 
 // ---------- far off the ground is cut coarsely; round the rider each tile gets a fine shape, made when it comes near and thrown away again
-const NEAR = 80, COARSE = .05, tiles = new Set(); let at = [1e9, 1e9], left = false;
-/** A tile of ground whose corner is at x, z, `size` metres wide. shape(tol) makes its geometry; the mesh starts with the coarse one. */
-export function tile(mesh, x, z, size, shape) { if (FLAT) return; tiles.add({ mesh, x, z, size, shape, coarse: mesh.geometry, fine: null }); at[0] = 1e9; }
+const NEAR = 80, COARSE = .05, tiles = new Map(), ripe = []; let at = [1e9, 1e9];
+/** A tile of ground whose corner is at x, z, `size` metres wide. shape(tol) promises its geometry; the mesh starts with the coarse one. Call it when the mesh is in the picture, not before. */
+export function tile(mesh, x, z, size, shape) { if (FLAT) return; tiles.set(mesh, { mesh, x, z, size, shape, coarse: mesh.geometry, fine: null, asked: false }); at[0] = 1e9; }
 /** To be called when a tile's mesh is taken out for good. */
-export function untile(mesh) { for (const q of tiles) if (q.mesh === mesh) { q.fine?.dispose(); tiles.delete(q); } }
+export function untile(mesh) { const q = tiles.get(mesh); if (!q) return; mesh.geometry = q.coarse; q.fine?.dispose(); q.fine = null; tiles.delete(mesh); }
 export const coarse = COARSE;
+const away = (q, x, z) => Math.hypot(Math.max(q.x - x, 0, x - q.x - q.size), Math.max(q.z - z, 0, z - q.z - q.size));
 function refine(x, z, high) {
-  if (high || !left && Math.abs(x - at[0]) + Math.abs(z - at[1]) < 6) return; const jump = Math.hypot(x - at[0], z - at[1]) > 150, t0 = performance.now(); at = [x, z]; left = false; const L = [];
-  for (const q of tiles) { const d = Math.hypot(Math.max(q.x - x, 0, x - q.x - q.size), Math.max(q.z - z, 0, z - q.z - q.size)); if (d < NEAR) { if (!q.fine) L.push([d, q]); } else if (q.fine && d > NEAR * 2) { q.mesh.geometry = q.coarse; q.fine.dispose(); q.fine = null; } }
-  L.sort((a, b) => a[0] - b[0]); for (const [d, q] of L) { if (performance.now() - t0 > (jump ? 60 : 2)) { left = true; break; } q.fine = q.shape(BEND); q.fine.boundingSphere ??= q.coarse.boundingSphere; q.mesh.geometry = q.fine; }
+  if (ripe.length) { const [q, g] = ripe.shift(); q.asked = false; if (tiles.get(q.mesh) !== q || away(q, at[0], at[1]) > NEAR * 2) g.dispose(); else { q.fine = g; g.boundingSphere ??= q.coarse.boundingSphere; q.mesh.geometry = g; } } // one a frame: it goes to the graphics card at once
+  if (high || Math.abs(x - at[0]) + Math.abs(z - at[1]) < 6) return; at = [x, z]; const L = [];
+  for (const q of tiles.values()) { const d = away(q, x, z); if (d < NEAR) { if (!q.fine && !q.asked) L.push([d, q]); } else if (q.fine && d > NEAR * 2) { q.mesh.geometry = q.coarse; q.fine.dispose(); q.fine = null; } }
+  L.sort((a, b) => b[0] - a[0]); for (const [, q] of L) { q.asked = true; q.shape(BEND).then(g => ripe.push([q, g])); } // the nearest is asked last and so goes first
 }
 
 /** The same for a finished geometry of plain float attributes; changes it and gives it back. */

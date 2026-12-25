@@ -41,7 +41,7 @@ export const LIGHT = `
       #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
         DirectionalLightShadow ds = directionalLightShadows[0]; if (receiveShadow) sh = getShadow(directionalShadowMap[0], ds.shadowMapSize, ds.shadowIntensity, ds.shadowBias, ds.shadowRadius, vDirectionalShadowCoord[0]);
         #if defined(SHADOWMAP_TYPE_PCF) && defined(LIGHT_PARS)
-          { vec2 e = abs(vDirectionalShadowCoord[0].xy / vDirectionalShadowCoord[0].w - .5); float k = smoothstep(.86, .98, max(e.x, e.y) * 2.); if (k > 0. && lQ.y > .5) sh = mix(sh, farShade(cameraPosition + P * mat3(viewMatrix), vec3(0., 1., 0.), 1.3), k); } // beyond the near map: the long shade of the houses
+          { vec2 e = abs(vDirectionalShadowCoord[0].xy / vDirectionalShadowCoord[0].w - .5); float k = smoothstep(.86, .98, max(e.x, e.y) * 2.); if (k > 0. && lQ.y > .5) sh = mix(sh, farShade(landEye + P * mat3(viewMatrix), vec3(0., 1., 0.), 1.3), k); } // beyond the near map: the long shade of the houses
         #endif
       #endif
     #elif NUM_SUN_LIGHTS > 0
@@ -60,7 +60,7 @@ export const LIGHT = `
       ir += getIBLIrradiance(N);
     #endif
     #ifdef LIGHT_PARS
-      { vec3 w = cameraPosition + P * mat3(viewMatrix); vec2 q = lUv(w.xz, 0.).xy; float v = mix(texture(lTown, vec3(q, 0.)).r, texture(lTown, vec3(q, 1.)).r, clamp((w.y - 1.5) / 12.5, 0., 1.)); ir = ir * mix(.34, 1., v) + lSky * (1. - v) * .22; } // roofs hide the sky from street trees too
+      { vec3 w = landEye + P * mat3(viewMatrix); vec2 q = lUv(w.xz, 0.).xy; float v = mix(texture(lTown, vec3(q, 0.)).r, texture(lTown, vec3(q, 1.)).r, clamp((w.y - 1.5) / 12.5, 0., 1.)); ir = ir * mix(.34, 1., v) + lSky * (1. - v) * .22; } // roofs hide the sky from street trees too
       ir += lSunC * max(lSun.y, 0.) * vec3(.85, 1., .62) * (.085 + .075 * step(.001, thin) - .055 * (N * mat3(viewMatrix)).y); // sunlit ground and neighbouring leaves throw light back into the shade
     #endif
     o += ir * alb * (.24 + .76 * sky) * (1. + thin * .7) + ir * gloss * .42 * sky; // the skin of a leaf mirrors a little sky, which takes the paint-box green out of it
@@ -72,7 +72,7 @@ export const LIGHT = `
       }
     #endif
     #ifdef LIGHT_PARS
-      if (uNight > .3) { vec3 w = cameraPosition + P * mat3(viewMatrix), g = texture(lTown, lUv(w.xz, 3.)).rgb; float y = max(w.y - 4., 0.) / 5.; o += g * g * 5. * alb * (.7 - .3 * (N * mat3(viewMatrix)).y) * (.35 + .65 * sky) / (1. + y * y); } // street lamps light a crown from below
+      if (uNight > .3) { vec3 w = landEye + P * mat3(viewMatrix), g = texture(lTown, lUv(w.xz, 3.)).rgb; float y = max(w.y - 4., 0.) / 5.; o += g * g * 5. * alb * (.7 - .3 * (N * mat3(viewMatrix)).y) * (.35 + .65 * sky) / (1. + y * y); } // street lamps light a crown from below
     #endif
     return o * RECIPROCAL_PI; }`;
 /** Every tree its own green: warmer or cooler, lighter or darker, and one in fifteen a little yellow with drought. t: the tint of the copy, 0..1. */

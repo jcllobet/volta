@@ -1,5 +1,6 @@
 // The data files the first ride asks for, in order. Written by tools/first.mjs.
 export default [
+ "land.json",
  "streets.json",
  "parked.json",
  "tx-asphalt.webp",

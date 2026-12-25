@@ -1,4 +1,5 @@
 // Runs beside the game: unpacks the files of tools/horizon.py, paints the ground maps and lays out roofs, trees, lamps and cars. No three.js here.
+import { unpack, heightOf, inland } from './land-grid.js';
 import './net.js';
 import { FINE_W } from './outline.js';
 // where horizon-marks.js stands a landmark: x, z, radius, how high the plain boxes there may still be
@@ -18,13 +19,14 @@ function boxes(f) { // -> x, z, bearing, length, width, base, height, kind
 }
 const alone = typeof document === 'undefined'; let send = alone ? (m, t) => postMessage(m, t) : null, rest = () => {}; const post = (kind, o, t) => send({ kind, ...o }, t || []);
 /** The same work inside the page, for hosts that allow no workers: one section at a time, with a breath between them. */
-export async function here(base, to) { send = m => to(m); rest = () => new Promise(ok => setTimeout(ok, 60)); try { await run(base); } catch (err) { post('error', { message: String(err?.stack || err) }); } }
+export async function here(base, to, flat) { send = m => to(m); rest = () => new Promise(ok => setTimeout(ok, 60)); try { await run(base, flat); } catch (err) { post('error', { message: String(err?.stack || err) }); } }
 
-if (alone) onmessage = async e => { try { await run(e.data.base); } catch (err) { post('error', { message: String(err?.stack || err) }); } };
-async function run(base) {
+if (alone) onmessage = async e => { try { await run(e.data.base, e.data.flat); } catch (err) { post('error', { message: String(err?.stack || err) }); } };
+async function run(base, flat) {
   const M = await load(base + 'hz-map.json'), [NB, FB] = await Promise.all([load(base + 'hz-near.json'), load(base + 'hz-far.json')]), { box: B, fine: F, ride: R, far: W, cells: CELL } = M;
   await rest(); // ---- the lie of the land: heights every 25 m close by, 100 m farther out, 500 m to the end of the world; each grid meets the next without a step
   const grid = (k, b, c) => { const w = Math.round((b[2] - b[0]) / c) + 1, h = Math.round((b[3] - b[1]) / c) + 1, q = M.get(k), n = w * h, g = new Float32Array(n); for (let j = 0, i = 0; j < h; j++) for (let x = 0, v = 0; x < w; x++, i++) { const d = q[i] | q[n + i] << 8; v += d & 1 ? -(d + 1) / 2 : d / 2; g[i] = v / 4 - 20; } return { g, w, h, b, c }; }, G = [grid('hill.fine', F, CELL[0]), grid('hill.mid', B, CELL[1]), grid('hill.far', W, CELL[2])];
+  { const L = flat ? null : await fetch(base + 'land.json').then(r => r.json()).then(unpack).catch(() => null); if (L) for (const { g, w, h, b, c } of G) for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k++) { const x = b[0] + i * c, z = b[1] + j * c, m = Math.min(1, inland(L, x, z) / 400); if (m > 0) g[k] += (heightOf(L, x, z) - g[k]) * m; } } // inside the municipality the same ground as the streets lie on
   const read = (q, x, z) => { const u = clamp((x - q.b[0]) / q.c, 0, q.w - 1.001), v = clamp((z - q.b[1]) / q.c, 0, q.h - 1.001), i = Math.floor(u), j = Math.floor(v), s = u - i, t = v - j, k = j * q.w + i, g = q.g; return (g[k] * (1 - s) + g[k + 1] * s) * (1 - t) + (g[k + q.w] * (1 - s) + g[k + q.w + 1] * s) * t; };
   const within = (b, x, z) => x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3], land = (x, z) => read(within(F, x, z) ? G[0] : within(B, x, z) ? G[1] : G[2], x, z);
   const inFine = (x, z) => x > F[0] && x < F[2] && z > F[1] && z < F[3];

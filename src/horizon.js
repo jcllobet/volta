@@ -7,7 +7,7 @@ import { marks } from './horizon-marks.js';
 import { RIDE, FINE, FINE_W, rimAt } from './outline.js';
 import { MASK, GROUND, IN_TOWN, ON_GROUND } from './cells.js';
 import { SIDE } from './city.js';
-import './light/chunks.js'; // its haze must be in place before it is changed here
+import { aloof, FLAT } from './land.js'; import './light/chunks.js'; // its haze must be in place before it is changed here
 
 // ---- two small additions to every lit surface in the game, both switched off at street level (uHz = 0): cloud shadows and haze that turns blue with distance
 // x cloud strength, y aerial haze, z cloud drift in metres, w lamps on
@@ -19,7 +19,7 @@ const HAZE = `float hzD = fogDensity * max(vFogDepth, 0.); vec3 hzF = uHz.y > 0.
   C.fog_pars_fragment += `\nuniform vec4 uHz;\n${CLOUD}\n`; put('fog_fragment', 'float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );', HAZE + ' vec3 fogFactor = hzF;');
   C.lights_fragment_end += '\nif (uHz.x > 0.) { float hzC = hzCloud(cameraPosition.xz + (vec4(-vViewPosition, 0.) * viewMatrix).xz); reflectedLight.directDiffuse *= hzC; reflectedLight.directSpecular *= hzC; }\n' +
     // by night from the air: lamplight climbs the fronts of the streets, and white office floors turn warm and calm
-    '#ifndef HZ_OWN\nif (uHz.w > 0.) { float hzY = cameraPosition.y + (vec4(-vViewPosition, 0.) * viewMatrix).y; vec3 hzP = diffuseColor.rgb; float hzG = smoothstep(1.12, .98, hzP.g / max(hzP.r, .001)); reflectedLight.indirectDiffuse += hzP * vec3(1., .6, .28) * uHz.w * step(-1., hzY) * (.06 + exp(-max(hzY, 0.) / 7.)) * mix(.12, 1., hzG) * (1. - .88 * smoothstep(.3, .9, (vec4(normal, 0.) * viewMatrix).y)); vec3 hzE = totalEmissiveRadiance; float hzM = max(hzE.r, max(hzE.g, hzE.b)); totalEmissiveRadiance = mix(hzE, hzE / (1. + 1.7 * hzM) * vec3(1.35, 1., .62) * mix(1., .4, smoothstep(.35, .7, hzE.b / max(hzE.r, .001))), min(1., uHz.w * 4.)); }\n#endif\n';
+    '#ifndef HZ_OWN\nif (uHz.w > 0.) { float hzY = cameraPosition.y - vLand + (vec4(-vViewPosition, 0.) * viewMatrix).y; vec3 hzP = diffuseColor.rgb; float hzG = smoothstep(1.12, .98, hzP.g / max(hzP.r, .001)); reflectedLight.indirectDiffuse += hzP * vec3(1., .6, .28) * uHz.w * step(-1., hzY) * (.06 + exp(-max(hzY, 0.) / 7.)) * mix(.12, 1., hzG) * (1. - .88 * smoothstep(.3, .9, (vec4(normal, 0.) * viewMatrix).y)); vec3 hzE = totalEmissiveRadiance; float hzM = max(hzE.r, max(hzE.g, hzE.b)); totalEmissiveRadiance = mix(hzE, hzE / (1. + 1.7 * hzM) * vec3(1.35, 1., .62) * mix(1., .4, smoothstep(.35, .7, hzE.b / max(hzE.r, .001))), min(1., uHz.w * 4.)); }\n#endif\n';
   // blue light is scattered most: far hills turn blue before they turn pale
   put('fog_fragment', 'exp(-hd));', 'exp(-hd * vec3(.74, .98, 1.3)));');
   THREE.UniformsLib.fog.uHz = hz; for (const k in THREE.ShaderLib) if (THREE.ShaderLib[k].uniforms?.fogDensity) THREE.ShaderLib[k].uniforms.uHz = hz; }
@@ -46,7 +46,7 @@ export class Horizon {
   }
   /** A lit material that the game's sun, sky and haze treat like any other. vert/frag are pieces put into three's own shader. */
   mat(name, o, vert, frag) {
-    const m = new THREE.MeshStandardMaterial(o); m.name = 'hz-' + name; if (name === 'ground') { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 4; } /* the game's own streets reach 100 m past the edge of the ride: they lie on top */ m.onBeforeCompile = s => { Object.assign(s.uniforms, this.u); const rep = (k, L) => { for (const [a, b] of L) s[k] = s[k].replace(a, b); };
+    const m = aloof(new THREE.MeshStandardMaterial(o)); m.name = 'hz-' + name; if (name === 'ground') { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 4; } /* the game's own streets reach 100 m past the edge of the ride: they lie on top */ m.onBeforeCompile = s => { Object.assign(s.uniforms, this.u); const rep = (k, L) => { for (const [a, b] of L) s[k] = s[k].replace(a, b); };
       rep('vertexShader', [['#include <common>', '#include <common>\nvarying vec3 vHw; ' + (vert.pars || '')], ['#include <beginnormal_vertex>', vert.normal || '#include <beginnormal_vertex>'], ['#include <begin_vertex>', (vert.pos || '#include <begin_vertex>') + '\nvHw = (modelMatrix * vec4(transformed, 1.)).xyz;']]);
       rep('fragmentShader', [['#include <common>', `#define HZ_OWN\n#include <common>\nvarying vec3 vHw; uniform sampler2D tFine, tCoarse, tLight; uniform vec4 uF, uB, uR; ${TOWN} uniform float uNight, uT, uWet, uLamp, uAir; ${srgb} ${HASH} ${WARM} ${SUN} ${frag.pars || ''}\nfloat hR, hM; vec3 hE, hN; float hS;`], ['#include <color_fragment>', `hR = .92; hM = 0.; hE = vec3(0.); hN = vec3(0.); hS = 1.;\n${frag.main}`], ['#include <roughnessmap_fragment>', 'float roughnessFactor = mix(hR, min(hR, .45), uWet * .7);'], ['#include <metalnessmap_fragment>', 'float metalnessFactor = hM;'], ['#include <normal_fragment_maps>', frag.normal || ''], ['#include <emissivemap_fragment>', 'totalEmissiveRadiance += hE;'], ['#include <lights_fragment_end>', `#include <lights_fragment_end>\n{ float q = hS * hzSun(vHw + normalize((vec4(normal, 0.) * viewMatrix).xyz) * 2.2); reflectedLight.directDiffuse *= q; reflectedLight.directSpecular *= q; }`]]); }; m.customProgramCacheKey = () => 'hz-' + name; return m;
   }
@@ -151,8 +151,8 @@ export class Horizon {
   start() {
     this.started = true; const base = new URL(this.base, location.href).href; let own = false, heard = false;
     const get = m => { heard = true; if (m.kind === 'error') { console.warn('horizon: ' + m.message); this.ok(false); } else this.queue.push(m); };
-    const alone = () => { if (own || heard) return; own = true; this.worker?.terminate(); this.worker = null; import('./horizon-worker.js').then(m => m.here(base, get)).catch(e => { console.warn('horizon: ' + e.message); this.ok(false); }); }; // no workers here: the page does it itself
-    try { const w = this.worker = new Worker(new URL('./horizon-worker.js', import.meta.url), { type: 'module' }); w.onmessage = e => { if (!own) get(e.data); }; w.onerror = e => { e.preventDefault?.(); if (heard) this.ok(false); else alone(); }; w.postMessage({ base }); } catch { alone(); }
+    const alone = () => { if (own || heard) return; own = true; this.worker?.terminate(); this.worker = null; import('./horizon-worker.js').then(m => m.here(base, get, FLAT)).catch(e => { console.warn('horizon: ' + e.message); this.ok(false); }); }; // no workers here: the page does it itself
+    try { const w = this.worker = new Worker(new URL('./horizon-worker.js', import.meta.url), { type: 'module' }); w.onmessage = e => { if (!own) get(e.data); }; w.onerror = e => { e.preventDefault?.(); if (heard) this.ok(false); else alone(); }; w.postMessage({ base, flat: FLAT }); } catch { alone(); }
   }
   take(ms = 4) {
     const t = performance.now(); for (const o of this.fresh) { o.frustumCulled = o.userData.cull; if (o.userData.n) o.geometry.instanceCount = o.userData.n; } this.fresh.length = 0;
