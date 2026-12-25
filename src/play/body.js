@@ -12,6 +12,7 @@ export function beat(t) { const s = Math.sin(t * 17); HOLD.fist.p[1] = BASE.fist
 
 export class Bodies {
   constructor(people, streets) { this.P = people; this.s = streets; this.on = new Set(); this.down = new Set(); this.held = new Set(); }
+  clear() { this.on.clear(); this.held.clear(); this.down.clear(); }
   /** Looks at the bike for so many seconds. The people of people.js then also step out of its way. */
   look(p, sec) { const t = this.P.t; if (!(p.stop > t)) p.heed = t - .01; p.stop = Math.max(p.stop || 0, t + sec); }
   /** One gesture: fist, up, clap, film or point. Full hands stay full. Returns false if there is no hand for it. */
@@ -28,7 +29,7 @@ export class Bodies {
   /** Stops, turns to the bike and stays so for a moment. */
   face(p, sec) { if (p.ctl || p.sit || p.mode === 'cross' || p.fallen) return; const P = this.P; this.lead(p, sec, (q, dt) => { q.v = damp(q.v, 0, 9, dt); this.step(q, Math.sin(q.yaw) * q.v * dt, -Math.cos(q.yaw) * q.v * dt); q.yaw += clamp(angleTo(q.yaw, Math.atan2(P.B0.x - q.x, q.z - P.B0.z)), -6 * dt, 6 * dt); }); }
   /** Jumps back from the bike: a short hop away from its way. */
-  start(p, side, bf) { if (p.ctl || p.sit || p.fallen) return; let t = 0; p.y = Math.max(p.y, .2); const x = -bf[1] * side, z = bf[0] * side; p.stray = 1; this.lead(p, .75, (q, dt) => { t += dt; q.dg = 0; q.v = 0; q.yaw += clamp(angleTo(q.yaw, Math.atan2(-x, z)), -5 * dt, 5 * dt); const v = 3.4 * Math.max(0, 1 - t / .5); this.step(q, x * v * dt, z * v * dt); if (t < .16) q.y = Math.max(q.y, .12 + 1.5 * t * (1 - t / .3)); }); }
+  start(p, side, bf) { if (p.ctl || p.sit || p.fallen) return; let t = 0; p.y = Math.max(p.y, .2); const x = -bf[1] * side, z = bf[0] * side; this.lead(p, .75, (q, dt) => { t += dt; q.dg = 0; q.v = 0; q.yaw += clamp(angleTo(q.yaw, Math.atan2(-x, z)), -5 * dt, 5 * dt); const v = 3.4 * Math.max(0, 1 - t / .5); this.step(q, x * v * dt, z * v * dt); if (t < .16) q.y = Math.max(q.y, .12 + 1.5 * t * (1 - t / .3)); }); }
   step(p, dx, dz) { const q = { x: p.x + dx, z: p.z + dz }; this.s.resolve(q, .27); this.s.bumpPosts(q, .22); p.x = q.x; p.z = q.z; }
   /** Goes to x, z at speed v. True once there. */
   go(p, x, z, v, dt, near = .5) { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d < near) { p.v = damp(p.v, 0, 10, dt); if (p.v < .05) p.v = 0; return true; } p.yaw += clamp(angleTo(p.yaw, Math.atan2(dx, -dz)), -7 * dt, 7 * dt); p.v = damp(p.v, Math.min(v, .6 + d * 2), 5, dt); this.step(p, Math.sin(p.yaw) * p.v * dt, -Math.cos(p.yaw) * p.v * dt); return false; }
