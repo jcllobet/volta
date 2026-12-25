@@ -519,5 +519,192 @@
 "pitch": 4,
 "f": 24
 }
+},
+"provenca": {
+"2": {
+"photo": "cm-Provença_B_V_2025.jpg",
+"part": 0,
+"p": [
+2.6,
+1.6,
+34
+],
+"yaw": -13,
+"pitch": 6,
+"f": 20
+},
+"5": {
+"photo": "fgc-P190621039.jpg",
+"part": 0,
+"p": [
+-3.9,
+1.6,
+-6
+],
+"yaw": 172,
+"pitch": 3,
+"f": 24
+},
+"9": {
+"photo": "fgc-P190621141.jpg",
+"part": 0,
+"p": [
+4.4,
+1.6,
+-12
+],
+"yaw": 14,
+"pitch": 2,
+"f": 24
+},
+"15": {
+"photo": "fgc-P190621176.jpg",
+"part": 0,
+"p": [
+-5.4,
+1.6,
+10
+],
+"yaw": 35,
+"pitch": 5,
+"f": 24
+},
+"11": {
+"photo": "fgc-P190621149.jpg",
+"part": 0,
+"p": [
+8.6,
+1.6,
+-12.8
+],
+"yaw": -8,
+"pitch": 0,
+"f": 24
+}
+},
+"avinguda-tibidabo": {
+"2": {
+"photo": "fgc-IMG_3325.jpg",
+"part": 0,
+"p": [
+2.6,
+1.6,
+12
+],
+"yaw": 4,
+"pitch": 2,
+"f": 22
+},
+"3": {
+"photo": "fgc-IMG_3335.jpg",
+"part": 0,
+"p": [
+-2.4,
+1.6,
+16
+],
+"yaw": 8,
+"pitch": 2,
+"f": 22
+},
+"4": {
+"photo": "fgc-P101007156.jpg",
+"hall": "kennedy",
+"p": [
+0,
+1.6,
+-0.8
+],
+"yaw": 8,
+"f": 24
+}
+},
+"gracia": {
+"1": {
+"photo": "cm-Gràcia_metro_station_in_Barcelona.jpg",
+"part": 0,
+"p": [
+-4.2,
+1.6,
+30
+],
+"yaw": -14,
+"pitch": 3,
+"f": 22
+},
+"4": {
+"photo": "cm-Gràcia_station_in_Barcelona.jpg",
+"part": 0,
+"p": [
+-4.4,
+1.6,
+-24
+],
+"yaw": 192,
+"pitch": 3,
+"f": 22
+},
+"3": {
+"photo": "cm-Gràcia_metro_station_of_Barcelona_platform_3.jpg",
+"part": 0,
+"p": [
+4.2,
+1.6,
+20
+],
+"yaw": 16,
+"pitch": 1,
+"f": 22
+},
+"11": {
+"photo": "fgc-P131023041.jpg",
+"part": 0,
+"p": [
+0.4,
+1.6,
+24
+],
+"yaw": -10,
+"pitch": 2,
+"f": 22
+}
+},
+"sarria": {
+"10": {
+"photo": "fgc-P190204001.jpg",
+"part": 1,
+"p": [
+0.6,
+1.6,
+30
+],
+"yaw": -4,
+"pitch": 3,
+"f": 22
+},
+"11": {
+"photo": "fgc-P190205093.jpg",
+"part": 0,
+"p": [
+3.4,
+1.7,
+30
+],
+"yaw": -12,
+"pitch": 5,
+"f": 22
+},
+"1": {
+"photo": "cm-FGC_112_01_després_de_reforma_a_Sarrià.jpg",
+"part": 0,
+"p": [
+3.6,
+1.6,
+10
+],
+"yaw": 6,
+"pitch": 3,
+"f": 26
+}
 }
 }
