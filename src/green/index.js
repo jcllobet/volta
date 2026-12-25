@@ -7,6 +7,7 @@ import { Forest, Copies } from './forest.js';
 import { Lawn } from './lawn.js';
 import { load } from './mat.js';
 import * as P from './place.js';
+import { Woods, loadWoods, groundAt, KIND } from './woods.js';
 import { cellOf, unpackTrees, unpackPlants } from '../pack.js';
 
 export class Greenery {
@@ -16,13 +17,14 @@ export class Greenery {
   /** Everything place.js works out. tools/bake.mjs saves it. */
   layout(c, trees, L) { const { s } = this, pond = new Grid(20); for (const q of [c, ...(c.around || [])]) { const E = q.pack.lines('pondedge'); for (let i = 0; i < E.n; i++) { const p = E.of(i); for (let k = 0; k < p.length; k += 2) { const o = [p[k], p[k + 1]]; pond.add(o, o[0], o[1], o[0], o[1]); } } } const wet = (x, z) => { for (const q of pond.near(x, z, 8)) if (Math.hypot(q[0] - x, q[1] - z) < 8) return true; return false; }; return { trees: P.trees(c.K.tree, s, wet), ...(L ? { plants: P.plants(s, trees, L, wet, c) } : {}) }; }
   async build(say) {
-    await load(); const F = this.forest, kinds = this.kinds = [];
+    await Promise.all([load(), loadWoods().catch(e => console.error('woods: ' + e.message))]); const F = this.forest, kinds = this.kinds = [];
     for (const k of P.KINDS) { const [id, v] = k.split('/'); if (!CAT[id]) { kinds.push(null); continue; } kinds.push(F.add(id, CAT[id])[+v]); if (kinds.length % 3 === 0) { say?.(); await new Promise(r => setTimeout(r)); } }
-    this.pot = F.add('tree_pit', CAT.tree_pit); this.more = P.PLANTS.map(k => { const [id, v] = k.split('/'); return F.add(id, CAT[id])[+v]; }); this.drift = F.add('leaf_drift', CAT.leaf_drift); say?.(); // every kind is grown now, never while riding
+    this.pot = F.add('tree_pit', CAT.tree_pit); this.more = P.PLANTS.map(k => { const [id, v] = k.split('/'); return F.add(id, CAT[id])[+v]; }); this.drift = F.add('leaf_drift', CAT.leaf_drift); say?.();
+    { const k = id => F.add(id, CAT[id]), pine = k('aleppo_pine'), oak = k('wood_oak'), bush = k('arbutus'); F.woods = this.woods = new Woods(F, this.s, this.scene); F.dress({ [KIND.pine]: pine, [KIND.oak]: oak, [KIND.broadleaf]: k('nettle_tree'), [KIND.cypress]: k('cypress'), [KIND.olive]: k('olive_tree'), [KIND.arbutus]: bush }, k('scrub')); this.scene.userData.canopy = this.woods.canopy; say?.(); } // every kind is grown now, never while riding
     this.lawn = new Lawn(this.s, (geo, max, name) => { const c = new Copies(this.scene, geo, geo.userData.a, max, name); c.m.castShadow = false; return c; }); this.show(); return this;
   }
   *add(c) {
-    const g = c.street?.green, trees = c.K.tree, { kinds, pot, more, drift } = this, T = g ? unpackTrees(g.trees) : this.layout(c).trees, all = []; yield; trees.forEach((o, i) => { const [k, sx, sy, pit, tint] = T[i] || [1, 1, 1, 0, .5], K = kinds[k]; if (!K) return; Object.assign(o, { kind: K, sx, sy, scale: sy, tint, phase: hash(o.id, 12), yaw: this.lean(o, k, pit), y: KERB, tall: P.SIZE[P.KINDS[k]][0] * sy, pit }); all.push(o); this.s.post(o.x, o.z, Math.max(.1, (K.geo.userData.girth || .1) * sx * 1.15)); });
+    const g = c.street?.green, trees = c.K.tree, { kinds, pot, more, drift } = this, T = g ? unpackTrees(g.trees) : this.layout(c).trees, all = []; yield; trees.forEach((o, i) => { const [k, sx, sy, pit, tint] = T[i] || [1, 1, 1, 0, .5], K = kinds[k]; if (!K || pit !== 1 && pit !== 2 && groundAt(o.x, o.z)) return; /* the woods have their own trees, measured from the air */ Object.assign(o, { kind: K, sx, sy, scale: sy, tint, phase: hash(o.id, 12), yaw: this.lean(o, k, pit), y: KERB, tall: P.SIZE[P.KINDS[k]][0] * sy, pit }); all.push(o); this.s.post(o.x, o.z, Math.max(.1, (K.geo.userData.girth || .1) * sx * 1.15)); });
     const wide = o => (o.kind.geo.userData.girth || .1) * o.sx; yield;
     trees.forEach(o => { if (!o.pit) return; const w = wide(o), k = o.pit === 3 ? Math.max(.7, w / .3) : Math.min(1.5, Math.max(.8, w / .36)), q = o.pit === 3 ? 0 : (this.s.nearest(o.x, o.z, 20, 7)?.dx ?? 1); all.push({ x: o.x, y: o.pit === 3 ? KERB + .012 : KERB, z: o.z, yaw: o.pit === 3 ? o.yaw : Math.acos(Math.max(-1, Math.min(1, q))) * Math.sign(this.s.nearest(o.x, o.z, 20, 7)?.dz || 1), sx: k, sy: 1, tint: o.tint, phase: 0, kind: pot[o.pit - 1] }); });
     // what has blown against the kerb under planes, tipuanas and jacarandas in flower

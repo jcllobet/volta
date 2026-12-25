@@ -7,8 +7,8 @@ import { MASK, IN_TOWN } from '../cells.js';
 import { Grid } from '../streets.js';
 import { L } from '../light/chunks.js';
 import { owns } from '../land.js';
-import { mat, depthMat, load, G, FAR, LIGHT, NOISE, TINT } from './mat.js';
-const VIEWS = 8, PX = phone ? 128 : 256, COLS = 16, ROWS = 10, SHADE = 178; // pictures per tree, their size, the sheet; how far trees still throw a shadow
+import { mat, depthMat, load, G, FAR, WOOD, LIGHT, NOISE, TINT } from './mat.js';
+const VIEWS = 8, PX = phone ? 128 : 256, COLS = 16, ROWS = 12, SHADE = 178; // pictures per tree, their size, the sheet; how far trees still throw a shadow
 
 const view = (geo, [s, n]) => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g.setDrawRange(s, n); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox; return g; };
 export class Copies { // one InstancedMesh with a tint, a reach and a wind phase for each copy
@@ -18,6 +18,10 @@ export class Copies { // one InstancedMesh with a tint, a reach and a wind phase
   end() { const m = this.m; m.count = this.n; m.visible = this.n > 0; if (this.n) { m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, this.n * 16); m.instanceMatrix.needsUpdate = true; this.I.clearUpdateRanges(); this.I.addUpdateRange(0, this.n * 4); this.I.needsUpdate = true; } }
 }
 
+/** The trees of the woods (woods.js) in copies of their own, because they are many: whole ones close by, and a few large cards of each to WOOD.b. */
+class Stand {
+  constructor(scene, k) { const g = k.geo, R = g.userData; this.near = new Copies(scene, g, R.a, 90, k.id + k.v + ':wood'); this.mid = new Copies(scene, g, R.w, 520, k.id + k.v + ':wood mid'); for (const [q, a] of [[this.near, R.a], [this.mid, R.w]]) { q.m.onBeforeShadow = () => q.g.setDrawRange(R.w[0], R.w[1]); q.m.onBeforeRender = () => q.g.setDrawRange(a[0], a[1]); } }
+}
 /** One kind of tree or plant: near copies, thinned copies, and shapes that only throw a shadow. */
 class Kind {
   constructor(scene, id, v, geo, o) { this.id = id; this.v = v; this.geo = geo; this.o = o; const R = geo.userData; this.near = new Copies(scene, geo, R.a, o.max ?? 36, id); this.mid = new Copies(scene, geo, R.b, o.maxMid ?? 170, id + ':mid'); this.all = [this.near, this.mid]; for (const [q, a] of [[this.near, R.a], [this.mid, R.b]]) { q.m.onBeforeShadow = () => q.g.setDrawRange(R.s[0], R.s[1]); q.m.onBeforeRender = () => { const w = q === this.mid && !G.uFull.value ? R.b2 : a; q.g.setDrawRange(w[0], w[1]); }; }
@@ -37,11 +41,11 @@ farMat.onBeforeCompile = s => {
   s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
     attribute vec4 aP, aQ; attribute vec3 aR; uniform vec4 uEye; uniform vec3 uSun; varying vec2 vA, vA2; varying float vMix, vFade, vTint, vYaw; varying vec3 vSide; ${IN_TOWN}`)
     .replace('#include <begin_vertex>', `
-      float landOwn = aR.z > .5 ? 0. : landAt(aP.xz); /* those beyond the map know their true height */ vec2 to = cameraPosition.xz - aP.xz; float d = distance(uEye.xy, aP.xz), flat_ = length(to), up = cameraPosition.y - landOwn - aP.y - aQ.y * aR.x * .4; vec2 dir = to / max(flat_, .01); bool top = up > flat_ * .95;
-      vFade = uEye.w > .5 ? 1. - aR.z : aR.z > .5 ? smoothstep(24., 40., d) : smoothstep(${(FAR.b - 6).toFixed(1)}, ${FAR.b.toFixed(1)}, d); vYaw = aP.w; vTint = aQ.w;
+      float landOwn = abs(aR.z - 1.) < .5 ? 0. : landAt(aP.xz); /* those beyond the map know their true height */ vec2 to = cameraPosition.xz - aP.xz; float d = distance(uEye.xy, aP.xz), flat_ = length(to), up = cameraPosition.y - landOwn - aP.y - aQ.y * aR.x * .4; vec2 dir = to / max(flat_, .01); bool top = up > flat_ * .95;
+      vFade = uEye.w > .5 ? 1. - aR.z : aR.z > 1.5 ? smoothstep(${WOOD.b.toFixed(1)}, ${(WOOD.b + 8).toFixed(1)}, d) * (1. - smoothstep(${(WOOD.c - 30).toFixed(1)}, ${WOOD.c.toFixed(1)}, d)) : aR.z > .5 ? smoothstep(24., 40., d) : smoothstep(${(FAR.b - 6).toFixed(1)}, ${FAR.b.toFixed(1)}, d); vYaw = aP.w; vTint = aQ.w;
       vec3 transformed; vec2 c = position.xy; float w = aR.x * aQ.x, h = aR.x * aQ.y, a = atan(dir.x, dir.y) + aP.w, k = mod(a / 6.2831853 * ${VIEWS.toFixed(1)}, ${VIEWS.toFixed(1)}), f0 = floor(k), row = aQ.z * ${(VIEWS + 1).toFixed(1)};
       vec2 q = vec2(c.x + .5, c.y); if (top) { f0 = ${VIEWS.toFixed(1)}; vec2 r = vec2(c.x, c.y - .5) * aR.x; float cs = cos(aP.w), sn = sin(aP.w); r *= vec2(aQ.x, aQ.x); transformed = aP.xyz + vec3(cs * r.x + sn * r.y, h * .55, sn * r.x - cs * r.y); vMix = 0.; } else { transformed = aP.xyz + vec3(dir.y * c.x * w, (c.y - .02) * h, -dir.x * c.x * w); vMix = smoothstep(.3, .7, fract(k)); }
-      if (vFade <= 0. || d > 2600. || aR.z > .5 && inTown(aP.xz)) transformed = vec3(0., -900., 0.);
+      if (vFade <= 0. || d > 2600. || abs(aR.z - 1.) < .5 && inTown(aP.xz)) transformed = vec3(0., -900., 0.);
       float t0 = row + f0, t1 = row + (top ? f0 : mod(f0 + 1., ${VIEWS.toFixed(1)})); vec2 g = vec2(${COLS.toFixed(1)}, ${ROWS.toFixed(1)}), e = clamp(q, .004, .996); vA = (vec2(mod(t0, g.x), floor(t0 / g.x)) + e) / g; vA2 = (vec2(mod(t1, g.x), floor(t1 / g.x)) + e) / g;`)
     .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0., 1., 0.);').replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(transformed + uSun * aR.y * aQ.x * 1.25 + vec3(0., vLand, 0.), 1.);');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n uniform sampler2D tC, tN; uniform float uNight, uWet; varying vec2 vA, vA2; varying float vMix, vFade, vTint, vYaw; vec4 gN; float gLeafy; ${NOISE} ${TINT}`).replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + LIGHT)
@@ -85,10 +89,21 @@ export class Forest {
     for (let i = 0; i < a.length; i += 4) { const X = a[i] + q.x, Z = a[i + 2] + q.z, h = hash(Math.round(X * 3), Math.round(Z * 3)); const g = hash(Math.floor(X / 45), Math.floor(Z / 45)), p = .12 + .5 * g * g; if (h > p) continue; const k = K[Math.floor(((g * .7 + h / p * .3) % 1) * K.length)], s = clamp(a[i + 3] * 1.5 / (k.geo.userData.crown?.r ?? 5), .55, 1.1); P.push([X, a[i + 1], Z, h * 60]); Q.push([s, s * (.9 + g * .25), k.row, h / p]); R.push([k.size ?? 20, k.geo.userData.crown?.r ?? 4, 1]); }
     const m = this.pictures(P, Q, R); m.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(q.x, 10, q.z), q.r + 60); m.name = 'green:beyond'; this.scene.add(m); return m;
   }
+  /** The woods round the rider. The pictures are laid out anew every 12 m, the rest every 3 m. */
+  wood(x, z, high) {
+    const W = this.woods; if (!W?.by) return; for (const k of this.stands) { k.near.begin(); k.mid.begin(); }
+    if (!high) { for (const o of W.near(x, z, WOOD.b + 11)) { const k = o.kind.stand; if (!(o.d < WOOD.a + 3 && k.near.add(o, 2, 0))) k.mid.add(o, 2, 0); } for (const o of W.bushes(x, z, 36)) { const k = o.kind; if (!(o.d < 15 && k.near.add(o, 0, k.o.see))) k.mid.add(o, 0, k.o.see); } }
+    for (const k of this.stands) { k.near.end(); k.mid.end(); }
+    const p = this.stood ??= this.pictures(Array.from({ length: 3600 }, () => [0, -900, 0, 0]), Array.from({ length: 3600 }, () => [0, 0, 0, 0]), Array.from({ length: 3600 }, () => [1, 1, 2])); if (!p.parent) { p.frustumCulled = false; p.name = 'green:wood pictures'; this.scene.add(p); } p.visible = !high; if (high || this.stoodAt && Math.hypot(this.stoodAt[0] - x, this.stoodAt[1] - z) < 12) return; this.stoodAt = [x, z];
+    const { aP, aQ, aR } = p.geometry.attributes; let n = 0; for (const o of W.near(x, z, WOOD.c + 12)) { if (o.d < WOOD.b - 12) continue; if (n >= 3600) break; const k = o.kind; aP.setXYZW(n, o.x, o.y, o.z, o.yaw); aQ.setXYZW(n, o.sx, o.sy, k.row, o.tint); aR.setXYZ(n, k.size ?? 20, k.geo.userData.crown?.r ?? 4, 2); n++; } p.geometry.instanceCount = n; for (const a of [aP, aQ, aR]) a.needsUpdate = true;
+  }
+  /** Says what the trees of the woods look like: kind of woods.js -> kinds of this forest. */
+  dress(by, scrub) { this.stands = [...new Set(Object.values(by).flat())].map(k => k.stand = new Stand(this.scene, k)); this.woods.dress(by, scrub); }
   update(x, z, high) {
     G.uEye.value.set(x, z, 0, high ? 1 : 0); G.uFull.value = L.lQ.value.x > 1.5 ? 1 : 0; const sun = this.sun ??= this.scene.children.find(o => o.isDirectionalLight); if (sun) pic.uSun.value.copy(sun.position).sub(sun.target.position).normalize();
     const still = this.last && Math.hypot(this.last[0] - x, this.last[1] - z) < 3 && this.high === high; this.beyond(x, z, !still || (this.wait = (this.wait || 0) + 1) % 60 === 0, high); if (still) return; this.last = [x, z]; this.high = high; for (const k of this.kinds) for (const c of k.all) c.begin();
     if (!high) { const N = []; for (const o of this.grid.near(x, z, SHADE)) { const d = Math.hypot(o.x - x, o.z - z), k = o.kind; if (k.o.pic) { if (d < FAR.b + FAR.band + 3) { o.d = d; N.push(o); } else if (d < SHADE) k.far.add(o, 1, 0); } else if (d < k.o.see + 3) { o.d = d; N.push(o); } } N.sort((a, b) => a.d - b.d); for (const o of N) { const k = o.kind, t = k.o.pic ? 1 : 0; if (!(o.d < FAR.a + 4 && k.near.add(o, t, k.o.see ?? 0))) k.mid.add(o, t, k.o.see ?? 0); } }
+    this.wood(x, z, high);
     for (const k of this.kinds) for (const c of k.all) c.end();
   }
 }
