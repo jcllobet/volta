@@ -4,7 +4,7 @@
 import { shop } from './_shop.js';
 export const meta = { id: 'corteingles', name: 'El Corte Inglés', names: [/^el corte ingl[eé]s$/i], on: 'landmark', height: 4.5, at: [[41.387555, 2.171106, 227]], width: [30, 42], floors: 1, source: 'Cadastre photograph of the store itself, Plaça de Catalunya 14 (glass strip, canopy, letters at the way in, framed banner, triangle); mark: Commons, Logo Corte Inglés.svg; the pennant on the tower and what stands in the windows: general knowledge' };
 export function build(k, detail, o) {
-  const s = shop(k, detail, o, 'corteingles'), { W, H, far, add, room } = s, { box, rod } = k, n = Math.max(5, Math.round(W / 4.2)), bw = W / n, mid = n >> 1, SHOW = [0xb8262a, 0x1f5a48, 0xc9a24a, 0x2a3a5a, 0xa85a7a, 0xd8d0c0];
+  const s = shop(k, detail, o, 'corteingles'), { W, H, far, add, room } = s, { box, rod } = k, n = Math.max(5, Math.round(W / 4.2)), bw = W / n, mid = n >> 1, SHOW = [0x8a2a26, 0x24483c, 0xa88a4a, 0x2a3446, 0x6a4a50, 0xc8bfae];
   for (let i = 0; i <= n; i++) add('metal', box(.09, H, .14, 0x2c2e30, -W / 2 + i * bw, H / 2, -.05)); add('metal', box(W, .3, .5, 0x1f2123, 0, .15, -.3), box(W, .12, .12, 0x1f2123, 0, H - .06, -.05));
   for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * bw, c = SHOW[(i * 5 + 1) % 6];
     if (Math.abs(i - mid) < 1) { // the way in: four glass doors, lit hall behind

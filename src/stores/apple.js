@@ -25,7 +25,7 @@ export function build(k, detail, o) {
     const x = (i - (m - 1) / 2) * W / m + (corner ? 0 : W / m * .1), tw = Math.min(2.9, W / m * .72); s.table(x, corner ? -1.75 : -1.35, tw, .85, { hex: MAPLE, leg: .13, top: .13, h: .92 }); const tz = corner ? -1.75 : -1.35;
     const px = corner ? (i ? 1 : -1) * W * .4 : x + W / m * .42; room(box(1.0, 1.4, .02, 0x18191b, px, 2.5, -2.4), [[.62, 0xb9c6cf, .36], [.2, 0xd8b48a, -.05], [.34, 0x7a8a94, -.32], [.16, 0x4c5a64, -.57]].map(([h, c, y]) => box(.94, h, .02, c, px, 2.5 + y, -2.39)));
     if (!far) { for (let j = 0; j < 7; j++) { const X = x - tw / 2 + .25 + j * (tw - .5) / 6, big = j % 3 === 1; room(j > 4 && !corner ? [] : big ? [box(.32, .012, .22, 0xc9cbcd, X, .93, tz + .2), box(.32, .21, .01, 0xc9cbcd, X, 1.04, tz + .08, -.25)] : box(.075, .15, .01, 0x202226, X, 1.0, tz + .18, -.4)); add('signal', big ? box(.29, .18, .004, 0x35506a, X, 1.04, tz + .087, -.25) : box(.066, .135, .004, [0x36506e, 0x6a4a38, 0x4a4068][j % 3], X, 1.0, tz + .186, -.4)); }
-      s.person(x - tw * .3, tz - .68, { coat: 0x1f5fa8, turn: .2, arms: 'fwd' }); s.person(x + tw * .12, tz - .66, { turn: -.3, arms: 'fwd' }); s.person(x + tw * .36, tz + .66, { turn: 3.0, arms: 'fwd' }); if (i % 2 === 0) s.person(x - tw * .1, tz + .68, { turn: 3.4, arms: 'fwd' }); if (i % 2) s.person(x + tw * .62, tz - .2, { coat: 0x1f5fa8, turn: -1.4 }); }
+      s.person(x - tw * .3, tz - .58, { coat: 0x1f5fa8, turn: .2, arms: 'fwd' }); s.person(x + tw * .12, tz - .57, { turn: -.3, arms: 'fwd' }); s.person(x + tw * .36, tz + .66, { turn: 3.0, arms: 'fwd' }); if (i % 2 === 0) s.person(x - tw * .1, tz + .68, { turn: 3.4, arms: 'fwd' }); if (i % 2) s.person(x + tw * .62, tz - .2, { coat: 0x1f5fa8, turn: -1.4 }); }
   }
   return s.done();
 }
