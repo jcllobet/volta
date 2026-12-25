@@ -22,9 +22,9 @@ export class Eye {
   }
 }
 
-/** A shot split into quick cuts. cuts: [{ t, cam, from }, ...]: from second t the picture is taken by another camera, whose keys count from the cut. `from` sets the clock of the story (rider, extras) to another second, so that a cut may leap ahead or show a moment twice. */
+/** A shot split into quick cuts, each on a whole frame (of 30 a second), or one frame would show both pictures. cuts: [{ t, cam, from }, ...]: from second t the picture is taken by another camera, whose keys count from the cut. `from` sets the clock of the story (rider, extras) to another second, so that a cut may leap ahead or show a moment twice. */
 export class Cuts {
-  constructor(S, who) { this.L = [{ t: 0, cam: S.cam }, ...(S.cuts || [])].map(c => ({ ...c, eye: new Eye({ ends: [1, 1], ...c.cam }, u => who(c.t + u)) })); }
+  constructor(S, who) { this.L = [{ t: 0, cam: S.cam }, ...(S.cuts || [])].map(c => ({ ...c, t: Math.round(c.t * 30) / 30, eye: new Eye({ ends: [1, 1], ...c.cam }, u => who(c.t + u)) })); }
   piece(t) { let i = 0; while (i + 1 < this.L.length && this.L[i + 1].t <= t + 1e-6) i++; return this.L[i]; }
   /** the settings of the camera that is running at t */
   cam(t) { return this.piece(t).cam; }

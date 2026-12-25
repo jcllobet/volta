@@ -13,7 +13,7 @@ import { SIDE, turn } from '../hero/body.js';
 import { INDEX } from '../hero/rig.js';
 import { Santa } from './santa.js';
 import { track, smooth, smoother, ramp, drift } from './track.js';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, TOP = TABLE.h, FIRM = 'NIT DE REIS LOGISTICS', PLATE = V(.02, TOP, .06), PAPER = V(-.02, TOP + .003, .1), GUEST = V(0, 0, 1.0);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), RAD = Math.PI / 180, TOP = TABLE.h, FIRM = 'NIT DE REIS LOGISTICS', PLATE = V(.10, TOP, .06), PAPER = V(-.24, TOP + .003, .06), GUEST = V(0, 0, 1.0);
 
 // ---------- the light of the town must not reach in here: no roofs around, no lamps, no far shade
 function alone() {
@@ -42,15 +42,15 @@ function room() {
   shell(P, { w: 9, d: 8.6, h: H, floor, wall, tileF: [1.8, 1.8], tileW: [3, 3], roughF: .42, bumpF: .3, back: false, ceil: 0xd9d4c8 });
   // glass from wall to wall; the posts stand where no head is
   for (const x of [-4.4, -2.75, -1.15, 1.2, 2.8, 4.4]) P.add('metal', box(.06, H, .13, 0x23272b, x, H / 2, -4.22)); P.add('metal', box(9, .09, .16, 0x23272b, 0, .045, -4.22), box(9, .12, .16, 0x23272b, 0, H - .06, -4.22)); P.add('metal', box(8.8, .2, .24, 0x8f9498, 0, .1, -3.98));
-  const sign = P.paint(1536, 192, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = "700 118px 'Archivo Narrow', 'Arial Narrow', sans-serif"; c.textAlign = 'center'; c.letterSpacing = '10px'; c.fillText(FIRM, w / 2, 134); }); P.panel(2.1, .2625, .02, 1.98, -4.19, 0, { map: sign, clear: true, rough: .8 });
-  light(P, { sun: [-7.4, 2.35, -6.6], sunC: 0xffa85e, sunK: 7.5, sky: 0xcfc6d6, ground: 0x8a6a50, skyK: .55, key: 9, keyC: 0xffdcb4, keyAt: [1.5, 2.45, .75], rim: 5, rimAt: [-2.2, 2.3, -2.9], rimC: 0xffa868 });
+  const sign = P.paint(1536, 192, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = "700 118px 'Archivo Narrow', 'Arial Narrow', sans-serif"; c.textAlign = 'center'; c.letterSpacing = '10px'; c.fillText(FIRM, w / 2, 134); }); P.panel(2.1, .2625, .02, 1.98, -4.19, 0, { map: sign, clear: true, glow: 1.15, color: 0xfff1dc });
+  light(P, { sun: [-7.4, 2.35, -6.6], sunC: 0xffb878, sunK: 6.5, sky: 0xcfd6e6, ground: 0x8a7666, skyK: .8, key: 15, keyC: 0xfff3e6, keyAt: [1.5, 2.45, .75], rim: 5, rimAt: [-2.2, 2.3, -2.9], rimC: 0xffa868 });
   THING.table(P, 0, TABLE.z, TABLE.w, TABLE.d, 0x7a5236, 0x23272b); for (const x of [-.52, .56]) THING.chair(P, x, -1.0, Math.PI, 0x3b4148, 0x6a4a32); THING.chair(P, GUEST.x, GUEST.z + .05, 0, 0x3b4148, 0x6a4a32);
   THING.glassOf(P, -.86, -.22, TOP); THING.glassOf(P, -.26, .30, TOP); THING.jug(P, .98, -.1, TOP); P.add('gloss', at(THING.mug(0x2b5f86), .84, -.34, 2.4, TOP)); THING.notebook(P, .5, -.36, .12, TOP, 0x1d3b5c); THING.paper(P, -.36, -.3, -.12, TOP, 2);
   THING.plant(P, -3.5, -3.3, 1.35, 1, 0xd9d2c4); THING.plant(P, 3.4, -3.3, 1.5, 0, 0xd9d2c4); THING.shelf(P, 4.28, -1.1, -Math.PI / 2, 1.9, 2.0, 0x6a4a32, 5);
   P.add('metal', rod([0, 2.3, .1], [0, H, .1], .006, 0x23272b), put(lathe([[.03, .2], [.05, .17], [.24, 0], [.246, 0], [.056, .18], [.03, .21]], 0x23272b, 32), { at: [0, 2.12, .1] })); P.add('glow', ball(.05, 0xffd8a0, 0, 2.18, .1));
   // the plate: crumbs of the others are all that is left beside the last one
   P.add('gloss', put(lathe([[0, .006], [.062, .006], [.078, .012], [.108, .021], [.11, .024], [.076, .017], [.06, .011], [0, .011]], 0xf1ede4, 48), { at: PLATE.toArray() }), put(torus(.1, .0016, 0x2b5f86), { at: [PLATE.x, PLATE.y + .0215, PLATE.z], rot: [Math.PI / 2, 0, 0] }));
-  for (let i = 0; i < 26; i++) { const a = hash(i, 1) * 6.28, r = .02 + .05 * hash(i, 2); P.add('matte', ball(.0012 + .0022 * hash(i, 3), 0xb8803f, PLATE.x + Math.cos(a) * r, PLATE.y + .0125, PLATE.z + Math.sin(a) * r)); }
+  for (let i = 0; i < 26; i++) { const a = hash(i, 1) * 6.28, r = .02 + .05 * hash(i, 2); P.add('matte', ball(.0006 + .0014 * hash(i, 3) ** 2, 0xb8803f, PLATE.x + Math.cos(a) * r, PLATE.y + .0125, PLATE.z + Math.sin(a) * r)); }
   return P.done();
 }
 /** A biscuit with chocolate in it, 7 cm. */
@@ -70,7 +70,7 @@ class Line {
   shape(t) { const x = Math.floor((t - this.at) * 60); if (x < 0 || x >= this.loud.length) return [0, 0, 0, 0]; const k = Math.min(1, this.level(t) * 1.25), m = MOUTH[this.L[Math.min(this.L.length - 1, Math.floor(this.sum[x] / this.all * this.L.length))]]; return [m[0] * k, m[1] * k, m[2] * k, (m[3] || 0) * Math.min(1, k * 2)]; }
 }
 const HANDS = { // hand from the shoulder: x outwards, y up, z forwards; palm, elbow, fingers, as in HOLD
-  desk: { p: [-.11, -.27, .37], n: [0, -1, 0], e: [.9, -.4, -.3], f: [-.75, -.05, .65], g: [0, .08] }, paper: { p: [-.055, -.17, .33], n: [-.75, .15, -.4], e: [.75, -1, -.25], f: [-.15, .55, .75], g: [.25, .55] }, pen: { p: [-.12, -.25, .36], n: [-.55, -.7, .1], e: [.85, -.7, -.3], f: [-.35, -.25, .85], g: [.55, .8] }, open: { p: [.06, -.21, .36], n: [-.3, .9, .1], e: [.5, -1, -.3], f: [.25, .2, .9], g: [-.1, .05] }, chin: { p: [-.15, .02, .2], n: [-.3, .5, -.8], e: [.5, -1, .3], f: [-.5, .8, .1], g: [.6, .9] },
+  desk: { p: [-.10, -.245, .44], n: [0, -1, 0], e: [.9, -.4, -.3], f: [-.75, -.05, .65], g: [0, .08] }, paper: { p: [-.055, -.17, .33], n: [-.75, .15, -.4], e: [.75, -1, -.25], f: [-.15, .55, .75], g: [.25, .55] }, pen: { p: [-.12, -.25, .36], n: [-.55, -.7, .1], e: [.85, -.7, -.3], f: [-.35, -.25, .85], g: [.55, .8] }, open: { p: [.06, -.21, .36], n: [-.3, .9, .1], e: [.5, -1, -.3], f: [.25, .2, .9], g: [-.1, .05] }, chin: { p: [-.15, .02, .2], n: [-.3, .5, -.8], e: [.5, -1, .3], f: [-.5, .8, .1], g: [.6, .9] },
 };
 const mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), blendHand = (a, b, k) => ({ p: mix3(a.p, b.p, k), n: mix3(a.n, b.n, k), e: mix3(a.e, b.e, k), f: mix3(a.f, b.f, k), g: mix3(a.g, b.g, k) });
 /** keys: [[t, name], ...]: from second t the arm goes to that place, in `d` seconds. */
@@ -92,7 +92,7 @@ class Sitter {
     Object.assign(n, { jaw: M[0] * .62, wide: M[1] * .7, round: M[2] * .8, press: Math.max(M[3], T.press(t)), smile: sm, brow: T.brow(t) + .16 * loud, frown: T.frown(t), squint: T.squint(t), blink, open: 0, grin: 0, sad: 0, lookX: clamp((eyes[0] - look + dart[0]) / .5, -1.1, 1.1), lookY: clamp((eyes[1] + nod + dart[1]) / .36, -1.1, 1) }); f.lid = 0; f.dart = [0, 0]; f.pose(); f.apply();
   }
   /** where a hand holds things, in the world */
-  hand(k, out = V()) { const m = this.face.M, o = (k === 'R' ? 22 : 23) * 12, j = this.face.d.b.J[k === 'R' ? 13 : 9]; void j; this.face.updateMatrixWorld(); return out.set(m[o + 3], m[o + 7], m[o + 11]).applyMatrix4(this.face.matrixWorld); }
+  hand(k, out = V()) { const m = this.face.M, o = (k === 'R' ? 22 : 23) * 12; this.face.updateMatrixWorld(); return out.set(m[o + 3], m[o + 7], m[o + 11]).applyMatrix4(this.face.matrixWorld); }
 }
 
 // ---------- the guest: only ever a shoulder, a scarf, a sleeve and a glove
@@ -101,7 +101,7 @@ class Guest {
   async load(scene) { await this.s.load(scene); this.s.role({ who: 'hidden', cuff: this.q.cuff, wind: 0, tray: [] }); return this; }
   /** The left hand in the air over the plate, on the biscuit, and back towards the mouth: reach is 0 at rest, 1 on the biscuit, 2 at the mouth. */
   set(t) {
-    const s = this.s, k = this.reach(t), a = clamp(k, 0, 1), b = clamp(k - 1, 0, 1), H = SIDE.L, q0 = turn(H.d, H.n, V(.35, -.15, -.92).normalize(), V(.35, -.9, .2)), q1 = turn(H.d, H.n, V(.42, -.62, -.66).normalize(), V(.62, -.5, .6)), q2 = turn(H.d, H.n, V(.55, .8, -.1).normalize(), V(.35, -.1, .95)), pinch = H.pt(11.2, 2.2, -4.6).sub(H.pt(0, 0, 0)), grab = PLATE.clone().sub(GUEST).add(V(-.012, .022, .004)), hold = (p, q) => ({ p: p.clone().sub(pinch.clone().applyQuaternion(q)), q }), A = { p: V(-.27, .80, -.30), q: q0 }, B = hold(grab, q1), C = hold(V(-.02, 1.21, -.21), q2), mixA = (x, y, u, up) => ({ p: x.p.clone().lerp(y.p, u).add(V(0, up * Math.sin(u * Math.PI), 0)), q: x.q.clone().slerp(y.q, u) }), G = b > 0 ? mixA(B, C, b, .03) : mixA(A, B, a, .07), shut = this.shut = smooth((t - this.q.grab + .1) / .14);
+    const s = this.s, k = this.reach(t), a = clamp(k, 0, 1), b = clamp(k - 1, 0, 1), H = SIDE.L, q0 = turn(H.d, H.n, V(.35, -.15, -.92).normalize(), V(.35, -.9, .2)), q1 = turn(H.d, H.n, V(.42, -.62, -.66).normalize(), V(.62, -.5, .6)), q2 = turn(H.d, H.n, V(.55, .8, -.1).normalize(), V(.35, -.1, .95)), pinch = H.pt(11.2, 2.2, -4.6).sub(H.pt(0, 0, 0)), grab = PLATE.clone().sub(GUEST).add(V(.044, .024, -.002)), hold = (p, q) => ({ p: p.clone().sub(pinch.clone().applyQuaternion(q)), q }), A = { p: V(-.27, .80, -.30), q: q0 }, B = hold(grab, q1), C = hold(V(-.02, 1.21, -.21), q2), mixA = (x, y, u, up) => ({ p: x.p.clone().lerp(y.p, u).add(V(0, up * Math.sin(u * Math.PI), 0)), q: x.q.clone().slerp(y.q, u) }), G = b > 0 ? mixA(B, C, b, .03) : mixA(A, B, a, .07), shut = this.shut = smooth((t - this.q.grab + .1) / .14);
     const grip = u => ({ thumb: [lerp(.05, .32, u), lerp(.1, .42, u), lerp(.1, .3, u), 0], index: [lerp(.25, .72, u), lerp(.35, .72, u), lerp(.2, .35, u), 0], middle: [lerp(.3, .8, u), lerp(.4, .8, u), lerp(.25, .4, u), 0], ring: [lerp(.4, 1, u), lerp(.5, 1, u), .4, 0], little: [lerp(.45, 1.1, u), lerp(.5, 1.1, u), .4, 0] });
     s.show(t); s.bike.visible = s.M.helmet.visible = false; s.root.position.copy(GUEST); s.root.quaternion.identity(); const breath = .006 * Math.sin(t * 1.5);
     s.pose({ x: 0, y: 0, z: 0, v: 0, crank: 0, steer: 0, lean: 0, pedal: 0 }, t, null, { P: P => {
@@ -110,15 +110,17 @@ class Guest {
       for (const [f, m] of [['footL', -1], ['footR', 1]]) P[f] = { p: V(m * .13, .096, -.38), q: E(0, -m * .1, 0), toe: 0, pole: V(m * .2, .4, -1) }; } });
     s.root.updateMatrixWorld(true);
   }
+  /** a strand of wool is never drawn thinner than a pixel, nor thicker than it is */
+  sharp(cam, H) { const px = 2 * Math.tan(cam.fov * RAD / 2) / H; for (const [n, m] of Object.entries(this.s.M)) if (n[0] === '~') m.material.userData.u.uPx.value = px; }
 }
 
 /** S.play: { lines, marta, oriol, guest: { reach, cuff, grab }, bite, stamp }: seconds of the shot. */
 export async function office(L, S) {
   const back = alone(), scene = new THREE.Scene(), P = room(), q = S.play, [sound, out] = await Promise.all([fetch('./data/film-voices.json').then(r => r.json()), view(scene, true)]); scene.add(P.g);
-  const says = who => q.lines.filter(l => l.who === who).map(l => new Line(l, sound[l.id])), M = await new Sitter({ id: 'film-marta', seed: 4, at: [-.52, -.99], yaw: 170, ...q.marta }, says('Marta')).load(), O = await new Sitter({ id: 'film-oriol', seed: 7, at: [.56, -.98], yaw: 190, ...q.oriol }, says('Oriol')).load(), G = await new Guest(q.guest).load(scene); scene.add(M.face, O.face);
+  const says = who => q.lines.filter(l => l.who === who).map(l => new Line(l, sound[l.id])), M = await new Sitter({ id: 'film-marta', seed: 4, at: [-.52, -.93], yaw: 170, ...q.marta }, says('Marta')).load(), O = await new Sitter({ id: 'film-oriol', seed: 7, at: [.56, -.92], yaw: 190, ...q.oriol }, says('Oriol')).load(), G = await new Guest(q.guest).load(scene); scene.add(M.face, O.face);
   out.show({ kind: 'sunset', height: 66, turn: S.turn ?? 0 }); out.u.uSun.value.set(-.70, .15, -.70).normalize(); out.u.uSunC.value.multiplyScalar(1.15);
   // things that move: the biscuit, the paper, the stamp; and the helmet that lies there
-  const cookie = biscuit(), cv = P.paint(840, 1188, CV), paper = P.panel(.21, .297, 0, 0, 0, 0, { map: cv, rough: .9 }); paper.material.side = THREE.DoubleSide; paper.castShadow = true; const ink = P.panel(.112, .047, 0, 0, 0, 0, { map: P.paint(720, 302, INK), clear: true, rough: .6 }); ink.rotation.set(-Math.PI / 2, 0, .15, 'YXZ'); ink.position.copy(PAPER).add(V(.018, .0012, -.052)); scene.add(cookie);
+  const cookie = biscuit(), cv = P.paint(840, 1188, CV), paper = P.panel(.21, .297, 0, 0, 0, 0, { map: cv, rough: .9 }); paper.castShadow = true; { const back = new THREE.Mesh(paper.geometry, P.keep(new THREE.MeshStandardMaterial({ color: 0xf2eee4, roughness: .9, side: THREE.BackSide }))); back.receiveShadow = true; paper.add(back); } const ink = P.panel(.112, .047, 0, 0, 0, 0, { map: P.paint(720, 302, INK), clear: true, rough: .6 }); ink.rotation.set(-Math.PI / 2, 0, .15, 'YXZ'); ink.position.copy(PAPER).add(V(.034, .0012, .062)); scene.add(cookie);
   const stampM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .4 }), stamp = new THREE.Group(); for (const g of [rbox(.122, .014, .057, .003, 0x7d1519, 0, .007, 0), rbox(.126, .024, .061, .005, 0x5a3520, 0, .026, 0), lathe([[.0, .036], [.017, .038], [.012, .055], [.011, .075], [.020, .1], [.024, .125], [.018, .145], [0, .152]], 0x5a3520, 28)]) { const m = new THREE.Mesh(g, stampM); m.castShadow = true; stamp.add(m); } stamp.rotation.y = .15; scene.add(stamp);
   const lid = new THREE.Mesh(G.s.M.helmet.geometry, G.s.M.helmet.material.clone()); lid.material.onBeforeCompile = G.s.M.helmet.material.onBeforeCompile; lid.material.customProgramCacheKey = () => 'santa-shell-still'; lid.castShadow = lid.receiveShadow = true; lid.frustumCulled = false; const helmet = new THREE.Group(); lid.position.set(0, -1.655, 0); helmet.add(lid); helmet.position.set(.60, TOP - .003, .33); helmet.rotation.set(-.06, 2.5, .05, 'YXZ'); scene.add(helmet);
   const crumbs = Array.from({ length: 14 }, (_, i) => { const m = new THREE.Mesh(ball(.0011 + .0016 * hash(i, 5), 0xc08a48), stampM); scene.add(m); return m; });
@@ -127,9 +129,9 @@ export async function office(L, S) {
   const spots = { guest: () => V(.02, 1.27, .92), glove: t => t < q.guest.grab ? PLATE.clone().add(V(-.05, .06, .1)) : PLATE.clone().add(V(-.05, .06, .1)).lerp(V(-.02, 1.2, .8), smooth((t - q.guest.grab) / .5)), plate: () => PLATE.clone(), marta: () => M.eye, oriol: () => O.eye, notes: () => V(.5, TOP, -.4), cv: () => V(-.5, 1.0, -.62), away: () => V(1.6, 1.0, 1.5) }, spot = (n, t) => Array.isArray(n) ? V(...n) : spots[n](t);
   return { scene, dispose() { back(); out.dispose(); P.dispose(); env.dispose(); for (const s of [M, O]) s.face.dispose(); scene.clear(); },
     arrange(t, cam) {
-      const cut = S.cam.see ? S.cam : null; void cut; M.set(t, spot); O.set(t, spot); G.set(t); out.update(cam);
+      M.set(t, spot); O.set(t, spot); G.set(t); G.sharp(cam, L.film.print.H); out.update(cam);
       // the paper is in Marta's hands, then on the table, turned so that the guest can read it
-      const down = ramp(t, q.down, q.down + .45), h = M.hand('L').add(M.hand('R', V())).multiplyScalar(.5).add(V(0, .055, .035)); paper.position.copy(h).lerp(PAPER, down); paper.rotation.set(lerp(1.05 + Math.PI, -Math.PI / 2, down), lerp(-M.q.yaw * RAD * 0, 0, down), 0, 'YXZ'); if (down <= 0) { paper.rotation.set(-.62, Math.PI + 10 * RAD, 0, 'YXZ'); } else if (down >= 1) paper.rotation.set(-Math.PI / 2, 0, .04, 'YXZ');
+      if (t < q.down) { paper.position.copy(M.hand('L')).add(M.hand('R', V())).multiplyScalar(.5).add(V(.005, .06, .012)); paper.rotation.set(-.5, M.face.rotation.y, 0, 'YXZ'); } else { paper.position.copy(PAPER); paper.rotation.set(-Math.PI / 2, 0, .04, 'YXZ'); }
       const hand = G.s.body.bones[INDEX.handL]; if (t < q.guest.grab) { cookie.visible = true; cookie.position.copy(PLATE).add(V(0, .0125, 0)); cookie.quaternion.identity(); } else { if (!this.held) { const u = t; G.set(q.guest.grab); this.held = hand.matrixWorld.clone().invert().multiply(new THREE.Matrix4().makeTranslation(PLATE.x, PLATE.y + .0125, PLATE.z)); G.set(u); } hand.matrixWorld.clone().multiply(this.held).decompose(cookie.position, cookie.quaternion, cookie.scale); cookie.visible = t < q.bite + .1; }
       const u = t - q.stamp, y = u < 0 ? .30 * smooth(-u / .13) ** 1.4 : u < .1 ? 0 : .34 * smooth((u - .1) / .24); stamp.visible = u > -.16 && u < .36; stamp.position.copy(ink.position).add(V(0, y - .0005, 0)); ink.visible = u >= 0;
       crumbs.forEach((m, i) => { const a = t - q.bite - .04 - .22 * hash(i, 2); m.visible = a > 0 && a < .5; m.position.set(-.05 + .1 * hash(i, 1), 1.14 + .03 * hash(i, 3) - .12 * a - 4.4 * a * a, .74 + .05 * hash(i, 4)); });
