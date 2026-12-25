@@ -662,14 +662,14 @@ def main():
     rng = np.random.default_rng(24)
     meshes = {}
 
-    def part(name, f, box, step, weights, solids=SOLID, aux=None, light=1.):
+    def part(name, f, box, step, weights, solids=SOLID, aux=None, light=1., least=0.):  # least: shade that must not stay when an arm is raised
         v, faces, n = surface(f, box, step)
         meshes[name] = (v, faces, n)
-        save(name, v, faces, n, pack(weights(v), len(v)), open_sky(v, n, solids) * light, None if aux is None else aux(v))
+        save(name, v, faces, n, pack(weights(v), len(v)), np.maximum(open_sky(v, n, solids), least) * light, None if aux is None else aux(v))
 
     head_old = lambda x0, y0, z0, x1, y1, z1: tuple(np.concatenate([(np.array([y0, z0, x0]) - [0, 1.62, .205]) * 100 * HEAD + EYES, (np.array([y1, z1, x1]) - [0, 1.62, .205]) * 100 * HEAD + EYES]))
     swing = lambda v: ss(.12, 1, cap_at(((v - EYES) / (100 * HEAD))[:, [2, 0, 1]] + [.205, 0, 1.62])[1])
-    part("coat", coat, (-50, 84, -32, 50, 160, 42), .72, coat_weights)
+    part("coat", coat, (-50, 84, -32, 50, 160, 42), .72, coat_weights, least=.62)
     part("belt", belt, (-34, 95, -28, 34, 113, 42), .55, coat_weights)
     part("hem", hem, (-34, 84, -30, 34, 96, 36), .7, coat_weights, light=.75)
     part("placket", placket, (-5, 86, 6, 5, 148, 42), .6, coat_weights, light=.75)
@@ -695,7 +695,7 @@ def main():
         keep = o.pop("keep", None)
         at, n = roots(*(meshes[on][i] for i in (0, 1, 2)), count, rng, keep)
         o = {"fall": .42, "thick": .04, "clump": .8, "tangle": 1.0, "gather": .3} | {k: (v(at) if k in ("sway", "comb") and callable(v) else v) for k, v in o.items()}
-        strands(name, at, n, np.interp(at[:, 1], *length) if isinstance(length, tuple) else length, o.pop("fall"), pack(weights(at), count), rng, o.pop("thick"), o.pop("clump"), o.pop("tangle"), light=open_sky(at, n, SOLID), **o)
+        strands(name, at, n, np.interp(at[:, 1], *length) if isinstance(length, tuple) else length, o.pop("fall"), pack(weights(at), count), rng, o.pop("thick"), o.pop("clump"), o.pop("tangle"), light=np.maximum(open_sky(at, n, SOLID), .62 if on == "coat" else 0), **o)
 
     out_of_trunk = lambda m, n: ((n * slope(trunk, m, .5)).sum(1) > .15) * 1.
     fur("hem", "hem", 30000, 1.75, coat_weights, keep=out_of_trunk)
