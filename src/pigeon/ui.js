@@ -6,7 +6,7 @@ const CSS = `.swap { position: absolute; right: 26px; bottom: 116px; display: fl
 const BIKE = '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.6" cy="21.5" r="5.4"/><circle cx="25.4" cy="21.5" r="5.4"/><path d="M8.6 21.5l4.6-9h8.6M13.2 12.5l3.6 9 5-9M16.8 21.5H8.6M25.4 21.5l-4.4-12h3.4M11.4 11h3.8"/></svg>';
 const BIRD = '<svg viewBox="0 0 34 34" fill="currentColor" aria-hidden="true"><path d="M27.6 8.1c-2.5-.9-4.6.3-5.6 2.4-.8 1.700-1.500 2.500-3.300 3.200C14.200 15.400 9.600 17 2.800 23.600c3 .200 5.200-.200 7-.900 1.500 1.700 3.700 2.700 6.300 2.700h.200l-.700 3.300h-1.700v1.100h5v-1.100h-2.100l.800-3.700c4.900-1.200 7.600-5.200 7.900-9.900l.100-2.700 3.200-1.100z"/><circle cx="26" cy="10.300" r=".95" fill="#fff" class="eye"/></svg>';
 
-const FEET = '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18.6" cy="6.200" r="2.900" fill="currentColor" stroke="none"/><path d="M17.600 12.200l-1.700 8.200M15.900 20.400l4.300 3.600 1.500 5.600M15.900 20.400l-2 5-3.600 4M17.400 12.700l-4.600 2.200-1.400 4.200M18 12.700l2.600 3.800 4 1.300"/></svg>';
+const FEET = '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18.6" cy="6.2" r="2.9" fill="currentColor" stroke="none"/><path d="M17.6 12.2l-1.7 8.2M15.9 20.4l4.3 3.6 1.5 5.6M15.9 20.4l-2 5-3.6 4M17.4 12.7l-4.6 2.2-1.4 4.2M18 12.7l2.6 3.8 4 1.3"/></svg>';
 
 export class Switch {
   constructor(root, go) {
