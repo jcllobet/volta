@@ -7,9 +7,9 @@ from scipy.signal import fftconvolve
 SR = 48000
 R = np.random.default_rng(25)  # the 25th of December
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-sec = lambda d: np.arange(int(round(d * SR))) / SR
+sec = lambda d: np.arange(max(48, int(round(d * SR)))) / SR
 db = lambda g: 10 ** (g / 20)
-hiss = lambda n: R.standard_normal(int(n))
+hiss = lambda n: R.standard_normal(int(round(n)))
 def ease(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
 
 # ---------- filters
@@ -106,7 +106,7 @@ def _bow(f, breath):
 
 def bowed(m, d, v=.6, players=8, attack=.08, release=.22, swell=None, bend=None, wide=1.0, tremolo=0.0):
     """A section with the bow. attack .008 is spiccato, .4 a cloud. swell and bend: curves over 0..1 of the note (loudness, semitones)."""
-    n = int((d + release + .05) * SR); t = np.arange(n) / SR; u = np.clip(t / d, 0, 1); y = np.zeros((2, n)); grid = np.arange(0, d + release + .5, .09)
+    d = max(d, .04); n = int((d + release + .05) * SR); t = np.arange(n) / SR; u = np.clip(t / d, 0, 1); y = np.zeros((2, n)); grid = np.arange(0, d + release + .5, .09)
     for p in range(players):
         lag = abs(R.normal(0, .012 if attack > .02 else .005)); rate = R.normal(5.6, .45); phase = R.uniform(0, 6.28); depth = R.uniform(9, 17) * ease((t - .16) / .3) * (1 if d > .3 else 0)
         cents = R.normal(0, 5) + depth * np.sin(2 * np.pi * rate * t + phase) + np.interp(t, grid, R.normal(0, 3.2, len(grid))) - 22 * np.exp(-t / .018)
@@ -203,12 +203,12 @@ def sleigh(v=.4, d=.34):
     return y * v * .028
 def plate(d, v, low=350, swell=0.0, dark=1.0):
     """A cymbal: hundreds of partials with no order, the high ones gone first. swell: seconds a soft roll takes to open it."""
-    n = int((d + swell) * SR); t = np.arange(n) / SR; y = []
+    swell = max(0, swell); n = int((d + swell) * SR); t = np.arange(n) / SR; y = []
     for c in (0, 1): f = np.exp(R.uniform(np.log(low), np.log(14500), 420)); x = _partials(n, f, R.normal(0, 1, 420) * (f / 3000) ** .25 * np.exp(-f / (9000 * dark)), (1.1 + f / 5200) * (.25 if swell else 1)); y.append(x)
     y = np.stack(y); e = (np.clip(t / swell, 0, 1) ** 2.6 * np.exp(-np.maximum(t - swell, 0) * 3.2)) if swell else ease(t / .0015) * (1 - ease((t - d + .3) / .3)); return y * e * v * .013
 def roll(d, v, rise=2.0):
     """Snare drum roll, growing."""
-    n = int((d + .15) * SR); y = np.zeros(n); q = 0.0; i = 0
+    d = max(d, .05); n = int((d + .15) * SR); y = np.zeros(n); q = 0.0; i = 0
     while q < d: k = int(q * SR); u = q / d; x = tap(.6) * (.25 + .75 * u ** rise) * (1 if i % 2 else .86); m = min(len(x), n - k); y[k:k + m] += x[:m]; q += .043 + R.normal(0, .002); i += 1
     return y * v
 

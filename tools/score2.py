@@ -16,7 +16,7 @@ ROOT = C.ROOT; OUT = os.path.join(ROOT, 'work', 'film'); LINES = os.path.join(RO
 CUT = json.load(open(os.path.join(ROOT, 'tools', 'score2.cut.json'))); ARG = dict(a.split('=') for a in sys.argv[1:] if '=' in a); NAME = ARG.get('out', 'score'); B = CUT['beat']; SHOTS = CUT['shots']; q = 0
 for s in SHOTS: s['beats'] = int(ARG.get(s['id'], s['beats'])); s['at'] = q; q += s['beats']
 BEATS = q; LEN = BEATS * B; N = int(round(LEN * SR)); SH = {s['id']: s for s in SHOTS}; L = lambda i: SH[i]['beats']
-def cue(i, k): c = SH[i]['cues'][k]; return c if c >= 0 else L(i) + c
+def cue(i, k): c = SH[i]['cues'][k]; return min(c, L(i) - .5) if c >= 0 else max(0, L(i) + c)
 def T(i, b=0.0, swing=1): f = (b * 4) % 2; return (SH[i]['at'] + b + (.045 * swing if abs(f - 1) < .02 else 0)) * B  # the second and fourth sixteenth come a little late
 
 class Bus:
@@ -36,12 +36,13 @@ TURN = [(0, 72, 1.5), (1.5, 71, .25), (1.75, 72, .25), (2, 74, .75), (2.75, 72, 
 move = lambda notes, b=0, m=0: [(q + b, n + m, d) for q, n, d in notes]
 
 # ---------- who plays: shot, beat, note ...
-def bass(i, b, m, d=.5, v=.75): BAS.put(upright(m, round(d * B, 2), round(v, 1)), T(i, b), .92)
-def pz(i, b, m, v=.6, pan=-.15, g=1.0): (PIZ if m >= 55 else PZC).put(pizz(m, round(v, 1), 5), T(i, b), g, pan)
-def sp(i, b, m, v=.6, pan=-.25, g=1.0): (VLN if m >= 55 else VLC).put(spicc(m, v), T(i, b), g, pan)
-def bow(i, b, m, d, v=.6, pan=0.0, g=1.0, **k): (VLN if m >= 55 else VLC).put(bowed(m, d * B, v, **k), T(i, b, 0), g, pan)
-def cel(i, b, m, v=.5, pan=.3): CEL.put(celesta(m, round(v, 1)), T(i, b), 1, pan)
-def hp_(i, b, m, v=.5, pan=.45): HRP.put(harp(m, round(v, 1)), T(i, b), 1, pan)
+late = lambda i, b: i != 'moon' and b >= L(i) - .01  # a shot that was cut short: what does not fit is not played (only the end runs on, from 16 into 17)
+def bass(i, b, m, d=.5, v=.75): late(i, b) or BAS.put(upright(m, round(d * B, 2), round(v, 1)), T(i, b), .92)
+def pz(i, b, m, v=.6, pan=-.15, g=1.0): late(i, b) or (PIZ if m >= 55 else PZC).put(pizz(m, round(v, 1), 5), T(i, b), g, pan)
+def sp(i, b, m, v=.6, pan=-.25, g=1.0): late(i, b) or (VLN if m >= 55 else VLC).put(spicc(m, v), T(i, b), g, pan)
+def bow(i, b, m, d, v=.6, pan=0.0, g=1.0, **k): late(i, b) or (VLN if m >= 55 else VLC).put(bowed(m, d * B, v, **k), T(i, b, 0), g, pan)
+def cel(i, b, m, v=.5, pan=.3): late(i, b) or CEL.put(celesta(m, round(v, 1)), T(i, b), 1, pan)
+def hp_(i, b, m, v=.5, pan=.45): late(i, b) or HRP.put(harp(m, round(v, 1)), T(i, b), 1, pan)
 def tpt(i, b, notes, g=1.0, mute=1, pan=.22): (TPT if mute else TPO).put(brass(notes, B, edge=.90 if mute else .84), T(i, b), .30 * g, pan)
 def horns(i, b, notes, g=1.0): [HRN.put(brass([(q, m, d, v * .9) for q, m, d, v in notes], B, edge=.70, vib=5, breath=.03), T(i, b) + R.uniform(0, .012), .22 * g, p) for p in (-.5, -.3)]
 def jingle(i, b0, b1, v0, v1): [SLB.put(sleigh(round(.35 + .3 * (k % 2 == 0), 2)), T(i, b0 + k * .5), (v0 + (v1 - v0) * k * .5 / max(.5, b1 - b0)) * (1 if k % 2 == 0 else .6), .35) for k in range(int((b1 - b0) * 2))]
@@ -175,7 +176,7 @@ AIR.put(C.babble(2 * B, 10, bright=1500), T(i, eyes + 1), .35); AIR.put(C.snatch
 # ---------- 13. the interview: no music. A clock, a machine behind glass, paper, a biscuit
 i = 'interview'; n = L(i); stp = cue(i, 'stamp'); bite = cue(i, 'bite')
 for k in range(n): GL.put(C.tick(k % 2), T(i, k, 0), 7 if k < stp else 3, -.45); AIR.put(C.tick(k % 2), T(i, k, 0), 6 if k < stp else 2.5, -.45)
-AIR.put(C.coffee(n * B), T(i), .8, .5); AIR.put(shape(wide_air := C.wide(n * B * SR), both(hp(60), lp(300))) * ease(sec(n * B) / .2) * ease((n * B - sec(n * B)) / .2), T(i), .075)
+AIR.put(C.coffee(n * B), T(i), .8, .5); AIR.put(shape(wide_air := C.wide(n * B * SR), both(hp(60), lp(300))) * ease(sec(n * B) / .2) * ease((n * B - sec(n * B)) / .2), T(i), .15)
 
 # ---------- 14. blue hour: the lamps, and the first line of it, far away and alone
 i = 'carmel'; n = L(i); jingle(i, 0, n, .16, .36)
@@ -190,7 +191,7 @@ DRM.put(roll(.95 * B, .45), T(i, n - 1)); AIR.put(C.wind(n * B, lambda u: .28 + 
 i = 'ramp'; n = L(i); hush = cue(i, 'hush'); coat = cue(i, 'coat')
 for q, m, d in FUM:
     if q < hush: hit(i, q, 28 if m == 68 else 33, 1); c = (56, 59, 64, 68, 76) if m == 68 else (57, 60, 64, 69, 76); stab(i, q, c, .9); pz(i, q, c[0] - 12, .9); pz(i, q, c[2] - 12, .9); [bow(i, q, k, .42, .9, attack=.012, release=.12) for k in c + (m + 12,)]; horns(i, q, [(0, m - 12, .42, 1)], 1); tpt(i, q, [(0, m, .42, 1)], 1.0, 0); PAL.put(clap(.9), T(i, q), .8); FX.put(plate(.9, .5), T(i, q), .7)
-for k in range(int(hush * 4)): sp(i, k / 4, 52 + (0, 5, 4, 5)[k % 4] if k < 8 else SCALE[k - 8 + 7], .6, .2); sp(i, k / 4, 64 + (0, 5, 4, 5)[k % 4] if k < 8 else SCALE[k - 8 + 13], .6, -.2)
+for k in range(int(hush * 4)): sp(i, k / 4, 52 + (0, 5, 4, 5)[k % 4] if k < 8 else SCALE[min(20, k - 1)], .6, .2); sp(i, k / 4, 64 + (0, 5, 4, 5)[k % 4] if k < 8 else SCALE[min(21, k + 5)], .6, -.2)
 DRM.put(roll(hush * B - .03, .75), T(i)); FX.put(plate(.1, .9, swell=(hush - 1) * B), T(i, 1), .9); [hp_(i, 2 + k / 12, m, .6) for k, m in enumerate((57, 59, 60, 62, 64, 65, 68, 69, 71, 72, 74, 76)) if 2 + k / 12 < hush]
 q = 0.0
 while q < hush - .02: AIR.put(C.plank(.7, R.uniform(190, 240)), T(i, 0) + q * B, .35 + .15 * q, R.uniform(-.2, .2)); q += .30 * .82 ** q
@@ -237,14 +238,16 @@ NEED = [('i1', 'Marta', 'So. Global logistics. Oriol, look at this.', 'Reads fro
         ('i7', 'Voice', 'You have been on my list since you were four, Oriol.', 'Gently, like a grandfather. Not a threat.', 2.6),
         ('i8', 'Voice', 'Mostly the good one.', 'After a beat; amused.', 1.15),
         ('i9', 'Marta', 'What would you say is your greatest weakness?', 'The standard question, by the book.', 1.9)]
+found = lambda id: next((f for f in (os.path.join(VOX, id + e) for e in ('.wav', '.mp3')) if os.path.exists(f)), None)
+NEED = [k[:4] + (len(C.clip(found(k[0]))) / SR if found(k[0]) else k[4],) for k in NEED]  # a recording takes the time it takes
 GAPS = {'i3': .25, 'i7': .15, 'i8': .35, 'i9': .25}; room = (cue('interview', 'cookie') * B) - .35 - .1; gaps = sum(GAPS.get(k[0], .12) for k in NEED[1:]); squeeze = min(1.0, room / (sum(k[4] for k in NEED) + gaps)); PLACE = []; t0 = T('interview') + .35
 for id, who, words, how, need in NEED: t0 += (GAPS.get(id, .12) if id != 'i1' else 0) * squeeze; PLACE.append(dict(id=id, who=who, words=words, how=how, shot='interview', at=t0, most=need * squeeze, needs=need)); t0 += need * squeeze
 AT = {p['id']: p['at'] for p in PLACE}
 def says(id, who, words, how, shot, at, most, **k): PLACE.append(dict(id=id, who=who, words=words, how=how, shot=shot, at=at, most=most, needs=most, **k)); AT[id] = at
 says('r1', 'Old man on La Rambla', 'Però on vas, animal?', 'Recorded: public/data/voices/walk-ca-04.mp3', 'rambla', T('rambla', cue('rambla', 'shout'), 0), 1.4, clip='walk-ca-04', pan=-.45)
-says('p1', 'Bald man', '(splat line, to come)', 'One short cry, looking up. Up to 0.9 s.', 'pigeon', T('pigeon', cue('pigeon', 'splat'), 0) + .42, .9, pan=.1)
-says('z1', 'Voice', 'Ho, ho, ho.', 'The deep voice of the interview, now laughing out loud over the town. Exactly one "ho" every 0.6 seconds: it sings the "fum, fum, fum" of the band.', 'bonnadal', G(fum3), 1.75, wet=.35)
-says('z2', 'Voice', 'Bon Nadal!', 'Same breath, big and warm, Catalan (bon nə-DAL).', 'bonnadal', G(fum3 + 3.35), 1.2, wet=.35)
+says('p1', 'Bald man', '(splat line, to come)', 'One short cry, looking up. Up to 0.9 s.', 'pigeon', T('pigeon', cue('pigeon', 'splat'), 0) + .42, .9, pan=.1, gain=4)
+says('z1', 'Voice', 'Ho, ho, ho.', 'The deep voice of the interview, now laughing out loud over the town. Exactly one "ho" every 0.6 seconds: it sings the "fum, fum, fum" of the band.', 'bonnadal', G(fum3), 1.75, gain=6, duck=9)
+says('z2', 'Voice', 'Bon Nadal!', 'Same breath, big and warm, Catalan (bon nə-DAL).', 'bonnadal', G(fum3 + 3.35), 1.2, gain=6, duck=7)
 PLACE.sort(key=lambda p: p['at'])
 # the hands of the interview follow the words
 i = 'interview'; GLS = lambda x, t, g=1.0, p=0.0: (AIR.put(x, t, g, p), GL.put(x, t, g * .8, p)); GLS(C.rustle(.5, .8), T(i) + .02, .8, -.3); GLS(C.rustle(.28, .6, 30), AT['i2'] - .22, .7, .1); GLS(C.rustle(.42, .9), AT['i4'] - .30, .8, -.3); GLS(C.modal(2900, ((1, 1, .02), (1.8, .5, .015)), .05, .5, 4000), AT['i6'] + .5, .05, .35)
@@ -279,14 +282,14 @@ s0, s1 = T('fall', stop, 0), T('fall', click, 0); music *= 1 - .97 * gate(s0 + .
 p0 = T('pigeon', plop, 0); music *= 1 - .92 * gate(p0 - .16, p0 + .2, .06, .05)
 a0, a1 = T('macba', slow, 0), T('macba', land, 0); k = gate(a0 + .03, a1 - .02, .03, .02); music = music * (1 - k) + shape(music, lp(900, 1)) * 1.25 * k; e0 = T('pigeon', eyes, 0); k = gate(e0 + .02, e0 + 2 * B - .02, .02, .02) * .75; music = music * (1 - k) + shape(music, both(hp(220), lp(1500))) * 1.2 * k
 
-dip, talk, said = np.zeros(len(clock)), np.zeros((2, len(clock))), []; echo = Bus(); inside = Bus()
+dip, deep, talk, said = np.zeros(len(clock)), np.zeros(len(clock)), np.zeros((2, len(clock))), []; echo = Bus(); inside = Bus()
 for p in PLACE:
-    f = next((os.path.join(VOX, p['id'] + e) for e in ('.wav', '.mp3') if os.path.exists(os.path.join(VOX, p['id'] + e))), None) or p.get('clip'); a, m = p['at'], p['most']; dip = np.maximum(dip, gate(a, a + m, .10, .22))
+    f = found(p['id']) or p.get('clip'); a, m = p['at'], p['most']; dip = np.maximum(dip, gate(a, a + m, .10, .22)); deep = np.maximum(deep, gate(a, a + m, .12, .30) * p.get('duck', 0))
     if not f: continue
-    x = C.clip(f); said.append(p['id']); long = len(x) / SR; dip = np.maximum(dip, gate(a, a + long, .10, .22)); z = C.stereo(x, p.get('pan', {'Marta': -.35, 'Oriol': .35}.get(p['who'], 0))) * 1.5; k = int(a * SR); m_ = min(z.shape[1], len(clock) - k); talk[:, k:k + m_] += z[:, :m_]; (inside if p['shot'] == 'interview' else echo).put(x, a, 1.4, p.get('pan', 0) * .6)
+    x = C.clip(f); said.append(p['id']); long = len(x) / SR; dip = np.maximum(dip, gate(a, a + long, .10, .22)); z = C.stereo(x, p.get('pan', {'Marta': -.35, 'Oriol': .35}.get(p['who'], 0))) * 1.5 * db(p.get('gain', 0)); k = int(a * SR); m_ = min(z.shape[1], len(clock) - k); talk[:, k:k + m_] += z[:, :m_]; (inside if p['shot'] == 'interview' else echo).put(x, a, 1.4 * db(p.get('gain', 0)), p.get('pan', 0) * .6)
     if long > m + .1: print('%s lasts %.2f s; its place is %.2f s' % (p['id'], long, m))
 talk = talk + ring(echo.b, STREETS) * .35 + ring(inside.b, GLASS) * .22
-speech = lambda w: np.exp(-np.clip(np.abs(np.log2(w / 1500)) - 1.2, 0, 9) ** 2 / .4); room_for = lambda x, wide_, mid: (x - shape(x, speech) * (1 - db(mid * dip))) * db(wide_ * dip); music = room_for(music, -4.0, -6); city = room_for(city, -2.0, -4)
+speech = lambda w: np.exp(-np.clip(np.abs(np.log2(w / 1500)) - 1.2, 0, 9) ** 2 / .4); room_for = lambda x, wide_, mid: (x - shape(x, speech) * (1 - db(mid * dip))) * db(wide_ * dip); music = room_for(music, -4.0, -6); city = room_for(city, -2.0, -4) * db(-deep); music = music * db(-deep)
 ARC = {'sea': 0, 'sagrada': 1, 'batllo': 1.5, 'glories': 1.5, 'guell': 1.8, 'spire': 1.3, 'fall': .5, 'rambla': 1.2, 'arc': 0, 'macba': .8, 'look': 0, 'pigeon': 1.5, 'interview': 0, 'carmel': 1.2, 'ramp': -.6, 'moon': -2.2, 'bonnadal': 1}; k = [q for s in SHOTS for q in (s['at'] * B + .02, (s['at'] + s['beats']) * B - .05)]; arc = db(np.interp(clock, k, [ARC[s['id']] for s in SHOTS for _ in (0, 1)]))
 tone = lambda w: (1 + .12 / (1 + (5000 / w) ** 2)) * (1 - .14 * np.exp(-(np.log2(w / 300) / .8) ** 2)); t = np.arange(N) / SR; last_ = (1 - ease((t - (LEN - 1.1)) / 1.05)) * ease(t / .012)
 stems = {'music': shape(shape(music * arc, hp(30, 2))[:, :N], tone) * last_, 'city': shape(shape(city, hp(38, 2))[:, :N], tone) * last_, 'voices': talk[:, :N] * last_}
