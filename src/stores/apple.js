@@ -1,11 +1,11 @@
 // Apple, Passeig de Gràcia 1: the old bank of pale stone. On the cut corner the way in between two pairs of columns, a white apple on the glass above the doors;
 // along both streets tall sheets of glass without bars between plain piers. Inside maple tables in rows, white ceiling panels with dark lamp tracks, blue shirts.
 import { shop } from './_shop.js';
-export const meta = { id: 'apple', name: 'Apple', names: [/^apple store/i, /^apple$/i], at: [[41.387946, 2.169553, 100], [41.388051, 2.169484, 47], [41.387835, 2.169357, 154]], width: [8, 36], floors: 2, source: 'Commons: Apple Store, Barcelona - 01 to 05 and 0001, 0002 (2013), 2016 Apple Store, Barcelona. Seen there: corner, columns, logo on the glass, tables, ceiling, piers of the side windows' };
+export const meta = { id: 'apple', name: 'Apple', names: [/^apple store/i, /^apple$/i], at: [[41.387946, 2.169553, 100]], width: [8, 11], floors: 2, source: 'Commons: Apple Store, Barcelona - 01 to 05 and 0001, 0002 (2013), 2016 Apple Store, Barcelona. Seen there: corner, columns, logo on the glass, tables, ceiling, piers of the side windows' };
 
 const STONE = 0xcbc5b6, PALE = 0xd6d1c3, STEEL = 0x25272a, MAPLE = 0xc7a071;
 export function build(k, detail, o) {
-  const s = shop(k, detail, o, 'apple'), { W, H, far, add, room } = s, { box, column, put, lathe } = k, corner = W < 12, top = H - (corner ? .95 : .7), n = corner ? 1 : Math.max(2, Math.round(W / 4.4)), bw = W / n, ow = corner ? Math.min(W * .52, 4.6) : bw - 1.35;
+  const s = shop(k, detail, o, 'apple'), { W, H, far, add, room } = s, { box, column, put, lathe } = k, corner = !o.side, top = H - (corner ? .95 : .7), n = corner ? 1 : Math.max(2, Math.round(W / 4.4)), bw = W / n, ow = corner ? Math.min(W * .52, 4.6) : bw - 1.35;
   const xs = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * bw);
   s.wall('plain', STONE, xs.map(x => ({ x, y: 0, w: ow, h: top })), { d: .5 }); // smooth ashlar: joints as thin grooves would be lost, the piers get two steps instead
   for (const x of xs) { add('plain', box(ow + .36, .16, .1, PALE, x, top + .1, .03)); }
@@ -23,7 +23,7 @@ export function build(k, detail, o) {
   for (const z of [-.8, -1.6]) { room(box(W - .2, .02, .16, 0x3a3a3a, 0, h - .03, z)); } s.spots(h - .05, { zs: [-.8, -1.6], hex: 0xf4eee0 });
   const m = Math.max(1, Math.round(W / 4.2)); for (let i = 0; i < m; i++) {
     const x = (i - (m - 1) / 2) * W / m + (corner ? 0 : W / m * .1), tw = Math.min(2.9, W / m * .72); s.table(x, corner ? -1.75 : -1.35, tw, .85, { hex: MAPLE, leg: .13, top: .13, h: .92 }); const tz = corner ? -1.75 : -1.35;
-    add('signal', box(1.5, .95, .03, [0x2c4a66, 0x6a3a30, 0x3c5434, 0x4c3a62][i % 4], x + 1.2, 2.35, -2.4)); room(box(1.56, 1.01, .02, 0x18191b, x + 1.2, 2.35, -2.415));
+    const px = corner ? (i ? 1 : -1) * W * .4 : x + W / m * .42; room(box(1.0, 1.4, .02, 0x18191b, px, 2.5, -2.4), [0x3c6486, 0x9a5a44, 0x5c7c50, 0xc9a24a].map((c, j) => box(.44, .62, .02, c, px + (j % 2 - .5) * .47, 2.5 + (j >> 1 ? -.33 : .33), -2.39)));
     if (!far) { for (let j = 0; j < 7; j++) { const X = x - tw / 2 + .25 + j * (tw - .5) / 6, big = j % 3 === 1; room(big ? [box(.32, .012, .22, 0xc9cbcd, X, .93, tz + .2), box(.32, .21, .01, 0xc9cbcd, X, 1.04, tz + .08, -.25)] : box(.075, .15, .01, 0x202226, X, 1.0, tz + .18, -.4)); add('signal', big ? box(.29, .18, .004, 0x35506a, X, 1.04, tz + .087, -.25) : box(.066, .135, .004, [0x36506e, 0x6a4a38, 0x4a4068][j % 3], X, 1.0, tz + .186, -.4)); }
       s.person(x - tw * .3, tz - .68, { coat: 0x1f5fa8, turn: .2, arms: 'fwd' }); s.person(x + tw * .12, tz - .66, { turn: -.3, arms: 'fwd' }); s.person(x + tw * .36, tz + .66, { turn: 3.0, arms: 'fwd' }); if (i % 2 === 0) s.person(x - tw * .1, tz + .68, { turn: 3.4, arms: 'fwd' }); if (i % 2) s.person(x + tw * .62, tz - .2, { coat: 0x1f5fa8, turn: -1.4 }); }
   }
