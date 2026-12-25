@@ -40,7 +40,7 @@ export function sections(S, sp) {
 
 /** Everything painted that follows from the map. Words and symbols go out through say(kind, x, z, yaw, options), rubber separators through seps. */
 export function markings({ S, gp, sp, road, cross, stops, say }) {
-  const P = new Paint(), cg = new Grid(32), sg = new Grid(32), halts = new Grid(32), o = {}, sec = sections(S, sp), seps = [], bare = e => road[e] > 0 /* nobody paints lanes on setts or slabs */, right = (q, l) => [q.x - q.dz * l, q.z + q.dx * l], head = (q, way = 1) => Math.atan2(q.dx * way, -q.dz * way);
+  const P = new Paint(), cg = new Grid(32), sg = new Grid(32), halts = new Grid(32), o = {}, sec = S.sec = sections(S, sp) /* the drivers keep to these lanes */, seps = [], bare = e => road[e] > 0 /* nobody paints lanes on setts or slabs */, right = (q, l) => [q.x - q.dz * l, q.z + q.dx * l], head = (q, way = 1) => Math.atan2(q.dx * way, -q.dz * way);
   const rows = cross.map(c => { const q = S.nearest(c.x, c.z, 6, 6); return q && { ...c, e: q.e, sAt: q.s, one: S.one[q.e], tl: c.side[0]?.t ?? c.w / 2, tr: c.side[1]?.t ?? c.w / 2, deep: S.w[q.e] > 7 && S.rank[q.e] < 5 ? 4 : 3 }; }).filter(Boolean), age = (e, k = 0) => .19 + .15 * hash(S.name[e] || e, 61 + k), bays = [];
   for (const c of rows) { c.ja = jn(S, c.e, c.sAt, 1); c.jb = jn(S, c.e, c.sAt, -1); cg.add(c, c.x, c.z, c.x, c.z); } for (const b of stops) sg.add(b, b.x, b.z, b.x, b.z);
   const clearOf = (x, z, r) => { for (const c of cg.near(x, z, r + 1)) if (Math.hypot(c.x - x, c.z - z) < r) return false; return true; };
