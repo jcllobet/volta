@@ -10,7 +10,7 @@ export default {
   look: { con: 1.5, sat: 1.02, cool: .3, warm: .15, bloom: .06, key: .36 },
   play: {
     parts: [[0, 'steps'], [GATE, 'gate'], [HALL, 'platform'], [DOORS, 'doors'], [RIDE, 'ride'], [CLOSE, 'leave']], tap: TAP, open: DOORS - .10, shut: CLOSE + .04, wind: TRAIN + .55,
-    steps: { n: 7, T: .3 }, gate: { at: 1, x: 29.48, z: -82.50, from: [.36, 1.21, -.34], hand: [.41, 1.02, -.51], fingers: [[-.25, .10, -.95], [0, .54, -.84]], palm: [[-.35, -.75, -.30], [0, -.84, -.54]], held: [12.4, 1.2, -2.6], light: [-1.5, 2.4, -1.1], k: 3.0 },
+    steps: { n: 7, T: .3 }, gate: { at: 1, x: 29.48, z: -82.50, from: [.36, 1.21, -.34], hand: [.41, 1.02, -.51], fingers: [[.05, .50, -.86], [-.05, .52, -.85]], palm: [[.75, -.55, -.35], [.42, -.76, -.48]], held: [15.2, 1.0, -2.0], light: [1.2, 2.4, -1.3], k: 3.0 },
     train: { in: TRAIN, v: 14.2, stop: STOP, lamps: 130 }, wait: [4.22, 0, 27.05, -Math.PI / 2], enter: { at: DOORS + .1, from: .2, v: 1.35, T: .46, x: 3.5, z: CAR[1] + 2.1 }, speed: 16.67, seat: [1.0, .78], off: [CAR[0] + 1.95, 0, CAR[1] + 2.1, Math.PI / 2],
     spots: { lap: car(-.20, .62, .05), him: car(.95, 1.28, .66), door: car(1.9, 1.35, 2.2) },
     others: [ // far down the platforms; all of them invented people of the game
@@ -22,7 +22,7 @@ export default {
   },
   cam: { f: 4, close: .05, hand: .25, keys: [key(0, [28.86, 10.80, -88.75], [28.10, 11.05, -91.3], 35), key(GATE, [28.82, 10.62, -88.65], [28.10, 10.78, -90.6], 34)] },
   cuts: [
-    { t: GATE, cam: { f: 5.6, fine: 2, close: .03, hand: .12, keys: [key(0, [28.38, 11.17, -82.36], [29.18, 10.80, -81.86], 30), key(1.45, [28.42, 11.15, -82.32], [29.20, 10.82, -81.82], 32)] } },
+    { t: GATE, cam: { f: 5.6, fine: 2, close: .03, hand: .12, keys: [key(0, [29.99, 11.17, -82.04], [29.22, 10.86, -81.66], 28), key(1.45, [29.96, 11.16, -82.03], [29.20, 10.87, -81.65], 29.5)] } },
     { t: HALL, cam: { f: 0, close: .03, hand: 0, keys: [key(0, [3.40, .30, 26.0], [2.2, 1.35, 46], 19), key(2.4, [3.40, .30, 26.4], [2.2, 1.35, 46], 19)] } },
     { t: DOORS, cam: { f: 4, close: .03, hand: .1, keys: [key(0, [3.55, .16, CAR[1] + 3.6], [2.7, .30, CAR[1] + 2.0], 30), key(.6, [3.50, .16, CAR[1] + 3.5], [2.6, .32, CAR[1] + 2.0], 30)] } },
     { t: RIDE, cam: { f: 2, fine: 3, close: .03, hand: .25, keys: [key(0, car(1.10, 1.45, .94), car(-.93, 1.03, -.08), 40), key(.9, car(1.07, 1.43, .91), car(-.93, 1.05, -.08), 43)] } },
