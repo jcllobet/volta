@@ -1,203 +1,85 @@
 {
-"torrassa": {
-"1": {
-"photo": "Andanes-estaci-Torrassa-2025-10-21.jpg",
-"part": 0,
-"p": [
-3.2,
-1.6,
-30
-],
-"yaw": -14,
-"f": 24
-},
-"3": {
-"photo": "Estaci-Torrassa-L1-01-2020.jpg",
-"part": 0,
-"p": [
-4.2,
-1.6,
-20
-],
-"yaw": -6,
-"f": 24
-},
-"4": {
-"photo": "Estaci-Torrassa-L9-L10-01-2020.jpg",
-"part": 1,
-"p": [
--3.0,
-1.6,
-52
-],
-"yaw": -14,
-"f": 24
-},
-"5": {
-"photo": "Estaci-Torrassa-L9-L10-02-2020.jpg",
-"part": 1,
-"p": [
--3.9,
-1.6,
-30
-],
-"yaw": 14,
-"f": 24
-},
-"13": {
-"photo": "P160130044.jpg",
-"part": 2,
-"p": [
-3.2,
-1.6,
-42
-],
-"yaw": 6,
-"f": 24
-},
-"14": {
-"photo": "P160130049.jpg",
-"part": 2,
-"p": [
-2.6,
-1.6,
-5.5
-],
-"yaw": 14,
-"f": 24
-},
-"w1": {
-"photo": "P160130028.jpg",
-"well": 1,
-"p": [
-0,
-1.75,
-9.8
-],
-"yaw": 180,
-"pitch": -14,
-"f": 22,
-"landing": 3
-},
-"w2": {
-"photo": "P160130036.jpg",
-"well": 1,
-"p": [
--1.9,
-5.4,
-0.5
-],
-"yaw": 125,
-"pitch": -20,
-"f": 22,
-"landing": 0
-},
-"w3": {
-"photo": "P160215225.jpg",
-"well": 1,
-"p": [
--9,
-1.7,
--9.6
-],
-"yaw": 74,
-"pitch": -7,
-"f": 22,
-"landing": 4
-},
-"w4": {
-"photo": "P160130025.jpg",
-"well": 1,
-"p": [
--10.4,
-1.7,
--8.2
-],
-"yaw": 48,
-"pitch": 0,
-"f": 22,
-"landing": 4
-},
-"h1": {
-"photo": "P160130004.jpg",
-"hall": 1,
-"p": [
-2,
-1.6,
--11
-],
-"yaw": 200,
-"f": 24
-}
-},
-"collblanc": {
-"1": {
-"photo": "2012-b.jpg",
-"part": 0,
-"p": [
-5.6,
-1.7,
-10
-],
-"yaw": 78,
-"pitch": 12,
-"f": 26
-},
-"4": {
-"photo": "2025-1.jpg",
-"part": 2,
-"p": [
--4.1,
-1.6,
-40
-],
-"yaw": 10,
-"f": 24
-},
-"5": {
-"photo": "2025-2.jpg",
-"part": 2,
-"p": [
--3.4,
-1.6,
-10
-],
-"yaw": 2,
-"f": 22
-},
-"7": {
-"photo": "l5-a.jpg",
-"part": 0,
-"p": [
-7.3,
-1.65,
-10
-],
-"yaw": -62,
-"f": 24,
-"pitch": -4
-},
-"w2": {
-"photo": "2022-3.jpg",
-"well": 1,
-"p": [
--8,
-1.7,
-3
-],
-"yaw": 72,
-"f": 20
-},
-"w3": {
-"photo": "2022-4.jpg",
-"well": 1,
-"p": [
-6,
-1.7,
-1
-],
-"yaw": -82,
-"f": 20
-}
-}
+ "passeig-de-gracia": {
+  "1": {
+   "part": 0,
+   "p": [
+    -4.6,
+    1.45,
+    -17
+   ],
+   "yaw": 166.5,
+   "pitch": 5.5,
+   "f": 25,
+   "photo": "Passeig_de_Gracia_L3_remodelada.jpg"
+  },
+  "2": {
+   "part": 0,
+   "p": [
+    4.9,
+    1.6,
+    3
+   ],
+   "yaw": 194,
+   "pitch": 5,
+   "f": 25,
+   "photo": "Passeig_de_Gracia_L3_remodelada_2.jpg"
+  },
+  "3": {
+   "part": 0,
+   "p": [
+    6.1,
+    1.6,
+    2
+   ],
+   "yaw": -90,
+   "pitch": -3.5,
+   "f": 24,
+   "photo": "P240125020.jpg"
+  },
+  "4": {
+   "part": 1,
+   "p": [
+    4.9,
+    1.5,
+    28
+   ],
+   "yaw": -1,
+   "pitch": -5,
+   "f": 21,
+   "photo": "Passeig_de_Gr_cia_L4_2025.jpg"
+  },
+  "5": {
+   "part": 2,
+   "p": [
+    3.1,
+    1.5,
+    -20
+   ],
+   "yaw": 176,
+   "pitch": -3,
+   "f": 21,
+   "photo": "Passeig_de_Gr_cia_L2_2025.jpg"
+  },
+  "h0": {
+   "hall": "h0",
+   "photo": "P241230010.jpg",
+   "f": 22,
+   "back": true,
+   "far": 2.4,
+   "side": 1.2,
+   "yaw": 18
+  },
+  "h2": {
+   "hall": "h2",
+   "f": 22,
+   "photo": "Ballarins_nus__d__ngel_Orensanz__metro_Passeig_de_Gr_cia.jpg",
+   "eye": 1.5
+  },
+  "h3": {
+   "hall": "h3",
+   "f": 22,
+   "photo": "P050505082.jpg",
+   "eye": 1.4
+  }
+ }
 }
