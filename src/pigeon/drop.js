@@ -18,7 +18,9 @@ function splash(seed) {
   const T = Array.from({ length: 7 }, (_, i) => [(i + r(i) * .8) / 7 * Math.PI * 2, .35 + r(i + 20) * .75, 5 + r(i + 40) * 9]); blob(0, 0, .3, .035, 42, (a, u) => 1 + u * u * T.reduce((s, [b, l, q]) => s + l * Math.exp(-2 * q * gap(a, b) ** 2), 0) - .08 * u * Math.sin(a * 3 + seed));
   T.forEach(([a, l], i) => { const d = .36 + l * .3 + r(i + 60) * .12, R = .022 + r(i + 70) * .035; blob(Math.cos(a) * d, Math.sin(a) * d, R, .014, 9); }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
-const soup = () => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .32, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); m.name = 'splash'; m.customProgramCacheKey = () => 'splash'; m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 near = projectionMatrix * (mvPosition + vec4(0., 0., .035, 0.)); gl_Position.z = near.z / near.w * gl_Position.w; }'); }; /* hair and cloth are uneven: the splash wins over what is less than 35 mm above it */ return m; };
+/** Lets a material win over whatever is less than so many metres before it: hair and cloth are uneven. */
+export const proud = (m, by) => { m.customProgramCacheKey = () => 'proud' + by; m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 near = projectionMatrix * (mvPosition + vec4(0., 0., ${by}, 0.)); gl_Position.z = near.z / near.w * gl_Position.w; }`); }; return m; };
+const soup = () => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .32, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); m.name = 'splash'; return proud(m, .035); };
 
 const BEND = .46; // how round a head is under a splash of size 1
 /** The same splash, bent over a head. */
