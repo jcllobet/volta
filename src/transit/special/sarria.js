@@ -17,4 +17,4 @@ export function facts(f) {
   f.parts[1].look = async (P, cut, g) => { await cave({ open: -1, rows: [0], tubes: [[0, 3.85, 1.7], [P.tracks[1] + 2.2, 2.96, .5]] })(P, cut, g); };
 }
 /** The narrow island has a stair of its own from the hall. */
-export async function halls(k, S) { const H = S.halls?.main; if (H) await link(S, H, landing(S.parts[1], H, 1.05), 'left', -1, { at: -1.2, w: 1.05, zone: 'l1', low: { kind: 'panel', color: '#5b5d63', joint: '#2f3136', gloss: .5, size: [120, 235] }, high: { kind: 'panel', color: '#5b5d63', joint: '#2f3136', gloss: .4, size: [120, 240] }, floor: STUDS, roof: { kind: 'paint', color: '#d5d2c8' } }); }
+export async function joins(k, S) { const H = S.rooms?.get('main'); if (H) await link(S, H, landing(S.parts[1], H, 1.05), 'left', -1, { at: -1.2, w: 1.05, zone: 'l1', low: { kind: 'panel', color: '#5b5d63', joint: '#2f3136', gloss: .5, size: [120, 235] }, high: { kind: 'panel', color: '#5b5d63', joint: '#2f3136', gloss: .4, size: [120, 240] }, floor: STUDS, roof: { kind: 'paint', color: '#d5d2c8' } }); }

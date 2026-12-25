@@ -6,7 +6,7 @@ export function facts(f) { f.lit = true;
   b.sides = [-1, 1]; b.look = look({ wall: [['shell', 21], ['wave', 15]], kinds: { shell: shell('#f1f0ec'), wave: waves('#d2d6d7') }, ceiling: { f: { kind: 'panel', color: '#474b4e', joint: '#0b0c0d', gloss: .55, size: [11, 400], gap: 1.8 } } });
   f.halls = [{ id: 'vestibul', gates: 9, depth: 6, wall: [{ from: 0, to: 2.8, kind: 'panel', color: '#d9d7d2', size: [60, 280], joint: '#8f8d89', gloss: .4 }], floor: { kind: 'granite', color: '#4a4b4e', joint: '#26272a', size: [60, 60], gloss: .85 }, ceiling: { kind: 'concrete', color: '#1b1a19', size: [0, 0] } }];
 }
-export async function halls(k, S, below) {
+export async function joins(k, S, below) {
   const [A, lo, up] = S.parts, w = S.well = await well(S, { P: [lo, up], at: 10, r: 13, top: .6, flights: 3, bands: k => k < 2 ? [[2.5, { ...STEEL, color: '#a9a9a3', size: [150, 250] }], [99, null]] : null, columns: [[7.5, -8.8, .6], [7.5, 6, .6]], bells: [[-5, -8], [5, -10], [9, 0]] });
   await head(S, below, w, A, 1, { ...S.facts.halls[0], wall: 'left' });
 }
