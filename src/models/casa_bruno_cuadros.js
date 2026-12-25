@@ -151,5 +151,5 @@ export async function build(k, detail) {
   const flood = { color: 0xffce94, power: .8, lamps: [[-10, .3, 4.5, 9], [-4, .3, 4.5, 9], [4.5, .3, -3, 9], [2.5, .3, 2.5, 8]] };
   const wall2 = M.stone('render', { color: 0xffffff, color2: 0xe3d5c8, dirt: .5, flood }), iron = M.stone('iron', { color: 0xffffff, color2: 0xb98a6a, flood });
   const glaze = M.stone('iron', { color: 0xffffff, color2: 0xc9b89a, metal: .1, rough: .3, dirt: .3, flood: { ...flood, lamps: [[2.5, 6.2, 2.5, 5], [2, 1, 2, 10]] } });
-  return finish(meta.id, detail, { wall: [wall2, 0, 2.2], wood: [wall2, 0], cloth: [wall2, 0], iron: [iron, 0], gilt: [iron, 0], dragon: [glaze, 0] }, { at: [OX, 0, OZ], rot: RY }, extra);
+  return finish(meta.id, detail, { wall: [wall2, 0, 1.0], wood: [wall2, 0], cloth: [wall2, 0], iron: [iron, 0], gilt: [iron, 0], dragon: [glaze, 0] }, { at: [OX, 0, OZ], rot: RY }, extra);
 }
