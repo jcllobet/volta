@@ -41,7 +41,7 @@ How it is done (CORE):
 - A tie between two pieces of floor goes to the one that slopes.
 
 ## A special station: `src/transit/special/<id>.js`
-Listed in `special/list.js`: `whole` builds everything itself, `more` adds to what the kit has built.
+In `special/` itself lie stations only: the kit loads them by name, so the build takes each file there for one, and a test page among them once broke the whole game into 725 pieces. Listed in `special/list.js`: `whole` builds everything itself, `more` adds to what the kit has built.
 - `frame(facts, below)` (only `whole`) gives `{ x, z, y, yaw }`: the middle of the platforms in game metres, the true height of the platform floor, and the way the tracks run. In that frame y 0 is the platform, -z along the track, +x its right hand.
 - `add(k, S)` (may be async) builds. `k`: `{ THREE, Shape, Finishes, surface, COMMON, Floors, station }`. `S`:
   - `S.finishes.add({ kind, color, joint, gloss, size: [cm, cm], gap, bond })` gives the number of a finish. Kinds: plain tile panel mosaic concrete brick terrazzo tactile glow ribs stone metal ballast glass wood.
