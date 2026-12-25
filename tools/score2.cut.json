@@ -33,7 +33,7 @@
       ] },
     { "id": "carmel",    "beats": 3,  "title": "Bunkers del Carmel",                   "cues": { "lamps": 0 } },
     { "id": "coat",      "beats": 11, "title": "The coat: SANTA",                      "cues": { "open": 2.8, "coat": 4, "fling": 5, "lid": 6 } },
-    { "id": "flight",    "beats": 10, "title": "The Catalan string over the city",     "cues": { "lift": 1, "tug": 2, "moon": 6 } },
-    { "id": "turn",      "beats": 11, "title": "Your turn",                            "cues": { "peck": 2, "play": 2.5, "write": 3, "title": 6 } }
+    { "id": "flight",    "beats": 13, "title": "The Catalan string over the city",     "cues": { "lift": 1, "tug": 2, "moon": 6, "write": 6.5, "whole": 10.5 } },
+    { "id": "turn",      "beats": 8, "title": "Your turn",                            "cues": { "peck": 1, "play": 1.5, "title": 3 } }
   ]
 }
