@@ -34,7 +34,11 @@ export function hasBusiness(P, n) {
   round((x0 + x1) / 2, (z0 + z1) / 2, Math.max(x1 - x0, z1 - z0) / 2 + 1, b => { if (hit) return; const x = biz.X[b], z = biz.Z[b]; let c = false; for (let i = 0, j = n - 1; i < n; j = i++) { const ax = P[i * 2], az = P[i * 2 + 1], bx = P[j * 2], bz = P[j * 2 + 1]; if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) c = !c; } if (c) hit = true; }); return hit;
 }
 /** The business behind unit i of a front: one that stands between its two ends, in this plot, as near the unit as may be, and that no other door has taken. */
-const O = {}, real = (f, X) => { let best = -1, bs = 1e9; const deep = Math.min(30, (f.plot.D ?? 12) + 1); f.at(X, O); const { x, z, tx, tz, nx, nz } = O; round(x, z, Math.max(f.W, deep), b => { if (biz.used[b]) return; const dx = biz.X[b] - x, dz = biz.Z[b] - z, t = dx * tx + dz * tz, out = dx * nx + dz * nz; if (X + t < -1 || X + t > f.W + 1 || out > 4 || out < (f.plot.corner ? -Math.min(deep, 10) : -deep)) return; const s = Math.abs(t) + .4 * Math.abs(out); if (s < bs) { bs = s; best = b; } }); if (best >= 0) biz.used[best] = 1; return best; };
+const O = {}, OFF = { office: 3, other: .6, hotel: 1.5 }, away = (g, x, z) => { let d = 1e9; for (let i = 2; i < g.pts.length; i += 2) { const ax = g.pts[i - 2], az = g.pts[i - 1], dx = g.pts[i] - ax, dz = g.pts[i + 1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); d = Math.min(d, Math.hypot(ax + dx * t - x, az + dz * t - z)); } return d; }; // offices are often upstairs: a shop goes before them, and a chain before all
+const real = (f, X) => {
+  let best = -1, bs = 1e9; const deep = Math.min(30, (f.plot.D ?? 12) + 1); f.at(X, O); const { x, z, tx, tz, nx, nz } = O;
+  round(x, z, Math.max(f.W, deep), b => { if (biz.used[b]) return; const bx = biz.X[b], bz = biz.Z[b], dx = bx - x, dz = bz - z, t = dx * tx + dz * tz, out = dx * nx + dz * nz; if (X + t < -1 || X + t > f.W + 1 || out > 4 || out < (f.plot.corner && !f.sides ? -Math.min(deep, 10) : -deep)) return; const s = Math.abs(t) + .4 * Math.abs(out) + (OFF[biz.K[b]] || 0) - (known(biz.name[b]) ? 3 : 0); if (s >= bs) return; if (f.sides?.length) { const d = away(f, bx, bz); if (f.sides.some(g => g !== f && g.e >= 0 && away(g, bx, bz) < d - .8)) return; } bs = s; best = b; });
+  if (best >= 0) { biz.used[best] = 1; O.t = X + (biz.X[best] - x) * tx + (biz.Z[best] - z) * tz; } return best; }, fame = new Map(), known = n => { let v = fame.get(n); if (v === undefined) { if (fame.size > 20000) fame.clear(); fame.set(n, v = chainOf(n) >= 0); } return v; };
 
 // ---------- which place on the sheet a shop gets
 const CELL = 256, users = Array.from({ length: N }, () => []), cells = new Map(), called = new Map(), near = new Float32Array(N), UNITS = new WeakMap(); let turn = 0; export const stats = { shops: 0, real: 0, closest: 1e9, painted: 0, worstMs: 0 };
@@ -47,7 +51,7 @@ function place(u) { // a shop of the same name shares its place; else the place 
 /** The name over shop i of a front, as its number on the sheet. Asked once per front while loading, then remembered, so near and far agree. p.named: what the map calls the house itself. */
 export function sign(f, i = 0) {
   let m = UNITS.get(f.plot); if (!m) UNITS.set(f.plot, m = new Map()); const key = `${i} ${f.pts[0].toFixed(1)} ${f.pts[1].toFixed(1)}`; if (m.has(key)) return m.get(key).slot; const X = clamp((i + .5) * 6, Math.min(1, f.W / 2), Math.max(f.W - 1, f.W / 2)); let u;
-  if (f.plot.named && !i && !m.size) u = { name: f.plot.named, kind: f.plot.use === 'pub' ? 'bar' : 'other' }; else { const b = real(f, X); if (b >= 0) { u = { name: biz.name[b], kind: biz.K[b], real: true }; stats.real++; } }
+  if (f.plot.named && !i && !m.size) u = { name: f.plot.named, kind: f.plot.use === 'pub' ? 'bar' : 'other' }; else { const b = real(f, X); if (b >= 0) { u = { name: biz.name[b], kind: biz.K[b], real: true, t: O.t }; stats.real++; } }
   f.at(X, O); const { x, z } = O; if (!u) for (let t = 0; t < 12; t++) { u = made(f.seed + i * 131, t); const r = / /.test(u.name) ? 300 : 90; if (!(called.get(u.name) || []).some(v => Math.hypot(v.x - x, v.z - z) < r)) break; } // no made-up name comes twice within sight
   u.x = x; u.z = z; const t = u.kind === 'other' && f.plot.named ? null : tradeOf(u.name, u.kind), c = t?.id === 'emblem' ? -1 : chainOf(u.name, hash(f.seed, 641 + i)); if (c >= 0) { u.slot = c; u.kind = chain(c).kind; } else { u.trade = t; place(u); } /* a chain has its own letters and needs no place on the sheet */ m.set(key, u); return u.slot;
 }
@@ -59,6 +63,8 @@ export const goods = kind => { const k = KIND[kind]; return k && { sells: k[0], 
 export function trade(p, slot) { for (const u of UNITS.get(p)?.values() || []) if (u.slot === slot) { const k = KIND[u.kind]; return k && { sells: k[0], rooms: k[1] }; } }
 /** The name over unit i of a front whose layout is L. */
 export const shopName = (f, L, i) => { const slot = L.floors[0].shops?.[i]?.sign; for (const u of UNITS.get(f.plot)?.values() || []) if (u.slot === slot) return u.name; };
+/** For tests: the shops of a plot; how many businesses the map has inside the ride area, how many of them hang over a door. */
+export const unitsOf = p => [...new Set(UNITS.get(p)?.values() || [])], bizCount = () => { let n = 0, used = 0; for (let i = 0; i < biz.n; i++) if (biz.X[i] > -2927 && biz.X[i] < 2927 && biz.Z[i] > -3109 && biz.Z[i] < 2276) { n++; if (biz.used[i]) used++; } return { n, used }; };
 /** The names a plot carries, for tests. */
 export const namesOf = p => [...UNITS.get(p)?.values() || []].map(u => u.name);
 

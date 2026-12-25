@@ -1,12 +1,23 @@
 // Fits out the shops on a ground floor: chains by their entry in public/data/brands.json, all others by their trade (trades.js).
 // fitOut() settles paint, room and board while a house is laid out; CHAINS are the tools that put the mouldings on (they become methods of Front).
 import { chain, wording, BOOK } from './brands.js';
-import { unit, goods } from './names.js';
+import { unit, goods, sign } from './names.js';
 import { hash } from '../data.js';
 import { letters, look } from './shops.js';
 export { LOGOS } from './brands.js';
 
 const pick = (L, r) => L[Math.floor(r * L.length) % L.length];
+const WIDE = { supermarket: .85, clothes: .75, bank: .7, gym: .9, restaurant: .55, bookshop: .6, phone: .4, shoes: .6, gifts: .6, hotel: .8, bakery: .35, cafe: .4, pharmacy: .3 };
+/** Who has which part of ground floor q. The styles cut a front into more shops than the town has businesses, so real ones come first, in their true order from left to right, and spread over what is left;
+ *  the rest is let to somebody the map does not know, or shut for good. Runs once more whenever a front is laid out again, with the same answer. */
+export function tenants(f, q) {
+  const p = f.plot; if (!q.shops && f.main && f.W > 3.4 && p.use !== 'house' && !f.y0 && /industrial|glass_tower/.test(p.style?.meta.id)) { const n = Math.max(1, Math.round(f.W / 6)); if (sign(f, 0) >= 0 && unit(p, sign(f, 0)).real) q.shops = Array.from({ length: n }, (_, i) => ({ paint: 0x2b2c2d, sign: sign(f, i), door: pick(['left', 'right', 'middle'], f.rnd(620 + i)), stall: .1, fascia: .62, top: Math.min(q.h - .4, 3.8) })); if (q.shops) { q.kind = 'shop'; q.n = n; q.x0 = 0; q.bw = f.W / n; q.doors = undefined; } }
+  const S = q.shops; if (!S) return; const H = S.map((s, i) => i).filter(i => !S[i].porch && !S[i].cont && S[i].sign >= 0), U = H.map(i => [S[i].sign, unit(p, S[i].sign)]); if (!H.length || !U.some(u => u[1])) return; const R = U.filter(u => u[1]?.real).sort((a, b) => a[1].t - b[1].t), M = U.filter(u => u[1] && !u[1].real), bw = f.W / S.length, r = (i, k) => hash(f.seed + i * 61, 720 + k); if (!R.length && p.named) return;
+  let from = 0; const at = R.map(([, u], k) => { let b = from, bd = 1e9; for (let j = from; j <= H.length - (R.length - k); j++) { const d = Math.abs((H[j] + .5) * bw - u.t); if (d < bd) { bd = d; b = j; } } from = b + 1; return b; }); let left = null, invented = 0;
+  H.forEach((i, j) => { const k = at.indexOf(j); if (k >= 0) { left = R[k]; S[i].sign = left[0]; if (S[i].sells === 'shut') S[i].sells = 'shelves'; return; } const next = R[at.findIndex(v => v === j + 1)], wide = u => u && !S[i - 1]?.porch && r(i, 1) < (WIDE[unitKind(u)] ?? .2);
+    if (left && !S[i - 1]?.porch && wide(left)) { S[i].cont = true; S[i].sign = -1; return; } if (M.length && r(i, 2) < (R.length ? .22 : .4) && invented < 2) { S[i].sign = M[invented++ % M.length][0]; left = null; return; } left = null; S[i].sign = -1; S[i].sells = r(i, 3) < .72 ? 'shut' : 'office'; for (let v = i + 1; S[v]?.cont; v++) { S[v].sign = -1; S[v].sells = S[i].sells; S[v].cont = false; } });
+}
+const unitKind = u => u[1].kind;
 /** s: one shop of the ground floor q of front f, as its style left it. */
 export function fitOut(s, f, q) {
   const i = q.shops.indexOf(s), r = k => hash(f.seed + i * 71, 660 + k); if (s.porch) return; if (s.cont) { const b = q.shops[i - 1]; if (b?.brand || b?.trade) { const door = s.door; Object.assign(s, b, { cont: true, door, sign: -1, no: b.no + 1 }); for (let j = i; q.shops[j]?.no; j--) q.shops[j].of = s.no; } return; }

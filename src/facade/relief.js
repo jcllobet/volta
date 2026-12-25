@@ -11,7 +11,7 @@ import { PARTS, STYLES } from './index.js';
 import { clutter, LIVED } from './lived.js';
 import { Stores } from './stores.js';
 import { CHAINS, LOGOS } from './chains.js';
-import { LOGO } from './brands.js';
+import { LOGO, CHAIN, chain } from './brands.js';
 
 const CELL = 32, UNIT = .004, NEAR = 78, FAR = 185, HK = 1 / UNIT;
 /** What a part may be made of. wall, trim, frame and tint take their colour from the building or the placement; the rest keep their own. */
@@ -72,7 +72,7 @@ export const TOOLS = {
   /** A moulding along the wall. prof: [[out, up], ...] from bottom to top, or a name from MOULD. */
   band(prof, y, q = {}) { if (this.simple && !q.far) return; const P = typeof prof === 'string' ? MOULD[prof] : prof; if (!P) throw new Error('no moulding ' + prof); const s = q.size || 1, B = { slot: 'trim', x0: 0, x1: this.W, ...q, y, prof: s === 1 ? P : P.map(([a, b]) => [a * s, b * s]), id: 0 }; if (this.gaps?.some(g => y < (g[2] ?? 6) - .1)) { let x = B.x0; for (const [a, b, t] of this.gaps) { if (y >= (t ?? 6) - .1) continue; this.list.push({ ...B, x0: x, x1: Math.min(B.x1, a) }); x = b; } this.list.push({ ...B, x0: x }); } else this.list.push(B); },
   /** Lettering on a flat painted card; index from f.name(i). The ink picks itself to suit the paint. */
-  sign(x, y, w, h, index, paint, q = {}) { if (index < 0 || index > 8191 || this.simple || this.gaps?.some(g => g[2] && y < g[2] - .1 && x > g[0] - .05 && x < g[1] + .05)) return; this.list.push({ z: .1, ...q, id: 1, slot: 'sign', x, y, w, h, index, color: paint }); },
+  sign(x, y, w, h, index, paint, q = {}) { if (index >= CHAIN && chain(index)) { this.board(chain(index), x, w, y - h * .2, h * 1.4, q.z ?? .1); return; } if (index < 0 || index > 8191 || this.simple || this.gaps?.some(g => g[2] && y < g[2] - .1 && x > g[0] - .05 && x < g[1] + .05)) return; this.list.push({ z: .1, ...q, id: 1, slot: 'sign', x, y, w, h, index, color: paint }); },
   /** The dark area in front of a basement, seen from above. */
   pit(x, w, d, q = {}) { if (this.simple) return; this.list.push({ y: .135, z: .02, deep: 2.4, ...q, id: 1, slot: 'pit', x, w, d }); },
   /** Real joinery over every shop on the ground floor, with its name; now and then a blind, a hanging sign or an alarm. o.kind: 'old' | 'plain', o.blinds, o.signs: how often (0 to 1) */
