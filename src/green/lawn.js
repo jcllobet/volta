@@ -48,13 +48,13 @@ export class Lawn {
         vec4 wood = groundOf(vW + (vec2(g3, g5) - .5) * 5.); float woods = min(1., dot(wood, vec4(1.))); vec3 litter = mix(vec3(.105, .07, .038), vec3(.2, .135, .07), g5 * .6 + g3 * .4) * (.7 + .6 * g2), dry = mix(vec3(.17, .14, .072), vec3(.105, .105, .05), smoothstep(.35, .7, g2 * .6 + g3 * .4)) * (.7 + .6 * g5); // pine needles and dead leaves; straw and thyme
         ${code}
         diffuseColor.rgb = c; }`).replace('#include <metalnessmap_fragment>', 'roughnessFactor = max(roughnessFactor, .92); // wet grass goes darker, it never turns into a grey mirror\n#include <metalnessmap_fragment>'); }; m.customProgramCacheKey = () => key() + name; m.needsUpdate = true; };
-    const GREENED = `{ vec3 green = mix(vec3(.085, .11, .038), vec3(.175, .17, .075), smoothstep(.3, .7, g1 * .5 + g2 * .3 + g3 * .2)) * (.75 + .5 * g5); c = mix(c, green, wood.z * .9); c = mix(c, litter * 1.25, wood.x * .8); c = mix(c, dry, wood.y * .75); }`; // the map calls much of Montjuic gravel; from the air it is lawn and garden
-    add(by.grass, 'dry4', `c = mix(vec3(l), c, .8) * vec3(1.26, 1.1, .72) * 1.34; vec3 lawn0 = c; c *= (.62 + .76 * g3) * mix(1., .55 + .9 * g5, smoothstep(2., 9., far)); // tufts and hollows: without them a lawn is a carpet
+    const GREENED = `{ vec3 green = mix(vec3(.085, .11, .038), vec3(.175, .17, .075), smoothstep(.3, .7, g1 * .5 + g2 * .3 + g3 * .2)) * (.75 + .5 * g5); c = mix(c, green, wood.z * .9); c = mix(c, litter * 1.25, wood.x * .8); c = mix(c, dry, wood.y * .75); c = mix(c, mix(c * vec3(.56, .56, .6), dry, g2 * .5), wood.w); }`; // the map calls much of Montjuic gravel; from the air it is lawn and garden
+    add(by.grass, 'dry5', `c = mix(vec3(l), c, .8) * vec3(1.26, 1.1, .72) * 1.34; vec3 lawn0 = c; c *= (.62 + .76 * g3) * mix(1., .55 + .9 * g5, smoothstep(2., 9., far)); // tufts and hollows: without them a lawn is a carpet
         c = mix(c, c * vec3(.68, .9, .8), smoothstep(.56, .68, g2) * .6); // where a sprinkler reaches
         c = mix(c, l * vec3(2.25, 1.72, .84), smoothstep(.36, .68, g1 * .45 + (1. - g2) * .35 + g3 * .2) * .68); // dry
         float track = 1. - smoothstep(.008, .026 + g3 * .016, abs(g6 - .5)), worn = max(smoothstep(.56, .66, g1 * .5 + g2 * .28 + g3 * .14 + g5 * .08), track * smoothstep(.3, .6, g2 * .5 + g5 * .3 + g3 * .3)); // where people cut the corner
-        c = mix(c, saulo * .92, worn * .85 * (.6 + .6 * g5)); c = mix(c, lawn0 * vec3(.62, .72, .62) * (.8 + .4 * g3), wood.z * .7); c = mix(c, litter, wood.x); c = mix(c, dry, wood.y); c = mix(c, saulo * .7, wood.w); c *= mix(1., 1.38, uWet);`);
-    add(by.gravel, 'saulo4', `float grain = clamp(l * 3.2, .55, 1.4); c = saulo * mix(grain, 1., smoothstep(4., 30., far)) * (.9 + .2 * g1);
+        c = mix(c, saulo * .92, worn * .85 * (.6 + .6 * g5)); c = mix(c, lawn0 * vec3(.62, .72, .62) * (.8 + .4 * g3), wood.z * .7); c = mix(c, litter, wood.x); c = mix(c, dry, wood.y); c = mix(c, mix(saulo * vec3(.5, .5, .54), dry, g2 * .6), wood.w); c *= mix(1., 1.38, uWet);`);
+    add(by.gravel, 'saulo5', `float grain = clamp(l * 3.2, .55, 1.4); c = saulo * mix(grain, 1., smoothstep(4., 30., far)) * (.9 + .2 * g1);
         c = mix(c, c * vec3(.8, .77, .74), smoothstep(.58, .7, g2 * .6 + g3 * .4) * .5); // raked, damp, or trodden hard
         ${GREENED}`);
   }

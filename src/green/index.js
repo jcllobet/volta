@@ -7,7 +7,7 @@ import { Forest, Copies } from './forest.js';
 import { Lawn } from './lawn.js';
 import { load } from './mat.js';
 import * as P from './place.js';
-import { Woods, loadWoods, groundAt, KIND } from './woods.js';
+import { Woods, loadWoods, groundAt, treesNear, KIND } from './woods.js';
 import { cellOf, unpackTrees, unpackPlants } from '../pack.js';
 
 export class Greenery {
@@ -30,6 +30,7 @@ export class Greenery {
     // what has blown against the kerb under planes, tipuanas and jacarandas in flower
     yield; let n = 0; for (const o of trees) { if (++n % 60 === 0) yield; const v = { plane_tree: 0, tipuana: 1, jacaranda: 2 }[o.kind?.id]; if (v === undefined || (o.pit !== 1 && o.pit !== 2) || hash(o.id, 14) > (v ? .85 : .6)) continue; const q = this.s.nearest(o.x, o.z, 12, 6); if (!q) continue; const w = this.s.w[q.e] / 2 - .42, l = Math.hypot(o.x - q.x, o.z - q.z) || 1, nx = (o.x - q.x) / l, nz = (o.z - q.z) / l, a = (hash(o.id, 15) - .5) * 3, x = q.x + nx * w + q.dx * a, z = q.z + nz * w + q.dz * a; if (l < w || cellOf(x) !== c.cx || cellOf(z) !== c.cz || cellOf(x + nx * .9) !== c.cx || cellOf(z + nz * .9) !== c.cz /* the ground next door may not be there yet */ || this.s.surface(x, z) !== 0 || this.s.surface(x + nx * .9, z + nz * .9) !== 1) continue; all.push({ x, y: .012, z, yaw: Math.atan2(nx, -nz), sx: .9 + o.tint * .3, sy: 1, tint: hash(o.id, 16), phase: 0, kind: drift[v] }); }
     yield; for (const [k, x, z, y, yaw, s, tint] of (g?.plants ? unpackPlants(g.plants, c.cx, c.cz) : [])) { if (++n % 300 === 0) yield; const K = more[k], hedge = K.id === 'hedge' || K.id === 'pittosporum'; all.push({ x, y: KERB + y + (/hedge|shrub|bed|oleander|pittosporum/.test(K.id) ? .01 : 0), z, yaw: hedge && tint > .5 ? yaw + Math.PI : yaw, sx: s, sy: hedge ? (K.id === 'hedge' ? 1 : s) * (.95 + tint * .1) : s, tint: hedge ? .4 + tint * .2 : tint, phase: tint, kind: K }); if (/box_ball|planter|orange_tub/.test(K.id)) this.s.post(x, z, .3); else if ((hedge && (K.v || K.id === 'pittosporum')) || K.id === 'oleander') this.s.post(x, z, .75); }
+    { const L = []; treesNear(c.x, c.z, 363, (x, z, h) => { if (cellOf(x) === c.cx && cellOf(z) === c.cz) L.push([x, z, h]); }); let m = 0; for (const [x, z, h] of L) { if (++m % 150 === 0) yield; if (this.s.nearest(x, z, 14, 7)) this.s.post(x, z, .08 + h * .012); } } // trunks of the woods beside a road are solid
     yield; yield* this.forest.plant(c, all); yield* this.lawn.add(c);
   }
   *remove(c) { yield* this.forest.remove(c); yield* this.lawn.remove(c); }

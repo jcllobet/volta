@@ -2,6 +2,7 @@
    python tools/woods_scan.py laz/ scan/                                  # crowns from the laser scan
    python tools/woods.py pictures work/woods/wms                          # land cover and orthophoto, once, some 150 MB
    python tools/woods.py pack scan/ work/woods/wms [public/data]          # two minutes
+   python tools/woods.py check scan/ [public/data]                        # the crowns of the game against those of the scan
 Sources, all Institut Cartografic i Geologic de Catalunya, CC BY 4.0: LiDAR Territorial, Cobertes del sol 2023, orthophoto 25 cm 2023 (only to tell dark oaks from light pines, and lawn from sand).
 The file: { x0, z0, step, nx, nz, data }: base64 of a deflated stack of four planes of nx * nz bytes, west to east and then north to south, one byte for each square of `step` metres:
    0  height of its tree in 1/8 m, 0 for none          1  bits 0-2 kind (KINDS), 3-4 and 5-6 where in the square the trunk stands, east and south, in quarters
@@ -94,6 +95,28 @@ def pack(scan, wms, out):
     np.savez_compressed(os.path.join(scan, '..', 'cover.npz'), T=T, ours=ours, code=code)
 
 
+PLACES = dict(vallvidrera_road=(-4969, -2296, 250), collserola_150=(-5140, -2750, 350), aigues=(-3718, -3180, 300), tibidabo_north=(-4300, -4800, 500), montjuic_cliff=(150, 2500, 250), montjuic_gardens=(-900, 1900, 350), park_guell=(-1450, -3050, 250), rovira=(-700, -3500, 250), laberint=(-2100, -5700, 250), oreneta=(-4250, -2050, 250))   # x, z, half the side
+CROWN = [(0, 0, 0), (1.6, .17, 4.1), (1.7, .2, 4.2), (1.7, .2, 4.4), (.75, .03, 1.2), (1.6, .14, 2.8), (1.7, .16, 3)]              # as in src/green/woods.js
+
+
+def check(scan, out):
+    """The canopy as the game draws it against the scan, place by place, in squares of 8 m: crown cover (higher than 2.5 m) and the height of the crowns. Ends with 1 if a place is more than 12 in 100 off."""
+    j = json.load(open(os.path.join(out, 'woods.json'))); P = np.frombuffer(zlib.decompress(base64.b64decode(j['data'])), np.uint8).reshape(4, j['nz'], j['nx']); q = np.load(os.path.join(scan, '..', 'cover.npz')); T, ours = q['T'], q['ours']; bad = 0
+    print('%-18s %6s %6s %6s | %6s %6s | %s' % ('place', 'scan', 'game', 'apart', 'scan m', 'game m', 'squares of 8 m: mean difference, correlation'))
+    for name, (x, z, r) in PLACES.items():
+        i0, k0 = int(x - r - X0), int(z - r - Z0); n = 2 * r // 40 * 40; M = np.zeros((n, n), np.float32); g = np.arange(n) + .5
+        for b in range(k0 // STEP - 2, (k0 + n) // STEP + 3):
+            for a in range(i0 // STEP - 2, (i0 + n) // STEP + 3):
+                h = P[0, b, a] / 8
+                if not h: continue
+                v = int(P[1, b, a]); c = CROWN[v & 7]; R = min(c[2], c[0] + c[1] * h); u, w = (a + ((v >> 3 & 3) + .5) / 4) * STEP - i0, (b + ((v >> 5 & 3) + .5) / 4) * STEP - k0
+                s = np.s_[max(0, int(w - R)):max(0, int(w + R) + 1), max(0, int(u - R)):max(0, int(u + R) + 1)]; d = ((g[s[0]] - w)[:, None] ** 2 + (g[s[1]] - u)[None] ** 2) / R ** 2; M[s] = np.maximum(M[s], np.where(d < 1, h * (1 - .5 * d), 0))
+        S = T[k0:k0 + n, i0:i0 + n] / 4; O = np.kron(ours, np.ones((STEP, STEP), bool))[k0:k0 + n, i0:i0 + n]; sq = lambda a: a.reshape(n // 8, 8, n // 8, 8).mean((1, 3)); on = sq(O.astype(float)) > .99; A, B = sq((S > 2.5).astype(float))[on], sq((M > 2.5).astype(float))[on]; off = B.mean() - A.mean(); bad |= abs(off) > .12
+        print('%-18s %6.2f %6.2f %+6.2f | %6.1f %6.1f | %.2f %.2f' % (name, A.mean(), B.mean(), off, S[(S > 2.5) & O].mean(), M[(M > 2.5) & O].mean(), abs(A - B).mean(), np.corrcoef(A, B)[0, 1]))
+    sys.exit(int(bad))
+
+
 if __name__ == '__main__':
-    if sys.argv[1] == 'pictures': pictures(sys.argv[2])
+    if sys.argv[1] == 'check': check(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'public/data')
+    elif sys.argv[1] == 'pictures': pictures(sys.argv[2])
     else: pack(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else 'public/data')

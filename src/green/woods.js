@@ -52,7 +52,7 @@ Crown crown(highp vec2 p, float lim) { // the highest crown over p. Its outline 
 const NEAR = [WOOD.b - 8, WOOD.b + 16]; // the canopy rises between these distances from the rider
 const VPARS = `attribute vec4 aW; uniform highp vec4 uGrid; uniform vec4 uEye; varying float vTop; varying vec2 vSlope; ${CANOPY}`, VPOS = /* glsl */`
   highp vec2 wp = aW.xy + position.xz * aW.z; float landOwn = landAt(wp); Crown wc = crown(wp, 1.95); /* wider than the crowns: the ragged edge is cut out dot by dot */ vSlope = landSlope(wp); float rise = uEye.w > .5 ? 1. : smoothstep(${NEAR[0].toFixed(1)}, ${NEAR[1].toFixed(1)}, distance(uEye.xy, wp)); float wy = wc.y * rise;
-  vec3 transformed = vec3(wp.x, wy < .3 ? -2.5 : wy, wp.y); if (wy >= .3) transformed.y *= mix(1., .62, smoothstep(1., .86, distance(wp, (uGrid.xy + uGrid.z * .5) * uWoods.w + uWoods.xy) / (uGrid.z * .5 * uWoods.w))); transformed.y -= position.y * (3. + aW.z * .25); vTop = wy; /* under the pictures the skin lies lower: it is the shade between the crowns */`;
+  vec3 transformed = vec3(wp.x, wy < .3 ? -2.5 : wy, wp.y); if (wy >= .3) transformed.y *= mix(1., wc.kind > 6.5 ? .3 : .62, smoothstep(1., .86, distance(wp, (uGrid.xy + uGrid.z * .5) * uWoods.w + uWoods.xy) / (uGrid.z * .5 * uWoods.w))); transformed.y -= position.y * (3. + aW.z * .25); vTop = wy; /* under the pictures the skin lies lower: it is the shade between the crowns */`;
 
 const canopyMat = owns(new THREE.MeshStandardMaterial({ roughness: 1 })); canopyMat.name = 'green-canopy';
 canopyMat.onBeforeCompile = s => {
