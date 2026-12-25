@@ -77,15 +77,16 @@ export function check(q) {
  * Plays every way through a script, all at once: wave after wave of [where, what is remembered, meters], with how many ways lead there and how likely each is for somebody who chooses blindly.
  * Tasks count as good .35, ok .35, bad .3. Gives { ways, hired (share of blind players), waysHired, seen, longest, shortest, loops, ends }.
  */
-export function explore(script, { dream = false, known = [], limit = 60000 } = {}) {
-  const seen = new Set(), ends = {}, key = t => t.at + '|' + [...t.s.flags].sort().join() + '|' + METERS.map(m => Math.round(t.s[m] / 2)).join() + '|' + (t.stage || 0), fork = t => { const c = Object.create(Talk.prototype); Object.assign(c, t, { s: { ...t.s, flags: new Set(t.s.flags) }, said: [] }); return c; };
+export function explore(script, { dream = false, known = [], limit = 12000 } = {}) {
+  let seed = 4711; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, seen = new Set(), ends = {}, key = t => t.at + '|' + [...t.s.flags].sort().join() + '|' + METERS.map(m => Math.round(t.s[m] / 2)).join() + '|' + (t.stage || 0), fork = t => { const c = Object.create(Talk.prototype); Object.assign(c, t, { s: { ...t.s, flags: new Set(t.s.flags) }, said: [] }); return c; };
   let wave = new Map(), out = { ways: 0, waysHired: 0, hired: 0, lost: 0, longest: 0, shortest: 1e9, sampled: false, loops: false, steps: 0 }; const first = new Talk(script, { dream, known }); wave.set(key(first), { t: first, n: 1, p: 1 });
   for (let step = 0; wave.size && step < 260; step++) { let next = new Map(); const push = (t, n, p) => { const k = key(t), o = next.get(k); if (o) { o.n += n; o.p += p; } else next.set(k, { t, n, p }); };
     for (const { t, n, p } of wave.values()) {
       if (t.at === END) { if (t.closing()) { push(t, n, p); continue; } const v = t.result, k = (v.hired ? 'hired' : 'failed') + ' by ' + t.lastAt; out.ways += n; out.longest = Math.max(out.longest, step); out.shortest = Math.min(out.shortest, step); if (v.hired) { out.hired += p; out.waysHired += n; } ends[k] = (ends[k] || 0) + p; continue; }
       const N = t.enter(); if (!N) { out.lost += p; continue; } seen.add(t.at); t.lastAt = t.at;
       if (N.options) { const O = t.options; if (!O.length) { out.lost += p; continue; } const late = N.seconds ? .07 : 0; if (late) { const c = fork(t); c.late(); push(c, n, p * late); } for (const o of O) { const c = fork(t); c.choose(o); push(c, n, p * (1 - late) / O.length); } } else if (N.task) for (const [a, q] of [[1, .35], [.6, .35], [0, .3]]) { const c = fork(t); c.done(a); push(c, n, p * q); } else { const c = fork(t); c.next(); push(c, n, p); } }
-    if (next.size > limit) { out.sampled = true; const A = [...next.values()].sort((a, b) => b.p - a.p), k = A.reduce((s, x) => s + x.p, 0); next = new Map(A.slice(0, limit).map((x, i) => [i, x])); const k2 = [...next.values()].reduce((s, x) => s + x.p, 0); for (const x of next.values()) x.p *= k / k2; } wave = next; out.steps = step; }
+    if (next.size > limit) { // too many: a fair draw. Likely ones stay as they are, of the others some are drawn and stand for the rest, so that the shares stay right
+      out.sampled = true; const A = [...next.values()], cut = A.reduce((q, x) => q + x.p, 0) / limit; next = new Map(); let sum = rnd() * cut, i = 0; for (const x of A) { if (x.p >= cut) { next.set(i++, x); continue; } sum += x.p; if (sum >= cut) { sum -= cut; next.set(i++, { t: x.t, n: x.n * cut / x.p, p: cut }); } } } wave = next; out.steps = step; }
   if (wave.size) out.loops = true; const all = new Set(Object.keys(first.nodes)); out.seen = [...seen]; out.unreached = [...all].filter(x => !seen.has(x) && !(first.nodes[x].routes && !first.nodes[x].say)); out.ends = ends; return out;
 }
 /** Seconds a line takes when no voice file is there. */

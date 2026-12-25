@@ -29,9 +29,9 @@ const MOUTH = { a: [.95, .15, 0], à: [.95, .15, 0], e: [.6, .55, 0], i: [.32, .
 export class Actor {
   /** o.face: the function face() of src/people/face.js, if the game has it: then everybody who is not of the street cast comes from there, fit for close shots. */
   static async load(id, o = {}) { if (o.face && !CAST[id]) { const fine = o.face(id, { copy: true, seed: o.seed }); try { await fine.ready; return new Actor(fine.d.b, id, { ...o, fine }); } catch (e) { console.warn('no fine face for', id, e.message); } } let b; try { b = await loadBody(id); } catch { b = await loadBody(id = CAST[id] ? 'office_man' : plain(id, o.gender)); } return new Actor(b, id, o); }
-  constructor(b, id, { pal = 0, seed = 3, keep = false, fine = null } = {}) {
+  constructor(b, id, { pal = 0, seed = 3, keep = false, fine = null, top = null } = {}) {
     this.id = id; this.b = b; this.seed = seed; this.fine = fine; this.M = new Float32Array(NB * 12); this.M2 = new Float32Array(NB * 12); this.root = new THREE.Group(); if (fine) { this.root.add(fine); fine.traverse(o => { if (o.isMesh) o.frustumCulled = false; }); this.rows = []; fine.pose = () => this.carry(); } else this.body(b, id, pal, seed, keep);
-    this.start(b, id, seed);
+    this.start(b, id, seed); if (top != null && !fine) { const c = new THREE.Color(top); this.u.iPal.value[3].set(c.r, c.g, c.b); }
   }
   /** The bones worked out here go into the skeleton of the fine figure. */
   carry() { const f = this.fine, B = f.skeleton.boneMatrices, M = this.M; f.M.set(M); for (let i = 0; i < NB; i++) { const a = i * 12, b = i * 16; for (let r = 0; r < 3; r++) { B[b + r] = M[a + r * 4]; B[b + 4 + r] = M[a + r * 4 + 1]; B[b + 8 + r] = M[a + r * 4 + 2]; B[b + 12 + r] = M[a + r * 4 + 3]; } B[b + 15] = 1; } f.fresh = true; return f; }
