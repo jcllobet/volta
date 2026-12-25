@@ -2,7 +2,7 @@
 // The rules of a street that is lively and not noisy: one voice at a time, five seconds from one shout to the next, no line twice within four minutes.
 import { Vector3 } from 'three'; import { project, clamp } from '../data.js'; import { SHORE } from '../life.js'; import { Channel } from '../sound/mixer.js';
 import { ALL } from './lines.js'; import { english } from './english.js'; import { emit } from './bus.js';
-export const GAP = 5, AGAIN = 240; const KEEP = 24, HOME = './data/voices/';
+export const GAP = 5, AGAIN = 240; const KEEP = 24, LOUD = 1.5, HOME = './data/voices/';
 const WHO = { office_man: 'm', suit_man: 'm', builder: 'm', tourist_man: 'm', dad: 'm', polo_man: 'm', beach_man: 'm', waiter: 'm', guardia: 'm', sweeper: 'm', chore_man: 'm', runner_man: 'm', office_woman: 'f', dress_woman: 'f', linen_woman: 'f', hijab_woman: 'f', runner_woman: 'f', tourist_woman: 'f', mum: 'f', shopper_woman: 'f', boss_woman: 'f', beach_woman: 'f', old_man: 'o', old_woman: 'w', student_f: 'y', student_m: 'y', skater: 'y', teen: 'y', biker_woman: 'y' };
 /** Which voice of lines.js fits this person: m, f, o, w or y. */
 export const voiceOf = p => WHO[p.id] || 'm';
@@ -40,20 +40,22 @@ export class Voices {
   /** What may be said soon: [moment, person] pairs. Their clips are fetched beforehand, two at a time. */
   expect(pairs) { if (!this.files) return; this.wish = pairs; }
   async fetch(id) {
-    const b = this.bufs.get(id); if (b) { this.bufs.delete(id); this.bufs.set(id, b); return; } if (this.busy > 2 || !this.sound.c || !this.files?.has(id)) return; this.busy++; this.bufs.set(id, {});
-    try { const r = await fetch(`${this.home}${id}.mp3`), a = await this.sound.c.decodeAudioData(await r.arrayBuffer()), d = a.getChannelData(0); let s = 0, n = 0; for (let i = 0; i < d.length; i += 7) if (Math.abs(d[i]) > .01) { s += d[i] * d[i]; n++; } const g = clamp(.14 / (Math.sqrt(s / (n || 1)) || .14), .3, 4); this.bufs.set(id, { a, g }); while (this.bufs.size > KEEP) this.bufs.delete(this.bufs.keys().next().value); } catch { this.bufs.delete(id); this.files.delete(id); } this.busy--;
+    const b = this.bufs.get(id); if (b) { this.bufs.delete(id); this.bufs.set(id, b); return; } if (this.busy > 2 || !this.sound.c || !this.files?.has(id)) return; this.busy++; for (const k of this.bufs.keys()) { if (this.bufs.size < KEEP) break; if (k !== this.now?.l.id) this.bufs.delete(k); } this.bufs.set(id, {});
+    try { const r = await fetch(`${this.home}${id}.mp3`); if (!r.ok) throw new Error(id); const a = await this.sound.c.decodeAudioData(await r.arrayBuffer()); if (this.bufs.has(id)) this.bufs.set(id, { a }); } catch { this.bufs.delete(id); this.files.delete(id); } this.busy--;
   }
+  /** One throat in the street. The clips are spoken close to the microphone: chest and breath are taken off, the more the further away, and a driver sounds through glass and tin. */
+  throat(m) { const c = m.c, ch = this.ch = new Channel(m), G = this.gain = c.createGain(), f = (type, freq, q, g) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = freq; b.Q.value = q; b.gain.value = g; return b; }; this.chest = f('highpass', 170, .6, 0); this.bite = f('peaking', 2300, .8, 4); this.glass = f('lowpass', 15000, .5, 0); this.tin = f('peaking', 480, 1.6, 0); G.connect(this.chest).connect(this.bite).connect(this.glass).connect(this.tin).connect(ch.in); }
   /** Sends the clip through the street: its place, walls in between, and the echo. */
-  sing(N) { const m = this.sound.m, b = this.bufs.get(N.l.id); if (!m || !b?.a || N.t > .6) return; if (this.ch?.m !== m) { this.ch = new Channel(m); this.gain = m.c.createGain(); this.gain.connect(this.ch.in); } this.gain.gain.value = b.g; const s = N.src = m.c.createBufferSource(); s.buffer = b.a; s.connect(this.gain); N.fresh = 1; N.sec = Math.max(N.sec, N.t + b.a.duration); this.free = Math.max(this.free, this.t + b.a.duration + .3); this.hear(N, 0); s.start(); }
+  sing(N) { const m = this.sound.m, b = this.bufs.get(N.l.id); if (!m || !b?.a || N.t > .6) return; if (this.ch?.m !== m) this.throat(m); const s = N.src = m.c.createBufferSource(), car = N.p.kind && N.p.kind !== 'scooter'; s.buffer = b.a; s.connect(this.gain); this.glass.frequency.value = car ? 1500 : 15000; this.tin.gain.value = car ? 6 : 0; this.gain.gain.value = car ? 1.25 : 1; N.fresh = 1; N.sec = Math.max(N.sec, N.t + b.a.duration); this.free = Math.max(this.free, this.t + b.a.duration + .3); this.hear(N, 0); s.start(); }
   hear(N, dt) {
-    const E = this.sound.ears; if (!E || E.x === undefined) return; const q = E.hear(N.x, N.z, 6, 75); N.look = (N.look || 0) - dt; if (N.look <= 0) { N.look = .2; N.wall = this.streets.clear(E.x, E.z, N.x, N.z) ? 0 : 1; } const g = 1.5 * q.gain * (1 - .55 * N.wall), low = Math.max(400, q.low * (1 - .7 * N.wall)), wet = .22 + .3 * N.wall + clamp(q.d / 100, 0, .3);
+    const E = this.sound.ears; if (!E || E.x === undefined) return; const q = E.hear(N.x, N.z, 7, 80); N.look = (N.look || 0) - dt; if (N.look <= 0) { N.look = .2; N.wall = this.streets.clear(E.x, E.z, N.x, N.z) ? 0 : 1; } const g = LOUD * q.gain * (1 - .55 * N.wall), low = Math.max(400, q.low * (1 - .7 * N.wall)), wet = .16 + .3 * N.wall + clamp(q.d / 45, 0, .55); this.ch.m.to(this.chest.frequency, 150 + clamp(q.d, 0, 40) * 6, .1);
     if (N.fresh) { N.fresh = 0; const c = this.ch; for (const [p, v] of [[c.in.gain, g], [c.lp.frequency, low], [c.wet.gain, wet]]) { p.cancelScheduledValues(0); p.value = v; p.was = v; } } this.ch.place(g, low, q.pan, wet);
   }
   hush() { try { this.now?.src?.stop(); } catch { /* it was over already */ } this.now = null; this.el.classList.add('off'); this.queue.length = 0; }
   update(dt) {
     this.t += dt; const N = this.now; if (N) { N.t += dt; if (!N.p.gone) { N.x = N.p.x; N.z = N.p.z; } if (!N.src && this.files) this.sing(N); if (N.src) this.hear(N, dt); if (N.t > N.sec) { this.now = null; this.el.classList.add('off'); } }
     const Q = this.queue; while (Q.length && (this.t > Q[0].till || (this.open() && (this.say(Q[0].when, Q[0].L, Q[0].o), true)))) Q.shift();
-    if (this.files && this.wish.length && this.busy < 2) { const [w, p] = this.wish.shift(), l = !p.gone && this.choose(w, p); if (l && !this.bufs.has(l.id)) this.fetch(l.id); }
+    if (this.files && this.wish.length && this.busy < 2) { const [w, p] = this.wish.shift(), who = p.voice || voiceOf(p); if (!p.gone && !ALL.some(l => l.when === w && l.who === who && this.bufs.has(l.id) && this.t - (this.said.get(l.id) ?? -1e9) > AGAIN)) { const l = this.choose(w, p); if (l) this.fetch(l.id); } } // one that fits is enough
   }
   /** Something waits for its turn: small talk must hold its tongue. */
   get kept() { return this.queue.length > 0; }

@@ -41,7 +41,7 @@ export class Street {
   dogs() { for (const [id, k] of [['dog_podenco', 0], ['dog_terrier', 1]]) for (const D of this.life.dogs?.[id] || []) { const d = Math.hypot(D.x - this.B.x, D.z - this.B.z); if (d > 7.5 || this.bv < 2 || this.t < (D.quiet || 0)) continue; D.quiet = this.t + 7 + this.dice() * 9; const n = 2 + Math.floor(this.dice() * 3); for (let i = 0; i < n; i++) this.sound.ears?.once('bark' + k, D.x, D.z, { gain: .5, ref: 5, far: 60, rate: .92 + this.dice() * .16, at: i * (.24 + this.dice() * .12) }); this.barks = (this.barks || 0) + 1; } }
 
   update(dt, clock, live) {
-    const t0 = performance.now(), B = this.B = this.bike.pos, bf = this.bf = this.bike.fwd(), bv = this.bv = Math.abs(this.bike.v); this.t += dt; this.clock = clock; this.voices.update(dt); this.bodies.update(dt, this.t);
+    const t0 = performance.now(), B = this.B = this.bike.pos, bf = this.bf = this.bike.fwd(), bv = this.bv = Math.abs(this.bike.v); this.t += dt; this.clock = clock; for (const o of [this.honk, this.thieves]) { o.B = B; o.bf = bf; o.bv = bv; } this.voices.update(dt); this.bodies.update(dt, this.t);
     if (live) this.ride(dt, clock, B, bf, bv); this.honk.update(dt, B, bf, bv, live); this.thieves.update(dt, B, bf, bv, live); this.ms = performance.now() - t0;
   }
   ride(dt, clock, B, bf, bv) {
