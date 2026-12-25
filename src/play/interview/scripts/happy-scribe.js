@@ -16,7 +16,7 @@ export default {
     { id: 'knows_news', where: 'demo', text: 'The demo on the tablet writes the evening news without a mistake. Then somebody orders two cortados behind you, and it writes "two core tables".' },
     { id: 'knows_lena', where: 'desk', text: 'Txell at the desk, quietly: "Lena only takes the headphones off for one question: who labelled the data."' },
   ],
-  start: 'hello', pass: { total: 62, floor: 35 },
+  start: 'hello', pass: { total: 65, floor: 35 },
   nodes: {
     hello: { who: 'andre', say: 'Welcome, welcome. Before you say anything clever: that screen is writing down every word in this room.', do: 'stand shake', shot: 'wide', then: 'hello2' },
     hello2: { who: 'marc', say: 'We have our meetings like this. It is wonderful. Nobody has said "as I mentioned before" since spring.', do: 'sit point', shot: 'screen', options: [
