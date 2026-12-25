@@ -1,6 +1,6 @@
 # The launch film
 
-"Who is riding?" A film of about 70 seconds shot inside the real game, in 3840 x 2160 at 60 frames a second. A rider in a dark coat with a hood goes through Barcelona; nobody shows us the face until the moon does. Everything is written down as data and drawn frame by frame, so the same files always give the same film.
+"Who is riding?" A film of about 70 seconds shot inside the real game, in 3840 x 2160 at 60 frames a second. A commuter in a long navy overcoat, scarf and helmet goes through Barcelona; nobody shows us the face until the moon does. Everything is written down as data and drawn frame by frame, so the same files always give the same film.
 
 Shot so far: 9 `arc`, 15 `leap`, 16 `moon`, 17 `wish`. The other pages come with the whole city.
 
@@ -39,11 +39,12 @@ A page in `src/film/shots`, named in `index.js`. The music runs at 100 beats a m
 | `cam.hand`, `bank`, `log`, `leave` | hand shake, leaning with the bike, falling evenly by height, when the camera leaves the rider's eyes |
 | `cuts: [{ t, cam, from }, ...]` | **quick cuts inside the shot**: from second t another camera, whose keys count from the cut. `from` sets the rider's clock to another second of the story |
 | `words: [{ t, len, kind, text, ... }]` | **words on the screen**: `combo` (`times`, `at`), `points`, `passed` (MISSION PASSED, `under`), `stamp`, `say` (`who`), `meter`, `title` (`under`, `y`, `size`; `hold: 1` does not fade). Drawn at the size of the picture: `src/film/words.js` |
-| `lead.who` | `'hidden'` (when left out): dark coat, hood with nothing but black in it, gloves, boots; `'santa'`; `'rosie'`, the rider of the game |
+| `lead.who` | `'hidden'` (when left out): navy overcoat with its collar up, grey scarf over the chin, wool cap, bike helmet, gloves, face in the shade; `'santa'`; `'rosie'`, the rider of the game |
 | `lead.ride: { pts, speed, start }`, `lead.wheelie` | road and speed; the angle of the front wheel, `[[t, degrees], ...]` |
 | `lead.air: [[t, [x, y, z]], ...]` or `'pen'` | in the air; `nose`, `tilt`, `along` steer the bike: see `Part.fly` in `lead.js` |
-| `lead.off` | the second at which the coat flies off. It is gone 1.6 s later, about 5 m behind him |
-| `lead.cuff`, `eye`, `look`, `wave`, `smile`, `brow`, `blink`, `stand`, `wind`, `tray` | a white cuff peeps out; how much he looks into the lens; `[right, up]`; ...; `tray: ['parcel', 'pigeon', 'cap']`. Tracks: a number or `[[t, value], ...]` |
+| `lead.off` | the second at which overcoat, scarf and helmet fly off and the red cap springs up. They are gone 1.6 s later, about 5 m behind him |
+| `lead.smile`, `laugh`, `wink`, `brow`, `open`, `blink` | 0 to 1.2; 0 to 1 ("ho, ho, ho": jaw, belly and shoulders, 2.6 a second); 0 to 1 (his right eye); brows up; mouth open; the seconds at which he blinks |
+| `lead.cuff`, `eye`, `look`, `wave`, `stand`, `wind`, `tray` | a white cuff peeps out; how much he looks into the lens; `[right, up]`; ...; `tray: ['parcel', 'pigeon', 'cap']`. Tracks: a number or `[[t, value], ...]` |
 | `key: { p, at, k, c, angle, reach }` | the film lamp, held beside the bike |
 | `wish: { at, yaw, width, size, drop, times, rider }` | the letters: see `src/film/wish.js` |
 | `build` | `heaven` (sky, moon, stars), `flare` (the star with rays), `trail` (sparks behind the bike), `ramp`, `folk`, `grade` and more: `props.js`, `heaven.js` |
@@ -51,7 +52,12 @@ A page in `src/film/shots`, named in `index.js`. The music runs at 100 beats a m
 
 ## Santa, and the coat that hides him
 
-`src/film/santa.js`, on the bones and poses of `src/hero` (rig, body, `ride`). Made by `tools/film/santa_bake.py` (45 s): body and clothes are distance functions, 288,000 hairs of beard, fur and nap are single curves, wool and leather are worked out in the shader, so nothing gets coarse in a close-up. The face is a character of the Rocketbox library (`santa_head.py` takes it out with Blender), rounded and given lines of age.
+`src/film/santa.js`, on the bones and poses of `src/hero` (rig, body, `ride`). Made by `tools/film/santa_bake.py` (45 s): body and clothes are distance functions, some 400,000 hairs of beard, fur and nap are single curves; velvet, wool, knitting, leather, snow and the eyes are worked out in the shader, so nothing gets coarse in a close-up. The face is a character of the Rocketbox library (`santa_head.py` takes it out with Blender), made kinder in `kinder()` (round, full cheeks, broad nose, larger eyes) and painted in `paint()` (red cheeks, fine veins, laughter lines).
+
+- **Expressions**: `faceMove()` in `santa.js` is one field for smile, wink and jaw. Skin, beard, moustache and every hair go through it, so they stay together. Lids and brows are bones.
+- **Coats** are modelled with lifted arms (`UP2`, `LOW2`) and carried back to the rest pose by `lowered()`; `spread()` lets the weights run along the cloth. So there is cloth under the arm, and no crease when he waves.
+- **What hides him** is `cloak`, `scarf`, `toque`, `helmet`; `FLY` says how each leaves him.
+- The title's address: `ADDRESS` in `src/film/shots/17_wish.js`.
 
     blender -b --factory-startup --python tools/film/santa_head.py -- Male_Adult_03.fbx head.npz
     python tools/film/santa_bake.py head.npz folder/of/Male_Adult_03

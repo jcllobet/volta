@@ -810,7 +810,7 @@ def paint(P, F, uv, folder):
     col = col * (1 - veins[..., None] * np.array([.22, .62, .55]))
     # lines: each a curve y(x) with a depth, a width and an extent, in cm from the middle of the eyes
     h = np.zeros((S, S), np.float32)
-    for x0, x1, y0, slope, bow, deep, wide in ((6.1, 8.7, .55, .40, .08, 1.1, .11), (6.2, 9.0, .15, .10, .05, 1.2, .11), (6.2, 8.8, -.35, -.22, -.05, 1.15, .11), (5.9, 8.4, -.9, -.45, -.07, 1., .11), (5.6, 7.6, -1.5, -.55, -.06, .7, .11),  # laughter lines
+    for x0, x1, y0, slope, bow, deep, wide in ((6.1, 8.7, .55, .40, .08, .65, .15), (6.2, 9.0, .15, .10, .05, .75, .15), (6.2, 8.8, -.35, -.22, -.05, .7, .15), (5.9, 8.4, -.9, -.45, -.07, .6, .15), (5.6, 7.6, -1.5, -.55, -.06, .45, .15),  # laughter lines
                                                (1.9, 5.6, -1.75, -.02, .13, 1., .16), (2.1, 6.1, -2.45, -.05, .13, .7, .19),  # under the eyes
                                                (0, 5.4, 4.0, .02, -.03, .6, .16), (0, 5.8, 4.9, .03, -.03, .5, .17)):  # brow
         m = (x0 + x1) / 2
@@ -825,7 +825,7 @@ def paint(P, F, uv, folder):
     n[..., 0] -= gx * 3.6
     n[..., 1] += gy * 3.6
     n /= np.linalg.norm(n, axis=-1, keepdims=True)
-    col = col * (1 + .24 * np.minimum(h, 0))[..., None]
+    col = col * (1 + .11 * np.minimum(h, 0))[..., None]
     Image.fromarray((col.clip(0, 1) * 255 + .5).astype(np.uint8)).save(ROOT / "public/data/film-santa-face.webp", quality=92, method=6)
     Image.fromarray(((n * .5 + .5).clip(0, 1) * 255 + .5).astype(np.uint8)).save(ROOT / "public/data/film-santa-face-n.webp", quality=92, method=6)
 
@@ -903,9 +903,9 @@ def main():
     # shorter round the mouth, so that the smile stays free; combed out at the sides
     mouth = lambda v: np.exp(-((x(v) / 5.2) ** 2 + ((up(v) + 9.2) / 2.2) ** 2))
     fur("beard", "beard", 46000, lambda v: np.interp(up(v), [-26, -16, -8, 2], [8.5, 8., 5.4, 3.2]) * (1 - .72 * mouth(v)), fall=.86, comb=lambda v: side(v, .22 * ss(2, 9, x(v)), -.95, .14), curl=.6, clump=1.1, tangle=.24, gather=.5, thick=.026, sway=lambda v: ss(-10, -26, up(v)),
-        keep=lambda m, n: 1. * ~((np.abs(m[:, 0]) < 4.4) & (np.abs(up(m) + 8.2) < 1.5) & (m[:, 2] > 5)))
-    fur("hair", "hair", 34000, lambda v: np.interp(up(v), [-15, -6, 6], [4.5, 7.5, 10.5]), fall=.9, comb=lambda v: side(v, .10, -.98, -.10), curl=.75, clump=1.2, tangle=.24, gather=.5, thick=.026, keep=lambda m, n: ((up(m) < 7) & (n[:, 1] > -.6)) * 1.)
-    fur("moustache", "moustache", 17000, lambda v: np.interp(x(v), [0, 1.2, 3, 7], [1.2, 1.9, 3.9, 3.0]), fall=.80, comb=lambda v: side(v, .84, np.interp(x(v), [0, 3, 5, 7], [-.62, -.55, -.42, .05]), -.05), curl=.35, clump=.75, tangle=.30, gather=.42, thick=.021)
+        keep=lambda m, n: 1. * ~((np.abs(m[:, 0]) < 4.8) & (((up(m) > -9.9) & (m[:, 2] > 3)) | ((up(m) > -15.5) & (np.linalg.norm((m - [0, EYES[1] - 10, 5.5]) / [4.6, 5.0, 5.6], axis=1) < 1.12)))), lit=1.45)
+    fur("hair", "hair", 34000, lambda v: np.interp(up(v), [-15, -6, 6], [4.5, 7.5, 10.5]), fall=.9, comb=lambda v: side(v, .10, -.98, -.10), curl=.75, clump=1.2, tangle=.24, gather=.5, thick=.026, lit=1.45, keep=lambda m, n: ((up(m) < 7) & (n[:, 1] > -.6)) * 1.)
+    fur("moustache", "moustache", 17000, lambda v: np.interp(x(v), [0, 1.2, 3, 7], [1.2, 1.9, 3.9, 3.0]), fall=.80, comb=lambda v: side(v, .84, np.interp(x(v), [0, 3, 5, 7], [-.62, -.55, -.42, .05]), np.interp(x(v), [0, 2.5, 4], [.35, .15, -.05])), curl=.35, clump=.75, tangle=.30, gather=.42, thick=.021, keep=lambda m, n: ((n[:, 2] > .25) | (np.abs(m[:, 0]) > 5)) * 1.)  # none behind the lip
     fur("brows", "brows", 4600, 1.35, fall=.80, comb=lambda v: side(v, .90, np.interp(x(v), [1.5, 4, 6.5], [.30, .02, -.50]), .10), clump=.4, tangle=.38, gather=.12, thick=.017, keep=lambda m, n: (n[:, 2] > 0) * 1.)
     nap = dict(fall=.7, thick=.010, clump=.45, tangle=.9, gather=.1)  # the nap of the wool, which catches light at the edge of him
     fur("woolcoat", "coat", 90000, .20, **nap)
