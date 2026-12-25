@@ -1,6 +1,7 @@
 # The sound of the second film, "Who is riding?", made from nothing: a caper for plucked strings, double bass, brushes and palmas at 100 beats a minute. It hides the Catalan carol "Fum, fum, fum" until the rider leaves the ground.
 #   uv run --with numpy,scipy,numba,pillow tools/score2.py              -> work/film/score.wav (48 kHz stereo, -14 LUFS, true peak under -1 dB), score.png (spectrogram, loudness)
 #   ... tools/score2.py interview=32 out=score-32                       another length for one shot, another file name
+#   ... tools/score2.py with=metro out=score-metro                      also a shot that is still `off` in the table
 #   ... tools/score2.py video                                           also work/film/<out>-scratch.mp4: a coloured card for each shot, on the beat, under this sound
 #   ... tools/score2.py tracks                                          also prints how loud each track is in each shot
 #   ... tools/score2.py stems                                           also music, city and voices apart
@@ -13,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from score2_band import *
 import score2_city as C
 ROOT = C.ROOT; OUT = os.path.join(ROOT, 'work', 'film'); LINES = os.path.join(ROOT, 'work', 'film2'); VOX = os.path.join(LINES, 'voices'); os.makedirs(OUT, exist_ok=True); os.makedirs(VOX, exist_ok=True)
-CUT = json.load(open(os.path.join(ROOT, 'tools', 'score2.cut.json'))); ARG = dict(a.split('=') for a in sys.argv[1:] if '=' in a); NAME = ARG.get('out', 'score'); B = CUT['beat']; SHOTS = CUT['shots']; q = 0
+CUT = json.load(open(os.path.join(ROOT, 'tools', 'score2.cut.json'))); ARG = dict(a.split('=') for a in sys.argv[1:] if '=' in a); NAME = ARG.get('out', 'score'); B = CUT['beat']; SHOTS = [s for s in CUT['shots'] if not s.get('off') or s['id'] in ARG.get('with', '').split(',')]; q = 0
 for s in SHOTS: s['beats'] = int(ARG.get(s['id'], s['beats'])); s['at'] = q; q += s['beats']
 BEATS = q; LEN = BEATS * B; N = int(round(LEN * SR)); SH = {s['id']: s for s in SHOTS}; L = lambda i: SH[i]['beats']
 def cue(i, k): c = SH[i]['cues'][k]; return min(c, L(i) - .5) if c >= 0 else max(0, L(i) + c)
@@ -173,6 +174,24 @@ tpt(i, land - .5, [(0, 76, .22, .9), (.25, 80, .22, .9), (.5, 81, .8, 1)], 1.0);
 AIR.put(C.wind(n * B, lambda u: .34 + .25 * np.sin(6.3 * u) ** 2, .3), T(i), .75); [AIR.put(C.wings(d, 7, .7), T(i, q), 1.0, p) for q, d, p in ((.1, .5, 0), (1.3, .4, -.2), (2.9, 1.1, 0), (4.6, .4, .1), (5.6, .6, .1), (8.2, .5, 0))]; [AIR.put(C.whoosh(.42, .9)[::s], T(i, towers + q), 1.0) for q, s in ((-.1, 1), (.45, -1))]; FAR.put(tower(64, .5), T(i, towers), .5, -.5)
 AIR.put(C.babble(2 * B, 10, bright=1500), T(i, eyes + 1), .35); AIR.put(C.snatch(1), T(i, churro), 1.4, .15); ST.put(C.clip('near-ca-02')[:int(.42 * SR)] * (1 - ease((sec(.42) - .36) / .06)), T(i, churro + .35), .9, -.3); AIR.put(C.modal(1, ((1180, 1, .5), (2290, .6, .4), (3870, .4, .25)), .7, .4, 3000), T(i, land), .06); AIR.put(C.coo(.8), T(i, land + .3), .7)
 
+# ---------- 12b. the metro: the beat goes down the steps and under the ground; rails take over; then the doors shut it off
+if 'metro' in SH:
+    i = 'metro'; n = L(i); tap_, train, doors, ride, beeps, close = (cue(i, k) for k in ('tap', 'train', 'doors', 'ride', 'beeps', 'close')); d = lambda a, b: (b - a) * B
+    under = lambda x, f=420: shape(x, both(hp(30), lp(f)))  # what the ceiling lets through
+    hit(i, 0, 45, .9); [bass(i, k * .5, m, .4, .85) for k, m in enumerate((45, 43, 41, 40))]; [pz(i, k * .5 + .25, m, .6) for k, m in enumerate((69, 67, 65, 64))]; beat(i, 0, tap_, .6, .5); ST.put(C.steps(d(0, tap_), 5.2, .9), T(i, 0), 1.2)
+    for k in range(int((close - tap_) * 2)):  # the same drum, one storey up: dull, and slowly farther
+        b = tap_ + k / 2; FAR.put(under(np.stack([kick(.7)] * 2) if kick(.7).ndim == 1 else kick(.7), 260), T(i, b), (.9 if k % 2 == 0 else .5) * (1 - .5 * k / 18)); k % 2 and FAR.put(under(np.stack([tap(.6)] * 2) if tap(.6).ndim == 1 else tap(.6), 700), T(i, b), .5)
+    AIR.put(C.beep(), T(i, tap_, 0), 1.4, .15); ST.put(C.whoosh(.35, .5), T(i, tap_ + .5), .9); ST.put(C.plank(.5, 150), T(i, tap_ + 1), .6); AIR.put(C.babble(d(tap_, ride), 9, bright=1200), T(i, tap_), .30)
+    [bow(i, train, m, 3, .5, attack=1.1, release=.25, tremolo=9.0) for m in (45, 52, 57, 60)]; [pz(i, train + q, m, .7) for q, m in ((0, 57), (.5, 60), (1, 64), (1.5, 68), (2, 69), (2.5, 72))]
+    x = np.arange(C.samples(d(train, n))) / SR; near = np.where(x < d(train, doors), ease(x / d(train, doors)) ** 2 * (1 - .75 * ease((x - d(train, doors) + .5) / .5)), .25 + .75 * ease((x - d(train, ride)) / .5)); near *= 1 - ease((x - d(train, close)) / d(close, n)) * .6
+    AIR.put(shape(C.wide(len(x)), both(hp(30), lp(170))) * near, T(i, train), 1.5); AIR.put(shape(C.wide(len(x)), both(hp(500), lp(2600))) * near ** 2 * (x < d(train, doors) + .3), T(i, train), .22)
+    AIR.put(C.whoosh(1.1, 1), T(i, doors - 2), 1.1); AIR.put(C.whoosh(.4, .8)[::-1] if C.whoosh(.4, .8).ndim == 1 else C.whoosh(.4, .8)[:, ::-1], T(i, doors, 0), 1); ST.put(C.plank(.7, 120), T(i, doors, 0), .8); hit(i, doors, 33, .7); ST.put(C.steps(.5, 4, .7), T(i, doors + .4), .8)
+    for b in np.arange(ride, close + .01, 1):  # the joints of the rails, two axles at a time
+        for q, v in ((0, .9), (.25, .7), (.5, .35), (.75, .3)): AIR.put(C.thud(v, 62), T(i, b + q), .55 * v); DRM.put(tap(.3), T(i, b + q), .4 * v)
+        bass(i, b, 33, .4, .7); bass(i, b + .5, 36 if b % 2 else 40, .3, .5)
+    [pz(i, ride + q, m, .5) for q, m in ((.5, 69), (1, 72), (1.5, 71))]; cel(i, ride + 1.5, 81, .4)  # she looks up at his face
+    [AIR.put(C.beep(), T(i, beeps + k / 3, 0), 1.1, -.1) for k in range(3)]; AIR.put(C.whoosh(.35, .7), T(i, close, 0), .9); ST.put(C.plank(.9, 100), T(i, n - .25, 0), 1.2)
+
 # ---------- 13. the interview: no music. A clock, a machine behind glass, paper, a biscuit
 i = 'interview'; n = L(i); stp = cue(i, 'stamp'); bite = cue(i, 'bite')
 for k in range(n): GL.put(C.tick(k % 2), T(i, k, 0), 7 if k < stp else 3, -.45); AIR.put(C.tick(k % 2), T(i, k, 0), 6 if k < stp else 2.5, -.45)
@@ -263,12 +282,13 @@ send = lambda **g: sum(TRACK[k] * v for k, v in g.items()); dry = sum(TRACK.valu
 near = send(violins=.34, cellos=.3, pizz=.26, pizzlow=.2, bass=.05, trumpet=.24, open=.2, celesta=.3, harp=.3, palmas=.28, drums=.11, sleigh=.2); back = send(violins=.10, horns=.55, open=.3, bells=.4, cymbals=.2)
 G16 = SH['moon']['at'] * B; big = ease((clock - G16 + .05) / .05); music = dry + ring(near, HALL) + ring(back, STAGE) + ring(send(violins=.15, horns=.2, bells=.35, celesta=.2, sleigh=.12) * big, SKY)
 city = AIR.b + ring(ST.b, STREETS) * .8 + ring(SQ.b, SQUARE) * .8 + ring(GL.b, GLASS) * .5 + ring(FAR.b, SKY) * .9 + FAR.b * .25
-TOWN = {'sea': -20, 'sagrada': -26, 'batllo': -25, 'glories': -27, 'guell': -26, 'spire': -23, 'fall': -15.5, 'rambla': -19.5, 'arc': -19, 'macba': -20, 'look': -22, 'pigeon': -20, 'interview': -31, 'carmel': -27, 'ramp': -19, 'moon': -25, 'bonnadal': -23}; k, g = [], []  # how loud the city is in each shot
+TOWN = {'sea': -20, 'sagrada': -26, 'batllo': -25, 'glories': -27, 'guell': -26, 'spire': -23, 'fall': -15.5, 'rambla': -19.5, 'arc': -19, 'macba': -20, 'look': -22, 'pigeon': -20, 'metro': -19.5, 'interview': -31, 'carmel': -27, 'ramp': -19, 'moon': -25, 'bonnadal': -23}; k, g = [], []  # how loud the city is in each shot
 for s in SHOTS: e = power(city[:, int(s['at'] * B * SR):int((s['at'] + s['beats']) * B * SR)]); v = TOWN[s['id']] + .69 - 10 * np.log10((np.median(e) if s['id'] == 'interview' else e.mean()) + 1e-12); k += [s['at'] * B + .01, (s['at'] + s['beats']) * B - .01]; g += [v, v]
 city *= db(np.interp(clock, k, g))
 i0, i1 = T('interview'), T('interview') + L('interview') * B; shut = 1 - gate(i0 + .10, T('interview', stp) - .06, .10, .05); music *= shut  # the band stops dead at the office door
 h0 = T('ramp', hush, 0); h1 = G16; still = 1 - .9992 * gate(h0 + .035, h1 - .004, .035, .004); music *= still; city *= still; air = gate(h0 + .1, h1 - .01, .1, .01) * .0022 * shape(hiss(len(clock)), lp(900)); city += air  # one beat of nothing
 s0, s1 = T('fall', stop, 0), T('fall', click, 0); music *= 1 - .97 * gate(s0 + .04, s1 + .5 * B - .02, .04, .02); f0, f1 = T('look', fz, 0), T('look', wink, 0); quiet = 1 - .96 * gate(f0 + .05, f1 - .01, .05, .01); music *= quiet; city *= 1 - .8 * (1 - quiet) / .96
+if 'metro' in SH: k = gate(T('metro', tap_, 0), T('metro', train, 0) + .1, .5, .3) * .8; music = music * (1 - k) + shape(music, lp(420, 1)) * 1.3 * k  # heard from below the street
 p0 = T('pigeon', plop, 0); music *= 1 - .92 * gate(p0 - .16, p0 + .2, .06, .05)
 a0, a1 = T('macba', slow, 0), T('macba', land, 0); k = gate(a0 + .03, a1 - .02, .03, .02); music = music * (1 - k) + shape(music, lp(900, 1)) * 1.25 * k; e0 = T('pigeon', eyes, 0); k = gate(e0 + .02, e0 + 2 * B - .02, .02, .02) * .75; music = music * (1 - k) + shape(music, both(hp(220), lp(1500))) * 1.2 * k
 
@@ -280,7 +300,7 @@ for p in PLACE:
     if long > m + .1: print('%s lasts %.2f s; its place is %.2f s' % (p['id'], long, m))
 talk = talk + ring(echo.b, STREETS) * .35 + ring(inside.b, GLASS) * .22
 speech = lambda w: np.exp(-np.clip(np.abs(np.log2(w / 1500)) - 1.2, 0, 9) ** 2 / .4); room_for = lambda x, wide_, mid: (x - shape(x, speech) * (1 - db(mid * dip))) * db(wide_ * dip); music = room_for(music, -4.0, -6); city = room_for(city, -2.0, -4) * db(-deep); music = music * db(-deep)
-ARC = {'sea': 0, 'sagrada': 1, 'batllo': 1.5, 'glories': 1.5, 'guell': 1.8, 'spire': 1.3, 'fall': .5, 'rambla': 1.2, 'arc': 0, 'macba': .8, 'look': 0, 'pigeon': 1.5, 'interview': 0, 'carmel': 1.2, 'ramp': -.6, 'moon': -2.2, 'bonnadal': 1}; k = [q for s in SHOTS for q in (s['at'] * B + .02, (s['at'] + s['beats']) * B - .05)]; arc = db(np.interp(clock, k, [ARC[s['id']] for s in SHOTS for _ in (0, 1)]))
+ARC = {'sea': 0, 'sagrada': 1, 'batllo': 1.5, 'glories': 1.5, 'guell': 1.8, 'spire': 1.3, 'fall': .5, 'rambla': 1.2, 'arc': 0, 'macba': .8, 'look': 0, 'pigeon': 1.5, 'metro': 1.2, 'interview': 0, 'carmel': 1.2, 'ramp': -.6, 'moon': -2.2, 'bonnadal': 1}; k = [q for s in SHOTS for q in (s['at'] * B + .02, (s['at'] + s['beats']) * B - .05)]; arc = db(np.interp(clock, k, [ARC[s['id']] for s in SHOTS for _ in (0, 1)]))
 tone = lambda w: (1 + .12 / (1 + (5000 / w) ** 2)) * (1 - .14 * np.exp(-(np.log2(w / 300) / .8) ** 2)); t = np.arange(N) / SR; last_ = (1 - ease((t - (LEN - 1.1)) / 1.05)) * ease(t / .012)
 stems = {'music': shape(shape(music * arc, hp(30, 2))[:, :N], tone) * last_, 'city': shape(shape(city, hp(38, 2))[:, :N], tone) * last_, 'voices': talk[:, :N] * last_}
 def save(x, p):

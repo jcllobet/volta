@@ -23,7 +23,7 @@ export default {
   words: [{ t: SPLAT + .04, len: .79, kind: 'points', text: '+250', at: [.66, .34] }, { t: LAND + .06, len: .6, kind: 'combo', text: 'COLOM SOBRE COLOM', at: [.62, .17], hold: 1 }],
   cam: { sea: 1, f: 0, close: .06, hand: .3, bank: .8, keys: [{ t: 0, on: 'lead', p: [.22, .36, -1.02], look: [-.25, .14, 5], mm: 24 }, { t: 1.2, on: 'lead', p: [-.1, .27, -.92], look: [0, .1, 5], mm: 24 }] },
   cuts: [
-    { t: 2 * B, from: 10, cam: { sea: 1, f: 0, close: .06, hand: .4, bank: 1.1, keys: [{ t: 0, on: 'lead', p: [.3, .22, -1.0], look: [-.1, .35, 5], mm: 18 }, { t: .6, on: 'lead', p: [-.2, .16, -.85], look: [.1, .45, 5], mm: 18 }] } },
+    { t: 2 * B, from: 10, cam: { sea: 1, f: 0, close: .06, hand: .4, bank: 1.1, keys: [{ t: 0, on: 'lead', p: [.3, .22, -1.0], look: [-.1, .95, 5], mm: 18 }, { t: .6, on: 'lead', p: [-.2, .16, -.85], look: [.1, 1.3, 5], mm: 18 }] } },
     { t: 3 * B, from: 20, cam: { f: 0, close: .012, hand: .5, bank: .9, keys: [{ t: 0, on: 'bars', p: [0, .05, .02], look: [0, .02, 3], mm: 17 }, { t: 1.2, on: 'bars', p: [0, .05, .02], look: [0, .04, 3], mm: 17 }] } },
     { t: 5 * B, from: 21.2, cam: { f: 2.8, fine: 2, close: .05, hand: .6, keys: [{ t: 0, p: up(30.5, 1.15, 1.42), look: up(32.3, .02, 1.56), mm: 33 }, { t: .6, p: up(30.4, 1.15, 1.42), look: up(32.5, .1, 1.66), mm: 33 }] } },
     { t: 6 * B, from: 30, cam: { f: 0, close: .05, hand: .3, keys: [{ t: 0, on: 'lead', p: [.62, .95, -.50], look: [.30, -4, 3.7], mm: 28 }, { t: .6, on: 'lead', p: [.50, .85, -.35], look: [.20, -4, 3.0], mm: 30 }] } },
