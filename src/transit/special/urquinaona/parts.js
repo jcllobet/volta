@@ -23,8 +23,8 @@ export function rail(B, x, line, { side = 1, wall = true, up = 1.0, low = .72, r
 }
 
 /** A moving stair 1 m wide in the clear: from the origin at its middle, climbing towards -z, with its glass and black hand rails. number: painted on its end. Its steps are in `moving` (one bag of steps that slides along the slope). */
-export function escalator(B, M, rise, at, number = '') {
-  const run = rise / Math.tan(Math.PI / 6), A = 1.0, Z = A + run + A, top = z => z < A ? 0 : z > A + run ? rise : (z - A) * Math.tan(Math.PI / 6);
+export function escalator(B, M, rise, at, number = '', A = 1.0) {
+  const run = rise / Math.tan(Math.PI / 6), Z = A + run + A, top = z => z < A ? 0 : z > A + run ? rise : (z - A) * Math.tan(Math.PI / 6);
   const soft = (z, h) => { let s = 0; for (let i = -4; i <= 4; i++) s += top(z + i * .14); return s / 9 + h; };
   const zs = range(-.35, Z + .36, .19); zs.push(Z + .35);
   for (const s of [1, -1]) { const x0 = s * .50, x1 = s * .60, x2 = s * .74; const line = h => zs.map(z => soft(z, h));
@@ -43,7 +43,7 @@ export function escalator(B, M, rise, at, number = '') {
 /** A wall from a to b ([x, z]), y0 to y1, of upright panels w wide. look: letters that come again and again: w white, y yellow, d dark; joints dark. */
 export function panelled(B, a, b, y0, y1, to, look = 'w', w = .62, { joint = 0x2a2826, foot = true, gl = .62 } = {}) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / w)), P = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], N = [to[0], 0, to[1]];
-  for (let i = 0; i < n; i++) { const p = P(i / n), q = P((i + 1) / n), c = look[i % look.length], o = { gl, seed: i * 31 + look.length, c: c === 'y' ? 0xf2bd0e : c === 'Y' ? 0xe9c42a : c === 'd' ? 0x232225 : i % 3 ? 0xdedbd3 : 0xd8d5cc }; B.quad([[p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]]], N, o); const e = .0075 / (L / n), r = P((i + e) / n), l = P((i - e) / n), f = (v, k) => [v[0] + to[0] * .003, k, v[1] + to[1] * .003]; if (i) B.quad([f(l, y0), f(r, y0), f(r, y1), f(l, y1)], N, { c: joint, gl: .3 }); }
+  for (let i = 0; i < n; i++) { const p = P(i / n), q = P((i + 1) / n), c = look[i % look.length], o = { gl, seed: i * 31 + look.length, c: c === 'y' ? 0xeec218 : c === 'Y' ? 0xe9c42a : c === 'd' ? 0x232225 : i % 3 ? 0xdedbd3 : 0xd8d5cc }; B.quad([[p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]]], N, o); const e = .0075 / (L / n), r = P((i + e) / n), l = P((i - e) / n), f = (v, k) => [v[0] + to[0] * .003, k, v[1] + to[1] * .003]; if (i) B.quad([f(l, y0), f(r, y0), f(r, y1), f(l, y1)], N, { c: joint, gl: .3 }); }
   if (foot) B.quad([[a[0] + to[0] * .012, y0, a[1] + to[1] * .012], [b[0] + to[0] * .012, y0, b[1] + to[1] * .012], [b[0] + to[0] * .012, y0 + .10, b[1] + to[1] * .012], [a[0] + to[0] * .012, y0 + .10, a[1] + to[1] * .012]], N, { ...DULL, c: 0x817e78 });
 }
 /** A plain face from a to b. */
@@ -60,18 +60,18 @@ export const glow = (a, b, power = 2, color = [1, .925, .83], o = {}) => ({ a, b
 
 /** A way through the gates: cabinet i of a row along x, people pass along z; it stands from z 0 to 1.9 and one comes in from +z. sign: what its face shows, 'go' or 'stop' or nothing. */
 export function cabinet(B, at, x, sign, sign2, number = '') {
-  const w = .14, h = .98, S = { c: 0xa7a59f, gl: .76, k: K.STEEL }, o = (p, q, s) => B.box(p, q, { ...S, seed: x * 9 }, s);
+  const w = .14, h = .98, S = { c: 0x8f8a83, gl: .78, k: K.STEEL }, o = (p, q, s) => B.box(p, q, { ...S, seed: x * 9 }, s);
   o([x - w, .04, 0], [x + w, h, 1.90], 'y-'); B.box([x - w + .02, 0, .03], [x + w - .02, .04, 1.87], BLACK, 'y-y+'); for (const [z0, z1, f] of [[.52, .72, 1], [1.38, 1.18, -1]]) { const a = [x - w, h, z0], b = [x + w, h, z0], c = [x + w, h + .13, z1], d = [x - w, h + .13, z1]; B.quad([a, b, c, d], [0, 1, -f], { c: 0xe0ded8, gl: .6 }); B.quad([[x - w * .5, h + .045, z0 + (z1 - z0) * .34], [x + w * .8, h + .045, z0 + (z1 - z0) * .34], [x + w * .8, h + .095, z0 + (z1 - z0) * .72], [x - w * .5, h + .095, z0 + (z1 - z0) * .72]].map(p => [p[0], p[1] + .006, p[2]]), [0, 1, -f], { c: 0x23262a, gl: .8 }); for (const e of [-1, 1]) B.quad([[x + e * w, h, z0], [x + e * w, h + .13, z1], [x + e * w, h + .13, .95], [x + e * w, h, .95]], [e, 0, 0], S); } B.quad([[x - w, h + .13, .72], [x + w, h + .13, .72], [x + w, h + .13, 1.18], [x - w, h + .13, 1.18]], [0, 1, 0], S);
   for (const e of [-1, 1]) for (const [y, zs] of [[.80, [.25, 1.0, 1.25, 1.5]], [.52, [.95, 1.2, 1.45]], [.48, [.25]]]) for (const z of zs) B.quad([[x + e * (w + .002), y, z - .07], [x + e * (w + .002), y, z + .07], [x + e * (w + .002), y + .022, z + .07], [x + e * (w + .002), y + .022, z - .07]], [e, 0, 0], BLACK);
   for (const [z, f, s] of [[-.003, -1, sign], [1.903, 1, sign2]]) if (s) board(B, at, s, [x, .72, z], .15, .15, [0, 0, f], [-f, 0, 0], { z: 55 }); B.box([x - .075, h - .06, -.012], [x + .075, h - .025, .0], { c: 0xe08a1a }, 'z+');
 }
 /** The panes over the gates: glass, for a bag of its own that is drawn last. */
 export function panes(G, x, open = .0) { const o = { c: 0xb9c6c4, gl: .95, y: 62 }; for (const e of [-1, 1]) G.quad([[x + e * .10, 1.08, .72], [x + e * .10, 1.08, 1.2], [x + e * .10, 1.78, 1.2], [x + e * .10, 1.78, .72]], [e, 0, 0], o); G.quad([[x + .102, 1.56, .72], [x + .102, 1.56, 1.2], [x + .102, 1.78, 1.2], [x + .102, 1.78, .72]], [1, 0, 0], { ...o, c: 0xe6ecea, y: 175 }); }
-export const posts = (B, x) => { for (const z of [.72, 1.2]) for (const e of [-1, 1]) B.box([x + e * .10 - .012, 1.05, z - .012], [x + e * .10 + .012, 1.80, z + .012], { ...STEEL, c: 0x8b8a86 }); };
+export const posts = (B, x) => { for (const z of [.72, 1.2]) for (const e of [-1, 1]) B.box([x + e * .10 - .012, 1.05, z - .012], [x + e * .10 + .012, 1.80, z + .012], { c: 0x2b2a2a, gl: .6 }); };
 
 /** A red ticket machine against a wall at z = 0, facing +z, its middle at x. */
 export function machine(B, at, x, d = .72, tall = 1) {
-  const w = .43, red = { c: 0xc0121f, gl: .72 }, wh = { c: 0xe9e6e0, gl: .6 }, top = 1.86 * tall, pro = [[0, .0], [d, .0], [d, .92], [d - .22, top], [0, top]]; for (const e of [-1, 1]) B.shape(pro.map(([z, y]) => [z, y]), [], (z, y) => [x + e * w, y, z], [e, 0, 0], e < 0 ? wh : wh);
+  const w = .43, red = { c: 0xc0121f, gl: .72 }, wh = { c: 0xf6f3ec, gl: .6 }, top = 1.86 * tall, pro = [[0, .0], [d, .0], [d, .92], [d - .22, top], [0, top]]; for (const e of [-1, 1]) B.shape(pro.map(([z, y]) => [z, y]), [], (z, y) => [x + e * w, y, z], [e, 0, 0], e < 0 ? wh : wh);
   B.quad([[x - w, .10, d], [x + w, .10, d], [x + w, .92, d], [x - w, .92, d]], [0, 0, 1], red); const r = at.machine; B.quad([[x - w, .92, d], [x + w, .92, d], [x + w, top, d - .22], [x - w, top, d - .22]], [0, .2, 1], { k: K.SIGN, gl: .7 }, [[r[0], r[1] + (r[3] - r[1]) * .40], [r[2], r[1] + (r[3] - r[1]) * .40], [r[2], r[3]], [r[0], r[3]]]); B.quad([[x - w + .1, .52, d + .002], [x + w - .1, .52, d + .002], [x + w - .1, .68, d + .002], [x - w + .1, .68, d + .002]], [0, 0, 1], BLACK); B.box([x - w - .01, 0, 0], [x + w + .01, .10, d + .02], { c: 0x9d0d17, gl: .5 }, 'y-'); B.quad([[x - w, top, 0], [x + w, top, 0], [x + w, top, d - .22], [x - w, top, d - .22]], [0, 1, 0], red);
   for (const e of [-1, 1]) { const [u0, v0, u1, v1] = at['tmb-side']; B.quad([[x + e * (w + .003), .40, e > 0 ? d - .06 : .06], [x + e * (w + .003), .40, e > 0 ? .06 : d - .06], [x + e * (w + .003), 1.0, e > 0 ? .06 : d - .06], [x + e * (w + .003), 1.0, e > 0 ? d - .06 : .06]], [e, 0, 0], { k: K.SIGN, gl: .6 }, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); }
 }
@@ -79,5 +79,5 @@ export function machine(B, at, x, d = .72, tall = 1) {
 export const floor = (B, x0, z0, x1, z1, y, o) => B.quad([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], [0, 1, 0], o, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
 export const ceiling = (B, x0, z0, x1, z1, y, o) => B.quad([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], [0, -1, 0], o, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
 /** The guiding strip for the blind, from a to b. */
-export const guide = (B, [ax, az], [bx, bz], y, c = 0x9c988f, w = .34) => { const L = Math.hypot(bx - ax, bz - az), d = [(bx - ax) / L, (bz - az) / L], n = [-d[1] * w / 2, d[0] * w / 2]; B.quad([[ax - n[0], y + .004, az - n[1]], [ax + n[0], y + .004, az + n[1]], [bx + n[0], y + .004, bz + n[1]], [bx - n[0], y + .004, bz - n[1]]], [0, 1, 0], { k: K.RUBBER, c, gl: .55 }, [[0, 0], [w, 0], [w, L], [0, L]]); };
+export const guide = (B, [ax, az], [bx, bz], y, c = 0x8e867c, w = .34) => { const L = Math.hypot(bx - ax, bz - az), d = [(bx - ax) / L, (bz - az) / L], n = [-d[1] * w / 2, d[0] * w / 2]; B.quad([[ax - n[0], y + .004, az - n[1]], [ax + n[0], y + .004, az + n[1]], [bx + n[0], y + .004, bz + n[1]], [bx - n[0], y + .004, bz - n[1]]], [0, 1, 0], { k: K.RUBBER, c, gl: .55, z: c === 0x8e867c ? 23 : 0 }, [[0, 0], [w, 0], [w, L], [0, L]]); };
 export { range };
