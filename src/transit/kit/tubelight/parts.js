@@ -47,7 +47,7 @@ export function panelled(B, a, b, y0, y1, to, look = 'w', w = .62, { joint = 0x2
   B.corner(a, b, y0, y1, to, .5); if (foot) B.quad([[a[0] + to[0] * .012, y0, a[1] + to[1] * .012], [b[0] + to[0] * .012, y0, b[1] + to[1] * .012], [b[0] + to[0] * .012, y0 + .10, b[1] + to[1] * .012], [a[0] + to[0] * .012, y0 + .10, a[1] + to[1] * .012]], N, { ...DULL, c: 0x817e78 });
 }
 /** A plain face from a to b. */
-export const face = (B, a, b, y0, y1, to, o, len = Math.hypot(b[0] - a[0], b[1] - a[1])) => { if (y1 - y0 > 1.8) B.corner(a, b, y0, y1, to, .5); B.quad([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]], [to[0], 0, to[1]], o, [[0, y0], [len, y0], [len, y1], [0, y1]]); };
+export const face = (B, a, b, y0, y1, to, o, len = Math.hypot(b[0] - a[0], b[1] - a[1])) => { if (y1 - y0 > 1.8) B.corner(a, b, y0, y1, to, .32); B.quad([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]], [to[0], 0, to[1]], o, [[0, y0], [len, y0], [len, y1], [0, y1]]); };
 
 /** A row of tubes from a to b ([x, y, z]) under a steel tray. */
 export function tubes(B, a, b, { tray = 0x6b6964, wide = .16, y = 190, c = 0xfffcf2 } = {}) {
