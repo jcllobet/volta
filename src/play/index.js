@@ -1,5 +1,5 @@
 // The game on top of the ride: tricks, points, runs, challenges, the law, the meter and the first lesson. src/main.js makes one Play and calls step() and frame().
-import { Tricks } from './tricks.js'; import { Course } from './course.js'; import { Score } from './score.js'; import { Fx } from './fx.js'; import { Keys } from './keys.js'; import { Hud } from './hud.js'; import { Day, DAY } from './day.js'; import { poser, Own } from './poses.js';
+import { Tricks } from './tricks.js'; import { Course } from './course.js'; import { Score } from './score.js'; import { Fx } from './fx.js'; import { Keys } from './keys.js'; import { Hud } from './hud.js'; import { Cards } from './cards.js'; import { Day, DAY } from './day.js'; import { poser, Own } from './poses.js';
 import { REST } from './fare.js'; import { on, emit } from './bus.js'; import { Deeds } from './deeds.js'; import { Heat } from './heat.js'; import { Gaps } from './gaps.js'; import { Runs, RUNS } from './runs.js'; import { Dares, DARES } from './dares.js'; import { Lesson } from './lesson.js'; import { HATS, wear } from './hats.js'; import { GAPS } from './spots.js'; import { num } from './hud.js'; import { LIVERIES } from '../jobs.js'; import { SHORE } from '../life.js';
 // colours won with dares; the ids are kept in people's saved games
 for (const [id, name, body, trim, dare] of [['pigeon', 'Pigeon grey', 0x6f7d8c, 0x3f7f6a, 'pigeons'], ['saffron', 'Saffron', 0xe0a11b, 0x9c2b1e, 'paella'], ['modernista', 'Modernista', 0x1f6f78, 0xd9c08a, 'block'], ['sardana', 'Sardana', 0xf1ead8, 0xb3121d, 'long']]) if (!LIVERIES.some(l => l.id === id)) LIVERIES.push({ id, name, body, trim, why: 'Dare: ' + DARES.find(d => d.id === dare).name, got: s => !!s.play?.done?.includes(dare) });
@@ -8,7 +8,7 @@ export class Play {
   /** o: scene ui bike streets props traffic life game sound sky camera I K touch, and mode() act(name) pause() from src/main.js */
   constructor(o) {
     Object.assign(this, o); const S = this.ui.saved; this.saved = S.play ||= { points: 0, gaps: [], runs: {}, done: [], best: 0 }; this.quiet = matchMedia('(prefers-reduced-motion: reduce)').matches; this.cost = 0; this.time = 0;
-    this.hud = new Hud(this.ui.root); this.score = new Score(); this.score.total = this.saved.points; this.day = new Day(this.sky, S); this.fx = new Fx(this.scene, this.streets); this.course = new Course(this); this.course.build();
+    this.hud = new Hud(this.ui.root); this.cards = new Cards(this.ui.root); this.score = new Score(); this.score.total = this.saved.points; this.day = new Day(this.sky, S); this.fx = new Fx(this.scene, this.streets); this.course = new Course(this); this.course.build();
     this.keys = new Keys({ riding: () => this.mode() === 'ride', act: k => this.press(k), pause: () => this.pause(), K: this.K, touch: this.touch, down: k => this.tricks.taps.add(k), look: (x, y) => { this.I.looking = !!(x || y); if (x || y) { this.bike.look += x * -.05; this.bike.camPitch = Math.max(-1, Math.min(1.1, this.bike.camPitch - y * .03)); } } });
     this.tricks = new Tricks({ B: this.bike, streets: this.streets, course: this.course, traffic: this.traffic, score: this.score, held: this.keys.held, fx: this.fx, calm: this.quiet }); this.tricks.shake = v => { if (!this.quiet) this.tricks.jar = Math.min(1, v / 7); this.keys.rumble(.5, .3, 90); }; this.tricks.bang = (why, v) => { this.sound.event('bump', 6 + v); this.keys.rumble(1, 1, 260); if (!this.quiet) this.tricks.jar = 1; };
     if (this.bike.hero) this.bike.hero.trick = poser(this.tricks, this.bike); this.own = new Own(this.tricks, this.bike);
@@ -55,7 +55,7 @@ export class Play {
     const t0 = performance.now(), mode = this.mode(), riding = mode === 'ride', P = this.bike.pos; this.time += dt; if (riding || mode === 'docked') this.day.update(dt); if (riding) { this.course.update(dt, P.x, P.z); this.rides?.(dt, clock); } this.fx.update(dt); this.cost = this.cost * .97 + (performance.now() - t0) * .03;
   }
   /** Once a picture: what is written on the screen. */
-  frame(dt, seen) {
+  frame(dt, seen) { this.cards.update(dt);
     const t0 = performance.now(), H = this.hud, S = this.score, T = this.tricks; H.riding(seen); if (seen) { H.points(S, dt); H.chain(S); H.balance(['wheelie', 'stoppie', 'grind', 'castell'].includes(T.mode), T.bal, T.mode === 'wheelie' || T.mode === 'stoppie'); this.slow = (this.slow || 0) + dt; if (this.slow > .1) { this.slow = 0; H.hire(this.minutes, this.game.trip.fines || 0, this.day.text); this.write?.(); } } this.costHud = (this.costHud || 0) * .97 + (performance.now() - t0) * .03;
   }
 }
