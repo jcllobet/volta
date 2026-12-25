@@ -19,7 +19,7 @@ export class Walk {
     const F = this.foot, B = this.bike, G = this.game, W = (o, n, f) => { const was = o[n].bind(o); o[n] = (...a) => f(was, ...a); };
     W(F, 'update', (was, dt, I) => this.update(was, dt, I)); W(F, 'watch', (was, c, dt, I) => this.watch(was, c, dt, I)); W(F, 'key', (was, k) => this.key(was, k)); W(F, 'hint', was => was() || this.word());
     W(F, 'carry', was => { const y = F.yaw; was(); this.head += F.yaw - y; }); W(F, 'step', (was, half) => F.away ? was(half) : this.tread(half)); W(F, 'back', was => { was(); this.end(); }); W(F, 'leave', (was, how) => { const ok = was(how); if (ok) this.mark(); return ok; });
-    W(B, 'place', (was, x, z, yaw) => this.free && !this.calling ? this.stand(x, z, yaw) : was(x, z, yaw)); // the map sets a walker down as a walker
+    W(B, 'place', (was, x, z, yaw) => (this.free || F.away) && !this.calling ? this.stand(x, z, yaw) : was(x, z, yaw)); // the map sets a walker down as a walker
     for (const [o, n] of [[G, 'start'], [this.play.runs, 'start'], [this.play.lesson, 'start']]) W(o, n, (was, ...a) => { if (this.free) this.ride(true); return was(...a); }); // these need the bike under her
   }
 
@@ -37,7 +37,7 @@ export class Walk {
   turn() { this.go(bird.on ? this.home : 'pigeon'); }
   mark() { this.pigeon.swap.mark(this.way); }
   /** Down at a place inside the city in whatever way she is about: a walker on that very spot, a bike and a bird's bike on the street beside it. g: the street nearest to it, if there is one. */
-  async land(x, z, yaw, g) { this.spawner?.hide(); const far = Math.hypot(x - this.bike.pos.x, z - this.bike.pos.z) > 150; if (!this.free) return this.A.land(g?.x ?? x, g?.z ?? z, yaw * 180 / Math.PI); const there = this.A.to(x, z, yaw); if (far) this.glide(0); /* no flight through the houses between */ await there; if (this.free) this.stand(x, z, yaw); }
+  async land(x, z, yaw, g) { this.spawner?.hide(); const far = Math.hypot(x - this.bike.pos.x, z - this.bike.pos.z) > 150; if (!this.free && !this.foot.away) return this.A.land(g?.x ?? x, g?.z ?? z, yaw * 180 / Math.PI); const there = this.A.to(x, z, yaw); if (far) this.glide(0); /* no flight through the houses between */ await there; if (this.foot.on) this.stand(x, z, yaw); }
   /** Once a step of the world, on whichever way. The edge of the city and the choice of places come once the ride runs. */
   step(dt) { this.edge?.step(dt); this.trip?.step(dt); if (this.asked || (this.age = (this.age || 0) + dt) < 4) return; this.asked = true; this.rest(); }
   async rest() { const [{ Edge }, { Trip }] = await Promise.all([import('./edge.js'), import('./trip.js')]);  this.edge = new Edge({ walk: this, foot: this.foot, bike: this.bike, ground: this.ground, ui: this.ui, A: this.A, mode: this.mode }); this.trip = new Trip(this); }
@@ -64,7 +64,7 @@ export class Walk {
   }
   /** On the pavement beside this place in the road, if there is one. */
   stand(x, z, yaw = this.foot.yaw) {
-    const F = this.foot, S = this.streets, g = S.nearest(x, z, 14, 9); this.seat = null; F.act = F.shot = F.arm = null; F.v = 0; let px = x, pz = z; if (g && g.d < S.w[g.e] / 2) { const off = S.w[g.e] / 2 + 1.4, s = Math.sin(yaw) * -g.dz + -Math.cos(yaw) * g.dx > 0 ? 1 : -1; for (const k of [s, -s]) { const q = { x: g.x - g.dz * off * k, z: g.z + g.dx * off * k }, a = { ...q }; S.resolve(q, .3); if (Math.hypot(q.x - a.x, q.z - a.z) < .3 && S.surface(q.x, q.z) !== 0) { px = q.x; pz = q.z; break; } } }
+    const F = this.foot, S = this.streets, g = S.nearest(x, z, 14, 9); this.seat = null; if (F.away) F.land(null, x, z); F.act = F.shot = F.arm = null; F.v = 0; let px = x, pz = z; if (g && g.d < S.w[g.e] / 2) { const off = S.w[g.e] / 2 + 1.4, s = Math.sin(yaw) * -g.dz + -Math.cos(yaw) * g.dx > 0 ? 1 : -1; for (const k of [s, -s]) { const q = { x: g.x - g.dz * off * k, z: g.z + g.dx * off * k }, a = { ...q }; S.resolve(q, .3); if (Math.hypot(q.x - a.x, q.z - a.z) < .3 && S.surface(q.x, q.z) !== 0) { px = q.x; pz = q.z; break; } } }
     F.pos.set(px, 0, pz); F.yaw = this.head = this.bike.camYaw = yaw; F.stand(); F.tell();
   }
 
