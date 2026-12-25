@@ -28,13 +28,13 @@ function mason(k, far, mid = false) {
   const vert = (o, p, n, c, m) => { const [X, Y, Z, C, s] = F; o.p.push(X + p[0] * C + p[2] * s, Y + p[1], Z - p[0] * s + p[2] * C); o.n.push(n[0] * C + n[2] * s, n[1], -n[0] * s + n[2] * C); o.c.push(c[0] * m, c[1] * m, c[2] * m); };
   const cross = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; };
   const tri = (s, a, b, c, hex, m = 1) => { const n = cross(a, b, c), l = Math.hypot(...n); if (l < 1e-9) return; const N = [n[0] / l, n[1] / l, n[2] / l], o = slot(s), q = lin(hex); vert(o, a, N, q, m); vert(o, b, N, q, m); vert(o, c, N, q, m); };
-  const quad = (s, a, b, c, d, hex, m = 1) => { if (mid && (Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) < .09 || Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) < .09)) return; tri(s, a, b, c, hex, m); tri(s, a, c, d, hex, m); };
+  const quad = (s, a, b, c, d, hex, m = 1) => { if (mid && s === 'matte' && Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) < .13) return; tri(s, a, b, c, hex, m); tri(s, a, c, d, hex, m); };
   /** box standing on y, centred in x and z; o names the faces left out: b back, u under, t top, l, r */
   const bx = (s, w, h, d, hex, x, y, z, o = 'b', m = 1) => { if (mid && w * h * d / Math.min(w, h, d) < .09) return; const a = x - w / 2, b = x + w / 2, e = y + h, f = z - d / 2, g = z + d / 2; quad(s, [a, y, g], [b, y, g], [b, e, g], [a, e, g], hex, m); if (!o.includes('b')) quad(s, [b, y, f], [a, y, f], [a, e, f], [b, e, f], hex, m); if (!o.includes('r')) quad(s, [b, y, g], [b, y, f], [b, e, f], [b, e, g], hex, m); if (!o.includes('l')) quad(s, [a, y, f], [a, y, g], [a, e, g], [a, e, f], hex, m); if (!o.includes('t')) quad(s, [a, e, g], [b, e, g], [b, e, f], [a, e, f], hex, m); if (!o.includes('u')) quad(s, [a, y, f], [b, y, f], [b, y, g], [a, y, g], hex, m * .8); };
   /** smooth surface through rows[i][j]; hex a colour or f(i, j) */
   const thin = (n, few) => { const k = n > few * 4 ? 4 : n > few * 2.4 ? 3 : n > few ? 2 : 1, L = []; for (let i = 0; i < n - 1; i += k) L.push(i); return [...L, n - 1]; };
-  const sheet = (s, rows, hex, f, wrap = false) => {
-    if (mid && (rows.length > 4 || rows[0].length > 5)) { const I = thin(rows.length, 4), J = thin(rows[0].length, 5), h0 = hex, f0 = f; rows = I.map(i => J.map(j => rows[i][j])); if (typeof h0 === 'function') hex = (i, j) => h0(I[i], J[j]); if (f0) f = (i, j) => f0(I[i], J[j]); }
+  const sheet = (s, rows, hex, f, wrap = false, keep = false) => {
+    if (mid && !keep && (rows.length > 4 || rows[0].length > 5)) { const I = thin(rows.length, 4), J = thin(rows[0].length, 6.5), h0 = hex, f0 = f; rows = I.map(i => J.map(j => rows[i][j])); if (typeof h0 === 'function') hex = (i, j) => h0(I[i], J[j]); if (f0) f = (i, j) => f0(I[i], J[j]); }
     const n = rows.length, m = rows[0].length, N = rows.map(r => r.map(() => [0, 0, 0])), T = [], o = slot(s);
     for (let i = 0; i < n - 1; i++) for (let j = 0; j < m - 1; j++) for (const t of [[[i, j], [i, j + 1], [i + 1, j + 1]], [[i, j], [i + 1, j + 1], [i + 1, j]]]) { const q = cross(...t.map(([u, v]) => rows[u][v])); if (Math.hypot(...q) < 1e-9) continue; T.push(t); for (const [u, v] of t) { const w = N[u][v]; w[0] += q[0]; w[1] += q[1]; w[2] += q[2]; } }
     if (wrap) for (const r of N) { const a = r[0], b = r[m - 1]; for (let i = 0; i < 3; i++) a[i] = b[i] = a[i] + b[i]; }
@@ -44,13 +44,13 @@ function mason(k, far, mid = false) {
   const turn = (s, prof, n, hex, m, a0 = 0, a1 = TAU, wob) => sheet(s, prof.map(([r, y]) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n, q = wob ? r * wob(a, y) : r; return [q * Math.sin(a), y, q * Math.cos(a)]; })), hex, m, a1 - a0 > 6.28);
   const orb = (s, r, x, y, z, hex, n = 8, sy = 1) => (mid && r < .13) ? 0 : on(x, y, z, 0, () => turn(s, Array.from({ length: Math.max(4, n >> 1) + 1 }, (_, i, h = Math.max(4, n >> 1)) => { const a = -PI / 2 + i / h * PI; return [Math.max(.0005, r * Math.cos(a)), r * sy * Math.sin(a)]; }), n, hex));
   /** round bar through points, radius r or f(t) */
-  const bar = (s, pts, r, hex, n = 6, m = 1) => { if (mid) { if ((typeof r === 'function' ? Math.max(r(0), r(.5), r(1)) : r) < .036) return; n = Math.min(n, 4); }
+  const bar = (s, pts, r, hex, n = 6, m = 1, keep = false) => { if (mid) { if ((typeof r === 'function' ? Math.max(r(0), r(.5), r(1)) : r) < .036) return; n = Math.min(n, 4); }
     let u = null; const R = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1, t = d.map(v => v / l); if (!u) u = Math.abs(t[1]) > .9 ? [1, 0, 0] : [0, 1, 0]; const e = u[0] * t[0] + u[1] * t[1] + u[2] * t[2], q = [u[0] - e * t[0], u[1] - e * t[1], u[2] - e * t[2]], ql = Math.hypot(...q) || 1; u = q.map(v => v / ql); const w = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]], rr = typeof r === 'function' ? r(i / (pts.length - 1)) : r;
       return Array.from({ length: n + 1 }, (_, j) => { const g = -j / n * TAU, c = Math.cos(g) * rr, z = Math.sin(g) * rr; return [p[0] + u[0] * c + w[0] * z, p[1] + u[1] * c + w[1] * z, p[2] + u[2] * c + w[2] * z]; }); });
-    sheet(s, R.map(r => r.slice().reverse()), hex, () => m, true);
+    sheet(s, R.map(r => r.slice().reverse()), hex, () => m, true, keep);
   };
   /** solid given by its distance f(x, y, z), meshed where it is; paintAt(p, n, ao) gives [hex, factor] */
-  const sculpt = (s, f, [x0, y0, z0], [x1, y1, z1], h, paintAt) => { if (mid) h *= 2.6;
+  const sculpt = (s, f, [x0, y0, z0], [x1, y1, z1], h, paintAt) => { if (mid) h *= 2.7;
     const nx = Math.ceil((x1 - x0) / h) + 1, ny = Math.ceil((y1 - y0) / h) + 1, nz = Math.ceil((z1 - z0) / h) + 1, V = new Float32Array(nx * ny * nz).fill(9), id = (i, j, l) => i + nx * (j + ny * l), B = 5, reach = h * B * .9;
     for (let l = 0; l < nz; l += B) for (let j = 0; j < ny; j += B) for (let i = 0; i < nx; i += B) { const c = f(x0 + (i + 2) * h, y0 + (j + 2) * h, z0 + (l + 2) * h), near = Math.abs(c) < reach * 1.35; for (let a = l; a < Math.min(nz, l + B); a++) for (let b = j; b < Math.min(ny, j + B); b++) for (let e = i; e < Math.min(nx, i + B); e++) V[id(e, b, a)] = near ? f(x0 + e * h, y0 + b * h, z0 + a * h) : c; }
     const at = new Map(), E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], o = slot(s);
@@ -78,7 +78,7 @@ function mason(k, far, mid = false) {
   /** one material less: what was put in a goes with b */
   const into = (b, ...from) => { for (const a of from) { const o = S[a]; if (!o) continue; const q = S[b] ||= { p: [], n: [], c: [] }; for (const t of ['p', 'n', 'c']) for (const v of o[t]) q[t].push(v); delete S[a]; } };
   const geo = o => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(o.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3)); return g; };
-  return { S, on, tri, quad, bx, sheet, turn, orb, bar, sculpt, nooks, into, geo, hash, PI, TAU };
+  return { S, mid, on, tri, quad, bx, sheet, turn, orb, bar, sculpt, nooks, into, geo, hash, PI, TAU };
 }
 const mix = (a, b, t) => a + (b - a) * t, clip = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (a, b, v) => { const t = clip((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** value at x on a smooth line through [[x, y], ...] that never swings past its points */
@@ -142,16 +142,16 @@ export function build(k, detail) {
   const stone = (s, y, d) => {
     const top = crest(s) - y, e = face(s, y), gs = (face(s + .3, y) - e) / .3, gy = (face(s, y + .3) - e) / .3; let v = (d - e) / Math.sqrt(1 + gs * gs * .7 + gy * gy);
     if (!far) for (const p of POLES) if (Math.abs(s - p.s) < 1.6 && y > p.y0 - .4 && y < p.y1 + .6) { const u = (y - p.y0) / (p.y1 - p.y0); v = join(v, Math.max(Math.hypot(s - p.s, d - p.d) - p.r * (1 + .55 * smooth(.78, .92, u) + .35 * smooth(.1, 0, u)), p.y0 - .3 - y, y - p.y1 - .4), .22); }
-    if (!far) for (const o of near[clip(Math.floor(s / 4), 0, 23)]) { const q = Math.abs(s - o.s) - o.w / 2, t = y - o.y - o.h + (o.arch ? .28 * ((s - o.s) / (o.w / 2)) ** 2 : 0), b = o.y - y; if (q > .5 || t > .5 || b > .5) continue; const m = Math.max(q, t, b), c = m > -.16 ? -join(join(-q, -t, .3), -b, .2) : m; v = cut(v, Math.max(c - Math.max(0, d - o.d - .15) * .32, o.d - .1 - d), .14); }
+    if (!far && !mid) for (const o of near[clip(Math.floor(s / 4), 0, 23)]) { const q = Math.abs(s - o.s) - o.w / 2, t = y - o.y - o.h + (o.arch ? .28 * ((s - o.s) / (o.w / 2)) ** 2 : 0), b = o.y - y; if (q > .5 || t > .5 || b > .5) continue; const m = Math.max(q, t, b), c = m > -.16 ? -join(join(-q, -t, .3), -b, .2) : m; v = cut(v, Math.max(c - Math.max(0, d - o.d - .15) * .32, o.d - .1 - d), .14); }
     return Math.max(v, -top, -2.7 - d, -s, s - LONG, -y);
   };
   const place = (from, to, f) => { const o = S[from], q = S[to] ||= { p: [], n: [], c: [] }; for (let i = 0; i < o.p.length; i += 3) { if (i % 9 === 0 && o.p[i + 2] < -2.45 && o.p[i + 5] < -2.45 && o.p[i + 8] < -2.45) { i += 6; continue; } const [p, n] = f(o.p[i], o.p[i + 1], o.p[i + 2], o.n[i], o.n[i + 1], o.n[i + 2]); q.p.push(p[0], p[1], p[2]); q.n.push(n[0], n[1], n[2]); q.c.push(o.c[i], o.c[i + 1], o.c[i + 2]); } };
-  sculpt('raw', stone, [-.5, -.4, -3.1], [LONG + .5, 30.2, 3], far ? 1.6 : .4, (p, n, ao) => [STONE, (.44 + .64 * ao) * mix(.78, 1, smooth(0, 1.4, p[1])) * (1 + .06 * n[1]) * (n[1] < -.3 ? .86 : 1)]);
+  sculpt('raw', stone, [-.5, -.4, -3.1], [LONG + .5, 30.2, 3], far ? 1.6 : mid ? .29 : .4, (p, n, ao) => [STONE, (.44 + .64 * ao) * mix(.78, 1, smooth(0, 1.4, p[1])) * (1 + .06 * n[1]) * (n[1] < -.3 ? .86 : 1)]);
   // along the curve outward and to the right change hands, so the triangles keep their front
   place('raw', 'ashlar', (s, y, d, a, b, c) => { const [x, z, X, Z] = base(s); return [[x + X * d, y, z + Z * d], [Z * a + X * c, b, -X * a + Z * c]]; }); delete S.raw;
 
   // ---------- windows: grey-green frames, blinds, a low curl of iron at the sill; the two gates
-  for (const o of holes) { const n = !far && o.w > 2 ? 4 : 1, pts = Array.from({ length: n + 1 }, (_, i) => o.s + (i / n - .5) * (o.w + .3)), d = far ? face(o.s, o.y + o.h / 2) + .12 : o.d, mat = o.gate ? 'gate' : 'room'; for (let i = 0; i < n; i++) quad(mat, P(pts[i], o.y - .1, d), P(pts[i + 1], o.y - .1, d), P(pts[i + 1], o.y + o.h + .15, d), P(pts[i], o.y + o.h + .15, d), o.gate ? 0xffffff : ROOM); if (far) continue;
+  for (const o of holes) { const n = !far && o.w > 2 ? 4 : 1, pts = Array.from({ length: n + 1 }, (_, i) => o.s + (i / n - .5) * (o.w + .3)), d = far || mid ? Math.max(...[-.5, 0, .5].flatMap(u => [.1, .5, .9].map(v => face(o.s + u * o.w, o.y + v * o.h)))) + .07 : o.d, mat = o.gate ? 'gate' : 'room'; for (let i = 0; i < n; i++) quad(mat, P(pts[i], o.y - .1, d), P(pts[i + 1], o.y - .1, d), P(pts[i + 1], o.y + o.h + .15, d), P(pts[i], o.y + o.h + .15, d), o.gate ? 0xffffff : ROOM); if (far || mid) continue;
     if (o.gate) { for (const u of [-.5, -.17, .17, .5]) bar('metal', [P(o.s + u * o.w, 0, d + .06), P(o.s + u * o.w * (Math.abs(u) > .3 ? 1 : .8), 3, d + .08), P(o.s + u * o.w * .8, o.h, d + .06)], .05, 0x1b1d1c, 6); continue; }
     const m = o.w > 2.5 ? 4 : o.w > 1.55 ? 3 : 2, bars = (a, b, r = .032) => bar('paint', [P(...a), P(...b)], r, FRAME, 4); for (let i = 0; i <= m; i++) { const u = o.s + (i / m - .5) * (o.w - .06); bars([u, o.y, d + .03], [u, o.y + o.h, d + .03], i % m ? .028 : .05); } for (const y of [.04, o.h * .74, o.h - .06]) for (let i = 0; i < n; i++) bars([pts[i], o.y + y, d + .035], [pts[i + 1], o.y + y, d + .035], .035);
     if (o.f >= 0 && deep(o.f, o.s) < .5) { const N = Math.round(o.w / .15), z = d + .3, L = []; for (let i = 0; i <= N * 3; i++) { const a = i / 3 * PI, u = o.s + (i / (N * 3) - .5) * (o.w - .1); L.push(P(u, o.y + .2 + .13 * Math.sin(a), z + .03 * Math.cos(a))); } bar('metal', L.filter((_, i) => i % 2 === 0), .015, IRONC, 3); for (const y of [.05, .37]) bar('metal', [P(o.s - o.w / 2, o.y + y, z), P(o.s, o.y + y, z), P(o.s + o.w / 2, o.y + y, z)], .018, IRONC, 3); } }
