@@ -20,7 +20,7 @@ Finished shots are kept in `work/film/final` (or `preview`). If the job stops, r
 | `still id@1.5 --set '{"ev":.4}'` | try other values without touching the page |
 | `node tools/santa.mjs sheet` | the man himself in a studio, without the city (10 s) |
 | `node --test tools/film/film.test.mjs` | checks that need no browser |
-| `python3 tools/score.py` | the soundtrack. **Still the score of the London film**: it has to be written anew |
+| `python3 tools/score.py` | the soundtrack of the London film; ours is `tools/score2.py` |
 
 In a browser, `?film` plays the film, `?film=wish` one shot. No film code is loaded without `?film`.
 
@@ -84,6 +84,8 @@ A page in `src/film/shots`, named in `index.js`. The music runs at 100 beats a m
 | `['tray', {...}]`, `['drop', {...}]` | the pigeon in the rider's tray, and what it lets fall: `src/film/pigeon.js` |
 | `['slip', {...}]`, `['macba', { at, bearing }]` | something that slips out of a hand (`folk.js`); the white front of the museum with its plinth and steps (`macba.js`), for the map has only a plain block there |
 
+**A shot that is not there yet.** `"off": true` in `tools/score2.cut.json` keeps it out of the score; `tools/score2.py with=metro out=score-metro` plays it all the same. So stands `metro`, 12 beats between `pigeon` and `interview`; its pictures, beat by beat, are in the storyboard.
+
 **One table for words.** `lines` of a shot in `tools/score2.cut.json`: who says what, from which second, how long at most. `tools/score2.py` leaves the places for the voices there, the subtitles read it, and
 
     uv run --with numpy tools/film/mouths.py
@@ -94,7 +96,7 @@ Invented faces: `film-marta`, `film-oriol`, `film-calb`, `film-avi`, `film-lladr
 
 ## How it works
 
-- **The city.** `Film.views()` looks through the camera at 33 moments; `Town.stand()` pins the cells these see (`cells.pin`, `cells.stand`), `Town.landmarks()` builds the monuments, `Town.fronts()` the mouldings and shops along the way. Nothing arrives while the camera runs. The light map is 16 cells wide with `?film` (5 in the game).
+- **The city.** `Film.views()` looks through the camera at 33 moments; `Town.stand()` pins the cells these see (`cells.pin`, `cells.stand`), `Town.landmarks()` builds the monuments, `Town.fronts()` the mouldings and shops along the way. Nothing arrives while the camera runs. The Sagrada Família, which in the game fetches its fine pieces as one comes near, has them all from the first frame (`FILM` in `src/models/sagrada_familia.js`). The light map is 16 cells wide with `?film` (5 in the game).
 - **Heights.** The game is flat and lifts things when it draws. The film's camera is worked out in true heights and handed over as height above the ground, with the ground in `camera.userData.hold`. `q.out()` gives true heights too, so lamps, sparks and lenses agree on a hill; `q.y` stays the height above the ground.
 - `src/film.js` stages a shot and draws it. `track.js`: curves and roads. `camera.js`: lens, snap zoom, cuts. `look.js`: hours and the print. `lead.js`: where the rider is. `santa.js`: who it is. `heaven.js`, `wish.js`: night sky and letters. `town.js`: a settled, detailed town. `actors.js`, `folk.js`: extras.
 - The game steps at exactly 1/60 s. Camera, rider and extras are plain functions of time, and traffic is read between two steps, so each final frame is the average of 12 moments with the shutter open for half the frame. The same 12 pictures give smooth edges and a real lens blur.
@@ -105,7 +107,8 @@ Invented faces: `film-marta`, `film-oriol`, `film-calb`, `film-avi`, `film-lladr
 `build` also takes these (`src/film/folk.js`, `src/film/props.js`):
 - `['folk', [{ who, at: [x, z], yaw, L, R, has, wear, see, v, y }, ...]]`: people of the crowd posed for the shot. `L`/`R` are arms from `HOLD` in `src/people/pose.js` or from `ARMS` in `folk.js` (point, up, call, offer, arm, film, wide, clap, cheer, wave, toss, shoo); `has` also knows `tulips`, `tulipsL`, `pinks`; `wear` changes colours by slot; `see` is a place or a function of time; `y: 0` stands on the road.
 - `['gulls', [[x, y, z, heading, speed, bank], ...]]`, `['board', x, z, yaw, [big word, lines...]]`, `['prune', [[x, z, radius], ...]]` (street trees out of the camera's way).
-- `['grade', { con, sat, cool, warm, bloom, key }]`: the look of this shot, and an eye that settles at once, so that exposure does not depend on how fast the machine draws. `sun: { az, el, si, exp }` also sets the sun's strength and the exposure.
+- `['grade', { con, sat, cool, warm, bloom, key }]`: the look of this shot, and an eye that settles at once, so that exposure does not depend on how fast the machine draws. `sun: { az, el, si, exp }` also sets the sun's strength and the exposure. Any of them may be a track, `[[t, value], ...]`. The eye brightens a dark picture at most 2.3 times (`src/light/finish.js`): where it is at that limit, a higher `key` changes nothing and only `ev` does.
+- `['mirror', [x, metres up, z]]`: the canopy of the Encants as a true mirror of what stands round that place. `['trail', { ..., seen: [from, to] }]`: sparks drawn only between two seconds, so that a cut does not land in the middle of them.
 
 ## The second film: its sound
 
