@@ -13,13 +13,13 @@ export { stone, KINDS } from './monument/stone.js';
 export * from './monument/mesh.js';
 export * from './monument/parts.js';
 export * from './monument/works.js';
-export { figures, figure, FIGURES } from './monument/figure.js';
+export { figures, figure, wing, FIGURES } from './monument/figure.js';
 
 /** Starts a model and sets how fine the helpers work. add(material or kind, ...shapes) collects; done() joins them into one piece per material, with the shade of nooks and the shelter from rain. */
 export function mason(id, detail = 0) {
   LOD.level = detail; const by = new Map(), other = [];
   return { id, detail, near: detail === 0, far: detail === 1, mid: detail === 2,
-    add(mat, ...g) { const m = typeof mat === 'string' ? stone(mat) : mat; if (!m?.isMaterial) throw new Error('monument ' + id + ': add(material, shapes)'); const L = g.flat(9).filter(Boolean); for (const q of L) if (!q.attributes?.aS) throw new Error('monument ' + id + ': a shape from elsewhere: wrap it in M.own()'); if (!by.has(m)) by.set(m, []); by.get(m).push(...L); return this; },
+    add(mat, ...g) { const m = typeof mat === 'string' ? stone(mat) : mat; if (!m?.isMaterial) throw new Error('monument ' + id + ': add(material, shapes)'); const L = g.flat(9).filter(Boolean); if (globalThis.MASON_WHERE) for (const q of L) { const k = m.name.slice(6) + ' ' + q.index.count / 3; MASON_WHERE.set(k, (MASON_WHERE.get(k) || 0) + q.index.count / 3); } for (const q of L) if (!q.attributes?.aS) throw new Error('monument ' + id + ': a shape from elsewhere: wrap it in M.own()'); if (!by.has(m)) by.set(m, []); by.get(m).push(...L); return this; },
     /** things that are not of the kit: { geo, mat } as in `extra` */
     also(...e) { other.push(...e.flat(9).filter(Boolean)); return this; },
     count: () => [...by.values()].reduce((t, g) => t + count(g), 0),
