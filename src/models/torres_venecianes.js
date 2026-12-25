@@ -1,50 +1,39 @@
-// The two Venetian Towers (Ramon Reventós, 1929) at the foot of Avinguda de la Reina Maria Cristina: 47 m, brick shafts on stone,
-// a white loggia and a pointed roof, after the bell tower of Saint Mark's.
-const AT = [[-14.65, 7.5], [14.65, -7.5]], RY = -.4736, HALF = 4.7;
-const sq = (a, c = [0, 0]) => [[-a, -a], [a, -a], [a, a], [-a, a]].map(([x, z]) => [+(c[0] + x * Math.cos(RY) + z * Math.sin(RY)).toFixed(2), +(c[1] - x * Math.sin(RY) + z * Math.cos(RY)).toFixed(2)]);
+// The two towers at the gate of the 1929 fair, by Ramon Reventós, after the campanile of Saint Mark in Venice: brick shafts with sunk strips on a
+// base of artificial stone, a bell stage with columns, a steep pyramid. Measured from the laser scan of the ICGC (LiDAR Territorial 2021 to 2023,
+// CC BY 4.0): base to 4.3 m, shaft to 32 m, cornice at 33.4 m, eaves at 40.2 m, tip at 46.7 m.
+import * as M from '../monument.js';
+const AT = [[-14.65, 7.5], [14.65, -7.5]], RY = -.4736, HALF = 4.7; // for the map; the shafts stand at TRUE, from the scan
+const TRUE = [[-15.05, 7.56], [14.23, -7.42]];
+const sq = (a, c) => [[-a, -a], [a, -a], [a, a], [-a, a]].map(([x, z]) => [+(c[0] + x * Math.cos(RY) + z * Math.sin(RY)).toFixed(2), +(c[1] - x * Math.sin(RY) + z * Math.cos(RY)).toFixed(2)]);
 export const meta = {
   id: 'torres_venecianes', name: 'Torres Venecianes',
   about: 'These two copies of the bell tower of Saint Mark in Venice were the gate to the International Exposition of 1929.',
   kind: 'landmark', at: [41.37404, 2.14980], covers: AT.map(c => sq(HALF + .8, c)), solid: AT.map(c => sq(HALF + .25, c)),
 };
-export function build(k, detail) {
-  // ---------- walls with real openings. Local frame: x along the wall, +z out of it, base at y = 0
-  const { THREE, paint, box, cyl, lathe, prism, put, merge, shade, hash, copy } = k, far = detail > 0, PI = Math.PI, P = {};
-  const card = (w, h, x = 0, y = 0, z = 0, hex = 0x26313a) => paint(new THREE.PlaneGeometry(w, h), hex, x, y, z);
-  const add = (slot, g, at, ry = 0) => { const a = [g].flat(4).filter(Boolean); if (at || ry) put(a, { at: at || [0, 0, 0], rot: [0, ry, 0] }); (P[slot] ||= []).push(...a); };
-  const flat = (R, y, hex, holes = []) => { const f = r => r.map(p => new THREE.Vector2(p[0], -p[1])), s = new THREE.Shape(f(R)); for (const h of holes) s.holes.push(new THREE.Path(f(h))); const g = new THREE.ShapeGeometry(s); g.rotateX(-PI / 2); return paint(g, hex, 0, y, 0); };
-  const area = R => R.reduce((a, p, i) => { const q = R[(i + 1) % R.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0);
-  const grow = (R, d) => { const n = R.length, s = area(R) > 0 ? 1 : -1, N = R.map((p, i) => { const q = R[(i + 1) % n], x = q[0] - p[0], z = q[1] - p[1], l = Math.hypot(x, z) || 1; return [s * z / l, -s * x / l]; }); return R.map((p, i) => { const u = N[(i + n - 1) % n], v = N[i], q = Math.max(1 + u[0] * v[0] + u[1] * v[1], .4); return [p[0] + (u[0] + v[0]) / q * d, p[1] + (u[1] + v[1]) / q * d]; }); };
-  /** each side of an outline: f(length, i) builds it in the local frame as {slot: geometry}; it is laid on the side */
-  const sides = (R, y, f) => { const s = area(R) > 0 ? 1 : -1; R.forEach((p, i) => { const q = R[(i + 1) % R.length], x = q[0] - p[0], z = q[1] - p[1], l = Math.hypot(x, z); if (l < .05) return; const o = f(l, i); if (!o) return; const ry = Math.atan2(s * z, -s * x); for (const t in o) add(t, o[t], [(p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2], ry); }); };
-  /** wall of width w and height h; rows [{y, h, w, n or step, rise, sill, head, balcony, bars, xs}] */
-  const wall = (w, h, rows, { hex = 0xc9bda5, trim = 0xd6ccb8, slot = 'stone', frame = 0x3a3530, d = .4, pane = 0x26313a, edge = 1 } = {}) => {
-    const o = { [slot]: [], plain: [], window: [], paint: [] }, holes = [];
-    for (const r of rows) { const n = r.xs ? r.xs.length : r.n ?? Math.max(0, Math.floor((w - edge) / r.step)), st = r.n ? w / r.n : n ? (w - edge) / n : 0; for (let i = 0; i < n; i++) { const x = r.xs ? r.xs[i] : (i - (n - 1) / 2) * st; if (Math.abs(x) + r.w / 2 > w / 2 - .05) continue; holes.push({ x, y: r.y, w: r.w, h: r.h, rise: r.rise || 'flat' }); const top = r.y + r.h;
-      o.window.push(card(r.w + .02, r.h + .02, x, r.y + r.h / 2, far ? .04 : -d + .03, pane)); if (far) continue;
-      const m = r.mull ?? 2, t = r.tran ?? 1; for (let j = 0; m && j <= m; j++) o.paint.push(box(.07, r.h, .06, frame, x + (j / m - .5) * (r.w - .07), r.y + r.h / 2, -d + .07)); for (let j = 0; j <= t; j++) o.paint.push(box(r.w, .07, .06, frame, x, r.y + .04 + j / (t || 1) * (r.h - .08) * (j && j < t ? 1.15 : 1), -d + .07));
-      if (r.sill) o.plain.push(box(r.w + .35, .14, .3, trim, x, r.y - .07, .08)); if (r.head) o.plain.push(box(r.w + .5, .2, .34, trim, x, top + .28, .12), box(r.w + .3, .18, .14, trim, x, top + .09, .04)); if (r.jamb) for (const s of [-1, 1]) o.plain.push(box(.2, r.h, .12, trim, x + s * (r.w / 2 + .1), r.y + r.h / 2, .04));
-      if (r.balcony) { o.plain.push(box(r.w + .7, .16, .8, trim, x, r.y - .06, .38)); for (let j = 0, q = Math.ceil((r.w + .6) / .16); j <= q; j++) o.paint.push(box(.022, .95, .022, 0x1b1c1d, x + (j / q - .5) * (r.w + .6), r.y + .48, .74)); o.paint.push(box(r.w + .66, .045, .045, 0x1b1c1d, x, r.y + .98, .74)); } } }
-    const g = far ? box(w, h, d, hex, 0, h / 2, -d / 2) : put(k.wallWith(w, h, d, hex, holes), { at: [0, 0, -d / 2] }); o[slot].push(g); return o;
-  };
-  /** the glass of office towers with fewer lamps on than usual */
-  const quiet = (id, less = .66) => { const b = k.materials().curtain, m = b.clone(), was = b.onBeforeCompile; m.onBeforeCompile = (q, r) => { was?.call(b, q, r); q.fragmentShader = q.fragmentShader.replace('step(.42, h * .6 + r * .4)', `step(${less}, h * .6 + r * .4) * .7`); }; m.customProgramCacheKey = () => 'quiet-' + id; m.name = 'quiet-' + id; return m; };
-  /** warm floodlights after dark: the named slots leave the shared material for one of their own; e = strength, h = height over which it fades */
-  const flood = (id, slots, e = .22, h = 40) => slots.filter(s => P[s]).map(s => { const b = k.materials()[s], m = b.clone(), was = b.onBeforeCompile; m.onBeforeCompile = (q, r) => { was?.call(b, q, r); q.fragmentShader = q.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nif (uNight > .01) totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .76, .46) * (${e.toFixed(3)} * (.5 + .9 * exp(-kP.y / ${h.toFixed(1)}))) * clamp(1. - kN.y * .7, .2, 1.3) * uNight;`); }; m.customProgramCacheKey = () => id + s; m.name = id + '-' + s; const g = merge(P[s]); delete P[s]; return { geo: g, mat: m }; });
-  const band = (R, y, h, out, hex, slot = 'plain') => add(slot, prism(grow(R, out), y, y + h, hex, [grow(R, -.3)]));
-  const S = 0xc9beaa, B = 0x7a4e40, B2 = 0x6b4337, ROOF = 0x5d5144;
-  const one = c => {
-    const R = a => sq(a, c); band(R(HALF + .3), 0, .7, 0, 0xaea38f, 'stone'); add('stone', prism(R(HALF + .12), 0, 3.6, S)); band(R(HALF), 3.6, .4, .3, S);
-    sides(R(HALF + .13), 0, (l, i) => ({ glass: box(1.7, 2.7, .1, 0x2a2622, 0, 1.55, 0), plain: [box(2.2, 3.05, .08, 0xd4cab6, 0, 1.6, -.01), box(2.5, .25, .3, S, 0, 3.15, .08)] }));
-    add('brick', prism(R(HALF - .32), 3.9, 32, B2));
-    // four raised strips and two rows of arches on every side
-    sides(R(HALF - .32), 4, l => { const o = { brick: [], plain: [], window: [], glass: [] }, xs = [-4.08, -1.36, 1.36, 4.08]; for (const x of [-4.05, -1.32, 1.32, 4.05]) o.brick.push(box(Math.abs(x) > 3 ? 1.3 : .72, 27.4, .34, B, x, 13.7, .17)); o.brick.push(box(l + .6, 1, .34, B, 0, .5, .17), box(l + .6, 1.3, .34, B, 0, 27.4, .17)); for (const x of [-2.6, 0, 2.6]) { o.brick.push(put(k.plate([[-.98, 0], [.98, 0], [.98, 2.2], [-.98, 2.2]], .34, B, [k.archPts(1.55, 1.6).map(([a, b]) => [a, b + .001])]), { at: [x, 25, .17] })); if (!far) for (const y of [4.4, 11, 17.6]) o.glass.push(box(.4, 1.9, .06, 0x201c19, x, y, .02)); } return o; });
-    band(R(HALF), 32, .55, .25, S); band(R(HALF), 32.55, .35, .5, S);
-    // the loggia: a plain block, six openings a side between columns, a heavy cornice
-    add('plain', prism(R(HALF - .1), 32.9, 34.9, S)); band(R(HALF - .1), 34.9, .3, .3, 0xd6ccb9); add('plain', prism(R(HALF - 1.6), 35, 38.6, 0x6e675b)); sides(R(HALF - .35), 35.2, l => ({ plain: [...k.row(7, [(l - .7) / 6, 0, 0], (i) => i % 6 === 0 ? box(.95, 3.1, .8, S, 0, 1.55, -.3) : far ? box(.35, 3.1, .35, S, 0, 1.55, -.2) : k.put(k.column(3.1, .2, S, 'doric', 8), { at: [0, 0, -.25] }))] })); band(R(HALF - .2), 38.3, .5, .1, S); band(R(HALF), 38.8, .4, .45, 0xd6ccb9); band(R(HALF), 39.2, .3, .7, S);
-    // the roof
-    { const g = k.spire(HALF + .55, 39.5, 46.6, ROOF); put(g, { rot: [0, RY, 0] }); g.translate(c[0], 0, c[1]); add('roof', g); add('metal', cyl(.05, .1, 1.2, 0x6b6250, 6), [c[0], 46.9, c[1]]); }
-    if (!far) for (const s of [0, 1, 2, 3]) add('glow', put(box(6, .08, .14, 0xffdfa8, 0, 35.12, HALF - .9), { rot: [0, RY + s * PI / 2, 0], at: [c[0], 0, c[1]] }));
-  };
-  AT.forEach(one); const extra = flood('torres', ['stone', 'plain', 'brick'], .2, 30); return { parts: P, extra };
+export async function build(k, detail) {
+  const m = M.mason(meta.id, detail), lamps = [[-3.4, .4, 6.4, 22], [3.4, .4, 6.4, 22], [6.4, .4, 0, 22], [-6.4, .4, 0, 22], [0, .4, -6.4, 22], [0, 35.4, 0, 9]], flood = { color: 0xffc48a, power: 1.1, lamps };
+  const brick = M.stone('brick', { color: 0x9a5540, color2: 0x7c4334, mortar: 0xa8917a, vary: .3, flood }), stone = M.stone('limestone', { color: 0xcdbb98, color2: 0xb19c78, course: .55, length: 1.1, dirt: .8, flood }), roof = M.stone('ceramic', { color: 0x8d8574, color2: 0x6f6a5c, course: .32, length: .3, flood }), iron = M.stone('iron', { flood: false }), PI = Math.PI;
+  const four = f => Array.from({ length: 4 }, (_, i) => M.put([f(i)].flat(6).filter(Boolean), { rot: [0, i * PI / 2, 0] })).flat(), tower = (id) => {
+    const out = new Map([[brick, []], [stone, []], [roof, []], [iron, []]]), add = (mat, ...g) => out.get(mat).push(...g.flat(9).filter(Boolean));
+    // base: big blocks with a plinth and a coping
+    add(stone, M.prism(M.plan(10, 10), -1.5, 4.05, { blocks: 1 }), M.moulding('plinth', M.plan(10, 10), { closed: true, y: .0, out: .32, h: .55 }), M.moulding('cornice', M.plan(10, 10), { closed: true, y: 3.7, out: .5, h: .62 }), M.block(9.9, .3, 9.9).translate(0, 4.1, 0));
+    add(stone, four(() => m.far ? null : [M.put(M.slab([[-1.5, 0], [1.5, 0], [1.5, 1.7], [-1.5, 1.7]], .1, { bevel: .03 }), { at: [0, 1.3, 5.08] })]));
+    // shaft: core, then on every side five strips that leave four sunk panels, joined by small round arches near the top; tapering a little
+    const h0 = 4.4, h1 = 31.2, w0 = 4.72, w1 = 4.52, H = h1 - h0; add(brick, M.fine(M.prism(M.plan(2 * (w0 - .32), 2 * (w0 - .32)), h0, h1 + .6, { blocks: 1 }), m.near ? 1.6 : 9));
+    const pw = 1.02, xs = [-2, -1, 0, 1, 2].map(i => i * (w1 * 2 - pw) / 4), gap = (w1 * 2 - pw) / 4 - pw;
+    add(brick, four(i => { const g = [], lean = Math.atan2(w0 - w1, H); if (m.far) { for (const x of xs) g.push(M.block(pw, H, .4).translate(x, 0, -.2)); } else { const ops = [-1.5, -.5, .5, 1.5].map(j => ({ kind: 'round', x: j * (pw + gap), y: .5, w: gap, h: H - 1.6, reveal: .32 })); g.push(M.wall({ w: w1 * 2 + .1, h: H, d: .32, openings: ops, ends: false })); for (const o of ops) g.push(M.put(M.voussoirs({ kind: 'round', w: gap, h: 1, n: 9, t: .24, proud: .05 }), { at: [o.x, H - 2.1, 0] })); }
+      return M.put(g, { at: [0, h0, w0 - (w0 - w1) / 2], rot: [-lean, 0, 0] }); }));
+    if (!m.far) { add(stone, four(i => [6.5, 11.5, 16.5, 21.5, 26.5].filter((_, j) => (i + j) % 2 === 0).map((y, j) => { const x = (j % 2 ? 1 : -1) * .5 * (pw + gap); return [M.put(M.slab([[-.32, -.2], [.32, -.2], [.32, 1.7], [-.32, 1.7]], .16, { holes: [[[-.17, 0], [-.17, 1.5], [.17, 1.5], [.17, 0]]], bevel: .02 }), { at: [x, y, w0 - .24] })]; }))); add(iron, four(i => [6.5, 11.5, 16.5, 21.5, 26.5].filter((_, j) => (i + j) % 2 === 0).map((y, j) => M.block(.4, 1.5, .04).translate((j % 2 ? 1 : -1) * .5 * (pw + gap), y, w0 - .33)))); }
+    // the great cavetto below the bell stage, then its floor and balcony
+    add(stone, M.prism(M.plan(9.2, 9.2), 30.9, 35.5), M.moulding('string', M.plan(9.1, 9.1), { closed: true, y: 30.85, out: .22, h: .4 }), M.moulding('cavetto', M.plan(9.2, 9.2), { closed: true, y: 31.4, out: 1.45, h: 1.75 }), M.moulding('cornice', M.plan(10.6, 10.6), { closed: true, y: 32.95, out: .75, h: .5 }), M.prism(M.plan(10.7, 10.7), 32.9, 33.42)); if (!m.far) add(stone, four(() => M.row(21, [.45, 0, 0], () => M.block(.22, .28, .24, { bevel: 0 }).translate(0, 32.62, 5.3))));
+    add(stone, M.prism(M.plan(9.9, 9.9), 33.3, 35.1, { blocks: 1 }), M.moulding('string', M.plan(9.9, 9.9), { closed: true, y: 34.95, out: .2, h: .35 })); if (!m.far) add(stone, four(() => [-3.4, -1.7, 0, 1.7, 3.4].map(x => M.put(M.slab([[-.65, 0], [.65, 0], [.65, 1], [-.65, 1]], .07, { bevel: .03 }), { at: [x, 33.75, 5.0] }))));
+    // bell stage: a corner pier, five small arches on paired columns, dark inside
+    add(iron, M.block(6.6, 4.3, 6.6).translate(0, 35.2, 0)); add(stone, four(() => { const g = [], n = 5, a = 7.1 / n; if (m.far) { for (let i = 0; i <= n; i++) g.push(M.block(.34, 3.4, .34).translate((i - n / 2) * a, 35.3, 4.45)); g.push(M.block(9.3, 1.1, .7).translate(0, 38.6, 4.3)); } else { g.push(M.put(M.wall({ w: 7.4, h: 1.95, d: .62, openings: Array.from({ length: n }, (_, i) => ({ kind: 'round', x: (i - (n - 1) / 2) * a, y: -.001, w: a - .36, h: .55, reveal: .62 })), ends: false }), { at: [0, 37.85, 4.66] })); for (let i = 0; i < n; i++) g.push(M.put(M.voussoirs({ kind: 'round', w: a - .36, h: .55, n: 7, t: .15, proud: .04 }), { at: [(i - (n - 1) / 2) * a, 37.85, 4.66] })); for (let i = 0; i <= n; i++) for (const z of [4.52, 4.18]) g.push(M.put([M.turned([[.2, 0], [.2, .1], [.15, .16], [.13, .22], [.115, 2.2], [.15, 2.24], [.13, 2.28], [.2, 2.48]], { n: 7 }), M.block(.42, .14, .42).translate(0, 2.47, 0)], { at: [(i - n / 2) * a, 35.28, z] })); }
+      g.push(M.block(1.1, 4.5, 1.1).translate(4.12, 35.2, 4.12), M.block(7, .16, .22).translate(0, 35.25, 4.72), M.block(7, .14, .26).translate(0, 35.95, 4.72), ...(m.far ? [] : M.row(16, [.44, 0, 0], () => M.block(.14, .58, .14).translate(0, 35.38, 4.72)))); return g; }));
+    add(stone, M.prism(M.plan(9.2, 9.2), 39.4, 40), M.moulding('cornice', M.plan(9.3, 9.3), { closed: true, y: 39.3, out: .98, h: .92 }), M.prism(M.plan(11.1, 11.1), 40.12, 40.24)); if (!m.far) add(stone, four(() => M.row(13, [.72, 0, 0], () => M.block(.26, .26, .5, { bevel: 0 }).translate(0, 39.5, 4.85))));
+    // the pyramid: courses of glazed tile, ribs on the edges, a small ball
+    const a = 5.25; add(roof, four(() => { const s = [[-a, 40.24, a], [a, 40.24, a], [0, 46.5, 0]], g = new k.THREE.BufferGeometry(); g.setAttribute('position', new k.THREE.Float32BufferAttribute(s.flat(), 3)); g.setAttribute('uv', new k.THREE.Float32BufferAttribute([-a, 0, a, 0, 0, 8.2], 2)); g.computeVertexNormals(); return M.fine(M.own(g, { blocks: 1, tint: 0xffffff }), m.near ? 1.4 : 9); })); if (!m.far) add(roof, [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => M.rod([[x * a, 40.3, z * a], [0, 46.55, 0]], .11, { n: 6 }))); add(stone, M.turned([[.3, 46.2], [.22, 46.45], [.28, 46.6], [.03, 46.95]], { n: 10 }));
+    return out; };
+  TRUE.forEach((c, i) => { for (const [mat, g] of tower(i)) m.add(mat, M.put(g, { at: [c[0], i ? .15 : 0, c[1]], rot: [0, RY, 0] })); });
+  return m.done();
 }
