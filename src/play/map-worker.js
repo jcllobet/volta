@@ -8,7 +8,7 @@ import { search, index } from './map-search.js';
 const SIZE = 512;
 const DAY = { land: '#e9e4d8', house: '#d8cfbe', rim: '#c4b9a5', green: '#bcd9a2', wood: '#a5c98d', field: '#dde0b8', gravel: '#e6d9b9', sand: '#f4e3ae', sea: '#93c6e2', street: '#ffffff', edge: '#c9c1b1', big: '#ffe08a', bigEdge: '#d9ae4c', ring: '#f5b26b', walk: '#f6eedd', bike: '#1aa35a', arrow: '#8d8677', line: '120,84,40', steps: '#b7a98f' };
 const NIGHT = { land: '#1b2331', house: '#28334a', rim: '#34415c', green: '#1e3b34', wood: '#1a342d', field: '#242f33', gravel: '#2b3340', sand: '#4a4638', sea: '#0d1a2e', street: '#4a5a78', edge: '#141b28', big: '#8a7a4c', bigEdge: '#141b28', ring: '#96683c', walk: '#36425a', bike: '#27b56d', arrow: '#93a2bf', line: '190,200,225', steps: '#55617a' };
-let G = null, W = null, F = null, L = null, N = null, dpr = 2;
+let W = null, F = null, L = null, N = null, dpr = 2, known = null;
 
 const load = async (base, n) => { const r = await fetch(base + n + '.json'); if (!r.ok) throw new Error(`${n}: ${r.status}`); return r.json(); };
 const bytes = async (s, how) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream(how))).arrayBuffer()); };
@@ -72,7 +72,8 @@ const DO = {
   tile({ key, level, x, z, night }) { const t = performance.now(), picture = paint(level, x, z, night); postMessage({ is: 'tile', key, picture, ms: performance.now() - t }, [picture]); },
   way({ id, from, to, mode, heading }) { postMessage({ is: 'way', id, way: W.find(from, to, mode, heading) }); },
   names({ id, box, k, most, big }) { postMessage({ is: 'names', id, list: N.choose(box, k, dpr, most, big) }); },
-  async places({ base, list }) { let shops = null; try { shops = await load(base, 'shopnames'); } catch { /* the streets and sights are still found */ } index(W, list, shops); postMessage({ is: 'places' }); },
-  search({ id, text, x, z }) { postMessage({ is: 'search', id, list: search(text, x, z) }); },
+  places({ base, list }) { known = this.learn(base, list); },
+  async learn(base, list) { let shops = null; try { shops = await load(base, 'shopnames'); } catch { /* the streets and sights are still found */ } index(W, list, shops); },
+  async search({ id, text, x, z }) { await known; postMessage({ is: 'search', id, list: search(text, x, z) }); },
 };
 onmessage = e => { const d = e.data; Promise.resolve().then(() => DO[d.do](d)).catch(err => { console.error('map worker', d.do, err); if (d.id !== undefined) postMessage({ is: d.do, id: d.id, list: [], way: null }); if (d.do === 'tile') postMessage({ is: 'tile', key: d.key, picture: null }); }); };

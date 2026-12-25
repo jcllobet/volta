@@ -4,7 +4,7 @@
 //   foot:            every street both ways, best where no cars are
 const WIDE = 64, key = (i, j) => (i + 4096) * 8192 + j + 4096, TAU = Math.PI * 2; export const wrap = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; };
 /** Metres a second: by bike on the flat, on foot. */
-export const PACE = { bike: 4.3, foot: 1.35 };
+export const PACE = { bike: 4, foot: 1.35 };
 
 export class Ways {
   /** g: at, xy (the lines), a, b, rank, one, w, name (typed arrays, an entry an edge), names; perhaps bikeinfo and nobike as in streets.json, signals; height(x, z) in metres. */
@@ -57,8 +57,8 @@ export class Ways {
     const P = [], cuts = []; let L = 0, t = 0, climb = 0, lane = 0; const X = this.xy, foot = mode === 'foot'; const add = (x, z, o) => { const n = P.length; if (n) { const d = Math.hypot(x - P[n - 4], z - P[n - 3]); if (d < .05) return; L += d; } P.push(x, z, o, L); };
     S.forEach((s, i) => {
       const e = s >> 1, d = s & 1, len = this.len[e]; let a = 0, b = len; if (i === 0) a = d ? len - A.s : A.s; if (i === S.length - 1) b = d ? len - B.s : B.s; const r = this.rank[e], w = this.w[e], sd = this.side[s], o = foot ? r < 6 ? w / 2 + 1.6 : 0 : this.lane[e] >> d & 1 && !Number.isNaN(sd) ? d ? -sd : sd : r >= 6 ? 0 : this.one[e] ? 0 : w / 4;
-      const at = L; cuts.push([L, e, d]); const n = this.at[e + 1] - this.at[e]; let m = 0, x0, z0; for (let k = 0; k < n; k++) { const q = (d ? this.at[e + 1] - 1 - k : this.at[e] + k) * 2, x = X[q], z = X[q + 1]; if (k) { const l = Math.hypot(x - x0, z - z0) || 1e-6; if (m < a && m + l > a) { const f = (a - m) / l; add(x0 + (x - x0) * f, z0 + (z - z0) * f, o); } if (m < b && m + l > b) { const f = (b - m) / l; add(x0 + (x - x0) * f, z0 + (z - z0) * f, o); } m += l; } if (m >= a - .01 && m <= b + .01) add(x, z, o); x0 = x; z0 = z; }
-      const part = Math.max(0, b - a), up = this.up[s] * part / (len || 1); climb += up; if (this.lane[e] >> d & 1) lane += part; const v = foot ? PACE.foot : PACE.bike * (r === 8 || r === 10 ? .6 : r === 6 ? .8 : this.lane[e] >> d & 1 ? 1.08 : 1); t += part / v + up * (foot ? 5 : 7) + (r < 5 && i && this.first[this.b[e] + 1] - this.first[this.b[e]] > 2 ? 3 : 0); void at;
+      cuts.push([L, e, d]); const n = this.at[e + 1] - this.at[e]; let m = 0, x0, z0; for (let k = 0; k < n; k++) { const q = (d ? this.at[e + 1] - 1 - k : this.at[e] + k) * 2, x = X[q], z = X[q + 1]; if (k) { const l = Math.hypot(x - x0, z - z0) || 1e-6; if (m < a && m + l > a) { const f = (a - m) / l; add(x0 + (x - x0) * f, z0 + (z - z0) * f, o); } if (m < b && m + l > b) { const f = (b - m) / l; add(x0 + (x - x0) * f, z0 + (z - z0) * f, o); } m += l; } if (m >= a - .01 && m <= b + .01) add(x, z, o); x0 = x; z0 = z; }
+      const part = Math.max(0, b - a), up = this.up[s] * part / (len || 1); climb += up; if (this.lane[e] >> d & 1) lane += part; const v = foot ? PACE.foot : PACE.bike * (r === 8 || r === 10 ? .6 : r === 6 ? .8 : this.lane[e] >> d & 1 ? 1.08 : 1); t += part / v + up * (foot ? 5 : 7) + (r < 5 && i && this.first[this.b[e] + 1] - this.first[this.b[e]] > 2 ? 5 : 0);
     });
     if (P.length === 4) P.push(P[0] + .1, P[1], P[2], .1); const way = { mode, pts: Float32Array.from(P), len: L, seconds: t, climb, lane, steps: [] }; way.steps = this.steps(cuts, way, S); way.hills = this.hills(way); return way;
   }
