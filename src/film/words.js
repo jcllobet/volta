@@ -8,11 +8,14 @@
 import * as THREE from 'three';
 import { clamp } from '../data.js';
 import { smooth } from './track.js';
+import { logo } from './tile.js';
 const NARROW = "'Archivo Narrow', 'Arial Narrow', sans-serif", ROUND = "Cabin, 'Gill Sans', 'Gill Sans Nova', Optima, sans-serif";
 /** 0 to 1 with a small swing past the end, in d seconds. */
 const spring = (t, d = .28) => { const u = clamp(t / d, 0, 1); return u >= 1 ? 1 : 1 - Math.exp(-5.5 * u) * Math.cos(7.5 * u) * (1 - u); };
 
 const DRAW = {
+  // PROTOTYPE 9a: the logo, what to do and where, over a shade that rises from the foot of the picture
+  card(g, q, t, out, X) { const s = g.createLinearGradient(0, X(.5625 * .72), 0, X(.5625)); s.addColorStop(0, 'rgba(5, 8, 22, 0)'); s.addColorStop(.55, 'rgba(5, 8, 22, .62)'); s.addColorStop(1, 'rgba(5, 8, 22, .72)'); g.fillStyle = s; g.fillRect(0, X(.5625 * .72), X(1), X(.5625 * .28)); logo(g, X(.5), X(.5625 * q.top), X(q.high)); g.textAlign = 'center'; g.shadowColor = 'rgba(4, 7, 20, .8)'; g.shadowBlur = X(.006); g.font = `600 ${X(.0265)}px ${ROUND}`; g.letterSpacing = `${X(.0006)}px`; g.fillStyle = '#ffd98c'; g.fillText(q.say, X(.5), X(.5625 * .868)); g.font = `600 ${X(.034)}px ${ROUND}`; g.letterSpacing = `${X(.0014)}px`; g.fillStyle = '#fff'; g.fillText(q.text, X(.5), X(.5625 * .940)); },
   combo(g, q, t, out, X) { const k = spring(t), s = 1 + 1.4 * (1 - k); const [x, y] = q.at || [.5, .8]; g.translate(X(x), X(.5625 * y)); g.scale(s, s); g.rotate(-.035); g.globalAlpha *= clamp(t / .06, 0, 1); g.textAlign = 'center'; edged(g, q.text, 0, 0, X(.047), NARROW, '#ffd23f', X); if (q.times) { const j = spring(t - .18, .3); if (j > 0) { g.save(); g.translate(0, X(.047)); g.scale(2.2 - 1.2 * j, 2.2 - 1.2 * j); edged(g, `x${q.times}`, 0, 0, X(.04), NARROW, '#fff', X); g.restore(); } } },
   points(g, q, t, out, X) { const [x, y] = q.at || [.5, .4], k = spring(t, .22); g.translate(X(x), X(y * .5625) - X(.03) * smooth(t / 1.2)); g.scale(k, k); g.textAlign = 'center'; edged(g, q.text, 0, 0, X(.036), NARROW, '#8df06a', X); },
   passed(g, q, t, out, X) { const k = smooth(t / .22), y = X(.5625 * .5); g.fillStyle = `rgba(8, 9, 12, ${.62 * k})`; g.fillRect(0, y - X(.075) * k, X(1), X(.15) * k); g.textAlign = 'center'; g.globalAlpha *= clamp(t / .12, 0, 1); const s = 1.35 - .35 * spring(t, .35); g.translate(X(.5), y + X(q.under ? .012 : .024)); g.scale(s, s); edged(g, q.text || 'MISSION PASSED', 0, 0, X(.074), NARROW, '#ffc93c', X); if (q.under) { g.font = `600 ${X(.021)}px ${ROUND}`; g.fillStyle = '#fff'; g.fillText(q.under, 0, X(.042)); } },
