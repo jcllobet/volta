@@ -1,7 +1,7 @@
 // All lettering of the station, drawn once on one sheet when it is built. The network writes in Helvetica; where a computer has none, Arimo or Liberation Sans have the same widths.
 import * as THREE from 'three';
 
-const SANS = '"Helvetica Neue", Helvetica, Arimo, "Liberation Sans", Arial, sans-serif', YEL = '#ffc400', INK = '#17161a', RED = '#d3122a';
+const SANS = '"Helvetica Neue", Helvetica, Arimo, "Liberation Sans", Arial, sans-serif', YEL = '#ffb600', INK = '#17161a', RED = '#d3122a';
 const SIZE = 2048, TALL = 3072;
 export const text = (g, t, x, y, px, { w = 500, c = '#fff', a = 'left', i = '' } = {}) => { g.font = `${i} ${w} ${px}px ${SANS}`; g.fillStyle = c; g.textAlign = a; g.textBaseline = 'alphabetic'; g.fillText(t, x, y); return g.measureText(t).width; };
 export const rect = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
