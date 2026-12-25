@@ -1,8 +1,8 @@
 // Urquinaona, the platforms and halls of the yellow line L4, as they stand in December 2026. The measures are in urquinaona/plan.js, the light in urquinaona/light.js.
 import { Bag } from './urquinaona/mesh.js'; import { material, K } from './urquinaona/light.js'; import { signs } from './urquinaona/signs.js'; import * as plan from './urquinaona/plan.js';
-import { platforms, lines, GLIM, tunnel, deep } from './urquinaona/platforms.js'; import { halls } from './urquinaona/halls.js'; import { screens } from './urquinaona/screens.js'; import { walk } from './urquinaona/walk.js'; import { settle } from './urquinaona/rails.js'; import { gates } from './urquinaona/gates.js'; import * as street from './urquinaona/street.js';
+import { platforms, lines, GLIM, tunnel, deep } from './urquinaona/platforms.js'; import { halls } from './urquinaona/halls.js'; import { screens } from './urquinaona/screens.js'; import { walk } from './urquinaona/walk.js'; import { settle } from './urquinaona/rails.js'; import { gates } from './urquinaona/gates.js';
 
-let ground; export const frame = (facts, below) => { ground = below; settle(); return { ...plan.FRAME }; };
+export const frame = () => { settle(); return { ...plan.FRAME }; };
 const breath = () => new Promise(r => setTimeout(r));
 
 export async function add(k, S) {
@@ -16,6 +16,6 @@ export async function add(k, S) {
   walk(k, S);
   await halls(part, at, S, put);
   await part('glass', { lines: [], sky: [.42, .43, .42], ground: [.3, .3, .29], glass: true }, G => S.glass.forEach(f => f(G)));
-  S.floors.in(null); gates(k, S); street.add(S, ground, S.wells);
+  S.floors.in(null); gates(k, S);
   S.dispose = (old => () => { old(); map.dispose(); })(S.dispose);
 }

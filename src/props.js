@@ -1,5 +1,5 @@
 // Everything that stands on the pavement: phone boxes, lamps, stalls, pubs, trees, and the hire docks.
-import { doors, doorsReady, inCell, stand } from './transit/doors.js';
+import { doors, doorsReady, inCell, stand, BUILT } from './transit/doors.js';
 import * as THREE from 'three';
 import { U, hash, project } from './data.js';
 import { Greenery } from './green/index.js';
@@ -116,14 +116,14 @@ export class Props {
   plain(c) { const K = c.K; return { street_lamp: K.lamp, park_bench: K.bench, bollard: K.bollard, litter_bin: K.bin, traffic_light: K.signal, docks: K.dock.map(d => this.stand(d)), rows: [], things: {} }; }
   /** The ways down to the trains stand where the network says (src/transit/doors.js); what stood in their place makes room, and their sides are walls. */
   wells(c, L) {
-    const D = inCell(c.cx, c.cz); L.tube_entrance = D.filter(d => d.kind !== 2).map(d => ({ ...stand(d), y: KERB, state: {}, id: d.id })); for (const k of ['park_bench', 'bollard', 'litter_bin', 'camel_bench', 'cafe_set', 'street_lamp']) if (L[k]?.length) L[k] = L[k].filter(o => !D.some(d => Math.hypot(d.x - o.x, d.z - o.z) < 5 && Math.abs((o.x - d.x) * Math.cos(d.yaw) + (o.z - d.z) * Math.sin(d.yaw)) < 1.7 && Math.abs((o.x - d.x) * Math.sin(d.yaw) - (o.z - d.z) * Math.cos(d.yaw)) < 3.6));
-    for (const d of D) { if (d.kind === 2) continue; const s = Math.sin(d.yaw), q = Math.cos(d.yaw), at = (u, v) => [d.x + q * u + s * v, d.z + s * u - q * v], A = at(-1.06, -2.4), B = at(-1.06, 2.5), C = at(1.06, 2.5), E = at(1.06, -2.4); this.s.wall(...A, ...B); this.s.wall(...B, ...C); this.s.wall(...C, ...E); }
+    const D = inCell(c.cx, c.cz); L.tube_entrance = D.filter(d => d.kind !== 2).map(d => ({ ...stand(d), y: KERB, state: {}, id: d.id })); for (const k of ['park_bench', 'bollard', 'litter_bin', 'camel_bench', 'cafe_set', 'street_lamp']) if (L[k]?.length) L[k] = L[k].filter(o => !D.some(d => Math.hypot(d.x - o.x, d.z - o.z) < 5 && Math.abs((o.x - d.x) * Math.cos(d.yaw) + (o.z - d.z) * Math.sin(d.yaw)) < (BUILT[d.id]?.[0] ?? 1.06) + .64 && Math.abs((o.x - d.x) * Math.sin(d.yaw) - (o.z - d.z) * Math.cos(d.yaw)) < (BUILT[d.id]?.[1] ?? 2.5) + 1.1));
+    for (const d of D) { if (d.kind === 2) continue; const s = Math.sin(d.yaw), q = Math.cos(d.yaw), at = (u, v) => [d.x + q * u + s * v, d.z + s * u - q * v], [h, l] = BUILT[d.id] || [1.06, 2.5], A = at(-h, .1 - l), B = at(-h, l), C = at(h, l), E = at(h, .1 - l); this.s.wall(...A, ...B); this.s.wall(...B, ...C); this.s.wall(...C, ...E); }
   }
   *add(c) {
     const P = c.pack.get('pts'), id = c.pack.get('pid'), K = c.K = Object.fromEntries(this.kinds.map(k => [k, []])), S = this.s, at = (x, z, yaw, o = {}) => ({ x, y: KERB, z, yaw, state: {}, ...o }); c.crowds = []; for (let i = 0; i < id.length; i++) { const k = this.kinds[P[i * 6]]; K[k].push(k === 'dock' ? this.dockBy.get(id[i]) : this.point(P, i, id[i])); if (i % 400 === 399) yield; }
     for (const o of K.signal) o.yaw = o.raw - Q; const L = c.L = c.street ? Props.unpack(c.street.layout, c.cx, c.cz) : this.plain(c); if (doors().length) this.wells(c, L); yield; for (const [g, list] of [[this.sigGrid, K.signal], [this.lampGrid, K.lamp], [this.trees, K.tree], [this.vents, L.things.steam_vent || []]]) for (const o of list) g.add(o, o.x, o.z, o.x, o.z); yield;
     for (const k of EARS) for (const o of L[k] || L.things[k] || []) (k in L ? this.L[k] ??= [] : this.L.things[k] ??= []).push(o);
-    const give = (m, list) => { const q = this.crowds.get(m); if (!q || !list.length) return; if (q.r) for (const o of list) S.post(o.x, o.z, q.r); q.f.join(list); c.crowds.push([q.f, list]); }; c.give = give;
+    const give = (m, list) => { if (m === 'metro_entrada') list = list.filter(o => !BUILT[o.id]); const q = this.crowds.get(m); if (!q || !list.length) return; if (q.r) for (const o of list) S.post(o.x, o.z, q.r); q.f.join(list); c.crowds.push([q.f, list]); }; c.give = give;
     for (const k in STREET) if (L[k]?.length) { lean(k, L[k]); for (const [m, list] of drawn(k, L[k])) { give(m, list); yield; } }
     const posts = [], bikes = [], kio = []; K.dock.forEach((d, k) => { const q = L.docks[k]; if (!q) return; const fx = Math.sin(q.yaw), fz = -Math.cos(q.yaw); d.slots = q.slots.map(([x, z], i) => { const p = at(x, z, q.yaw, { state: { light: 0 } }), b = at(x - fx * .82, z - fz * .82, q.yaw, { gone: hash(d.id, i) > .7 }); posts.push(p); bikes.push(b); return { p, b }; }); const n = d.slots.length; if (!d.slots.some(q => q.b.gone)) d.slots[n >> 1].b.gone = true; if (n > 1 && d.slots.every(q => q.b.gone)) d.slots[0].b.gone = false; if (q.sign) kio.push(at(...q.sign, q.yaw + Math.PI)); });
     give('bicing_dock', posts); give('bicing_bike', bikes); give('bicing_totem', kio); yield;
