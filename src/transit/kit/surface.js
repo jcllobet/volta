@@ -9,7 +9,7 @@ export const STEEL = { kind: 'metal', sheet: 1, color: '#b9b8b1', joint: '#26282
 export const KIND = { plain: 0, tile: 1, panel: 2, mosaic: 3, concrete: 4, brick: 5, terrazzo: 6, tactile: 7, glow: 8, ribs: 9, stone: 10, metal: 11, ballast: 12, enamel: 2, paint: 0, glass: 13, vault: 4, wood: 14, dark: 15, rail: 16, old: 17, bed: 18, soot: 19, flute: 20, slats: 21, wave: 22, granite: 23 };
 
 const VERT = /* glsl */`
-attribute float f, k, turn; attribute vec3 tint, straight; varying vec3 vP, vN, vE, vT, vW; // straight, turn: where the point would lie if its room ran straight on. All light is worked out there
+uniform vec4 uBox[2]; attribute float f, k, turn; attribute vec3 tint, straight; varying vec3 vP, vN, vE, vT, vW; // straight, turn: where the point would lie if its room ran straight on. All light is worked out there
  varying vec2 vU; varying float vK; flat varying int vF;
 #ifdef MAPPED
 varying vec2 vM;
@@ -28,7 +28,7 @@ void main() { vec4 p = vec4(position, 1.); vec3 n = normal;
 #ifdef MAPPED
   vM = uv;
 #endif
-  gl_Position = projectionMatrix * modelViewMatrix * p; }`;
+  gl_Position = projectionMatrix * modelViewMatrix * p; if (modelMatrix[1].y < 0. && cameraPosition.y < modelMatrix[3].y - uBox[0].y) gl_Position = vec4(0., 0., 2., 1.); /* a mirrored copy (special/l9.js) is seen from above its floor only */ }`;
 
 const FRAG = /* glsl */`
 precision highp float; precision highp int;
