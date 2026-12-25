@@ -32,12 +32,18 @@ const halves = new Map();
 export function half(id) { const h = halves.get(id); if (h !== undefined) return h; halves.set(id, null); fetch(`./data/transit/stations/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(j => halves.set(id, j?.parts ? Object.fromEntries(j.parts.map(p => [p.line, (p.length || 90) / 2])) : Object.fromEntries((T.stations.get(id)?.lines || []).map(l => [l, /^L\d/.test(l) && !/^L([678]|12)$/.test(l) ? 45 : 42]))) /* as bare() of the kit */); return null; }
 export const halfOf = (stop, lines) => { const h = halves.get(stop.station); if (!h) return null; for (const l of lines) for (const k in h) if (k.split(/[\/:, ]+/).includes(l)) return h[k]; return Object.values(h)[0] ?? 0; };
 
+/** Piece p as the trains of track t run on it: a station may have laid its rails anew (settle of Urquinaona). */
+function laid(W, t, p) {
+  if (!t.settled) return null; const n = T.pieces[p].done.x.length, L = [t.tail, ...t.pieces, t.head]; let a = 0; for (const q of L) { if (q === p) break; a += T.pieces[q].done.x.length - 1; }
+  const cut = v => { const o = v.slice(a, a + n); return p === t.tail ? o.reverse() : o; }; return { x: cut(W.x), y: cut(W.y), z: cut(W.z), about: T.pieces[p].done.about };
+}
+
 export class Tunnels {
   constructor(below) { this.below = below; this.on = new Map(); this.home = new THREE.Group(); this.home.name = 'tunnels'; below.scene.add(this.home); this.t = 9; this.queue = []; }
   /** Every piece of rail as a way with metres of its own, and a coarse grid to find it by. */
   survey() {
     this.P = T.pieces.map(() => null); this.grid = new Map(); const seen = new Set();
-    T.tracks.forEach((t, i) => { const L = t.lines.map(q => typeof q === 'number' ? T.lines[q].id : q.id || q); if (T.lines.find(l => l.id === L[0])?.kind === 'bus') return; const W = track(i); let m = T.pieces[t.tail]?.done ? this.len(t.tail) : 0; for (const p of [t.tail, ...t.pieces, t.head]) { const q = T.pieces[p]?.done; if (!q) continue; const o = this.P[p] ||= { i: p, q, lines: new Set(), stops: [], tail: p === t.tail }; L.forEach(l => o.lines.add(l)); if (!seen.has(p)) { seen.add(p); const n = q.x.length; o.m = new Float32Array(n); for (let k = 1; k < n; k++) o.m[k] = o.m[k - 1] + Math.hypot(q.x[k] - q.x[k - 1], q.z[k] - q.z[k - 1]); for (let k = 0; k < n; k += 3) { const key = Math.floor(q.x[k] / 64) + '_' + Math.floor(q.z[k] / 64); if (!this.grid.has(key)) this.grid.set(key, new Set()); this.grid.get(key).add(p); } } }
+    T.tracks.forEach((t, i) => { const L = t.lines.map(q => typeof q === 'number' ? T.lines[q].id : q.id || q); if (T.lines.find(l => l.id === L[0])?.kind === 'bus') return; const W = track(i); let m = T.pieces[t.tail]?.done ? this.len(t.tail) : 0; for (const p of [t.tail, ...t.pieces, t.head]) { const q = T.pieces[p]?.done; if (!q) continue; const o = this.P[p] ||= { i: p, q: laid(W, t, p) || q, lines: new Set(), stops: [], tail: p === t.tail }; L.forEach(l => o.lines.add(l)); if (!seen.has(p)) { seen.add(p); const q = o.q, n = q.x.length; o.m = new Float32Array(n); for (let k = 1; k < n; k++) o.m[k] = o.m[k - 1] + Math.hypot(q.x[k] - q.x[k - 1], q.z[k] - q.z[k - 1]); for (let k = 0; k < n; k += 3) { const key = Math.floor(q.x[k] / 64) + '_' + Math.floor(q.z[k] / 64); if (!this.grid.has(key)) this.grid.set(key, new Set()); this.grid.get(key).add(p); } } }
       for (const s of t.stops) { const c = this.point(W, s.m - (t.length || 86) / 2); (this.stops ||= []).some(q => Math.hypot(q.x - c.x, q.z - c.z) < 2 && Math.abs(q.y - c.y) < 2) || this.stops.push({ ...c, stop: s.stop, lines: L }); } });
   }
   len(p) { const q = T.pieces[p].done; let m = 0; for (let k = 1; k < q.x.length; k++) m += Math.hypot(q.x[k] - q.x[k - 1], q.z[k] - q.z[k - 1]); return m; }
