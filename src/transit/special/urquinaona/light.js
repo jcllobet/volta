@@ -48,7 +48,7 @@ float seen(int i, vec3 p) {
 }
 // what a mirror would see in a platform hall: the two walls with their bands, the vault, the dark over the tracks
 vec3 room(vec3 p, vec3 r) {
-  if (uHall < .5) return mix(uGround * .7, uSky * 1.5, smoothstep(-.5, .7, r.y));
+  if (uHall < .5) return r.y < 0. ? mix(uSky * 1.9, uGround * .9, smoothstep(.02, .45, -r.y)) : mix(uSky * 1.9, uSky * .45, smoothstep(.06, .40, r.y));
   float side = r.x < 0. ? -1. : 1., tx = (side * 5.95 - p.x) / (abs(r.x) < 1e-4 ? 1e-4 * side : r.x), ty = r.y > 0. ? (3.95 - p.y) / r.y : 1e3, y = p.y + r.y * tx;
   vec3 c = tx < ty ? (y < -.02 ? vec3(.012) : y < .75 ? vec3(.62, .38, .02) : y < 1.9 ? vec3(.66, .65, .62) : y < 2.13 ? vec3(.7, .42, .02) : y < 2.3 ? vec3(.02) : vec3(.08, .075, .065)) : vec3(.17, .155, .13);
   return c * (p.y < -.03 ? .22 : 1.) * smoothstep(56., 44., abs(p.z + r.z * min(tx, ty)));
@@ -92,7 +92,7 @@ void main() {
   else if (k == ${K.PERF}) { metal = .8; vec2 g = u / .021; g.x += floor(g.y) * .5; float r = length(fract(g) - .5), ff = f.x / .021, hole = mix(clamp((.33 - r) / max(ff, 1e-3) + .5, 0., 1.), .34, smoothstep(.4, 1.2, ff)); col = mix(base, vec3(.30, .20, .03), hole); metal *= 1. - hole; gl = mix(.72, .1, hole); }
   else if (k == ${K.GRIME}) { float d = fb(u * vec2(1.3, 2.7) + seed), e = fb(u * vec2(6., 11.) + 3.); col = base * (.35 + 1.1 * d) * (.7 + .6 * e); col = mix(col, vec3(.30, .28, .25), smoothstep(.70, .78, d * .62 + e * .42) * vK.y / 255.); float cb = ln(u.x / .055 + .8 * ns(vec2(u.y * .35, floor(u.x / .055))), .22, f.x / .055); col = mix(col, col * .35, cb * vK.z / 255.); gl = .28 + .3 * cb * vK.z / 255.; }
   else if (k == ${K.BED}) { float d = fb(u * vec2(1.2, .5) + 2.), e = ns(u * vec2(34., 26.)); col = base * (.55 + .8 * d) * (.82 + .3 * e); float j = ln(u.y / 6.1, .0022, f.y / 6.1); col = mix(col, vec3(.02), j); col = mix(col, vec3(.05, .032, .022), smoothstep(.5, .8, fb(u * 3.1 + 40.)) * .35); gl = .22; }
-  else if (k == ${K.GRATE}) { vec2 g = u / .034; vec2 fg = f / .034; float b = max(ln(g.x, .17, fg.x), ln(g.y, .17, fg.y)); col = mix(vec3(.006), base, b); gl = .35; }
+  else if (k == ${K.GRATE}) { vec2 g = u / .034; vec2 fg = f / .034; float b = max(ln(g.x, .17, fg.x), ln(g.y, .17, fg.y)); col = mix(vec3(.006), base, b); gl = .12; }
   else if (k == ${K.STONE}) { float s = h1(floor(u * 260.)), t = ns(u * 90.), far = smoothstep(.002, .008, max(f.x, f.y)); col = base * mix(.62 + .55 * s * t + .25 * t, .93, far) * (.78 + .4 * fb(u * 1.9 + seed)); }
   else if (k == ${K.MOSAIC}) { vec2 g = u / .058, c = floor(g), fg = f / .058; vec3 h = h3(c + 5.); float j = max(ln(g.x, .05, fg.x), ln(g.y, .05, fg.y)); col = base * (.86 + .16 * h.x) * (.75 + .4 * fb(u * 1.5)); col = mix(col, vec3(.13, .11, .09), j * .8); gl = .78; n = normalize(n + (tU * (h.y - .5) + tV * (h.z - .5)) * .05); }
   else if (k == ${K.SLATS}) { float w = .115, g = u.x / w, j = ln(g, .16, f.x / w); col = mix(base * (.75 + .5 * h1(vec2(floor(g), seed))), vec3(.002), j); gl = .4; }
@@ -108,7 +108,7 @@ void main() {
     vec3 h = normalize(l + V); float nh = max(dot(n, h), 0.), wide = clamp(a2 + uA[i].w / (d * 3.), 0., 1.), D = nh * nh * (a2 - 1.) + 1.; D = a2 / (PI * D * D); float norm = a2 / max(wide * wide, 1e-5) * wide * .5; vec3 F = F0 + (1. - F0) * pow(1. - max(dot(h, V), 0.), 5.);
     float gap = uB[i].w > 0. ? mix(1., .12, ln(t * len / uB[i].w, .045, d * .006 + ro * 2.)) : 1.; float kk = ro * .5; float G = 1. / ((nl * (1. - kk) + kk) * (nv * (1. - kk) + kk) * 4.); spe += uC[i].rgb * F * (D * norm * G * nl * s * gap * 2.2 / max(d, .12)); }
   vec3 amb = mix(uGround, uSky, n.y * .5 + .5); if (uHall > .5) { amb *= P.y < 0. ? .30 * mix(1., .55, smoothstep(0., -1.1, P.y)) : 1.; amb *= smoothstep(66., 47., abs(P.z)) * .85 + .15; }
-  vec3 F = F0 + (max(vec3(gl), F0) - F0) * pow(1. - nv, 5.); vec3 c = col * (1. - metal * .42) * (dif + amb) * occ + spe + room(P, R) * F * smoothstep(.25, .8, gl) * (metal > .3 ? 1.3 : 1.) + glow;
+  vec3 F = F0 + (max(vec3(gl), F0) - F0) * pow(1. - nv, 5.); vec3 c = col * (1. - metal * .66) * (dif + amb) * occ + spe + room(P, R) * F * smoothstep(.25, .8, gl) * (metal > .3 ? 1.55 : 1.) + glow;
   gl_FragColor = vec4(c, k == ${K.PLAIN} && vK.y > .5 ? vK.y / 255. : 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

@@ -56,7 +56,7 @@ export function tubes(B, a, b, { tray = 0x6b6964, wide = .16, y = 190, c = 0xfff
   B.quad([u(a, -1, .06), u(b, -1, .06), u(b, 1, .06), u(a, 1, .06)], [0, -1, 0], { c: 0xc9c7c0, gl: .7, k: K.STEEL }); for (const k of [-1, 1]) { B.quad([u(a, k, .02), u(b, k, .02), u(b, k, .14), u(a, k, .14)], [s[0] * k, 0, s[1] * k], { c: tray, gl: .5 }); B.quad([u(a, k, .02), u(b, k, .02), u(b, k * .94, .06), u(a, k * .94, .06)], [-s[0] * k, 0, -s[1] * k], { c: tray, gl: .5 }); } B.quad([u(a, -1, .14), u(b, -1, .14), u(b, 1, .14), u(a, 1, .14)], [0, 1, 0], { c: tray });
 }
 /** The light of such a row, for material(). */
-export const glow = (a, b, power = 2, color = [1, .97, .91], o = {}) => ({ a, b, color, power, width: .016, every: 1.26, ...o });
+export const glow = (a, b, power = 2, color = [1, .925, .83], o = {}) => ({ a, b, color, power, width: .016, every: 1.26, ...o });
 
 /** A way through the gates: cabinet i of a row along x, people pass along z; it stands from z 0 to 1.9 and one comes in from +z. sign: what its face shows, 'go' or 'stop' or nothing. */
 export function cabinet(B, at, x, sign, sign2, number = '') {
@@ -70,9 +70,9 @@ export function panes(G, x, open = .0) { const o = { c: 0xb9c6c4, gl: .95, y: 62
 export const posts = (B, x) => { for (const z of [.72, 1.2]) for (const e of [-1, 1]) B.box([x + e * .10 - .012, 1.05, z - .012], [x + e * .10 + .012, 1.80, z + .012], { ...STEEL, c: 0x8b8a86 }); };
 
 /** A red ticket machine against a wall at z = 0, facing +z, its middle at x. */
-export function machine(B, at, x) {
-  const w = .43, d = .72, red = { c: 0xc0121f, gl: .72 }, wh = { c: 0xe9e6e0, gl: .6 }, pro = [[0, .0], [d, .0], [d, .92], [d - .22, 1.86], [0, 1.86]]; for (const e of [-1, 1]) B.shape(pro.map(([z, y]) => [z, y]), [], (z, y) => [x + e * w, y, z], [e, 0, 0], e < 0 ? wh : wh);
-  B.quad([[x - w, .10, d], [x + w, .10, d], [x + w, .92, d], [x - w, .92, d]], [0, 0, 1], red); const r = at.machine; B.quad([[x - w, .92, d], [x + w, .92, d], [x + w, 1.86, d - .22], [x - w, 1.86, d - .22]], [0, .2, 1], { k: K.SIGN, gl: .7 }, [[r[0], r[1] + (r[3] - r[1]) * .40], [r[2], r[1] + (r[3] - r[1]) * .40], [r[2], r[3]], [r[0], r[3]]]); B.quad([[x - w + .1, .52, d + .002], [x + w - .1, .52, d + .002], [x + w - .1, .68, d + .002], [x - w + .1, .68, d + .002]], [0, 0, 1], BLACK); B.box([x - w - .01, 0, 0], [x + w + .01, .10, d + .02], { c: 0x9d0d17, gl: .5 }, 'y-'); B.quad([[x - w, 1.86, 0], [x + w, 1.86, 0], [x + w, 1.86, d - .22], [x - w, 1.86, d - .22]], [0, 1, 0], red);
+export function machine(B, at, x, d = .72, tall = 1) {
+  const w = .43, red = { c: 0xc0121f, gl: .72 }, wh = { c: 0xe9e6e0, gl: .6 }, top = 1.86 * tall, pro = [[0, .0], [d, .0], [d, .92], [d - .22, top], [0, top]]; for (const e of [-1, 1]) B.shape(pro.map(([z, y]) => [z, y]), [], (z, y) => [x + e * w, y, z], [e, 0, 0], e < 0 ? wh : wh);
+  B.quad([[x - w, .10, d], [x + w, .10, d], [x + w, .92, d], [x - w, .92, d]], [0, 0, 1], red); const r = at.machine; B.quad([[x - w, .92, d], [x + w, .92, d], [x + w, top, d - .22], [x - w, top, d - .22]], [0, .2, 1], { k: K.SIGN, gl: .7 }, [[r[0], r[1] + (r[3] - r[1]) * .40], [r[2], r[1] + (r[3] - r[1]) * .40], [r[2], r[3]], [r[0], r[3]]]); B.quad([[x - w + .1, .52, d + .002], [x + w - .1, .52, d + .002], [x + w - .1, .68, d + .002], [x - w + .1, .68, d + .002]], [0, 0, 1], BLACK); B.box([x - w - .01, 0, 0], [x + w + .01, .10, d + .02], { c: 0x9d0d17, gl: .5 }, 'y-'); B.quad([[x - w, top, 0], [x + w, top, 0], [x + w, top, d - .22], [x - w, top, d - .22]], [0, 1, 0], red);
   for (const e of [-1, 1]) { const [u0, v0, u1, v1] = at['tmb-side']; B.quad([[x + e * (w + .003), .40, e > 0 ? d - .06 : .06], [x + e * (w + .003), .40, e > 0 ? .06 : d - .06], [x + e * (w + .003), 1.0, e > 0 ? .06 : d - .06], [x + e * (w + .003), 1.0, e > 0 ? d - .06 : .06]], [e, 0, 0], { k: K.SIGN, gl: .6 }, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); }
 }
 /** A flat floor of square tiles. */
