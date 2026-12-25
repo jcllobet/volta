@@ -8,8 +8,8 @@ const lin = h => { const c = new THREE.Color(h); return new THREE.Vector3(c.r, c
 
 /** kind -> a, b: its two colours; rough, metal; course and length of the blocks in metres, joint: width of the joint, depth: how hollow it looks; relief: strength of the grain; vary: how unlike the blocks are; dirt: black crust out of the rain; wash: pale where rain runs; skin: which recipe */
 export const KINDS = {
-  montjuic: { a: 0xb39a78, b: 0x8c7a6b, rough: .93, course: .42, length: .85, joint: .008, depth: .7, relief: 1, vary: .34, dirt: .6, wash: .35, skin: 'rock' },
-  limestone: { a: 0xc9bea6, b: 0xb0a184, rough: .9, course: .38, length: .8, joint: .006, depth: .6, relief: .8, vary: .16, dirt: .7, wash: .45, skin: 'rock' },
+  montjuic: { a: 0xb0a088, b: 0x85786c, rough: .93, course: .42, length: .85, joint: .008, depth: .7, relief: 1, vary: .34, dirt: .8, wash: .45, skin: 'rock' },
+  limestone: { a: 0xc8beab, b: 0xaa9e88, rough: .9, course: .38, length: .8, joint: .006, depth: .6, relief: .8, vary: .16, dirt: .7, wash: .45, skin: 'rock' },
   marble: { a: 0xddd8cd, b: 0xb9b4ac, rough: .42, course: .8, length: 1.2, joint: .003, depth: .3, relief: .12, vary: .08, dirt: .4, wash: .2, skin: 'marble' },
   granite: { a: 0x9d968d, b: 0x6f6a66, rough: .7, course: .5, length: 1.1, joint: .006, depth: .5, relief: .4, vary: .12, dirt: .35, wash: .15, skin: 'granite' },
   brick: { a: 0x95614c, b: 0x764839, rough: .92, course: .062, length: .3, joint: .011, depth: .8, relief: .7, vary: .42, dirt: .4, wash: .15, mortar: 0xa89a86, always: true, skin: 'brick' },
@@ -60,12 +60,12 @@ ${SKIN[skin]}
 ${skin === 'stained' ? '' : 'c *= kC;'}
 ${JOINTED.has(skin) ? `c = mix(c, ${o.mortar ? 'mM * (.75 + n1.r * .5)' : 'c * .45'}, line * ${o.mortar ? '.85' : '.75'}); ro += line * ${skin === 'glaze' || skin === 'glass' || skin === 'stained' ? '.6' : '.05'}; kGlow *= 1. - line;` : skin === 'wood' || skin === 'sheet' ? 'c *= 1. - line * .6;' : ''}
 // the weather: crust where rain never comes, pale runs where it does, black tears under ledges, moss and dust on level tops, grime at the foot
-{ float run = texture2D(tNz, vec2(q.x * .9, gy * .035 + .3)).a, run2 = texture2D(tNz, vec2(q.x * 3.1, gy * .09)).g, wall = 1. - smoothstep(.45, .85, abs(up)), shel = 1. - rain, hollow = 1. - ao;
-  float crust = smoothstep(.55, 1.15, shel * .4 + hollow * .85 + (n1.g - .5) * .6 + (n2.r - .5) * .4) * mW.x; c *= mix(vec3(1.), vec3(.4, .37, .35), crust * .85); ro = mix(ro, .1, crust * .5);
-  float tear = wall * smoothstep(.46, .74, run * .62 + run2 * .38) * smoothstep(.02, .3, rain) * (.45 + .55 * hollow); c *= 1. - tear * .42 * mW.x;
-  float pale = wall * smoothstep(.5, .74, 1. - run) * smoothstep(.35, .6, rain) * mW.y; ${skin === 'rock' || skin === 'render' || skin === 'marble' || skin === 'granite' ? 'c = mix(c, c * 1.22 + .012, pale * .6);' : ''}
+{ float big0 = n1.r * .15, run = texture2D(tNz, vec2(q.x * .73 + big0, gy * .035 + .3)).a, run2 = texture2D(tNz, vec2(q.x * 1.7 + big0, gy * .06)).g, big = tri(.031).g, wall = 1. - smoothstep(.45, .85, abs(up)), shel = 1. - rain, hollow = 1. - ao; c *= 1. + (big - .5) * .5 * mW.x;
+  float crust = smoothstep(.46, 1.05, shel * .4 + hollow * .95 + (n1.g - .5) * .6 + (n2.r - .5) * .4) * mW.x; c *= mix(vec3(1.), vec3(.36, .335, .32), crust * .85); ro = mix(ro, .1, crust * .5);
+  float some = smoothstep(.42, .66, texture2D(tNz, vec2(q.x * .11, gy * .02 + .6)).a * .6 + big * .4), tear = wall * (.25 + .75 * some) * smoothstep(.52, .8, run * .7 + run2 * .3) * smoothstep(.0, .2, rain) * smoothstep(.12, .5, shel) * (.35 + .9 * hollow + .5 * smoothstep(.45, .75, big)); c *= mix(vec3(1.), vec3(.42, .4, .385), clamp(tear, 0., 1.) * .8 * mW.x);
+  float pale = wall * (1. - some) * smoothstep(.55, .85, 1. - run) * smoothstep(.35, .6, rain) * mW.y; ${skin === 'rock' || skin === 'render' || skin === 'marble' || skin === 'granite' ? 'c = mix(c, c * 1.22 + .012, pale * .45);' : ''}
   float top = smoothstep(.35, .8, up) * smoothstep(.1, .5, rain); c = mix(c, c * mix(vec3(.62, .6, .54), vec3(.55, .58, .42), n1.g), top * (.35 + .5 * n2.g) * mW.x * 1.2);
-  float foot = exp(-max(gy, 0.) * 1.3) * (.35 + .8 * n2.r); c *= mix(vec3(1.), vec3(.58, .54, .5), clamp(foot, 0., 1.) * min(1., mW.x * 1.3)); c *= mix(.8, 1., smoothstep(0., .8, ao)); float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)); c = mix(c, vec3(dot(c, vec3(.3, .59, .11))), ${skin === 'glaze' || skin === 'shard' || skin === 'stained' ? '.04' : '.1'}) + (hi - lo) * .03; }
+  float foot = exp(-max(gy, 0.) * 1.3) * (.35 + .8 * n2.r) + .5 * exp(-max(gy, 0.) * .35) * smoothstep(.35, .7, big * .5 + run * .5); c *= mix(vec3(1.), vec3(.58, .54, .5), clamp(foot, 0., 1.) * min(1., mW.x * 1.3)); c *= mix(.8, 1., smoothstep(0., .8, ao)); float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)); c = mix(c, vec3(dot(c, vec3(.3, .59, .11))), ${skin === 'glaze' || skin === 'shard' || skin === 'stained' ? '.04' : '.1'}) + (hi - lo) * .03; }
 { float w = uWet * (.3 + .7 * rain) * (.4 + .6 * max(up, 0.)); c *= 1. - .35 * w; ro -= .35 * w; }
 diffuseColor.rgb = max(c, vec3(.0015)); kG = g; kRo = ro; kMe = me; kAo = ao; }`;
 const FLOOD = `if (uNight > .01) { vec3 f = vec3(0.), n = normalize(kN + 1e-5); if (fN.x > .5) { for (int i = 0; i < 8; i++) { if (float(i) >= fN.x) break; vec3 d = fL[i].xyz - kP; float l = length(d); f += max(dot(n, d) / l * .85 + .12, 0.) / (1. + l * l / (fL[i].w * fL[i].w)); } f *= 1.6; } else f += (.07 + .42 * exp(-max(kP.y - mY.x, 0.) * .055)) * clamp(.8 - .5 * n.y, .15, 1.2);
