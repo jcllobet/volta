@@ -17,7 +17,7 @@ export const meta = {
 
 export function build(k, detail) {
   const far = detail > 0, m = mason(k, far), { THREE, box, plate, put, paint, prism } = k, PI = Math.PI, { arch, ring, foil, shift, sweep, course, cornice, belt, walls, pinnacle, saint, leaf, shaft } = m;
-  const S0 = 0xa79a84, S1 = 0xb5a890, S2 = 0x958873, DOOR = 0x35261a, IRON = 0x1b1c1d, CLAY = 0xa8775a, B0 = -.6, G0 = .8, two = f => { for (const s of [-1, 1]) f(s); };
+  const S0 = 0xa79a84, S1 = 0xb5a890, S2 = 0x958873, DOOR = 0x35261a, IRON = 0x1b1c1d, CLAY = 0x8f6d54, B0 = -.6, G0 = .8, two = f => { for (const s of [-1, 1]) f(s); };
   const B = m.site('just', { ledges: [12.9, 24.1, 28.6, 37.1], cells: .3, most: 4, stone: { course: .32, block: .62, tone: .17, soot: 1.4 }, light: '(kP.z > 17. ? .1 + .28 * exp(-y * .07) : .04) + .14 * smoothstep(26., 33., y)' }), { add, face } = B, C = 2.3;
   const tall = (x, y = 15, w = 1.9, h = 7.4) => ({ x, y, w, h, rise: w * .88, lights: 2, hood: .18, hex: S1 }), slit = (x, y, w = .8, h = 2.8) => ({ x, y, w, h, rise: w * .85, lights: 1, foils: 0, hood: .14, hex: S1 });
 

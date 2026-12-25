@@ -17,7 +17,7 @@ export const meta = {
 
 export function build(k, detail) {
   const far = detail > 0, m = mason(k, far), { THREE, box, plate, put, paint, prism } = k, PI = Math.PI, { arch, shift, sweep, course, cornice, belt, walls, pilaster, pillar, leaf, saint } = m;
-  const S0 = 0xb5aa95, S1 = 0xc2b7a2, S2 = 0x9d927f, WOOD = 0x4a4136, IRON = 0x1b1c1d, CLAY = 0xa8775a, B0 = -1, two = f => { for (const s of [-1, 1]) f(s); };
+  const S0 = 0xb5aa95, S1 = 0xc2b7a2, S2 = 0x9d927f, WOOD = 0x4a4136, IRON = 0x1b1c1d, CLAY = 0x8f6d54, B0 = -1, two = f => { for (const s of [-1, 1]) f(s); };
   const B = m.site('llotja', { ledges: [7.5, 13.2, 18.1, 20.5], cells: .32, most: 10, stone: { course: .44, block: 1.05, joint: .006, tone: .07, hue: .35, soot: 1.3 }, light: '.07 + .22 * exp(-y * .1) + (kP.z > 29. ? .14 : .05) * smoothstep(7., 10., y)' }), { add, face } = B;
 
   // ---------- openings: barred windows below, tall ones with pediments on the main floor, plain framed ones on top

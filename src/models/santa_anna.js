@@ -17,7 +17,7 @@ export const meta = {
 
 export function build(k, detail) {
   const far = detail > 0, m = mason(k, far), { THREE, box, plate, put, paint, prism } = k, PI = Math.PI, { arch, ring, foil, shift, sweep, course, cornice, belt, walls, saint, leaf, shaft } = m;
-  const S0 = 0xa1927b, S1 = 0xb0a188, S2 = 0x8d806b, DOOR = 0x3f2b1b, IRON = 0x1b1c1d, CLAY = 0xa8775a, B0 = -1, two = f => { for (const s of [-1, 1]) f(s); };
+  const S0 = 0xa1927b, S1 = 0xb0a188, S2 = 0x8d806b, DOOR = 0x3f2b1b, IRON = 0x1b1c1d, CLAY = 0x8f6d54, B0 = -1, two = f => { for (const s of [-1, 1]) f(s); };
   const opt = { ledges: [9.9, 12.4, 15.6, 17.3], cells: .26, most: 3.4, stone: { course: .27, block: .5, joint: .011, tone: .2, hue: .7, soot: 1.35 }, light: '.08 + .3 * exp(-y * .16) + .14 * smoothstep(14., 17., y)' }, B = m.site('anna', opt), { add, hall, slab } = B;
   const slit = (x, y, w = .8, h = 3.2) => ({ x, y, w, h, rise: w / 2, lights: 1, hood: .14, foils: 0, orders: 2, hex: S1 });
 
