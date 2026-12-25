@@ -37,3 +37,37 @@ export const grand = s => { if (!s) return false; let g = known.get(s); if (g ==
 export const trades = (d, street, rank, seed, h) => h > 6.5 && hash(seed, 75) * 100 < town(d)[1] * (grand(street) ? 1.3 : rank > 5 ? .6 : 1);
 /** How wide a plot is here. */
 export const plotWidth = (d, seed) => { const [, , a, b] = town(d); return a + (b - a) * hash(seed, 60); };
+
+// ---------- what the photographs of the Cadastre show: public/data/fronts.json, made by tools/fronts.mjs, which explains the letters
+const seen = { ready: true, d: null, at: new Map(), like: new Map(), kin: new Map() };
+export async function loadFronts(url = './data/fronts.json') { seen.ready = false; try { const r = await fetch(url); if (!r.ok) throw new Error(r.status); useFronts(await r.json()); } catch (e) { console.warn('House fronts go without the photographs:', e.message); } seen.ready = true; }
+export const frontsReady = () => seen.ready;
+const UNTIL = [1890, 1915, 1936, 1955, 1975, 1995, 9999], span = y => UNTIL.findIndex(u => y < u), OLD = new Set(['gotic', 'raval', 'born', 'barceloneta']), GRID = new Set(['eixample_dreta', 'eixample_esquerra', 'passeig', 'santantoni', 'sagrada', 'fortpienc']), zone = d => GRID.has(d) ? 'e' : OLD.has(d) ? 'o' : 'x';
+export function useFronts(d) {
+  seen.d = d; seen.at.clear(); seen.like.clear(); seen.kin.clear(); const bad = new Set(['public', 'church', 'other'].map(s => d.styles.indexOf(s))), put = (k, i) => { if (!seen.like.has(k)) seen.like.set(k, []); seen.like.get(k).push(i); };
+  for (let i = 0; i < d.own.length; i++) { seen.at.set(d.own[i], i); if (d.o[i].length < 4 || d.style[i] < 0 || bad.has(d.style[i]) || !d.wall[i] || d.year[i] > 0 && d.year[i] < 1950 && d.wall[i].startsWith('bk')) continue; const t = span(d.year[i]); put(t + zone(district(d.x[i] / 10, d.z[i] / 10)), i); put(t + '', i); }
+}
+/** A house like p that was photographed: of the same years, from the same kind of quarter, about as wide and as high. */
+function alike(p, y) {
+  if (p.owner && seen.kin.has(p.owner)) return seen.kin.get(p.owner); const t = span(y); let L = seen.like.get(t + zone(p.district)); if (!(L?.length > 14)) L = seen.like.get(t + '') ?? L; if (!L?.length) return -1;
+  const floors = Math.max(1, (p.H - 4.6) / 3.2), d = seen.d; let best = -1, bs = 1e9; for (let k = 0; k < 6; k++) { const i = L[Math.floor(hash(p.seed, 90 + k) * L.length)], s = Math.abs(Math.log((d.w[i] / 10 || 12) / Math.max(3, p.W))) * 3 + Math.abs(d.f[i] - floors) * .5; if (s < bs) { bs = s; best = i; } } if (p.owner) seen.kin.set(p.owner, best); return best;
+}
+const MAT = { st: 2, sg: 2, ss: 3, bk: 1, tl: 2, cn: 5, gl: 4 }, HUES = [0xc9a56b, 0xdccdaa, 0xc58f72, 0x9aa08a, 0xa8644a, 0xd3bf98, 0xb7a184, 0xc4b295, 0x8d7c66, 0x9c5a3e, 0xa4654a, 0x8f5239, 0xa5a198, 0x99958c, 0xb4aea2, 0x6f8894, 0x7d9096, 0x5e7884, 0xcbbd9f, 0xb9ad98, 0xaeb4b8, 0x9aa3a8];
+/** Did tools/build_map.py make this colour up (its hue()), or does the map really state it? */
+const guessed = c => c === undefined || HUES.some(q => { const k = (c >> 8 & 255) / (q >> 8 & 255); return k > .9 && k < 1.1 && [16, 0].every(s => Math.abs((c >> s & 255) - (q >> s & 255) * k) < 5); });
+const hex = s => s.length > 2 ? parseInt(s.slice(2), 16) : -1, shade = (c, k) => [16, 8, 0].reduce((o, s) => o | Math.min(255, Math.round((c >> s & 255) * k)) << s, 0);
+/** Puts into plot p what is known of its front: p.read = { photo, o: [[shape, use], ...], w, base: [stuff, colour], sgraffito, bal, blind, f, style, sign, mez, graf, awn }, and changes its material, colour and use to agree. p.mat is still a number here. */
+export function readFront(p) {
+  const d = seen.d; if (!d || p.y0) return p; let i = p.owner ? seen.at.get(p.owner) ?? -1 : -1; const photo = i >= 0 && Math.hypot(d.x[i] / 10 - p.x, d.z[i] / 10 - p.z) < 90; if (!photo) i = alike(p, age(p.year, p.district, p.H, p.area, p.seed)); if (i < 0) return p;
+  const wall = d.wall[i], c = hex(wall), o = d.o[i].match(/../g) ?? [], trade = o.some(v => 'sbc'.includes(v[1]));
+  p.read = { photo, o, w: d.w[i] / 10, base: [d.base[i].slice(0, 2), hex(d.base[i])], sgraffito: wall.startsWith('sg'), bal: d.bal[i], blind: d.blind[i], f: d.f[i], style: d.styles[d.style[i]] ?? '', sign: d.sign[i], mez: d.mez[i], graf: d.graf[i], awn: d.awn[i] ? parseInt(d.awn[i], 16) : -1 };
+  if (guessed(p.color) && wall && (photo || p.H < 45)) { p.mat = MAT[wall.slice(0, 2)] ?? p.mat; p.sure = false; p.color = c < 0 ? undefined : photo ? c : shade(c, .94 + .12 * hash(p.seed, 97)); }
+  if (photo && o.length && ['house', 'shop'].includes(p.use)) p.use = trade ? 'shop' : 'house'; return p;
+}
+/** The styles that go with the word the reader wrote down, best first. */
+const wanted = p => { const s = p.read?.style, low = p.H < 11.5, slim = p.W < 7.5, X = p.corner && p.H > 16 && p.W > 11 ? ['bcn_corner'] : []; return s === 'early' ? [...X, ...(low || slim ? ['bcn_tenement', 'bcn_eixample_early'] : ['bcn_eixample_early', 'bcn_tenement']), 'bcn_village'] : s === 'rich' ? [...X, 'bcn_eixample_rich', 'bcn_eixample_early'] : s === 'modernista' ? ['bcn_modernista', 'bcn_eixample_early'] : s === 'nouc' ? ['bcn_noucentista', 'bcn_tenement'] : s === 'tenement' ? ['bcn_tenement', 'bcn_village', 'bcn_eixample_early'] : s === 'rational' ? ['bcn_rational', 'bcn_render60']
+  : s === 'old' ? (p.district === 'barceloneta' ? ['bcn_barceloneta'] : p.district === 'raval' ? ['bcn_raval', 'bcn_gotic_house'] : p.H > 17 && p.W > 10 ? ['bcn_rambla', 'bcn_gotic_house'] : ['bcn_gotic_house', 'bcn_village']) : s === 'brick60' ? ['bcn_brick60', 'bcn_estate'] : s === 'render60' || s === 'tile60' ? ['bcn_render60', 'bcn_estate'] : s === 'office' ? ['bcn_office70', 'bcn_modern'] : s === 'modern' ? ['bcn_modern'] : s === 'public' ? ['bcn_public'] : s === 'church' ? ['bcn_church_side'] : []; };
+/** The style read from the photograph, or that of the house like it when it suits this plot too; null if fits() may decide. */
+export function styleOf(p, styles) { if (!p.read) return null; const L = wanted(p).filter(id => styles[id]); for (const id of L) if (styles[id].fits(p) > 0) return styles[id]; return p.read.photo && L.length && p.H > 12 && p.W > 3 ? styles[L[0]] : null; }
+/** When no style claims a plot: what stands there most often, by age and height. */
+export function lastStyle(p, styles) { const t = p.era, id = p.mat === 'glass' || p.mat === 'metal' ? (t === 'modern' ? 'bcn_modern' : 'bcn_office70') : p.H < 4.2 ? '' : t === 'modern' ? 'bcn_modern' : t === 'postwar' ? (p.H < 10 ? 'bcn_village' : p.mat === 'red' ? 'bcn_brick60' : 'bcn_render60') : p.H < 10 ? 'bcn_village' : t === 'interwar' && p.H > 14 ? (p.W > 8 ? 'bcn_noucentista' : 'bcn_rational') : p.H < 16 || p.W < 7.5 ? 'bcn_tenement' : 'bcn_eixample_early'; return styles[id] ?? null; }
