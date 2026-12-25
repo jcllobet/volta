@@ -13,6 +13,7 @@ import { heaven, flare, trail, breath, fairLights } from './heaven.js';
 import { tray, drop } from './pigeon.js';
 import { players } from './player.js';
 import { motes, sunglow, birds, lamp, terraces } from './keyart.js';
+import { string } from './string.js';
 import { fell } from '../green/woods.js';
 const COL = [0xb3202c, 0xf1ead8, 0x1f4b8f, 0xe0a83a, 0x2e7d5b, 0xd8697a], RAD = Math.PI / 180;
 const paintM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 }), solid = L => { const m = new THREE.Mesh(merge(L), paintM); m.castShadow = m.receiveShadow = true; return m; };
@@ -29,6 +30,8 @@ let SETTS = null; function setts() {
 const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 
 export const PROPS = {
+  /** The string of presents behind the bike (string.js). */
+  string,
   /** People with a part to play: see folk.js. */
   folk(L, list) { return folk(L, list); },
   gulls(L, list) { return gulls(L, list); },
