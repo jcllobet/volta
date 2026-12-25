@@ -1,12 +1,19 @@
 // Urquinaona, the platforms and halls of the yellow line L4, as they stand in December 2026. The measures are in urquinaona/plan.js, the light in urquinaona/light.js.
-import { Bag } from '../kit/tubelight/mesh.js'; import { material, shades, K } from '../kit/tubelight/light.js'; import { signs } from './urquinaona/signs.js'; import * as plan from './urquinaona/plan.js'; import { U } from '../../data.js'; import { COMMON } from '../kit/surface.js';
+import { Bag } from '../kit/tubelight/mesh.js'; import { material, shades, K } from '../kit/tubelight/light.js'; import { signs } from './urquinaona/signs.js'; import * as plan from './urquinaona/plan.js'; import { HALL1 } from './urquinaona/plan.js'; import { U } from '../../data.js'; import { COMMON } from '../kit/surface.js';
 import { platforms, lines, GLIM, tunnel, deep } from './urquinaona/platforms.js'; import { halls } from './urquinaona/halls.js'; import { screens } from './urquinaona/screens.js'; import { walk } from './urquinaona/walk.js'; import { settle } from './urquinaona/rails.js'; import { gates } from './urquinaona/gates.js';
 
 export const frame = () => { settle(); return { ...plan.FRAME }; };
 const breath = () => new Promise(r => setTimeout(r));
 
+/** The long white corridor to L1, from the last panel of the main hall to the paid side of the hall at Trafalgar. Nothing is published of its middle and of the depth of L1: it runs level and goes down by stairs at its far end. */
+async function joined(Q, { passage, flights, Way }) {
+  const D = Q.doors?.['l1-trafalgar']; if (!D) return console.warn('urquinaona: no door towards L1'); const f = plan.FRAME, g = Q.frame, c = Math.cos(f.yaw), s = Math.sin(f.yaw), C = Math.cos(g.yaw || 0), N = Math.sin(g.yaw || 0), here = (x, z) => { const X = f.x + x * c - z * s - g.x, Z = f.z + x * s + z * c - g.z; return [X * C + Z * N, Z * C - X * N]; };
+  const { side } = D, end = D.way.out(D.x + side * .02, D.at), before = D.way.out(D.x + side * 4.6, D.at), from = f.y + HALL1 + .85 - g.y, way = Way.round([here(57.95, -77.92), here(126, -78.4), before, end], 3.2), down = flights(D.y - from, 3), run = down.reduce((a, b) => a + b[0], 0), F = Q.finishes;
+  const tile = F.add({ kind: 'tile', color: '#e6e1d8', joint: '#b9b3a8', size: [40, 20], gloss: .55, bond: true }), floor = F.add({ kind: 'tile', color: '#a98579', joint: '#4a3d38', size: [40, 40], gloss: .55 }), roof = F.add({ kind: 'paint', color: '#2c2724', gloss: .1 });
+  passage(Q, way, { y: from, segs: [[way.s1 - run - 9.5, 0], ...down, [9.5, 0]], w: 1.5, h: 2.5, zone: 'way1', wall: [[0, 9, tile]], floor, roof, step: '#5d5a58' }); Q.floors.link('way1', D.zone); Q.change = way; Q.floors.in(null);
+}
 /** L1 lies behind Carrer de Trafalgar with halls and doors of its own: the kit builds it. */
-export const beside = facts => ({ skip: ['E.42401', 'E.42411'], facts: { ...facts, parts: facts.parts.filter(p => p.line === 'L1'), halls: facts.halls.filter(h => /^l1/.test(h.id)), entrances: facts.entrances.filter(e => /^E\.127/.test(e.id)), links: [], own: [] } });
+export const beside = facts => ({ skip: ['E.42401', 'E.42411'], facts: { ...facts, parts: facts.parts.filter(p => p.line === 'L1'), halls: facts.halls.filter(h => /^l1/.test(h.id)).map(h => h.id === 'l1-trafalgar' ? { ...h, door: { wall: 'right', at: -2.1, w: 1.5 } } : h), entrances: facts.entrances.filter(e => /^E\.127/.test(e.id)), links: [], own: [] }, after: joined });
 export async function add(k, S) {
   await document.fonts?.ready; const { map, at } = signs(), own = S.own = { at, map, bands: null }; map.userData.own = true;
   S.gateSets = []; S.glass = []; const put = async (name, light, B) => { const m = B.mesh(material({ ink: map, ...light }), 'urquinaona ' + name); if (light.day) S.daylit.push({ m, light }); const all = [m]; if (B.dark) all.push(B.dark.mesh(shades(), 'shade of ' + name)); for (const q of all) { q.matrixAutoUpdate = false; S.group.add(q); if (light.zone) { if (!S.zones.has(light.zone)) S.zones.set(light.zone, []); S.zones.get(light.zone).push(q); } } await breath(); return m; };
