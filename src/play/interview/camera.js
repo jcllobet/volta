@@ -9,8 +9,8 @@ export const SHOTS = {
   close: c => { const t = c.them, d = dir(c.you, t), s = V(-d.z, 0, d.x).multiplyScalar(-.24 * c.side); return { p: t.clone().addScaledVector(d, -.92).add(s).setY(t.y - .015), at: V(t.x, t.y - .035, t.z), fov: 22, push: .2, drift: [0, 0], focus: t, aperture: 2.4 }; },
   over: c => { const t = c.them, y = c.you, d = dir(y, t), s = V(-d.z, 0, d.x).multiplyScalar(.4 * c.side); return { p: y.clone().addScaledVector(d, -.72).add(s).setY(y.y + .12), at: V(mix(t.x, y.x, .1), t.y - .12, mix(t.z, y.z, .1)), fov: 31, push: .1, drift: [.06 * c.side, 0], focus: t, aperture: 1.5, showYou: true }; },
   you: c => { const y = c.you, t = c.them, d = dir(t, y), s = V(-d.z, 0, d.x).multiplyScalar(-.3 * c.side); return { p: y.clone().addScaledVector(d, -1.12).add(s).setY(y.y + .0), at: V(y.x, y.y - .09, y.z), fov: 28, push: .13, drift: [.02, 0], focus: y, aperture: 1.8, showYou: true }; },
-  board: c => ({ p: V(-.75, 1.5, .55), at: V(BOARD.x + .3, 1.38, BOARD.z - .22), fov: 47, push: .16, drift: [.05, 0], focus: V(BOARD.x + .3, 1.4, BOARD.z), aperture: .6 }),
-  screen: c => ({ p: V(.85, 1.46, .45), at: V(SCREEN.x - .3, 1.4, SCREEN.z - .3), fov: 45, push: .16, drift: [-.05, 0], focus: V(SCREEN.x - .3, 1.4, SCREEN.z), aperture: .6 }),
+  board: c => ({ p: V(-.7, 1.5, .75), at: V(BOARD.x + .5, 1.34, BOARD.z - .75), fov: 47, push: .16, drift: [.05, 0], focus: V(BOARD.x + .3, 1.4, BOARD.z), aperture: .6 }),
+  screen: c => ({ p: V(.75, 1.46, .75), at: V(SCREEN.x - .9, 1.32, SCREEN.z - 1.25), fov: 45, push: .16, drift: [-.05, 0], focus: V(SCREEN.x - .3, 1.4, SCREEN.z), aperture: .6 }),
   shake: c => { const m = mid([c.them, c.you]); return { p: V(m.x + 1.95, 1.42, m.z + .55), at: V(m.x, m.y - .2, m.z), fov: 38, push: .15, drift: [0, 0], focus: m, aperture: 1, showYou: true }; },
 };
 const mid = L => { const m = V(0, 0, 0); for (const p of L) m.add(p); return m.multiplyScalar(1 / L.length); }, spread = L => Math.max(...L.map(a => a.x)) - Math.min(...L.map(a => a.x)), dir = (a, b) => V(b.x - a.x, 0, b.z - a.z).normalize();
