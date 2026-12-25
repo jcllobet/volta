@@ -46,8 +46,8 @@ export class Sparks {
   }
   set(t) { this.u.t.value = t; const P = this.L.film.print, c = this.L.camera; this.u.px.value = (P.H || 1080) / 2 / Math.tan(c.fov * RAD / 2); }
 }
-/** The trail behind the flying bike. path(t) gives { x, y, z }; from..to: seconds of the shot; rate: sparks a second; back: metres behind the point to be born. */
-export function trail(L, { from = 0, to = 3, rate = 1500, size = .035, spread = .22, k = 1, life = 1.5, weight = 1.2 } = {}) {
-  const F = L.film, O = new THREE.Group(), list = [], n = Math.round((to - from) * rate); for (let i = 0; i < n; i++) { const t = from + (i + hash(i, 1)) / rate, q = F.pose(t), g = (s, d = 1) => (hash(i, s) + hash(i, s + 1) + hash(i, s + 2) - 1.5) * d, p = q.out([g(3, spread), .3 + g(6, spread * 1.6), -.55 + g(9, spread)]), dir = q.out([0, 0, -1]); const vx = (dir[0] - q.x) * 1.5, vz = (dir[2] - q.z) * 1.5; list.push(t, life * (.35 + .9 * hash(i, 12)), size * (.4 + 1.1 * hash(i, 13) ** 2), hash(i, 14), ...p, vx + g(15, 1.5), g(18, 1.5) + .1, vz + g(21, 1.5), weight * (.5 + hash(i, 24)), 5 + 9 * hash(i, 25)); }
+/** The trail behind the flying bike. path(t) gives { x, y, z }; from..to: seconds of the shot; rate: sparks a second; far: beyond so many metres from the lens the trail grows with the distance, so that it can still be seen. */
+export function trail(L, { from = 0, to = 3, rate = 1500, size = .035, spread = .22, k = 1, life = 1.5, weight = 1.2, far = 0 } = {}) {
+  const F = L.film, O = new THREE.Group(), eye = F.eye.at(from, F.cam).position.clone(), list = [], n = Math.round((to - from) * rate); for (let i = 0; i < n; i++) { const t = from + (i + hash(i, 1)) / rate, q = F.pose(t), w = far ? Math.max(1, Math.hypot(q.x - eye.x, q.z - eye.z) / far) : 1, g = (s, d = 1) => (hash(i, s) + hash(i, s + 1) + hash(i, s + 2) - 1.5) * d * w, p = q.out([g(3, spread), .3 + g(6, spread * 1.6), -.55 + g(9, spread)]), dir = q.out([0, 0, -1]); const vx = (dir[0] - q.x) * 1.5, vz = (dir[2] - q.z) * 1.5; list.push(t, life * (.35 + .9 * hash(i, 12)), size * w * (.4 + 1.1 * hash(i, 13) ** 2), hash(i, 14), ...p, vx + g(15, 1.5), g(18, 1.5) + .1, vz + g(21, 1.5), weight * (.5 + hash(i, 24)), 5 + 9 * hash(i, 25)); }
   const S = new Sparks(L, list, k); O.add(S.m); O.userData.tick = t => S.set(t); return O;
 }

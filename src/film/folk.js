@@ -1,4 +1,4 @@
-// People with a part to play: a flower seller, a street performer and the ring round him, a visitor pointing at Big Ben, a warden. The crowd's own bodies, posed as a plain function of time.
+// People with a part to play: a flower seller, a street performer and the ring round him, a visitor pointing at a tower, a warden. The crowd's own bodies, posed as a plain function of time.
 import * as THREE from 'three';
 import { hash } from '../data.js';
 import { model } from '../world.js';
