@@ -1,5 +1,5 @@
 // His trail writes "Bon Nadal" and, under it, "Merry Xmas", over the whole city and the lit star of the Sagrada Familia, seen from the hill he leapt from. He rides into the star. Nothing moves but light.
-/** The address under the title: write it here, for instance 'example.org'. Empty: only the title stands. */
+/** The address, the only line under the letters. Empty: the letters stand alone. */
 export const ADDRESS = 'barcelona-by-bike.jan-carbonell.workers.dev';
 export const STAR = [347.4, 170.8, -1859.4]; // the glass star on the tower of Mary, above the sea
 // A long lens from two kilometres away. MM / 32 is how many times farther everything hangs than it would for a lens of 32 mm; angles are given for such a lens, from the middle of the picture, and shrink by as much.
@@ -10,6 +10,6 @@ export default {
   wish: { at: seen(.6, 5.2, 34), yaw: AIM, width: 18.4, size: .70, drop: 4.15, times: [[.55, 3.1], [3.45, 5.0]], rider: { from: seen(-40, 13.6, 30), into: STAR, gone: 5.95, up: 1.0, ahead: .7, front: 1.2, soft: .2 } },
   lead: { who: 'santa', air: 'pen', along: [AIM + 90, 7], smile: 1, tray: ['parcel', 'pigeon', 'cap'], wind: 1 },
   key: { off: [-1.9, 2.8, -3], at: [0, 1.1, 0], k: 70, c: 0xffd9a0, angle: .8, reach: 14 },
-  words: [{ t: 6.3, len: 2.2, hold: 1, kind: 'title', text: 'Barcelona by bike', size: .042, under: ADDRESS, y: .885 }],
+  words: [{ t: 6.3, len: 2.2, hold: 1, kind: 'title', text: ADDRESS, size: .033, y: .9 }],
   cam: { f: 0, hand: 0, keys: [{ t: 0, p: EYE, look: seen(0, 0, 60), mm: MM }] },
 };
