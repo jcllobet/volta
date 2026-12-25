@@ -20,7 +20,7 @@ export default {
       L: [[0, 'desk']], R: [[0, 'chin'], [gap + .9, 'pen']], blink: [1.1, 3.2, 5.2, 7.35, 8.95, 10.3, 11.7] },
     guest: { grab: GRAB, cuff: [[0, 0], [GRAB - .001, 0], [GRAB, 1], [GRAB + .1, 1], [GRAB + .101, 0]], reach: [[0, 0], [GLOVE + .02, 0], [GRAB - .04, 1], [GRAB + .14, 1], [GRAB + .36, 1.22], [BITE, 2]] },
   },
-  words: [...me.lines.map(l => ({ t: l.at, len: l.most + .1, kind: 'say', text: l.words })), { t: STAMP + .3, len: 1, kind: 'passed', text: 'MISSION PASSED', hold: 1 }],
+  words: [...me.lines.map(l => ({ t: l.at, len: l.most, kind: 'say', text: l.words })), { t: STAMP + .3, len: 1, kind: 'passed', text: 'MISSION PASSED', hold: 1 }],
   cam: { f: 2, close: .05, hand: .12, keys: [key(0, [.56, 1.40, 1.92], [-.02, 1.08, -.95], 40), key(help - .1, [.50, 1.38, 1.76], [-.02, 1.09, -.95], 40)] },
   cuts: [
     { t: help - .1, cam: { f: 2, fine: 4, close: .05, hand: .1, keys: [key(0, [-.03, 1.25, .33], [.545, 1.17, -.95], 58), key(1.35, [-.01, 1.25, .28], [.545, 1.175, -.95], 58)] } },
