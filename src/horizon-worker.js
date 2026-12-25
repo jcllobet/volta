@@ -1,5 +1,6 @@
 // Runs beside the game: unpacks the files of tools/horizon.py, paints the ground maps and lays out roofs, trees, lamps and cars. No three.js here.
 import './net.js';
+import { FINE_W } from './outline.js';
 // where horizon-marks.js stands a landmark: x, z, radius, how high the plain boxes there may still be
 const CLEAR = [[-4278, -3891, 45, 0], [-4662, -3361, 24, 0], [-3836, -3486, 26, 0], [-326, 2600, 135, 0], [-1451, 2471, 130, 0], [-1475, 2640, 95, 0], [-1606, 2588, 16, 0], [5442, -4430, 112, 0], [4270, -2693, 104, 0], [-3942, 673, 112, 0], [4901, -2521, 50, 0]];
 const TY = { uint8: Uint8Array, uint16: Uint16Array }, hash = (a, b = 0) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -34,7 +35,7 @@ async function run(base) {
   const corner = (o, d, sc, add = 0) => { const c = Math.cos(o[d + 2]), s = Math.sin(o[d + 2]), l = (o[d + 3] + add) / 2 * sc, w = (o[d + 4] + add) / 2 * sc; return [c * l - s * w, s * l + c * w, c * l + s * w, s * l - c * w]; };
 
   await rest(); // ---- the detailed map, 3 m to a dot: red = distance to the road edge, green = planted, blue = water, alpha = distance to the railway
-  const fw = 4864, px = (F[2] - F[0]) / fw, fh = Math.round((F[3] - F[1]) / px), cv = new OffscreenCanvas(fw, fh), g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, fw, fh);
+  const fw = FINE_W, px = (F[2] - F[0]) / fw, fh = Math.round((F[3] - F[1]) / px), cv = new OffscreenCanvas(fw, fh), g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, fw, fh);
   const trace = (g, L, i, x0, z0, s, shut) => { const p = L.p, a = L.at[i], b = L.at[i + 1]; g.moveTo((p[a * 2] - x0) * s, (p[a * 2 + 1] - z0) * s); for (let j = a + 1; j < b; j++) g.lineTo((p[j * 2] - x0) * s, (p[j * 2 + 1] - z0) * s); if (shut) g.closePath(); };
   const shapes = (g, x0, z0, s, style) => { for (const c of [1, 2, 3, 4, 5, 6, 10, 7, 8, 9]) { const f = style(c); if (!f) continue; g.fillStyle = f; for (let i = 0; i < areas.n;) { if ((areas.c[i] & 15) !== c) { i++; continue; } g.beginPath(); do { trace(g, areas, i, x0, z0, s, true); i++; } while (i < areas.n && areas.c[i] & 16); g.fill('evenodd'); } } };
   shapes(g, F[0], F[1], 1 / px, c => c < 2 ? '#020' : c === 9 ? '#00f' : c === 8 ? '#0ff' : c === 7 ? '#0f0' : c === 6 ? '#080' : c === 10 ? '#040' : '#0b0'); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#f00'; for (let d = 0; d < near.length; d += 8) { const [a, b, c, e] = corner(near, d, 1 / px), x = (near[d] - F[0]) / px, y = (near[d + 1] - F[1]) / px; g.beginPath(); g.moveTo(x + a, y + b); g.lineTo(x + c, y + e); g.lineTo(x - a, y - b); g.lineTo(x - c, y - e); g.fill(); }

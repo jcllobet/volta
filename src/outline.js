@@ -3,6 +3,8 @@ import { project, SOUTH, WEST, NORTH, EAST } from './city.js';
 import { CELL, cellOf } from './pack.js';
 /** x0, z0, x1, z1 of the city. */
 export const RIDE = [...project(NORTH, WEST), ...project(SOUTH, EAST)];
+/** The part of the horizon that is drawn in detail, x0, z0, x1, z1, and how many dots its map is wide. FINE in tools/horizon.py must say the same. */
+export const FINE = [-10400, -9700, 7000, 8300], FINE_W = 5120;
 /** One byte for each cell from -32 to 31 both ways: 255 where it stands. The shaders of the horizon read the same bytes. */
 export const SPAN = 64, READY = new Uint8Array(SPAN * SPAN), slot = (cx, cz) => (cz + SPAN / 2) * SPAN + cx + SPAN / 2;
 export const isReady = (x, z) => { const cx = cellOf(x), cz = cellOf(z); return cx >= -SPAN / 2 && cz >= -SPAN / 2 && cx < SPAN / 2 && cz < SPAN / 2 && READY[slot(cx, cz)] > 0; };
