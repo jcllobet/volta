@@ -9,7 +9,7 @@ export const curve = (rows) => h => { if (h <= rows[0][0]) return rows[0][1]; fo
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
 /** What a surface is made of: the shader in src/models/sagrada_familia.js knows these numbers. */
-export const K = { OLD: 0, CARVED: 1, NEW: 2, SMOOTH: 3, MOSAIC: 4, GLASS: 5, BRONZE: 6, GOLD: 7, STEEL: 8, PORPHYRY: 9, BRICK: 10, STAINED: 11, NET: 12 };
+export const K = { OLD: 0, CARVED: 1, NEW: 2, SMOOTH: 3, MOSAIC: 4, GLASS: 5, BRONZE: 6, GOLD: 7, STEEL: 8, PORPHYRY: 9, BRICK: 10, STAINED: 11, NET: 12, HEWN: 13 };
 
 /** Triangles by the piece. on() moves the frame; ink() sets colour and stuff. Faces turn away from `ref` (a point inside) when it is given. */
 export class Bench {

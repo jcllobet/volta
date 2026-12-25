@@ -2,7 +2,7 @@
 // the Glory front still a building site. Built by tools/sagrada_bake.mjs from the laser scan of the ICGC and photographs; this file only unpacks it.
 // Own frame: +x along the nave to the Glory front (south-east), -z the Nativity front (north-east), +z the Passion front (south-west), 0,0 under the
 // tower of Jesus, y = 0 the floor of the temple (34.85 m above the sea); one still joint turns it 45 degrees onto the map.
-// Three versions: far (4,000 triangles), middle (25,000), and nine near pieces that load and show one by one as the rider comes close.
+// Three versions: far (4,000 triangles), middle (25,000), and eleven near pieces that load and show one by one as the rider comes close.
 const Q = Math.SQRT1_2, OX = -4.2, OZ = 1.2;
 const toMap = ([x, z]) => [+((x - z) * Q + OX).toFixed(2), +((x + z) * Q + OZ).toFixed(2)];
 const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(toMap);
@@ -26,12 +26,13 @@ float sRo, sMe, sHi; vec3 sEm;
 vec3 ashlar(vec3 p, vec3 n, float h, float w, float px) { float a = floor(atan(n.x, n.z) / .3927 + .5) * .3927; vec2 q = vec2(p.x * cos(a) - p.z * sin(a), p.y); float r = floor(q.y / h), ww = w * (.75 + .5 * sh1(vec3(r, a * 9., 3.))); q.x += sh1(vec3(r, 7., a)) * 9.; float c = floor(q.x / ww); vec2 e = vec2(q.x - c * ww, q.y - r * h); e = min(e, vec2(ww, h) - e); float d = min(e.x, e.y), j = 1. - smoothstep(.008, .02 + px, d); return vec3(sh1(vec3(r, c, a)), j * clamp(.03 / px, 0., 1.), smoothstep(0., .09, d)); }`;
 const SURFACE = `{ vec3 p = sP, fl = normalize(cross(dFdx(sP), dFdy(sP))); vec3 n = vS.w > .5 ? fl : normalize(sN); if (dot(n, sN) < 0.) n = -n; float px = max(length(fwidth(sP)) * .6, 1e-4), nr = clamp(.05 / px, 0., 1.), nf = clamp(.4 / px, 0., 1.), ao = vS.x, dry = 1. - vS.y, up = clamp(n.y, 0., 1.); vec3 c = diffuseColor.rgb; int K = vK; sRo = .92; sMe = 0.; sHi = 0.; sEm = vec3(0.);
   float big = sn(p * .22 + 4.), mid = sn(p * 1.3), fine = mix(.5, sn(p * 9.), nr), run = sn(vec3(p.x * 2.4, p.y * .16, p.z * 2.4));
-  bool old = K == 0 || K == 1, stone = K <= 3 || K == 9;
+  bool old = K == 0 || K == 1, stone = K <= 3 || K == 9 || K == 13;
   if (K == 0 || K == 2 || K == 10) { vec3 b = K == 10 ? ashlar(p, n, .075, .26, px) : K == 0 ? ashlar(p, n, .36, .7, px) : ashlar(p, n, .52, 1.15, px); if (abs(n.y) > .8) b = vec3(.5, 0., 1.); float t = b.x - .5; c *= 1. + t * (K == 0 ? .42 : .3) * nf; c = mix(c, c * vec3(1.08, .97, .88), step(.72, b.x) * .6 * nf); c *= 1. - b.y * (K == 0 ? .34 : K == 10 ? .3 : .16); sHi = b.z * (K == 0 ? .014 : .005) + (K == 0 ? .03 : .008) * (sn(p * 7. + b.x * 40.) + .5 * sn(p * 17.)) - b.y * (K == 0 ? .016 : .004); if (K == 10) sHi *= .25; }
-  else if (K == 1) { c *= .86 + .3 * mid; sHi = .02 * sn(p * 6.) + .012 * sn(p * 15.); }
+  else if (K == 1) { float a = 1. - abs(2. * sn(p * 2.9) - 1.), b = 1. - abs(2. * sn(p * 6.7 + 5.) - 1.); a *= a; b *= b; c *= mix(.58, 1.12, a * .55 + b * .45) * (.88 + .24 * mid); sHi = .075 * a + .036 * b + .01 * sn(p * 19.); } 
+  else if (K == 13) { c *= .84 + .3 * mid; sHi = .012 * sn(p * 9.) + .006 * sn(p * 23.); }
   else if (K == 3) { c *= .95 + .1 * mid; sHi = .004 * sn(p * 11.); sRo = .8; }
   else if (K == 9) { c *= .8 + .45 * sn(p * 3.); sHi = .008 * sn(p * 12.); sRo = .7; }
-  if (stone) { float dirt = old ? 1. : K == 2 ? .42 : .3; c *= mix(vec3(1.), mix(vec3(.30, .26, .22), vec3(1.), smoothstep(.02, .78, ao)), old ? 1. : .85); // nooks keep the dirt
+  if (stone) { float dirt = old ? 1. : K == 13 ? .75 : K == 2 ? .42 : .3; c *= mix(vec3(1.), mix(vec3(.30, .26, .22), vec3(1.), smoothstep(.02, .78, ao)), old ? 1. : .85); // nooks keep the dirt
     float soot = dirt * (dry * .55 * smoothstep(.35, .75, run + big * .3) + .3 * smoothstep(.55, .9, run) * (1. - up)); c = mix(c, c * vec3(.42, .39, .37), soot); c = mix(c, c * 1.18 + .012, (old ? .5 : .25) * (1. - dry) * (1. - up) * smoothstep(.4, .7, big + mid * .3) * ao); // rain washes the open faces pale
     c = mix(c, vec3(.085, .085, .07), dirt * .5 * up * (.4 + .6 * mid)); if (old) c = mix(c, vec3(.16, .15, .07), .3 * up * smoothstep(.55, .8, fine)); c *= .93 + .14 * fine; }
   else if (K == 4) { vec3 g = p * 7.; vec3 id = floor(g + .35 * sin(g.yzx * 1.7)), f = abs(fract(g + .35 * sin(g.yzx * 1.7)) - .5); float t = sh1(id), gr = smoothstep(.43, .49, max(f.x, max(f.y, f.z))) * nr; c *= 1. + (t - .5) * .55 * mix(.3, 1., nr); c = mix(c, vec3(.42, .39, .33), gr * .6); c *= .45 + .55 * ao; sRo = mix(.16 + .3 * t, .85, gr); sHi = -.004 * gr; }
