@@ -3,8 +3,8 @@ import * as THREE from 'three'; import { hash } from '../data.js';
 export const G = 9.81, DRAG = G / 13 ** 2; // a drop this size falls no faster than 13 m/s
 /** One step of the fall, in place. d: { x, y, z, vx, vy, vz }. */
 export function fall(d, dt) { const v = Math.hypot(d.vx, d.vy, d.vz), k = Math.exp(-DRAG * v * dt); d.vx *= k; d.vz *= k; d.vy = d.vy * k - G * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; return d; }
-/** Where a drop let go now would come down. ground(x, z, y) is the height of what lies under that point. */
-export function aim(d, ground, out = {}) { const q = { ...d }; let t = 0; while (t < 6) { fall(q, 1 / 30); t += 1 / 30; const g = ground(q.x, q.z, q.y - q.vy / 30); if (q.y <= g) { q.y = g; break; } } out.x = q.x; out.y = q.y; out.z = q.z; out.t = t; return out; }
+/** Where a drop let go now would come down. cut(a, b) is the first solid thing between two places, { x, y, z }, or null; it is asked for a fifth of a second at a time. */
+export function aim(d, cut, out = {}) { const q = { ...d }, a = { x: d.x, y: d.y, z: d.z }; let t = 0, w = null; while (t < 6 && !w) { a.x = q.x; a.y = q.y; a.z = q.z; for (let i = 0; i < 6; i++) fall(q, 1 / 30); t += .2; w = cut(a, q); } if (w) t -= .2 * (1 - Math.min(1, (a.y - w.y) / (a.y - q.y || 1))); out.x = (w || q).x; out.y = (w || q).y; out.z = (w || q).z; out.t = t; return out; }
 /** What part of somebody a drop at x, z meets. p: { x, z, yaw, top (height of the crown), hands: [[x, y, z, what]] }, easy: how much larger a head is for a beginner. */
 export function part(p, d, easy = 1) {
   const r = Math.hypot(d.x - p.x, d.z - p.z); for (const [x, y, z, what] of p.hands || []) if (Math.hypot(d.x - x, d.z - z) < .17 * easy && d.y < y + .25 && d.y > y - .5) return what;
@@ -18,9 +18,9 @@ function splash(seed) {
   const T = Array.from({ length: 7 }, (_, i) => [(i + r(i) * .8) / 7 * Math.PI * 2, .35 + r(i + 20) * .75, 5 + r(i + 40) * 9]); blob(0, 0, .3, .035, 42, (a, u) => 1 + u * u * T.reduce((s, [b, l, q]) => s + l * Math.exp(-2 * q * gap(a, b) ** 2), 0) - .08 * u * Math.sin(a * 3 + seed));
   T.forEach(([a, l], i) => { const d = .36 + l * .3 + r(i + 60) * .12, R = .022 + r(i + 70) * .035; blob(Math.cos(a) * d, Math.sin(a) * d, R, .014, 9); }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
-const soup = () => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .32, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); m.name = 'splash'; return m; };
+const soup = () => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .32, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); m.name = 'splash'; m.customProgramCacheKey = () => 'splash'; m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 near = projectionMatrix * (mvPosition + vec4(0., 0., .035, 0.)); gl_Position.z = near.z / near.w * gl_Position.w; }'); }; /* hair and cloth are uneven: the splash wins over what is less than 35 mm above it */ return m; };
 
-const BEND = .4; // how round a head is under a splash of size 1
+const BEND = .46; // how round a head is under a splash of size 1
 /** The same splash, bent over a head. */
 const bent = g => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), a = r / BEND, h = BEND + p.getY(i), k = r ? Math.sin(a) * h / r : 0; p.setXYZ(i, x * k, Math.cos(a) * h - BEND, z * k); } g.computeVertexNormals(); return g; };
 /** All splashes that lie about, and those that ride along on somebody. */
