@@ -90,13 +90,13 @@ export class BikeLoss {
   givingUp() { const F = this.F; F.ask.show({ title: 'Stop running?', text: 'The police take a report. Without one you owe the lot.', options: [{ text: 'Go to the police', go: () => this.away(true) }, { text: 'Keep running' }] }); }
   drop() { const p = this.A?.p; if (p && !p.gone && p.ctl) { this.seat(p, false); this.F.street.bodies.free(p, true); } this.A = null; this.gone('thief'); this.r = null; this.F.ask.ring(null); }
   /** Out of reach. Now it is a matter for the police. */
-  away(self) { const A = this.A, F = this.F; this.say('away', { self: !!self }); emit('thiefgone', { x: A.x, z: A.z, how: 'bike' }); if (A.p) A.p.gone = 1; this.drop(); F.ask.chase(null); this.state = 'report'; this.due = REPORT; F.bike.root.visible = false; this.left.x = this.left.z = 1e6; this.police.offer(self ? 'Let the police do it' : 'Out of sight', REPORT); }
+  away(self) { const A = this.A, F = this.F; this.say('away', { self: !!self }); emit('thiefgone', { x: A.x, z: A.z, how: 'bike' }); if (A.p) A.p.gone = 1; this.drop(); F.ask.chase(null); this.state = 'report'; this.due = REPORT; F.bike.show(false); this.left.x = this.left.z = 1e6; this.police.offer(self ? 'Let the police do it' : 'Out of sight', REPORT); }
 
   // ---- the bill
   /** report: with a report in hand; nothing: neither bike nor report. */
   settle(how, why) {
     const F = this.F, T = F.game.trip, min = Math.max(1, this.minutes), full = how === 'nothing', rows = full ? [['24 hours on the meter', DAY_OUT], ['The bike (our guess, Bicing prints no price)', BIKE]] : [['Hire until the report', fare(min)], [`Bike, report ${this.police.number}`, 0], ...(this.police.rode ? [['Taxi (our guess)', TAXI]] : [])], total = rows.reduce((a, q) => a + q[1], 0), S = F.ui.saved; this.bill = { how, rows, total: +total.toFixed(2), minutes: +min.toFixed(1) }; this.say('bill', { how, total: this.bill.total }); S.spent = (S.spent || 0) + total; F.ui.save(); this.shoo(); this.drop(); F.ask.chase(null); this.state = 'none';
-    F.left = null; F.bike.root.visible = false; F.meter = false; F.game.trip = { from: T.from, t: 0, m: 0 }; emit('bikelost', { report: !full, total: this.bill.total });
+    F.left = null; F.bike.show(false); F.meter = false; F.game.trip = { from: T.from, t: 0, m: 0 }; emit('bikelost', { report: !full, total: this.bill.total });
     F.ask.show({ title: full ? 'The full amount' : 'Report accepted', text: full ? `${why || 'No bike, no report.'} It counts as abandoned: the card is blocked for 6 to 9 months. In this game, until you find a dock.` : 'Bicing looks at the report and unblocks the card “if appropriate”. Today it is. You pay the ride, not the bike.', rows: [...rows.map(([a, b]) => [a, euro(b)]), ['To pay', euro(total)]], sum: true, source: full ? ['conditions, clause 13', RULES] : ['“Què faig si em roben la bicicleta?”', FAQ], options: [{ text: 'Pay, and find a new bike', go: () => this.fresh() }] });
   }
   /** Where the next bike stands. */
