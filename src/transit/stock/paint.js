@@ -13,7 +13,7 @@ const FRAG = `varying vec4 vPaint, vSort; varying vec3 vRoom, vTurn, vEye; varyi
 // the room seen in a mirror: box of half width x, floor y, ceiling z; ro softens
 vec3 roomSee(vec3 p, vec3 r, float ro) {
   float tx = ((r.x > 0. ? uRoom.x : -uRoom.x) - p.x) / (abs(r.x) < 1e-3 ? 1e-3 : r.x), ty = ((r.y > 0. ? uRoom.z : uRoom.y) - p.y) / (abs(r.y) < 1e-3 ? 1e-3 : r.y), t = max(0., min(tx, ty)); vec3 q = p + r * t; float f = .02 + ro * .55 * (1. + t * .35);
-  float h = q.y - uRoom.y; vec3 wall = mix(uSeat * .5, uWall * .55, smoothstep(.75 - f, .8 + f, h)); wall = mix(wall, vec3(.02, .022, .025), .75 * smoothstep(.85 - f, .95 + f, h) * smoothstep(1.85 + f, 1.75 - f, h) * smoothstep(-.35, .35, sin(q.z * 2.2)));
+  float h = q.y - uRoom.y; vec3 wall = mix(mix(uSeat, vec3(.2), .7) * .5, uWall * .55, smoothstep(.75 - f, .8 + f, h)); wall = mix(wall, vec3(.02, .022, .025), .75 * smoothstep(.85 - f, .95 + f, h) * smoothstep(1.85 + f, 1.75 - f, h) * smoothstep(-.35, .35, sin(q.z * 2.2)));
   vec3 up = uWall * .42 + uStrip.w * 5.5 * (.13 / (.13 + f)) * (1. - smoothstep(uStrip.z * .5, uStrip.z * .5 + f, abs(abs(q.x) - uStrip.x))) * vec3(1., .985, .95), dn = uFloor * .5;
   return ty < tx ? (r.y > 0. ? up : dn) : wall; }
 // light on a surface in the room: two long lamps, and what walls and floor send back

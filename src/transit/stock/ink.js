@@ -10,7 +10,9 @@ export class Ink {
   /** The pen: c colour, ro roughness, me metal, ao light that reaches it (inside), inside 0 | 1, lamp, leaf 1..4 (door: left -z, left +z, right -z, right +z), bend -1..1 (front or rear gangway) */
   set(o) { this.q = { ...(this.q || PLAIN), ...o }; const q = this.q, h = q.c; this.C = [B(Math.sqrt(lin(h >> 16))), B(Math.sqrt(lin(h >> 8 & 255))), B(Math.sqrt(lin(h & 255))), B(q.ao)]; this.S = [B(q.ro), B(q.me), q.inside * 255, 0]; this.K = [q.lamp * 20, q.leaf * 40, 0, 0]; return this; }
   fresh(o = {}) { this.q = null; return this.set({ ...PLAIN, ...o }); }
-  v(x, y, z, nx, ny, nz, u, w) { this.p.push(x, y, z); const l = 127 / (Math.hypot(nx, ny, nz) || 1); this.n.push(nx * l, ny * l, nz * l, 0); this.c.push(...this.C); this.s.push(...this.S); this.k.push(this.K[0], this.K[1], Math.round(127.5 + this.q.bend * 127), 0); if (this.uv) this.uv.push(u || 0, w || 0); return this.m++; }
+  /** All that fn draws is turned by yaw and pitch and set down at `at`. */
+  placed(at, yaw, pitch, fn) { const was = this.M; this.M = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ')).setPosition(...at); fn(); this.M = was; return this; }
+  v(x, y, z, nx, ny, nz, u, w) { if (this.M) { const e = this.M.elements, a = x, b = y, c = z, p = nx, q = ny, r = nz; x = e[0] * a + e[4] * b + e[8] * c + e[12]; y = e[1] * a + e[5] * b + e[9] * c + e[13]; z = e[2] * a + e[6] * b + e[10] * c + e[14]; nx = e[0] * p + e[4] * q + e[8] * r; ny = e[1] * p + e[5] * q + e[9] * r; nz = e[2] * p + e[6] * q + e[10] * r; } this.p.push(x, y, z); const l = 127 / (Math.hypot(nx, ny, nz) || 1); this.n.push(nx * l, ny * l, nz * l, 0); this.c.push(...this.C); this.s.push(...this.S); this.k.push(this.K[0], this.K[1], Math.round(127.5 + this.q.bend * 127), 0); if (this.uv) this.uv.push(u || 0, w || 0); return this.m++; }
   tri(a, b, c) { this.i.push(a, b, c); }
   /** Four corners, anticlockwise from outside; n: one normal, or four, or none (flat); t: [u0, v0, u1, v1] */
   quad(a, b, c, d, n, t) {
@@ -38,6 +40,7 @@ export class Ink {
   }
   /** Solid of revolution about an axis through c: pts [radius, along]; axis 'x' | 'y' | 'z' */
   turn(pts, c, axis = 'y', seg = 16) {
+    { let s = 0; for (let i = 0; i < pts.length - 1; i++) s += (pts[i][0] + pts[i + 1][0]) * (pts[i + 1][1] - pts[i][1]); if (s < 0) pts = pts.slice().reverse(); } // whichever way it was written, its outside is outside
     const at = (r, h, a) => { const s = Math.sin(a) * r, k = Math.cos(a) * r; return axis === 'y' ? [c[0] + s, c[1] + h, c[2] + k] : axis === 'x' ? [c[0] + h, c[1] + k, c[2] + s] : [c[0] + k, c[1] + s, c[2] + h]; };
     for (let j = 0; j < pts.length - 1; j++) { const [r0, h0] = pts[j], [r1, h1] = pts[j + 1], nr = h1 - h0, nh = r0 - r1, o = at(0, 0, 0), row = []; if (!nr && !nh) continue; for (let k = 0; k <= seg; k++) { const a = k / seg * Math.PI * 2, n = at(nr, nh, a).map((v, i) => v - o[i]); row.push([this.v(...at(r0, h0, a), ...n), this.v(...at(r1, h1, a), ...n)]); } for (let k = 0; k < seg; k++) { const [a, d] = row[k], [b, e] = row[k + 1]; this.i.push(a, b, e, a, e, d); } } return this;
   }

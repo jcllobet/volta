@@ -9,7 +9,7 @@ export const SERIES = {
   9000: {
     id: '9000', op: 'tmb', lines: ['L2', 'L4', 'L9N', 'L9S', 'L10N', 'L10S'], maker: 'Alstom, 2006', cars: ['cab', 'mid', 'mid', 'mid', 'cab'], pitch: { cab: 17.65, mid: 16.95 }, gap: .62, w: 1.355, floor: 1.1, top: 3.56, profile: curved(1.355, 3.56),
     door: { wide: 1.3, high: 1.96, at: { cab: [-5.05, -.95, 3.15, 7.2], mid: [-6.35, -2.1, 2.1, 6.35] }, color: RED, pane: [.36, 1.72, 2.86], text: true }, window: { y: [1.93, 2.92], frame: .17, color: BLACK, at: 'bays', wide: 2.18, r: .07 },
-    white: WHITE, roof: 0x8f1b20, band: { y: [3.12, 3.3], color: RED }, sill: COAL, front: 'slope', cab: 2.42, panto: true, motor: 'chopped-high',
+    white: WHITE, roof: 0x8f1b20, band: { y: [3.12, 3.3], color: RED }, sill: COAL, front: 'slope', cab: 2.2, panto: true, motor: 'chopped-high',
     room: { wall: 0xe6e6e1, floor: 0x59646b, seat: 0x2b58a6, seats: 'long', strip: [.8, .15] }, power: 1,
   },
   2100: {
