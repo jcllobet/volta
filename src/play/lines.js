@@ -74,6 +74,12 @@ export const LINES = {
     ...L('es', [['m', '[shouting] ¡Mi bocadillo de calamares! ¡Será posible!'], ['f', '[outraged] ¡Cuatro euros de helado! ¡Cuatro!'], ['o', '[threatening] ¡Te voy a hacer en pepitoria!']]),
     ...L('en', [['m', '[devastated] My sandwich! That bird has my sandwich!'], ['f', '[impressed] It looked me in the eyes. It knew.'], ['y', '[delighted] Mum! The pigeon likes churros!']]),
   ],
+  // you walk past them
+  hello: [
+    ...L('ca', [['m', '[friendly] Bones!'], ['f', '[friendly] Hola!'], ['w', '[warm] Que vagi bé, maca!'], ['o', '[friendly] Adéu-siau!'], ['y', '[relaxed] Ei, què tal!']]),
+    ...L('es', [['m', '[friendly] ¡Buenas!'], ['f', '[friendly] ¡Hola!'], ['w', '[warm] ¡Hasta luego, guapa!'], ['o', '[friendly] ¡Muy buenas!'], ['y', '[relaxed] ¡Qué pasa!']]),
+    ...L('en', [['m', '[friendly] Hi there!'], ['f', '[friendly] Isn’t it lovely here?'], ['w', '[warm] Hello, dear!'], ['o', '[friendly] Good to see somebody walking!'], ['y', '[relaxed] Hey!']]),
+  ],
   // you fall
   fall: [
     ...L('ca', [['m', '[wincing] Ui! Això ha de fer mal!'], ['y', '[laughing] Un deu! Un deu a la castanya!']]),

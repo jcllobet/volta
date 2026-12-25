@@ -7,7 +7,7 @@ const LEAD = { metro: 40, rail: 60, funicular: 60, bus: 30 }, TAIL = { metro: 25
 const WINDOW = 40, clamp = (v, a, b) => v < a ? a : v > b ? b : v, sum = d => { let a = 0; return d.map(v => a += v); };
 const breath = () => new Promise(r => setTimeout(r));
 
-export const T = { ready: false, lines: [], stops: [], stations: new Map(), entrances: [], feeds: [], tracks: [], patterns: [], profiles: [], ground: () => 0 };
+export const T = { ready: false, pieces: [], kinds: [], lines: [], stops: [], stations: new Map(), entrances: [], feeds: [], tracks: [], patterns: [], profiles: [], ground: () => 0 };
 let loading = null;
 
 /** Loads the whole net, once, in small steps beside the game. `read(name)` gives the parsed file. */
@@ -32,7 +32,7 @@ async function take(D, bus) {
   });
   if (bus) await breath();
   let k = 0;
-  for (const [p, q] of D.profiles) { let e = 0; for (const v of q) if (v > 0) e += v; const P = T.patterns[p0 + p], R = { id: T.profiles.length, P, q, end: e, arr: null, groups: [] }; T.profiles.push(R); P.profiles.push(R); if (bus && ++k % 2500 === 0) await breath(); }
+  for (const [p, q] of D.profiles) { let e = 0; for (const v of q) if (v > 0) e += v; const P = T.patterns[p0 + p], R = { id: T.profiles.length, P, q, end: e, printed: e, arr: null, groups: [] }; T.profiles.push(R); P.profiles.push(R); if (bus && ++k % 2500 === 0) await breath(); }
   for (const [r, sv, starts] of D.trips) {
     const R = T.profiles[r0 + r], op = R.P.line.op, M = T.groups[op], g = { R, sv, starts: Int32Array.from(sum(starts)) }; R.groups.push(g); if (!M.has(sv)) M.set(sv, []); M.get(sv).push(g); if (bus && ++k % 2500 === 0) await breath();
   }
@@ -50,16 +50,23 @@ export function services(op, day) {
 // ---- how a vehicle moves
 
 /** Works out when a run stands and how it moves between: arrival and departure in seconds from its start, greatest speed and acceleration of each piece. */
-function ready(R) {
+export function ready(R) {
   const P = R.P, n = P.stops.length, arr = new Float32Array(n), dep = new Float32Array(n), v = new Float32Array(n), a = new Float32Array(n), kind = P.line.kind; let t = 0;
   for (let i = 0; i < n; i++) { const g = R.q[2 * i]; if (g < 0) arr[i] = -1; else { t += g; arr[i] = t; t += R.q[2 * i + 1]; dep[i] = t; } }
   if (P.bus) {
     for (let i = 1; i < n; i++) if (arr[i] < 0) { let j = i; while (arr[j] < 0) j++; const t0 = dep[i - 1], m0 = P.at[i - 1], q = (arr[j] - t0) / (P.at[j] - m0 || 1); for (; i < j; i++) arr[i] = dep[i] = t0 + (P.at[i] - m0) * q; }
-    for (let i = 1; i < n; i++) { const g = arr[i] - dep[i - 1]; arr[i] -= i < n - 1 ? Math.min(14, Math.max(0, g) * .3) : 0; } // the timetable of a bus names only the moment it leaves
   }
+  R.late = 0; const V = P.bus ? 28 : P.line.limit, hard = P.bus ? 1.9 : G[kind];
+  for (let i = 0; i < n - 1; i++) {
+    const D = Math.max(0, P.at[i + 1] - P.at[i]), least = D < V * V / hard ? 2 * Math.sqrt(D / hard) : D / V + V / hard;
+    if (P.bus && i < n - 2) arr[i + 1] = Math.min(arr[i + 1], Math.max(dep[i] + least, arr[i + 1] - Math.min(14, (arr[i + 1] - dep[i]) * .3))); // the timetable of a bus names only the moment it leaves
+    if (arr[i + 1] >= dep[i] + least - .01) continue; // else it asks for more than the vehicle can do, which then comes later and stands for less time
+    R.late++; arr[i + 1] = dep[i] + least; if (i < n - 2) dep[i + 1] = Math.max(dep[i + 1], arr[i + 1] + (P.bus ? 0 : 8));
+  }
+  R.end = Math.max(R.end, arr[n - 1]);
   for (let i = 0; i < n - 1; i++) {
     const D = P.at[i + 1] - P.at[i], S = arr[i + 1] - dep[i]; let A = G[kind]; if (S <= 0 || D <= 0) { v[i] = a[i] = 0; continue; }
-    if (S * S * A < 4 * D * 1.0001) A = 4 * D / (S * S) * 1.0001; // a timetable in whole minutes sometimes asks for more
+    if (S * S * A < 4 * D * 1.0001) A = 4 * D / (S * S) * 1.0001;
     a[i] = A; v[i] = (S - Math.sqrt(S * S - 4 * D / A)) * A / 2;
   }
   R.arr = arr; R.dep = dep; R.v = v; R.a = a; return R;

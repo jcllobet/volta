@@ -1,6 +1,6 @@
 """Metro, FGC and buses by the real timetable: public/data/transit/*.json (docs/TIMETABLE.md says how to renew it).
    uv run --no-project --with osmium,numpy python -I tools/transit.py osm <catalunya.osm.pbf> work/transit/rails.pkl                 once for each extract, half a minute
-   uv run --no-project --with numpy,pillow python -I tools/transit.py data <raw> work/transit/rails.pkl [facts/ [tiles/]]             under two minutes
+   uv run --no-project --with numpy,scipy,pillow python -I tools/transit.py data <raw> work/transit/rails.pkl [facts/ [tiles/]]             under two minutes
 <raw> holds gtfs/tmb.zip, gtfs-amb/amb.zip and gtfs-fgc/fgc.zip, read in place. facts/: the surveyors' files, for depths. tiles/: an empty folder at first, for the ICGC's heights along the lines outside the city.
 What is in the files: see `write()` at the end; src/transit/timetable.js reads them."""
 import sys, os, io, csv, json, math, heapq, pickle, zipfile, datetime, unicodedata, re, base64, zlib, time, glob
@@ -214,10 +214,24 @@ class Rails:
             if any({p, q} == {a, b} for p, q in zip(g, g[1:])): t = s.W[w][0]; lay = int(re.match(r'-?\d+', t.get('layer', '0') or '0')[0] if re.match(r'-?\d+', t.get('layer', '0') or '0') else 0); return ('tube' if t.get('tunnel') not in (None, 'no') else 'viaduct' if t.get('bridge') not in (None, 'no') else 'cutting' if t.get('cutting') not in (None, 'no') else 'open', lay)
         return ('open', 0)
 
-    def piece(s, a, b, nodes):
-        """One piece of track, as evenly spaced points with what is round them."""
-        if (a, b) in s.by: return s.by[a, b]
-        P = [s.xy[n] for n in nodes]; k = [s.about(p, q) for p, q in zip(nodes, nodes[1:])]; s.by[a, b] = len(s.pieces); s.pieces.append(dict(a=a, b=b, **even(P, k))); return s.by[a, b]
+    def lay(s, nodes, halts):
+        """A whole line, eased as rails lie (OpenStreetMap's corners are up to a metre off), then cut at its stops. Gives the numbers of its pieces."""
+        import numpy as np
+        from scipy.linalg import solveh_banded
+        P = np.array([s.xy[n] for n in nodes]); L = np.hypot(*np.diff(P, axis=0).T); keep = np.r_[True, L > .05]; nodes = [n for n, k in zip(nodes, keep) if k]; P = P[keep]; at = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+        k = [s.about(a, b) for a, b in zip(nodes, nodes[1:])]; n = int(at[-1] / 5) + 1; step = at[-1] / (n - 1); u = np.linspace(0, at[-1], n); X = np.c_[np.interp(u, at, P[:, 0]), np.interp(u, at, P[:, 1])]
+        W = 60.; band = np.zeros((4, n))  # third differences: curves run evenly into straights
+        for c, w in ((0, 20.), (1, -15.), (2, 6.), (3, -1.)): band[3 - c, c:] = W * w
+        band[3, :3] = W * np.array([1, 10, 19]); band[3, -3:] = W * np.array([19, 10, 1]); band[2, 1:3] = W * np.array([-3, -12]); band[2, -2:] = W * np.array([-12, -3]); band[1, 2] = band[1, -1] = W * 3
+        Q = np.ones(n); Q[0] = Q[-1] = 1e6; band[3] += Q; Y = solveh_banded(band, X * Q[:, None]); s.moved = max(getattr(s, 'moved', 0), float(np.abs(Y - X).max())); out = []
+        cut = [i for i, q in enumerate(nodes) if q in halts]
+        for a, b in zip(cut, cut[1:]):
+            key = (nodes[a], nodes[b])
+            if key not in s.by:
+                m = max(1, math.ceil((at[b] - at[a]) / 10)); v = np.linspace(at[a], at[b], m + 1); i = np.clip((v / step).astype(int), 1, n - 3); t = v / step - i; h = [-t * (t - 1) * (t - 2) / 6, (t + 1) * (t - 1) * (t - 2) / 2, -(t + 1) * t * (t - 2) / 2, (t + 1) * t * (t - 1) / 6]
+                xz = sum(q[:, None] * Y[i + j - 1] for j, q in enumerate(h)); s.by[key] = len(s.pieces); s.pieces.append(dict(a=key[0], b=key[1], xz=[tuple(map(float, q)) for q in xz], about=[k[min(len(k) - 1, max(0, int(np.searchsorted(at, q + .01)) - 1))] for q in v]))
+            out.append(s.by[key])
+        return out
 
 
 def even(P, k, step=10.):
@@ -238,6 +252,36 @@ def even(P, k, step=10.):
         for j in range(m):
             t = j / m; h = (2 * t ** 3 - 3 * t * t + 1, (t ** 3 - 2 * t * t + t) * L, -2 * t ** 3 + 3 * t * t, (t ** 3 - t * t) * L); X.append(tuple(h[0] * Q[i][c] + h[1] * T[i][c] + h[2] * Q[i + 1][c] + h[3] * T[i + 1][c] for c in (0, 1))); about.append(K[i])
     X.append(Q[-1]); about.append(K[-1]); return dict(xz=X, about=about)
+
+
+def middles(R, t, run):
+    """Where the middle of each platform lies along the track: the nodes of the stops may stand anywhere beside it."""
+    X, at, m = [], [], 0.
+    for i in [t['tail'], *t['pieces'], t['head']]:
+        p = R.pieces[i]; q = p['xz'][::-1] if i == t['tail'] else p['xz']
+        for a in q[1 if X else 0:]: m += math.dist(X[-1], a) if X else 0; X.append(a); at.append(m)
+    grid = R.__dict__.setdefault('plat', None)
+    if grid is None:
+        grid = R.plat = defaultdict(list)
+        for k, (g, pts) in R.P.items():
+            Q = [project(lat, lon) for n, lon, lat in pts]
+            if 40 < max(math.dist(Q[0], q) for q in Q) + 20: grid[int(Q[0][0] // 300), int(Q[0][1] // 300)].append((k, Q))
+    out = []
+    for m in run:
+        j = min(range(len(at)), key=lambda i: abs(at[i] - m)); c = X[j]; best = None; near = [i for i in range(len(X) - 1) if abs(at[i] - m) < 160]
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                for k, Q in grid[int(c[0] // 300) + a, int(c[1] // 300) + b]:
+                    if min(math.dist(q, c) for q in Q) > 130: continue
+                    M, D = [], []
+                    for q in Q:
+                        d = []
+                        for i in near: u, v = X[i], X[i + 1]; l = at[i + 1] - at[i] or 1; w = max(0, min(1, ((q[0] - u[0]) * (v[0] - u[0]) + (q[1] - u[1]) * (v[1] - u[1])) / l / l)); d.append((math.hypot(q[0] - u[0] - (v[0] - u[0]) * w, q[1] - u[1] - (v[1] - u[1]) * w), at[i] + l * w))
+                        e = min(d); D.append(e[0]); M.append(e[1])
+                    long = max(M) - min(M); mid = (max(M) + min(M)) / 2; off = sorted(D)[len(D) * 4 // 5]
+                    if off < 9 and min(D) < 3.2 and 25 < long < 220 and abs(mid - m) < 90 and (best is None or off < best[0]): best = (off, mid, long)
+        out.append(best[1] if best else m); R.__dict__.setdefault('mids', []).append(best and (round(best[1] - m, 1), round(best[2])))
+    return out
 
 
 def heights(R, stations):
@@ -276,8 +320,8 @@ def thin(P, tol):
     return [P[i] for i in sorted(keep)]
 
 
-def places(P, S):
-    """At which metre of the way each stop stands, always onwards: the best chain of nearest points."""
+def places(P, S, when):
+    """At which metre of the way each stop stands, always onwards and never faster than a bus: the best chain of nearest points. when: the seconds, or None."""
     at = [0.]
     for a, b in zip(P, P[1:]): at.append(at[-1] + math.dist(a, b))
     C = []
@@ -291,7 +335,7 @@ def places(P, S):
     best = [(d * d, None) for m, d in C[0]]; T = [best]
     for i in range(1, len(C)):
         row = []
-        for m, d in C[i]: row.append(min(((T[-1][j][0] + d * d + (0 if m > C[i - 1][j][0] + 5 else 1e6 + (C[i - 1][j][0] - m) * 100), j) for j in range(len(C[i - 1]))), key=lambda v: v[0]))
+        for m, d in C[i]: row.append(min(((T[-1][j][0] + d * d + (0 if m > C[i - 1][j][0] + 5 else 1e6 + (C[i - 1][j][0] - m) * 100) + (max(0, m - C[i - 1][j][0] - 60 - 28 * (when[i] - when[i - 1])) * .2 if when[i] is not None and when[i - 1] is not None else 0), j) for j in range(len(C[i - 1]))), key=lambda v: v[0]))
         T.append(row)
     j = min(range(len(T[-1])), key=lambda j: T[-1][j][0]); out = []
     for i in range(len(C) - 1, -1, -1): out.append(C[i][j]); j = T[i][j][1]
@@ -309,7 +353,7 @@ def write(name, data): f = OUT / (name + '.json'); f.write_text(json.dumps(data,
 def main(raw, rails, facts=None, tiles=None):
     D = datetime.date; raw = Path(raw); G = Ground(tiles)
     tmb = Feed(raw / 'gtfs/tmb.zip', 'tmb', lambda r: True); fgc = Feed(raw / 'gtfs-fgc/fgc.zip', 'fgc', lambda r: r['route_short_name'] in RAIL and r['route_type'] in '127' and r['route_short_name'][0] != 'M' and r['route_short_name'] != 'L1'); amb = Feed(raw / 'gtfs-amb/amb.zip', 'amb', lambda r: True)
-    feeds = {'tmb': tmb, 'fgc': fgc, 'amb': amb}; span = {'tmb': (D(2026, 11, 23), D(2027, 7, 20)), 'fgc': (D(2026, 12, 15), D(2027, 12, 31)), 'amb': (D(2026, 12, 25), D(2027, 1, 17))}
+    feeds = {'tmb': tmb, 'fgc': fgc, 'amb': amb}; span = {'tmb': (D(2026, 11, 23), D(2027, 7, 20)), 'fgc': (D(2026, 12, 15), D(2027, 12, 31)), 'amb': (D(2026, 12, 21), D(2027, 1, 17))}
     lines, stops, stations, entrances, depth = [], [], {}, [], {}
     for f in glob.glob(str(Path(facts) / '*.json')) if facts else []:
         try: q = json.load(open(f)); depth[q['id']] = {p['line']: p['depth'] for p in q['parts'] if isinstance(p.get('depth'), (int, float))}
@@ -357,7 +401,7 @@ def main(raw, rails, facts=None, tiles=None):
                 if bus:
                     sh = F.shape.get(T.get('shape_id')) or [F.S[q]['xz'] for q in ids]; sh = [sh[0]] + [b for a, b in zip(sh, sh[1:]) if math.dist(a, b) > .3]; key = (op, T.get('shape_id'), li)
                     if key not in shapeno: shapeno[key] = len(shapes); shapes.append(thin(sh, 1.))
-                    P = shapes[shapeno[key]]; at, off, total = places(P, [F.S[q]['xz'] for q in ids]); far.append((off, short, T.get('trip_headsign'))); d = int(T.get('direction_id') or 0); w = shapeno[key]
+                    P = shapes[shapeno[key]]; at, off, total = places(P, [F.S[q]['xz'] for q in ids], [q[3] for q in v]); far.append((off, short, T.get('trip_headsign'))); d = int(T.get('direction_id') or 0); w = shapeno[key]
                     for j, q in enumerate(SS):
                         if stops[q]['heading'] is None: stops[q]['heading'] = turn(P, at[j])
                 else:
@@ -388,8 +432,8 @@ def main(raw, rails, facts=None, tiles=None):
         t.setdefault('stop', {}).update({j: q for j, q in zip(p['at'], p['stops'])})
     at_node = defaultdict(list)
     for t in tr:
-        t['pieces'] = []
-        for nodes in named[t['rel']]: t['pieces'].append(R.piece(nodes[0], nodes[-1], nodes)); R.pieces[t['pieces'][-1]]['steep'] = t['steep']
+        t['pieces'] = R.lay([named[t['rel']][0][0]] + [n for q in named[t['rel']] for n in q[1:]], halts)
+        for i in t['pieces']: R.pieces[i]['steep'] = t['steep']
         for j, q in t['stop'].items(): at_node[ends[t['rel']][j]].append((t['lines'][0], stops[q].get('station')))
     for n in {x for p in R.pieces for x in (p['a'], p['b'])}:
         x = R.xy[n]; g = G(*x) or 0.; around = Counter(R.about(n, m)[0] for w in R.on[n] for m in [q[0] for q in R.W[w][1]] if any({n, m} == {a[0], b[0]} for a, b in zip(R.W[w][1], R.W[w][1][1:]))); k = around.most_common(1)[0][0] if around else 'open'; known = [depth[st][l] for l, st in at_node[n] if st in depth and l in depth[st]]
@@ -400,7 +444,7 @@ def main(raw, rails, facts=None, tiles=None):
         first, last = named[t['rel']][0], named[t['rel']][-1]; far_ = t['length'] / 2 + 80
         for name, nodes, y in (('tail', first[::-1], R.pieces[t['pieces'][0]]['ya']), ('head', last, R.pieces[t['pieces'][-1]]['yb'])):
             P, k = R.beyond(nodes, far_, None); e = even(P, k); q = dict(a=None, b=None, ya=y, yb=y, steep=.0001, **e); t[name] = len(R.pieces); R.pieces.append(q)
-    heights(R, stations)
+    heights(R, stations); print('rails eased by at most %.1f m' % R.moved)
     kinds = ['tube', 'box', 'open', 'viaduct', 'cutting']; pieces = []
     for p in R.pieces:
         I = [(round(x * 100), round(z * 100), round(y * 100)) for (x, z), y in zip(p['xz'], p['y'])]; ab = []
@@ -412,7 +456,8 @@ def main(raw, rails, facts=None, tiles=None):
     for t in tr:
         tail = R.pieces[t['tail']]['at'][-1]; run = [tail]
         for i in t['pieces']: run.append(run[-1] + R.pieces[i]['at'][-1])
-        t['at'] = run; out.append(dict(lines=t['lines'], dir=t['dir'], length=t['length'], pieces=t['pieces'], tail=t['tail'], head=t['head'], stops=[[q, round(t['at'][j] + t['length'] / 2, 1)] for j, q in sorted(t['stop'].items())]))
+        t['at'] = middles(R, t, run); out.append(dict(lines=t['lines'], dir=t['dir'], length=t['length'], pieces=t['pieces'], tail=t['tail'], head=t['head'], stops=[[q, round(t['at'][j] + t['length'] / 2, 1)] for j, q in sorted(t['stop'].items())]))
+    q = [v for v in R.mids if v]; print('platforms found for', len(q), 'of', len(R.mids), 'stops; their middle lies up to', max(abs(v[0]) for v in q), 'm from the point on the map; length', sorted(v[1] for v in q)[::max(1, len(q) // 12)])
     for p in packs['rail']['patterns']:
         t = tr[p['way']]; p['at'] = [round(t['at'][j] + t['length'] / 2, 1) for j in p['at']]
         for q, m in zip(p['stops'], p['at']): s = stops[q]; x, y, h = where(R, t, m - t['length'] / 2); s.update(x=round(x[0], 1), z=round(x[1], 1), y=round(y + 1.05, 2), heading=h)
