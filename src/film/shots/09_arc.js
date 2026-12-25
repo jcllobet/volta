@@ -1,10 +1,13 @@
-// Under the Arc de Triomf on the back wheel. People cheer and film; the rider is black against the low sun, and nobody in the audience sees a face.
+// Out of the Arc de Triomf on the back wheel, the whole arch behind him and the low sun in its gate. People on both sides throw up their arms; nobody sees a face.
 // The arch stands across the Passeig de Lluis Companys at 887, -455; the promenade runs down to the park, bearing 139. s: metres down the promenade from the arch, o: to the right of it.
-const A = 139 * Math.PI / 180, at = (s, o) => [887 + Math.sin(A) * s + Math.cos(A) * o, -455 - Math.cos(A) * s + Math.sin(A) * o], P = (who, s, o, x) => ({ who, at: at(s, o), yaw: 139 + (o > 0 ? -90 : 90), see: t => at(-1.5 + 4.6 * t, 0), ...x });
+const A = 139 * Math.PI / 180, at = (s, o) => [887 + Math.sin(A) * s + Math.cos(A) * o, -455 - Math.cos(A) * s + Math.sin(A) * o], up = (s, o, y) => { const [x, z] = at(s, o); return [x, y, z]; };
+const V = 7.3, S0 = 39, P = (who, s, o, x) => ({ who, at: at(s, o), yaw: 139 + (o > 1.4 ? -90 : 90), see: t => at(S0 + V * t, 2.2), ...x }), both = { R: 'cheer', L: 'cheer' };
 export default {
-  id: 'arc', file: '09_arc', beats: 4, time: [[0, 'gold']], sun: { az: 309, el: 11 }, take: 2, empty: [[...at(10, 0), 7, 'people', 1]],
-  build: [['grade', { con: 1.72, sat: 1.18, cool: 1.4, warm: 1, bloom: .05, key: .34 }], ['folk', [P('tourist_man', -0.6, 3.38, { R: 'film', has: ['phone'] }), P('student_f', 0.4, 3.66, { R: 'cheer', L: 'cheer' }), P('dad', 1.3, -3.24, { R: 'clap', L: 'clap' }), P('teen', 2.3, 3.52, { R: 'cheer' }), P('office_woman', 3.2, 3.1, { R: 'film', has: ['phone'] }), P('old_man', 4.2, -3.38, { R: 'clap', L: 'clap' }), P('biker_woman', 5.1, 3.66, { R: 'cheer', L: 'cheer' }), P('tourist_woman', 6.1, 3.24, { R: 'wave' }), P('student_m', 7.0, -3.52, { R: 'cheer', L: 'cheer' }), P('shopper_woman', 8.0, 3.1, { R: 'film', has: ['phone'] })]]],
-  lead: { who: 'hidden', ride: { pts: [at(-30, 0), at(-10, 0), at(10, 0), at(40, 0)], speed: 4.6, start: 28.5 }, wheelie: [[0, 8], [.35, 30], [1.1, 38], [1.8, 34], [2.4, 26]], coast: .4, tray: ['parcel'] },
-  words: [{ t: 1.2, len: 1.2, kind: 'combo', text: 'CAVALLET', times: 2, at: [.27, .78] }],
-  cam: { f: 5.6, fine: 2, hand: .5, keys: [{ t: 0, p: [at(11.6, -2.1)[0], .42, at(11.6, -2.1)[1]], look: [at(1, .3)[0], 3.0, at(1, .3)[1]], mm: 22, focus: 9 }, { t: 1.2, p: [at(11.6, -2.2)[0], .42, at(11.6, -2.2)[1]], look: [at(5, .2)[0], 1.95, at(5, .2)[1]], mm: 23, focus: 5.4 }, { t: 2.4, p: [at(11.6, -2.4)[0], .45, at(11.6, -2.4)[1]], look: [at(9.8, .2)[0], 1.5, at(9.8, .2)[1]], mm: 21, focus: 3 }] },
+  id: 'arc', file: '09_arc', beats: 4, time: [[0, 'gold']], sun: { az: 320.5, el: 7.6 }, take: 2, empty: [[...at(48, 1), 13, 'people', 1]],
+  build: [['grade', { con: 1.72, sat: 1.14, cool: 1.4, warm: .9, bloom: .05, key: .32 }], ['folk', [
+    P('student_f', 42.5, 5.6, both), P('dad', 44.2, 6.1, both), P('teen', 45.6, 5.5, { R: 'cheer' }), P('tourist_man', 47.3, 6.2, { R: 'film', has: ['phone'], L: 'cheer' }), P('biker_woman', 48.8, 5.7, both), P('old_man', 50.6, 6.3, { R: 'clap', L: 'clap' }), P('student_m', 52.0, 5.9, both),
+    P('office_woman', 41.5, -2.7, both), P('tourist_woman', 43.2, -3.2, both), P('chore_man', 44.9, -2.8, { R: 'cheer' }), P('shopper_woman', 46.6, -3.4, { R: 'film', has: ['phone'] }), P('student_f', 48.3, -2.9, { ...both, pal: 2 }), P('dad', 50.1, -3.5, { ...both, pal: 2 }), P('hijab_woman', 51.8, -3.1, { R: 'wave' })]]],
+  lead: { who: 'hidden', ride: { pts: [at(10, 1), at(25, 3.6), at(38, 4.1), at(48, 3.2), at(56, 1.6), at(75, -3)], speed: V, start: S0 - 10 }, wheelie: [[0, 8], [.4, 22], [1.1, 27], [1.8, 24], [2.4, 20]], coast: .4, tray: ['parcel'], wind: .7 },
+  words: [{ t: 1.2, len: 1.2, kind: 'combo', text: 'CAVALLET', times: 2, at: [.2, .84] }],
+  cam: { f: 0, hand: .35, keys: [{ t: 0, p: up(60, 3, .55), look: up(0, -.6, 14.2), mm: 24 }, { t: 2.4, p: up(59.6, 3, .5), look: up(0, -1.4, 13.6), mm: 24 }] },
 };

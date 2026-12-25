@@ -234,30 +234,31 @@ def beard(p):
     """Full at the sides, where it grows out of the hair without a gap, and open round the mouth."""
     q = half(p)
     d = join(ellipsoid(p, (0, -15.0, 8.4), (10.6, 7.4, 6.6)), ellipsoid(p, (0, -21.5, 10.0), (8.6, 10.5, 6.0)), 4)
-    d = join(d, capsule(q, (9.3, 1.5, 2.2), (8.9, -9.5, 4.2), 2.0, 3.9), 3)
-    return cut(d, ellipsoid(p, (0, -8.3, 13.5), (4.3, 1.55, 6.5)), 1.0)
+    d = join(d, capsule(q, (10.0, 1.5, .9), (9.4, -9.8, 3.4), 1.7, 4.0), 3)
+    d = cut(d, ellipsoid(p, (0, -8.3, 13.5), (4.3, 1.55, 13)), 1.0)
+    return cut(d, ellipsoid(p, (0, -10, 5.5), (4.6, 5.0, 5.6)), .5)  # hollow behind the mouth, or its inside would show when he laughs
 
 
 @onhead
 def moustache(p):
     """Parted under the nose, over the lip and out, with tips that turn up."""
     q = half(p)
-    d = join(capsule(q, (.55, -6.15, 13.0), (2.7, -6.75, 12.7), .42, .78), capsule(q, (2.7, -6.75, 12.7), (5.2, -8.2, 11.6), .78, .72), .8)
-    return join(d, capsule(q, (5.2, -8.2, 11.6), (7.4, -7.9, 9.9), .72, .25), .8)
+    d = join(capsule(q, (.6, -6.2, 12.7), (2.7, -6.8, 12.3), .22, .42), capsule(q, (2.7, -6.8, 12.3), (5.2, -8.2, 11.3), .42, .40), .8)
+    return join(d, capsule(q, (5.2, -8.2, 11.3), (7.2, -8.8, 9.9), .40, .2), .8)
 
 
 @onhead
 def brows(p):
     q = half(p)
-    return join(capsule(q, (1.7, 2.75, 11.75), (4.2, 3.35, 11.0), .22, .24), capsule(q, (4.2, 3.35, 11.0), (6.5, 2.3, 8.9), .24, .15), .4)
+    return join(capsule(q, (1.7, 3.05, 11.75), (4.3, 3.35, 11.1), .20, .24), capsule(q, (4.3, 3.35, 11.1), (7.1, 1.75, 8.9), .24, .13), .4)
 
 
 @onhead
 def hair(p):
     q = half(p)
     d = join(ellipsoid(p, (0, .8, -1.4), (11.8, 11.8, 11.6)), ellipsoid(q, (4.6, -9.5, -7.4), (6.6, 9.0, 5.4)), 3)
-    d = join(d, capsule(q, (9.7, 3.5, .2), (9.9, -10, -.8), 2.3, 3.6), 3)
-    return np.maximum(np.maximum(d, p[..., 2] - 3.6 - .25 * np.maximum(-2 - p[..., 1], 0)), np.abs(p[..., 1] + 4.5) - 13)
+    d = join(d, capsule(q, (10.5, 3.5, -.6), (10.2, -10, -1.2), 2.2, 3.6), 3)
+    return np.maximum(np.maximum(d, p[..., 2] - 1.4 - .25 * np.maximum(-2 - p[..., 1], 0)), np.abs(p[..., 1] + 4.5) - 13)
 
 
 @onhead
@@ -269,7 +270,7 @@ def skull(p):
 def band(p):
     """The fur of the cap, low on the forehead."""
     a = np.arctan2(p[..., 2] / 13.0, p[..., 0] / 11.9)
-    return np.sqrt((p[..., 0] - 11.9 * np.cos(a)) ** 2 + (p[..., 2] - 13.0 * np.sin(a) - .6) ** 2 + ((p[..., 1] - 6.15 - .05 * p[..., 2] - .25 * np.sin(a * 3 + 1)) / 1.2) ** 2) - 2.6 - .18 * np.sin(a * 7)
+    return np.sqrt((p[..., 0] - 11.9 * np.cos(a)) ** 2 + (p[..., 2] - 13.0 * np.sin(a) - .6) ** 2 + ((p[..., 1] - 7.75 - .04 * p[..., 2] - .25 * np.sin(a * 3 + 1)) / 1.2) ** 2) - 2.6 - .18 * np.sin(a * 7)
 
 
 def catmull(P, n):
@@ -306,7 +307,7 @@ def cap(p):
     a = np.arctan2(p[..., 1], p[..., 0] - .12)
     w = wander(p, 16., 1)
     d = d - .0085 * lobes(s * 17 + .9 * np.sin(a) + 1.7 * w) * ss(.16, .34, s) * ss(1, .8, s) - .0055 * lobes(a * 3 + 1.8 * w + s * 9) * ss(.02, .10, s) * ss(.4, .2, s)
-    return np.maximum(d, 1.668 - p[..., 2])
+    return np.where(p[..., 1] < .125, np.maximum(d, 1.684 - p[..., 2]), d)  # open below, but for the end that hangs down
 
 
 @old
@@ -695,7 +696,7 @@ FACE = {"REyeBlinkTop": "lidR", "LEyeBlinkTop": "lidL", "REyeBlinkBottom": "lowR
 
 
 EYE = np.array([3.427 * 1.105, 0, EYES[2]])  # the middle of his left eyeball
-BIG = 1.13
+BIG = 1.24
 
 
 def kinder(P, ball):
@@ -704,7 +705,7 @@ def kinder(P, ball):
     side, x = np.where(q[:, :1] < 0, -1., 1.), np.abs(q[:, 0])
     y, z = q[:, 1], q[:, 2]
     wide = 1.105 + .05 * ss(-1, -6, y) * ~ball
-    x = np.where(ball, x, x) * wide
+    x = x * wide
     out = np.stack([x, y, z], 1)
     front = ss(1, 6, z)
     apple = np.exp(-(((x - 5.6) / 2.7) ** 2 + ((y + 3.9) / 2.3) ** 2)) * front * ~ball
@@ -713,6 +714,8 @@ def kinder(P, ball):
     out += jowl[:, None] * [.6, 0, .6]
     tip = np.exp(-((x / 1.9) ** 2 + ((y + 4.1) / 1.7) ** 2)) * ss(9.5, 12, z)
     out = out + tip[:, None] * ((out - [0, -4.1, 11.8]) * [.30, .20, .16] + [0, .05, .25])
+    kind = lambda cx, cy, rx, ry: (np.exp(-(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2)) * front * ~ball)[:, None]
+    out += kind(1.7, 2.0, 1.7, 1.3) * [.10, .55, .20] + kind(6.6, 1.6, 1.8, 1.5) * [.10, -.40, .10] + kind(4.2, 2.6, 2.6, 1.0) * [0, .25, .10]  # brows that rise towards the middle, without a frown
     r = np.linalg.norm((out - EYE) * [1, 1, .6], axis=1)
     k = np.where(ball, 1., np.exp(-(np.maximum(r - 1.9, 0) / 1.2) ** 2))
     out = EYE + (out - EYE) * (1 + (BIG - 1) * k[:, None])
@@ -786,7 +789,7 @@ def paint(P, F, uv, folder):
     x, y, z = np.abs(where[..., 0]), where[..., 1] - EYES[1], where[..., 2]
     skin = (z > 3) & (y > -8.5) & (where[..., 1] > 0) & (np.arange(S)[:, None] < S * .72)
     veil = lambda cx, cy, rx, ry: np.exp(-(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2))
-    warm = np.maximum.reduce([.52 * veil(5.4, -3.7, 2.7, 2.1), .55 * veil(0, -4.1, 2.0, 1.6) * (z > 10.5), .16 * veil(0, 4.6, 6, 1.6), .22 * veil(8.0, -2, 2, 4)]) * skin
+    warm = np.maximum.reduce([.42 * veil(5.4, -3.7, 2.7, 2.1), .46 * veil(0, -4.1, 2.0, 1.6) * (z > 10.5), .16 * veil(0, 4.6, 6, 1.6), .22 * veil(8.0, -2, 2, 4)]) * skin
     col = np.where(skin[..., None], col * 1.06 * (1 - .10 * np.array([0, .6, 1.])) + .02, col)
     col = col * (1 - warm[..., None] * (1 - np.array([1.0, .50, .47])))
     # fine veins on cheeks and nose, as frost and good wine leave them
@@ -890,10 +893,10 @@ def main():
     fur("hem", "hem", 34000, 1.9, keep=out_of_trunk)
     fur("placket", "placket", 15000, 1.8, keep=free)
     fur("collar", "collar", 18000, 2.1)
-    fur("cuff", "cuff", 21000, 1.8)
+    fur("cuff", "cuff", 28000, 1.8, thick=.030, tangle=.8)
     fur("boottop", "boottop", 19000, 1.8)
-    fur("band", "band", 40000, 1.9)
-    fur("bobble", "bobble", 11000, 2.3, sway=lambda v: np.ones(len(v)), fall=.2)
+    fur("band", "band", 56000, 1.9, thick=.028, tangle=.75, clump=1.0, fall=.5)
+    fur("bobble", "bobble", 15000, 2.3, thick=.028, sway=lambda v: np.ones(len(v)), fall=.2)
     up = lambda v: v[:, 1] - EYES[1]
     x = lambda v: np.abs(v[:, 0])
     side = lambda v, k, down, back: np.stack([np.sign(v[:, 0]) * k, np.broadcast_to(down, len(v)), np.broadcast_to(back, len(v))], 1)
@@ -902,11 +905,11 @@ def main():
     fur("beard", "beard", 46000, lambda v: np.interp(up(v), [-26, -16, -8, 2], [8.5, 8., 5.4, 3.2]) * (1 - .72 * mouth(v)), fall=.86, comb=lambda v: side(v, .22 * ss(2, 9, x(v)), -.95, .14), curl=.6, clump=1.1, tangle=.24, gather=.5, thick=.026, sway=lambda v: ss(-10, -26, up(v)),
         keep=lambda m, n: 1. * ~((np.abs(m[:, 0]) < 4.4) & (np.abs(up(m) + 8.2) < 1.5) & (m[:, 2] > 5)))
     fur("hair", "hair", 34000, lambda v: np.interp(up(v), [-15, -6, 6], [4.5, 7.5, 10.5]), fall=.9, comb=lambda v: side(v, .10, -.98, -.10), curl=.75, clump=1.2, tangle=.24, gather=.5, thick=.026, keep=lambda m, n: ((up(m) < 7) & (n[:, 1] > -.6)) * 1.)
-    fur("moustache", "moustache", 12000, lambda v: np.interp(x(v), [0, 1.2, 3, 7], [1.0, 1.5, 3.0, 2.2]), fall=.9, comb=lambda v: side(v, .86, np.interp(x(v), [0, 3, 5, 6.5], [-.62, -.55, -.10, .5]), -.12), curl=.22, clump=.7, tangle=.16, gather=.45, thick=.021)
-    fur("brows", "brows", 3600, 1.25, fall=.80, comb=lambda v: side(v, .90, np.interp(x(v), [1.5, 4, 6.5], [.42, .10, -.35]), .10), clump=.4, tangle=.38, gather=.12, thick=.017, keep=lambda m, n: (n[:, 2] > 0) * 1.)
-    nap = dict(fall=.6, thick=.012, clump=.45, tangle=1.3, gather=.1)  # the nap of the wool, which catches light at the edge of him
-    fur("woolcoat", "coat", 90000, .30, **nap)
-    fur("woolcap", "cap", 26000, .30, sway=swing, **nap)
+    fur("moustache", "moustache", 17000, lambda v: np.interp(x(v), [0, 1.2, 3, 7], [1.2, 1.9, 3.9, 3.0]), fall=.80, comb=lambda v: side(v, .84, np.interp(x(v), [0, 3, 5, 7], [-.62, -.55, -.42, .05]), -.05), curl=.35, clump=.75, tangle=.30, gather=.42, thick=.021)
+    fur("brows", "brows", 4600, 1.35, fall=.80, comb=lambda v: side(v, .90, np.interp(x(v), [1.5, 4, 6.5], [.30, .02, -.50]), .10), clump=.4, tangle=.38, gather=.12, thick=.017, keep=lambda m, n: (n[:, 2] > 0) * 1.)
+    nap = dict(fall=.7, thick=.010, clump=.45, tangle=.9, gather=.1)  # the nap of the wool, which catches light at the edge of him
+    fur("woolcoat", "coat", 90000, .20, **nap)
+    fur("woolcap", "cap", 26000, .20, sway=swing, **nap)
     OUT.update({"min": [LO[0], LO[1], LO[2]], "max": [HI[0], HI[1], HI[2]], "credit": "Face: Male_Adult_03, Microsoft Rocketbox avatar library, MIT licence"})
     (ROOT / "public/data/film-santa.bin.gz").write_bytes(gzip.compress(b"".join(BLOB), 9, mtime=0))
     (ROOT / "public/data/film-santa.json").write_text(json.dumps(OUT, separators=(",", ":")))
