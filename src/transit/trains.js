@@ -32,6 +32,8 @@ export class Trains {
     lights.sort((a, b) => a.d - b.d); this.tunnels.light(lights); this.pass(); this.ride?.update(dt); this.people?.update(dt);
   }
   frame(dt, camera) { this.country.frame(); }
+  /** A platform and a train that comes in at a chosen second, for the film. */
+  stage(o) { return import('./stage.js').then(m => m.stage(this.G, o)); }
   lay(v, r, c) {
     const F = this.G.foot, at = r.pattern.at, L = v.length, stop = r.stop, left = r.leaves ? r.leaves - c.s : 99, closing = stop && r.open > 0 && left < 3.2, side = v.side = stop ? this.side(r) : v.side || 1, lamp = closing && (c.s * 3 % 1) < .55 ? 1 : 0;
     const hs = v.hs !== r.pattern.id ? (v.hs = r.pattern.id, v.half = null) : 0; if (!v.half || v.half.some(q => q === null)) v.half = r.pattern.stops.map(s => s.station ? halfOf(s, [r.line.id]) : 45); const air = b => { const m = r.m - b; let k = 0; for (let i = Math.max(0, r.i - 1); i < Math.min(at.length, r.i + 3); i++) { const h = v.half[i] ?? 45; if (h) k = Math.max(k, 1 - soft(h - 3, h + 5, Math.abs(m - (at[i] - L / 2)))); } return k; };
