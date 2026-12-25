@@ -1,0 +1,9 @@
+// Uniqlo, Passeig de Gràcia 18: glass from floor to ceiling in thin white steel, walls of folded jumpers in every colour, and the red squares, one in katakana and one in Latin letters.
+import { flagship, dummies } from './_flagship.js';
+export const meta = { id: 'uniqlo', name: 'Uniqlo', names: [], at: [[41.389940, 2.168545, 134], [41.389877, 2.168341, 183]], width: [9, 15], floors: 2, source: 'general knowledge of the chain in 2026; the mark from Commons' };
+export const build = (k, detail, o) => flagship(k, detail, o, 'uniqlo', {
+  wall: 0xcfcbc2, pier: .3, bay: 3.4, frame: 0xe6e7e8, t: .06, signH: .5, over_glass: 1, rows: [.62], room: { wall: 0xf0f0ee, back: 0xf4f4f2, floor: 0xc9b692, ceil: 0xfafafa }, lamp: 0xeeeeea,
+  show: dummies({ n: 3, skin: 0xf4f4f2, colors: [0xb8262a, 0x2a4a7a, 0xe0b83a, 0x3a6a4a, 0xe8e8e4, 0x20242c, 0xd87a3a], plinth: 0xf2f2f0 }),
+  inside: (s, g) => { const C = [0xc9282d, 0xe07a2c, 0xe8c23a, 0x6a9a4a, 0x2f7a8a, 0x2a4a8a, 0x5a3a7a, 0xb84a7a, 0xe8e8e4, 0x8a8a8a, 0x1c1c1e]; const m = Math.round(s.W / 1.1); for (let i = 0; i < m; i++) { const c = C[i % C.length]; s.shelves((i + .5 - m / 2) * s.W / m, -2.2, s.W / m - .06, Math.min(s.H - .8, 2.7), { rows: 6, d: .3, wood: 0xf0f0ee, colors: [c, c, C[(i + 1) % C.length]], kind: 'fold', size: .34 }); } if (!s.far) for (let i = 0; i < 5; i++) s.person((i - 2) * s.W / 5.4, -1.4 - (i % 2) * .2); },
+  sign: (s, g) => { const h = Math.min(1.15, g.y1 * .24), x = g.xs[g.di === 0 ? 1 : 0] ?? 0; s.logo('uniqlo_jp', { x, y: g.y1 - h * .85, z: .03, h, glow: .5 }); const L = s.W / 2 - .02; s.add('metal', s.k.box(.06, .06, .85, 0xb8b8b8, -L + .3, g.y1 - .1, .42)); for (const [name, q] of [['uniqlo_jp', 1], ['uniqlo_jp', -1]]) s.logo(name, { x: -L + .3 + q * .035, y: g.y1 - .5, z: .45, h: .34, turn: q * Math.PI / 2, glow: .5 }); },
+});

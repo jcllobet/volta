@@ -13,7 +13,7 @@ export function shop(k, detail, { W, H, seed = 1 }, id) {
 
   // ---------- building
   /** Wall with openings [{x, y, w, h, rise}] (x middle, y foot); its face lies at z. */
-  s.wall = (slot, hex, openings, { w = W, h = H, d = .3, x = 0, y = 0, z = 0 } = {}) => add(slot, put(wallWith(w, h, d, hex, openings.map(o => ({ rise: 'flat', y: 0, ...o }))), { at: [x, y, z - d / 2] }));
+  s.wall = (slot, hex, openings, { w = W, h = H, d = .3, x = 0, y = 0, z = 0 } = {}) => add(slot, put(wallWith(w, h, d, hex, openings.map(o => ({ y: 0, ...o, rise: o.rise ?? 'flat' }))), { at: [x, y, z - d / 2] }));
   /** Empty room behind the glass, from x0 to x1: floor, ceiling and three walls. */
   s.box = ({ x0 = -W / 2, x1 = W / 2, y = .02, h = H - .3, z = -.12, deep = 2.35, wall = 0xd8d2c6, floor = 0x9a9184, ceil = 0xe8e4da, back = wall } = {}) => {
     const w = x1 - x0, m = (x0 + x1) / 2; room(box(w, .04, deep, floor, m, y, z - deep / 2), box(w, .04, deep, ceil, m, y + h, z - deep / 2), box(w, h, .04, back, m, y + h / 2, z - deep), box(.04, h, deep, wall, x0, y + h / 2, z - deep / 2), box(.04, h, deep, wall, x1, y + h / 2, z - deep / 2));
@@ -82,7 +82,7 @@ export function shop(k, detail, { W, H, seed = 1 }, id) {
   /** Packs the pictures on one sheet and turns everything to face the engine's street (-z). */
   s.done = () => {
     const back = { rot: [0, Math.PI, 0] }, extra = []; for (const q in P) put(P[q], back);
-    if (inside.length) { const g = merge(inside), p = g.attributes.position, N = g.attributes.normal, c = g.attributes.color; for (let i = 0; i < p.count; i++) { const y = p.getY(i), z = p.getZ(i), f = (.5 + .34 * N.getY(i) + .3 * Math.max(0, N.getZ(i)) + .1 * Math.abs(N.getX(i))) * (.72 + .28 * Math.min(1, y / 2.2)) * (.74 + .26 * Math.min(1, Math.max(0, (z + 2.5) / 2))) + (N.getY(i) < -.9 && y > 2.2 ? .5 : 0); c.setXYZ(i, c.getX(i) * f, c.getY(i) * f, c.getZ(i) * f); } (P.matte ||= []).push(put(g, back)); }
+    if (inside.length) { const g = merge(inside), p = g.attributes.position, N = g.attributes.normal, c = g.attributes.color; for (let i = 0; i < p.count; i++) { const y = p.getY(i), z = p.getZ(i), f = (.64 + .34 * N.getY(i) + .32 * Math.max(0, N.getZ(i)) + .06 * Math.abs(N.getX(i))) * (.8 + .2 * Math.min(1, y / 2.2)) * (.84 + .16 * Math.min(1, Math.max(0, (z + 2.5) / 2))) + (N.getY(i) < -.9 && y > 2.2 ? .5 : 0); c.setXYZ(i, c.getX(i) * f, c.getY(i) * f, c.getZ(i) * f); } (P.matte ||= []).push(put(g, back)); }
     for (const glow of [...new Set(art.map(a => +a.glow))]) { const L = art.filter(a => +a.glow === glow); // shelves, tallest first
       const half = far ? .5 : 1; for (const a of L) { a.cw = Math.ceil(a.w * half); a.ch = Math.ceil(a.h * half); } const S = Math.max(...L.map(a => a.cw + 4), Math.min(2048, 2 ** Math.ceil(Math.log2(Math.sqrt(L.reduce((t, a) => t + (a.cw + 4) * (a.ch + 4), 0)) * 1.1)))); let x = 2, y = 2, row = 0;
       for (const a of [...L].sort((a, b) => b.ch - a.ch)) { if (x + a.cw + 2 > S) { x = 2; y += row + 4; row = 0; } a.x = x; a.y = y; x += a.cw + 4; row = Math.max(row, a.ch); } const T = y + row + 2;

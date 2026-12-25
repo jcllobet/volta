@@ -1,7 +1,7 @@
 // Queviures Múrria, Roger de Llúria 85 on the corner of València 310: the grocer of 1898. A dark brown board on both streets with white fat Roman letters,
 // windows full of bottles under bare bulbs, painted glass between them (after Casas: the lady with the monkey; a bottle and a glass on green), grey marble below with the black plate of a liqueur.
 import { shop } from './_shop.js';
-export const meta = { id: 'murria', name: 'Queviures Múrria', names: [/m[uú]rria queviures|queviures m[uú]rria/i], at: [[41.394784, 2.166374, 0], [41.394718, 2.166439, 90]], width: [4, 9], floors: 1, source: 'Commons, category Queviures Múrria (6 pictures: both sides, board, painted glass, marble)' };
+export const meta = { id: 'murria', name: 'Queviures Múrria', names: [/m[uú]rria queviures|queviures m[uú]rria/i], at: [[41.394784, 2.166374, 0], [41.394718, 2.166439, 90]], width: [7.5, 9.5], floors: 1, source: 'Commons, category Queviures Múrria (6 pictures: both sides, board, painted glass, marble)' };
 
 const WOOD = 0x3a2118, BOARD = 0x2a1812, FAT = "'Bodoni 72', 'Bodoni MT', Didot, 'Times New Roman', serif";
 export function build(k, detail, o) {
