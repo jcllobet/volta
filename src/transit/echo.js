@@ -2,7 +2,7 @@
 import { clamp } from '../data.js';
 
 export class Echo {
-  constructor(below) { this.b = below; this.s = below.G.sound; this.on = false; this.zone = null; }
+  constructor(below) { this.b = below; this.s = below.G.sound; this.on = false; this.zone = null; this.kept = new WeakMap(); }
   /** The nodes are made at the first sound; browsers allow none before a click. */
   open(m) {
     const c = m.c, rate = c.sampleRate, gain = (v, to) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; }, noise = (sec, fn) => { const b = c.createBuffer(1, Math.floor(sec * rate), rate), d = b.getChannelData(0); fn(d); const n = Math.floor(rate * .2); for (let i = 0; i < n; i++) { const k = i / n; d[i] = d[i] * Math.sqrt(k) + d[d.length - n + i] * Math.sqrt(1 - k); } return b; };
@@ -16,7 +16,7 @@ export class Echo {
     const E = this.s.ears, was = E.update.bind(E); E.update = (...a) => { if (!this.b.on) was(...a); };
   }
   frame() {
-    const m = this.s.m; if (!m) return; if (this.m !== m) { if (this.s.taping) return; this.m = m; this.open(m); } const b = this.b, k = b.mode === 'street' ? 0 : b.depth, F = b.foot; m.to(this.street.gain, 1 - .985 * k, .12); m.to(this.steps.gain, k, .12); let esc = 99, wind = 0; const S = F.floor && [...b.here].find(q => q.floors === F.floor);
+    const m = this.s.m; if (!m) return; if (this.m !== m) { this.m = m; const had = this.kept.get(m); if (had) Object.assign(this, had); else { this.open(m); const { street, room, steps, air, wind, stairs } = this; this.kept.set(m, { street, room, steps, air, wind, stairs }); } } /* tools listen on a tape of their own */ const b = this.b, k = b.mode === 'street' ? 0 : b.depth, F = b.foot; m.to(this.street.gain, 1 - .985 * k, .12); m.to(this.steps.gain, k, .12); let esc = 99, wind = 0; const S = F.floor && [...b.here].find(q => q.floors === F.floor);
     if (S && k > 0) { for (const p of F.floor.pieces) if (p.carry) { const t = clamp((F.pos.x - p.ax) * p.ux + (F.pos.z - p.az) * p.uz, 0, p.l), y = p.y0 + (p.y1 - p.y0) * t / p.l; esc = Math.min(esc, Math.hypot(p.ax + p.ux * t - F.pos.x, y - F.y, p.az + p.uz * t - F.pos.z)); } if (F.floor.now?.[0] === 'p') for (const q of S.screens || []) if (q.zone === F.floor.now && q.wait < 34 && q.wait > 16) wind = Math.max(wind, 1 - Math.abs(q.wait - 23) / 11); }
     m.to(this.air.g, k * .11, .4); m.to(this.stairs.g, k * .3 / (1 + (esc / 2.2) ** 2), .15); m.to(this.wind.g, k * wind ** 1.6 * .5, .5); m.to(this.wind.f, 170 + wind * 260, .5);
   }
