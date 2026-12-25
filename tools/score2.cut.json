@@ -27,8 +27,8 @@
         { "id": "i5", "who": "Oriol", "at": 9.8, "most": 1.0,  "words": "Weaknesses?", "how": "The standard question, tired and kind, pen in hand." }
       ] },
     { "id": "carmel",    "beats": 5,  "title": "Bunkers del Carmel",           "cues": { "lamps": 0 } },
-    { "id": "ramp",      "beats": 5,  "title": "No brakes",                    "cues": { "coat": 4.25, "hush": -1 } },
-    { "id": "moon",      "beats": 8,  "title": "The moon: SANTA",              "cues": { "wave": 5 } },
+    { "id": "coat",      "beats": 12, "title": "The coat: SANTA",              "cues": { "open": 2.8, "coat": 4, "fling": 5, "lid": 6 } },
+    { "id": "flight",    "beats": 16, "title": "To the Tibidabo",              "cues": { "lift": 4, "wave": 12.5 } },
     { "id": "bonnadal",  "beats": 14, "title": "Bon Nadal",                    "cues": { "write": 0, "title": 10 } }
   ]
 }

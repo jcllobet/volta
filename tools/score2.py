@@ -1,4 +1,4 @@
-# The sound of the second film, "Who is riding?", made from nothing: a caper for plucked strings, double bass, brushes and palmas at 100 beats a minute. It hides the Catalan carol "Fum, fum, fum" until the rider leaves the ground.
+# The sound of the second film, "Who is riding?", made from nothing: a caper for plucked strings, double bass, brushes and palmas at 100 beats a minute. It hides the Catalan carol "Fum, fum, fum" until the coat falls.
 #   uv run --with numpy,scipy,numba,pillow tools/score2.py              -> work/film/score.wav (48 kHz stereo, -14 LUFS, true peak under -1 dB), score.png (spectrogram, loudness)
 #   ... tools/score2.py interview=32 out=score-32                       another length for one shot, another file name
 #   ... tools/score2.py with=metro out=score-metro                      also a shot that is still `off` in the table
@@ -37,7 +37,7 @@ TURN = [(0, 72, 1.5), (1.5, 71, .25), (1.75, 72, .25), (2, 74, .75), (2.75, 72, 
 move = lambda notes, b=0, m=0: [(q + b, n + m, d) for q, n, d in notes]
 
 # ---------- who plays: shot, beat, note ...
-late = lambda i, b: i != 'moon' and b >= L(i) - .01  # a shot that was cut short: what does not fit is not played (only the end runs on, from 16 into 17)
+late = lambda i, b: i != 'flight' and b >= L(i) - .01  # a shot that was cut short: what does not fit is not played (only the end runs on, from 16 into 17)
 def bass(i, b, m, d=.5, v=.75): late(i, b) or BAS.put(upright(m, round(d * B, 2), round(v, 1)), T(i, b), .92)
 def pz(i, b, m, v=.6, pan=-.15, g=1.0): late(i, b) or (PIZ if m >= 55 else PZC).put(pizz(m, round(v, 1), 5), T(i, b), g, pan)
 def sp(i, b, m, v=.6, pan=-.25, g=1.0): late(i, b) or (VLN if m >= 55 else VLC).put(spicc(m, v), T(i, b), g, pan)
@@ -206,33 +206,49 @@ tpt(i, n - 4, [(q, m, d * .96, .6 + .03 * q) for q, m, d in LINE], 1.35); [bass(
 for k in range(8): DRM.put(drum(.4, 50), T(i, n - 4 + k / 2), .3 + .06 * k)
 DRM.put(roll(.95 * B, .45), T(i, n - 1)); AIR.put(C.wind(n * B, lambda u: .28 + .22 * u, .6), T(i), .8); AIR.put(C.freewheel(n * B, lambda u: 12 + 6 * u, .35), T(i), .4); AIR.put(C.tyres(n * B, .5), T(i), .4); FAR.put(C.babble(n * B, 8, bright=900), T(i), .3)
 
-# ---------- 15. no brakes: fum, fum, fum. Then one beat of nothing
-i = 'ramp'; n = L(i); hush = cue(i, 'hush'); coat = cue(i, 'coat')
+# ---------- 15. the coat. The line of shot 14 stays without its answer: wind, cloth, half a beat of nothing. When the coat leaves his shoulders the carol comes, whole for the first time, warm and unhurried; he winks on the third "fum"
+i = 'coat'; n = L(i); opens = cue(i, 'open'); coat = cue(i, 'coat'); fling = cue(i, 'fling'); lid = cue(i, 'lid'); hush = coat - .5
+for m, v in ((33, .5), (45, .5), (52, .4)): bow(i, 0, m, hush, v, attack=.3, release=.2, swell=lambda u: .8 - .3 * u)
+[bow(i, 1, m, hush - 1, .34, attack=.8, release=.12, tremolo=10, swell=lambda u: .4 + .8 * u) for m in (64, 69, 76)]; [cel(i, q, m, .3, p) for q, m, p in ((.5, 88, -.3), (1.5, 84, .4), (2.5, 83, -.2))]; jingle(i, 1, hush, .10, .24)
+for q, m, d in LINE:
+    bow(i, coat + q, m, d * .97, .66, -.2, 1.1, attack=.045, release=.14); bow(i, coat + q, m - 12, d * .97, .55, .25, .9, attack=.05, release=.14); cel(i, coat + q, m + 12, .55)
+horns(i, coat, [(q, m - 12, d * .97, .55) for q, m, d in LINE], .8)
+for q, c in enumerate(((33, 57, 60, 64), (36, 57, 60, 64), (40, 56, 59, 64), (40, 56, 62, 64))):
+    bass(i, coat + q, c[0], .9, .65); [hp_(i, coat + q + k / 4, m, .55, -.4 + .2 * k) for k, m in enumerate((c[1], c[2], c[3], c[2] + 12))]; [bow(i, coat + q, m, .97, .40, .35, attack=.09, release=.16) for m in c[1:]]
+jingle(i, coat, n, .42, .75); BEL.put(tubular(57, .7), T(i, coat), .5, .1); FX.put(plate(2.2, .5), T(i, coat), .5)
 for q, m, d in FUM:
-    if q < hush: hit(i, q, 28 if m == 68 else 33, 1); c = (56, 59, 64, 68, 76) if m == 68 else (57, 60, 64, 69, 76); stab(i, q, c, .9); pz(i, q, c[0] - 12, .9); pz(i, q, c[2] - 12, .9); [bow(i, q, k, .42, .9, attack=.012, release=.12) for k in c + (m + 12,)]; horns(i, q, [(0, m - 12, .42, 1)], 1); tpt(i, q, [(0, m, .42, 1)], 1.0, 0); PAL.put(clap(.9), T(i, q), .8); FX.put(plate(.9, .5), T(i, q), .7)
-for k in range(int(hush * 4)): sp(i, k / 4, 52 + (0, 5, 4, 5)[k % 4] if k < 8 else SCALE[min(20, k - 1)], .6, .2); sp(i, k / 4, 64 + (0, 5, 4, 5)[k % 4] if k < 8 else SCALE[min(21, k + 5)], .6, -.2)
-DRM.put(roll(hush * B - .03, .75), T(i)); FX.put(plate(.1, .9, swell=(hush - 1) * B), T(i, 1), .9); [hp_(i, 2 + k / 12, m, .6) for k, m in enumerate((57, 59, 60, 62, 64, 65, 68, 69, 71, 72, 74, 76)) if 2 + k / 12 < hush]
-q = 0.0
-while q < hush - .02: AIR.put(C.plank(.7, R.uniform(190, 240)), T(i, 0) + q * B, .35 + .15 * q, R.uniform(-.2, .2)); q += .30 * .82 ** q
-AIR.put(C.freewheel(hush * B, lambda u: 24 + 34 * u, .8), T(i), .7); AIR.put(C.wind(hush * B, lambda u: .5 + .7 * u, 1), T(i), .9); AIR.put(C.cloth(max(.2, (hush - coat) * B + .1), 1), T(i, coat), 1.6, .2)
+    b = coat + 4 + q; c = (40, 56, 59, 64, 68) if m == 68 else (33, 57, 60, 64, 69); DRM.put(timpani(c[0] + 12 if c[0] < 40 else 40, .7), T(i, b), .7, -.2); DRM.put(drum(.6), T(i, b), .55); bass(i, b, c[0], .8, .85); [pz(i, b, k, .7) for k in c[1:]]; [bow(i, b, k, d * .9, .6, attack=.015, release=.14) for k in c]; horns(i, b, [(0, m - 12, d * .9, .7)], .9); cel(i, b, m + 12, .7); BEL.put(tubular(m, .7), T(i, b), .6, .1)
+wink = coat + 6; [BEL.put(glock(m, .7), T(i, wink + q), .8, .3) for q, m in ((0, 93), (.25, 100))]
+[hp_(i, wink + 1 + k / 8, m, .5, -.5 + k * .1) for k, m in enumerate((57, 60, 64, 69, 72, 76, 81, 84)) if wink + 1 + k / 8 < n]
+AIR.put(C.freewheel(1.6 * B, lambda u: 14 - 11 * u, .5), T(i), .5); AIR.put(C.tyres(1.7 * B, .5), T(i), .5); AIR.put(C.wind(n * B, lambda u: .40 - .14 * u, .7), T(i), .8)
+AIR.put(C.cloth(.35, .5), T(i, opens - .5), .8, .1); AIR.put(C.cloth((coat - opens) * B, .7), T(i, opens), 1.0, .1); AIR.put(C.cloth(.6, 1), T(i, coat - .1), 1.6, 0); AIR.put(C.whoosh(.7, 1), T(i, fling) - .25, 1.3, .6); AIR.put(C.cloth(.5, 1), T(i, fling), 1.3, .7); AIR.put(C.whoosh(.4, .6), T(i, lid) - .1, .7, .1); AIR.put(C.bell(.4), T(i, lid + .3), .3, -.2)
 
-# ---------- 16 and 17. in the air: the second half, in C, everybody. If the end is too short for both "ros i blanquet", one is left out
-i = 'moon'; room = L('moon') + L('bonnadal'); calls = 3 if room >= 20 else 2; turn = calls * 2; fum3 = turn + 9; TUNE = [x for k in range(calls) for x in move(CALL, 2 * k)] + move(TURN, turn); G = lambda b: T('moon', b); early = lambda b: b < L('moon'); END = room
-HARM = [(2 * k + q, c) for k in range(calls) for q, c in ((0, (36, 60, 64, 67)), (1, (35, 59, 62, 67)))] + [(turn + q, c) for q, c in ((0, (33, 57, 60, 64)), (1, (36, 60, 64, 67)), (2, (38, 57, 62, 65)), (3, (35, 59, 62, 68)), (4, (40, 56, 59, 64)), (5, (33, 57, 60, 64)), (6, (41, 57, 60, 65)), (7, (38, 57, 59, 65)), (8, (40, 56, 62, 64)))]
-FX.put(plate(4.0, 1.0), G(0), 1.0); DRM.put(drum(1, 48), G(0), 1.0)
+# ---------- 16, to the lip of the hill: everything runs, and on `lift` the wheels leave the ground
+i = 'flight'; lift = cue(i, 'lift')
+for k in range(int(lift * 4)): sp(i, k / 4, 52 + (0, 5, 4, 5)[k % 4] if k < 8 else SCALE[min(20, k - 1)], .6, .2); sp(i, k / 4, 64 + (0, 5, 4, 5)[k % 4] if k < 8 else SCALE[min(21, k + 5)], .6, -.2)
+[bass(i, q, m, .8, .7 + .06 * q) for q, m in enumerate((33, 36, 38, 40)) if q < lift]; DRM.put(roll(lift * B - .03, .75), T(i)); FX.put(plate(.1, .9, swell=(lift - 1) * B), T(i, 1), .9); [hp_(i, lift - 1 + k / 12, m, .6) for k, m in enumerate((57, 59, 60, 62, 64, 65, 68, 69, 71, 72, 74, 76))]; jingle(i, 0, lift, .6, 1)
+[bow(i, 1, m, lift - 1.04, .85, p, 1.1, attack=.9, release=.05, tremolo=11, swell=lambda u: .25 + 1.3 * u * u) for m, p in ((40, .2), (52, .2), (59, .1), (62, -.1), (68, -.2), (76, -.3))]; horns(i, lift - 2, [(0, 52, .95, .7), (1, 56, .5, .85), (1.5, 59, .45, 1)], 1.0)
+q = .8
+while q < lift - .02: AIR.put(C.plank(.6, R.uniform(150, 200)), T(i, 0) + q * B, .3 + .12 * q, R.uniform(-.2, .2)); q += .34 * .84 ** q
+AIR.put(C.freewheel(lift * B, lambda u: 6 + 50 * u, .8), T(i), .7); AIR.put(C.tyres(lift * B, .8), T(i), .6); AIR.put(C.wind(lift * B, lambda u: .3 + .8 * u, 1), T(i), .9)
+
+# ---------- 16 and 17. in the air: the second half, in C, everybody. Beats count from the start of the flight. If the end is too short for both "ros i blanquet", one is left out; if it is long enough, "n'és nat en una establia" is sung twice
+AGAIN = [(q, m, d) for q, m, d in TURN if q >= 5]; END = L(i) + L('bonnadal'); calls = 3 if END - lift >= 20 else 2; turn = lift + calls * 2; more = 4 if END - lift >= 26 else 0; fum3 = turn + 9 + more; TUNE = [x for k in range(calls) for x in move(CALL, lift + 2 * k)] + move(TURN, turn) + (move(AGAIN, turn + 4) if more else []); G = lambda b: T('flight', b); early = lambda b: b < L('flight')
+HARM = [(lift + 2 * k + q, c) for k in range(calls) for q, c in ((0, (36, 60, 64, 67)), (1, (35, 59, 62, 67)))] + [(turn + q, c) for q, c in ((0, (33, 57, 60, 64)), (1, (36, 60, 64, 67)), (2, (38, 57, 62, 65)), (3, (35, 59, 62, 68)), (4, (40, 56, 59, 64)), (5, (33, 57, 60, 64)), (6, (41, 57, 60, 65)), (7, (38, 57, 59, 65)), (8, (40, 56, 62, 64)))]
+HARM += [(b + 4, c) for b, c in HARM if more and b >= turn + 5]; FX.put(plate(4.0, 1.0), G(lift), 1.0); DRM.put(drum(1, 48), G(lift), 1.0)
 for q, m, d in TUNE:
     e = early(q); v = .92 if e else .62 + .03 * max(0, q - turn - 4); s = d * (.93 if d > .3 else .85)
     bow(i, q, m + 12, s, v, -.25, 1.15, attack=.022, release=.10); bow(i, q, m, s, v, -.1, 1.0, attack=.022, release=.10); cel(i, q, m + 12, .8 if e else .7, .25)
     if e: BEL.put(glock(m + 24, .6), G(q), .55, .35); bow(i, q, m - 12, s, .8, .4, .9, attack=.022, release=.10)
 horns(i, 0, [(q, m - 12, d * .95, .9) for q, m, d in TUNE if early(q)], 1.1); tpt(i, 0, [(q, m, d * .92, .85) for q, m, d in TUNE if early(q)], .85, 0)
-if L('moon') < fum3: horns(i, L('moon'), [(q - L('moon'), m - 12, d * .95, .55) for q, m, d in TUNE if q >= L('moon')], .8)
+if L(i) < fum3: horns(i, L(i), [(q - L(i), m - 12, d * .95, .55) for q, m, d in TUNE if q >= L(i)], .8)
 for q, c in HARM:
     e = early(q); g = 1 if e else .75; bass(i, q, c[0], .45, .9 * g + .1); bass(i, q + .5, c[0] + (7 if c[0] < 38 else -5), .35, .7 * g); [hp_(i, q + k / 4, m + 12 * (k > 1), .7 if e else .5, -.4) for k, m in enumerate((c[1], c[2], c[3], c[1]))]; [bow(i, q, m, .95, .52 * g, .35, attack=.04, release=.12) for m in c[1:]]; bow(i, q, c[0] + 12, .95, .6 * g, .3, attack=.04, release=.12)
     if e: DRM.put(timpani(c[0] + 12 if c[0] < 38 else c[0], .8), G(q), .8, -.2); [sp(i, q + k / 4, m + 12, .5, .5, .8) for k, m in enumerate((c[3], c[2], c[3], c[1]))]
     if q % 2 == 0: BEL.put(tubular(c[1] + 12 if c[1] < 62 else c[1], .7 * g), G(q), .55, .1)
-for k in range(int(fum3 * 2)): q = k / 2; e = early(q); SLB.put(sleigh(.8 if k % 2 == 0 else .5), G(q), .95 if e else .6, .35); (PAL.put(clap(.8), G(q), .5, -.2) if e and k % 2 else None)
-beat(i, 0, L(i), .75, .6)
-if L('moon') + 1 < fum3: FX.put(plate(.5, .5, swell=2.6 * B), G(fum3 - 2.8), .8)
+for k in range(int(lift * 2), int(fum3 * 2)): q = k / 2; e = early(q); SLB.put(sleigh(.8 if k % 2 == 0 else .5), G(q), .95 if e else .6, .35); (PAL.put(clap(.8), G(q), .5, -.2) if e and k % 2 else None)
+beat(i, lift, L(i), .75, .6)
+if L(i) + 1 < fum3: FX.put(plate(.5, .5, swell=2.6 * B), G(fum3 - 2.8), .8)
 # fum, fum, fum: and that is him laughing
 for q, m, d in FUM:
     c = (40, 56, 59, 64, 68) if m == 68 else (33, 57, 60, 64, 69) if q < 2 else (33, 57, 61, 64, 69, 73, 76, 81); b = fum3 + q; last = q == 2; hold = END - b - .3 if last else .5
@@ -241,7 +257,7 @@ for q, m, d in FUM:
 last = fum3 + 2; FX.put(plate(3.6, .6), G(last), .8); [hp_(i, last + .5 + k / 6, m, .5, -.6 + k * .1) for k, m in enumerate((57, 61, 64, 69, 73, 76, 81, 85, 88, 93))]; [BEL.put(glock(m, .5), G(last + q), .5, p) for q, m, p in ((1, 93, .5), (1.5, 97, -.4), (2, 100, .3))]
 for k in range(int(max(0, END - last - 1.5) * 2)): SLB.put(sleigh(.5), G(last + 1 + k / 2), .5 * .88 ** k, .35)
 if END - last >= 4.4: [cel(i, END - 2 + q, m, .5, .2) for q, m in ((0, 81), (.5, 80), (1, 81))]
-AIR.put(C.whoosh(1.1, .9), G(-.25) + .16, .9); AIR.put(C.wind(L(i) * B + 1, lambda u: .42 - .12 * u, .4), G(0), .6); [AIR.put(C.wings(.5, 7, .6), G(q), .5, .3) for q in (2.6, cue(i, 'wave') + .5)]; AIR.put(C.bell(.7), G(cue(i, 'wave')), .6, .2); AIR.put(C.bell(.7), G(cue(i, 'wave') + .25), .5, .2)
+AIR.put(C.whoosh(1.1, .9), G(lift - .25) + .16, .9); AIR.put(C.wind((L(i) - lift) * B + 1, lambda u: .42 - .12 * u, .4), G(lift), .6); [AIR.put(C.wings(.5, 7, .6), G(q), .5, .3) for q in (lift + 1.4, cue(i, 'wave') + .5)]; AIR.put(C.sparks((L(i) - lift) * B, .6), G(lift), .5); AIR.put(C.bell(.7), G(cue(i, 'wave')), .6, .2); AIR.put(C.bell(.7), G(cue(i, 'wave') + .25), .5, .2)
 i = 'bonnadal'; n = L(i); wr = cue(i, 'write'); AIR.put(C.sparks(min(n, 7) * B, .9), T(i, wr), 1.0); AIR.put(C.wind(n * B, lambda u: .22 * (1 - .5 * u), .2), T(i), .6); AIR.put(C.whoosh(1.0, .7, 1), G(last) - .8, .8)
 for k, (m, p) in enumerate(((57, -.7), (64, .6), (61, -.2), (69, .8), (57, -.5), (64, .4), (52, 0))):  # the towers of the town answer, near and far
     b = last + .5 + k * .62
@@ -280,13 +296,13 @@ if 'tracks' in sys.argv:  # how loud each track is in each shot, and which part 
     for k, x in TRACK.items(): print('%-9s' % k, ' '.join('%s %.0f' % (s['id'][:4], -.69 + 10 * np.log10(power(x[:, int(s['at'] * B * SR):int((s['at'] + s['beats']) * B * SR)]).mean() + 1e-7)) for s in SHOTS), ' bright %.0f' % (10 * np.log10(np.mean(shape(x, hp(2000, 8)) ** 2) / np.mean(x ** 2) + 1e-9)))
 send = lambda **g: sum(TRACK[k] * v for k, v in g.items()); dry = sum(TRACK.values())
 near = send(violins=.34, cellos=.3, pizz=.26, pizzlow=.2, bass=.05, trumpet=.24, open=.2, celesta=.3, harp=.3, palmas=.28, drums=.11, sleigh=.2); back = send(violins=.10, horns=.55, open=.3, bells=.4, cymbals=.2)
-G16 = SH['moon']['at'] * B; big = ease((clock - G16 + .05) / .05); music = dry + ring(near, HALL) + ring(back, STAGE) + ring(send(violins=.15, horns=.2, bells=.35, celesta=.2, sleigh=.12) * big, SKY)
+up = T('flight', lift, 0); big = ease((clock - up + .05) / .05); music = dry + ring(near, HALL) + ring(back, STAGE) + ring(send(violins=.15, horns=.2, bells=.35, celesta=.2, sleigh=.12) * big, SKY)
 city = AIR.b + ring(ST.b, STREETS) * .8 + ring(SQ.b, SQUARE) * .8 + ring(GL.b, GLASS) * .5 + ring(FAR.b, SKY) * .9 + FAR.b * .25
-TOWN = {'sea': -20, 'sagrada': -26, 'batllo': -25, 'glories': -27, 'guell': -26, 'spire': -23, 'fall': -15.5, 'rambla': -19.5, 'arc': -19, 'macba': -20, 'look': -22, 'pigeon': -20, 'metro': -19.5, 'interview': -31, 'carmel': -27, 'ramp': -19, 'moon': -25, 'bonnadal': -23}; k, g = [], []  # how loud the city is in each shot
+TOWN = {'sea': -20, 'sagrada': -26, 'batllo': -25, 'glories': -27, 'guell': -26, 'spire': -23, 'fall': -15.5, 'rambla': -19.5, 'arc': -19, 'macba': -20, 'look': -22, 'pigeon': -20, 'metro': -19.5, 'interview': -31, 'carmel': -27, 'coat': -25, 'flight': -23, 'bonnadal': -23}; k, g = [], []  # how loud the city is in each shot
 for s in SHOTS: e = power(city[:, int(s['at'] * B * SR):int((s['at'] + s['beats']) * B * SR)]); v = TOWN[s['id']] + .69 - 10 * np.log10((np.median(e) if s['id'] == 'interview' else e.mean()) + 1e-12); k += [s['at'] * B + .01, (s['at'] + s['beats']) * B - .01]; g += [v, v]
 city *= db(np.interp(clock, k, g))
 i0, i1 = T('interview'), T('interview') + L('interview') * B; shut = 1 - gate(i0 + .10, T('interview', stp) - .06, .10, .05); music *= shut  # the band stops dead at the office door
-h0 = T('ramp', hush, 0); h1 = G16; still = 1 - .9992 * gate(h0 + .035, h1 - .004, .035, .004); music *= still; city *= still; air = gate(h0 + .1, h1 - .01, .1, .01) * .0022 * shape(hiss(len(clock)), lp(900)); city += air  # one beat of nothing
+music *= 1 - .9992 * gate(T('coat', hush, 0) + .035, T('coat', coat, 0) - .004, .035, .004)  # half a beat without music: only the cloth
 s0, s1 = T('fall', stop, 0), T('fall', click, 0); music *= 1 - .97 * gate(s0 + .04, s1 + .5 * B - .02, .04, .02); f0, f1 = T('look', fz, 0), T('look', wink, 0); quiet = 1 - .96 * gate(f0 + .05, f1 - .01, .05, .01); music *= quiet; city *= 1 - .8 * (1 - quiet) / .96
 if 'metro' in SH: k = gate(T('metro', tap_, 0), T('metro', train, 0) + .1, .5, .3) * .8; music = music * (1 - k) + shape(music, lp(420, 1)) * 1.3 * k  # heard from below the street
 p0 = T('pigeon', plop, 0); music *= 1 - .92 * gate(p0 - .16, p0 + .2, .06, .05)
@@ -300,7 +316,7 @@ for p in PLACE:
     if long > m + .1: print('%s lasts %.2f s; its place is %.2f s' % (p['id'], long, m))
 talk = talk + ring(echo.b, STREETS) * .35 + ring(inside.b, GLASS) * .22
 speech = lambda w: np.exp(-np.clip(np.abs(np.log2(w / 1500)) - 1.2, 0, 9) ** 2 / .4); room_for = lambda x, wide_, mid: (x - shape(x, speech) * (1 - db(mid * dip))) * db(wide_ * dip); music = room_for(music, -4.0, -6); city = room_for(city, -2.0, -4) * db(-deep); music = music * db(-deep)
-ARC = {'sea': 0, 'sagrada': 1, 'batllo': 1.5, 'glories': 1.5, 'guell': 1.8, 'spire': 1.3, 'fall': .5, 'rambla': 1.2, 'arc': 0, 'macba': .8, 'look': 0, 'pigeon': 1.5, 'metro': 1.2, 'interview': 0, 'carmel': 1.2, 'ramp': -.6, 'moon': -2.2, 'bonnadal': 1}; k = [q for s in SHOTS for q in (s['at'] * B + .02, (s['at'] + s['beats']) * B - .05)]; arc = db(np.interp(clock, k, [ARC[s['id']] for s in SHOTS for _ in (0, 1)]))
+ARC = {'sea': 0, 'sagrada': 1, 'batllo': 1.5, 'glories': 1.5, 'guell': 1.8, 'spire': 1.3, 'fall': .5, 'rambla': 1.2, 'arc': 0, 'macba': .8, 'look': 0, 'pigeon': 1.5, 'metro': 1.2, 'interview': 0, 'carmel': 1.2, 'coat': -1.2, 'flight': -1.8, 'bonnadal': 1}; k = [q for s in SHOTS for q in (s['at'] * B + .02, (s['at'] + s['beats']) * B - .05)]; arc = db(np.interp(clock, k, [ARC[s['id']] for s in SHOTS for _ in (0, 1)]))
 tone = lambda w: (1 + .12 / (1 + (5000 / w) ** 2)) * (1 - .14 * np.exp(-(np.log2(w / 300) / .8) ** 2)); t = np.arange(N) / SR; last_ = (1 - ease((t - (LEN - 1.1)) / 1.05)) * ease(t / .012)
 stems = {'music': shape(shape(music * arc, hp(30, 2))[:, :N], tone) * last_, 'city': shape(shape(city, hp(38, 2))[:, :N], tone) * last_, 'voices': talk[:, :N] * last_}
 def save(x, p):
