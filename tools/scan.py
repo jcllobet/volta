@@ -1,6 +1,7 @@
 # The laser scan (ICGC, LiDAR Territorial, 2021 to 2023, CC BY 4.0) of a place against our model: outline and heights at the same scale.
-#   uv run --no-project --with "laspy[lazrs]" --with numpy --with pillow python -I tools/scan.py <id> [--turn DEG] [--radius M] [--level 0|1|2] [--at LAT,LON] [--nomodel] [--shift E,N] [--classes 6] [--base M]
+#   uv run --no-project --with "laspy[lazrs]" --with numpy --with pillow python -I tools/scan.py <id> [--turn DEG] [--radius M] [--level 0|1|2] [--at LAT,LON] [--nomodel] [--shift E,N] [--classes 1,6,12,17,26] [--base M]
 # --turn: the front looks this compass way (default: from what the model returns as the turn of its `site`, else 180 = south). Four views: front, right side, back, left side.
+# Classes: 6 is buildings, but monuments that are no houses (arches, columns, statues) lie in 1 and 12 (which also hold trees and lamps): these are all taken; use --classes 6 where trees stand close.
 # Writes work/scan/<id>-scan.png (points, near ones bright), <id>-overlay.png (points grey, our outline red), <id>-plan.png (heights from above, scan | model | difference) and prints the numbers.
 # Tiles are taken from $LAZ or /Users/jans-agent/Code/bicing-bcn/work/monuments/laz (330 MB each, fetched once if missing, in the background: run again when it is there). The cut-out is kept in work/scan/<id>.npz.
 import sys, os, re, math, json, subprocess, pathlib
@@ -43,7 +44,7 @@ def cut():
 if cache.exists() and np.load(cache)['r'] >= R and tuple(np.load(cache)['at']) == (lat, lon): P = np.load(cache)['p']
 else: P = cut(); np.savez_compressed(cache, p=P, r=R, at=np.array([lat, lon]))
 e, n = P[:, 0] / .9996, P[:, 1] / .9996; X = e * math.cos(G) - n * math.sin(G) + dE; Zs = -(e * math.sin(G) + n * math.cos(G)) - dN; K = P[:, 3]  # game metres: x east, z south
-base = float(opt('--base', np.percentile(P[K == 2, 2], 40) if (K == 2).any() else P[:, 2].min())); Y = P[:, 2] - base; keep = (abs(X) < R) & (abs(Zs) < R); X, Y, Zs, K = X[keep], Y[keep], Zs[keep], K[keep]; B = np.isin(K, [int(c) for c in opt('--classes', '6').split(',')])
+base = float(opt('--base', np.percentile(P[K == 2, 2], 40) if (K == 2).any() else P[:, 2].min())); Y = P[:, 2] - base; keep = (abs(X) < R) & (abs(Zs) < R); X, Y, Zs, K = X[keep], Y[keep], Zs[keep], K[keep]; B = np.isin(K, [int(c) for c in opt('--classes', '1,6,12,17,26').split(',')])
 print(f'{ID}: {len(X)} points, {len(X) / (2 * R) ** 2:.0f} a m2; ground {base:.2f} m above the sea; buildings top {np.percentile(Y[B], 99.95) if B.any() else 0:.2f} m; front looks {turn:.0f} degrees')
 near = np.ones(len(X), bool)
 if mesh is not None:  # only what stands over the model's own plan counts
@@ -77,7 +78,7 @@ for k, name in enumerate(['front', 'right side', 'back', 'left side']):
     for q in np.where(g)[0]:
         y = (top - theirs[q]) * S; d3.line([(q * step * S, y), ((q + 1) * step * S, y)], fill=(80, 255, 120), width=2)
     if g.any():
-        A = np.abs(D[g]); w1 = int(np.nanargmax(np.abs(D))); nums[name] = dict(mean=round(float(A.mean()), 2), median=round(float(np.median(A)), 2), within_half_metre=f'{100 * float((A < .5).mean()):.0f}%', largest=round(float(D[w1]), 2), at_metres_from_middle=round((w1 + .5) * step - R, 1), width_ours=round(float(np.ptp(np.where(~np.isnan(ours))[0]) * step), 1), width_scan=round(float(np.ptp(np.where(g)[0]) * step), 1)); d3.text((60, 4), f'{name}: skyline off by {A.mean():.2f} m on average, most {D[w1]:+.1f} m; green = scan, red = ours', fill=(255, 255, 255))
+        A = np.abs(D[g]); w1 = int(np.nanargmax(np.abs(D))); nums[name] = dict(mean=round(float(A.mean()), 2), median=round(float(np.median(A)), 2), within_half_metre=f'{100 * float((A < .5).mean()):.0f}%', largest=round(float(D[w1]), 2), at_metres_from_middle=round((w1 + .5) * step - R, 1), width_ours=round(float(np.ptp(np.where(~np.isnan(ours))[0]) * step), 1), width_scan=round(float(np.ptp(np.where(g)[0]) * step), 1)); d3.rectangle([50, 0, 760, 20], fill=(14, 14, 14)); d3.text((60, 4), f'{name}: skyline off by {A.mean():.2f} m on average, most {D[w1]:+.1f} m; green = scan, red = ours', fill=(255, 255, 255))
     over.append(pic2)
 def sheet(L, p): o = Image.new('RGB', (W * 2 + 6, H * 2 + 6)); [o.paste(q, ((i % 2) * (W + 6), (i // 2) * (H + 6))) for i, q in enumerate(L)]; o.thumbnail((2400, 2400)); o.save(p); print('  ', p.relative_to(ROOT))
 sheet(shots, OUT / f'{ID}-scan.png')
