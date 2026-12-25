@@ -39,7 +39,7 @@ export class Honk {
       // you stand or creep in the middle of their lane: they stay behind you until they have had their say, and only then look for a way round. Scooters never wait
       v.sulk = kind !== 'scooter' && bv < 2.6 && ahead > -.6 && ahead < 26 && lat < T.w * .95 && along > -.5 && Math.abs(v.side) < .5 && s.held < SHOUT * PATIENCE[kind] + 1.5;
       // held up: waiting for a light or for the car in front does not count
-      if (mine && !v.held && !v.kept && bv < 4.5 && v.v < 3.5) s.held += dt * (v.v < .8 ? 1 : .4); else { s.held = Math.max(0, s.held - dt * 2.5); if (!s.held) s.step = 0; continue; }
+      if (mine && !v.held && !v.kept && bv < 4.5 && v.v < 3.5) s.held += dt * (v.v < .8 ? 1 : .4); else { s.held = Math.max(0, s.held - dt * 2.5); if (!s.held) s.step = 0; continue; } v.wait = Math.min(v.wait, 1); /* traffic.js takes away those who wait long out of sight; not one who is about to shout at you */
       const w = s.held / PATIENCE[kind]; if (s.step === 0 && w > TOOT) { s.step = 1; this.blow(v, 'held', false); } else if (s.step === 1 && w > LONG) { s.step = 2; this.blow(v, 'held', true); this.flash(v); this.chorus(v); } else if (s.step === 2 && w > SHOUT) { if (this.voices.kept) continue; if (this.voices.say('driver', [this.driver(v)]) || w > SHOUT + 5) { s.step = 3; s.next = s.held + 4 + this.dice() * 3; } } else if (s.step === 3 && s.held > s.next && s.held < 40) { s.next = s.held + 6 + this.dice() * 6; this.blow(v, 'held', this.dice() < .6); this.flash(v); if (this.dice() < .5) this.chorus(v); }
     }
     // headlamps: two flashes of a fifth of a second
