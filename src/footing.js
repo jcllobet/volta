@@ -4,9 +4,9 @@ import { project } from './data.js';
 import { H, owns, FLAT } from './land.js';
 
 /** Metres over the ground at meta.at, where the rule below would be wrong. The rows of the Olympic stadium go down into the hill; the squares follow the ground themselves. */
-const LEVEL = { estadi_olimpic: 2.7, placa_catalunya: 0, park_guell: 0 };
-/** These are gardens, water or bridges: nothing to build a footing under. */
-const OPEN = /^(pont_|rambla_de_mar|park_guell|laberint|placa_catalunya|parc_|font_|cascada)/;
+const LEVEL = { estadi_olimpic: 2.7, placa_catalunya: 0, park_guell: 0, castell_montjuic: 0 };
+/** These are gardens, water or bridges, or have walls that go down by themselves: nothing to build a footing under. */
+const OPEN = /^(pont_|rambla_de_mar|park_guell|laberint|placa_catalunya|parc_|font_|cascada|castell_montjuic)/;
 const DEEPEST = 16, STEP = 3;
 
 const along = (ring, f) => ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(L / STEP)); for (let k = 0; k < n; k++) f(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, p[0] + (q[0] - p[0]) * (k + 1) / n, p[1] + (q[1] - p[1]) * (k + 1) / n); });
