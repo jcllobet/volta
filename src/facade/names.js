@@ -50,6 +50,8 @@ export function sign(f, i = 0) {
 }
 /** What the shop with this number on this plot sells and shows: { sells, rooms } or undefined if the style may choose. */
 export function trade(p, slot) { for (const u of UNITS.get(p)?.values() || []) if (u.slot === slot) { const k = KIND[u.kind]; return k && { sells: k[0], rooms: k[1] }; } }
+/** The name over unit i of a front whose layout is L. */
+export const shopName = (f, L, i) => { const slot = L.floors[0].shops?.[i]?.sign; for (const u of UNITS.get(f.plot)?.values() || []) if (u.slot === slot) return u.name; };
 /** The names a plot carries, for tests. */
 export const namesOf = p => [...UNITS.get(p)?.values() || []].map(u => u.name);
 

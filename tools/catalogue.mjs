@@ -11,3 +11,6 @@ const kb = id => fs.existsSync(path.join(ROOT, `public/data/m/${id}.json`)) ? fs
 // ---- street decals: every file in src/road/decals/ exports `kind` or `kinds`
 export function roadDecals() { const d = path.join(ROOT, 'src/road/decals'); if (!fs.existsSync(d)) return; const L = fs.readdirSync(d).filter(f => f.endsWith('.js') && f !== 'index.js' && !f.startsWith('_')).sort(); fs.writeFileSync(path.join(d, 'index.js'), `// Written by tools/catalogue.mjs. Do not edit.\n${L.map((f, i) => `import * as d${i} from './${f}';`).join('\n')}\nexport const KINDS = [${L.map((_, i) => `d${i}`).join(', ')}].flatMap(m => m.kinds || [m.kind]).filter(Boolean);\n`); console.log(L.length, 'decal files'); }
 roadDecals();
+// ---- shops everybody knows: every file in src/stores/ exports `meta` and `build`; those that begin with _ are shared pieces
+export function stores() { const d = path.join(ROOT, 'src/stores'); if (!fs.existsSync(d)) return; const L = fs.readdirSync(d).filter(f => /^[a-z0-9][a-z0-9_]*\.js$/.test(f) && f !== 'index.js').map(f => f.slice(0, -3)).sort(); fs.writeFileSync(path.join(d, 'index.js'), `// Written by tools/catalogue.mjs. Do not edit.\n${L.map((f, i) => `import * as s${i} from './${f}.js';`).join('\n')}\nexport const STORES = { ${L.map((f, i) => `${f}: s${i}`).join(', ')} };\n`); console.log(L.length, 'stores'); }
+stores();

@@ -6,9 +6,10 @@ import { U, hash, clamp } from './data.js';
 import { wallMat } from './facade/shader.js';
 import { Survey } from './facade/survey.js';
 import { district, material, age, era, grand, trades, plotWidth, MATS } from './facade/place.js';
-import { startNames, followNames, paintNames, loadNames, namesReady, hasBusiness } from './facade/names.js';
+import { startNames, followNames, paintNames, loadNames, namesReady, hasBusiness, shopName } from './facade/names.js';
 import { Front, Records, H as KIT, finish } from './facade/layout.js';
 import { Relief } from './facade/relief.js';
+import { claim } from './facade/stores.js';
 import { STYLES } from './facade/index.js';
 import { PLAIN } from './facade/plain.js';
 import { Grid } from './streets.js';
@@ -167,9 +168,9 @@ export function buildBuildings(pack, sp, T, signs, scene, tick, skip) { T.wall ?
   /** Writes one front: its record for the shader, its wall, and a note for the mouldings. */
   function front(o, f) {
     let q; try { q = finish(f.plot.style.layout(f, KIT), f); if (!(q.floors.length && q.floors.every(v => v.h > 0))) throw new Error('a floor has no height'); } catch (e) { f.plot = { ...f.plot, style: PLAIN }; q = finish(PLAIN.layout(f, KIT), f); if (!oops.has(e.message)) { oops.add(e.message); console.error('facade style: layout failed: ' + e.message); } } // one bad style must not stop the town
-    const L = f.L = q, R = records.add(L, f), C = { W: f.W, H: f.H, y0: f.y0, mat: 40, use: 0, lm: 0, gf: 1, sign: R >> 16, seed: R & 65535, r: L.color >> 16, g: L.color >> 8 & 255, b: L.color & 255, tint: 0 }, { pts, S } = f;
+    const L = f.L = q; const sites = claim(f, L, i => shopName(f, L, i)); /* shops with a front of their own */ for (const s of sites) relief.site(s); const R = records.add(L, f), C = { W: f.W, H: f.H, y0: f.y0, mat: 40, use: 0, lm: 0, gf: 1, sign: R >> 16, seed: R & 65535, r: L.color >> 16, g: L.color >> 8 & 255, b: L.color & 255, tint: 0 }, { pts, S } = f;
     const quad = (x0, z0, x1, z1, u0, u1, lo, nx, nz) => { const hi = f.H, a = o.v(x0, lo, z0, nx, 0, nz, u0, lo, C), b = o.v(x1, lo, z1, nx, 0, nz, u1, lo, C), c = o.v(x0, hi, z0, nx, 0, nz, u0, hi, C), d = o.v(x1, hi, z1, nx, 0, nz, u1, hi, C); o.ix.push(a, b, c, b, d, c); };
-    for (let i = 1; i < S.length; i++) { const x0 = pts[i * 2 - 2], z0 = pts[i * 2 - 1], x1 = pts[i * 2], z1 = pts[i * 2 + 1], l = S[i] - S[i - 1]; if (l < .01) continue; const tx = (x1 - x0) / l, tz = (z1 - z0) / l, top = Math.min(5.8, f.H - .5), put = (a, b, lo) => { if (b - a > .02) quad(x0 + tx * (a - S[i - 1]), z0 + tz * (a - S[i - 1]), x0 + tx * (b - S[i - 1]), z0 + tz * (b - S[i - 1]), a, b, lo, -tz, tx); }; if (!f.gaps) { put(S[i - 1], S[i], f.y0); continue; } let at = S[i - 1]; for (const [a, b] of f.gaps.sort((p, q) => p[0] - q[0])) { if (b < S[i - 1] || a > S[i]) continue; const A = Math.max(a, S[i - 1]), Z = Math.min(b, S[i]); put(at, A, 0); put(Math.max(at, A), Z, top < 3 ? 0 : top); at = Math.max(at, Z); } put(at, S[i], 0); }
+    for (let i = 1; i < S.length; i++) { const x0 = pts[i * 2 - 2], z0 = pts[i * 2 - 1], x1 = pts[i * 2], z1 = pts[i * 2 + 1], l = S[i] - S[i - 1]; if (l < .01) continue; const tx = (x1 - x0) / l, tz = (z1 - z0) / l, top = Math.min(5.8, f.H - .5), put = (a, b, lo) => { if (b - a > .02) quad(x0 + tx * (a - S[i - 1]), z0 + tz * (a - S[i - 1]), x0 + tx * (b - S[i - 1]), z0 + tz * (b - S[i - 1]), a, b, lo, -tz, tx); }; if (!f.gaps) { put(S[i - 1], S[i], f.y0); continue; } let at = S[i - 1]; for (const [a, b, g] of f.gaps.sort((p, q) => p[0] - q[0])) { if (b < S[i - 1] || a > S[i]) continue; const A = Math.max(a, S[i - 1]), Z = Math.min(b, S[i]); put(at, A, 0); put(Math.max(at, A), Z, g ?? (top < 3 ? 0 : top)); at = Math.max(at, Z); } put(at, S[i], 0); }
     if (f.W > .5) relief.add(f); f.plot.main ??= f; f.keep = L.color; if (!f.main) f.L = undefined;
   }
   let k = 0;
