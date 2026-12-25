@@ -75,8 +75,9 @@ export function admit(f, n) {
 }
 /** The name over opening i of a front whose layout is L. */
 export const shopName = (f, L, i) => L.floors[0].openings?.[i]?.unit?.name;
-/** For tests: the shops of a plot; how many businesses the map has inside the ride area, how many of them hang over a door. */
-export const unitsOf = p => [...new Set(UNITS.get(p)?.values() || [])].filter(u => u.name), bizCount = () => { let n = 0, used = 0; for (let i = 0; i < biz.n; i++) if (biz.X[i] > -2927 && biz.X[i] < 2927 && biz.Z[i] > -3109 && biz.Z[i] < 2276) { n++; if (biz.used[i]) used++; } return { n, used }; };
+/** For tests: the shops of a plot; the businesses that found no door. */
+export const unitsOf = p => [...new Set(UNITS.get(p)?.values() || [])].filter(u => u.name),
+  unplaced = () => ({ total: biz.n, list: Array.from({ length: biz.n }, (_, i) => i).filter(i => !biz.used[i]).map(i => ({ name: biz.name[i], kind: biz.K[i], x: Math.round(biz.X[i]), z: Math.round(biz.Z[i]) })) });
 /** The names a plot carries, for tests. */
 export const namesOf = p => [...UNITS.get(p)?.values() || []].map(u => u.name);
 
