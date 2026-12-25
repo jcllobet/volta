@@ -22,7 +22,7 @@ export class Boarding {
     v.steps++; p.t0 = 0; p.ctl = (p, dt) => { p.t0 += dt; const d = Math.hypot(ax - p.x, ay - p.z); this.step(p, ax, ay, 1.15, dt); if (d < .5 || p.t0 > 6) { v.steps--; p.ctl = null; p.hop = 1; p.no = 4; } };
   }
   /** Passengers of a bus that can be looked into: people of the street's own crowd, each on a seat. */
-  fill(v) { const P = this.people, L = v.riders = []; for (const s of v.car.seats) { s.taken = false; if (L.length > 11 || hash(Math.round(v.hue * 9999), 300 + s.id) > .4 || P.free.length < 30) continue; const p = P.make({ id: P.who(v.x, v.z, 'still'), x: v.x, z: v.z, yaw: v.yaw + s.yaw, mode: 'sit', sit: s.y - .02, deck: FLOOR, home: [v.x, v.z, v.yaw], ctl: () => {} }); if (!p) continue; s.taken = true; p.seat = s; L.push(p); } }
+  fill(v) { const P = this.people, L = v.riders = []; for (const s of v.car.seats) { s.taken = false; if (s.up || L.length > 11 /* their legs would go through the box of the wheel */ || hash(Math.round(v.hue * 9999), 300 + s.id) > .4 || P.free.length < 30) continue; const p = P.make({ id: P.who(v.x, v.z, 'still'), x: v.x, z: v.z, yaw: v.yaw + s.yaw, mode: 'sit', sit: s.y - .02, deck: FLOOR, home: [v.x, v.z, v.yaw], ctl: () => {} }); if (!p) continue; s.taken = true; p.seat = s; L.push(p); } }
   empty(v) { for (const p of v.riders || []) p.gone = 1; v.riders = null; }
   /** They go with the bus, after it has moved. */
   carry(v) { for (const p of v.riders) { const [x, z] = this.at(v, p.seat.x, p.seat.z + (p.seat.yaw ? -.06 : .06)); p.x = p.ox = x; p.z = p.oz = z; p.yaw = v.yaw + p.seat.yaw; p.y = FLOOR + v.y; p.v = 0; p.each = false; } }

@@ -5,7 +5,8 @@ import { on, emit } from '../play/bus.js';
 import { handling } from '../play/moves.js';
 import { now, skip } from './clock.js';
 import { departures, T as NET } from './timetable.js';
-import { SCREEN } from './bus/inside.js';
+import * as THREE from 'three';
+import { SCREEN, FLOOR } from './bus/inside.js';
 const HERE = 7; // metres from the stop's post within which she waits
 const clean = s => s.replace(/<M>/g, 'M'), esc = s => clean(s).replace(/[<&]/g, '');
 
@@ -37,11 +38,19 @@ export class BusRide {
   byReader() { const a = this.foot.at, r = this.v?.car.spec.plan.reader; return a && r && Math.hypot(a.x - r.x, a.z - r.z) < 1.25; }
   board(v) { const F = this.foot; this.v = this.G.traffic.aboard = v; this.asked = this.tapped = false; this.at = null; this.view = F.view; this.wait = 0; this.out = false; F.glide(); F.view = 0; emit('busride', { on: true, line: v.run?.line.id }); }
   /** She taps by herself on the way in; E does it again if she walked past. */
-  tap() { const F = this.foot, r = this.v.car.spec.plan.reader, a = F.at; this.tapped = true; const yaw = Math.atan2(r.x - a.x, a.z - r.z), y0 = a.yaw; let rung = false; F.start('tap', 1.25, { pose: t => { const d = Math.min(.62, Math.hypot(r.x - a.x, r.z - a.z) - .06); if (t > .5 && !rung) { rung = true; this.sound('beep'); emit('tap', { op: this.v.run?.line.op, line: this.v.run?.line.id }); } return handling(F.t, 0, null, this.reach(t / 1.25, [.12, r.y - .36, -d])); }, move: (t, dt) => { a.yaw = y0 + Math.atan2(Math.sin(yaw - y0), Math.cos(yaw - y0)) * clamp(t / .4, 0, 1); F.carry(); } }); }
+  tap() {
+    const F = this.foot, v = this.v, r = v.car.spec.plan.reader, a = F.at, len = 1.9; this.tapped = true; const yaw = Math.atan2(r.x - a.x, a.z - r.z), y0 = a.yaw, dist = Math.hypot(r.x - a.x, r.z - a.z), d = Math.min(.62, dist - .07), x0 = a.x, z0 = a.z, k0 = Math.max(0, dist - .6) / (dist || 1); let rung = false; const card = this.card(); F.bike.hero.root.add(card); card.visible = false; F.glide();
+    const hand = t => this.reach(t / len, [.12, r.y - FLOOR - .02, -d]); return F.start('tap', len, { pose: t => { const h = hand(t), u = clamp(t / .35, 0, 1) * clamp((len - t) / .3, 0, 1); card.visible = u > .4; card.position.set(h[0] - .01, h[1] + .02, h[2] - .1); if (t > .75 && !rung) { rung = true; this.sound('beep'); emit('tap', { op: v.run?.line.op, line: v.run?.line.id }); } return handling(F.t, 0, null, h); },
+      move: t => { const e = clamp(t / .5, 0, 1), k = e * e * (3 - 2 * e); a.yaw = y0 + Math.atan2(Math.sin(yaw - y0), Math.cos(yaw - y0)) * k; a.x = x0 + (r.x - x0) * k0 * k; a.z = z0 + (r.z - z0) * k0 * k; F.carry(); this.shoot(t < len - .25); }, end: () => { F.shot = null; F.glide(); card.removeFromParent(); } });
+  }
+  /** Over her shoulder, on the reader. */
+  shoot(on) { const F = this.foot, v = this.v; if (!on || !v?.car) { if (F.shot) { F.shot = null; F.glide(); } return; } const e = v.car.matrix.elements, r = v.car.spec.plan.reader, a = F.at, w = (x, y, z) => [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]; F.shot = { from: w(a.x + .42, FLOOR + 1.62, a.z + .82), at: w(r.x + .05, r.y + .06, r.z), fov: 50 }; }
+  /** The T-mobilitat card, 85 by 54 mm, white with its band of blue and green. */
+  card() { return this.plastic ||= (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 162; const g = c.getContext('2d'); g.fillStyle = '#f2f4f3'; g.fillRect(0, 0, 256, 162); const q = g.createLinearGradient(0, 0, 256, 0); q.addColorStop(0, '#0b6fa8'); q.addColorStop(1, '#3fae7a'); g.fillStyle = q; g.beginPath(); g.moveTo(0, 104); g.quadraticCurveTo(120, 70, 256, 112); g.lineTo(256, 162); g.lineTo(0, 162); g.fill(); g.fillStyle = '#17384f'; g.font = "700 30px 'Cabin', sans-serif"; g.fillText('T-mobilitat', 18, 50); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.BoxGeometry(.0856, .054, .0012), new THREE.MeshStandardMaterial({ map: t, roughness: .35 })); m.rotation.set(-.25, 0, 0); m.name = 'card'; return m; })(); }
   press() { if (this.asked) return; this.asked = true; this.v.asked = true; this.sound('stop'); }
   /** The stop this bus comes to next. */
   next() { const v = this.v; return v.run.pattern.stops[Math.min(v.at ?? v.next, v.run.pattern.stops.length - 1)]; }
-  left() { const v = this.v, F = this.foot; this.v = this.G.traffic.aboard = null; v.hold = false; v.asked = false; F.view = this.view; F.glide(); emit('busride', { on: false }); }
+  left() { const v = this.v, F = this.foot; this.v = this.G.traffic.aboard = null; v.hold = false; v.asked = false; F.shot = null; F.view = this.view; F.glide(); F.h = ''; this.G.ui.hint(this.said = ''); emit('busride', { on: false }); }
   sound(what) { const s = this.G.sound; if (what === 'beep') s.ping(1175, .16, .06, 'sine'); if (what === 'stop') { s.ping(1320, .7, .06, 'sine'); s.ping(1056, .9, .05, 'sine', .22); } if (what === 'air') s.m?.shot('grit0', { gain: .16, bus: s.m.bike, rate: 1.7, send: .1 }); if (what === 'door') s.one('gear', .13, { rate: .55 }); }
 
   /** Once a step, before the traffic: what she wants from the buses. */
