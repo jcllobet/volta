@@ -9,6 +9,7 @@ import { L } from '../light/chunks.js';
 import { owns } from '../land.js';
 import { woodUniforms, uGrid, WOODS_GROUND, WOOD_TREE } from './woods.js';
 import { mat, depthMat, load, G, FAR, WOOD, DRY, LIGHT, NOISE, TINT } from './mat.js';
+import { above, reachFrom } from '../sticky.js';
 const AHEAD = new THREE.Vector3(), VIEWS = 8, PX = phone ? 128 : 256, COLS = 16, ROWS = 14, SHADE = 178; // pictures per tree, their size, the sheet; how far trees still throw a shadow
 
 const view = (geo, [s, n]) => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g.setDrawRange(s, n); g.boundingSphere = geo.boundingSphere; g.boundingBox = geo.boundingBox; return g; };
@@ -45,8 +46,8 @@ farMat.onBeforeCompile = s => {
     ${wood ? `vec4 aP, aQ; vec3 aR; bool k7 = false; varying float vBush; uniform highp vec4 uGrid; uniform vec4 uKinds[16]; ${WOODS_GROUND} ${WOOD_TREE}` : 'attribute vec4 aP, aQ; attribute vec3 aR;'} uniform vec4 uEye; uniform vec3 uSun; varying vec2 vA, vA2; varying float vMix, vFade, vTint, vYaw; varying vec3 vSide; ${IN_TOWN}`)
     .replace('#include <begin_vertex>', `
       ${wood ? `{ int side = int(uGrid.z); ivec2 e = ivec2(uGrid.xy) + ivec2(gl_InstanceID % side, gl_InstanceID / side); highp vec2 at; float h, r, c; uint k = woodTree(e, at, h, r, c); vBush = 0.; if (k == 0u) { gl_Position = vec4(2., 2., 2., 1.); return; } k7 = k == 7u; if (k7) h = max(h, r * .8); /* a bush is as high as it is half wide, not a plate */ vBush = k7 ? 1. : 0.; vec4 K = uKinds[int(k) * 2 + int(fract(c * 7.31) * 2.)]; /* height, crown, size, row */ aP = vec4(at.x, .07, at.y, mod(c * 57., 6.283)); aQ = vec4(r / K.y * .97, h / K.x, K.w, c); aR = vec3(K.z, K.y, 2.); }` : ''}
-      float landOwn = abs(aR.z - 1.) < .5 ? 0. : landAt(aP.xz); /* those beyond the map know their true height */ vec2 to = cameraPosition.xz - aP.xz; float d = distance(uEye.xy, aP.xz), flat_ = length(to), up = cameraPosition.y - landOwn - aP.y - aQ.y * aR.x * .4; vec2 dir = to / max(flat_, .01); bool top = up > flat_ * ${wood ? '(k7 ? .3 : 1.6)' : '.95'}; float lean = ${wood ? 'top ? 0. : smoothstep(.15, 1.6, up / max(flat_, .01)) * .95' : '0.'};
-      vFade = uEye.w > .5 ? (aR.z > 1.5 ? 1. : 1. - aR.z) : aR.z > 1.5 ? smoothstep(${WOOD.b.toFixed(1)}, ${(WOOD.b + 8).toFixed(1)}, d) : aR.z > .5 ? smoothstep(24., 40., d) : smoothstep(${(FAR.b - 6).toFixed(1)}, ${FAR.b.toFixed(1)}, d); ${wood ? 'vFade *= 1. - smoothstep(.8, 1., distance(aP.xz, (uGrid.xy + uGrid.z * .5) * uWoods.w + uWoods.xy) / (uGrid.z * .5 * uWoods.w));' : ''} vYaw = aP.w; vTint = aQ.w;
+      float landOwn = abs(aR.z - 1.) < .5 ? 0. : landAt(aP.xz); /* those beyond the map know their true height */ vec2 to = cameraPosition.xz - aP.xz; float d = length(vec3(uEye.xy - aP.xz, uEye.z)), flat_ = length(to), up = cameraPosition.y - landOwn - aP.y - aQ.y * aR.x * .4; vec2 dir = to / max(flat_, .01); bool top = up > flat_ * ${wood ? '(k7 ? .3 : 1.6)' : '.95'}; float lean = ${wood ? 'top ? 0. : smoothstep(.15, 1.6, up / max(flat_, .01)) * .95' : '0.'};
+      vFade = aR.z > 1.5 ? smoothstep(${WOOD.b.toFixed(1)}, ${(WOOD.b + 8).toFixed(1)}, d) : aR.z > .5 ? smoothstep(24., 40., d) : smoothstep(${(FAR.b - 6).toFixed(1)}, ${FAR.b.toFixed(1)}, d); ${wood ? 'vFade *= 1. - smoothstep(.8, 1., distance(aP.xz, (uGrid.xy + uGrid.z * .5) * uWoods.w + uWoods.xy) / (uGrid.z * .5 * uWoods.w));' : ''} vYaw = aP.w; vTint = aQ.w;
       vec3 transformed; vec2 c = position.xy; float w = aR.x * aQ.x, h = aR.x * aQ.y, a = atan(dir.x, dir.y) + aP.w, k = mod(a / 6.2831853 * ${VIEWS.toFixed(1)}, ${VIEWS.toFixed(1)}), f0 = floor(k), row = aQ.z * ${(VIEWS + 1).toFixed(1)};
       vec2 q = vec2(c.x + .5, c.y); if (top) { f0 = ${VIEWS.toFixed(1)}; vec2 r = vec2(c.x, c.y - .5) * aR.x; float cs = cos(aP.w), sn = sin(aP.w); r *= vec2(aQ.x, aQ.x); transformed = aP.xyz + vec3(cs * r.x + sn * r.y, h * .55, sn * r.x - cs * r.y); vMix = 0.; } else { transformed = aP.xyz + vec3(dir.y * c.x * w, (c.y - .02) * h, -dir.x * c.x * w); vMix = smoothstep(.3, .7, fract(k)); ${wood ? 'float tall = (c.y - .02) * h; transformed.xz = aP.xz + (transformed.xz - aP.xz) - dir * tall * sin(lean) * .8; transformed.y = aP.y + tall * mix(1., cos(lean) + .25, step(.01, lean)) ; /* seen from above it leans back, so that it still faces the eye */' : ''} }
       ${wood ? 'if (k7 && top) { float l = length(vec2(up, flat_)); vec3 v = vec3(-dir.x * up, flat_, -dir.y * up) / l; transformed = aP.xyz + vec3(0., h * .4, 0.) + (vec3(dir.y, 0., -dir.x) * (cos(aP.w) * c.x - sin(aP.w) * (c.y - .5)) + v * (sin(aP.w) * c.x + cos(aP.w) * (c.y - .5))) * w * 1.3; } // bushes from the air: round heads turned to the eye' : ''}
@@ -97,25 +98,26 @@ export class Forest {
     const m = this.pictures(P, Q, R); m.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(q.x, 10, q.z), q.r + 60); m.name = 'green:beyond'; this.scene.add(m); return m;
   }
   /** The woods round the rider. The pictures are laid out anew every 12 m, the rest every 3 m. */
-  wood(x, z, high) {
+  wood(x, z, rise) {
     const W = this.woods; if (!W?.by) return; for (const k of this.stands) { k.near.begin(); k.mid.begin(); }
-    if (!high) { for (const o of W.near(x, z, WOOD.b + 11)) { const k = o.kind.stand; if (!(o.d < WOOD.a + 3 && k.near.add(o, 2, 0))) k.mid.add(o, 2, 0); } for (const o of W.bushes(x, z, 29)) { const k = o.kind; if (!(o.d < 9 && k.near.add(o, 0, k.o.see))) k.mid.add(o, 0, k.o.see); } }
+    { const r = reachFrom(WOOD.b + 11, rise), low = reachFrom(29, rise); if (r) for (const o of W.near(x, z, r)) { const k = o.kind.stand; if (!(Math.hypot(o.d, rise) < WOOD.a + 3 && k.near.add(o, 2, 0))) k.mid.add(o, 2, 0); } if (low) for (const o of W.bushes(x, z, low)) { const k = o.kind; if (!(Math.hypot(o.d, rise) < 9 && k.near.add(o, 0, k.o.see))) k.mid.add(o, 0, k.o.see); } }
     for (const k of this.stands) { k.near.end(); k.mid.end(); }
     const p = this.stood ??= (() => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 0; const m = new THREE.Mesh(g, woodMat); m.name = 'green:wood pictures'; m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 2.5; this.scene.add(m); return m; })();
     for (const [k, L] of [...Object.entries(W.by), [7, W.scrub]]) for (let v = 0; v < 2; v++) { const K = L[v % L.length], u = K.geo.userData; uKinds.value[k * 2 + v].set(u.h, u.crown?.r ?? 3, K.size ?? 20, K.row); }
   }
   /** Where the pictures of the wood stand: round the rider, or from the air round the spot looked at. Called once a frame with the camera. */
-  spread(cam, high) {
-    const p = this.stood, w = woodUniforms.uWoods.value; if (!p) return; let x = cam.position.x, z = cam.position.z, n = 2 * Math.ceil(WOOD.c / w.w); if (high) { const y = cam.position.y, d = cam.getWorldDirection(AHEAD), l = Math.hypot(d.x, d.z), go = clamp(d.y < -.05 ? y / -d.y * l : 1e4, 0, 420); n = y > 1100 ? 0 : 230; x += d.x / (l || 1) * go; z += d.z / (l || 1) * go; }
+  spread(cam) {
+    const p = this.stood, w = woodUniforms.uWoods.value; if (!p) return; let x = cam.position.x, z = cam.position.z, n = 2 * Math.ceil(WOOD.c / w.w); const y = cam.position.y, up = clamp((y - 25) / 60, 0, 1); if (up) { const d = cam.getWorldDirection(AHEAD), l = Math.hypot(d.x, d.z), go = clamp(d.y < -.05 ? y / -d.y * l : 1e4, 0, 420) * up; n = above('wood pictures', y, 1100) ? 0 : 2 * Math.ceil((n + (230 - n) * up) / 2); x += d.x / (l || 1) * go; z += d.z / (l || 1) * go; }
     if (!G.uFull.value) n >>= 1; uGrid.value.set(Math.floor((x - w.x) / w.w - n / 2), Math.floor((z - w.y) / w.w - n / 2), n || 1, 0); p.geometry.instanceCount = n * n; p.visible = n > 0;
   }
   /** Says what the trees of the woods look like: kind of woods.js -> kinds of this forest. */
   dress(by, scrub) { this.stands = [...new Set(Object.values(by).flat())].map(k => k.stand = new Stand(this.scene, k)); this.woods.dress(by, scrub); }
-  update(x, z, high) {
-    G.uEye.value.set(x, z, 0, high ? 1 : 0); G.uFull.value = L.lQ.value.x > 1.5 ? 1 : 0; const sun = this.sun ??= this.scene.children.find(o => o.isDirectionalLight); if (sun) pic.uSun.value.copy(sun.position).sub(sun.target.position).normalize();
-    const still = this.last && Math.hypot(this.last[0] - x, this.last[1] - z) < 3 && this.high === high; this.beyond(x, z, !still || (this.wait = (this.wait || 0) + 1) % 60 === 0, high); if (still) return; this.last = [x, z]; this.high = high; for (const k of this.kinds) for (const c of k.all) c.begin();
-    if (!high) { const N = []; for (const o of this.grid.near(x, z, SHADE)) { const d = Math.hypot(o.x - x, o.z - z), k = o.kind; if (k.o.pic) { if (d < FAR.b + FAR.band + 3) { o.d = d; N.push(o); } else if (d < SHADE) k.far.add(o, 1, 0); } else if (d < k.o.see + 3) { o.d = d; N.push(o); } } N.sort((a, b) => a.d - b.d); for (const o of N) { const k = o.kind, t = k.o.pic ? 1 : 0; if (!(o.d < FAR.a + 4 && k.near.add(o, t, k.o.see ?? 0))) k.mid.add(o, t, k.o.see ?? 0); } }
-    this.wood(x, z, high);
+  /** rise: how far the eye is above the street (riseOf). All reaches are true distances, so that trees leave one by one as one climbs. */
+  update(x, z, rise = 0) {
+    const high = above('trees', rise, 88); G.uEye.value.set(x, z, rise, clamp((rise - 45) / 70, 0, 1)); G.uFull.value = L.lQ.value.x > 1.5 ? 1 : 0; const sun = this.sun ??= this.scene.children.find(o => o.isDirectionalLight); if (sun) pic.uSun.value.copy(sun.position).sub(sun.target.position).normalize();
+    const still = this.last && Math.hypot(this.last[0] - x, this.last[1] - z) < 3 && Math.abs(this.last[2] - rise) < 3 && this.high === high; this.beyond(x, z, !still || (this.wait = (this.wait || 0) + 1) % 60 === 0, high); if (still) return; this.last = [x, z, rise]; this.high = high; for (const k of this.kinds) for (const c of k.all) c.begin();
+    if (rise < SHADE) { const N = []; for (const o of this.grid.near(x, z, reachFrom(SHADE, rise))) { const d = Math.hypot(o.x - x, o.z - z, rise), k = o.kind; if (k.o.pic) { if (d < FAR.b + FAR.band + 3) { o.d = d; N.push(o); } else if (d < SHADE) k.far.add(o, 1, 0); } else if (d < k.o.see + 3) { o.d = d; N.push(o); } } N.sort((a, b) => a.d - b.d); for (const o of N) { const k = o.kind, t = k.o.pic ? 1 : 0; if (!(o.d < FAR.a + 4 && k.near.add(o, t, k.o.see ?? 0))) k.mid.add(o, t, k.o.see ?? 0); } }
+    this.wood(x, z, rise);
     for (const k of this.kinds) for (const c of k.all) c.end();
   }
 }

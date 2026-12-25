@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { zip } from './tools/zip.mjs';
 import { HOLD } from './tools/hold.mjs';
@@ -26,7 +26,7 @@ function start(out, data) {
 function freshData() {
   let name, out; const swap = code => code.includes('./data/') ? { code: code.replaceAll('./data/', `./${name}/`), map: null } : null;
   return { name: 'fresh-data', apply: 'build', configResolved(c) { out = c.build.outDir; name = DATA(); }, renderChunk: swap,
-    async closeBundle() { renameSync(`${out}/data`, `${out}/${name}`); const [a, b] = await zip(`${out}/${name}`); console.log(`data: ${(a / 1e6).toFixed(1)} MB zipped to ${(b / 1e6).toFixed(1)} MB`); start(out, name); } };
+    async closeBundle() { if (!existsSync(`${out}/data`)) return; /* the build has failed already: let its own error be seen */ renameSync(`${out}/data`, `${out}/${name}`); const [a, b] = await zip(`${out}/${name}`); console.log(`data: ${(a / 1e6).toFixed(1)} MB zipped to ${(b / 1e6).toFixed(1)} MB`); start(out, name); } };
 }
 // Relative paths, so the build can be hosted from any folder.
 export default defineConfig({
