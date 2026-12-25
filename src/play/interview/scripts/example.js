@@ -2,7 +2,7 @@
 export default {
   company: 'example', name: 'Barana', role: { title: 'Product Engineer', team: 'Stairs', url: 'https://example.com/jobs/1', seen: '2026-12-25' }, room: 'loft',
   people: {
-    ana: { cast: 'boss_woman', name: 'Ona Fuster', title: 'Founder', invented: true, voice: { gender: 'f', age: 41, accent: 'Catalan', mood: 'warm, fast' } },
+    ana: { cast: 'office_woman', name: 'Ona Fuster', title: 'Founder', invented: true, voice: { gender: 'f', age: 41, accent: 'Catalan', mood: 'warm, fast' } },
     pol: { cast: 'polo_man', name: 'Pol Vidrier', title: 'Engineering lead', invented: true, voice: { gender: 'm', age: 36, accent: 'Barcelona', mood: 'dry' } },
   },
   goals: [{ text: 'Find out why the last one left', flag: 'why_left' }, { text: 'Do not say synergy', flag: '!synergy' }, { text: 'Get them to laugh once', flag: 'laughed' }],

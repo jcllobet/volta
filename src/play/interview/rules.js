@@ -1,6 +1,6 @@
 // The rules of an interview, without a picture: what a script may contain, how the three meters move, what is remembered, who is hired.
 // Runs in the browser and in node (tools/interview.mjs). The format is explained in docs/INTERVIEW.md.
-export const METERS = ['craft', 'fit', 'nerve'], START = 45, TONES = ['honest', 'bold', 'funny', 'safe', 'bluff'], DOES = ['sit', 'stand', 'lean', 'point', 'laugh', 'frown', 'write', 'coffee', 'shake', 'phone', 'nod', 'talk', 'think'], SHOTS = ['wide', 'them', 'you', 'two', 'board', 'close', 'over', 'screen'], KINDS = ['order', 'spot', 'pick', 'match', 'slider'], ROOMS = ['loft', 'glass', 'garden', 'lab', 'factory'];
+export const METERS = ['craft', 'fit', 'nerve'], START = 50, TONES = ['honest', 'bold', 'funny', 'safe', 'bluff'], DOES = ['sit', 'stand', 'lean', 'point', 'laugh', 'frown', 'write', 'coffee', 'shake', 'phone', 'nod', 'talk', 'think'], SHOTS = ['wide', 'them', 'you', 'two', 'board', 'close', 'over', 'screen'], KINDS = ['order', 'spot', 'pick', 'match', 'slider'], ROOMS = ['loft', 'glass', 'garden', 'lab', 'factory'];
 export const END = 'end', PASS = { total: 60, floor: 35 };
 const list = x => x == null ? [] : Array.isArray(x) ? x : [x], cap = x => Math.max(0, Math.min(100, x));
 
@@ -84,7 +84,7 @@ export function explore(script, { dream = false, known = [], limit = 60000 } = {
     for (const { t, n, p } of wave.values()) {
       if (t.at === END) { if (t.closing()) { push(t, n, p); continue; } const v = t.result, k = (v.hired ? 'hired' : 'failed') + ' by ' + t.lastAt; out.ways += n; out.longest = Math.max(out.longest, step); out.shortest = Math.min(out.shortest, step); if (v.hired) { out.hired += p; out.waysHired += n; } ends[k] = (ends[k] || 0) + p; continue; }
       const N = t.enter(); if (!N) { out.lost += p; continue; } seen.add(t.at); t.lastAt = t.at;
-      if (N.options) { const O = t.options; if (!O.length) { out.lost += p; continue; } for (const o of O) { const c = fork(t); c.choose(o); push(c, n, p / O.length); } } else if (N.task) for (const [a, q] of [[1, .35], [.6, .35], [0, .3]]) { const c = fork(t); c.done(a); push(c, n, p * q); } else { const c = fork(t); c.next(); push(c, n, p); } }
+      if (N.options) { const O = t.options; if (!O.length) { out.lost += p; continue; } const late = N.seconds ? .07 : 0; if (late) { const c = fork(t); c.late(); push(c, n, p * late); } for (const o of O) { const c = fork(t); c.choose(o); push(c, n, p * (1 - late) / O.length); } } else if (N.task) for (const [a, q] of [[1, .35], [.6, .35], [0, .3]]) { const c = fork(t); c.done(a); push(c, n, p * q); } else { const c = fork(t); c.next(); push(c, n, p); } }
     if (next.size > limit) { out.sampled = true; const A = [...next.values()].sort((a, b) => b.p - a.p), k = A.reduce((s, x) => s + x.p, 0); next = new Map(A.slice(0, limit).map((x, i) => [i, x])); const k2 = [...next.values()].reduce((s, x) => s + x.p, 0); for (const x of next.values()) x.p *= k / k2; } wave = next; out.steps = step; }
   if (wave.size) out.loops = true; const all = new Set(Object.keys(first.nodes)); out.seen = [...seen]; out.unreached = [...all].filter(x => !seen.has(x) && !(first.nodes[x].routes && !first.nodes[x].say)); out.ends = ends; return out;
 }
