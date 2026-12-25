@@ -23,7 +23,7 @@ const kindOf = i => Object.hasOwn(ICONS, i) ? i : 'place', isPicture = i => type
 export class Blips {
   constructor() { this.all = new Map(); this.sprites = new Map(); this.pictures = new Map(); this.version = 0; }
 
-  /** { id, x, z, icon, label, live: () => [x, z] | null, edge: true, kind, count, logo, data }: icon is a name out of ICONS or the address of a picture; kind (else the icon) decides the filter; count is a small number beside the sign; the same id again replaces the old one. */
+  /** { id, x, z, icon, label, live: () => [x, z] | null, edge: true, kind, count, logo, vague, data }: icon is a name out of ICONS or the address of a picture; kind (else the icon) decides the filter; count is a small number beside the sign; the same id again replaces the old one. */
   add(b) {
     if (b?.id === undefined || !b.live && !(Number.isFinite(b.x) && Number.isFinite(b.z))) throw new Error('blip without id or place');
     const q = { edge: false, label: '', icon: 'place', ...b }; q.kind = kindOf(b.kind ?? b.icon); if (isPicture(q.icon)) { q.logo ??= q.icon; q.icon = q.kind; } q.icon = kindOf(q.icon); this.all.set(q.id, q); this.version++; return q;
@@ -35,11 +35,12 @@ export class Blips {
 
   /** The sign drawn once for a size in device pixels, then only copied. */
   sprite(b, r, night = false) {
-    const pic = b.logo ? this.picture(b.logo) : null, key = `${b.icon}|${r}|${night ? 1 : 0}|${pic ? b.logo : ''}`; let s = this.sprites.get(key); if (s) return s;
+    const pic = b.logo ? this.picture(b.logo) : null, key = `${b.icon}|${r}|${night ? 1 : 0}|${pic ? b.logo : ''}|${b.vague ? 1 : 0}`; let s = this.sprites.get(key); if (s) return s;
     const I = ICONS[b.icon], n = Math.ceil(r * 2.7), c = s = new OffscreenCanvas(n, n), g = c.getContext('2d'); g.translate(n / 2, n / 2);
     g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = r * .3; g.shadowOffsetY = r * .1; g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.shadowColor = 'transparent';
     if (pic) { g.save(); g.beginPath(); g.arc(0, 0, r * .9, 0, 7); g.clip(); const k = r * 1.3 / Math.max(pic.width, pic.height); g.drawImage(pic, -pic.width * k / 2, -pic.height * k / 2, pic.width * k, pic.height * k); g.restore(); g.strokeStyle = I.c; g.lineWidth = r * .16; g.beginPath(); g.arc(0, 0, r * .92, 0, 7); g.stroke(); }
     else { g.fillStyle = I.c; g.beginPath(); g.arc(0, 0, r * .86, 0, 7); g.fill(); g.scale(r / 17, r / 17); g.strokeStyle = I.ink || '#fff'; g.lineWidth = 2.1; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(I.d)); }
+    if (b.vague) { g.setTransform(1, 0, 0, 1, n / 2, n / 2); g.strokeStyle = '#fff'; g.lineWidth = r * .22; g.beginPath(); g.arc(0, 0, r * .95, 0, 7); g.stroke(); g.setLineDash([r * .2, r * .26]); g.strokeStyle = I.c; g.beginPath(); g.arc(0, 0, r * .95, 0, 7); g.stroke(); } // the address is only roughly known
     this.sprites.set(key, s); return s;
   }
   picture(url) { let p = this.pictures.get(url); if (p === undefined) { this.pictures.set(url, null); const i = new Image(); i.onload = () => { if (!i.width) i.width = i.height = 64; this.pictures.set(url, i); this.version++; }; i.src = url; } return p || null; }
