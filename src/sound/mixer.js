@@ -35,7 +35,7 @@ export class Mixer {
 }
 /** Something with a place in the street: loudness, dullness, left and right, and how much of it comes back off the walls.
  *  Left and right as a head hears them: the far ear hears it up to .65 ms later and duller, but deep notes are nearly as loud on both sides. */
-class Channel {
+export class Channel {
   constructor(m) { const c = m.c; this.m = m; this.in = c.createGain(); this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 9000; this.lp.Q.value = .3; this.wet = c.createGain(); this.wet.gain.value = .2; this.in.gain.value = 0; this.in.connect(this.lp); this.lp.connect(this.wet).connect(m.verb); const both = c.createChannelMerger(2); both.connect(m.dry); this.ear = [0, 1].map(i => { const d = c.createDelay(.002), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'highshelf'; f.frequency.value = 900; g.gain.value = .75; this.lp.connect(d).connect(f).connect(g); g.connect(both, 0, i); return { t: d.delayTime, f: f.gain, g: g.gain }; }); }
   place(gain, low, pan, wet) { const m = this.m; m.to(this.in.gain, gain, .07); m.to(this.lp.frequency, low, .1); m.to(this.wet.gain, wet, .15); this.ear.forEach((e, i) => { const s = i ? pan : -pan; m.to(e.t, .0007 - .00033 * s, .08); m.to(e.f, s < 0 ? 15 * s : 2 * s, .08); m.to(e.g, .75 * (1 + .3 * s), .06); }); }
 }

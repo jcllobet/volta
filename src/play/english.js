@@ -1,0 +1,17 @@
+// What the Catalan and Spanish lines of lines.js mean, in the order in which they stand there. Shown small under the words.
+const T = {
+  walk: { ca: ['Hey! This is for pedestrians!', 'The pavement isn’t yours, you muppet!', 'Get off the bike, please!', 'Where are you going, you animal?', 'Another one from Bicing! Always the same!', 'Use the bike lane! We paid for it!', 'Haven’t you got eyes in your head?', 'I’m calling the police this minute!', 'What a cheek!', 'I’ve got your number plate! Oh, no, you haven’t got one!', 'This doesn’t happen in Vic!', 'Mate, this isn’t the Tour!'],
+    es: ['Hey! This is a pedestrian zone!', 'What do you think you’re doing?', 'Get off that bike, this isn’t the Tour!', 'The bike lane is over there, genius!', 'Of course, champ! Wherever you like!', 'Get your mother to buy you a bell!', 'And then you complain about cars!', 'Is the taxman after you?', 'You’ll end up in hospital!', 'Dream on, kid!'] },
+  near: { ca: ['Oh, my goodness!', 'Whoa! That was close!', 'You’ll kill me!', 'My heart! At my age!', 'Bloody hell, kid!'], es: ['You’ll kill me!', 'You nearly took the dog!', 'Holy Virgin!', 'Ow, my hip!', 'Phew, by a whisker!'] },
+  red: { ca: ['It’s red, sweetheart!', 'Don’t worry, the red one is just decoration!', 'The lights are for you too!', 'Red! R-e-d!'], es: ['It’s red, are you colour-blind?', 'Very good! Now with no hands!', 'Red means stop, you daft thing!', 'That’s two hundred euros!'] },
+  driver: { ca: ['Come on, come on! Today, please!', 'Move over, I’m late!', 'All day long with these Bicing people!', 'Have you fallen asleep?'], es: ['Come on, today would be nice!', 'Get out of the way, man!', 'Thirty years in this taxi and I’ve never seen this!', 'Shall I get you a coffee while you wait?', 'Move it, tortoise!'] },
+  finger: { ca: ['What manners! Shame on you!', 'Say that to my face!', 'Look at that, what a temper!', 'Stick it where it fits!'], es: ['Get down and say that to my face!', 'Shameless! I could be your grandmother!', 'How elegant! How refined!', 'Stick that finger in your helmet!'] },
+  robbed: { ca: ['Thief! They took my phone!', 'Stop him! He’s got my wallet!'], es: ['Stop, thief! My bag!', 'Help! I’ve been robbed!'] },
+  thanks: { ca: ['Thank you! You’re a star!', 'Well done! I’ll buy you a vermouth!', 'God bless you, dear!'], es: ['Thank you, thank you, thank you!', 'Olé! What a hit!', 'An angel on a bicycle!'] },
+  thief: { ca: ['Ow! My leg! My leg!', 'Damn, damn, damn!'], es: ['Ow! It was only a joke!', 'I found it on the ground, I swear!'] },
+  pigeons: { ca: ['My pigeons! I was feeding them!', 'Bravo! Out with the flying rats!'], es: ['Leave the pigeons alone, you brute!', 'Strike!'] },
+  trick: { ca: ['Wow, what a level!', 'But that thing weighs twenty-nine kilos!', 'You’ll hurt yourself, child!'], es: ['Get in! On a Bicing!', 'Olé, you!', 'You’ll crack your skull!'] },
+  fall: { ca: ['Ooh! That must hurt!', 'Ten out of ten for that crash!'], es: ['Blimey, what a wallop!', 'You could see that coming!'] },
+};
+/** The meaning of a line by its name in lines.js (walk-ca-03), or nothing if it is English already. */
+export const english = id => { const [when, lang, n] = id.split('-'); return T[when]?.[lang]?.[n - 1] || ''; };
