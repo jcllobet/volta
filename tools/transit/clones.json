@@ -65,21 +65,27 @@
    "photo": "P241230010.jpg",
    "f": 22,
    "back": true,
-   "far": 2.4,
-   "side": 1.2,
-   "yaw": 18
+   "far": 6,
+   "side": -1.5,
+   "yaw": 10
   },
   "h2": {
    "hall": "h2",
    "f": 22,
    "photo": "Ballarins_nus__d__ngel_Orensanz__metro_Passeig_de_Gr_cia.jpg",
-   "eye": 1.5
+   "eye": 1.5,
+   "far": 4,
+   "side": 0,
+   "yaw": 0
   },
   "h3": {
    "hall": "h3",
    "f": 22,
    "photo": "P050505082.jpg",
-   "eye": 1.4
+   "eye": 1.4,
+   "far": 6,
+   "side": 0,
+   "yaw": 0
   },
   "c1": {
    "walk": 0,
@@ -118,9 +124,10 @@
   },
   "d2": {
    "hall": "h1",
-   "far": 1.2,
-   "yaw": 60,
-   "f": 18
+   "far": 3,
+   "yaw": 40,
+   "f": 18,
+   "side": 1
   }
  },
  "catalunya": {
@@ -212,20 +219,25 @@
    "hall": "h0",
    "f": 22,
    "photo": "P240125125.jpg",
-   "far": 6
+   "far": 7,
+   "side": 0,
+   "yaw": 0
   },
   "h1": {
    "hall": "h1",
    "f": 22,
    "photo": "IMG20260602161706.jpg",
-   "far": 6
+   "far": 7,
+   "side": 1.5,
+   "yaw": -10
   },
   "h4": {
    "hall": "h4",
    "f": 22,
    "photo": "fgc-20200211_150444.jpg",
-   "far": 6.4,
-   "yaw": 0
+   "far": 7,
+   "yaw": 0,
+   "side": 0
   },
   "c1": {
    "walk": 0,
@@ -273,15 +285,19 @@
   "h2": {
    "hall": "h2",
    "f": 22,
-   "far": 1.5,
-   "photo": "P250701068.jpg"
+   "far": 3,
+   "photo": "P250701068.jpg",
+   "side": 1.4,
+   "yaw": -12
   },
   "h0": {
    "hall": "h0",
    "f": 22,
    "back": true,
-   "far": 0,
-   "photo": "P250701014.jpg"
+   "far": 1,
+   "photo": "P250701014.jpg",
+   "side": 0,
+   "yaw": 0
   }
  },
  "diagonal": {
@@ -348,14 +364,18 @@
   "h2": {
    "hall": "h2",
    "f": 22,
-   "far": 6,
-   "photo": "P120120051.jpg"
+   "far": 7,
+   "photo": "P120120051.jpg",
+   "side": 0,
+   "yaw": 0
   },
   "h0": {
    "hall": "h0",
    "f": 22,
-   "far": 6,
-   "photo": "P241126184.jpg"
+   "far": 7,
+   "photo": "P241126184.jpg",
+   "side": 0,
+   "yaw": 0
   },
   "c1": {
    "walk": 0,
@@ -377,9 +397,10 @@
   },
   "d1": {
    "hall": "h0",
-   "far": 0.6,
-   "yaw": -55,
-   "f": 18
+   "far": 4,
+   "yaw": -35,
+   "f": 18,
+   "side": 1
   }
  },
  "espanya": {
@@ -470,8 +491,10 @@
   "h0": {
    "hall": "h0",
    "f": 22,
-   "far": 6,
-   "photo": "P200311100.jpg"
+   "far": 7,
+   "photo": "P200311100.jpg",
+   "side": -1.5,
+   "yaw": 0
   },
   "c1": {
    "walk": 0,
@@ -548,8 +571,10 @@
   "h0": {
    "hall": "h0",
    "f": 20,
-   "far": 4,
-   "photo": "IMG20260602142029.jpg"
+   "far": 7,
+   "photo": "IMG20260602142029.jpg",
+   "side": -1,
+   "yaw": 4
   }
  },
  "arc-de-triomf": {
@@ -580,8 +605,10 @@
   "h0": {
    "hall": "h0",
    "f": 24,
-   "far": 2,
-   "photo": "P4260347.jpg"
+   "far": 4,
+   "photo": "P4260347.jpg",
+   "side": -2,
+   "yaw": 10
   }
  },
  "drassanes": {
@@ -657,6 +684,14 @@
    "pitch": 12,
    "f": 17,
    "photo": "P241126159.jpg"
+  },
+  "h0": {
+   "hall": "h0",
+   "far": 7,
+   "side": -1.5,
+   "yaw": 4,
+   "f": 22,
+   "photo": "P241126147.jpg"
   }
  },
  "lesseps": {
@@ -699,8 +734,10 @@
   "h0": {
    "hall": "h0",
    "f": 22,
-   "far": 3.5,
-   "photo": "P241126108.jpg"
+   "far": 7,
+   "photo": "P241126108.jpg",
+   "side": 2.5,
+   "yaw": -22
   }
  }
 }
