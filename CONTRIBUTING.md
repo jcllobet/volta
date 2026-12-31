@@ -8,13 +8,17 @@ Pull requests are welcome.
 
 ## Opening a pull request
 
-Give the pull request a title that names the result. See [#279](https://github.com/jcllobet/volta/pull/279) for an example of how to describe a change and show it in the game.
+Name the result in the title. Start the description with the problem, who it affects and what they can do better now. Explain the main changes in a few bullets.
 
-- **Why:** What was missing or wrong? Where would a player notice it?
-- **Before / After:** For visible changes, put labelled screenshots side by side in the PR body. Use the same place, camera angle and lighting on the base branch and your branch. Use short clips for motion. For changes you cannot see, compare the old and new behaviour with the same input.
-- **What changed:** Describe the main differences in a few bullets. For example, say which vehicles now use a tunnel and which stay on the surface.
-- **Checked:** Say what you tried in the running game, which checks you ran and what happened.
-- **Known limits:** Call out missing details and cases you did not test.
+**Show the benefit.** Try the same scenario on the base branch and your branch. Put the results side by side in the PR body. Choose evidence that answers the reviewer's question:
+
+- **Does it work?** Give the steps or input that exposed the problem. Show the old and new behaviour. For a tool or workflow, show the steps or time saved.
+- **What looks different?** Pair labelled screenshots from the same viewpoint and conditions, or use short clips for motion. See [#279](https://github.com/jcllobet/volta/pull/279) for an example of showing a change in the game.
+- **What does it cost?** If the change could affect game performance, measure both builds on the same hardware, route and settings. For [driving performance](#measure-driving-performance), report FPS, p95 frame time and the percentage of frames over 60 ms. An average can hide stutters.
+
+**Check for regressions.** Pick something at risk that should still work. For a new tunnel, drive through it, then check that buses still take the surface route and pedestrians can cross safely. Say what you tried, which checks you ran and what happened.
+
+**Explain the trade-off.** Report any slowdown, lost behaviour or added complexity alongside the benefit. Say why the change is worth it. Flag known limits and anything you could not test or measure.
 
 ## Checks
 

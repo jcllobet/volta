@@ -12,7 +12,9 @@ With the separate local `work/characters/Second/` profile installed, start it on
 
 ## Pull requests
 
-Follow the [pull request guide](CONTRIBUTING.md#opening-a-pull-request). For visible changes, capture the same view before and after the change. Show both in the PR body. Explain why the change matters, what changed, what you checked and what remains untested.
+Before you change the code, decide who benefits, how to show the improvement and what could get worse. Record a baseline on the base branch. Repeat the same scenario on your branch and check for regressions. If the change could affect game performance, measure it even when speed is not the goal.
+
+Follow the [pull request guide](CONTRIBUTING.md#opening-a-pull-request). Show the before and after evidence in the PR body. Explain whether the benefit is worth the cost. Report regressions and gaps in verification.
 
 ## Deploy after merging
 
