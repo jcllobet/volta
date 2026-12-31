@@ -10,11 +10,9 @@ The [portrait studio](docs/HEAD-MOTION.md#portrait-studio) runs separately from 
 
 With the separate local `work/characters/Second/` profile installed, start it on port 4783 as described in the portrait studio guide. Open **Show all 14** and switch between **Short**, **Medium** and **Long**. Check **Pixie**, **Beach waves** and **Twin braids**. Collapse the strip and confirm that the selected cut stays visible. Check the nose stays in view at both profiles, **Wink** at 50%, **Hold for neutral**, **Wet hair**, and a 2400 px save. The default portrait must still open on port 4782 with its own cache and appearance controls.
 
-## Pull requests
+## Before opening a pull request
 
-Before you change the code, decide who benefits, how to show the improvement and what could get worse. Record a baseline on the base branch. Repeat the same scenario on your branch and check for regressions. If the change could affect game performance, measure it even when speed is not the goal.
-
-Follow the [pull request guide](CONTRIBUTING.md#opening-a-pull-request). Show the before and after evidence in the PR body. Explain whether the benefit is worth the cost. Report regressions and gaps in verification.
+When the PR is ready to open, review the final diff once. What gets better, for whom, and what could get worse? Reuse the checks you already ran. Only run extra comparisons if needed to show the benefit or check a likely regression, including game performance. Follow the [pull request guide](CONTRIBUTING.md#opening-a-pull-request) to show the results and any trade-offs in the PR body.
 
 ## Deploy after merging
 

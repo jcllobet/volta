@@ -8,17 +8,19 @@ Pull requests are welcome.
 
 ## Opening a pull request
 
+Just before opening the PR, review the final diff and the results you already have. Use the prompts below to fill important gaps, not as a checklist for every change.
+
 Name the result in the title. Start the description with the problem, who it affects and what they can do better now. Explain the main changes in a few bullets.
 
-**Show the benefit.** Try the same scenario on the base branch and your branch. Put the results side by side in the PR body. Choose evidence that answers the reviewer's question:
+**Show the benefit.** Choose the simplest comparison that shows what changed. Put the before and after results side by side in the PR body. If you need a baseline, try the same scenario on the base branch.
 
 - **Does it work?** Give the steps or input that exposed the problem. Show the old and new behaviour. For a tool or workflow, show the steps or time saved.
 - **What looks different?** Pair labelled screenshots from the same viewpoint and conditions, or use short clips for motion. See [#279](https://github.com/jcllobet/volta/pull/279) for an example of showing a change in the game.
-- **What does it cost?** If the change could affect game performance, measure both builds on the same hardware, route and settings. For [driving performance](#measure-driving-performance), report FPS, p95 frame time and the percentage of frames over 60 ms. An average can hide stutters.
+- **What does it cost?** If the diff suggests a performance risk, compare both builds on the same hardware, route and settings. For [driving performance](#measure-driving-performance), report FPS, p95 frame time and the percentage of frames over 60 ms. An average can hide stutters.
 
-**Check for regressions.** Pick something at risk that should still work. For a new tunnel, drive through it, then check that buses still take the surface route and pedestrians can cross safely. Say what you tried, which checks you ran and what happened.
+**Check for regressions.** If the diff puts existing behaviour at risk, check whether your results cover it. For a new tunnel, drive through it, then check that buses still take the surface route and pedestrians can cross safely. Say what you tried, which checks you ran and what happened.
 
-**Explain the trade-off.** Report any slowdown, lost behaviour or added complexity alongside the benefit. Say why the change is worth it. Flag known limits and anything you could not test or measure.
+**Explain trade-offs.** Report any slowdown, lost behaviour or added complexity alongside the benefit. Flag relevant risks you could not test or measure.
 
 ## Checks
 
