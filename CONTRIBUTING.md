@@ -4,7 +4,17 @@ Pull requests are welcome.
 
 1. `npm install`, then `npm run dev`. See the [README](README.md) for how to find your way around, and `docs/` for how each part works.
 2. Try the change in the game. Run the relevant checks below and say which you ran.
-3. If it can be seen, add a picture.
+3. [Show what changed](#opening-a-pull-request) in the pull request.
+
+## Opening a pull request
+
+Give the pull request a title that names the result. See [#279](https://github.com/jcllobet/volta/pull/279) for an example of how to describe a change and show it in the game.
+
+- **Why:** What was missing or wrong? Where would a player notice it?
+- **Before / After:** For visible changes, put labelled screenshots side by side in the PR body. Use the same place, camera angle and lighting on the base branch and your branch. Use short clips for motion. For changes you cannot see, compare the old and new behaviour with the same input.
+- **What changed:** Describe the main differences in a few bullets. For example, say which vehicles now use a tunnel and which stay on the surface.
+- **Checked:** Say what you tried in the running game, which checks you ran and what happened.
+- **Known limits:** Call out missing details and cases you did not test.
 
 ## Checks
 

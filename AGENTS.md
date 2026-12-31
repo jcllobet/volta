@@ -10,6 +10,10 @@ The [portrait studio](docs/HEAD-MOTION.md#portrait-studio) runs separately from 
 
 With the separate local `work/characters/Second/` profile installed, start it on port 4783 as described in the portrait studio guide. Open **Show all 14** and switch between **Short**, **Medium** and **Long**. Check **Pixie**, **Beach waves** and **Twin braids**. Collapse the strip and confirm that the selected cut stays visible. Check the nose stays in view at both profiles, **Wink** at 50%, **Hold for neutral**, **Wet hair**, and a 2400 px save. The default portrait must still open on port 4782 with its own cache and appearance controls.
 
+## Pull requests
+
+Follow the [pull request guide](CONTRIBUTING.md#opening-a-pull-request). For visible changes, capture the same view before and after the change. Show both in the PR body. Explain why the change matters, what changed, what you checked and what remains untested.
+
 ## Deploy after merging
 
 After a merge into `jcllobet/volta`’s `main`, deploy the site and the `volta` Cloudflare Worker to https://tourbarcelona.live. Never deploy from a pull request, a fork or a local branch with unmerged changes.
