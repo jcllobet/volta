@@ -145,7 +145,10 @@ export class WaterMirror {
 
   /** Once a picture, before the town is drawn, with the camera where it will be drawn from. */
   step(dt) {
-    this.wait -= dt;
+    if (this.wait > 0) {
+      this.wait -= dt;
+      if (this.wait <= 0) this.town.length = this.mine.length = this.shown.length = 0;
+    }
     const mir = MIRROR.uMir.value, { eye } = this;
     this.turns++;
     mir.y = 0; this.stats.calls = this.stats.triangles = 0;

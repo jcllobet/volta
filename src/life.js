@@ -6,6 +6,7 @@ import { WATER } from './road/water.js';
 import { Fleet, has } from './world.js';
 import { Air } from './air.js';
 import { collarOf } from './models/_dog.js';
+import { DogPack } from './dogs.js';
 import * as THREE from 'three';
 const R = Math.PI / 180, P = (lat, lon, deg = 0, o = {}) => { const [x, z] = project(lat, lon); return { x, y: KERB, z, yaw: deg * R, state: {}, phase: hash(x * 10 | 0, z * 10 | 0) * 9, ...o }; };
 
@@ -40,7 +41,7 @@ const DOGS = { dog_podenco: collarOf({ h: .5, neck: .13, l: .5 }), dog_terrier: 
 
 export class Life {
   constructor(scene, streets, world, props) { this.s = streets; this.w = world; this.scene = scene; this.props = props; this.live = []; this.birds = []; this.parrots = []; this.k = 1; this.posts = {}; this.route = ROUTE; this.along = along; this.squawk = null; }
-  async fleet(id, list, o) { if (!has(id)) return null; const f = await new Fleet(this.scene, id, list, { live: true, maxFar: 0, ...o }).load(); if (f) this.live.push(f); return f; }
+  async fleet(id, list, o, Type = Fleet) { if (!has(id)) return null; const f = await new Type(this.scene, id, list, { live: true, maxFar: 0, ...o }).load(); if (f) this.live.push(f); return f; }
   /** Puts n birds of flock number f on the pavement round x, z, wide metres across or a little more where there is not much of it. */
   settle(list, x, z, n, f, wide) { const hop = { x, z }; for (let i = 0, left = n; i < n * 5 && left; i++) { const a = hash(f, i) * 6.283, r = Math.sqrt(hash(i, f + 50)) * wide * (1 + i / n * .3), q = { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r }; const c = this.s.own; if (c && (cellOf(q.x) !== c.cx || cellOf(q.z) !== c.cz) || this.s.surface(q.x, q.z) < 1 || this.s.resolve({ ...q }, .3)) continue; /* not on the road, not in a wall */ left--; list.push({ hop, x: q.x, y: KERB, z: q.z, yaw: hash(i, f) * 6.283, phase: hash(i, 9) * 8, state: { fly: 0 }, f: 0, i, fl: f, home: [q.x, q.z] }); } }
   /** Two to six pigeons beside a thing that promises food. */
@@ -53,7 +54,7 @@ export class Life {
     this.boats = [0, 1].map(i => ({ s: i * total(ROUTE) * 1.05, v: 3.4, x: 0, y: WATER, z: 0, yaw: 0, state: { speed: 1 }, phase: i * 3 })); await this.fleet('harbour_boat', this.boats, { near: 240, far: 1500, maxNear: 2, maxFar: 2 });
     this.yachts = SAILS.flatMap((L, k) => [0, 1].map(i => ({ L, s: i * total(L) * .9 + k * 70, v: 2.3 + hash(k, i) * .7, x: 0, y: WATER, z: 0, yaw: 0, state: {}, phase: k * 2 + i }))); await this.fleet('sailing_boat', this.yachts, { near: 260, far: 1900, maxNear: 2, maxFar: 6 }); say?.();
     this.cats = CATS.map((q, i) => { const o = P(...q, hash(i, 3) * 360), g = S.nearest(o.x, o.z, 40, 6); if (!g) return null; const side = i & 1 ? 1 : -1, w = S.w[g.e] / 2 + .35; return { e: g.e, s: g.s, dir: 1, sd: side, w, sp: 1.1, x: g.x - g.dz * w * side, y: KERB, z: g.z + g.dx * w * side, yaw: Math.atan2(-g.dz * -side, g.dx * -side) + Math.PI, phase: i * 1.9, state: { speed: 0 } }; }).filter(Boolean); await this.fleet('old_town_cat', this.cats, { near: 45, far: 46, maxNear: 4 });
-    this.dogs = { dog_podenco: [], dog_terrier: [] }; for (const id in this.dogs) await this.fleet(id, this.dogs[id], { near: 60, far: 61, maxNear: 4 }); this.leads = this.scene.add && this.leash(); this.air = new Air(this.scene, this.props); return this;
+    this.dogs = { dog_podenco: [], dog_terrier: [] }; for (const id in this.dogs) await this.fleet(id, this.dogs[id], { near: 60, far: 61, maxNear: 4 }, DogPack); this.leads = this.scene.add && this.leash(); this.air = new Air(this.scene, this.props); return this;
   }
   /** What lives in a cell: buskers and the like at their pitch, flocks, and pigeons beside what promises food. */
   *add(c) {

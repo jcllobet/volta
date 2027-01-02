@@ -6,8 +6,8 @@ export const STONE = 1.12; // metres: the usual length of a kerbstone
 export const DROP = { half: 1.3, flare: .75, from: .15, to: 1.15, low: .016 }; // metres: half the level part, the sloping sides, where the ramp starts and ends behind the kerb, height at the road
 
 /** Finds the kerb on both sides of every crossing: {x, z} on the kerb line, (tx, tz) along it, (nx, nz) towards the paving, and whether there is room for a ramp. */
-export function findKerbs(gp) {
-  const X = gp.get('cross'), K = gp.lines('kerb'), T = gp.head.tile, tiles = new Map(gp.head.tiles.map(t => [t[0] + ',' + t[1], t])), out = [];
+export function findKerbs(gp, X = gp.get('cross')) {
+  const K = gp.lines('kerb'), T = gp.head.tile, tiles = new Map(gp.head.tiles.map(t => [t[0] + ',' + t[1], t])), out = [];
   for (let i = 0; i < X.length; i += 5) {
     const [x, z, a, w, kind] = X.subarray(i, i + 5), c = Math.cos(a), s = Math.sin(a), r = w / 2 + 7, near = []; const G = [];
     for (let p = Math.floor((x - r) / T); p <= Math.floor((x + r) / T); p++) for (let q = Math.floor((z - r) / T); q <= Math.floor((z + r) / T); q++) { const t = tiles.get(p + ',' + q); if (!t) continue; for (let l = t[18]; l < t[18] + t[19]; l++) { const g = K.of(l); for (let k = 2; k < g.length; k += 2) if (Math.max(g[k - 2], g[k]) > x - r && Math.min(g[k - 2], g[k]) < x + r && Math.max(g[k - 1], g[k + 1]) > z - r && Math.min(g[k - 1], g[k + 1]) < z + r) near.push([g[k - 2], g[k - 1], g[k], g[k + 1]]); } }

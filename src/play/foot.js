@@ -103,6 +103,9 @@ export class Foot {
     if (name === 'rise') { this.act = null; return this.start(name, len, { pose: t => sit(this.t, 1 - t / len, this.seat ?? .42, this.car?.seatFit) }); } return Promise.resolve(null);
   }
   tick(dt) { const A = this.act; if (!A) return; A.t += dt; A.move?.(A.t, dt); if (A.pose) { this.draw(A.pose(Math.min(A.t, A.len)), A.bike); this.set(); } else this.stand(dt); if (A.t >= A.len) { this.act = null; A.end(); } }
+  bump(p) {
+    return this.squeezing ? this.s.parking?.bump(p, .2, true) : this.s.bumpPosts(p, .2);
+  }
   /** Forwards by d metres, round whatever stands there. How far she really got. */
   push(d) {
     const dx = Math.sin(this.yaw) * d, dz = -Math.cos(this.yaw) * d;
@@ -118,7 +121,7 @@ export class Foot {
     for (let i = 0; i < n; i++) {
       const x = p.x, z = p.z;
       p.x += dx / n; p.z += dz / n;
-      const wall = this.s.resolve(p, .28), post = this.s.bumpPosts(p, .2);
+      const wall = this.s.resolve(p, .28), post = this.bump(p);
       this.s.trams?.resolve(p);
       if ((wall || post) && !this.s.clear(ox, oz, p.x, p.z)) {
         p.x = x; p.z = z;
@@ -216,7 +219,7 @@ export class Foot {
   /** Height underfoot, counted as this.y is. */
   ground(x = this.pos.x, z = this.pos.z) { if (this.car) { const a = this.inside(this.car, x, z, this.y), h = this.car.floor.height(a.x, a.z, a.y); return h === null ? this.y : this.y + h - a.y; } if (this.floor) return this.floor.height(x, z, this.y) ?? this.y; return this.s.height(x, z); }
   /** The open door of a carrier she stands before, if there is one. */
-  doorway() { this.way = null; if (this.car) return; const p = this.pos; for (const c of this.cars) { const e = c.matrix.elements; if (Math.abs(e[12] - p.x) + Math.abs(e[14] - p.z) > 60) continue; const y = this.y + (c.flat ? this.deep ? -H(p.x, p.z) : 0 : this.deep ? 0 : H(p.x, p.z)), a = this.inside(c, p.x, p.z, y); if (Math.abs(a.y) > .8) continue; for (const d of c.doors) { const s = d.side || Math.sign(d.x); if (d.open > .6 && Math.abs(a.z - d.z) < d.w / 2 && a.x * s < Math.abs(d.x) + 1.1 && a.x * s > 0) { this.way = { car: c, door: d, s }; return; } } } }
+  doorway() { this.way = null; if (this.car) return; const p = this.pos; for (const c of this.cars) { const e = c.matrix.elements; if (Math.abs(e[12] - p.x) + Math.abs(e[14] - p.z) > (c.doorReach ?? 60)) continue; const y = this.y + (c.flat ? this.deep ? -H(p.x, p.z) : 0 : this.deep ? 0 : H(p.x, p.z)), a = this.inside(c, p.x, p.z, y); if (Math.abs(a.y) > .8) continue; for (const d of c.doors) { const s = d.side || Math.sign(d.x); if (d.open > .6 && Math.abs(a.z - d.z) < d.w / 2 && a.x * s < Math.abs(d.x) + 1.1 && a.x * s > 0) { this.way = { car: c, door: d, s }; return; } } } }
   /** One pace on a floor or aboard, round what stands there and through open doors. */
   pace(dx, dz) {
     const p = this.pos, ox = p.x, oz = p.z;
@@ -280,6 +283,7 @@ export class Foot {
     if (this.shot) { const { from, at, fov = 40 } = this.shot; this.V.set(...from); cam.position.copy(this.V); cam.lookAt(...at); cam.fov = damp(cam.fov, fov, 9, dt); }
     else { const a = B.camYaw + B.look, sx = Math.sin(a), sz = -Math.cos(a), tall = !!this.floor?.tall /* a room worth looking up in */, up = clamp(B.camPitch, -.9, tall ? 1.1 : .8); this.eyeY = damp(this.eyeY ?? this.y, this.y, 9, dt); if (Math.abs(this.eyeY - this.y) > (this.away ? .8 : 2)) this.eyeY = this.y; const eye = this.eyeY + (this.sat ? 1.5 - .32 * clamp((this.act?.t ?? 9) / .8, 0, 1) : 1.5); if (eyes) cam.position.set(p.x + sx * .12 - sz * this.eye.x, eye + .14 + this.eye.y, p.z + sz * .12 + sx * this.eye.x); else { const want = 3 + clamp(this.v - 2, 0, 4) * .18, far = this.away ? this.room(eye, -sx, -sz, this.car ? Math.min(want, 2.3) : want) : B.feel.room(p.x, eye, p.z, -sx, -sz, want); this.arm = Math.min(far, damp(this.arm ?? far, far, 4, dt)); const k = Math.min(1, this.arm / 1.6) * (this.loss.r != null ? 1.05 : .42), over = Math.max(0, 1.7 - this.arm) * .55; /* a wall or a bus behind her: look over her head */ cam.position.set(p.x - sx * this.arm - sz * k, eye + .4 + over - up * 1.5, p.z - sz * this.arm + sx * k); if (this.away) this.duck(cam); }
       cam.rotation.set((eyes ? -.04 : -.14 - Math.max(0, 1.7 - this.arm) * .22) - (this.low = damp(this.low || 0, /tackle|fall/.test(this.act?.name) ? .2 : 0, 5, dt)) + up * (tall && up > 0 ? 1.28 : .8), -a, 0, 'YXZ'); cam.fov = damp(cam.fov, (this.act?.fov ?? (tall ? 66 : 58)) + clamp(this.v - 2, 0, 5) * 1.8, 3, dt); }
+    if (this.view && !this.shot && (this.sat || this.act?.name === 'rise')) this.car?.seatView?.(cam, this, B.camYaw + B.look, clamp(B.camPitch, -.9, .8) * .8);
     if (this.deep) { const h = this.lift; if (!this.shot) cam.position.y -= h; cam.userData.hold = h; this.held = true; } else this.unhold(); if (this.car?.land !== undefined) cam.userData.seat = this.riding = this.car.land; /* a bus in a tunnel */
     const b = this.blend; if (b) { b.t += dt / .7; if (b.t >= 1) this.blend = null; else { const k = b.t * b.t * (3 - 2 * b.t); this.Q.copy(cam.quaternion); cam.position.lerpVectors(b.p, this.V.copy(cam.position), k); cam.quaternion.slerpQuaternions(b.q, this.Q, k); cam.fov = lerp(b.f, cam.fov, k); } } cam.updateProjectionMatrix();
   }

@@ -39,7 +39,7 @@ class Layout {
     for (const [id, r] of Object.entries(this.o.rooms || {})) {
       if (r.well) { this.places.set(id, await this.shaft(id, r)); continue; }
       const at = this.local(r.at), yaw = (r.dir || 0) * RAD - this.S.frame.yaw, out = [Math.sin(yaw), -Math.cos(yaw)], right = [Math.cos(yaw), Math.sin(yaw)], y = r.y === undefined ? null : this.level(r.y, r.at), zone = r.hall ? 'h' + this.places.size : 'hl' + this.places.size;
-      const p = { id, r, at, yaw, out, right, y, zone, holes: [] }; if (r.hall) this.gated(p); this.places.set(id, p);
+      const p = { id, r, at, yaw, out, right, y, zone, holes: r.openings?.slice() ?? [] }; if (r.hall) this.gated(p); this.places.set(id, p);
     }
   }
   /** The well of a deep line, with its moving stairs, as a room whose only door is at its head. */
@@ -120,7 +120,7 @@ class Layout {
       S.room(light, k => k.along(way, () => { k.floor(-w / 2, -l, w / 2, 0, y, f.floor).ceil(-w / 2, -l, w / 2, 0, y + high, f.roof);
         for (const q of walls) { const holes = p.holes.filter(h => h.across === q.across && h.s === q.s).sort((a, b) => a.pos - b.pos), lo = Math.min(q.from, q.to), hi = -lo, turned = q.across === q.s > 0, put = (a, b, y0, y1) => { if (b - a < .01) return; for (const [u, v, m] of f.wall) { const c = Math.max(u, y0), d = Math.min(v, y1); if (d > c) turned ? k.wall(q.at(b), q.at(a), y + c, y + d, m) : k.wall(q.at(a), q.at(b), y + c, y + d, m); } }; let v = lo; for (const h of [...holes, null]) { const to = h ? h.pos - h.half : hi; put(v, to, 0, high); F.fence(way, q.at(v), q.at(to), y - .2, y + 3); if (h) { put(h.pos - h.half, h.pos + h.half, door, high); v = h.pos + h.half; } } }
         if (p.r.lamps !== false) for (const x of X) for (let z = -.6; z > 1 - l; z -= 1.62) { k.box(x - .03, y + high - .11, Math.max(z - 1.45, .4 - l), x + .03, y + high - .06, z, lamp, 'Y'); k.box(x - .09, y + high - .06, Math.max(z - 1.5, .35 - l), x + .09, y + high, z + .05, tray, 'Y'); } p.r.more?.(k, { w, l, y, high, holes: p.holes, way, floors: F }, fin); }));
-      p.way = way; p.light = light; if (p.r.dress) { const G = (across, s) => p.holes.filter(h => h.across === across && h.s === s), side = s => G(true, s).map(h => [-l / 2 - h.pos, h.half]), near = G(false, -1); await p.r.dress(S, { id: p.id }, { way, x0: -w / 2, x1: w / 2, Lh: l, y, hh: high, light, zone: p.zone, dw: 1.3, X: near.map(h => h.pos), ports: near.map(h => ({ w: h.half })), far: G(false, 1).map(h => h.pos), sides: { left: side(-1), right: side(1) } }); } F.in(null); }
+      p.way = way; p.light = light; if (p.r.dress) { const G = (across, s) => p.holes.filter(h => h.across === across && h.s === s), side = s => G(true, s).map(h => [-l / 2 - h.pos, h.half]), near = G(false, -1); await p.r.dress(S, { id: p.id }, { way, finish: f, x0: -w / 2, x1: w / 2, Lh: l, y, hh: high, light, zone: p.zone, dw: 1.3, X: near.map(h => h.pos), ports: near.map(h => ({ w: h.half })), far: G(false, 1).map(h => h.pos), sides: { left: side(-1), right: side(1) } }); } F.in(null); }
   }
 
   // ---- who gets where
@@ -151,7 +151,10 @@ class Layout {
   /** Over every opening of a landing hangs what one reaches through it: trains with their end, other lines, the street. */
   async boards() {
     const { S } = this, ends = P => [P.V.A, P.V.B].map(q => q && (P.V.line.patterns?.find(p => p.way === q.i)?.to || T.tracks[q.i].stops.at(-1)?.stop.name)), sheet = S.sheet;
-    for (const p of this.places.values()) { if (p.h || p.well) continue; await breath(); if (p.r.ads) await this.posters(p); const L = []; for (const w of this.ways) for (const [e, far] of [[w.A, w.B], [w.B, w.A]]) { if (e.node !== p.id) continue; const D = this.reach(p.id), seen = [...D].filter(([, r]) => r.steps[0]?.[0] === w).map(([n]) => n), trains = seen.filter(n => /^p\d+:/.test(n)), out = seen.find(n => this.tails.get(n)?.length); let r = null;
+    for (const p of this.places.values()) { if (p.h || p.well) continue; await breath(); if (p.r.ads) await this.posters(p); const L = []; for (const w of this.ways) for (const [e, far] of [[w.A, w.B], [w.B, w.A]]) { if (e.node !== p.id) continue;
+          const board = p.r.passageSign?.(S, far.node, w.way.s1);
+          if (board) { L.push([e.hole, board]); continue; }
+          const D = this.reach(p.id), seen = [...D].filter(([, r]) => r.steps[0]?.[0] === w).map(([n]) => n), trains = seen.filter(n => /^p\d+:/.test(n)), out = seen.find(n => this.tails.get(n)?.length); let r = null;
           if (far.P) { const P = far.P, t = P.tracks.length < 2 || !far.strip.wall ? 0 : (far.strip.wall > 0) === (P.tracks[1] === (P.V.B ? P.V.B.side / 2 : 0)) ? 1 : 0, to = ends(P); r = signs.way(sheet, P.V.line, (far.strip.wall ? to[t] : to[0]) || '', S.facts.name); } else if (trains.length) r = toLines(sheet, [...new Set(trains.map(n => this.S.parts.find(P => P.zone === n.split(':')[0]).V.line))], out); else if (out) r = signs.exit(sheet, plainStreet(this.S.street.find(d => d.id === this.tails.get(out)[0].door)?.street) || 'Carrer'); if (r) L.push([e.hole, r]); }
       if (L.length) { this.F.in(p.zone); const [w, l] = p.r.size, y = p.y + (p.r.door || 2.4) + .05; S.room({ ...p.light, map: sheet.map }, k => k.along(p.way, () => { for (const [h, r] of L) { const wide = Math.min(2, 2 * h.half - .1); if (h.across) hang(k, r, h.s * (w / 2 - .03), y, -l / 2 - h.pos, wide, wide * .14, -h.s * Math.PI / 2, .4); else hang(k, r, h.pos, y, h.s > 0 ? .03 - l : -.03, wide, wide * .14, h.s > 0 ? 0 : Math.PI, .4); } })); this.F.in(null); } }
   }

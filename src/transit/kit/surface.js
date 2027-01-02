@@ -46,6 +46,9 @@ float tube(vec3 a, vec3 b, vec3 n) { float za = dot(a, n), zb = dot(b, n); if (z
   vec3 w = b - a; float L = length(w); if (L < 1e-3) return 0.; w /= L; float l1 = dot(a, w), l2 = dot(b, w); vec3 o = a - w * l1; float d = max(length(o), .02); return max(0., ((along(l2, d) - along(l1, d)) * dot(o, n) + (l2 * l2 / (d * (d * d + l2 * l2)) - l1 * l1 / (d * (d * d + l1 * l1))) * dot(w, n)) / 3.14159); }
 void main() {
   vec4 A = uF[vF * 3], B = uF[vF * 3 + 1], C = uF[vF * 3 + 2]; int kind = int(A.w + .5); vec3 n = normalize(vN), v = normalize(vE - vP), c = A.rgb * vT; float shine = clamp(B.w - 1., 0., 1.), gloss = min(B.w, 1.), metal = 0., far = length(vE - vP); vec2 w = max(fwidth(vU), 1e-5); float dirty = 1., glow = 0., cut = 1., sheet = 0.; vec3 grain = vec3(1., 0., 0.);
+#ifdef CLEAR
+  if (kind == ${KIND.glass}) n = faceforward(n, -v, n);
+#endif
   vec3 ref = abs(n.y) > .9 ? vec3(1., 0., 0.) : vec3(0., 1., 0.), tx = normalize(cross(ref, n)), ty = cross(n, tx);
 #ifdef MAPPED
   vec4 tex = texture2D(map, vM); if (tex.a < .5) discard; c = pow(tex.rgb, vec3(2.2)) * vT; glow = vK * uGlow; gloss = .2;
