@@ -42,7 +42,7 @@ export class Ears {
     if (w.below?.on) return this.rain(w.below.overlook ? falling : 0);
     this.t += dt; m.to(m.town.gain, on ? 1 : up ? .55 : still ? .7 : 0, on ? .15 : .1); // the camera stops the town but not its noise
     if (cam) { const q = cam.quaternion, p = cam.position; this.x = p.x; this.z = p.z; const fx = -2 * (q.x * q.z + q.w * q.y), fz = -(1 - 2 * (q.x * q.x + q.y * q.y)), l = Math.hypot(fx, fz) || 1; this.fx = fx / l; this.fz = fz / l; } else { this.x = B.pos.x; this.z = B.pos.z; this.fx = Math.sin(B.yaw); this.fz = -Math.cos(B.yaw); } this.rx = -this.fz; this.rz = this.fx;
-    this.ride(dt, on ? B : null, wet, on); if (!on && !up && !still) return;
+    this.ride(dt, on ? B : null, Math.max(wet, U.uPavingWet.value), on); if (!on && !up && !still) return;
     this.scan -= dt; if (this.scan <= 0) { this.scan = .2; this.look(clock, wet, night, up); }
     this.rain(falling); this.weather(wet, night, up); this.voices(dt, B, up); if (!up) this.events(dt, B, clock, wet, night, falling); this.bells(clock);
   }

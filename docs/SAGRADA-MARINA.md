@@ -1,0 +1,9 @@
+# Carrer de la Marina at the Nativity front
+
+Ride from `(425, -1908)` towards `(414, -1897)` at 225°. Look back at 45° for the three sections of seating and Plaça de Gaudí. For the view across the water, start near `(474.8, -1951.8)` and face 225°. Use the park paths on either side of the water to get to Marina.
+
+The [city’s completion notice, 3 June 2026](https://ajuntament.barcelona.cat/mercats/ca/actuality/news/culmina-la-reurbanitzacio-del-carrer-de-la-marina-davant-de-la-sagrada-familia-1640666) and [BIMSA’s project summary](https://www.bimsa.cat/actuacio/remodelacio-del-carrer-de-la-marina-entre-els-carrers-de-mallorca-i-de-provenca/) describe one continuous pedestrian surface between Mallorca and Provença. The design extends the circle of Rubió i Tudurí’s garden. It does not put a new traffic lane across the square.
+
+The [city drawings, 26 March 2025](https://media-edg.barcelona.cat/wp-content/uploads/2025/03/28104644/2500326_SESSIO-INFORMATIVA-VEINS-SF_modif2.pdf) are the reference, not an as-built survey. See PDF pages 25–27 for the extent of phase 1 and pages 33–37 for the 113 m radius, the two distinct origins of the arcs and rays, the 12° divisions, the drain, the 1.05 m concrete seat and the paired lamps. The model fits these to the game’s church, mapped buildings and paths. It leaves the entrance, queue and park start clear. The steps, ironwork, signs, plants and lamps are interpretations rather than exact replicas.
+
+`src/sagrada/marina.js` partitions the existing pavement and gravel triangles. The local frame is the one in `src/inside/plan.js`; distances towards the park are **negative** local z. `src/sagrada/forecourt.js` replaces the old seats and lamps on the arc. `src/sagrada/garden.js` follows the existing pond edge. The game still owns the water, reflections, bank collisions and mature tree cover.

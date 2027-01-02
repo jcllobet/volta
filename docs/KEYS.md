@@ -50,8 +50,8 @@ At the car pound (`src/drive/parking/`, docs/PARKING.md), E gets a towed car bac
 
 | Where | What | Same as |
 |---|---|---|
-| top right | time of day: Now, Morning, Midday, Golden hour, Night, Late night | T or Ride → Time of day |
-| top right | weather: Dry, Rain | Ride → Weather |
+| top right | time of day: Now, Sunrise, Morning, Midday, Golden hour, Night, Late night | T or Ride → Time of day |
+| top right | weather: Dry, After rain, Rain | Ride → Weather |
 | top right | graphics quality: Auto, Low, Medium, High, Ultra | Ride → Graphics |
 | top right | menu and settings | Esc |
 | bottom right | bike, walk, pigeon, car; as the pigeon also "Bike, come here" | Z, Tab, N |

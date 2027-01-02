@@ -53,8 +53,8 @@ const sundial = u => { const n = (u - Date.UTC(new Date(u).getUTCFullYear(), 0, 
 export function sunTimes(day = today()) { const u = utc(day) + 432e5, [dec, eot] = sundial(u), h = Math.acos((-.01454 - Math.sin(LAT) * Math.sin(dec)) / (Math.cos(LAT) * Math.cos(dec))) / DEG * 240, noon = 43200 - eot * 60 - LON * 240 + ahead(u) / 1000; return { rise: noon - h, noon, set: noon + h }; }
 /** Where the sun stands now: compass bearing and height in degrees. */
 export function sun(t = moment()) { const [dec, eot] = sundial(t), H = ((t / 6e4 % 1440 + eot + LON * 4) / 4 - 180) * DEG, el = Math.asin(Math.sin(LAT) * Math.sin(dec) + Math.cos(LAT) * Math.cos(dec) * Math.cos(H)), az = Math.atan2(-Math.cos(dec) * Math.sin(H), Math.sin(dec) * Math.cos(LAT) - Math.cos(dec) * Math.sin(LAT) * Math.cos(H)); return { az: (az / DEG + 360) % 360, el: el / DEG }; }
-export const timeOf = place => place === 'golden' ? sunTimes().set - 2400 /* forty minutes before the sun is gone */ : TIMES[place];
-/** One of the menu's places: now, morning, noon, golden, night or late, always on today's date. */
+export const timeOf = place => place === 'sunrise' ? sunTimes().rise : place === 'golden' ? sunTimes().set - 2400 : TIMES[place];
+/** Starts the chosen time on today's date in Barcelona. */
 export function go(place) { if (place === 'now') real(); else at(today(), timeOf(place), place); }
 
 /** The hour of the day, 0 to 24, for the light. */

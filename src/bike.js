@@ -6,6 +6,8 @@ import { model } from './world.js';
 import { single, materials, streetAt } from './kit.js';
 import { LOOK } from './light/finish.js'; import { wear } from './hero/finish.js'; import { hands, sleeves, shade, load as dressArms } from './rider.js';
 import { Feel } from './feel.js';
+import { speedometer } from './hire/display.js';
+import { RIDE_LOW } from './models/_hire.js';
 import { wheelHeight } from './road/ride.js';
 import { H, rise, whole } from './land.js';
 import { CAT } from './models/index.js'; import { BRANDS, hire } from './hire/brands.js';
@@ -34,8 +36,14 @@ export class Bike {
   async load() { addEventListener('brand', () => this.saddle(hire.brand)); const arms = dressArms(this.hands, this.arms, lookOf(me).top[0]); this.hero = (await new Hero(this.root.parent, lookOf(me)).load()).attach(this); await arms; await this.saddle(hire.brand); }
   /** Another scheme's bike under her: built and made ready out of sight, then changed for the old one within one picture. The grips, the saddle and the pedals of all of them are in the same places. */
   async saddle(brand) {
-    this.wanted = brand; const id = BRANDS[brand].bike, [c, d] = await Promise.all([model(id, -1, false), model(id, 0, false)]); if (!c || c === 'later' || this.wanted !== brand || this.brand === brand) return; const both = [c, d && d !== 'later' ? d : c].map(k => { const m = single(k); wear(m.meshes); m.visible = false; this.root.add(m); return m; });
-    if (this.ready) for (const m of both) await this.ready(m); if (this.wanted !== brand) { for (const m of both) this.root.remove(m); return; } for (const m of this.both || []) this.root.remove(m); this.both = both; this.m = null; this.brand = brand; const { wheel, tray } = CAT[id].meta; this.radius = wheel || RW; this.tray = tray || [0, .925, -.505]; this.goods?.position.set(...this.tray); for (const o of [this.simple, this.rw, this.cr, this.simpleHead, this.fw]) o.visible = false; this.fine();
+    this.wanted = brand; const id = BRANDS[brand].bike, [c, d] = await Promise.all([model(id, -1, false), model(id, RIDE_LOW, false)]); if (!c || c === 'later' || this.wanted !== brand || this.brand === brand) return; const both = [c, d && d !== 'later' ? d : c].map(k => { const m = single(k); wear(m.meshes); m.visible = false; this.root.add(m); return m; });
+    if (this.ready) for (const m of both) await this.ready(m); if (this.wanted !== brand) { for (const m of both) this.root.remove(m); return; } for (const m of this.both || []) this.root.remove(m); this.both = both; this.m = null; this.brand = brand;
+    if (brand === 'bolt' && !this.display) this.head.add(this.display = speedometer());
+    if (this.display) this.display.visible = brand === 'bolt';
+    this.lampL.color.setHex(brand === 'bolt' ? 0xb0d9ff : 0xfff1d2);
+    this.lampL.angle = brand === 'bolt' ? .31 : .5;
+    this.lampL.target.position.z = brand === 'bolt' ? -6 : -9;
+    const { wheel, tray } = CAT[id].meta; this.radius = wheel || RW; this.tray = tray || [0, .925, -.505]; this.goods?.position.set(...this.tray); for (const o of [this.simple, this.rw, this.cr, this.simpleHead, this.fw]) o.visible = false; this.fine();
   }
   /** the fine bike at high quality, the ordinary one below that: the finer tray and strap are half a millisecond, which medium and low should not pay */
   fine() { if (!this.both) return; const [a, b] = this.both, m = LOOK.level < 2 ? b : a; if (m === this.m) return; a.visible = m === a; b.visible = m === b; this.m = m; }
@@ -82,10 +90,15 @@ export class Bike {
   }
   pose(dt, surf = 1, grass = false) {
     const f = this.feel.frame(dt), turn = this.steer * 1.15 + f.fork; const R = this.root; R.position.set(this.pos.x, this.y + f.y, this.pos.z); R.rotation.set(this.pitch + f.pitch, -this.yaw - this.slip, -this.lean - f.roll); this.fork.rotation.y = -turn; this.fw.rotation.x -= this.v * dt / RW; this.rw.rotation.x -= this.skid > .5 ? 0 : this.v * dt / RW; this.cr.rotation.x = -this.crank; this.roll = (this.roll || 0) + (this.skid > .5 ? .4 : 1) * this.v * dt / (this.radius || RW); this.leg = damp(this.leg ?? 1, this.locked ? 0 : 1, 9, dt); this.fine(); this.m?.tick(U.uTime.value, { steer: turn, roll: this.roll, crank: this.crank, brake: this.brake, ride: this.leg });
-    this.fork.updateMatrix(); this.head.updateMatrix(); this.arms.turn.multiplyMatrices(this.fork.matrix, this.head.matrix); this.folds(dt, turn); streetAt(dt, this.pos.x, this.pos.z, this.s); // the cuffs follow the bars, the shoulders stay
+    this.fork.updateMatrix(); this.head.updateMatrix();
+    this.arms.turn.multiplyMatrices(this.fork.matrix, this.head.matrix);
+    this.arms.reach.follow(this.arms.turn);
+    this.folds(dt, turn); streetAt(dt, this.pos.x, this.pos.z, this.s);
     if (this.view) { const ft = this.feel.foot; this.body.position.copy(OFF).multiplyScalar(ft); this.far.scale.y = 1 - .55 * ft; this.far.position.y = 1.14 * .55 * ft; } if (this.view) for (const L of this.legs) { const a = -this.crank + (L.s > 0 ? 0 : Math.PI), px = -.17, fy = .3 - Math.sin(a) * px, fzz = .12 + Math.cos(a) * px, hx = L.s * .1, H = new THREE.Vector3(hx, 1.06, .22 - this.stand * .06), F = new THREE.Vector3(L.s * .15, fy + .075, fzz + .04).lerp(DOWN, L.s < 0 ? this.feel.foot : 0).sub(this.body.position), d = H.distanceTo(F), l = .43, cs = clamp(d / (2 * l), 0, .999), mid = H.clone().add(F).multiplyScalar(.5), dir = F.clone().sub(H).normalize(), out = new THREE.Vector3(0, .0, -1).addScaledVector(dir, dir.z).normalize(), K = mid.addScaledVector(out, l * Math.sqrt(1 - cs * cs)); const aim = (o, A, B) => { o.position.copy(A); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), B.clone().sub(A).normalize()); }; aim(L.t, H, K); aim(L.k, K, F); }
     // the lamp only dims, never hides: one light fewer would rebuild every shader
     this.lampL.intensity = this.root.visible ? U.uNight.value * 60 : 0; this.kmh = Math.round(Math.abs(this.v) * 3.6);
+    if (this.display?.visible) this.display.updateSpeed(this.kmh);
+    if (this.hands.morphTargetInfluences) this.hands.morphTargetInfluences[0] = this.brake;
   }
   /** The cloth of the sleeves shifts as the bars turn, as she leans on them to brake and with each push on the pedals. */
   folds(dt, turn) { const f = this.arms.fold, b = Math.sin(this.crank) * .05 * this.effort * (1 + this.stand), k = .12 + this.brake * .22 - this.stand * .3 + clamp(this.bump * 4, -.15, .15); f.x = damp(f.x, clamp(k + b - turn / .32, -.6, 1.3), 9, dt); f.y = damp(f.y, clamp(k - b + turn / .32, -.6, 1.3), 9, dt); }

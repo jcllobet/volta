@@ -33,7 +33,6 @@ export class Day {
   constructor(sky, saved) { this.sky = sky; this.saved = saved; this.key = saved.time; this.since = 9; this.lit = null; this.on = !FILM; on('clock', () => this.look(true)); }
   get hour() { return hour(); }
   get text() { return text(); }
-  /** A place on the clock: now, morning, noon, golden, night, late. */
   choose(place) { this.saved.clock = place; go(place); }
   update(dt) {
     if (!this.on) return; if (this.saved.time !== this.key) { this.key = this.saved.time; this.choose(this.key); return; } // set from outside, by a tool

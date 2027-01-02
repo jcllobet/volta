@@ -91,6 +91,7 @@ export function build(k, detail) {
   return {
     parts: none(P), extra: art(DR),
     joints: {
+      ...T.brakes,
       fork: { at: PIV, rot: [TILT, 0, 0], parts: none(F), extra: art(DF) },
       front: { at: inFork(k, [0, R, BASE - AXLE]), parent: 'fork', parts: T.cast({ hub: [.066, .088] }) },
       rear: { at: [0, R, BASE], parts: T.cast({ hub: [.040, .070], turn: .3 }) },

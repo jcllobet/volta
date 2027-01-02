@@ -1,6 +1,7 @@
 import { clamp, lerp } from '../data.js';
 import { KERB } from '../ground.js';
 import { DROP } from './kerb.js';
+import { level, onRambla, station } from '../rambla/plan.js';
 
 export function ramp(tile, x, z) {
   for (const r of tile.ramps || []) {
@@ -15,7 +16,7 @@ export function ramp(tile, x, z) {
 /** Near the step, follow the stone rather than the half-metre cells. The left normal points onto the pavement. */
 export function wheelHeight(S, x, z) {
   const h = S.height(x, z), T = S.g.tile, tile = S.g.tiles.get(Math.floor(x / T) + ',' + Math.floor(z / T));
-  if (!tile || h !== 0 && h !== KERB) return h;
+  if (!tile || h !== 0 && h !== KERB || onRambla(x, z)) return h;
   const drop = ramp(tile, x, z); if (drop !== null) return drop;
   let nearest = .4, y = h;
   for (const l of tile.kerbs) for (let k = 2; k < l.length; k += 2) {
@@ -41,7 +42,7 @@ export function kerbCrossing(S, x, z, X, Z) {
       const t = (a * ez - b * ex) / det, u = (a * dz - b * dx) / det;
       if (t <= 0 || t > 1 || u < 0 || u > 1) continue;
       const px = x + dx * t, pz = z + dz * t, scale = Math.sign(det) / Math.hypot(ex, ez), nx = ez * scale, nz = -ex * scale;
-      if (ramp(tile, px, pz) !== null) continue;
+      if (ramp(tile, px, pz) !== null || onRambla(px, pz) && level(station(px, pz)) > .88) continue;
       const from = S.surface(px - nx * .65, pz - nz * .65), to = S.surface(px + nx * .65, pz + nz * .65);
       if (from < 0 || to < 0 || (from === 0) === (to === 0)) continue;
       return { t, up: from === 0, across: (dx * nx + dz * nz) / Math.hypot(dx, dz), turn: Math.sign(dz * nx - dx * nz) };

@@ -1,4 +1,4 @@
-import { FRAME } from './frame.js';
+import { FRAME, PASSEIG } from './frame.js';
 import { LAID, SIDE_LANES } from './pavement.js';
 
 /**
@@ -34,7 +34,7 @@ export const BLOCK_HEAD = `
   /** How deep a place lies inside a rectangle; below 0 outside. */
   float inside(vec2 g, vec4 r) { return min(min(g.x - r.x, r.y - g.x), min(g.y - r.z, r.w - g.y)); }
   float edge(float d, float px) { return smoothstep(-px * .5, px * .5 + .002, d); }
-  vec2 blockAt(vec2 w) { vec2 d = w - ${v2(FRAME.origin)}; return vec2(dot(d, ${v2(FRAME.up)}), dot(d, ${v2(FRAME.across)})); }`;
+  ${PASSEIG}`;
 
 /** Sets the lattice of the tiles. Needs w, gx, gy; sets side, field, st, k, q, ax, ay, qx, qy. */
 export const BLOCK_LATTICE = `
@@ -63,7 +63,7 @@ export const BLOCK_DETAIL = `
       float a = edge(lanes, px);
       c = mix(c, vec3(dot(tar, vec3(.333))) * vec3(.86, .85, .835) * (.9 + .4 * (n1.r - .5) + .4 * (n2.r - .5)), a);
       nn = mix(nn, (texture2D(tAspN, w / 2.6).xy * 2. - 1.) * .55, a);
-      gRough = mix(gRough, .92, a); joint = mix(joint, 1., a); tilt *= 1. - a; dip *= 1. - a;
+      gRough = mix(gRough, .73 + .11 * (n2.g - .5) + .09 * (n3.r - .5), a); joint = mix(joint, 1., a); tilt *= 1. - a; dip *= 1. - a;
     }
     if (ribs > 0.) {
       float a = edge(ribs, px), near = 1. - smoothstep(.012, .035, px), rib = sin(g.x * 125.66), tile = min(abs(fract(g.x / .2) - .5), abs(fract(g.y / .2) - .5));

@@ -6,6 +6,8 @@ The rider can use both the road and the pavement. The surface under a tyre and t
 
 **Setts**: Small stone blocks laid in rows, often called cobblestones.
 
+**After rain**: A weather choice that keeps the road and pavement damp under a clear sky, without falling rain.
+
 **Kerb**: The raised stone edge between the road and the pavement.
 
 **Dropped kerb**: A stretch of kerb lowered for a crossing, with a slope up to the pavement.

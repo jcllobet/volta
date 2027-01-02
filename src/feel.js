@@ -2,6 +2,7 @@
 // None of this changes where the bike goes: src/bike.js decides speed and path, this decides how it looks and sits.
 import * as THREE from 'three';
 import { wheelHeight } from './road/ride.js';
+import { onPasseig } from './passeig/frame.js';
 import { LOOK } from './light/finish.js'; import { clamp, damp, lerp, hash, angleTo, U } from './data.js'; import { H } from './land.js';
 const quiet = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 /** What is under a wheel: how much it shakes the frame (m), how rough it is to the ear (0..1), and how long its bumps are (m). */
@@ -52,7 +53,12 @@ export class Feel {
   eyes(cam, dt) {
     LOOK.near = 1; const B = this.B, m = quiet.matches ? 0 : 1, v = Math.abs(B.v), st = B.stand, push = B.effort * m, up = B.air > 0; if (this.head === null || Math.abs(this.head - B.y) > 1.5) this.head = B.y; this.head = damp(this.head, B.y, up ? 30 : 11, dt); const d = spring(this.dip, clamp(-this.acc / 7.6, -.45, 1) * m, 10, .8, dt), rest = (this.still ? 1 : 0) * m;
     V.set((Math.sin(B.crank) * (.003 + .017 * st)) * push - this.foot * .024 + Math.sin(this.t * .5) * .006 * rest, 1.58 + st * .07 + B.bump * .4 * m - Math.cos(B.crank * 2) * (.0018 + .0065 * st) * push - d * .02 + (this.f.y - this.lift) * .35 * m + Math.sin(this.t * 1.55) * .003 * rest, .43 - st * .12 - d * .045); V.y -= this.foot * .055 * m; V.z -= this.foot * .06 * m; /* standing astride, off the saddle */ E.set(B.pitch * .7 + B.slope, -B.yaw - B.slip, -(B.lean * (m ? .86 : .4) + this.foot * -.03)); V.applyEuler(E); cam.position.set(B.pos.x + V.x, this.head + V.y, B.pos.z + V.z);
-    const N = this.sway(dt, v, push, up); cam.rotation.set(N[0] - .165 + B.slope * Math.cos(B.look) + B.camPitch + B.pitch * .4 - d * .022 + clamp(this.f.pitch - this.tilt, -.05, .05) * .24 * m, -B.camYaw - B.look - (this.into + B.steer * .1) * m + N[1], -B.lean * .2 * m + N[2], 'YXZ'); this.zoom(cam, (cam.aspect < .8 ? 74 : 66) + v * .55 * (m || .3), dt);
+    const N = this.sway(dt, v, push, up), riding = onPasseig(B.pos.x, B.pos.z) * (1 - this.foot) * m;
+    const glance = riding * clamp(1 - 4 * (Math.abs(B.look) + Math.abs(B.camPitch)), 0, 1) * wave(this.t * .38, 31) * .014;
+    cam.rotation.set(N[0] - .165 + B.slope * Math.cos(B.look) + B.camPitch + B.pitch * .4 - d * .022 + clamp(this.f.pitch - this.tilt, -.05, .05) * .24 * m,
+      -B.camYaw - B.look - (this.into + B.steer * .1) * m + N[1] + glance, -B.lean * .2 * m + N[2] + glance * .24, 'YXZ');
+    this.zoom(cam, (cam.aspect < .8 ? 74 : 66) + v * .55 * (m || .3), dt);
+    if (riding > 0) LOOK.shutter = 8 + 8 * riding * clamp(v / 5, 0, 1);
   }
   zoom(cam, to, dt) { cam.fov = damp(cam.fov, to, to > cam.fov ? 2.4 : 3.6, dt); }
   /** How far back the camera can go before a wall, bus or van is in the way; `soon` looks that many seconds ahead, at where the traffic will be. */

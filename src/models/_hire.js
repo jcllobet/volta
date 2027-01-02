@@ -1,5 +1,6 @@
 // What the hire bikes of the city share: the measures that a rider needs, tools to draw a bike as one measures it from photographs, and the parts that hands and feet touch. Not a model of its own.
 // Bike axes: x forwards from the rear axle, y to the left, z up. q() turns them into the game's.
+import { BLADE, HINGE, PIVOT, PULL, rubber } from '../hire/grip.js';
 export const BASE = .55, AXLE = 1.10, BB = [.43, .30], TILT = .324, PIV = [0, .335, -.474];
 export const GRIP_IN = [.745, .205, 1.163], GRIP_OUT = [.668, .345, 1.145]; // src/rider.js, src/bike.js and src/hero/acts.js know these too: every bike keeps its grips, saddle and crank here, so that one rider fits them all
 export const BLK = 0x0d0e0f, SOFT = 0x17181a, GRIP = 0x1c1c1e, STL = 0x8d9396, SIL = 0xb4b9bc, TYRE = 0x161617;
@@ -9,9 +10,10 @@ export const add = (a, b, t = 1) => a.map((v, i) => v + b[i] * t), unit = a => {
 export const steer = z => BASE - PIV[2] - Math.tan(TILT) * (z - PIV[1]);
 const X = Math.PI / 2;
 
-/** detail: -1 the bike she rides, 0 near, 1 far. R: radius of the wheels. */
+export const RIDE_LOW = -.5;
+/** Negative detail selects a ridden bike with moving levers. RIDE_LOW uses the near mesh, -1 the fine mesh. Parked bikes use 0 near and 1 far. */
 export function tools(k, detail, R = .335) {
-  const { THREE, skin, rod, lathe, box, paint, clamp, lerp, tube } = k, far = detail > 0, fine = detail < 0, N = (a, b, c) => fine ? a : far ? c : b, v3 = a => new THREE.Vector3(...a);
+  const { THREE, skin, rod, lathe, box, paint, clamp, lerp, tube } = k, far = detail > 0, fine = detail <= -1, N = (a, b, c) => fine ? a : far ? c : b, v3 = a => new THREE.Vector3(...a);
   /** A bar through control points [x, y, z, r1, r2]; r1 is measured towards ref, e above 2 squares it off. */
   const sweep = (c, hex, { seg = 10, n = 16, e = 2, ref = [0, 1, 0], cap = true } = {}) => {
     c = c.map(q); const cu = new THREE.CatmullRomCurve3(c.map(p => v3(p.slice(0, 3))), false, 'centripetal'), rows = [], F = v3(dir(ref)), m = c.length - 1;
@@ -68,12 +70,18 @@ export function tools(k, detail, R = .335) {
 
   /** Grips, brake levers and the bell. Each works along the grip of one side, s = 1 the left. */
   const side = s => { const Y = p => [p[0], p[1] * s, p[2]], a = Y(GRIP_IN), b = Y(GRIP_OUT), way = unit(add(b, a, -1)), ahead = unit(cross(way, [0, 0, 1]).map(v => v * s)); return { Y, a, b, way, ahead, at: (u, f = 0, h = 0) => add(add(add(a, way, u), ahead, f), [0, 0, 1], h), along: (prof, hex, n) => stand(lathe(prof, hex, n), a, way) }; };
-  const grip = s => { const { along } = side(s), p = [[0, 0], [.0168, .0002]], m = N(18, 6); for (let i = 0; i < m; i++) { const u = .006 + i * .132 / m, w = .132 / m, r = .0178 + .0012 * clamp((u - .11) / .03, 0, 1); p.push([r - .0009, u], [r + .0004, u + w * .3], [r + .0004, u + w * .7]); } return [along([...p, [.0170, .1385]], GRIP, N(20, 10)), along([[.017, .138], [.0196, .1385], [.0204, .1405], [.0204, .1525], [.0190, .1565], [.0152, .1582], [.0105, .1586], [.0100, .1575], [0, .1575]], SOFT, N(32, 10))]; };
-  /** A clamp under the bar, then a long flat blade in front of the fingers: { matte, metal, paint }, and lev(forwards, along, up) for what is fixed to it. */
+  const grip = s => { const { along } = side(s), p = [[0, 0], [.0168, .0002]], m = N(18, 6); for (let i = 0; i < m; i++) { const u = .006 + i * .132 / m, w = .132 / m, r = rubber(u); p.push([r - .0009, u], [r + .0004, u + w * .3], [r + .0004, u + w * .7]); } return [along([...p, [.0170, .1385]], GRIP, N(20, 10)), along([[.017, .138], [.0196, .1385], [.0204, .1405], [.0204, .1525], [.0190, .1565], [.0152, .1582], [.0105, .1586], [.0100, .1575], [0, .1575]], SOFT, N(32, 10))]; };
+  const brakes = {};
   const lever = (s, hex = BLK) => {
-    const { at, way, ahead } = side(s), piv = at(-.018, .026, -.004), lev = (f, w, h = 0) => add(add(add(piv, ahead, f), way, w), [0, 0, 1], h);
-    return { lev, matte: [sweep([[...at(-.030, .010), .0165, .011], [...at(-.020, .022, -.003), .0145, .010], [...lev(.010, .004), .0115, .008]], SOFT, { seg: N(20, 8), n: N(8, 2), e: 3, ref: [0, 0, 1] })], metal: [bar(lev(.006, .004, -.011), lev(.006, .004, .0095), .0042, SIL, N(14, 7))],
-      paint: [sweep([[...lev(.002, .002), .0062, .0120], [...lev(.018, .018), .0052, .0120], [...lev(.030, .060, -.002), .0042, .0105], [...lev(.031, .110, -.004), .0038, .0100], [...lev(.028, .143, -.005), .0040, .0095], [...lev(.0265, .152, -.005), .0032, .0065]], hex, { seg: N(14, 6), n: N(26, 7), e: 3.2, ref: [0, 0, 1] })] };
+    const { at, way, ahead } = side(s), piv = at(...PIVOT), lev = (f, w, h = 0) => add(add(add(piv, ahead, f), way, w), [0, 0, 1], h);
+    const blade = sweep(BLADE.map(([f, u, h, ry, rx]) => [...lev(f, u, h), ry, rx]), hex, { seg: N(14, 8), n: N(26, 12), e: 3.2, ref: [0, 0, 1] });
+    if (detail < 0) {
+      const p = q(lev(...HINGE));
+      blade.translate(-p[0], -p[1], -p[2]);
+      brakes[s > 0 ? 'leftBrake' : 'rightBrake'] = { at: inFork(k, p), rot: [-TILT, 0, 0], parent: 'fork', parts: { paint: [blade] } };
+    }
+    return { lev, matte: [sweep([[...at(-.030, .010), .0165, .011], [...at(-.020, .022, -.003), .0145, .010], [...lev(.010, .004), .0115, .008]], SOFT, { seg: N(20, 8), n: N(8, 2), e: 3, ref: [0, 0, 1] })], metal: [bar(lev(...HINGE, -.011), lev(...HINGE, .0095), .0042, SIL, N(14, 7))],
+      paint: detail < 0 ? [] : [blade] };
   };
   const bell = () => {
     const a = GRIP_IN, way = unit(add(GRIP_OUT, a, -1)), up = [.10, 0, .995], base = add(add(a, way, -.012), up, .019), put = (g, h = 0) => stand(g, add(base, up, h), up), n = N(44, 14), t = N(36, 0), o = { matte: [], paint: [], metal: [] };
@@ -120,7 +128,7 @@ export function tools(k, detail, R = .335) {
   const legs = (long, hex = 0x17181a) => { const L = []; for (const s of [-1, 1]) { const foot = [s * .115, -long + .012, .012]; L.push(rod([s * .022, 0, 0], foot, .0095, hex, .0085, N(12, 7, 3))); if (!far) L.push(rod(foot, [s * .13, -long + .009, .045], .0095, hex, .0085, N(10, 6, 3))); } if (!far) L.push(k.cyl(.013, .013, .085, hex, 10, 0, 0, 0, 0, 0, X)); return { matte: L }; };
   /** Chain, its two wheels and the arm on the right; y0 how far out it runs. */
   const chain = (y0 = .052) => { const at = [[-.044, .028], [.044, -.026]]; if (far) return { metal: at.map(([a, b]) => bar([BB[0], -y0, BB[1] + a], [0, -y0, R + b], .004, 0x55585a, 3)) }; return { metal: [...at.map(([a, b]) => pipe([[BB[0], -y0, BB[1] + a], [.215, -y0, (R + BB[1]) / 2 + (a + b) / 2 - .002], [0, -y0, R + b]], .0042, 0x55585a, N(20, 8), 4)), lathe([[.012, y0 - .006], [.028, y0 - .006], [.029, y0 + .004], [.012, y0 + .004]], 0x6d7072, N(26, 12), 0, R, BASE, 0, 0, -X)], matte: [bar([BB[0], -.050, BB[1]], [BB[0], .050, BB[1]], .040, BLK, N(32, 16))] }; };
-  return { far, fine, N, v3, sweep, bar, pipe, rbox, block, pea, stand, sheet, toFork, pol, guard, rod3, spin, hoop, tyre, ax, post, saddle, side, grip, lever, bell, cranks, arm, rounded, panel, label, spoke, cast, wire, motor, legs, chain };
+  return { far, fine, N, v3, sweep, bar, pipe, rbox, block, pea, stand, sheet, toFork, pol, guard, rod3, spin, hoop, tyre, ax, post, saddle, side, grip, lever, brakes, bell, cranks, arm, rounded, panel, label, spoke, cast, wire, motor, legs, chain };
 }
 
 /** Adds the lists of `more` to those of `into`, slot by slot. */
@@ -130,4 +138,13 @@ export const none = o => { for (const n in o) if (!o[n].length) delete o[n]; ret
 /** A place on the bike as the fork's own frame counts it. */
 export const inFork = (k, p) => new k.THREE.Vector3(...p).sub(new k.THREE.Vector3(...PIV)).applyAxisAngle(new k.THREE.Vector3(1, 0, 0), -TILT).toArray();
 /** Fork, wheels, crank and the stand on two legs, moved by { steer, roll, crank, ride }. Without `ride` the bike stands parked. */
-export const moves = (J, t, s) => { J.fork.rotation.y = -(s.steer || 0); J.front.rotation.x = J.rear.rotation.x = -(s.roll || 0); J.crank.rotation.x = -(s.crank || 0); if (J.stand) J.stand.rotation.x = -1.32 * (s.ride || 0); };
+export const moves = (J, t, s) => {
+  J.fork.rotation.y = -(s.steer || 0);
+  J.front.rotation.x = J.rear.rotation.x = -(s.roll || 0);
+  J.crank.rotation.x = -(s.crank || 0);
+  if (J.stand) J.stand.rotation.x = -1.32 * (s.ride || 0);
+  if (J.leftBrake) {
+    J.leftBrake.rotation.y = PULL * (s.brake || 0);
+    J.rightBrake.rotation.y = -J.leftBrake.rotation.y;
+  }
+};

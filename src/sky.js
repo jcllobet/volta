@@ -6,9 +6,8 @@ import { Town, Walls } from './light/town.js'; import { Kept, shadeless } from '
 import { Finish, LOOK } from './light/finish.js';
 import { Beams } from './light/beams.js'; import { Rain } from './light/rain.js'; import { Around } from './light/around.js'; import { picture, fetchSkies, meanOf, EVEN, STOPS } from './light/pictures.js'; import { H, LAND, landUniforms } from './land.js';
 import { above } from './sticky.js'; import { TIMES } from './light/hours.js';
-export { Finish };
-
-export { TIMES };
+import { onPasseig } from './passeig/frame.js';
+export { Finish, TIMES };
 
 const PHOTOS = ['morning', 'noon', 'golden', 'night', 'rain'], PAD = 16 / 4096, SOFT = 1.3, LATE = 800;
 const COLOURS = ['sun', 'zen', 'hor', 'glow'], RAD = Math.PI / 180;
@@ -29,7 +28,7 @@ const hanging = (T, wet) => ({ turn: T.az * RAD, eg: T.eg / (wet > .5 ? lerp(1, 
 
 export class Sky {
   constructor(renderer, scene, noise) {
-    shadeless(renderer); this.r = renderer; this.scene = scene; this.wet = 0; this.wetTo = 0; this.open = false;
+    shadeless(renderer); this.r = renderer; this.scene = scene; this.wet = 0; this.wetTo = 0; this.afterRain = false; this.avenue = 0; this.open = false;
     this.u = { lGlow: L.lGlow, zen: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, dir: { value: new THREE.Vector3(0, 1, 0) }, cov: { value: .5 }, grey: { value: 0 }, env: { value: 0 }, night: U.uNight, t: U.uTime, tN: { value: noise }, tP: { value: noise }, pic: { value: 0 }, turn: { value: 0 }, pg: { value: new THREE.Vector3(1, 1, 1) }, eg: { value: 1 }, gP: { value: EVEN }, gQ: { value: EVEN }, tQ: { value: noise }, turnQ: { value: 0 }, pgQ: { value: new THREE.Vector3(1, 1, 1) }, egQ: { value: 1 }, over: { value: 0 }, seen: { value: 1 }, haze: { value: new THREE.Color() }, stars: { value: 1 } /* the film may put them out: they are square, close up */ };
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(6000, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: this.u,
       vertexShader: 'varying vec3 d; void main() { d = position; vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; }',
@@ -74,7 +73,7 @@ export class Sky {
   shown(c) { this.town.shown(c); if (c.halo) c.halo.visible = U.uNight.value > .5; }
   /** The light of TIMES[key] with this much rain, at once. */
   set(key, wet = this.wetTo) {
-    U.uPavingWet.value = wet;
+    U.uPavingWet.value = this.surfaceWet(wet);
     this.aim(key, wet); this.way = null; this.done = this.goal; this.u.over.value = 0; this.put(this.goal.T, wet); this.town?.sun(this.dir); this.bend = this.due = null; if (this.kept) this.kept.stale = true;
     const p = this.pics.get(this.id); if (p?.isTexture) this.hang(p, 1); else { this.worn = this.id; this.turned(hanging(this.goal.T, wet)); this.u.pic.value = this.show = this.at = 0; this.tint(); this.light(); if (this.live) this.load(); }
   }
@@ -86,18 +85,36 @@ export class Sky {
     if (this.way || this.goal !== this.done || this.bend) return false; const T = this.now, to = { az, el }, d = this.stand(new THREE.Vector3(), to); if (!this.kept?.on || d.dot(this.kept.now[0].d) > .999999) { this.veer(az, el); this.town?.sun(this.dir); return true; } this.bend = { az: T.az, el: T.el, to }; this.kept.turn(d); this.town.drift(d); return true;
   }
   /** Turns the sun, its light and its photograph, but no shadows. */
-  veer(az, el) { for (const T of [this.now, this.done.T]) { T.az = az; T.el = el; } const d = this.stand(this.dir); this.u.dir.value.copy(d); this.u.turn.value = az * RAD; Object.assign(L.lSun.value, { x: d.x, y: d.y, z: d.z }); }
+  veer(az, el) { for (const T of [this.now, this.done.T]) { T.az = az; T.el = el; } if (this.avenue) this.streetLight(this.avenue); const d = this.stand(this.dir); this.u.dir.value.copy(d); this.u.turn.value = az * RAD; Object.assign(L.lSun.value, { x: d.x, y: d.y, z: d.z }); }
   /** A frame of the way to the next place of the sun. */
   drift() { const B = this.bend, k = this.kept.turned, s = smooth(k); if (!k) return; const go = ((B.to.az - B.az + 540) % 360) - 180; this.veer(k < 1 ? B.az + go * s : B.to.az, lerp(B.el, B.to.el, s)); if (this.town.ease(s)) this.bend = null; }
   /** Where the sun of the present light stands, as a direction. */
   stand(v, T = this.now) { const az = T.az * RAD, el = T.el * RAD; return v.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); }
   /** Everything but the photograph: T is a light as whole() or between() gives it, wet the rain from 0 to 1. */
   put(T, wet) {
-    this.now = T; this.wet = wet; const n = T.night, grey = clamp((wet - .3) / .4, 0, 1); U.uWet.value = wet; U.uNight.value = n; U.uDay.value = 1 - n; this.dir = this.stand(new THREE.Vector3()); this.u.dir.value.copy(this.dir); this.u.seen.value = T.seen;
+    this.now = T; this.wet = wet; const n = T.night; U.uWet.value = wet; U.uNight.value = n; U.uDay.value = 1 - n; this.dir = this.stand(new THREE.Vector3()); this.u.dir.value.copy(this.dir); this.u.seen.value = T.seen;
     this.u.zen.value.copy(washed(T.zen, wet)).lerp(washed(T.hor, wet), wet * .55).multiplyScalar(lerp(1, .72, wet)); this.u.hor.value.copy(horizonOf(T, wet)); this.u.glow.value.set(T.glow); this.u.sunC.value.set(T.sun); this.u.cov.value = T.cloud; this.u.grey.value = wet;
-    this.sun.color.set(T.sun); this.sun.intensity = T.si * lerp(1, .03, wet); this.hemi.color.copy(this.u.zen.value).lerp(this.u.hor.value, .5); this.hemi.color.lerp(new THREE.Color(1, 1, 1).multiplyScalar(.7), T.pale); this.hemi.intensity = T.hemi; this.scene.fog.color.copy(this.u.hor.value).lerp(this.u.zen.value, .12); this.fog = lerp(T.fog, .0004, wet); this.scene.fog.density = this.fog; this.exposure = T.exp * lerp(1, 1.6, wet * (1 - n)); this.scene.environmentIntensity = T.amb * lerp(1, 1.32, wet);
-    this.u.haze.value.copy(this.scene.fog.color); const dry = 1 - wet * .92, gl = L.lGlow.value, sc = this.sun.color, si = this.sun.intensity; L.lSun.value.set(this.dir.x, this.dir.y, this.dir.z, n > .5 ? 0 : si); L.lSunC.value.set(sc.r, sc.g, sc.b).multiplyScalar(si); gl.set(this.u.glow.value.r, this.u.glow.value.g, this.u.glow.value.b, 0).multiplyScalar(T.seen * dry * lerp(.75, .1, n)); this.distance(n, wet); L.lAir.value.set(420, n, wet, 0); /* the haze over the sea and the plain is some hundred metres deep: the tops of the hills stand out of it a little */ L.lSh.value.z = n > .3 ? 8 : 0; Object.assign(LOOK, T.look); LOOK.sat *= lerp(1, .92, grey); LOOK.warm *= lerp(1, .4, grey); LOOK.bloom *= lerp(1, 1.25, grey); this.tint();
+    this.sun.color.set(T.sun); this.sun.intensity = T.si * lerp(1, .03, wet); this.hemi.color.copy(this.u.zen.value).lerp(this.u.hor.value, .5); this.hemi.color.lerp(new THREE.Color(1, 1, 1).multiplyScalar(.7), T.pale); this.scene.fog.color.copy(this.u.hor.value).lerp(this.u.zen.value, .12); this.fog = lerp(T.fog, .0004, wet); this.scene.fog.density = this.fog; this.exposure = T.exp * lerp(1, 1.6, wet * (1 - n)); this.streetLight(this.avenue);
+    this.u.haze.value.copy(this.scene.fog.color); const dry = 1 - wet * .92, gl = L.lGlow.value, sc = this.sun.color, si = this.sun.intensity; L.lSun.value.set(this.dir.x, this.dir.y, this.dir.z, n > .5 ? 0 : si); L.lSunC.value.set(sc.r, sc.g, sc.b).multiplyScalar(si); gl.set(this.u.glow.value.r, this.u.glow.value.g, this.u.glow.value.b, 0).multiplyScalar(T.seen * dry * lerp(.75, .1, n)); this.distance(n, wet); L.lAir.value.set(420, n, wet, 0); /* the haze over the sea and the plain is some hundred metres deep: the tops of the hills stand out of it a little */ L.lSh.value.z = n > .3 ? 8 : 0; this.tint();
     this.rain.intensity = wet; for (const h of this.halo || []) h.visible = n > .5;
+  }
+  /** Blends the street exposure and fill light from the current sky, not the previous frame. Zero restores the city settings. */
+  streetLight(avenue) {
+    this.avenue = avenue;
+    const T = this.now, grey = clamp((this.wet - .3) / .4, 0, 1);
+    const clear = avenue * (1 - this.wet) * (1 - T.night);
+    const low = clear * clamp((45 - T.el) / 25, 0, 1);
+    const fill = 1 - .41 * clear - .33 * low;
+    this.hemi.intensity = T.hemi * fill;
+    this.scene.environmentIntensity = T.amb * lerp(1, 1.32, this.wet) * fill;
+    Object.assign(LOOK, T.look);
+    LOOK.key *= 1 - .19 * avenue - .22 * clear - .24 * low;
+    LOOK.open *= 1 - .38 * clear - .51 * low;
+    LOOK.con += .08 * avenue + .07 * low;
+    LOOK.air *= 1 + .26 * low;
+    LOOK.sat *= lerp(1, .92, grey) * (1 - .12 * avenue - .06 * low);
+    LOOK.warm *= lerp(1, .4, grey);
+    LOOK.bloom *= lerp(1, 1.25, grey);
   }
   /** Sets the air in front of distant buildings: the horizon's colour turned towards the blue overhead and kept as bright as the horizon. Weaker at night, so that lit windows carry, and in rain, whose own haze is thick. */
   distance(night, wet) {
@@ -130,10 +147,11 @@ export class Sky {
     const G = this.goal, u = this.u, from = { T: this.now, wet: this.wet }, id = this.worn, h = hanging(G.T, G.wet), old = { tex: u.tP.value, turn: u.turn.value, pg: u.pg.value.clone(), eg: u.eg.value }; if (t) this.mean[G.id] ??= t.userData?.mean ?? meanOf(t.image);
     this.wear('P', t || old.tex); this.worn = t ? G.id : id; this.turned(h); this.put(G.T, G.wet); this.light(false); this.wear('P', old.tex); this.worn = id; this.turned(old); this.wear('Q', t || old.tex); this.turned(h, 'Q'); this.way = { from, goal: t ? G : { ...G, id, bare: true }, t: 0, k: 0, want: G, shade: false, leap: false }; this.put(from.T, from.wet); if (!this.kept) return; this.bend = null; const [az, el] = G.sun; if (apart(from.T, { az, el })) { this.way.leap = true; this.due = null; this.kept.turn(this.stand(new THREE.Vector3(), { az, el }), true); } else { this.due = G.sun; G.T.az = from.T.az; G.T.el = from.T.el; }
   }
+  surfaceWet(rain) { return this.afterRain ? Math.max(.45, rain) : rain; }
   /** A frame of the change. A newer wish waits until this one is through, which then hurries. A sun that has only moved on a little keeps its place until all the rest is done. The shade of the town is worked out beside it and changes at once, just when the sun is out. */
   step(dt) {
     const paving = U.uPavingWet;
-    paving.value += clamp(this.wet - paving.value, -dt / 18, dt / 7);
+    paving.value += clamp(this.surfaceWet(this.wet) - paving.value, -dt / 18, dt / 7);
     if (!this.way) { if (this.goal === this.done || this.show > 0 && this.show < 1) return; const t = this.pics.get(this.goal.id), ready = t?.isTexture; if (!ready && !(performance.now() - this.asking > LATE)) return; if (!this.show) { if (ready) { this.done = this.goal; this.put(this.goal.T, this.goal.wet); this.town?.sun(this.dir); this.hang(t, 0); } return; } return this.start(ready ? t : null); }
     const W = this.way, u = this.u; W.t = Math.min(1, W.t + dt / SOFT * (W.want === this.goal ? 1 : 2.5)); if (W.leap && W.t >= .5) { if (this.kept.ready) { this.kept.swap(false); W.leap = false; } else W.t = .499; } const k = smooth(W.t); if (!W.shade && W.t > .16) { W.shade = true; if (!this.due) this.town?.sun(this.stand(new THREE.Vector3(), W.goal.T)); } if (W.shade) this.town?.hurry((W.t - .16) / .34); u.over.value = k; this.put(between(W.from.T, W.goal.T, k), lerp(W.from.wet, W.goal.wet, k)); this.around.blend(W.t === 1 ? 1 : (k - W.k) / (1 - W.k)); W.k = k; if (W.t < 1) return;
     this.wear('P', u.tQ.value); this.turned({ turn: u.turnQ.value, pg: u.pgQ.value, eg: u.egQ.value }); u.over.value = 0; this.way = null; this.done = W.goal; this.worn = W.goal.id; if (W.goal.bare) this.asking = Infinity; this.spare(); this.tint();
@@ -152,6 +170,8 @@ export class Sky {
     const want = clamp(high * 6.2, 82, 900); if (Math.abs(want - this.half) > this.half * .07 || want === 82 || want === 900) this.setReach(want); const h = this.half, a = h * .62 * (1 - clamp((high - 9) / 20, 0, 1)), tx = at.x + fx * a, tz = at.z + fz * a, s = h * 2 / (this.res || 4096), d = this.dir; const r = new THREE.Vector3(0, 1, 0).cross(d).normalize(), u = new THREE.Vector3().crossVectors(d, r); const c = new THREE.Vector3(tx, H(tx, tz), tz), cr = Math.round(c.dot(r) / s) * s, cu = Math.round(c.dot(u) / s) * s, cd = c.dot(d); c.copy(r).multiplyScalar(cr).addScaledVector(u, cu).addScaledVector(d, cd);
     this.sun.target.position.copy(c); this.sun.position.copy(c).addScaledVector(d, h > 300 ? 800 : 420); const cam = this.sun.shadow.camera; const f = h > 300 ? 1900 : 900; if (cam.far !== f) { cam.far = f; cam.updateProjectionMatrix(); } if (high < 145) this.sun.shadow.autoUpdate = true; /* the horizon stops the shadow map high up, and starts it again only if a frame falls between 20 and 60 m: after a jump to the street all sun shadows stayed those of the air */
     this.sun.shadow.normalBias = .035 * (h / 82) ** 1.52; this.town?.tick(); this.beams.update(this.cars, at.x, at.z, U.uNight.value > .5 && !above('beams', high, 90)); const q = this.res || 4096; if (this.kept) this.kept.follow(at, { x: fx, z: fz }, high, d, q); else if (high < 200) this.far?.update(at.x + fx * 200, at.z + fz * 200, d); L.lSh.value.x = .5 / h; L.lSh.value.y = 1 / (f - 1); L.lQ.value.set(q > 3500 ? 3 : 1, this.far ? 1 : 0, q > 2500 ? 1 : 0, 1);
+    const avenue = this.kept && high < 20 ? onPasseig(at.x, at.z) * clamp((20 - high) / 12, 0, 1) : 0;
+    if (avenue !== this.avenue) this.streetLight(avenue);
     this.scene.fog.density = this.fog;
   }
 }

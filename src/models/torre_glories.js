@@ -16,8 +16,15 @@ let skinMat;
 function lit(k) {                                                                     // the wash of LEDs after dark
   if (skinMat) return skinMat; const base = k.materials().paint, m = skinMat = base.clone(), was = base.onBeforeCompile; m.roughness = .3;
   m.onBeforeCompile = (s, r) => { was?.call(base, s, r); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-if (uNight > .01) { float y = kP.y + sin(kP.x * .21 + kP.z * .17) * 9.; vec3 L = mix(vec3(1., .035, .11), vec3(.03, .10, 1.), smoothstep(14., 58., y)); totalEmissiveRadiance += L * (.16 + dot(diffuseColor.rgb, vec3(.55))) * .85 * uNight; }`); };
-  m.customProgramCacheKey = () => 'torre-glories'; m.name = 'torre-glories'; return m;
+if (uNight > .01) {
+  float height = kP.y + sin(kP.x * .21 + kP.z * .17) * 9.;
+  vec3 leds = mix(vec3(1., .022, .067), vec3(.001, .069, 1.84), smoothstep(18., 49., height));
+  float row = (kP.y - 5.2) / 3.95;
+  float shade = (1. - smoothstep(.16, .6, fwidth(row))) * cos(6.283185 * row);
+  float sky = .32 + dot(diffuseColor.rgb, vec3(.36)) - .067 * shade;
+  totalEmissiveRadiance += leds * sky * uNight;
+}`); };
+  m.customProgramCacheKey = () => 'torre-glories-leds'; m.name = 'torre-glories'; return m;
 }
 
 export function build(k, detail) {

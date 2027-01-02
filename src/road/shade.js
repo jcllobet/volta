@@ -4,9 +4,11 @@ import * as THREE from 'three';
 import { R, SN, SM, WN, WM, REACH, REACH_GRACIA, KR, FIELD, PANOT_TONE } from './map.js';
 import { STONE } from './kerb.js';
 import { HASH, LAYER, PANOT, TILE } from './stone.js';
+import { PARALLAX_RAY, parallaxGLSL } from './parallax.js';
 import { lies } from '../land.js';
 import { GAUDI, GAUDI_RELIEF } from './panot-gaudi.js';
 import { BLOCK_DETAIL, BLOCK_HEAD, BLOCK_LATTICE } from '../passeig/paving.js';
+import { PASSEIG } from '../passeig/frame.js';
 
 /** On film the mirror goes on past the edge of the picture: there it takes what lies at the edge, instead of turning dark. */
 const FILM = typeof location !== 'undefined' && /[?&]film/.test(location.search);
@@ -47,7 +49,7 @@ export function patch(m, key, { head = '', vary = '', vhead = '', vert = '', col
   m.customProgramCacheKey = () => 'road:' + key; return m;
 }
 /** Rain on a flat surface: colour goes dark, the relief drowns, and pools appear. `soak` is how much a dry stone darkens. */
-const WETTEN = (soak, film, low, wet = 'uWet') => `{
+const WETTEN = (soak, film, low, wet = 'max(uWet, uPavingWet)') => `{
   vec2 poolDx = dFdx(vP.xz), poolDy = dFdy(vP.xz);
   if (${wet} > .01) {
     float water = ${wet}, pl = water * pool(vP.xz, kd, ${low}, poolDx, poolDy);
@@ -62,6 +64,10 @@ const WETTEN = (soak, film, low, wet = 'uWet') => `{
   }
 }`;
 
+const STONE_HIT = PARALLAX_RAY + parallaxGLSL('stoneHit', 'textureGrad(tStone, vec3(p, layer), dx, dy).a * .025');
+const JOINT_HIT = parallaxGLSL('jointHit', '.006 * smoothstep(layer * .65, layer + .010, min(abs(p.x), abs(p.y)))');
+const GAUDI_HIT = parallaxGLSL('gaudiHit', '(textureGrad(tGaudi, p, dx, dy).b * 255. - 40.) * (.0024 / 215.)');
+
 const ROAD = `
   vec2 w = vP.xz, gx = dFdx(w), gy = dFdy(w); Street st = street(w); if (st.hw < .05) { st.on = 0.; st.hw = 4.; st.q = w; st.road = 0.; st.dir = vec2(1., 0.); } vec4 wr = wear(w); float kd = wr.x, far = length(vP - landEye); vec2 q = st.q, qx = turn(gx, st.dir), qy = turn(gy, st.dir); float ps = abs(qx.x) + abs(qy.x) + 1e-4, pl = abs(qx.y) + abs(qy.y) + 1e-4;
   vec4 n1 = texture2D(tN, w / 61.), n2 = texture2D(tN, w / 13.), n3 = texture2D(tN, w / 2.3); float s = q.x, lat = q.y, hw = st.hw, id = floor(st.tone * 32.), on = st.on;
@@ -69,19 +75,42 @@ const ROAD = `
   float run = 55. + 70. * hs1(id, 2.), sec = floor((s + id * 7.3) / run), age = mix(st.tone, hs1(sec, id + 5.), .6), es = abs(fract((s + id * 7.3) / run + .5) - .5) * run;
   float lw = st.one > .5 ? 2. * hw / max(1., floor(hw / 1.65)) : hw / max(1., floor(hw / 3.3)), lx = (fract((lat + (st.one > .5 ? hw : 0.)) / lw) - .5) * lw, trk = smoothstep(.42, .08, abs(abs(lx) - .76 - (n2.r - .5) * .3)) * smoothstep(.5, 1.2, kd) * on, mid = smoothstep(.62, .05, abs(lx + (n2.b - .5) * .1)) * smoothstep(.6, 1.4, kd) * on;
   vec4 dt = textureGrad(tStone, vec3(w / ${f(TILE[LAYER.dirt])}, ${LAYER.dirt}.), gx / ${f(TILE[LAYER.dirt])}, gy / ${f(TILE[LAYER.dirt])}); float bump = .95, sealed = 0.; vec3 c; vec2 nn;
+  vec2 roadRay = parallaxRay(landEye - vP, gx, gy, uFine, max(uWet, uPavingWet), min(st.seam, kd));
   if (st.road > 1.5 && on > .5) { // old town: granite from wall to wall, courses across the street, and a line of long stones down the middle that takes the water
     float ch = .21 - abs(lat), gr = abs(fract(s / 14.3 + st.tone * 7.) - .5) * 14.3; bool mid0 = ch > 0.; Flag f; vec2 ux, uy, tx, ty; vec2 cr = vec2(-st.dir.y, st.dir.x);
-    if (mid0) { float x = s / .82, i = floor(x); f.id = vec2(i, 907. + id); f.o = vec2((x - i) * .82, lat + .21); f.len = .82; f.e = min(min(f.o.x, .82 - f.o.x), ch); ux = qx; uy = qy; tx = st.dir; ty = cr; } else { f = flag(vec2(lat, s), 4.); f.e = min(f.e, -ch); ux = qx.yx; uy = qy.yx; tx = cr; ty = st.dir; }
-    float h = hs(f.id + 91.), h2 = hs(f.id + 177.), h3 = hs(f.id + 263.), px = max(ps, pl); vec2 fl = vec2(h < .5 ? 1. : -1., h2 < .5 ? 1. : -1.), u = (f.o * fl + vec2(h3, h) * 7.) / 2.4; vec4 a = textureGrad(tStone, vec3(u, ${LAYER.plank}.), ux * fl / 2.4, uy * fl / 2.4), b = textureGrad(tStoneN, vec3(u, ${LAYER.plank}.), ux * fl / 2.4, uy * fl / 2.4);
+    if (mid0) { float x = s / .82, i = floor(x); f.id = vec2(i, 907. + id); f.o = vec2((x - i) * .82, lat + .21); f.len = .82; f.height = .42; f.e = min(min(f.o.x, .82 - f.o.x), ch); ux = qx; uy = qy; tx = st.dir; ty = cr; } else { f = flag(vec2(lat, s), 4.); f.e = min(f.e, -ch); ux = qx.yx; uy = qy.yx; tx = cr; ty = st.dir; }
+    float h = hs(f.id + 91.), h2 = hs(f.id + 177.), h3 = hs(f.id + 263.), px = max(ps, pl); vec2 fl = vec2(h < .5 ? 1. : -1., h2 < .5 ? 1. : -1.), u = (f.o * fl + vec2(h3, h) * 7.) / 2.4;
+    ux *= fl / 2.4; uy *= fl / 2.4;
+    vec2 ray = vec2(dot(roadRay, tx), dot(roadRay, ty)) * fl / 2.4;
+    u = stoneHit(u, ray * smoothstep(.004, .018, f.e), ux, uy, ${LAYER.plank}., vec2(0., .0018));
+    vec4 a = textureGrad(tStone, vec3(u, ${LAYER.plank}.), ux, uy), b = textureGrad(tStoneN, vec3(u, ${LAYER.plank}.), ux, uy);
     vec3 tone = mix(shade1(f.id, 4.), vec3(1.), smoothstep(.10, .5, px) * .85); c = a.rgb * tone * (mid0 ? .66 : .74 + .20 * hs1(id, 3.)) * (1. + .45 * (n1.r - .5) + .5 * (n2.r - .5)); vec2 t2 = (b.xy * 2. - 1.) * fl * .8 + (vec2(h, h2) - .5) * .014; if (!mid0) t2 += vec2(0., f.o.y < .02 ? -.3 : 0.) * smoothstep(.016, .004, f.e) * smoothstep(.02, .005, px);
     float chip = smoothstep(.60, .74, n3.g * .5 + n3.a * .5) * .012, vis = min(1., .0075 / px), jt = smoothstep(.0034 + px * .55, .0034 - px * .35, f.e - chip) * vis; c *= 1. - .22 * smoothstep(.05, .0, f.e) * n3.g; c = mix(c, vec3(.052, .046, .038) * (.6 + .8 * n3.b), jt);
     float worn = smoothstep(hw * 1.05, hw * .35, abs(lat)) * smoothstep(.25, .6, n2.g + .2); gRough = mix(b.z, .40, worn * .75) + .3 * jt; nn = tx * t2.x + ty * t2.y; nn *= 1. - .45 * worn; if (mid0) nn -= cr * (lat / .21) * .10; bump = 1.;
     if (mid0 && gr < .30) { vec2 g = vec2(abs(gr - .15), abs(lat)); float bar = smoothstep(.25, .6, abs(fract(s / .045) - .5) * 2.), rim = step(.17, abs(lat)) + step(.275, gr); c = mix(vec3(.004), vec3(.050, .047, .043), max(bar, min(1., rim))); gRough = .55; nn = vec2(0.); } // an iron grating
     c *= 1. - .25 * smoothstep(hw - .5, hw, abs(lat)) * n3.r; }
-  else if (st.road > .5 && on > .5) { vec2 u = q.yx / ${f(TILE[LAYER.sett])}; vec2 ux = qx.yx / ${f(TILE[LAYER.sett])}, uy = qy.yx / ${f(TILE[LAYER.sett])}; vec4 a = textureGrad(tStone, vec3(u, ${LAYER.sett}.), ux, uy), b = textureGrad(tStoneN, vec3(u, ${LAYER.sett}.), ux, uy); c = mix(a.rgb, vec3(dot(a.rgb, vec3(.33))) * vec3(1.03, 1., .95), .55) * (1.12 + .6 * (n1.r - .5) + .45 * (n2.r - .5)); nn = b.xy * 2. - 1.; nn = st.dir * nn.y + vec2(-st.dir.y, st.dir.x) * nn.x; gRough = b.z * .5 + .42 - .08 * trk; c *= 1. - .12 * mid; bump = 1.; }
+  else if (st.road > .5 && on > .5) {
+    const float T = ${f(TILE[LAYER.sett])};
+    vec2 ux = qx.yx / T, uy = qy.yx / T;
+    vec2 u = stoneHit(q.yx / T, turn(roadRay, st.dir).yx / T, ux, uy, ${LAYER.sett}., vec2(0., .025));
+    vec4 a = textureGrad(tStone, vec3(u, ${LAYER.sett}.), ux, uy), b = textureGrad(tStoneN, vec3(u, ${LAYER.sett}.), ux, uy); c = mix(a.rgb, vec3(dot(a.rgb, vec3(.33))) * vec3(1.03, 1., .95), .55) * (1.12 + .6 * (n1.r - .5) + .45 * (n2.r - .5)); nn = b.xy * 2. - 1.; nn = st.dir * nn.y + vec2(-st.dir.y, st.dir.x) * nn.x; gRough = b.z * .5 + .42 - .08 * trk; c *= 1. - .12 * mid; bump = 1.; }
   else {
     // two mixes, a stretch of each: a coarse one, and more often a smooth dark one. Two copies at an angle hide the repeat
-    float L = hs1(sec, id + 5.7) < .22 ? ${LAYER.mastic}. : ${LAYER.smooth}.; const float T = ${f(TILE[LAYER.mastic])}; const mat2 M = mat2(.819, .574, -.574, .819); float mx = uFine > .5 ? smoothstep(.45, .55, n2.r) : step(.5, n2.r); vec4 a = vec4(0.), a2 = a, b1 = vec4(.5, .5, .9, 1.), b2 = b1; if (mx < .99) { a = textureGrad(tStone, vec3(w / T, L), gx / T, gy / T); b1 = textureGrad(tStoneN, vec3(w / T, L), gx / T, gy / T); } if (mx > .01) { a2 = textureGrad(tStone, vec3(M * w / T / 1.13, L), M * gx / T / 1.13, M * gy / T / 1.13); b2 = textureGrad(tStoneN, vec3(M * w / T / 1.13, L), M * gx / T / 1.13, M * gy / T / 1.13); } c = mix(a.rgb, a2.rgb, mx); vec2 m2 = b2.xy * 2. - 1.; nn = mix(b1.xy * 2. - 1., vec2(M[0][0] * m2.x + M[0][1] * m2.y, M[1][0] * m2.x + M[1][1] * m2.y), mx); gRough = mix(b1.z, b2.z, mx);
+    float L = hs1(sec, id + 5.7) < .22 ? ${LAYER.mastic}. : ${LAYER.smooth}.; const float T = ${f(TILE[LAYER.mastic])}; const mat2 M = mat2(.819, .574, -.574, .819); float mx = uFine > .5 ? smoothstep(.45, .55, n2.r) : step(.5, n2.r); vec4 a = vec4(0.), a2 = a, b1 = vec4(.5, .5, .9, 1.), b2 = b1;
+    vec2 bounds = vec2(0., L > 7.5 ? .0012 : .0017);
+    roadRay *= smoothstep(.005, .020, es);
+    if (mx < .99) {
+      vec2 u = stoneHit(fract(w / T), roadRay / T, gx / T, gy / T, L, bounds);
+      a = textureGrad(tStone, vec3(u, L), gx / T, gy / T);
+      b1 = textureGrad(tStoneN, vec3(u, L), gx / T, gy / T);
+    }
+    if (mx > .01) {
+      vec2 ux = M * gx / T / 1.13, uy = M * gy / T / 1.13;
+      vec2 u = stoneHit(fract(M * w / T / 1.13), M * roadRay / T / 1.13, ux, uy, L, bounds);
+      a2 = textureGrad(tStone, vec3(u, L), ux, uy);
+      b2 = textureGrad(tStoneN, vec3(u, L), ux, uy);
+    }
+    c = mix(a.rgb, a2.rgb, mx); vec2 m2 = b2.xy * 2. - 1.; nn = mix(b1.xy * 2. - 1., vec2(M[0][0] * m2.x + M[0][1] * m2.y, M[1][0] * m2.x + M[1][1] * m2.y), mx); gRough = mix(b1.z, b2.z, mx);
     vec3 tone = mix(vec3(.70, .705, .715), vec3(1.16, 1.135, 1.085), smoothstep(.1, .95, age)); c = (L > 7.5 ? mix(vec3(.066), c, .55) : mix(vec3(.060), max(vec3(.012), c), .60)) * tone * mix(.94, 1.24, smoothstep(.32, .68, n1.r)) * mix(.92, 1.13, smoothstep(.32, .68, n2.r)); c = mix(c, vec3(dot(c, vec3(.3, .59, .11))) * vec3(1.02, 1., .96), .35); gRough += .06 * (age - .5) - .05; bump = mix(.6, .95, age);
     // trenches dug for pipes and cables, filled again and sealed round the edge
     for (int k = 0; k < 3; k++) { float cl = k == 0 ? 19. : k == 1 ? 43. : 71., fk = float(k), ci = floor(s / cl + fk * .37), r = hs1(ci, id + fk * 31.); if (r > (k == 0 ? .46 : k == 1 ? .55 : .6)) continue; float r2 = hs1(ci + 90., id + fk), r3 = hs1(ci + 190., id + fk), r4 = hs1(ci + 290., id + fk), r5 = hs1(ci + 390., id + fk); vec2 h = vec2(mix(1., cl * .42, r3 * r3), mix(.28, .72, r4)), o = vec2((ci + .5 - fk * .37) * cl + (r2 - .5) * (cl - 2. * h.x), mix(-hw + .75, hw - .75, r5)); if (r4 > .8) { h = vec2(mix(.3, .55, r3), hw + .2); o.y = 0.; } else if (r4 < .14) { h = vec2(mix(.4, .7, r3), mix(.4, .8, r2)); } if (k == 2) { h = vec2(mix(3., 13., r3), lw * .5); o.y = (floor(r5 * floor(2. * hw / lw + .5)) + .5) * lw - hw; } // now and then a whole lane is relaid
@@ -98,17 +127,21 @@ const ROAD = `
   float oil = mid * (.30 + .9 * smoothstep(.42, .7, n2.r)) + .5 * wr.z * mid; c *= 1. - .46 * min(1.2, oil) - .45 * dt.b * mid * smoothstep(40., 10., far); gRough -= .1 * min(1., oil) + .25 * dt.b * mid; c = mix(c, c * 1.28 + .012, wr.z * .55 * (1. - mid) * n3.r * 1.6);
   // the gutter: a dark damp line, then a pale drift of dust and grit
   float gd = kd + (n3.r - .5) * .30, gut = smoothstep(.36, .04, gd), dust = smoothstep(1.5, .4, gd) * (1. - gut); c = mix(c, vec3(.105, .095, .078) * (.6 + .9 * n3.r), dust * .30); c = mix(c, vec3(.036, .031, .023) * (.7 + n3.r), gut * (.55 + .35 * wr.y)); c = mix(c, vec3(.16, .125, .075) * (.5 + n2.b), dt.a * smoothstep(.9, .1, gd) * .75 * smoothstep(26., 8., far)); gRough = mix(gRough, .95, gut * .6);
-  float damp = wr.w * smoothstep(.35, .7, wr.w + n3.r * .5) * (1. - uWet); c *= 1. - .42 * damp; gRough = mix(gRough, .55, damp * .8); c *= 1. - .25 * wr.y * smoothstep(.45, .7, n2.r);
+  float avenue = onPasseig(w) * on * (1. - step(.5, st.road));
+  float polish = clamp(.45 + .38 * trk + .42 * (n2.g - .5) + .25 * (n3.r - .5), 0., 1.);
+  gRough = mix(gRough, max(.42, gRough - .19 * polish), avenue * (1. - sealed));
+  float waterDepth = max(uWet, uPavingWet * clamp(.62 + .33 * polish + .21 * (n3.b - .5) + .2 * gut, .42, 1.));
+  float damp = wr.w * smoothstep(.35, .7, wr.w + n3.r * .5) * (1. - waterDepth); c *= 1. - .42 * damp; gRough = mix(gRough, .55, damp * .8); c *= 1. - .25 * wr.y * smoothstep(.45, .7, n2.r);
   diffuseColor.rgb = c; float camber = on * lat / hw * (st.road > 1.5 ? -.024 : .028); vec2 cv = vec2(-st.dir.y, st.dir.x) * camber; gN = normalize(vec3(nn.x * bump + cv.x, 1., nn.y * bump + cv.y)); gShut = .35 + .65 * on;
-  ${WETTEN('.50', '.25', '.035 * trk - .05 * (1. - abs(lat) / hw) * on * (st.road > 1.5 ? -1. : 1.) + .10 * wr.w')}`;
+  ${WETTEN('.50', '.25', '.035 * trk - .05 * (1. - abs(lat) / hw) * on * (st.road > 1.5 ? -1. : 1.) + .10 * wr.w', 'waterDepth')}`;
 
 /** Slabs, laid one by one: courses run away from the kerb, each cut into stones of its own lengths. No picture repeats, because every stone takes its own piece of the bare rock and its own shade. */
-const FLAGS = `struct Flag { float e, len; vec2 id, o; }; // metres to the nearest joint, length, which stone, place inside it
+const FLAGS = `struct Flag { float e, len, height; vec2 id, o; }; // metres to the nearest joint, length, which stone, place inside it
   Flag flag(vec2 p, float k) { float per = k < .5 ? 3.75 : k < 1.5 ? .6 : 2.25, n = floor(p.y / per), y = p.y - n * per, r = 0., y0 = 0., h = per, bl = .9, jag = 0., off = 0.;
     if (k < .5) { if (hs1(n, 61.) < .5) y = per - y; if (y < .6) { h = .6; } else if (y < 1.05) { r = 1.; y0 = .6; h = .45; } else if (y < 1.8) { r = 2.; y0 = 1.05; h = .75; } else if (y < 2.4) { r = 3.; y0 = 1.8; h = .6; } else if (y < 3.3) { r = 4.; y0 = 2.4; h = .9; } else { r = 5.; y0 = 3.3; h = .45; } r += n * 6.; bl = .68 + .42 * hs1(r, 5.); jag = .62; off = hs1(r, 7.); }
     else if (k < 1.5) { r = n; off = mod(n, 2.) * .5; } else { if (y < .3) { h = .3; } else if (y < .75) { r = 1.; y0 = .3; h = .45; } else if (y < 1.35) { r = 2.; y0 = .75; h = .6; } else if (y < 1.65) { r = 3.; y0 = 1.35; h = .3; } else { r = 4.; y0 = 1.65; h = .6; } r += n * 5.; off = floor(hs1(r, 3.) * 6.) / 6.; }
     float x = p.x / bl + off, i = floor(x), a = x - i, j0 = (hs1(i, r + 40.) - .5) * jag, j1 = (hs1(i + 1., r + 40.) - .5) * jag; if (a < j0) { i -= 1.; a += 1.; j1 = j0; j0 = (hs1(i, r + 40.) - .5) * jag; } else if (a > 1. + j1) { i += 1.; a -= 1.; j0 = j1; j1 = (hs1(i + 1., r + 40.) - .5) * jag; }
-    Flag f; f.id = vec2(i, r); f.o = vec2((a - j0) * bl, y - y0); f.len = (1. + j1 - j0) * bl; f.e = min(min(f.o.x, f.len - f.o.x), min(f.o.y, h - f.o.y)); return f; }
+    Flag f; f.id = vec2(i, r); f.o = vec2((a - j0) * bl, y - y0); f.len = (1. + j1 - j0) * bl; f.height = h; f.e = min(min(f.o.x, f.len - f.o.x), min(f.o.y, h - f.o.y)); return f; }
   // the shade of one stone: most are near the average, a few were bought in another year
   vec3 shade1(vec2 id, float k) { float a = hs(id + 300.), b = hs(id + 411.), c = hs(id + 523.); float v = k < .5 ? .80 + .40 * a : .89 + .22 * a; if (c > .94) v *= 1.24; else if (c < .07) v *= .70; vec3 t = k < .5 ? mix(mix(vec3(1.06, 1., .92), vec3(1.02, 1., .96), smoothstep(.1, .5, b)), vec3(.98, 1., 1.), smoothstep(.6, .97, b)) : mix(vec3(1.07, 1., .92), vec3(1.01, 1., .98), b); return t * v; }
   float panotRow(float tone, vec2 centre, float variant) {
@@ -143,6 +176,8 @@ const PAVING = `
   bool tar = k > 2.5 && k < 3.5, flags = k < .5 || k > 3.5 && k < 4.5 || k > 6.5, panot = k > .5 && k < 1.5, renewed = false; float fk = k < .5 ? 0. : k > 6.5 ? 1. : 4., tn = floor(st.tone * 32.); vec2 tilt = vec2(0.); float dip = 0., relief = 0.;
   // where a pipe was dug up: panot comes back new and pale, often in another pattern; between slabs there is sometimes a strip of plain cement
   if ((flags || panot) && st.on > .5) { float ci = floor(q.y / 19.), idn = tn + side * 90.; for (int i = 0; i < 2; i++) { float fi = float(i), r = hs1(ci + fi * 300., idn), r2 = hs1(ci + 90., idn + fi), r3 = hs1(ci + 190., idn + fi); if (r < (panot ? .42 : .10)) { vec2 h = r2 < .5 ? vec2(.2 + .2 * floor(r3 * 3.), .6 + 5.4 * r3 * r3) : vec2(.4 + 1.8 * r3, .3 + .2 * r2), m = vec2(field ? (r3 - .5) * 16. : .5 + 2.6 * r2, (ci + .2 + .6 * r3) * 19.); if (panot) { h = floor(h / .2 + .5) * .2; m = floor(m / .2 + .5) * .2; } vec2 d = abs(q - m) - h; float e = max(d.x, d.y) + (panot ? 0. : (n3.r - .5) * .03); if (e < 0.) { if (panot) { renewed = true; if (r3 > .6 && tn != ${PANOT_TONE.diagonal}.) tn = mod(tn + 11. + floor(r * 40.), ${PANOT_TONE.nine}.); } else { tar = true; k = 3.; } } if (!panot) st.seam = min(st.seam, abs(e) + .001); } } }
+  vec2 pavingRay = parallaxRay(landEye - vP, gx, gy, uFine, max(uWet, uPavingWet), min(st.seam, kd));
+  vec2 tileRay = vec2(dot(pavingRay, ax), dot(pavingRay, ay));
   if (tar) { c = texture2D(tAsp, w / 2.6).rgb; c = vec3(dot(c, vec3(.33))) * vec3(1.02, 1., .97) * (.95 + .5 * (n1.r - .5) + .5 * (n2.r - .5)); nn = (texture2D(tAspN, w / 2.6).xy * 2. - 1.) * .55; gRough = .9; if (st.pave < 2.5 || st.pave > 3.5) { c = mix(c, vec3(.215, .208, .192), .7); nn *= .6; } else if (st.on > .5) { float ci = floor(q.y / 11.), r = hs1(ci, tn); vec2 e = abs(q - vec2(.9 + r, (ci + .5) * 11.)) - vec2(.35, .7 + 3. * r); float d = max(e.x, e.y); if (r < .5) { c *= mix(1., .62 + r, smoothstep(px, -px, d)); c *= 1. - .5 * smoothstep(.03 + px, .02, abs(d)); } } }
   else if (panot) {
     vec2 p = q / .2, id = floor(p), o = p - id;
@@ -152,8 +187,11 @@ const PAVING = `
     float h = hs(id + 91.), h2 = hs(id + 177.), h3 = hs(id + 263.);
     float row = kerbRow ? ${PANOT.four}. : panotRow(field ? min(tn, ${PANOT_TONE.nine}.) : tn, centre, h3);
     vec2 fl = row == ${PANOT.diagonal}. ? vec2(1.) : vec2(h < .5 ? 1. : -1., h2 < .5 ? 1. : -1.);
-    vec2 u = (vec2(floor(fract(h * 17.) * 8.), row) + .5 + (o - .5) * fl) / 8.;
-    vec4 a = textureGrad(tStone, vec3(u, ${LAYER.panot}.), qx * fl / 1.6, qy * fl / 1.6), b = textureGrad(tStoneN, vec3(u, ${LAYER.panot}.), qx * fl / 1.6, qy * fl / 1.6); float fade = smoothstep(.05, .22, px), v = mix(tone20(id), 1., fade); if (px > .05 && px < 1.2 && uFine > .5) { vec2 g = dot(gx, gx) > dot(gy, gy) ? qx : qy; float t = 0.; for (int i = 0; i < 3; i++) t += tone20(floor((q + g * (float(i) / 3. - .3333)) / .2) + vec2(side * 40., floor(tn) * 7.)); v = mix(v, mix(t / 3., 1., smoothstep(.15, .9, px)), fade); }
+    vec2 cell = vec2(floor(fract(h * 17.) * 8.), row) / 8.;
+    vec2 uv = cell + (.5 + (o - .5) * fl) / 8., ux = qx * fl / 1.6, uy = qy * fl / 1.6;
+    vec2 u = stoneHit(uv, tileRay * fl / 1.6, ux, uy, ${LAYER.panot}., vec2(.0044, .0126));
+    u = clamp(u, cell, cell + .125);
+    vec4 a = textureGrad(tStone, vec3(u, ${LAYER.panot}.), ux, uy), b = textureGrad(tStoneN, vec3(u, ${LAYER.panot}.), ux, uy); float fade = smoothstep(.05, .22, px), v = mix(tone20(id), 1., fade); if (px > .05 && px < 1.2 && uFine > .5) { vec2 g = dot(gx, gx) > dot(gy, gy) ? qx : qy; float t = 0.; for (int i = 0; i < 3; i++) t += tone20(floor((q + g * (float(i) / 3. - .3333)) / .2) + vec2(side * 40., floor(tn) * 7.)); v = mix(v, mix(t / 3., 1., smoothstep(.15, .9, px)), fade); }
     relief = (1. - smoothstep(.36, .48, a.a)) * (1. - fade);
     float dark = field ? 0. : smoothstep(.42, .10, q.x + (n3.r - .5) * .16); joint = mix(1., smoothstep(.27, .34, a.a), smoothstep(.03, .008, px)); c = a.rgb * v * (renewed ? 1.17 : 1.) * (1. - .20 * dark); nn = (b.xy * 2. - 1.) * fl * (renewed ? 1.1 : .95); gRough = b.z;
     if (h3 > .972 && !renewed) { vec2 dv = normalize(vec2(h - .5, h2 - .5) + .01); float cr = abs(dot(o - .5, vec2(-dv.y, dv.x)) * .2 + (n4.r - .5) * .05 + (n3.r - .5) * .03), k1 = smoothstep(.0022 + px * .5, .0022 - px * .3, cr) * min(1., .004 / px); c = mix(c, vec3(.05, .045, .038), k1 * .9); }
@@ -162,6 +200,7 @@ const PAVING = `
     const vec2 span = vec2(2.25, 14. * .216506);
     vec2 u = q / span, ux = qx / span, uy = qy / span;
     u.y = (mod(q.y / .216506, 6.) + (poblenou ? 7.5 : .5)) / 14.;
+    u = stoneHit(u, tileRay / span, ux, uy, ${LAYER.hex}., vec2(.0044, poblenou ? .0126 : .0105));
     vec4 a = textureGrad(tStone, vec3(u, ${LAYER.hex}.), ux, uy), b = textureGrad(tStoneN, vec3(u, ${LAYER.hex}.), ux, uy); joint = mix(1., smoothstep(.20, .32, a.a), smoothstep(.03, .008, px)); float yr = floor(q.y / .216506 + .5); vec2 id = vec2(floor(q.x / .25 - .5 * yr + .5), yr); c = a.rgb * mix(.93 + .14 * hs(id + 71.), 1., smoothstep(.06, .3, px)) * (1. + .3 * (n1.r - .5) + .22 * (n2.r - .5)); nn = b.xy * 2. - 1.; gRough = b.z;
     if (!poblenou && px < .05) {
       float row = floor(q.y / .216506), best = 9.;
@@ -174,9 +213,11 @@ const PAVING = `
       float third = mod(tile.x - tile.y, 3.), turned = third < .5 ? 2.0943951 : third < 1.5 ? 0. : -2.0943951, ct = cos(turned), sn = sin(turned);
       mat2 back = mat2(ct, -sn, sn, ct);
       vec2 flip = vec2(side, 1.) / ${GAUDI.metres.toFixed(3)};
-      vec4 cut = textureGrad(tGaudi, back * o * flip + .5, back * qx * flip, back * qy * flip);
-      vec2 slope = (cut.xy * 2. - 1.) * vec2(side, 1.);
       float left = (.34 + .66 * hs(tile + 131.)) * mix(.45, 1., smoothstep(.38, .62, n2.g)), close = smoothstep(.05, .012, px);
+      vec2 cutX = back * qx * flip, cutY = back * qy * flip;
+      vec2 cutUV = gaudiHit(back * o * flip + .5, back * tileRay * flip * left * joint, cutX, cutY, 0., vec2(0., .0024));
+      vec4 cut = textureGrad(tGaudi, cutUV, cutX, cutY);
+      vec2 slope = (cut.xy * 2. - 1.) * vec2(side, 1.);
       nn = nn * .8 + vec2(ct * slope.x - sn * slope.y, sn * slope.x + ct * slope.y) * left * smoothstep(.02, .003, px) * joint;
       c *= 1. + (cut.b - .32) * .5 * left * close;
       c *= mix(1., .86 + .28 * hs(tile + 17.), close);
@@ -188,14 +229,33 @@ const PAVING = `
     c = a.rgb * mix(vec3(.62, .60, .58), vec3(1.12, 1.07, .98), lt) * (.95 + .10 * mix(hs(floor(wv / .4)), .5, smoothstep(.1, .5, px))); c = mix(vec3(.08, .073, .062), c, joint); nn = (b.xy * 2. - 1.) * .45; gRough = .58 + .2 * n2.r; c *= 1. + .34 * (n1.r - .5) + .3 * (n2.r - .5); }
   else if (flags) { Flag f = flag(q, fk); float h = hs(f.id + 91.), h2 = hs(f.id + 177.), h3 = hs(f.id + 263.), h4 = hs(f.id + 349.); vec3 tone = shade1(f.id, fk);
     if (px > .10) { vec2 g = dot(gx, gx) > dot(gy, gy) ? qx : qy; vec3 t = vec3(0.); if (px < 3. && uFine > .5) { for (int i = 0; i < 3; i++) t += shade1(flag(q + g * (float(i) / 3. - .3333), fk).id, fk); tone = mix(tone, t / 3., smoothstep(.10, .2, px)); } else tone = mix(tone, vec3(1.), smoothstep(.10, .45, px) * .85); tone = mix(tone, vec3(1.), smoothstep(1.2, 3.5, px) * .8); } // far off, the shade of all the stones one pixel covers
-    float L = fk < .5 ? ${LAYER.stone}. : fk < 1.5 ? ${LAYER.slab}. : ${LAYER.plank}.; const float T = ${f(TILE[LAYER.stone])}; vec2 fl = vec2(h < .5 ? 1. : -1., h2 < .5 ? 1. : -1.), u = (f.o * fl + vec2(h3, h4) * 7.) / T, ux = qx * fl / T, uy = qy * fl / T; if (fract(h * 8.) < .4) { u = u.yx; ux = ux.yx; uy = uy.yx; }
+    float jw = fk < .5 ? .0048 + .0050 * hs(f.id.yy + 5.) : fk < 1.5 ? .0035 : .0028;
+    vec2 localRay = tileRay, size = vec2(f.len, f.height);
+    if (fk < .5 && hs1(floor(q.y / 3.75), 61.) < .5) localRay.y = -localRay.y;
+    if (f.e < .055 && dot(localRay, localRay) > 0.) {
+      vec2 inward = sign(.5 * size - f.o), margins = min(f.o, size - f.o);
+      vec2 hit = jointHit(margins, localRay * inward, qx, qy, jw, vec2(0., .006));
+      f.o += inward * (hit - margins);
+      f.e = min(abs(hit.x), abs(hit.y));
+    }
+    float L = fk < .5 ? ${LAYER.stone}. : fk < 1.5 ? ${LAYER.slab}. : ${LAYER.plank}.; const float T = ${f(TILE[LAYER.stone])}; vec2 fl = vec2(h < .5 ? 1. : -1., h2 < .5 ? 1. : -1.), u = (f.o * fl + vec2(h3, h4) * 7.) / T, ux = qx * fl / T, uy = qy * fl / T;
+    vec2 ray = localRay * fl / T * smoothstep(.007, .035, f.e);
+    if (fract(h * 8.) < .4) { u = u.yx; ux = ux.yx; uy = uy.yx; ray = ray.yx; }
+    u = stoneHit(u, ray, ux, uy, L, vec2(0., fk < .5 ? .0101 : fk < 1.5 ? .003 : .0018));
     vec4 a = textureGrad(tStone, vec3(u, L), ux, uy), b = textureGrad(tStoneN, vec3(u, L), ux, uy); c = a.rgb * tone; nn = (b.xy * 2. - 1.); if (fract(h * 8.) < .4) nn = nn.yx; nn *= fl * (fk < .5 ? 1.25 : .9); gRough = b.z;
     // edges are rubbed round and knocked off at the corners; now and then a stone has cracked right through
-    float wob = (n4.r - .5) * .010, chip = smoothstep(.60, .74, n4.g * .55 + n4.a * .45) * (fk < .5 ? .035 : .016), jw = (fk < .5 ? .0048 + .0050 * hs(f.id.yy + 5.) : fk < 1.5 ? .0035 : .0028), e = f.e + (fk < .5 ? wob : wob * .4) - chip; if (h2 > .955) { vec2 dv = normalize(vec2(h3 - .5, h4 - .5) + .01); float cr = abs(dot(f.o - vec2(f.len * .5, .3), vec2(-dv.y, dv.x)) + (n3.r - .5) * .22 + (n4.r - .5) * .03); e = min(e, cr + .0015); }
-    float vis = min(1., jw * 2.2 / max(px, 1e-4)); joint = 1. - smoothstep(jw + px * .55, jw - px * .35, e) * vis; float edge = smoothstep(.045, .0, f.e) * (.4 + .9 * n3.g); c *= 1. - .20 * edge * smoothstep(.12, .02, px); vec2 dir = f.o.x < .02 ? vec2(-1., 0.) : f.len - f.o.x < .02 ? vec2(1., 0.) : f.o.y < .02 ? vec2(0., -1.) : vec2(0., 1.); nn += dir * smoothstep(.016, .004, f.e) * .35 * smoothstep(.02, .005, px);
+    float wob = (n4.r - .5) * .010, chip = smoothstep(.60, .74, n4.g * .55 + n4.a * .45) * (fk < .5 ? .035 : .016), e = f.e + (fk < .5 ? wob : wob * .4) - chip; if (h2 > .955) { vec2 dv = normalize(vec2(h3 - .5, h4 - .5) + .01); float cr = abs(dot(f.o - vec2(f.len * .5, .3), vec2(-dv.y, dv.x)) + (n3.r - .5) * .22 + (n4.r - .5) * .03); e = min(e, cr + .0015); }
+    float vis = min(1., jw * 2.2 / max(px, 1e-4)); joint = 1. - smoothstep(jw + px * .55, jw - px * .35, e) * vis; float edge = smoothstep(.045, .0, f.e) * (.4 + .9 * n3.g); c *= 1. - .20 * edge * smoothstep(.12, .02, px); vec2 dir = f.o.x < .02 ? vec2(-1., 0.) : f.len - f.o.x < .02 ? vec2(1., 0.) : f.o.y < .02 ? vec2(0., -1.) : vec2(0., 1.);
+    if (any(lessThan(f.o, vec2(0.))) || any(greaterThan(f.o, size))) dir = -dir;
+    nn += dir * smoothstep(.016, .004, f.e) * .35 * smoothstep(.02, .005, px);
     float old = smoothstep(.40, .60, n1.g * .7 + n2.b * .3); vec3 mortar = mix(vec3(.052, .046, .036), vec3(.185, .168, .14), old * (fk < .5 ? .75 : .45)) * (.6 + .8 * n4.b); c = mix(mortar, c, joint); gRough = mix(.95, gRough, joint); nn *= .3 + .7 * joint;
     tilt = (vec2(h, h2) - .5) * (fk < .5 ? .022 : .012); dip = (h3 - .5) * .05; c *= 1. + .42 * (n1.r - .5) + .34 * (n2.r - .5); if (fk < .5) c *= 1.06; }
-  else { float L = ${LAYER.sett}., T = ${f(TILE[LAYER.sett])}; vec2 u = q.yx, ux = qx.yx, uy = qy.yx; if (area > .5) { u = q; ux = qx; uy = qy; } vec4 a = textureGrad(tStone, vec3(u / T, L), ux / T, uy / T), b = textureGrad(tStoneN, vec3(u / T, L), ux / T, uy / T); c = a.rgb; nn = b.xy * 2. - 1.; if (area < .5) nn = nn.yx; gRough = b.z; joint = smoothstep(.02, .2, a.a); if (area > .5) c = vec3(dot(c, vec3(.33))) * vec3(1.02, 1., .97) * 1.25;
+  else {
+    const float L = ${LAYER.sett}., T = ${f(TILE[LAYER.sett])};
+    vec2 u = q.yx, ux = qx.yx, uy = qy.yx, ray = tileRay.yx;
+    if (area > .5) { u = q; ux = qx; uy = qy; ray = tileRay; }
+    u = stoneHit(u / T, ray / T, ux / T, uy / T, L, vec2(0., .025));
+    vec4 a = textureGrad(tStone, vec3(u, L), ux / T, uy / T), b = textureGrad(tStoneN, vec3(u, L), ux / T, uy / T); c = a.rgb; nn = b.xy * 2. - 1.; if (area < .5) nn = nn.yx; gRough = b.z; joint = smoothstep(.02, .2, a.a); if (area > .5) c = vec3(dot(c, vec3(.33))) * vec3(1.02, 1., .97) * 1.25;
     c *= 1. + .5 * (n1.r - .5) + .34 * (n2.r - .5); }
 ${BLOCK_DETAIL}
   if (k > 5.5 && k < 6.5) st.seam = 9.; // the waves run on across the middle
@@ -237,10 +297,10 @@ const KERBS = `
   float face = smoothstep(.295, .312, kp), low = smoothstep(.32, .43, kp + (n3.r - .5) * .05); c *= 1. + .10 * arris * (.4 + n4.r); c *= 1. - .22 * face - .42 * low; float scuff = smoothstep(.52, .70, texture2D(tN, vec2(ks / 3.1, kp * 1.3)).r + .16 * (hs1(floor(ks / 2.3), 4.) - .3)); c = mix(c, vec3(.022), (face * .55 + arris * .25) * scuff * .75); // tyre rubber
   vec3 mortar = mix(vec3(.045, .041, .032), vec3(.20, .185, .16), smoothstep(.42, .6, n2.b)); c = mix(c, mortar * (.7 + .6 * n4.b), jt * .9); float ge = smoothstep(.030, .0, min(al, bl - al)); c *= 1. - .22 * ge * n3.g * smoothstep(.02, .004, px);
   c *= 1. - .26 * smoothstep(.42, .68, n2.r * .6 + n3.r * .4) - .22 * smoothstep(.06, .0, kp) * n3.r; c = mix(c, vec3(.055, .066, .03), face * smoothstep(.55, .72, n2.g) * .4); { float bs = smoothstep(.030 + py, .018, kp) * min(1., .03 / py); c = mix(c, mortar, bs * smoothstep(.012 + py * .5, .004, kp) * .8); } // the joint behind it, against the paving
-  diffuseColor.rgb = c; gRough = mix(gn.z, .60, arris * .7); vec3 nw = normalize((vec4(normalize(vNormal), 0.) * viewMatrix).xyz); vec2 gb = (gn.xy * 2. - 1.) * .22; float jn = (al < bl - al ? -1. : 1.) * smoothstep(.014, .003, min(al, bl - al)) * smoothstep(.02, .004, px) * .35; vec2 kt = normalize(vec2(-nw.z, nw.x) + 1e-4) * face; gN = normalize(nw + vec3(gb.x + kt.x * jn, 0., gb.y + kt.y * jn) + vec3(hs1(i, 21.) - .5, 0., hs1(i, 22.) - .5) * .045); if (uWet > .01) { diffuseColor.rgb *= mix(1., .6, uWet); gRough = mix(gRough, .3, uWet); gGloss = .5 * uWet * smoothstep(.5, .9, nw.y); }`;
+  diffuseColor.rgb = c; gRough = mix(gn.z, .60, arris * .7); vec3 nw = normalize((vec4(normalize(vNormal), 0.) * viewMatrix).xyz); vec2 gb = (gn.xy * 2. - 1.) * .22; float jn = (al < bl - al ? -1. : 1.) * smoothstep(.014, .003, min(al, bl - al)) * smoothstep(.02, .004, px) * .35; vec2 kt = normalize(vec2(-nw.z, nw.x) + 1e-4) * face; gN = normalize(nw + vec3(gb.x + kt.x * jn, 0., gb.y + kt.y * jn) + vec3(hs1(i, 21.) - .5, 0., hs1(i, 22.) - .5) * .045); float water = max(uWet, uPavingWet); if (water > .01) { diffuseColor.rgb *= mix(1., .6, water); gRough = mix(gRough, .3, water); gGloss = .5 * water * smoothstep(.5, .9, nw.y); }`;
 
-export function roadMat(T) { return patch(new THREE.MeshStandardMaterial(), 'road', { head: 'uniform sampler2D tAsp, tAspN;\n' + FLAGS, colour: ROAD, uniforms: { tAsp: { value: T.asphalt.map }, tAspN: { value: T.asphalt.normal } } }); }
-export function paveMat(T) { return patch(new THREE.MeshStandardMaterial(), 'pave', { head: 'uniform sampler2D tAsp, tAspN, tGaudi;\n' + FLAGS + BLOCK_HEAD, colour: PAVING, uniforms: { tAsp: { value: T.asphalt.map }, tAspN: { value: T.asphalt.normal }, tGaudi: { value: GAUDI_RELIEF.texture } } }); }
+export function roadMat(T) { return patch(new THREE.MeshStandardMaterial(), 'road', { head: 'uniform sampler2D tAsp, tAspN;\n' + STONE_HIT + FLAGS + PASSEIG, colour: ROAD, uniforms: { tAsp: { value: T.asphalt.map }, tAspN: { value: T.asphalt.normal } } }); }
+export function paveMat(T) { return patch(new THREE.MeshStandardMaterial(), 'pave', { head: 'uniform sampler2D tAsp, tAspN, tGaudi;\n' + STONE_HIT + JOINT_HIT + GAUDI_HIT + FLAGS + BLOCK_HEAD, colour: PAVING, uniforms: { tAsp: { value: T.asphalt.map }, tAspN: { value: T.asphalt.normal }, tGaudi: { value: GAUDI_RELIEF.texture } } }); }
 export function kerbMat() { return patch(new THREE.MeshStandardMaterial(), 'kerb', { vary: 'varying vec2 vK;', vhead: 'attribute vec2 aK;', vert: 'vK = aK;', colour: KERBS, level: true }); }
 
 /** Thermoplastic paint: worn thin where tyres run, frayed at the edges, grubby. aU: metres along, metres across, half width; aP: colour and age. */
