@@ -1,0 +1,9 @@
+{"fps": 24, "size": [1920, 1080], "music": -23.5,
+ "shots": [
+  {"name": "bank", "spp": 40, "scene": "montcada", "from": 20, "frames": 82, "train": "s103", "loud": -16.5},
+  {"name": "flight", "spp": 40, "scene": "montcada", "from": 0, "frames": 98, "train": "s103", "loud": -22},
+  {"name": "station", "scene": "sarria", "from": 14, "frames": 90, "train": "fgc113", "loud": -22.5},
+  {"name": "hillside", "spp": 40, "scene": "sarria", "from": 6, "frames": 98, "train": "fgc113", "loud": -27},
+  {"name": "arrive", "scene": "franca", "from": 12, "frames": 88, "train": "civia", "loud": -24},
+  {"name": "beside", "scene": "franca", "from": 8, "frames": 88, "train": "civia", "loud": -22}
+ ]}
