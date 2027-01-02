@@ -153,7 +153,7 @@ export class Walk {
     if (this.seat) { if (I.go || I.hop) this.rise(); if (this.locked) B.look = 0; was(dt, I); return; }
     let J = I, x = 0; const own = !F.act && !F.shot; if (own && this.locked) { const K = this.K, z = (K.go ? 1 : 0) - (K.brake ? 1 : 0); x = I.steer; J = { ...I, go: !!(x || z), brake: false, steer: 0 }; if (x || z) F.yaw += angleTo(F.yaw, this.head + Math.atan2(x, z)) * (1 - Math.exp(-dt * 13)); else if (!F.view) F.yaw = this.head; }
     else if (own && I.looking && I.go) { const q = B.look * (1 - Math.exp(-dt * 6)); F.yaw += q; B.camYaw += q; B.look -= q; } // whoever drags while she walks steers her
-    const ox = p.x, oz = p.z, bump = F.s.bumpPosts; if (this.thin > 0) { this.thin -= dt; F.s.bumpPosts = () => null; } was(dt, J); F.s.bumpPosts = bump; if (own && this.above) { if (J.go) this.round(dt, p, ox, oz); else { this.out = null; this.stuck = null; } this.meet(dt); } if (this.at >= 0) this.teach(dt, J, Math.hypot(p.x - ox, p.z - oz));
+    const ox = p.x, oz = p.z, bump = F.s.bumpPosts; if (this.thin > 0) { this.thin -= dt; F.s.bumpPosts = () => null; } was(dt, J); F.s.bumpPosts = bump; if (own && this.above) { if (J.go && !F.s.trams?.at) this.round(dt, p, ox, oz); else { this.out = null; this.stuck = null; } this.meet(dt); } if (this.at >= 0) this.teach(dt, J, Math.hypot(p.x - ox, p.z - oz));
   }
   /** Something stands in the way (a post, a board before a shop, the corner of a stall): she looks for a way round it, even if that means a step back, instead of marching on the spot. */
   round(dt, p, ox, oz) {

@@ -3,6 +3,7 @@ import { Below } from './below.js'; import { Card } from './card.js'; import { L
 import { Trains } from './trains.js'; import { Echo } from './echo.js';
 import { TunnelWalk } from './tunnel-walk.js';
 import { buses } from './buses.js';
+import { Trams } from './tram/index.js';
 import { Norrsken } from '../norrsken/index.js';
 import { Poblenou } from '../poblenou/index.js';
 import { Penthouse } from '../penthouse/index.js';
@@ -40,6 +41,7 @@ export async function start(G) {
   below.bank = below.use(new Bank(below));
   below.jumps = below.use(new Jumps(below)); // off four towers by parachute: docs/PARACHUTE.md
   below.climb = below.use(new Climb(below));
+  below.trams = below.use(new Trams(below));
   await buses(G);
   below.temple = below.use(new Inside(below)); // the inside of the Sagrada Família: docs/INSIDE.md
   below.use(below.air = await new Air(G).start());

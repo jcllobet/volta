@@ -80,7 +80,7 @@ export class Streets {
   /** Height of what is driven on where that is neither road nor pavement: side lanes laid level with the pavement. The harbour puts its bridges in front. Undefined elsewhere. */
   deck(x, z) { return ramblaHeight(x, z) ?? laneHeight(x, z); }
   height(x, z) {
-    const deck = this.deck(x, z);
+    const deck = this.trams?.height(x, z) ?? this.deck(x, z);
     if (deck != null) return deck;
     const surface = this.surface(x, z);
     if (surface === 4) return this.beaches?.underfoot(x, z) ?? KERB;

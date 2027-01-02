@@ -192,6 +192,11 @@ export class Traffic {
       const v = V[i], T = this.types[v.t], H = T.L / 2, L = S.len[v.e], A = v.B; let gap = v.gap, gv = v.gv, soft = 0; if (v.nt && v.nd < gap) { gap = v.nd; gv = 0; } v.to = v.nt; v.td = v.nd;
       // people on foot, then the rider: keep behind until there is room to pass, and never turn across the bike
       if (!v.below) for (const p of walk) { const x = p.x - v.x, z = p.z - v.z; if (x * x + z * z > 900) continue; M2[0] = p.x; M2[1] = p.z; M2[2] = 1; M2[3] = 0; M2[4] = M2[5] = .3; const d = this.reach(v, M2, .5, .5); if (d < gap) { gap = d; gv = 0; soft = 1; } }
+      if (!v.below && S.trams) for (const box of S.trams.traffic) {
+        if (Math.abs(box[0] - v.x) + Math.abs(box[1] - v.z) > 76) continue;
+        const ahead = this.reach(v, box, .32, .6);
+        if (ahead < gap) { gap = ahead; gv = 0; soft = 1; }
+      }
       const riders = this.ridersFor(v), d = yieldToRiders(this, v, gap, riders);
       if (d < gap) { gap = d; gv = v.riderSpeed; soft = 1; }
       if (v.nearRider || v.near.length > 1) this.pass(v, T, v.near);
@@ -258,5 +263,11 @@ export class Traffic {
       poseTraffic(fleet.b, t, camera, height, reflected);
     }
   }
-  hit(B, v) { for (const o of this.patrol.length ? [...this.v, ...this.patrol.filter(q => q.solid)] : this.v) { if (o === this.aboard || o.below) continue; const T = this.types[o.t], fx = Math.sin(o.yaw), fz = -Math.cos(o.yaw), rx = B.x - o.x, rz = B.z - o.z, f = rx * fx + rz * fz, s = rx * -fz + rz * fx, hl = T.L / 2 + .55, hw = T.w + .38; if (Math.abs(f) < hl && Math.abs(s) < hw) { const df = hl - Math.abs(f), ds = hw - Math.abs(s); if (ds < df) { B.x += -fz * Math.sign(s) * ds; B.z += fx * Math.sign(s) * ds; } else { B.x += fx * Math.sign(f) * df; B.z += fz * Math.sign(f) * df; } this.last = o; return true; } } return false; }
+  hit(B, v) {
+    const trams = this.s?.trams;
+    if (trams && !trams.foot.active) {
+      const tram = trams.contact(B, .38);
+      if (tram) { this.last = tram; return true; }
+    }
+    for (const o of this.patrol.length ? [...this.v, ...this.patrol.filter(q => q.solid)] : this.v) { if (o === this.aboard || o.below) continue; const T = this.types[o.t], fx = Math.sin(o.yaw), fz = -Math.cos(o.yaw), rx = B.x - o.x, rz = B.z - o.z, f = rx * fx + rz * fz, s = rx * -fz + rz * fx, hl = T.L / 2 + .55, hw = T.w + .38; if (Math.abs(f) < hl && Math.abs(s) < hw) { const df = hl - Math.abs(f), ds = hw - Math.abs(s); if (ds < df) { B.x += -fz * Math.sign(s) * ds; B.z += fx * Math.sign(s) * ds; } else { B.x += fx * Math.sign(f) * df; B.z += fz * Math.sign(f) * df; } this.last = o; return true; } } return false; }
 }

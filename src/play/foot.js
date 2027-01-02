@@ -90,19 +90,36 @@ export class Foot {
     if (this.act && name !== 'rise') return Promise.resolve(null); const len = LONG[name], slide = (v0, stop) => (t, dt) => this.push(v0 * Math.max(0, 1 - t / stop) ** 1.3 * dt); if (o.face !== undefined) this.yaw = o.face;
     if (name === 'knock') { for (const t of [500, 740, 980]) setTimeout(() => this.sound.one('knock', .3, { rate: 1.25, send: .3 }), t); return this.start(name, len, { pose: knock }); }
     if (name === 'tackle') return this.start(name, len, { pose: t => tackle(t), move: slide(Math.max(5.2, this.v), 1.05) }); if (name === 'fall') return this.start(name, len, { pose: fall, move: slide(Math.max(1.6, this.v * .8), .9) });
-    if (name === 'sit') { this.seat = o.high ?? .42; this.v = 0; return new Promise(ok => { this.act = { name, len: Infinity, t: 0, pose: t => { if (t > len && ok) { ok(name); ok = null; } return sit(this.t, clamp(t / len, 0, 1), this.seat); }, end() {} }; }); }
-    if (name === 'rise') { this.act = null; return this.start(name, len, { pose: t => sit(this.t, 1 - t / len, this.seat ?? .42) }); } return Promise.resolve(null);
+    if (name === 'sit') {
+      this.seat = o.high ?? .42; this.v = 0;
+      return new Promise(ok => {
+        const pose = t => {
+          if (t > len && ok) { ok(name); ok = null; }
+          return sit(this.t, clamp(t / len, 0, 1), this.seat, this.car?.seatFit, o.across);
+        };
+        this.act = { name, len: Infinity, t: 0, pose, end() {} };
+      });
+    }
+    if (name === 'rise') { this.act = null; return this.start(name, len, { pose: t => sit(this.t, 1 - t / len, this.seat ?? .42, this.car?.seatFit) }); } return Promise.resolve(null);
   }
   tick(dt) { const A = this.act; if (!A) return; A.t += dt; A.move?.(A.t, dt); if (A.pose) { this.draw(A.pose(Math.min(A.t, A.len)), A.bike); this.set(); } else this.stand(dt); if (A.t >= A.len) { this.act = null; A.end(); } }
   /** Forwards by d metres, round whatever stands there. How far she really got. */
   push(d) {
     const dx = Math.sin(this.yaw) * d, dz = -Math.cos(this.yaw) * d;
-    if (this.away) return this.pace(dx, dz);
     const p = this.pos, ox = p.x, oz = p.z, n = Math.max(1, Math.ceil(Math.abs(d) / .2));
+    if (this.away) {
+      if (n === 1) return this.pace(dx, dz);
+      for (let i = 0; i < n && this.away; i++) {
+        if (i) this.doorway();
+        this.pace(dx / n, dz / n);
+      }
+      return Math.hypot(p.x - ox, p.z - oz);
+    }
     for (let i = 0; i < n; i++) {
       const x = p.x, z = p.z;
       p.x += dx / n; p.z += dz / n;
       const wall = this.s.resolve(p, .28), post = this.s.bumpPosts(p, .2);
+      this.s.trams?.resolve(p);
       if ((wall || post) && !this.s.clear(ox, oz, p.x, p.z)) {
         p.x = x; p.z = z;
         break;
@@ -113,7 +130,7 @@ export class Foot {
     return far;
   }
   update(dt, I) {
-    const B = this.bike; this.t += dt; for (const f of this.before) f(dt); this.carry(); this.doorway(); if (this.left) this.left.t += dt; if (this.act) { this.v = 0; this.tick(dt); this.y = damp(this.y, this.ground(), 16, dt); this.keepAt(); if (this.on) { this.tell(); if (this.h) this.ui.hint(this.h = ''); } return; } const still = !!this.shot; if (this.ask.open && !still) this.walkOn(I.go);
+    const B = this.bike; this.t += dt; for (const f of this.before) f(dt); this.carry(); this.doorway(); if (this.left) this.left.t += dt; if (this.act) { this.v = 0; this.tick(dt); this.y = damp(this.y, this.ground(), 16, dt); this.keepAt(); if (this.on) { this.tell(); if (this.car?.liveHints) this.hints(); else if (this.h) this.ui.hint(this.h = ''); } return; } const still = !!this.shot; if (this.ask.open && !still) this.walkOn(I.go);
     const run = I.sprint && I.go && !still && !this.loss.indoors, tired = this.wind < .02 ? this.puffed = true : this.wind > .35 ? this.puffed = false : this.puffed, top = tired ? PACE.jog : lerp(PACE.jog + .8, PACE.run, clamp(this.wind * 3, 0, 1)), want = still || this.loss.indoors ? 0 : I.go ? run ? top : PACE.walk : I.brake ? -.95 : 0;
     this.wind = clamp(this.wind + dt * (run ? tired ? .012 : -1 / 15 : 1 / 8), 0, 1); const v0 = this.v; this.v = damp(this.v, want, want ? run ? 3.2 : 5 : 7, dt); this.turning = damp(this.turning, still ? 0 : I.steer, 9, dt); this.yaw += this.turning * lerp(3, 1.9, clamp(Math.abs(this.v) / 6, 0, 1)) * dt;
     this.belt(dt); const gone = this.push(this.v * dt); if (Math.abs(this.v) > .3 && gone < Math.abs(this.v) * dt * .3) this.v = damp(this.v, 0, 12, dt); this.stride(gone, dt); this.gain = damp(this.gain, dt > 0 ? clamp((this.v - v0) / dt, -18, 18) : 0, 9, dt);
@@ -166,7 +183,16 @@ export class Foot {
   crowd() { const D = this.street?.bodies; if (!D || this.v < 2.2) return; const f = [Math.sin(this.yaw), -Math.cos(this.yaw)]; for (const p of this.people.p) { if (p.ctl || p.fallen || p.sit) continue; const dx = p.x - this.pos.x, dz = p.z - this.pos.z, a = dx * f[0] + dz * f[1], s = dz * f[0] - dx * f[1]; if (a > .2 && a < 1 + this.v * .5 && Math.abs(s) < .8) { D.look(p, 2.4); if (a < this.v * .5) D.start(p, Math.sign(s) || 1, f); } } }
   /** Walking on answers an open question. One that is `sudden` came by itself while she may have been on the move: the key must be let go once before it counts. */
   walkOn(go) { const q = this.ask.now; if (!go) q.sudden = false; else if (!q.sudden) this.ask.close(); }
-  hints() { if ((this.tick0 = (this.tick0 || 0) + 1) % 12) return; const h = this.hint(); if (h !== this.h) { if (h || this.h) this.ui.hint(h || ''); this.h = h; } }
+  hints() {
+    const live = this.car?.liveHints;
+    if (live) this.tick0 = 11;
+    else if ((this.tick0 = (this.tick0 || 0) + 1) % 12) return;
+    const h = this.act && !this.sat ? '' : this.hint();
+    if (h !== this.h || (live && h && !this.ui.h0)) {
+      if (h || this.h) this.ui.hint(h || '');
+      this.h = h;
+    }
+  }
   hint() { if (this.ask.open || this.shot) return ''; const l = (!this.away && (this.loss.hint() || this.door?.hint())) || this.more.reduce((a, q) => a || q.hint?.(), ''); if (l) return l; if (this.car && this.seatNear()) return '<kbd class="tap">E</kbd> Sit down'; if (this.away) return ''; if (this.near()) return `<kbd class="tap">E</kbd> ${this.left.dock ? hire.brand === 'bicing' ? 'Hire this bike' : `Unlock this ${mine().name}` : 'Get on'}`; const d = !this.left || this.left.dock ? this.dockNear() : null; return d ? `<kbd class="tap">E</kbd> ${d.kind === 'rack' ? `Unlock the ${mine().name}` : `Hire a bike at ${d.name.replace(/[<&]/g, '')}`}` : ''; }
 
   // ---- floors and carriers: docs/TRANSIT.md
@@ -190,22 +216,53 @@ export class Foot {
   /** Height underfoot, counted as this.y is. */
   ground(x = this.pos.x, z = this.pos.z) { if (this.car) { const a = this.inside(this.car, x, z, this.y), h = this.car.floor.height(a.x, a.z, a.y); return h === null ? this.y : this.y + h - a.y; } if (this.floor) return this.floor.height(x, z, this.y) ?? this.y; return this.s.height(x, z); }
   /** The open door of a carrier she stands before, if there is one. */
-  doorway() { this.way = null; if (this.car) return; const p = this.pos; for (const c of this.cars) { const e = c.matrix.elements; if (Math.abs(e[12] - p.x) + Math.abs(e[14] - p.z) > 60) continue; const y = this.y + (c.flat ? this.deep ? -H(p.x, p.z) : 0 : this.deep ? 0 : H(p.x, p.z)), a = this.inside(c, p.x, p.z, y); if (Math.abs(a.y) > .8) continue; for (const d of c.doors) { const s = d.side || Math.sign(d.x); if (d.open > .6 && Math.abs(a.z - d.z) < d.w / 2 + .1 && a.x * s < Math.abs(d.x) + 1.1 && a.x * s > 0) { this.way = { car: c, door: d, s }; return; } } } }
+  doorway() { this.way = null; if (this.car) return; const p = this.pos; for (const c of this.cars) { const e = c.matrix.elements; if (Math.abs(e[12] - p.x) + Math.abs(e[14] - p.z) > 60) continue; const y = this.y + (c.flat ? this.deep ? -H(p.x, p.z) : 0 : this.deep ? 0 : H(p.x, p.z)), a = this.inside(c, p.x, p.z, y); if (Math.abs(a.y) > .8) continue; for (const d of c.doors) { const s = d.side || Math.sign(d.x); if (d.open > .6 && Math.abs(a.z - d.z) < d.w / 2 && a.x * s < Math.abs(d.x) + 1.1 && a.x * s > 0) { this.way = { car: c, door: d, s }; return; } } } }
   /** One pace on a floor or aboard, round what stands there and through open doors. */
   pace(dx, dz) {
-    const p = this.pos, ox = p.x, oz = p.z; if (this.car) { const c = this.car, a = this.inside(c, ox, oz, this.y), b = this.inside(c, ox + dx, oz + dz, this.y), l = { x: b.x, z: b.z }; let open = null; for (const d of c.doors) { const s = d.side || Math.sign(d.x), at = Math.abs(d.x); if (Math.abs(l.z - d.z) > d.w / 2) continue; if (d.open > .6) open = { d, s, at }; else if (l.x * s > at - .24) l.x = s * (at - .24); }
-      c.floor.resolve(l, .22, a.y); if (open && l.x * open.s > open.at) { this.world(c, l); this.alight(); return Math.hypot(p.x - ox, p.z - oz); } if (!open && c.floor.height(l.x, l.z, a.y) === null) { if (c.floor.height(a.x, l.z, a.y) !== null) l.x = a.x; else if (c.floor.height(l.x, a.z, a.y) !== null) l.z = a.z; else { l.x = a.x; l.z = a.z; } } this.world(c, l); return Math.hypot(p.x - ox, p.z - oz); }
+    const p = this.pos, ox = p.x, oz = p.z;
+    if (this.car) {
+      const c = this.car, a = this.inside(c, ox, oz, this.y), b = this.inside(c, ox + dx, oz + dz, this.y);
+      let exit;
+      for (const d of c.doors) {
+        if (Math.abs(b.z - d.z) > d.w / 2) continue;
+        const s = d.side || Math.sign(d.x), at = Math.abs(d.x);
+        if (d.open > .6) {
+          if (b.x * s > 0) exit = { d, s, at };
+        } else if (b.x * s > at - .24) b.x = s * (at - .24);
+      }
+      c.floor.resolve(b, .22, a.y);
+      const leaving = exit && b.x * exit.s > exit.at && Math.abs(b.z - exit.d.z) <= exit.d.w / 2;
+      if (!leaving && c.floor.height(b.x, b.z, a.y) === null) {
+        if (c.floor.height(a.x, b.z, a.y) !== null) b.x = a.x;
+        else if (c.floor.height(b.x, a.z, a.y) !== null) b.z = a.z;
+        else { b.x = a.x; b.z = a.z; }
+      }
+      this.world(c, b);
+      if (leaving) this.alight();
+      return Math.hypot(p.x - ox, p.z - oz);
+    }
     const F = this.floor, w = this.way; p.x += dx; p.z += dz; F.resolve(p, .28, this.y, w && (q => q.edge)); if (w && this.enter(w)) return Math.hypot(p.x - ox, p.z - oz); if (!w && F.height(p.x, p.z, this.y) === null) { if (F.height(p.x, oz, this.y) !== null) p.z = oz; else if (F.height(ox, p.z, this.y) !== null) p.x = ox; else { p.x = ox; p.z = oz; } } return Math.hypot(p.x - ox, p.z - oz);
   }
   world(c, l) { const e = c.matrix.elements, y = this.at.y; this.pos.set(e[0] * l.x + e[4] * y + e[8] * l.z + e[12], 0, e[2] * l.x + e[6] * y + e[10] * l.z + e[14]); }
   /** Over the threshold? */
-  enter({ car, door, s }) { const a = this.inside(car, this.pos.x, this.pos.z, this.y); if (a.x * s > Math.abs(door.x) - .05) return false; this.board(car); return true; }
+  enter({ car, door, s }) {
+    const a = this.inside(car, this.pos.x, this.pos.z, this.y);
+    if (a.x * s > Math.abs(door.x) - .02 || Math.abs(a.z - door.z) > door.w / 2) return false;
+    this.board(car);
+    return true;
+  }
   /** An escalator takes her along whether she walks or not. */
   belt(dt) { if (!this.floor || this.air) return; const q = this.floor.piece(this.pos.x, this.pos.z, this.y); if (!q?.carry) return; const { x, z } = this.pos; this.pace(q.ux * q.carry * dt, q.uz * q.carry * dt); this.feet.ride(x, z, this.pos.x, this.pos.z); }
   step(half) { const M = this.sound.m; if (!M) return; const under = this.car ? this.car.floor.sound(this.at.x, this.at.z, this.at.y) : this.floor?.sound(this.pos.x, this.pos.z, this.y), o = { gain: .05 + Math.abs(this.v) * .022, bus: M.bike, send: .12 }; if (this.floor) { o.gain *= 1.35; o.send = .55; } if (under === 'metal') o.rate = 1.35; if (under === 'rubber') { o.rate = .8; o.gain *= .7; o.low = 900; } M.shot('step' + (Math.abs(half * 7) % 3), o); }
   /** The nearest free seat of the carrier within reach. */
   seatNear() { const a = this.at, L = this.car?.seats; if (!L) return null; let b = null, bd = 1.3; for (const s of L) { if (s.taken) continue; const d = Math.hypot(s.x - a.x, s.z - a.z); if (d < bd) { bd = d; b = s; } } return b; }
-  take(s) { const c = this.car; this.sat = s; this.at.x = s.x; this.at.z = s.z; this.at.yaw = s.yaw; this.carry(); return this.play('sit', { high: s.y }); }
+  take(s) {
+    const a = this.at;
+    const across = this.car.seatFit && ((a.x - s.x) * Math.cos(s.yaw) + (a.z - s.z) * Math.sin(s.yaw));
+    this.sat = s; a.x = s.x; a.z = s.z; a.yaw = s.yaw;
+    this.carry();
+    return this.play('sit', { high: s.y, across });
+  }
   room(eye, dx, dz, want) { if (!this.car) return this.floor.room(this.pos.x, eye, this.pos.z, dx, dz, want); const a = this.inside(this.car, this.pos.x, this.pos.z, eye), y = this.carYaw(this.car), c = Math.cos(y), s = Math.sin(y); const lx = dx * c + dz * s, lz = dz * c - dx * s; let f = this.car.floor.room(a.x, a.y, a.z, lx, lz, want); for (const d of this.car.doors) { const t = (d.x - a.x) / (lx || 1e-6); if (t > 0 && Math.abs(a.z + lz * t - d.z) < d.w / 2 + .1) f = Math.min(f, Math.max(.15, t - .22)); } /* the eye stays aboard, whether the doors are open or not */ return f; }
   /** The eye stays under the ceiling and over the steps behind her. */
   duck(cam) { const q = cam.position, C = this.car, F = C ? C.floor : this.floor, a = C ? this.inside(C, q.x, q.z, this.y) : { x: q.x, y: this.y, z: q.z }, o = this.y - a.y, p = F.piece(a.x, a.z, a.y + 1.2) || F.piece(C ? this.at.x : this.pos.x, C ? this.at.z : this.pos.z, a.y); if (!p) return; const g = F.at + o; q.y = clamp(q.y, g + .45, g + p.top - .22); if (F.tall || F.rooms /* thin walls that end in doorways */) F.spare(q, this.pos, g); }
