@@ -7,6 +7,7 @@ import { loadPack } from '../data.js';
 import { density } from '../screen.js';
 import { topics, atlasLayers } from './atlas-data.js';
 import { atlasCell } from './atlas-model.js';
+import { wallsOf, floorOf, sunOfYear } from './atlas-sun.js';
 import './atlas.css';
 
 const places = [
@@ -27,6 +28,10 @@ const icons = {
   flood: 'M2 13q2.5-3 5 0t5 0 5 0 5 0M2 19q2.5-3 5 0t5 0 5 0 5 0M5 8l7-6 7 6',
   trees: 'M12 22v-9m0 3 4-5m-4 4-3-3m-2 5c-6 0-6-8-2-9C4 3 11 0 14 4q6-1 5 5c5 3 2 9-3 8',
 };
+const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+const months = Array.from({ length: 12 }, (_, m) => new Date(2000, m, 21).toLocaleDateString('en-GB', { month: 'long' }));
+const winds = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+const STOREY = 3;
 const icon = key => `<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="${icons[key]}"/></svg>`;
 
 function sceneView(dialog, map) {
@@ -43,8 +48,9 @@ function sceneView(dialog, map) {
   const cells = new Map(), pending = new Set(), failed = new Set(), available = map.gps.sp.head.cells;
   let frame, layer, queue = [], wanted = new Set(), stopped = false;
   const pin = dialog.querySelector('.atlas-pin'), info = dialog.querySelector('.atlas-info');
-  let point, part, dot;
-  function clear() { point = part = dot = null; info.hidden = pin.hidden = true; }
+  const home = info.querySelector('.atlas-window'), storeys = home.querySelectorAll('.atlas-storey button'), walls = new Map();
+  let point, part, dot, spot, month = 11;
+  function clear() { point = part = dot = spot = null; info.hidden = pin.hidden = true; }
   function draw() {
     if (stopped || frame) return;
     frame = requestAnimationFrame(() => {
@@ -56,12 +62,13 @@ function sceneView(dialog, map) {
       }
     });
   }
+  const pack = id => loadPack(`${map.gps.tiles.base}cells/${id}.json`);
   function load() {
     if (stopped || !layer) return;
     while (queue.length && pending.size < 4) {
       const { id } = queue.shift();
       pending.add(id);
-      loadPack(`${map.gps.tiles.base}cells/${id}.json`).then(pack => {
+      pack(id).then(pack => {
         if (stopped || !wanted.has(id)) return;
         const cell = atlasCell(pack);
         cell.paint(layer); scene.add(cell.group); cells.set(id, cell); draw();
@@ -110,8 +117,54 @@ function sceneView(dialog, map) {
     point = hit.point;
     part = hit.object.userData.faces?.[hit.faceIndex];
     dot = hit.object.userData.dots?.[hit.instanceId];
+    spot = null;
+    if (part && Math.abs(hit.face.normal.y) < .01) {
+      const out = hit.face.normal.clone().multiplyScalar(hit.face.normal.dot(ray.ray.direction) < 0 ? 1 : -1);
+      spot = { x: point.x + out.x * .1, z: point.z + out.z * .1, facing: (THREE.MathUtils.radToDeg(Math.atan2(out.x, -out.z)) + 360) % 360 };
+    }
     describe();
   }
+  /** The walls of the cell around a point and of the eight next to it, so at least 512 m in every direction. */
+  async function around({ x, z }) {
+    const a = cellOf(x), b = cellOf(z), ids = [];
+    for (let i = 0; i < available.length; i += 2) if (Math.abs(available[i] - a) < 2 && Math.abs(available[i + 1] - b) < 2) ids.push(`${available[i]}_${available[i + 1]}`);
+    for (const id of walls.keys()) if (!ids.includes(id)) walls.delete(id);
+    return (await Promise.all(ids.map(id => {
+      if (!walls.has(id)) walls.set(id, pack(id).then(p => wallsOf(p, H)).catch(error => { walls.delete(id); throw error; }));
+      return walls.get(id);
+    }))).flat();
+  }
+  async function shine() {
+    const now = spot, text = info.querySelector('b'), street = H(now.x, now.z);
+    text.textContent = 'Working out the sun…'; home.hidden = true;
+    try {
+      const list = await around(now);
+      if (stopped || spot !== now || layer.key !== 'sun') return;
+      const low = floorOf(now, list, H) + 1.5, high = Math.max(low, part.top - 1);
+      if (low > part.top) { text.textContent = 'No room for a window above the next building'; return; }
+      point.y = THREE.MathUtils.clamp(point.y, low, high);
+      const year = sunOfYear(new Date().getFullYear(), { ...now, y: point.y }, list, H);
+      const show = () => {
+        const { hours, times } = year[month], minutes = Math.round(hours * 60);
+        text.textContent = `21 ${months[month]}: ${minutes ? `${Math.floor(minutes / 60)} h ${minutes % 60} min of sun` : 'no direct sun'}`;
+        home.querySelector('p').textContent = `${times.map(t => `${time.format(t.from)}–${time.format(t.to)}`).join(', ')}${times.length ? ' · ' : ''}${Math.round(point.y - street)} m up, facing ${winds[Math.round(now.facing / 45) % 8]}`;
+        home.querySelectorAll('.atlas-months button').forEach((b, m) => b.setAttribute('aria-pressed', m === month));
+      };
+      const most = Math.max(1, ...year.map(d => d.hours));
+      home.querySelector('.atlas-months').replaceChildren(...year.map(({ hours }, m) => {
+        const b = document.createElement('button');
+        b.innerHTML = `<i style="height:${Math.round(hours / most * 40)}px"></i>${months[m][0]}`;
+        b.setAttribute('aria-label', `${months[m]}, ${hours.toFixed(1)} hours`); b.onclick = () => { month = m; show(); };
+        return b;
+      }));
+      storeys.forEach((b, i) => b.setAttribute('aria-disabled', point.y === (i ? low : high)));
+      show(); home.hidden = false; draw();
+    } catch (error) {
+      if (stopped || spot !== now || layer.key !== 'sun') return;
+      console.error('Sun of a window', error); text.textContent = 'Some blocks did not load. Tap again to retry.';
+    }
+  }
+  storeys.forEach((b, i) => { b.onclick = () => { point.y += i ? -STOREY : STOREY; shine(); }; });
   function describe() {
     const { x, z } = point;
     const place = map.gps.streets.where(x, z, 0, -1);
@@ -123,9 +176,10 @@ function sceneView(dialog, map) {
     else if (i < 0) value = 'Outside the sample area';
     else if (layer.key === 'noise' && part) value = 'No indoor data. Tap a street for outdoor noise.';
     else value = layer.describe(i);
-    info.querySelector('b').textContent = value;
+    info.querySelector('b').textContent = value; home.hidden = true;
     info.querySelector('span').textContent = name || place.street || place.hood || 'Barcelona';
     pin.hidden = info.hidden = false; draw();
+    if (spot && layer.key === 'sun') shine();
   }
   let down;
   canvas.onpointerdown = e => { down = e.isPrimary && !e.button ? [e.clientX, e.clientY] : null; };
@@ -195,7 +249,7 @@ export function showAtlas(map, topic) {
     <header><select aria-label="Jump to place" class="atlas-place"><option>Jump to…</option></select><button class="atlas-back">Back to map</button></header>
     <aside><h2></h2><select aria-label="Options" hidden></select><div class="atlas-key"></div><p></p><small></small></aside>
     <div class="atlas-nav"><button class="atlas-home" aria-label="Return to map centre" title="Map centre">◎</button><button class="atlas-tilt" aria-label="Toggle overhead view" title="Toggle overhead view">◇</button><button class="atlas-plus" aria-label="Zoom in">+</button><button class="atlas-minus" aria-label="Zoom out">−</button></div>
-    <section class="atlas-info" hidden aria-live="polite"><button aria-label="Clear selection">×</button><span></span><b></b></section>
+    <section class="atlas-info" hidden aria-live="polite"><button aria-label="Clear selection">×</button><span></span><b></b><div class="atlas-window" aria-live="off" hidden><p></p><div class="atlas-months" role="group" aria-label="Month"></div><div class="atlas-storey"><button>Floor up</button><button>Floor down</button></div></div></section>
     <footer><nav aria-label="3D map layers"></nav><small>Drag to pan · Right-drag or use two fingers to turn · Scroll or pinch to zoom · Tap to inspect</small><small>© OpenStreetMap contributors · Catastro · Open Data BCN · ICGC</small></footer>`;
   map.el.append(dialog); dialog.showModal();
   const find = s => dialog.querySelector(s), get = atlasLayers(map.gps.tiles.base);

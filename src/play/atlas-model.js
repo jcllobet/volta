@@ -63,7 +63,7 @@ function blocks(cell, x, z) {
     for (const p of loops[0]) centre.add(p);
     centre.divideScalar(loops[0].length);
     const base = H(centre.x, centre.y), top = base + h[i];
-    const part = { id: ids[i], name: name[i], start: shades.length, x: centre.x, z: centre.y };
+    const part = { id: ids[i], name: name[i], start: shades.length, x: centre.x, z: centre.y, top };
     for (const triangle of triangles) for (const k of triangle) corner(points[k], top, 1);
     part.roofEnd = shades.length;
     for (const ring of loops) {
