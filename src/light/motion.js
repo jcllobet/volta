@@ -77,6 +77,11 @@ export class Motion {
     if (object.isInstancedMesh) { const q = this.crowds.get(object); if (q) q.seen = this.frame; else this.crowds.set(object, { seen: this.frame, version: object.instanceMatrix.version, run: 0, count: 0, was: null, shift: null, spin: null, live: false }); return false; }
     if (object.isBatchedMesh) return false;
     const e = object.matrixWorld.elements; let state = object[WAS];
+    if (object.isSkinnedMesh && object.userData.cut) {
+      object.userData.cut = false;
+      object.skeleton[WAS] = null;
+      if (state) state.frame = -1;
+    }
     if (!state) { object[WAS] = { at: e.slice(), frame: this.frame, moved: false, step: new Float64Array(6) }; if (object.isSkinnedMesh) this.skins.add(object); return false; }
     if (state.frame !== this.frame) {
       state.moved = state.frame === this.frame - 1 && !this.jump && !same(state.at, e) && step(state.at, 0, e, 0, kind(material) === HEIGHT_KIND.origin, state.step);

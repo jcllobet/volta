@@ -11,15 +11,19 @@ Every train stands where the timetable has it (`docs/TIMETABLE.md`), is of a ser
 | `src/transit/tunnel.js` | the tubes between stations |
 | `src/transit/country.js` | the open country beside the FGC and the funicular of Vallvidrera |
 | `src/transit/stock/` | the trains themselves |
+| `tools/trains/` | the trains of the film [Three arrivals](ARRIVALS.md), and what the game takes from them |
 
 ## A series
 `stock/facts.js` has a page for each: length and number of cars, where the doors are, windows, colours, seats, the shape of the face. `car.js` builds a car from it, `fronts.js` the driver's end, `signs.js` the lettering, screens and the map over the doors, `paint.js` the light. `ON` says which series serve a line and how often each is met; `seriesOf(line, run)` gives the same answer on every computer.
 
 A new series is a new page in `SERIES` and its name in `ON`. Look at it on the stand: `node tools/transit/trains.mjs 9000 out`, `in`, or a camera of your own `"3,2.6,-6 > 0,2,6 @55"`.
 
+- The driver's end of the 113 and 114 comes from the film: `front: 'cast'` in `facts.js`, set down by `cast.js`. After a change in `tools/trains/fgc113.py` run `uv run --no-project --with numpy,scipy python tools/trains/game.py fgc113 public/data/transit/stock/fgc113.json`. Lamps, wiper, horns and all that shines are drawn in `cast.js`. Windows can be listed one by one (`window.list`) and have a metal rim (`window.rim`).
 - One car is one mesh for its body, one for panes, one for lettering, one for screens; all cars of a kind in a train are drawn together. Doors, bends of the gangway and lamps are moved in the shader.
 - Panes are drawn in one pass (`forceSinglePass`): in two, three.js turns `gl_FrontFacing` round, and from inside one would see the platform's reflection instead of the car's.
 - `side`: 1 right, -1 left, 2 both. A station whose `layout` is `both` opens both sides.
+
+![FGC 113 from the same platform camera before (left) and after (right). The new cab has a lower wiper, paired lamps and a wider windscreen.](fgc-look.webp)
 
 ## Tubes and rails
 A tube follows the rails of `track.json`. A station may lay its rails more exactly: it moves the points of `track(i)` before anything is built, sets `settled` on the track, and `stub = { station, ends: [{ x, y, z }, { x, y, z }] }` if it builds the first metres of its tunnels itself; the tube then begins there (`special/urquinaona/rails.js`). Trains, tube and platform must always read the same rails: when they did not, a wall of the tunnel stood in the train.

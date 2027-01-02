@@ -1,5 +1,5 @@
 import { clamp, lerp } from '../data.js';
-import { KERB } from '../ground.js';
+import { KERB_Y as KERB } from '../pack.js';
 import { DROP } from './kerb.js';
 import { level, onRambla, station } from '../rambla/plan.js';
 

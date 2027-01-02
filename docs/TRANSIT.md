@@ -38,13 +38,64 @@ Under the street a second scene, `below.scene`, stands in **true height** (metre
 A **carrier** is a floor that moves: `{ matrix, floor, seats: [{ x, y, z, yaw }], doors: [{ x, z, w, side, open }] }` in its own frame. `foot.board(carrier)`, `foot.alight(floor)`; while aboard her place is kept in the carrier's frame, so that she stands still in a moving train, walks through it, sits (`E` at a seat) and holds a bar. One step over a door's threshold passes from one floor to the other.
 
 How it is done (CORE):
-- `foot.land(floor, x, z, y, yaw)` stands her on a floor, `foot.land(null, x, z)` in the street. `foot.away`: on a floor or aboard. `foot.deep`: `foot.y` is a true height; in the street and aboard a carrier with `flat: true` (a bus) it is that of the flat town.
+- `foot.land(floor, x, z, y, yaw)` stands her on a floor, `foot.land(null, x, z)` in the street. `foot.away`: on a floor or aboard. `foot.deep`: `foot.y` is a true height; in the street and aboard a carrier with `flat: true` (a bus or tram) it is that of the flat town.
 - `below.use({ update(dt), frame(dt, camera) })`: `update` runs before she moves. Put your matrices there, or she trembles in a moving train; `frame` comes once before each picture.
-- A carrier goes into `foot.cars` while it is near and comes out afterwards. Its frame: -z forwards, +x its right, y 0 its floor. `matrix` in true height for trains, in the flat town with `flat: true` for buses. `floor` is a `Floors` without a frame, whose walls leave a gap at each door; `doors`: x at the wall, z the middle, w the width, side 1 right or -1 left, `open` 0..1: from .6 she can pass, below it the gap is shut. `seats`: y above the floor, yaw in the carrier's frame, `taken`. She gets on and off by walking; `emit('board' | 'alight', { car })`.
-- The rim of a platform is a wall with `{ edge: true }`: it lets her through only before an open door. The gap between rim and train may be up to 1 m; there she keeps her height.
+- A carrier goes into `foot.cars` while it is near and comes out afterwards. Its frame: -z forwards, +x its right, y 0 its floor. `matrix` in true height for trains, in the flat town with `flat: true` for buses and trams. `floor` is a `Floors` without a frame, whose walls leave a gap at each door; `doors`: x at the wall, z the middle, w the width, side 1 right or -1 left (defaults to the sign of x). She can pass only when `open` is greater than .6. `seats`: y above the floor, yaw in the carrier's frame, `taken`. She gets on and off by walking; `emit('board' | 'alight', { car })`.
+- On a floor or carrier, `Foot.push` splits a step into moves of at most 20 cm. It checks the doorway again between moves. The platform rim (`edge: true`) admits her in front of an open door. She keeps her height across the gap, which may be up to 1 m. After wall contact, she must still be within the doorway to board or alight. Otherwise she needs floor support aboard.
+- At Sants, one carrier spans the whole stationary train. Solid panels separate the door openings. Each jamb spans the shell thickness on both floors. `liveHints` refreshes the prompt after each move, so **E** uses the free seat shown. `seatView` frames the seated passenger from the aisle in third person. While walking aboard, Sants keeps the player’s mouse turn in the train’s frame before `Foot.carry` restores that frame.
+- The two stationary trains and the trams use `seatFit`. On entry, `Foot.take` measures the lateral offset `across` in the seat’s frame, in metres. `seatFit.step` reserves the first half of the sitting motion for moving in front of the seat. The feet then stay planted as the knees bend and the backpack tilts away from the backrest. At Sants, the player stands first. `Sants.leaveSeat` uses `Foot.pace` for the return to the aisle in the second half. The metro, buses and street benches keep their own seating behaviour.
 - At the end of a metro platform, `E` starts a tunnel walk to the adjacent station. The walkway follows the line beside the track. Press `E` at the far end to climb to the platform or use it on the way to return.
 - `foot.more.push({ key(k), hint() })`: keys and hints of others while she is on foot.
 - A tie between two pieces of floor goes to the one that slopes.
+
+## Barcelona Sants
+
+The station uses 15 July 2025 as its reference date. Walk round either side of the works on Plaça dels Països Catalans, or enter from Plaça de Joan Peiró. Each plaza has three groups of sliding doors in the game. The exact number of openings is an estimate. From Carrer de Viriat or Passeig de Sant Antoni, walk around the building to either plaza. The new public side entrances belong to a later phase of the works. The concourse is at street level. Red signs lead to the two metro stairs on the Viriat side. Press **E** at the top to descend, or enter the lift marked **Ascensor · L5** and press **E** inside. Tap your card at the metro gates for L5 and the passage to L3. For the step-free route to the Cornellà Centre platform, follow the green lift signs along the paid side of the hall. Enter the second lift before the stairs and press **E**. Walk out through the short passage. Reverse the route to return to the concourse.
+
+For **Vall d’Hebron**, use the lift by the L3 passage. Cross the underpass and take the lift on the opposite side. For **L3**, stay on the upper level and follow the long passage. Two inclined lifts connect the landing to the two L3 platforms. A separate lift connects the landing to the Països Catalans ticket hall. The street lift outside that hall returns to the square. These connections follow the documented routes; the positions of the internal lift shafts are estimates.
+
+To reach Joan Peiró from the metro, follow the yellow strip around the glass wall of AVE arrivals. Turn left at the end of the wall, then right toward **Joan Peiró · Taxi**. The doors marked **Només arribades** let passengers out of the AVE area. Press **E** on the public side for directions to the nearest exit route. The real left-luggage office is downstairs by the car park. That level is not in the game yet.
+
+For the taxi rank, go straight out through the doors on the metro side, or turn right outside the central doors. Look for the two shelters opposite the bus station. The rank reopened on [5 May 2025](https://taxi.amb.cat/imet/actualitat/noticies/detall/-/noticiataxi/la-parada-de-taxis-de-l-estacio-de-sants-torna-a-la-placa-de-joan-peiro/27303774/956832). The game models one row of parked taxis, not a passenger service.
+
+For Rodalies (orange) or AVE (purple), press **E** at a matching ticket machine or one of the four windows marked **Taquilles**. Press **E** at **Informació** or **Atenció al viatger** for directions. Check the board for your track. All seven railway platforms have stairs, escalators and a lift.
+
+- **Rodalies, tracks 7–14:** validate with **E** at the common entrance. Follow **11–12** for the R2 Nord to Aeroport on track 12. You can walk through all three coaches. Use either exit bank on your return. The game has five entry lanes and two banks of five and three exit lanes. These counts and the lane widths are estimates.
+- **AVE, tracks 1–6:** press **E** at baggage control A, B or C. Cross the waiting area. Press **E** at the reader for **3–4** for the train to Madrid on track 4. The eight coaches include a café in coach 4. The [2021 expansion](https://vialibre-ffe.com/noticias.asp?not=32548) brought the total to ten scanners: six at the main control and two at each side control. All three controls work in the game. B was used only occasionally. The exact locations, lane widths, opening hours on 15 July and use of the second stair group for arrivals are not confirmed.
+
+Both example trains are **stationary**. These are not permanent assignments or departures. The other five railway platforms have no train to board. Only the metro runs on the timetable here.
+
+Walk through an open door. Press **E** by a free seat to sit. Press **E** again to stand and move into the centre aisle. Return to the platform and follow **Sortida**. Press **E** at the green exit lanes. If you return to the AVE waiting area, use the second exit lane to leave it. The game ticket expires at the final exit.
+
+On the AVE, look for the coach number by the door and the seat number under the luggage rack. The gold window symbol marks the window side. The prompt shows **Cotxe** (coach) and **Plaça** (seat). Coaches 1–3 use the Confort layout (2+1). Coaches 5–8 use Estándar (2+2), with space for wheelchairs in coach 5. The codes identify the 348 seats in the model. They are not a booking plan for a specific train. Rodalies seats have no numbers.
+
+Press **M** in the concourse, on a railway platform or in Sants Estació to see the local floor plan. The blue arrow shows where you are. Green labels mark lifts and exits in the railway station. Select **Mapa de la ciutat** for the city map or **Torna al joc** to resume.
+
+![The concourse from Joan Peiró, with signs for the metro, AVE and Rodalies](sants.webp)
+
+### Check Sants in the game
+
+Run `node --test tools/transit/sants.test.mjs` for a quick check of the doors, seats, signs and heading at different frame rates. This check uses the real platform and player movement but does not draw the game.
+
+For desktop gameplay, run `npm run dev -- --host 127.0.0.1 --port 5187 --strictPort` from the repository root. In another terminal, run the development and compiled checks in order. Both use Chrome.
+
+```sh
+out=$(mktemp -d)
+echo "$out"
+URL=http://127.0.0.1:5187 QUALITY=medium RAIN=1 WHEN=morning node tools/transit/sants-walk.mjs tools/transit/sants/trains.json "$out/trains"
+npm run build -- --outDir "$out/site" && SITE="$out/site" QUALITY=medium LIFECYCLE=1 node tools/transit/sants-walk.mjs tools/transit/sants/l3-to-l5.json "$out/transfer"
+```
+
+The last argument is the output directory. Use a fresh path for each run. Keep `log.json` and the screenshots, including `failure.png` if a check stops. Check `errors` and `failure` in the log. With `LIFECYCLE=1` also check `lifecycle.errors`, load times and released objects. Do not use timings from a run with screenshots or video to rate performance.
+
+The runner sets the starting position once. It then uses the game's controls. These are automated playthroughs, not manual navigation tests. For enclosed lifts, `steps[].liftSupport` counts frames with a floor under the player in the cabin or at a landing, by zone. The runner checks the actual floor piece and landing height. An empty count means the step did not sample that surface. Follow `trace[].cabin` from one stop to the other to count trips. The number of loaded lifts is not a trip count.
+
+Route files in [`tools/transit/sants/`](../tools/transit/sants/):
+
+- `trains.json`: enter from Països, buy tickets, pass baggage control and the readers, test the door jambs, sprint aboard, sit, use photo mode, look around with the mouse captured, stand and leave both trains. Return to Països.
+- `step-free.json`: take the lifts from the concourse to AVE, Rodalies and L5, board and leave the metro at Sants, then make the return transfers. This does not test travel to another station.
+- `stairs.json`: take the stairs from the concourse, visit both directions on both metro lines, return through the concourse and exit to Joan Peiró.
+- `l3.json` and `l3-to-l5.json`: start at the Països street lift. Take L3 to Tarragona or follow the interchange from L3 to L5 and ride to Entença. Check that the two `crossing` entries have the same `run`, different stations and a final platform at the destination.
 
 ## A special station: `src/transit/special/<id>.js`
 In `special/` itself lie stations only: the kit loads them by name, so the build takes each file there for one, and a test page among them once broke the whole game into 725 pieces. Listed in `special/list.js`: `whole` builds everything itself, `more` adds to what the kit has built.

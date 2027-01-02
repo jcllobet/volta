@@ -2,28 +2,37 @@
 import { Ink, LAMP } from './ink.js';
 import { body } from './facts.js';
 import { fronts } from './fronts.js';
+import { cast } from './cast.js';
 const lerp = (a, b, t) => a + (b - a) * t, uniq = a => [...new Set(a.map(v => +v.toFixed(4)))].sort((x, y) => x - y);
 const xAt = (P, y) => { if (y <= P[0][1]) return P[0][0]; for (let i = 1; i < P.length; i++) if (y <= P[i][1]) return lerp(P[i - 1][0], P[i][0], (y - P[i - 1][1]) / (P[i][1] - P[i - 1][1] || 1)); return P.at(-1)[0]; };
+/** Steps of a rounded corner of a window. */
+const bends = r => r > .1 ? 5 : 4;
 const nAt = (P, y) => { const e = .06, d = xAt(P, y + e) - xAt(P, y - e); return [2 * e, -d, 0]; };
 /** A wall that follows the profile P, seen from outside (dir 1) or from the room (dir -1), with holes [z0, z1, y0, y1, r]; tone(z, y) gives the pen. */
 export function wall(ink, P, z0, z1, y0, y1, holes, { zs = [], ys = [], dir = 1, tone = null, off = 0 } = {}) {
   const Z = uniq([z0, z1, ...zs, ...holes.flatMap(h => [h[0], h[1]])]).filter(z => z >= z0 - 1e-6 && z <= z1 + 1e-6), Y = uniq([y0, y1, ...ys, ...P.map(p => p[1]), ...holes.flatMap(h => [h[2], h[3]])]).filter(y => y >= y0 - 1e-6 && y <= y1 + 1e-6), X = y => xAt(P, y) + off, N = y => nAt(P, y).map(v => v * dir), pt = (z, y) => [X(y), y, z];
   for (let i = 0; i < Z.length - 1; i++) for (let j = 0; j < Y.length - 1; j++) { const a = Z[i], b = Z[i + 1], c = Y[j], d = Y[j + 1], mz = (a + b) / 2, my = (c + d) / 2; if (holes.some(h => mz > h[0] && mz < h[1] && my > h[2] && my < h[3])) continue; if (tone) { const t = tone(mz, my); if (!t) continue; ink.set(typeof t === 'number' ? { c: t } : t); } const n0 = N(c), n1 = N(d); dir > 0 ? ink.quad(pt(b, c), pt(a, c), pt(a, d), pt(b, d), [n0, n0, n1, n1]) : ink.quad(pt(a, c), pt(b, c), pt(b, d), pt(a, d), [n0, n0, n1, n1]); }
-  for (const h of holes) { const r = h[4] || 0; if (!r) continue; for (const [cz, sz] of [[h[0], 1], [h[1], -1]]) for (const [cy, sy] of [[h[2], 1], [h[3], -1]]) { if (tone) { const t = tone(cz - sz * .01, cy - sy * .01); if (!t) continue; ink.set(typeof t === 'number' ? { c: t } : t); } const c = ink.v(...pt(cz, cy), ...N(cy)), w = []; for (let k = 0; k <= 4; k++) { const a = k / 4 * Math.PI / 2, z = cz + sz * r * (1 - Math.sin(a)), y = cy + sy * r * (1 - Math.cos(a)); w.push(ink.v(...pt(z, y), ...N(y))); } for (let k = 0; k < 4; k++) (sz * sy * dir > 0) ? ink.tri(c, w[k], w[k + 1]) : ink.tri(c, w[k + 1], w[k]); } }
+  for (const h of holes) { const r = h[4] || 0; if (!r) continue; for (const [cz, sz] of [[h[0], 1], [h[1], -1]]) for (const [cy, sy] of [[h[2], 1], [h[3], -1]]) { if (tone) { const t = tone(cz - sz * .01, cy - sy * .01); if (!t) continue; ink.set(typeof t === 'number' ? { c: t } : t); } const c = ink.v(...pt(cz, cy), ...N(cy)), w = []; const b = bends(r); for (let k = 0; k <= b; k++) { const a = k / b * Math.PI / 2, z = cz + sz * r * (1 - Math.sin(a)), y = cy + sy * r * (1 - Math.cos(a)); w.push(ink.v(...pt(z, y), ...N(y))); } for (let k = 0; k < b; k++) (sz * sy * dir > 0) ? ink.tri(c, w[k + 1], w[k]) : ink.tri(c, w[k], w[k + 1]); } }
 }
 /** The rim of a hole through the wall's thickness, from x offset a to b. */
 export function rim(ink, P, [z0, z1, y0, y1, r = 0], a, b) {
-  const L = []; for (const [cz, cy, q] of [[z1 - r, y0 + r, 0], [z1 - r, y1 - r, 1], [z0 + r, y1 - r, 2], [z0 + r, y0 + r, 3]]) for (let k = 0; k <= (r ? 4 : 0); k++) { const t = (q - 1 + (r ? k / 4 : .5)) * Math.PI / 2; L.push(r ? [cz + Math.cos(t) * r, cy + Math.sin(t) * r, -Math.cos(t), -Math.sin(t)] : [cz, cy, 0, 0]); }
+  const L = []; for (const [cz, cy, q] of [[z1 - r, y0 + r, 0], [z1 - r, y1 - r, 1], [z0 + r, y1 - r, 2], [z0 + r, y0 + r, 3]]) for (let k = 0, b = bends(r); k <= (r ? b : 0); k++) { const t = (q - 1 + (r ? k / b : .5)) * Math.PI / 2; L.push(r ? [cz + Math.cos(t) * r, cy + Math.sin(t) * r, -Math.cos(t), -Math.sin(t)] : [cz, cy, 0, 0]); }
   for (let i = 0; i < L.length; i++) { const p = L[i], q = L[(i + 1) % L.length], A = [xAt(P, p[1]) + a, p[1], p[0]], Bb = [xAt(P, q[1]) + a, q[1], q[0]], C = [xAt(P, q[1]) + b, q[1], q[0]], D = [xAt(P, p[1]) + b, p[1], p[0]]; const n = r ? [[0, p[3], p[2]], [0, q[3], q[2]], [0, q[3], q[2]], [0, p[3], p[2]]] : [0, Math.sign((y0 + y1) / 2 - (p[1] + q[1]) / 2) * +(Math.abs(p[0] - q[0]) > 1e-4), Math.sign((z0 + z1) / 2 - (p[0] + q[0]) / 2) * +(Math.abs(p[1] - q[1]) > 1e-4)]; ink.quad(A, D, C, Bb, n); }
 }
 const pane = (g, P, [z0, z1, y0, y1], off, n = 3) => { for (let j = 0; j < n; j++) { const a = lerp(y0, y1, j / n), b = lerp(y0, y1, (j + 1) / n); g.quad([xAt(P, a) + off, a, z1], [xAt(P, a) + off, a, z0], [xAt(P, b) + off, b, z0], [xAt(P, b) + off, b, z1], [nAt(P, a), nAt(P, a), nAt(P, b), nAt(P, b)]); } };
 
+/** A band `w` wide round a hole with round corners, `off` metres proud of the wall. */
+function hoop(ink, P, [z0, z1, y0, y1, r], w, off) {
+  const line = d => { const L = [], q = r + d; for (const [cz, cy, k] of [[z1 - r, y0 + r, 3], [z1 - r, y1 - r, 0], [z0 + r, y1 - r, 1], [z0 + r, y0 + r, 2]]) for (let i = 0, b = bends(r); i <= b; i++) { const a = (k + i / b) * Math.PI / 2; L.push([cz + Math.cos(a) * q, cy + Math.sin(a) * q]); } return L; }, A = line(-.006), B = line(w), at = ([z, y]) => [xAt(P, y) + off, y, z];
+  for (let i = 0; i < A.length; i++) { const j = (i + 1) % A.length; ink.quad(at(A[i]), at(A[j]), at(B[j]), at(B[i]), [nAt(P, A[i][1]), nAt(P, A[j][1]), nAt(P, B[j][1]), nAt(P, B[i][1])]); }
+}
 /** Everything between two doors, and from the last door to the end. */
 export function bays(F, kind) { const L = body(F, kind), at = F.door.at[kind], h = F.door.wide / 2, a = kind === 'cab' ? -L / 2 + F.cab : -L / 2, e = [a, ...at.flatMap(z => [z - h, z + h]), L / 2], out = []; for (let i = 0; i < e.length; i += 2) out.push({ z0: e[i], z1: e[i + 1], first: !i, last: i === e.length - 2 }); return out; }
-export function windows(F, kind) { const W = F.window, m = bays(F, kind).flatMap(b => { const w = b.z1 - b.z0, room = w - .36 - 2 * W.frame; if (room < .42 || b.first && W.extra?.[kind]) return []; const n = Math.min(W.wide, room), end = b.first && kind !== 'cab' || b.last; const c = end ? (b.last ? b.z0 + .2 + W.frame + Math.min(n, room - .3) / 2 : b.z1 - .2 - W.frame - Math.min(n, room - .3) / 2) : (b.z0 + b.z1) / 2, k = end ? Math.min(n, room - .3) : n; return k < .4 || W.none?.includes(kind) ? [] : [[c - k / 2, c + k / 2, ...W.y, W.r]]; }); return [...m, ...(W.extra?.[kind] || []).map(([c, w]) => [c - w / 2, c + w / 2, ...W.y, W.r])]; }
+export function windows(F, kind) { const W = F.window; if (W.list) return W.list[kind].map(([a, b]) => [a, b, ...W.y, W.r]); const m = bays(F, kind).flatMap(b => { const w = b.z1 - b.z0, room = w - .36 - 2 * W.frame; if (room < .42 || b.first && W.extra?.[kind]) return []; const n = Math.min(W.wide, room), end = b.first && kind !== 'cab' || b.last; const c = end ? (b.last ? b.z0 + .2 + W.frame + Math.min(n, room - .3) / 2 : b.z1 - .2 - W.frame - Math.min(n, room - .3) / 2) : (b.z0 + b.z1) / 2, k = end ? Math.min(n, room - .3) : n; return k < .4 || W.none?.includes(kind) ? [] : [[c - k / 2, c + k / 2, ...W.y, W.r]]; }); return [...m, ...(W.extra?.[kind] || []).map(([c, w]) => [c - w / 2, c + w / 2, ...W.y, W.r])]; }
 export const STEEL = { c: 0xb9bdc0, ro: .24, me: .92 };
 
-export function build(F, kind) {
+/** pieces: the driver's end of a series with `front: 'cast'`, from cast.js */
+export function build(F, kind, pieces) {
   const o = new Ink(), g = new Ink(), L = body(F, kind), P = F.profile, cab = kind === 'cab', E = L / 2, z0 = cab ? -E + F.cab : -E, D = F.door, W = F.window, fl = F.floor, dt = fl + D.high, at = D.at[kind], hw = D.wide / 2, holesD = at.map(z => [z - hw, z + hw, fl - .02, dt]), win = windows(F, kind), f = W.frame, shoulder = P.findIndex(p => p[1] >= dt + .1), side = P[P.length - 4][1];
   const R = F.room, thick = .085, IN = [[F.w - .1, fl], [F.w - .085, fl + .35], [F.w - .085, 2.2], [F.w - .115, 2.8], [F.w - .2, 3.03]], ceil = 3.2, SX = R.strip[0], SW = R.strip[1]; // the lining, and the lamps' place in the ceiling
   // ---- outside, right side
@@ -32,11 +41,12 @@ export function build(F, kind) {
   { const T = P.slice(P.length - 4); o.fresh({ c: F.roof, ro: .62 }); for (let i = 0; i < T.length - 1; i++) { const [x0, y0] = T[i], [x1, y1] = T[i + 1], n = k => { const a = T[Math.max(0, k - 1)], b = T[Math.min(T.length - 1, k + 1)]; return k === T.length - 1 ? [0, 1, 0] : [b[1] - a[1], a[0] - b[0], 0]; }; o.quad([x0, y0, E], [x0, y0, z0], [x1, y1, z0], [x1, y1, E], [n(i), n(i), n(i + 1), n(i + 1)]); } }
   o.set({ c: 0x1a1c1e, ro: .6 }); for (const h of win) rim(o, P, h, 0, -thick); o.set({ c: 0x8d9194, ro: .35, me: .7 }); for (const h of holesD) rim(o, P, h, .004, -.03); o.set({ inside: 1, ao: .7 }); for (const h of holesD) rim(o, P, h, -.03, -thick - .02); o.set({ inside: 0, ao: 1 });
   o.set({ c: 0x9da1a3, ro: .4, me: .8 }); for (const z of at) { o.box(F.w - .12, fl - .06, z - hw - .06, F.w + .045, fl - .015, z + hw + .06, 'x'); o.box(xAt(P, dt) - .02, dt + .015, z - D.wide - .02, xAt(P, dt) + .04, dt + .06, z + D.wide + .02, 'x'); }
+  if (W.rim) { o.fresh({ c: W.rim[1], ro: .3, me: .75 }); for (const h of win) hoop(o, P, h, W.rim[0], .005); }
   g.fresh({ c: 0x20262a, ao: .2, ro: .04 }); for (const h of win) pane(g, P, h, -.022); 
   // ---- doors: they push out a little, then slide along the wall
-  for (const z of at) for (const s of [-1, 1]) { const a = s < 0 ? z - hw : z + .004, b = s < 0 ? z - .004 : z + hw, m = (a + b) / 2 + s * .015, q = [m - D.pane[0] / 2, m + D.pane[0] / 2, D.pane[1], D.pane[2], .045], leaf = s < 0 ? 3 : 4, y0 = fl + .005, y1 = dt - .01;
-    o.fresh({ leaf, ro: .28, c: D.color }); const fr = [q[0] - .035, q[1] + .035, q[2] - .035, q[3] + .035]; wall(o, P, a, b, y0, y1, [q], { off: -.012, zs: [fr[0], fr[1], m - hw / 2 + .02, m + hw / 2 - .02], ys: [fr[2], fr[3]], tone: (u, y) => u > fr[0] && u < fr[1] && y > fr[2] && y < fr[3] ? { c: 0x141617, ro: .3 } : { c: D.color, ro: .28 } });
-    o.set({ c: 0x141617, ro: .7 }); rim(o, P, q, -.012, -.05); o.set({ c: 0x5a5e61, ro: .8 }); for (const e of [a, b]) { const d = e === a ? -1 : 1, x = y => xAt(P, y); for (const [u, v] of [[y0, 2.2], [2.2, y1]]) { const p = [[x(u) - .012, u, e], [x(u) - .05, u, e], [x(v) - .05, v, e], [x(v) - .012, v, e]]; o.quad(...(d > 0 ? p.reverse() : p), [0, 0, d]); } }
+  for (const z of at) for (const s of [-1, 1]) { const a = s < 0 ? z - hw : z + .004, b = s < 0 ? z - .004 : z + hw, m = (a + b) / 2 + s * .015, q = [m - D.pane[0] / 2, m + D.pane[0] / 2, D.pane[1], D.pane[2], D.pane[3] ?? .045], leaf = s < 0 ? 3 : 4, y0 = fl + .005, y1 = dt - .01;
+    o.fresh({ leaf, ro: .28, c: D.color }); const fr = [q[0] - .035, q[1] + .035, q[2] - .035, q[3] + .035]; wall(o, P, a, b, y0, y1, [q], { off: -.012, zs: [fr[0], fr[1], m - hw / 2 + .02, m + hw / 2 - .02], ys: [fr[2], fr[3]], tone: (u, y) => !D.pane[3] && u > fr[0] && u < fr[1] && y > fr[2] && y < fr[3] ? { c: 0x141617, ro: .3 } : { c: D.color, ro: .28 } });
+    o.set({ c: 0x141617, ro: .7 }); if (D.pane[3]) hoop(o, P, q, .032, -.006); rim(o, P, q, -.012, -.05); o.set({ c: 0x5a5e61, ro: .8 }); for (const e of [a, b]) { const d = e === a ? -1 : 1, x = y => xAt(P, y); for (const [u, v] of [[y0, 2.2], [2.2, y1]]) { const p = [[x(u) - .012, u, e], [x(u) - .05, u, e], [x(v) - .05, v, e], [x(v) - .012, v, e]]; o.quad(...(d > 0 ? p.reverse() : p), [0, 0, d]); } }
     o.set({ inside: 1, c: R.door ?? 0xcfd1cf, ro: .38, ao: .8 }); wall(o, P, a, b, y0, y1, [q], { off: -.05, dir: -1 }); g.fresh({ leaf, c: 0x20262a, ao: .16, ro: .04 }); pane(g, P, q, -.03); }
   // ---- the room, right half
   o.fresh({ inside: 1, c: R.wall, ro: .42, ao: 1 }); const end = E - .34, a0 = z0 + (cab ? .02 : .34), IW = win.map(w => [w[0] - .012, w[1] + .012, w[2] - .012, w[3] + .012, w[4]]), ID = at.map(z => [z - hw - .01, z + hw + .01, fl - .02, dt - .06]);
@@ -81,7 +91,7 @@ export function build(F, kind) {
   // bars in the middle of the car, before each pair of doors
   o.fresh({ inside: 1, ...STEEL }); for (const z of at) { o.bar([[0, fl, z], [0, ceil, z]], .019, 12); o.turn([[.05, 0], [.048, .03], [.026, .075], [.019, .1]].reverse(), [0, fl, z], 'y', 14); o.turn([[.019, 0], [.05, .06], [.05, .08]].reverse(), [0, ceil - .08, z], 'y', 14); }
   under(o, F, kind, L, z0); const X = { seats, windows: win, doors: at, IN, ceil };
-  if (cab) fronts[F.front](o, g, F, { L, E, z0, P, xAt, nAt, wall, rim, pane, X });
+  if (cab) { const at = { L, E, z0, P, xAt, nAt, wall, rim, pane, X }; if (F.front === 'cast') cast(o, g, F, pieces, at); else fronts[F.front](o, g, F, at); }
   return { body: o, glass: g, ...X };
 }
 /** Bogies, boxes, pipes and what stands on the roof. */

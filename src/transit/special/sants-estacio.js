@@ -1,9 +1,13 @@
 // Sants Estació. L3: a long ochre panel that swells out of the wall, close grey slats overhead and one broad row of light, opposite a black wall from which the plaster comes. L5: slabs of grey-green marble and strips of brown glaze under a black roof.
+import { underpass } from './sants-lift.js';
+import { interchange } from './sants-l3.js';
+import { crossings, passageSign, stairSign } from './sants-signs.js';
+export { posters as before, passageBoards as after } from './sants-signs.js';
 import { usual, close, LETTERS, dice } from './clones/usual.js'; import { tidy } from './clones/hall.js'; import { plan } from './clones/x.js'; import { DIM } from './clones/halls.js'; import { foyer, paint } from './clones/foyer.js';
 
 /** The hall by Plaça dels Països Catalans has pale stone and steel since its rebuilding, the one under the railway a wall of blue and white tiles (2020). */
 export function facts(f) { const base = { ceiling: { kind: 'panel', color: '#3a3c3e', joint: '#17181a', size: [40, 240], gloss: .3 } }; tidy(f, base);
-  for (const h of f.halls) Object.assign(h, { numancia: { apart: true }, 'paisos-catalans': { gates: 6, wide: 11.5, long: 11, gateAt: .8, floor: { kind: 'terrazzo', color: '#a8a294', joint: '#7f7a6d', gloss: 1.3, size: [60, 60], gap: .2 }, wall: [{ from: 0, to: 3, ...SHEET }], ceiling: { kind: 'slats', color: '#8f8f8b', gloss: .45, size: [20, 6] } }, estacio: { apart: true, gates: 10, wide: 15, high: 3.5, hang: 2.95, gateAt: .15, machines: 4, light: DIM, floor: { kind: 'stone', color: '#55585c', joint: '#3e4043', gloss: 1.5, size: [60, 60], gap: .12 }, wall: [{ from: 0, to: 4, kind: 'tile', color: '#c9ced4', joint: '#8d9297', gloss: .85, size: [30, 30], gap: .3 }], ceiling: { kind: 'paint', color: '#131416', gloss: .2 } } }[h.id]); }
+  for (const h of f.halls) Object.assign(h, { numancia: { apart: true }, 'paisos-catalans': { gates: 6, wide: 11.5, long: 11, gateAt: .8, floor: { kind: 'terrazzo', color: '#a8a294', joint: '#7f7a6d', gloss: 1.3, size: [60, 60], gap: .2 }, wall: [{ from: 0, to: 3, ...SHEET }], ceiling: { kind: 'slats', color: '#8f8f8b', gloss: .45, size: [20, 6] } }, estacio: { apart: true, gates: 10, wideGate: .34, wide: 15, high: 3.5, hang: 2.95, gateAt: .16, machines: 4, light: DIM, floor: { kind: 'stone', color: '#55585c', joint: '#3e4043', gloss: 1.5, size: [60, 60], gap: .12 }, wall: [{ from: 0, to: 4, kind: 'tile', color: '#c9ced4', joint: '#8d9297', gloss: .85, size: [30, 30], gap: .3 }], ceiling: { kind: 'paint', color: '#131416', gloss: .2 } } }[h.id]); }
 const SHEET = { kind: 'metal', color: '#9d9c97', joint: '#3a3b3c', gloss: .62, size: [120, 280], sheet: 1 };
 export const dress = foyer({ estacio: { blades: { f: paint('#cfcfca', .3), every: 1.05, h: .34, w: .025 }, patches: { colors: ['#1d4a94', '#15264f', '#d5dae0', '#d5dae0', '#7f8c9c'], size: [.6, .45], from: .1, to: 3.4, walls: ['back', 'left', 'right'] } }, 'paisos-catalans': { piers: { f: paint('#1a1b1c', .5), w: .14, d: .1 }, stands: [['guide', 'back', 8.4]] } });
 
@@ -35,21 +39,41 @@ const five = (a, n) => [-2481.2 + a * .821 - n * .571, 785.5 - a * .571 - n * .8
 const TILES = [{ from: 0, to: .14, kind: 'stone', color: '#4a4845', joint: '#2b2a28', gloss: .4, size: [60, 14] }, { from: .14, to: 3, kind: 'mosaic', color: '#cfccc2', joint: '#8f8c82', gloss: .85, size: [5, 5], gap: .35 }], DARK = { kind: 'terrazzo', color: '#4a4a4c', joint: '#333335', gloss: 1.3, size: [60, 60], gap: .15 };
 /** Upright glazed tiles that have run in the kiln from green to brown, here and there a strip of yellow ones with a brown dot each, and a floor strewn with darker fields. */
 const kiln = (k, c) => {
+  const housing = c.fin({ kind: 'paint', color: '#17171a', gloss: .15 });
+  for (const s of crossings(c.len)) if (s >= c.s0 && s < c.s1) {
+    const y = c.y(s);
+    k.box(-1.02, y + 2.045, -s - .04, 1.02, y + 2.355, -s + .04, housing);
+    for (const x of [-.8, .8]) k.box(x - .015, y + 2.35, -s - .015, x + .015, y + 2.65, -s + .015, housing);
+  }
   const C = ['#7c8163', '#8c8768', '#7f7150', '#948b6d'].map(color => c.fin({ kind: 'tile', color, joint: '#3d3626', gloss: .85, size: [15, 26], gap: .4 })), sun = c.fin({ kind: 'paint', color: '#b9942f', gloss: .6 }), dot = c.fin({ kind: 'paint', color: '#3a2415', gloss: .6 }), pale = c.fin({ kind: 'tile', color: '#a3968a', joint: '#6d635a', gloss: .8, size: [30, 30], gap: .3 }); let r = 7 + Math.round(c.s0 * 3); const roll = () => (r = (r * 16807 + 5) % 2147483647) / 2147483647, put = (d, u, v, y0, y1, f, out = .012) => { const x = d * (c.w - out), q = [[x, c.y(v) + y0, -v], [x, c.y(u) + y0, -u], [x, c.y(u) + y1, -u], [x, c.y(v) + y1, -v]]; if (d > 0) k.quad(...q, f); else k.quad(q[1], q[0], q[3], q[2], f); };
   for (let i = Math.ceil(c.s0 / .9); i * .9 < c.s1; i++) { const u = i * .9; if (u < 2 || u > c.len - 3) continue; const strip = i % 22 === 9; for (const d of [-1, 1]) { if (strip) { put(d, u, u + .88, .14, 2.05, sun); for (let a = 0; a < 5; a++) for (let e = 0; e < 11; e++) { const m = u + .09 + a * .176, h = c.y(m) + .23 + e * .174, x = d * (c.w - .016); const P = Array.from({ length: 8 }, (_, n) => [x, h + Math.sin(n * .7854) * .062, -m - d * Math.cos(n * .7854) * .062]); for (const [t, v, q] of [[1, 2, 3], [3, 4, 5], [5, 6, 7]]) k.quad(P[0], P[t], P[v], P[q], dot); } } else for (let v = u; v < u + .85; v += .45) for (let e = 0; e < 4; e++) { const n = roll() * 5 | 0; if (n < 4) put(d, v, v + .45, .14 + e * .52, Math.min(2.05, .14 + (e + 1) * .52), C[n]); } } if (i % 3 === 0) { const x = -c.w + .3 + roll() * (2 * c.w - 2.1); k.floor(x, -u - 1.1, x + 1.5, -u, c.y(u + .5) + .004, pale); } }
 };
 const SHELL = { kind: 'panel', color: '#b7ad93', joint: '#5e573f', gloss: .3, size: [120, 90], gap: .3 };
 /** From a landing over the end of L3 a passage of 160 m runs to the side of L5: level on to the platform for Cornellà, by a way under the tracks to the one for Vall d'Hebron, and on along the wall to the hall under the railway. */
-export const halls = plan({
-  look: { wall: TILES, floor: DARK, roof: SHELL, step: '#6a6967' },
-  rooms: {
-    'paisos-catalans': { hall: true, at: three(24), dir: 133.5, y: ['L3', 7.4] }, numancia: { hall: true, ends: 'L3', at: [-2456, 569] }, estacio: { hall: true, ends: 'L5', at: [-2531, 820] },
-    distribuidor: { at: three(13.8), dir: 133.5, size: [16, 6], y: ['L3', 4.78] }, enllac: { at: five(-6, 10.2), dir: 235.2, size: [5, 9], y: ['L5', 0] },
-  },
-  ways: [
-    { from: { part: 'L3', at: [-2374, 647.6], end: true }, to: 'distribuidor:back:-5.3', w: 1.7, esc: true, lead: .3 }, { from: { part: 'L3', at: [-2381.6, 654.8], end: true }, to: 'distribuidor:back:5.3', w: 1.7, esc: true, lead: .3 }, { from: 'distribuidor:far', to: 'paisos-catalans', w: 1.5, lead: .3 },
-    { from: 'distribuidor:right:0', to: 'enllac:back:0', w: 1.6, via: [[-2378.5, 689.2]], long: { w: 2.1, high: 2.05, arch: .62, floor: { kind: 'tile', color: '#6f655e', joint: '#48413c', gloss: .8, size: [30, 30], gap: .3 }, roof: { kind: 'paint', color: '#17171a', gloss: .15 }, wall: [[0, .14, TILES[0]], [.14, 2.05, { kind: 'tile', color: '#77805f', joint: '#3d3626', gloss: .8, size: [15, 26], gap: .4 }]], lamps: [[-.3, 2.3, 1.5, .12]], glow: [[-.3, 2.36, .12, 1.5, .02, { kind: 'paint', color: '#2b2c2e', gloss: .3 }]], amb: [.05, .049, .046], room: [[.02, .02, .02], [.16, .15, .12], [.06, .055, .05]], more: kiln } },
-    { from: 'enllac:left:0', to: { part: 'L5', at: five(-6, 7), side: -1 }, w: 2 }, { from: 'enllac:right:0', to: { part: 'L5', at: five(-15.5, -7), side: 1 }, w: 1.5, via: [[...five(7.5, 14.7), -4.7], [...five(7.5, -9.5), -4.7]] },
-    { from: 'enllac:far:0', to: 'estacio:right', w: 1.5, via: [five(-45, 10.2)] },
-  ],
+export const halls = plan(S => {
+  S.enclosedLifts = true;
+  const crossing = underpass(S, { at: five(-6, 10.2), dir: 235.2, size: [5, 9], y: ['L5', 0] }, five(-15.5, -7));
+  const l3 = interchange(S, three(24), three(13.8));
+  return {
+    look: { wall: TILES, floor: DARK, roof: SHELL, step: '#6a6967' },
+    rooms: {
+      'paisos-catalans': { ...l3.hall, stairSign },
+      numancia: { hall: true, ends: 'L3', at: [-2456, 569], stairSign },
+      estacio: { hall: true, ends: 'L5', at: [-2531, 820], stairSign },
+      distribuidor: { ...l3.distributor, passageSign },
+      ...crossing.rooms,
+      ...l3.rooms,
+    },
+    ways: [
+      ...l3.stairs,
+      { from: 'distribuidor:far', to: 'paisos-catalans', w: 1.5, lead: .3 },
+      { from: 'distribuidor:right:0', to: 'enllac:back:0', w: 1.6, via: [[-2378.5, 689.2]], long: { w: 2.1, high: 2.05, arch: .62, floor: { kind: 'tile', color: '#6f655e', joint: '#48413c', gloss: .8, size: [30, 30], gap: .3 }, roof: { kind: 'paint', color: '#17171a', gloss: .15 }, wall: [[0, .14, TILES[0]], [.14, 2.05, { kind: 'tile', color: '#77805f', joint: '#3d3626', gloss: .8, size: [15, 26], gap: .4 }]], lamps: [[-.3, 2.3, 1.5, .12]], glow: [[-.3, 2.36, .12, 1.5, .02, { kind: 'paint', color: '#2b2c2e', gloss: .3 }]], amb: [.05, .049, .046], room: [[.02, .02, .02], [.16, .15, .12], [.06, .055, .05]], more: kiln } },
+      { from: 'enllac:left:0', to: { part: 'L5', at: five(-6, 7), side: -1 }, w: 2 },
+      crossing.down,
+      { from: 'enllac:far:0', to: 'ascensor:back:0', w: 1.5, lead: 10, leadTo: 2 },
+      { from: 'ascensor:far:0', to: 'estacio:right', w: 1.5 },
+      ...crossing.ways,
+      l3.connection,
+    ],
+  };
 });

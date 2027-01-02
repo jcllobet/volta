@@ -45,7 +45,12 @@ export function solve(b, s, out) {
     if (!k && !run && go) { at(0, land); low = y + Math.sqrt(Math.max(.1, (leg * .9975) ** 2 - z * z)); }
     if (u < st) { const f = u; pitch = f < .1 ? land * (1 - sm(0, .1, f)) : off * sm(st * .6, st + .02, f) ** 1.25; at(f, pitch); T.on = 1; T.toe = Math.max(0, pitch); } else { const q = (u - st) / (1 - st); at(st, off * .96); const z0 = z, y0 = y; at(0, land); const z1 = z, y1 = y, e = q * q * (3 - 2 * q), vz = S * (1 - st) * .75; const h00 = 1 - e, m0 = q * (1 - q) * (1 - q), m1 = q * q * (q - 1); z = z0 * h00 + z1 * e + vz * (m0 + m1); y = y0 * (1 - sm(0, .8, q)) + y1 * sm(.2, 1, q) + (run ? .3 : .075 * cl(v, .4, 1.4)) * Math.sin(PI * q) * (run ? 1 : 1 - q * .45) + (run ? .12 : .05 * cl(v, .4, 1.4)) * Math.sin(PI * Math.min(1, q * 1.7)); pitch = mix(off, land + .12 * Math.sin(PI * q), sm(0, .72, q)); T.on = 0; T.toe = pitch > 0 ? pitch : pitch * sm(0, .3, q); }
     // standing still
-    const ix = A[0] * mix(1.02, 1.3, hash1(sd + 3)) + sg * (s.wide || 0), iz = sg * (hash1(sd + 5) - .5) * .13, fr = sg === Math.sign(w0) ? 0 : Math.abs(w0); T.x = mix(ix, x, go); T.y = mix(A[1], y, go); T.z = mix(iz + J[14][2] * 0 + .01, z + .012, go); T.p = pitch * go; T.yaw = mix(-sg * (.12 + fr * .12), -sg * (.075 + .055 * odd(11)), go); if (s.skew && go) { const q = z * go; T.x -= q * Math.sin(s.skew); T.z += q * (Math.cos(s.skew) - 1); }
+    const ix = A[0] * mix(1.02, 1.3, hash1(sd + 3)) + sg * (s.wide || 0), iz = sg * (hash1(sd + 5) - .5) * .13, fr = sg === Math.sign(w0) ? 0 : Math.abs(w0); T.x = mix(ix, x, go); T.y = mix(A[1], y, go); T.z = mix(iz + J[14][2] * 0 + .01, z + .012, go); T.p = pitch * go; T.yaw = mix(-sg * (.12 + fr * .12), -sg * (.075 + .055 * odd(11)), go);
+    if (s.skew && go) {
+      const step = z * go;
+      T.x = sg * cl(sg * (T.x - step * Math.sin(s.skew)), .055 * K, .36 * leg);
+      T.z += step * (Math.cos(s.skew) - 1);
+    }
     if (s.sit) { T.x = A[0] * (1.05 + .5 * hash1(sd + 2)); T.y = A[1]; T.z = -.36 * K - .1 * hash1(sd + k * 3); T.p = 0; T.toe = 0; T.yaw = -sg * .1; }
     if (s.pedal !== undefined) { const a = s.pedal + (k ? 0 : PI); T.x = sg * .14; T.y = .39 - .17 * Math.sin(a); T.z = -.18 - .17 * Math.cos(a); T.p = -.2; T.toe = 0; T.yaw = 0; } // on somebody's bike
     if (s.feet) Object.assign(T, s.feet[k]); // on a stair: whoever climbs says where the feet are

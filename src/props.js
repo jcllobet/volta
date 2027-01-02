@@ -1,4 +1,5 @@
-// Everything that stands on the pavement: lamps, seats, stops, stairs to the metro, trees, and the hire docks.
+import { inHall as inSants, world as atSants, X as santsX, Z as santsZ } from './sants/plan.js';
+import { taxiRank } from './sants/peiro.js';
 import { isOpen, sunk } from './tunnel/cut.js';
 import { doors, doorsReady, inCell, stand, BUILT } from './transit/doors.js';
 import * as THREE from 'three';
@@ -13,7 +14,7 @@ import { Parking } from './parking.js';
 import { Clutter, KINDS, notices } from './clutter/index.js';
 import { weather } from './clutter/age.js';
 import { district } from './district.js';
-import { squeeze, loosen } from './pack.js';
+import { CELL, cellOf, squeeze, loosen } from './pack.js';
 import { H } from './land.js';
 import { above } from './sticky.js';
 import { Racks } from './hire/racks.js'; import { Live } from './hire/live.js'; import { BRANDS, SHARED } from './hire/brands.js';
@@ -90,7 +91,11 @@ export class Props {
     await make('bicing_dock', { near: 26, far: 190, maxNear: 60, maxFar: 700, farShadow: false }); this.dockPosts = this.crowds.get('bicing_dock')?.f; await make('bicing_bike', { near: 13, far: 190, maxNear: 26, maxFar: 420 }); this.dockBikes = this.crowds.get('bicing_bike')?.f; await make('bicing_totem', { near: 40, far: 300 }, .3);
     for (const b of SHARED) { const id = BRANDS[b].bike, f = await this.still(new Still(this.scene, id, [], { near: 15, far: 130, maxNear: 8, maxFar: 44, farShadow: false })); if (f) { weather(f); this.crowds.set(id, { f }); } say?.(); }
     this.racks = await new Racks(this).load(); await this.shared.first(this.racks);
-    this.clutter = new Clutter(this.scene); this.green = await new Greenery(this).build(say); this.green.bake(renderer); this.parking = new Parking(S, this.scene, this.T, this.parked || [], this.zones); await this.parking.build(f => this.still(f)); say?.();
+    this.clutter = new Clutter(this.scene); this.green = await new Greenery(this).build(say); this.green.bake(renderer);
+    const rows = this.parked || [];
+    this.peiro = taxiRank(S, atSants, rows);
+    this.parking = new Parking(S, this.scene, this.T, this.peiro ? [...rows, this.peiro.row] : rows, this.zones);
+    await this.parking.build(f => this.still(f)); say?.();
     for (const id of Object.keys(used.things || {})) { const P = CAT[id]?.meta.place; if (!P || KINDS[id]) continue; const o = { near: 18, far: 90, maxNear: 14, maxFar: 90, farShadow: false, ...Object.fromEntries(['near', 'far', 'maxNear', 'maxFar', 'shadow', 'farShadow', 'dull'].filter(n => P[n] !== undefined).map(n => [n, P[n]])) }, f = P.moves ? await w.add(id, [], o) : await this.still(new Still(this.scene, id, [], o)); if (f) { weather(f); this.crowds.set(id, { f }); } say?.(); }
     await this.clutter.load(() => { say?.(); return new Promise(r => setTimeout(r)); });
   }
@@ -105,6 +110,10 @@ export class Props {
   *add(c) {
     const P = c.pack.get('pts'), id = c.pack.get('pid'), K = c.K = Object.fromEntries(this.kinds.map(k => [k, []])), S = this.s, at = (x, z, yaw, o = {}) => ({ x, y: KERB, z, yaw, state: {}, ...o }); c.crowds = []; for (let i = 0; i < id.length; i++) { const k = this.kinds[P[i * 6]]; K[k].push(k === 'dock' ? this.dockBy.get(id[i]) : this.point(P, i, id[i])); if (i % 400 === 399) yield; }
     for (const o of K.signal) o.yaw = o.raw - Q; const L = c.L = c.street ? Props.unpack(c.street.layout, c.cx, c.cz) : this.plain(c); L.traffic_light = K.signal; L.street_lamp = K.lamp;
+    if (this.peiro && c.cx === cellOf(this.peiro.x) && c.cz === cellOf(this.peiro.z)) L.rows = [...L.rows, this.peiro.row];
+    if (Math.abs(c.x - santsX) < CELL / 2 + 100 && Math.abs(c.z - santsZ) < CELL / 2 + 100) {
+      for (const [kind, list] of Object.entries(L.things)) L.things[kind] = list.filter(o => !inSants(o));
+    }
     clearDiagonal(c);
     furnishRambla(c);
     if (c.key === '0_-4') yield* marina(c, this);

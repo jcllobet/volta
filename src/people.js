@@ -1,4 +1,5 @@
 import { isLaid, onLane } from './passeig/pavement.js';
+import { nearPeiro } from './sants/crossings.js';
 import { Frustum, Matrix4, Sphere } from 'three';
 import { H, under } from './land.js';
 import { approaching } from './together/give-way.js';
@@ -98,10 +99,22 @@ export class People {
   aside(p) { const w = this.blocked(p.e, p.s, -p.sd, p.dir) ? 0 : this.room(p.e, p.s, -p.sd); p.jam = 0; if (w) { p.sd = -p.sd; p.off = this.lane(w, p.dir * p.sd); p.room = w; p.hop = 1; p.no = 9; } else { p.dir = -p.dir; p.s += p.dir * 3; } }
   /** Is anything about to drive over this spot? */
   danger(x, z, r = 15) { if (this.riders?.length && approaching(this.riders, x, z, true)) return true; for (const v of this.cars || []) { if (v.below) continue; const dx = x - v.x, dz = z - v.z; if (v.v > .5 && dx * dx + dz * dz < r * r && dx * Math.sin(v.yaw) - dz * Math.cos(v.yaw) > -2) return true; } const B = this.B0; if (B && this.bv > 1) { const dx = x - B.x, dz = z - B.z, f = dx * this.bf[0] + dz * this.bf[1]; if (f > -1 && f < 4 + this.bv * 1.6 && Math.abs(dx * -this.bf[1] + dz * this.bf[0]) < 3) return true; } return false; }
+  /** A zebra admits a group for six seconds, then leaves a gap for vehicles. Signal crossings use the driver's clock. */
+  mayCross(p) {
+    const c = p.at;
+    if (!c.zebra) {
+      const phase = (this.clock + c.g * 17) % 34;
+      return phase > 16.4 && phase < 33 - c.w / 1.35;
+    }
+    if (p.hold <= .7 + hash(p.n, 3) * .8 || this.clock <= c.shut || this.danger(c.x, c.z, 9)) return false;
+    c.open ??= this.clock;
+    if (this.clock - c.open > 6) { c.shut = this.clock + 11; c.open = undefined; }
+    return true;
+  }
   /** Moves one person on. Speed is what the feet do, so nobody slides. */
   walk(p, dt, d) { if (p.ctl) return p.ctl(p, dt); // led by src/play
     const S = this.s; let tx = p.x, tz = p.z, want = p.sp, face = null;
-    if (p.mode === 'cross') { const c = p.at; if (!p.over) { tx = p.a[0]; tz = p.a[1]; const g = Math.hypot(tx - p.x, tz - p.z); if (g < .5) { want = 0; face = p.a[2]; p.hold += dt; const ph = (this.clock + c.g * 17) % 34, free = c.zebra ? p.hold > .7 + hash(p.n, 3) * .8 && this.clock > c.shut && !this.danger(c.x, c.z, 9) : ph > 16.4 && ph < 33 - c.w / 1.35; if (free) { p.over = 1; if (c.zebra && c.open === undefined) c.open = this.clock; if (c.zebra && this.clock - (c.open ?? this.clock) > 6) { c.shut = this.clock + 11; c.open = undefined; } } else if (p.hold > 26) { p.mode = 'walk'; p.at = null; p.no = 12; } } else want = Math.min(want, .25 + g * 1.1); } else { tx = p.b[0]; tz = p.b[1]; want = Math.max(want, 1.4); if (Math.hypot(tx - p.x, tz - p.z) < .5) { p.mode = 'walk'; p.at = null; p.over = 0; p.sd = -p.sd; p.off = p.b[2]; p.no = 14; const o = S.at(p.e, p.s); p.s = S.along(p.e, p.x, p.z); } } }
+    if (p.mode === 'cross') { if (!p.over) { tx = p.a[0]; tz = p.a[1]; const g = Math.hypot(tx - p.x, tz - p.z); if (g < .5) { want = 0; face = p.a[2]; p.hold += dt; if (this.mayCross(p)) p.over = 1; else if (p.hold > 26) { p.mode = 'walk'; p.at = null; p.no = 12; } } else want = Math.min(want, .25 + g * 1.1); } else { tx = p.b[0]; tz = p.b[1]; want = Math.max(want, 1.4); if (Math.hypot(tx - p.x, tz - p.z) < .5) { p.mode = 'walk'; p.at = null; p.over = 0; p.sd = -p.sd; p.off = p.b[2]; p.no = 14; const o = S.at(p.e, p.s); p.s = S.along(p.e, p.x, p.z); } } }
     else if (p.mode === 'stand' || p.mode === 'sit') { want = 0; face = p.home[2]; tx = p.home[0]; tz = p.home[1]; const g = Math.hypot(tx - p.x, tz - p.z); if (p.mode === 'stand' && g > .35 && !p.dg) { want = Math.min(.9, .3 + g); face = null; } if (p.until && this.clock > p.until) { p.mode = 'walk'; p.until = 0; p.no = 20; } }
     else if (p.lead && !p.lead.gone) { const l = p.lead, wait = l.mode === 'cross' && !l.over, ly = wait ? l.a[2] : l.yaw, c = Math.cos(ly), s = Math.sin(ly); let [a, b] = p.slot; p.fold = damp(p.fold || 0, !wait && (l.room < 2.5 || l.meet > this.t || p.meet > this.t) ? 1 : 0, 1.6, dt); a *= 1 - .7 * p.fold; b += p.fold * (.85 * l.team?.indexOf(p) || .85); /* where it is narrow, or somebody comes the other way, friends fall in behind one another */ if (wait) b = Math.max(.05, b); tx = l.x + c * a - s * b; tz = l.z + s * a + c * b; const q = { x: tx, z: tz }; if ((wait || l.mode !== 'cross') && (S.surface(tx, tz) === 0 || S.resolve(q, .3))) { tx = l.x + s * -.9 - c * a * .2; tz = l.z + c * .9 - s * a * .2; } if (wait) { const g = Math.hypot(tx - p.x, tz - p.z); want = g > .3 && !(g < .7 && p.v < .1) ? Math.min(1.35, .35 + g) : 0; if (!want) face = ly + (p.slot[0] > 0 ? -.35 : .35); } else { const f = (tx - p.x) * s - (tz - p.z) * c, g = Math.hypot(tx - p.x, tz - p.z); want = l.v > .15 ? clamp(l.v + f * .9, 0, l.v + .8) : g > .5 ? Math.min(1, g) : 0; if (g > .9 && f > 0) want = Math.max(want, .7); if (!want) face = l.stare ?? l.yaw + (p.slot[0] > 0 ? -.9 : .9); tx += s * 1.6; tz -= c * 1.6; } }
     else { // follow the pavement: a carrot a step and a half ahead
@@ -197,7 +210,7 @@ export class People {
       p.debt = (p.debt || 0) + dt; p.each = d < 30; if (d < 30 || (p.tick + this.ring) % 3 === 0) { this.walk(p, Math.min(.1, p.debt), d); p.step = p.debt; p.debt = 0; } if (p.gone) continue; if (p.dg && forward) { const q = { x: p.x - forward[1] * p.dg * 2.3 * dt, z: p.z + forward[0] * p.dg * 2.3 * dt }; S.resolve(q, .3); p.x = q.x; p.z = q.z; } if (d < .62) this.touch = p;
       if (d >= 45 || p.mode === 'sit') p.road = false; else if ((p.tick + this.ring) % 4 === 0) p.road = S.surface(p.x, p.z) === 0;
       if (p.deck == null && !p.ctl && p.mode !== 'sit' && d < 72) S.trams?.resolve(p, false);
-      p.y = p.deck ?? S.trams?.height(p.x, p.z) ?? S.deck?.(p.x, p.z) ?? (d < 45 ? damp(p.y, p.road ? .004 : KERB, 14, dt) : KERB);
+      p.y = p.deck ?? S.trams?.height(p.x, p.z) ?? (p.mode !== 'sit' && nearPeiro(p.x, p.z) ? S.height(p.x, p.z) : S.deck?.(p.x, p.z)) ?? (d < 45 ? damp(p.y, p.road ? .004 : KERB, 14, dt) : KERB);
       if ((p.mode === 'cross' ? p.over : p.lead?.mode === 'cross' && p.lead.over) && S.surface(p.x, p.z) === 0) this.walkingOver.push(p);
     }
   }

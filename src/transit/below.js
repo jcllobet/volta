@@ -10,7 +10,7 @@ import { emit } from '../play/bus.js'; import { COMMON } from './kit/surface.js'
 export const EXPOSURE = 1.3, INSIDE = { con: 1.5, sat: .98, cool: .3, warm: .1, bloom: .05, key: .43, open: 1 };
 const soft = (v, a, b) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-function platformLevels(floors) {
+function platformLevels({ floors, lifts }) {
   const heights = new Map(), levels = new Map();
   for (const q of floors.pieces) if (/^p\d+$/.test(q.zone) && q.y0 === q.y1) heights.set(q.zone, q.y0);
   let last = Infinity, level = 1;
@@ -18,7 +18,33 @@ function platformLevels(floors) {
     if (last - y > 2) { last = y; level++; }
     levels.set(zone, level);
   }
-  return levels;
+  const landings = new Map();
+  for (const lift of lifts || []) if (lift.levels) {
+    for (const [i, zone] of lift.zones.entries()) {
+      levels.set(zone, lift.levels[i]);
+      landings.set((i ? lift.y1 : lift.y0) + floors.fy, lift.levels[i]);
+    }
+  }
+  if (landings.size) {
+    const slopes = new Set(floors.pieces.filter(q => q.y0 !== q.y1).map(q => q.zone));
+    for (const q of floors.pieces) {
+      if (q.zone && !slopes.has(q.zone) && landings.has(q.y0)) levels.set(q.zone, landings.get(q.y0));
+    }
+  }
+  return {
+    zones: levels,
+    /** A stair or sloping passage shares one zone across floors. Use the nearest signed landing by height. */
+    at(zone, y) {
+      const fixed = levels.get(zone);
+      if (fixed || !zone || !landings.size) return fixed;
+      let distance = Infinity, nearest;
+      for (const [height, n] of landings) {
+        const d = Math.abs(y - height);
+        if (d < distance) { distance = d; nearest = n; }
+      }
+      return nearest;
+    },
+  };
 }
 
 /** Moves the near plane of a projection out to this distance, never closer: through a door on the level nothing shows that stands on this side of it, such as the back of its own small house. */
@@ -40,12 +66,13 @@ export class Below {
     if (this.nightclub?.on) return this.nightclub.plan2d;
     if (this.shops?.on) return this.shops.plan2d;
     if (this.bank?.on) return this.bank.plan2d;
+    if (this.sants?.on) return this.sants.plan2d;
     const { floor, car } = this.foot;
-    if (!floor || car) { this.plan = null; return null; }
-    if (this.plan?.floor === floor && this.plan.zone === floor.now) return this.plan;
+    if (!floor || car && !car.lift?.inner) { this.plan = null; return null; }
+    if (this.plan?.matches(floor, this.foot.y)) return this.plan;
     const station = [...this.here].find(s => s.floors === floor);
     if (!station && this.tunnelWalk?.walk?.floor !== floor) return null;
-    this.plan = new MetroPlan(floor, station, this.tunnelWalk);
+    this.plan = new MetroPlan(floor, station, this.tunnelWalk, this.foot.y);
     return this.plan;
   }
   /** Where she is, for the plate that names the street above ground: the station and its lines, or the train and its next stop. Null in the street. */
@@ -58,6 +85,7 @@ export class Below {
     if (this.studio?.on) return this.studio.place;
     if (this.shops?.on) return this.shops.place;
     if (this.bank?.on) return this.bank.place;
+    if (this.sants?.on) return this.sants.place;
     if (this.temple?.on) return this.temple.place;
     if (this.cablecar?.aboard) return this.cablecar.place;
     if (this.tunnelWalk?.place) return this.tunnelWalk.place;
@@ -65,7 +93,7 @@ export class Below {
     const S = F.floor && [...this.here].find(q => q.floors === F.floor);
     if (!S) return null;
     const lines = new Set((S.facts.parts || []).flatMap(q => q.line.split('/')));
-    const level = S.aloft ? /^p/.test(F.floor.now) ? '+1' : '0' : '-' + (S.platformLevels.get(F.floor.now) ?? 1);
+    const level = S.aloft ? /^p/.test(F.floor.now) ? '+1' : '0' : '-' + (S.platformLevels.at(F.floor.now, F.y) ?? 1);
     return { street: S.facts.name, hood: [`Floor ${level}`, ...lines].join(' · '), cross: '', two: true };
   }
   /** TRAINS, BUSES and others: { update(dt) before she moves, frame(dt, camera) before a picture }. */
@@ -77,7 +105,7 @@ export class Below {
   need(id) { let s = this.stations.get(id); if (!s) { this.stations.set(id, s = this.build(id)); s.catch(e => { console.error('station ' + id, e); this.stations.delete(id); }); } return s; }
   /** A station somebody waits for: it comes before all that is being made for the street. covered: nothing of the world is in sight meanwhile. */
   async hasten(id, covered = false) { const { firsts } = this.G; this.waits = (this.waits || 0) + 1; firsts.haste(this.scene); hurry(covered || 'waited'); try { return await this.need(id); } finally { if (!--this.waits) { firsts.haste(null); hurry(false); } } }
-  async build(id) { const kit = await import('./kit/index.js'), S = await kit.build(id, this); S.group.updateMatrixWorld(true); await this.ship(S); await this.ready(S.group); this.scene.add(S.group); S.platformLevels = platformLevels(S.floors); this.mouths.push(...S.mouths || []); S.live = true; S.cars = this.cars; this.here.add(S); if (S.lifts?.length) this.lifts?.add(S); S.enter?.(); emit('station', { id, on: true }); return S; }
+  async build(id) { const kit = await import('./kit/index.js'), S = await kit.build(id, this); S.group.updateMatrixWorld(true); await this.ship(S); await this.ready(S.group); this.scene.add(S.group); S.platformLevels = platformLevels(S); this.mouths.push(...S.mouths || []); S.live = true; S.cars = this.cars; this.here.add(S); if (S.lifts?.length) this.lifts?.add(S); S.enter?.(); emit('station', { id, on: true }); return S; }
   drop(id) { const s = this.stations.get(id); if (!s) return; this.stations.delete(id); s.then(S => { S.live = false; this.here.delete(S); this.lifts?.drop(S); S.exit?.(); this.scene.remove(S.group); this.mouths = this.mouths.filter(m => !S.mouths?.includes(m)); S.dispose(); emit('station', { id, on: false }); }); }
   /** Before anything is seen it is drawn once in secret: src/transit/above.js. */
   ready(o) { return this.above.ready(this.scene, o, breath); }
@@ -117,7 +145,7 @@ export class Below {
     if (this.bank?.on) return this.bank.render(finish, camera, dt);
     const F = this.foot, eye = camera.position.y + (F.deep ? F.lift : H(camera.position.x, camera.position.z)), near = this.near = this.mouth(camera), deep = F.deep, glass = near?.S.seesOut?.has(near.S.floors.now), on = deep && near && F.floor === near.S.floors && (near.S.floors.now === near.zone || glass); let mode = 'street';
     if (deep) mode = on ? (near.tall ? beyond(near, camera.position.x, camera.position.z) < 0 && (!glass || near.S.floors.now === near.zone && aside(near, camera.position.x, camera.position.z) < near.half) : eye > near.top + .16) ? 'street' : glass || seen(near, camera, eye) ? 'mouth' : 'below' : F.car?.outside || F.floor?.outside ? 'street' : 'below';
-    if (mode !== 'mouth') this.third = 0; this.mode = mode; const top = near ? near.top : H(camera.position.x, camera.position.z); this.depth = mode === 'street' ? 0 : on ? near.tall ? soft(beyond(near, camera.position.x, camera.position.z), 0, 4) : soft(top - eye, 0, 3.2) : 1; this.rooms(mode); const home = mode === 'street' ? this.street : this.scene; if (this.hero.parent !== home) home.add(this.hero); if (camera.parent && camera.parent !== home) home.add(camera);
+    if (mode !== 'mouth') this.third = 0; this.mode = mode; const top = near ? near.top : H(camera.position.x, camera.position.z); this.depth = mode === 'street' ? 0 : on ? near.tall ? soft(beyond(near, camera.position.x, camera.position.z), 0, 4) : soft(top - eye, 0, 3.2) : 1; this.rooms(); const home = mode === 'street' ? this.street : this.scene; if (this.hero.parent !== home) home.add(this.hero); if (camera.parent && camera.parent !== home) home.add(camera);
     for (const p of this.parts) p.frame?.(dt, camera); this.tubes(); COMMON.uTime.value = U.uTime.value; COMMON.uSky.value.copy(L.lSky.value).multiplyScalar(.75).addScaledVector(L.lSunC.value, .035); this.blobs(); if (this.quick) this.quick(mode);
     if (mode === 'street') { this.open(F.on ? near : null); finish.render(scene, camera, ex); for (const p of this.parts) p.after?.(dt, camera); return; } this.open(null); if (mode === 'below') this.above.tick();
     const p = F.pos; this.sun.target.position.set(p.x, F.y, p.z); this.sun.position.set(p.x + 1.2, F.y + 9, p.z + .8); this.sun.shadow.autoUpdate = true;
@@ -142,7 +170,19 @@ export class Below {
   /** Corridors to other lines lead under and over the rest of a station: from inside one its two halls, and where it had to cross something not their ways to the street; from elsewhere only those that open into her own room. */
   seenFrom(F, z = F.now) { const k = z[0] === 'k', N = F.round(z, k ? 2 : 3), mine = F.links.get(z); for (const q of N) if (q !== z && (k ? q[0] === 'k' || F.crossed?.has(z) && q[0] === 'e' : F.crossed?.has(q) && !mine?.has(q))) N.delete(q); return N; }
   /** Only the rooms a few doors away are drawn: old stations cross themselves on the plan. */
-  rooms(mode) { for (const S of this.here) { if (!S.zones?.size) continue; const lift = this.foot.car?.lift, mine = this.foot.floor === S.floors && S.floors.now || lift?.S === S && lift.zone /* a lift looks out into the room it opens on */, near = mine ? this.seenFrom(S.floors, mine) : null, key = mine || (this.foot.car ? 'car' : ''); if (S.shownFor === key) continue; S.shownFor = key; for (const [z, L] of S.zones) for (const o of L) o.visible = near ? near.has(z) : /^p|s\d+$/.test(z); } }
+  rooms() {
+    const { car, floor } = this.foot, railway = this.sants?.downstairs;
+    for (const S of this.here) {
+      S.group.visible = !railway;
+      if (railway || !S.zones?.size) continue;
+      const mine = floor === S.floors && floor.now || car?.lift?.S === S && car.lift.zone;
+      const key = mine || (car ? 'car' : '');
+      if (S.shownFor === key) continue;
+      S.shownFor = key;
+      const near = mine && this.seenFrom(S.floors, mine);
+      for (const [z, meshes] of S.zones) for (const mesh of meshes) mesh.visible = near ? near.has(z) : /^p|s\d+$/.test(z);
+    }
+  }
   /** The tubes of the lines pass beside and under the halls, where nobody can see them. */
   tubes() { const z = this.foot.floor?.now ?? this.foot.car?.lift?.zone, on = !z || !/^[hek]/.test(z) || /s\d+$/.test(z); for (const c of this.trains?.tunnels?.on?.values() || []) if (c.mesh) c.mesh.visible = on; }
   told(m, down) { emit('below', { on: down, station: m.station, entrance: m.id }); }

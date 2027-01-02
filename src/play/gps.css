@@ -125,6 +125,15 @@
   .gps-section .sheets button:first-child { grid-column: 1/-1 }
 }
 .gps-map > canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; outline: 0; cursor: crosshair }
+.sants-guide { width: min(1120px, 94vw); height: min(940px, 94vh); padding: 0; border: 0; background: #152437; color: white; margin: auto; overflow: hidden }
+.sants-guide::backdrop { background: #08121edf }
+.sants-guide[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) }
+.sants-guide header { display: flex; align-items: center; gap: 18px; padding: 15px 20px; font-size: 19px }
+.sants-guide b { font-size: 23px }
+.sants-guide span { flex: 1; color: #ffde78 }
+.sants-guide button { border: 1px solid #dfeaf9; border-radius: 4px; background: transparent; padding: 8px 14px; color: white; font: 600 15px Arial, sans-serif }
+.sants-guide button:last-child, .sants-guide button:hover { color: #152437; background: #fff }
+.sants-guide canvas { width: 100%; height: 100%; min-height: 0 }
 .gps-map button { cursor: pointer } .gps-map button:focus-visible, .gps-map input:focus-visible, .gps-map a:focus-visible { outline: 3px solid #1a7bff; outline-offset: 2px }
 .gps-find { position: absolute; left: 20px; top: 20px; width: min(340px, calc(100vw - 150px)) } .gps-find input { width: 100%; height: 46px; box-sizing: border-box; border: 2px solid #101010; outline: 3px solid var(--paper); background: var(--paper); color: #101010; font: 600 17px/1 var(--font-sans); padding: 0 14px; box-shadow: 0 4px 16px #0005; border-radius: 0; -webkit-user-select: text; user-select: text }
 .gps-find ul { list-style: none; margin: 8px 0 0; padding: 0; background: var(--paper); color: #101010; box-shadow: 0 6px 24px #0005; max-height: 60vh; overflow: auto } .gps-find li { display: grid; grid-template-columns: 22px 1fr; column-gap: 10px; align-items: center; padding: 7px 12px; cursor: pointer; line-height: 1.2 } .gps-find li svg { grid-row: span 2 } .gps-find li i { font: 500 13px/1.3 var(--font-sans); color: #5d584c } .gps-find li[aria-selected=true], .gps-find li:hover { background: #ffd000 } .gps-find li.none { display: block; cursor: default; background: none }
