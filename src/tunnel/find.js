@@ -13,7 +13,7 @@ function join(S, b, { down, up, turned = [], from, to, like }, e) {
   if (down !== null) lay(down, [...first.slice(0, -2), ...flat(0, alone ? b.long : s0)], turned[0]); if (up !== null) lay(up, [...flat(alone ? 0 : s1, b.long), ...last.slice(2)], turned[1]);
   for (const i of [down, up]) if (i !== null) { measure(S, i); if (!S.bores.has(i)) S.bores.set(i, b); else if (S.bores.get(i) !== b && !main) S.twice.set(i, b); }
   if (alone) return; own.set(e, flat(s0, s1)); measure(S, e); S.bores.set(e, b);
-  S.a[e] = from; S.b[e] = to; S.one[e] = b.both ? 0 : 1; S.w[e] = 2 * b.drive; for (const k of ['name', 'rank', 'speed']) S[k][e] = S[k][like]; for (const v of [from, to]) S.through.set(v, [...S.through.get(v) || [], e]);
+  S.a[e] = from; S.b[e] = to; S.one[e] = b.both ? 0 : 1; S.w[e] = 2 * b.drive; for (const k of ['name', 'rank', 'speed']) S[k][e] = S[k][like]; if (b.speed) S.speed[e] = b.speed; for (const v of [from, to]) S.through.set(v, [...S.through.get(v) || [], e]);
 }
 /** The way of a bus from slip road A, which runs into a main bore, to slip road B, which leaves the same one: a street e of its own, from before the one to behind the other. Nothing is built for it. */
 function link(S, A, B, buses, e) {

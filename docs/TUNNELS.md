@@ -123,6 +123,7 @@ What is left out, and why, is listed under [Ring roads](#ring-roads).
 | `open`, `dip`, `deep` | The stretches between two roofs that lie in the open, as `[from, to]` in metres; over how many metres the ramps go down and up; how far below the street the road lies at most |
 | `trench` | How the open stretch of one with `looks` is clad: `look` (`LOOKS` in `build.js`); `bank`, how many metres its right side leans back in steps of stone, from `ease[0]` metres behind the first roof to `ease[1]` before the next |
 | `shift` | `[[s, metres], …]`: how far the line is moved to the right at some places, evenly in between |
+| `speed` | Its speed limit, if not that of the street before it |
 | `round` | How often the line is smoothed, if not `SIZE.round` |
 | `over` | The middles of streets above it that lead nowhere now |
 | `hold` | For how many metres more a slip road runs on beside its main bore, so that another can join it before |
