@@ -8,6 +8,7 @@ import { FLAT, grid } from '../land.js';
 import { cutInSteps } from '../land-grid.js';
 import { isLaid } from '../passeig/pavement.js';
 import { isOwnStreet, lanesOf, paintBlock } from '../passeig/markings.js';
+import { onRambla } from '../rambla/plan.js';
 export const WHITE = [152, 150, 143], YELLOW = [158, 104, 10], BLUE = [18, 58, 114], GREEN = [24, 84, 48]; // out of 255, as light reflected (not screen values)
 const BL = 512, Y = .010;
 
@@ -16,8 +17,11 @@ class Buf { constructor() { this.n = 0; this.c = 4096; this.P = new Float32Array
 export class Paint {
   constructor() { this.b = new Map(); }
   at(x, z) { const k = Math.floor(x / BL) + ',' + Math.floor(z / BL); let b = this.b.get(k); if (!b) this.b.set(k, b = new Buf()); return b; }
-  /** A straight mark centred on x, z: `len` metres along (dx, dz) and `wid` across. wear: .15 fresh to .5 nearly gone. */
-  mark(x, z, dx, dz, len, wid, c = WHITE, wear = .3) { const b = this.at(x, z), l = len / 2, h = wid / 2, o = b.v(x - dx * l + dz * h, z - dz * l - dx * h, 0, -1, c, wear, h); b.v(x + dx * l + dz * h, z + dz * l - dx * h, len, -1, c, wear, h); b.v(x + dx * l - dz * h, z + dz * l + dx * h, len, 1, c, wear, h); b.v(x - dx * l - dz * h, z - dz * l + dx * h, 0, 1, c, wear, h); b.I.push(o, o + 2, o + 1, o, o + 3, o + 2); }
+  /** Straight mark in metres along (dx, dz) and across. Wear: .15 fresh to .5 nearly gone. Height above the road, before terrain. */
+  mark(x, z, dx, dz, len, wid, c = WHITE, wear = .3, height = 0) { const b = this.at(x, z), l = len / 2, h = wid / 2, o = b.v(x - dx * l + dz * h, z - dz * l - dx * h, 0, -1, c, wear, h); b.v(x + dx * l + dz * h, z + dz * l - dx * h, len, -1, c, wear, h); b.v(x + dx * l - dz * h, z + dz * l + dx * h, len, 1, c, wear, h); b.v(x - dx * l - dz * h, z - dz * l + dx * h, 0, 1, c, wear, h);
+    if (height) for (let i = o; i < o + 4; i++) b.P[i * 3 + 1] += height;
+    b.I.push(o, o + 2, o + 1, o, o + 3, o + 2);
+  }
   bar(x1, z1, x2, z2, wid, c, wear) { const L = Math.hypot(x2 - x1, z2 - z1); if (L > .02) this.mark((x1 + x2) / 2, (z1 + z2) / 2, (x2 - x1) / L, (z2 - z1) / L, L, wid, c, wear); }
   /** A line that follows flat points [x, z, ...], shifted sideways by off (plus is right). */
   line(p, off, wid, c = WHITE, wear = .3, from = 0, to = p.length / 2 - 1) { if (to <= from) return; const b = this.at(p[from * 2], p[from * 2 + 1]); let s = 0, o = 0; for (let k = from; k <= to; k++) { const a = Math.max(from, k - 1), q = Math.min(to, k + 1); let x1 = p[k * 2] - p[a * 2], z1 = p[k * 2 + 1] - p[a * 2 + 1], x2 = p[q * 2] - p[k * 2], z2 = p[q * 2 + 1] - p[k * 2 + 1]; const l1 = Math.hypot(x1, z1), l2 = Math.hypot(x2, z2); if (l1 < 1e-5) { x1 = x2; z1 = z2; } if (l2 < 1e-5) { x2 = x1; z2 = z1; } const m1 = Math.hypot(x1, z1) || 1, m2 = Math.hypot(x2, z2) || 1; let nx = -(z1 / m1 + z2 / m2), nz = x1 / m1 + x2 / m2; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; const cs = 1 / Math.max(.5, nx * -z1 / m1 + nz * x1 / m1); s += l1; const A = (off - wid / 2) * cs, B = (off + wid / 2) * cs; o = b.v(p[k * 2] + nx * A, p[k * 2 + 1] + nz * A, s, -1, c, wear, wid / 2); b.v(p[k * 2] + nx * B, p[k * 2 + 1] + nz * B, s, 1, c, wear, wid / 2); if (k > from) b.I.push(o - 2, o - 1, o, o, o - 1, o + 1); } }
@@ -63,6 +67,9 @@ export function sections(S, sp) {
 /** Everything painted in one cell that follows from the map: its own streets, junctions and crossings. The crossings close beyond its rim (far) are known, so that lines stop for them, but not painted.
  *  sec: sections() of the whole city; edges, nodes: the numbers of what lies in this cell. Words and symbols go out through say(kind, x, z, yaw, options), rubber separators through seps. */
 export function* markings({ S, gp, sec, edges, nodes, road, cross, stops, say }) {
+  cross = cross.filter(q => !onRambla(q.x, q.z));
+  nodes = nodes.filter(v => !onRambla(S.nodes[v * 2], S.nodes[v * 2 + 1]));
+  stops = stops.filter(q => !onRambla(q.x, q.z));
   const byHand = new Set(edges.filter(e => isOwnStreet(S, e))); /* painted as surveyed, at the end */ edges = edges.filter(e => !byHand.has(e)); nodes = nodes.filter(v => !isLaid(S.nodes[v * 2], S.nodes[v * 2 + 1])); stops = stops.filter(b => !isLaid(b.x, b.z));
   const P = new Paint(), cg = new Grid(32), sg = new Grid(32), halts = new Grid(32), o = {}, seps = [], bare = e => road[e] > 0 /* nobody paints lanes on setts or slabs */, right = (q, l) => [q.x - q.dz * l, q.z + q.dx * l], head = (q, way = 1) => Math.atan2(q.dx * way, -q.dz * way);
   const rows = cross.map(c => { const q = S.mapped(c.x, c.z, 6, 6); return q && { ...c, e: q.e, sAt: q.s, one: S.one[q.e], tl: c.side[0]?.t ?? c.w / 2, tr: c.side[1]?.t ?? c.w / 2, deep: S.w[q.e] > 7 && S.rank[q.e] < 5 ? 4 : 3 }; }).filter(Boolean), age = (e, k = 0) => .19 + .15 * hash(S.name[e] || e, 61 + k), bays = [], blue = [];

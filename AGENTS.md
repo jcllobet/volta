@@ -6,6 +6,10 @@ Verify changes in the running game. Run only the checks relevant to the change. 
 
 Do not add tests by default. Add one for critical behavior, complex logic or a recurring regression. Extend an existing check when possible. Do not lock in creative choices or duplicate the same scenario across suites.
 
+For [Passeig de Gràcia](docs/PASSEIG.md#ride-the-avenue), check the bike view from Plaça de Catalunya to Casa Fuster, including the Jardinets beyond Diagonal. Compare the same 18-second stretch in each light and measure frame times separately from recording.
+
+For [first-person hands](docs/HERO.md#seen-from-half-a-metre), check the grip on all four hire bikes. Steer both ways and brake with a T-shirt and a jacket. Switch between the bike and chase views. Check both the Low and Ultra lever meshes.
+
 The [portrait studio](docs/HEAD-MOTION.md#portrait-studio) runs separately from the game. With its local packed scene present, run `node tools/people/studio/serve.mjs` from the root and open http://127.0.0.1:4782/. Select **Inspect**, drag either head and check that both turn together. With **Neutral**, the mannequin must have no motion points and show 0.0 mm. Open both hair galleries. Check **Bald** in rain with **Clean shave**, then switch to **Samurai knot** and **Full beard**. Change color and watch the jaw while smiling. Check **Wink** at 50% and **Smile**. The mannequin must move immediately. Keep the last finished portrait on screen and hide **Save PNG** until the new Cycles image is ready. Zoom to 2.5×, wait for **Cycles · 2400 px**, pan to both temples and check that the saved PNG has a transparent background. Rebuild the local scene after a groom or palette change.
 
 With `Second-match/` installed beside the first packed scene, check that **Portrait II · Reference** is the only version of Portrait II in the character shortcuts and **+ New**. It has only **Silk fringe**. Compare **Skeptical** and **Eyes shut** on the mannequin and in Cycles. Save a copy with changed eye spacing, switch to **Original** and back, and check the lashes at half wink. Check **Hold for neutral**, **Wet hair** and a 2400 px save.

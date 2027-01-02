@@ -14,6 +14,7 @@ import { coffeeHouse } from './poblenou/coffice.js';
 import { penthouseRoof } from './penthouse/roof.js';
 import { markEntrances } from './poblenou/doors.js';
 import { spacesHouse } from './poblenou/spaces.js';
+import { TIMES } from './moment.js';
 import { clubHouse } from './nightclub/site.js'; import { studioPlot } from './linus/plot.js';
 import { Cells } from './cells.js';
 import { COL } from './light/town.js';
@@ -64,8 +65,18 @@ let waterMirror, port, firsts, cells, horizon, farGround, workingPort, press, mo
 const I = { steer: 0, go: false, brake: false, brakeHeld: 0, sprint: false, skid: false, hop: false, back: false, looking: false }, K = {}, analog = { steer: 0 };
 
 const A = {
+  weather(choice) {
+    const saved = ui.saved;
+    if (choice !== undefined) {
+      saved.rain = Number(choice === 1);
+      saved.afterRain = choice === 'after';
+    }
+    sky.afterRain = !!saved.afterRain && !+saved.rain;
+    sky.change(saved.time, +saved.rain);
+    ui.moment?.show();
+  },
   map() { mode === 'aloft' ? A.resume() : mode === 'ride' && rise(); }, pause(tab) { if (mode === 'photo') photo(false); if (mode === 'ride' || mode === 'docked') { back = mode; mode = 'pause'; ui.riding(false); ui.receipt(null); root.classList.remove('bare'); ui.open(typeof tab === 'string' ? tab : undefined); } }, resume() { if (mode === 'pause') { mode = back; ui.close(); if (back === 'docked') ui.receipt(game.receipt); else ui.riding(true); canvas.focus(); } else if (mode === 'aloft') descend(); },
-  land(x, z, yaw) { const g = (yaw !== undefined && streets.nearest(x, z, 70, 5, yaw * Math.PI / 180)) || streets.nearest(x, z, 260, 6) || streets.nearest(x, z, 600, 7); if (!g) return; put(g, yaw); descend(); window.LDN?.together?.arrive(); }, weather() { sky.change(ui.saved.time, +ui.saved.rain); ui.moment?.show(); }, when(k) { play.day.choose(k); ui.moment?.show(); }, traffic(k) { traffic.density = +k * q.cars; if (!+k) traffic.clear(); },
+  land(x, z, yaw) { const g = (yaw !== undefined && streets.nearest(x, z, 70, 5, yaw * Math.PI / 180)) || streets.nearest(x, z, 260, 6) || streets.nearest(x, z, 600, 7); if (!g) return; put(g, yaw); descend(); window.LDN?.together?.arrive(); }, when(k) { play.day.choose(k); ui.moment?.show(); }, traffic(k) { traffic.density = +k * q.cars; if (!+k) traffic.clear(); },
   quality(k) {
     change = null;
     pace = k === 'auto' && !FILM ? new Pace() : null;
@@ -134,7 +145,7 @@ function act(k) {
   if (play?.snatch?.key(k)) return;
   if (foot.key(k)) return;
   if (mode === 'docked' && k === 'use') return A.hire(); if (mode === 'photo' && (k === 'hop' || k === 'use')) return A.snap(); if (mode !== 'ride') return; if (k === 'finger') return pigeon?.on ? undefined : play.press(k); if (k === 'bell') { sound.bell(); traffic.people.bell(bike.pos.x, bike.pos.z); bike.hero?.bell(); play.rung(); } if (k === 'hop') I.hop = true; if (k === 'view') bike.setView(bike.view ? 0 : 1); if (k === 'recover') { const g = streets.nearest(bike.pos.x, bike.pos.z, 400, 6); if (g) put(g, bike.yaw * 180 / Math.PI); }
-  if (k === 'time') { const o = ['now', 'morning', 'noon', 'golden', 'night', 'late'], c = o[(o.indexOf(ui.saved.clock) + 1) % o.length]; A.when(c); ui.save(); ui.toast(`${{ now: 'Now', morning: 'Morning', noon: 'Midday', golden: 'Golden hour', night: 'Night', late: 'Late night' }[c]}, ${play.day.text}`, '', '', 1600); } if (k === 'use' && dock && !fly) { if (!game.dock(dock)) return ui.toast('No free docking point', 'Try the next dock along.', '', 2500); const J = game.job; if (J?.dock === dock) { const f = game.finish(); if (f) game.receipt.done = f; } mode = 'docked'; bike.rider(false); ui.riding(false); ui.hint(''); } if (k === 'drop' && game.job) { game.stop(); ui.toast('Job dropped', '', '', 1600); }
+  if (k === 'time') { const [key, name] = TIMES[(TIMES.findIndex(([k]) => k === ui.saved.clock) + 1) % TIMES.length]; A.when(key); ui.save(); ui.toast(`${name}, ${play.day.text}`, '', '', 1600); } if (k === 'use' && dock && !fly) { if (!game.dock(dock)) return ui.toast('No free docking point', 'Try the next dock along.', '', 2500); const J = game.job; if (J?.dock === dock) { const f = game.finish(); if (f) game.receipt.done = f; } mode = 'docked'; bike.rider(false); ui.riding(false); ui.hint(''); } if (k === 'drop' && game.job) { game.stop(); ui.toast('Job dropped', '', '', 1600); }
 }
 let dock = null, W = { street: '', cross: '', hood: '' }, clock = 0, tW = 0, tD = 0, tS = 0;
 const bus = (e, v) => { sound.event(e, v); if (e === 'bump' && v > 2.6) play?.struck(v); };

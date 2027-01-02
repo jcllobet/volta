@@ -74,6 +74,7 @@ export function build(k, detail) {
   return {
     parts: none(P), extra: art(DR),
     joints: {
+      ...T.brakes,
       fork: { at: PIV, rot: [TILT, 0, 0], parts: none(F), extra: [...art(DF), k.decal(k.merge(DB), 1024, 256, windows, { key: 'bolt-tub', clear: 1, rough: .5, double: true })] },
       front: { at: inFork(k, [0, R, BASE - AXLE]), parent: 'fork', parts: T.wire({ hub: [.048, .080], hex: 0x1b1c1e }) },
       rear: { at: [0, R, BASE], parts: T.wire({ hub: [.082, .084] }) },

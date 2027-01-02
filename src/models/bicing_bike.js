@@ -166,6 +166,7 @@ export function build(k, detail) {
   return {
     parts: none(P), extra: art(DR),
     joints: {
+      ...T.brakes,
       fork: { at: PIV, rot: [TILT, 0, 0], parts: none(F), extra: [...art(DF), ...(DM.length ? [k.decal(k.merge(DM), 768, 768, holes, { key: 'bicing-holes', clear: 1, rough: .3, double: true, shiny: true })] : [])] },
       front: { at: inFork(k, [0, R, BASE - AXLE]), parent: 'fork', parts: wheel(true) },
       rear: { at: [0, R, BASE], parts: wheel(false) },

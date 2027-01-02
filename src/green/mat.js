@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { artwork, drop } from '../lean.js';
 import { U } from '../data.js';
+import { PASSEIG } from '../passeig/frame.js';
 
 export const TILE = Object.fromEntries(['planeA', 'planeB', 'planeC', 'lime', 'chestnut', 'cherry', 'birch', 'holly', 'box', 'willow', 'ivy', 'laurel', 'flowerA', 'flowerB', 'tall', 'lawn', 'feather', 'palm', 'pine', 'cypress', 'straw', 'heath', 'aleppo', 'weeds', 'holm', 'holmB', 'aleppoB', 'mastic'].map((n, i) => [n, i]));
 export const BARK = { plane: 1, ridged: 2, cherry: 3, birch: 4, scaly: 5, smooth: 6, plain: 7, leafy: 8 }, ROWS = 7, SOLID = [.96875, 3.875 / ROWS]; // ROWS: tiles down the leaf sheet, four across. SOLID: a white spot on it
@@ -93,12 +94,15 @@ const VERT = `
   #ifdef USE_INSTANCING
     attribute vec4 aI;
   #endif
-  ${NOISE} ${TINT}`;
+  ${NOISE} ${TINT} ${PASSEIG}`;
 // Moves one vertex: cards shrink away or grow with distance, crowns lean in the wind, leaves tremble. Everything is a sine of the time, so nothing drifts.
 const MOVE = shadow => `
+  float avenue = 0.;
   { float f = 1., hole = 1., ph = 0., d = 0., keep = 1.; vec2 o = vec2(0.); vFade = 1.;
     #ifdef USE_INSTANCING
-      o = instanceMatrix[3].xz; d = uStill > .5 ? (aI.z > .5 ? aI.y : 0.) : length(vec3(o - uEye.xy, uEye.z)); f = mix(mix(.56, 1., uFull), mix(${FAR.less.toFixed(2)}, ${FAR.keep.toFixed(2)}, uFull), smoothstep(16., ${FAR.a.toFixed(1)}, d)); ph = aI.w * 6.283; if (aI.z > .5) keep = mix(.7, 1., smoothstep(0., .4, fract(aI.x * 61.7))); if (aI.z > 1.5) { keep = 1.; f = mix(1., ${WOOD.keep.toFixed(2)}, smoothstep(5., ${WOOD.a.toFixed(1)}, d)); } // some crowns are thinner than others
+      o = instanceMatrix[3].xz;
+      if (aI.z > .5 && aI.z < 1.5) avenue = onPasseig(o);
+      d = uStill > .5 ? (aI.z > .5 ? aI.y : 0.) : length(vec3(o - uEye.xy, uEye.z)); f = mix(mix(.56, 1., uFull), mix(${FAR.less.toFixed(2)}, ${FAR.keep.toFixed(2)}, uFull), smoothstep(16., ${FAR.a.toFixed(1)}, d)); ph = aI.w * 6.283; if (aI.z > .5) keep = mix(.7, 1., smoothstep(0., .4, fract(aI.x * 61.7))); if (aI.z > 1.5) { keep = 1.; f = mix(1., ${WOOD.keep.toFixed(2)}, smoothstep(5., ${WOOD.a.toFixed(1)}, d)); } // some crowns are thinner than others
        ${shadow ? `f = min(f, d > ${FAR.b.toFixed(1)} ? .1 : ${FAR.shade.toFixed(2)}); if (aI.z > .5) hole = .8; // flecks of sun on the road under a crown` : `if (aI.z > 1.5) vFade = 1. - smoothstep(${WOOD.b.toFixed(1)}, ${(WOOD.b + 8).toFixed(1)}, d); else if (aI.z > .5) vFade = 1. - smoothstep(${(FAR.b).toFixed(1)}, ${(FAR.b + FAR.band).toFixed(1)}, d); else { vFade = 1. - smoothstep(aI.y * .8, aI.y, d); if (aI.y < 45.) transformed.y *= 1. - .85 * smoothstep(aI.y * .35, aI.y, d); }`} // grass sinks into the painted lawn long before it ends
     #endif
     vec2 at = o + position.xz; float gust = .3 + .95 * smoothstep(-.7, 1.5, sin(dot(at, vec2(.043, .027)) - uTime * .62) + .6 * sin(dot(at, vec2(-.037, .081)) - uTime * .97 + 1.7)); // gusts cross the town, so that trees stir one after another
@@ -107,7 +111,7 @@ const MOVE = shadow => `
     #ifdef USE_INSTANCING
       if (uPart > 0.) s *= mix(1., smoothstep(.8, 2.8, distance((modelMatrix * instanceMatrix * vec4(aC, 1.)).xyz, cameraPosition)), uPart);
     #endif
-    `} transformed = mix(aC, transformed, s); float q = dot(aC, vec3(1.7, .9, 2.3)) + ph; vec3 w = vec3(sin(uTime * 1.3 + q), sin(uTime * 1.9 + q * 1.7) * .5, cos(uTime * 1.1 + q * 1.3)) * .035 + vec3(sin(uTime * 4.7 + q * 9.), sin(uTime * 5.9 + q * 7.), cos(uTime * 5.3 + q * 8.)) * .02 * aG.w * gust; transformed += w * uWind * gust * min(1., aG.z * 3.); }
+    `} s *= mix(1., ${shadow ? '.49' : '.76'}, avenue); transformed = mix(aC, transformed, s); float q = dot(aC, vec3(1.7, .9, 2.3)) + ph; vec3 w = vec3(sin(uTime * 1.3 + q), sin(uTime * 1.9 + q * 1.7) * .5, cos(uTime * 1.1 + q * 1.3)) * .035 + vec3(sin(uTime * 4.7 + q * 9.), sin(uTime * 5.9 + q * 7.), cos(uTime * 5.3 + q * 8.)) * .02 * aG.w * gust; transformed += w * uWind * gust * min(1., aG.z * 3.); }
     transformed.xz += vec2(sin(uTime * .7 + ph), cos(uTime * .53 + ph * 1.7)) * aG.z * aG.z * .085 * uWind * gust; ${shadow ? '' : 'vB.x = aG.w * gust * uWind * sin(uTime * 6.1 + dot(aC, vec3(31., 17., 23.)));'} }`;
 
 export const mat = new THREE.MeshStandardMaterial({ roughness: .8, side: THREE.DoubleSide, alphaToCoverage: true }); mat.name = 'green'; mat.map = G.tLeaf.value;
@@ -116,6 +120,7 @@ mat.onBeforeCompile = s => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', `#include <begin_vertex>\n vL = position; vB = aC.xy; ${MOVE(false)} if (aG.x > .5) vB = aC.xy;
     vKind = aG.x; vT = vec4(aT.rgb * aT.rgb * 2., aT.a); vWood = 0.;
     #ifdef USE_INSTANCING
+      vT.rgb *= mix(vec3(1.), aG.x < .5 ? vec3(.90, .82, 1.) : vec3(.48, .47, .51), avenue);
       vWood = aI.z > .2 && aI.z < .4 || aI.z > 1.5 ? 1. : 0.; // .3: a shrub on wild ground
       if (aG.x < .5 && aI.z > .5) vT.rgb *= treeTint(aI.x) * (aI.z > 1.5 ? ${DRY} * ${MOONLIT} : vec3(1.)); else if (aG.x < .5) vT.rgb *= mix(vec3(.86, .93, .95), vec3(1.16, 1.06, .92), aI.x) * (.93 + .14 * fract(aI.x * 7.3)) * mix(vec3(1.), ${MOONLIT}, .34 * vWood);
     #endif`);

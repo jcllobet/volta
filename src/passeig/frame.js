@@ -16,6 +16,25 @@ export const street = (x, z) => [
   (x - ORIGIN[0]) * ACROSS[0] + (z - ORIGIN[1]) * ACROSS[1],
 ];
 
+const SOUTH = -228, NORTH = 1292, HALF_WIDTH = 34, FADE = 26;
+
+/** Full strength between Plaça de Catalunya and Casa Fuster, including the two arms of the Jardinets. Fades into the cross streets. */
+export function onPasseig(x, z) {
+  const [s, t] = street(x, z);
+  const outside = Math.max(SOUTH - s, s - NORTH, Math.abs(t) - HALF_WIDTH, 0);
+  const w = Math.min(1, outside / FADE);
+  return 1 - w * w * (3 - 2 * w);
+}
+
+const vec = pair => `vec2(${pair.map(v => v.toFixed(8)).join(', ')})`;
+export const PASSEIG = `
+  vec2 blockAt(vec2 w) { vec2 d = w - ${vec(ORIGIN)}; return vec2(dot(d, ${vec(UP)}), dot(d, ${vec(ACROSS)})); }
+  float onPasseig(vec2 w) {
+    vec2 g = blockAt(w);
+    float outside = max(max(${SOUTH}. - g.x, g.x - ${NORTH}.), abs(g.y) - ${HALF_WIDTH}.);
+    return 1. - smoothstep(0., ${FADE}., outside);
+  }`;
+
 /** Building lines measured by the Cadastre. */
 export const LINE = { even: 30.06, odd: -31.62 };
 

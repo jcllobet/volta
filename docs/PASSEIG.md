@@ -13,6 +13,14 @@ The block between Gran Via and Carrer de la Diputació is not made by the wall s
 | | 28: Five Guys, with its terrace |
 | | 30: Zara Home |
 
+## Ride the avenue
+
+The riding view covers the whole avenue from Plaça de Catalunya through Diagonal and the Jardinets to Casa Fuster. The house-by-house survey covers only the block above. `onPasseig` in `src/passeig/frame.js` uses the survey's street coordinates. The light and view fade back to the city settings over 26 m on a side street.
+
+Press `Esc` and choose **Ride → Start somewhere else → Passeig de Gràcia**. Use the first-person bike view (`V`). Look straight ahead and check that both hands stay visible on the handlebars as you pedal and come to a stop. Compare both directions: the position of the sun comes from Barcelona's clock. At **Sunrise** the roofs can still shade the whole road. For long shadows across the lane, try riding towards Gran Via on a clear winter morning. Check **Golden hour** facing the other way, then compare **Night** with **Dry**, **Rain** and **After rain**.
+
+For matching captures use 1280 × 720, Ultra. Ride towards Gran Via from `s = 133.4`, `t = −7.42` at 5.56 m/s for 18 seconds (100 m). Use the same date, time and traffic settings on both builds. For the winter comparison use 21 December 2026 at sunrise and 10:30, then repeat 10:30 with **After rain**. For summer use 21 June 2026 at golden hour, then 22:00 dry and in rain. Measure frame intervals during play, without an encoder. Record separately at 24 fps. Check the moving shadows, bright patches of asphalt and reflections beside the kerb. Also check the transitions at each end of the avenue and on a cross street.
+
 ## Where things are
 
 - `src/passeig/frame.js` The frame of the street: `s` metres up from the middle of the Gran Via fountain, `t` metres to the right of the axis (even numbers positive). `front(side, from, to)` gives the place and direction of a front; `houses.js` has the fronts of the block from the Cadastre.

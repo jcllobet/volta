@@ -3,6 +3,8 @@ import { hash } from './data.js';
 import { KERB } from './ground.js';
 import { Grid } from './grid.js';
 import { laneHeight } from './passeig/pavement.js';
+import { deck as ramblaHeight } from './rambla/plan.js';
+import { network } from './rambla/network.js';
 export { Grid };
 
 /** Room for the streets that lead through tunnels (src/tunnel/find.js). */
@@ -10,7 +12,8 @@ const SPARE = 160;
 
 export class Streets {
   constructor(pack, ground) {
-    this.names = pack.head.names; this.hoods = pack.head.hoods; this.nodes = pack.get('nodes'); this.pts = pack.lines('edge'); const E = pack.get('edges'), n = this.n = E.length / 8;
+    this.names = pack.head.names; this.hoods = pack.head.hoods; const { nodes, lines, edges: E } = network(pack), n = this.n = E.length / 8;
+    this.nodes = nodes; this.pts = lines;
     this.a = new Int32Array(n + SPARE); this.b = new Int32Array(n + SPARE); this.name = new Int32Array(n + SPARE); this.rank = new Uint8Array(n + SPARE); this.one = new Uint8Array(n + SPARE); this.w = new Float32Array(n + SPARE); this.nobike = pack.get('nobike'); this.len = new Float32Array(n + SPARE); this.speed = new Uint8Array(n + SPARE); this.adj = Array.from({ length: this.nodes.length / 2 }, () => []); this.grid = new Grid(); this.segs = [];
     for (let e = 0; e < n; e++) { [this.a[e], this.b[e], this.name[e], this.rank[e], this.one[e]] = E.subarray(e * 8, e * 8 + 5); this.w[e] = E[e * 8 + 5] / 10; this.speed[e] = E[e * 8 + 7]; const p = this.pts.of(e); let s = 0; for (let k = 0; k < p.length / 2 - 1; k++) { const x1 = p[k * 2], z1 = p[k * 2 + 1], x2 = p[k * 2 + 2], z2 = p[k * 2 + 3], L = Math.hypot(x2 - x1, z2 - z1); if (L > 1e-3) { this.grid.add(this.segs.length, x1, z1, x2, z2); this.segs.push([e, x1, z1, x2, z2, L, s]); } s += L; } this.len[e] = s; this.adj[this.a[e]].push(e); this.adj[this.b[e]].push(e); }
     const W = pack.lines('walk'), wn = pack.get('walkname'); this.wgrid = new Grid(); this.wsegs = []; for (let i = 0; i < W.n; i++) { const p = W.of(i); for (let k = 0; k < p.length / 2 - 1; k++) { this.wgrid.add(this.wsegs.length, p[k * 2], p[k * 2 + 1], p[k * 2 + 2], p[k * 2 + 3]); this.wsegs.push([wn[i], p[k * 2], p[k * 2 + 1], p[k * 2 + 2], p[k * 2 + 3]]); } }
@@ -69,11 +72,13 @@ export class Streets {
   resolve(p, r) { let hit = 0, nx = 0, nz = 0, at = -1; for (let k = 0; k < 2; k++) for (const i of this.solid.near(p.x, p.z, r)) { const w = this.sw, o = i * 4, g0 = w[o], g1 = w[o + 1], dx = w[o + 2] - g0, dz = w[o + 3] - g1, L = dx * dx + dz * dz; if (L < 1e-6) continue; const t = Math.max(0, Math.min(1, ((p.x - g0) * dx + (p.z - g1) * dz) / L)), qx = p.x - g0 - dx * t, qz = p.z - g1 - dz * t, d = Math.hypot(qx, qz); if (d < r && d > 1e-5) { p.x += qx / d * (r - d); p.z += qz / d * (r - d); hit = Math.max(hit, r - d); nx = qx / d; nz = qz / d; at = i; } } return hit ? { hit, nx, nz, loose: this.loose.has(at) } : null; }
   clear(x1, z1, x2, z2) { const n = Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 8), seen = new Set(), c = (a, b, p, q, x, z) => (p - a) * (z - b) - (q - b) * (x - a); for (let k = 0; k <= n; k++) for (const i of this.solid.near(x1 + (x2 - x1) * k / n, z1 + (z2 - z1) * k / n, 5)) { if (seen.has(i) || this.low.has(i)) continue; seen.add(i); const w = this.side(i); if (c(x1, z1, x2, z2, w[0], w[1]) * c(x1, z1, x2, z2, w[2], w[3]) < 0 && c(w[0], w[1], w[2], w[3], x1, z1) * c(w[0], w[1], w[2], w[3], x2, z2) < 0) return false; } return true; }
   surface(x, z) { // 0 road, 1 pavement, 2 grass, 3 gravel, 4 sand, -1 nothing
+    const h = ramblaHeight(x, z);
+    if (h !== undefined) return h === KERB ? 1 : 0;
     const T = this.g.tile, tx = Math.floor(x / T), tz = Math.floor(z / T), r = this.rasters.get(tx + ',' + tz); // drawn by cells-worker.js
     return r ? r[Math.min(511, (z - tz * T) * 2 | 0) * 512 + Math.min(511, (x - tx * T) * 2 | 0)] : -1;
   }
   /** Height of what is driven on where that is neither road nor pavement: side lanes laid level with the pavement. The harbour puts its bridges in front. Undefined elsewhere. */
-  deck(x, z) { return laneHeight(x, z); }
+  deck(x, z) { return ramblaHeight(x, z) ?? laneHeight(x, z); }
   height(x, z) {
     const deck = this.deck(x, z);
     if (deck != null) return deck;

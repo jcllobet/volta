@@ -71,6 +71,7 @@ export function build(k, detail) {
   return {
     parts: none(P), extra: art(sized(DR)),
     joints: {
+      ...T.brakes,
       fork: { at: PIV, rot: [TILT, 0, 0], parts: none(F), extra: art(sized(DF)) },
       front: { at: inFork(k, [0, R, BASE - AXLE]), parent: 'fork', parts: T.wire({ hub: [.066, .092] }) },
       rear: { at: [0, R, BASE], parts: T.wire({ hub: [.050, .080] }) },

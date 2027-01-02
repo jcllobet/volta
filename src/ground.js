@@ -13,6 +13,11 @@ import { H, lies, aloof, coarse, tile, untile, cut, cutBeside, cutGeometry, lyin
 import { openChannel } from './harbour/channel.js';
 import { carve, hollow, pierced } from './tunnel/cut.js';
 import { LANE_RAMPS } from './passeig/pavement.js';
+import { LLACUNA_RAMPS } from './road/diagonal.js';
+import { crossingsOf } from './rambla/plan.js';
+import { ramblaTile } from './rambla/ground.js';
+import { ramblaStone } from './rambla/stone.js';
+import { divideMarina, marinaGranite } from './sagrada/marina.js';
 
 export const KERB = .12; export { WATER };
 const LAYER = [2, 6, 10, 14, 22]; // where road, paving, grass, gravel and sand begin in the row of a tile; 18 to 21 are kerbs and yellow lines
@@ -91,6 +96,7 @@ function piece(p, n, ix, mat, x, z, size, channel) {
 /** The ground of the whole city, cell by cell. head: of streets.json. */
 export function buildGround(head, T, scene) {
   const group = new THREE.Group(); scene.add(group); const hold = { road: null };
+  const rambla = ramblaStone();
   const mats = [
     roadMat(T), paveMat(T),
     groundMat(T.grass, 2, { noise: T.noise, key: 'grass', rough: 1, puddle: '0.', vary: '.6 + .9 * n1.r' }),
@@ -103,21 +109,36 @@ export function buildGround(head, T, scene) {
   const far = new THREE.Mesh(new THREE.PlaneGeometry(26000, 26000).rotateX(-Math.PI / 2), aloof(new THREE.MeshStandardMaterial({ color: 0x6f716c, roughness: 1 }))); far.position.y = WATER - 9; group.add(far);
   function* add(c) {
   const channel = (c.key === '1_4' || c.key === '2_4') && !/[?&]film/.test(location.search);
-  const pack = c.pack, { head } = pack, V = pack.get('v'), I = pack.get('i'), cross = c.cross = crossOf(pack), ramps = new Map(), laid = [], K = pack.lines('kerb'), squares = new Map(), into = (x, z, m) => { const k = x + ',' + z; if (!squares.has(k)) squares.set(k, square(x, z, head.tile)); squares.get(k).meshes.push(m); }; // dropped kerbs, listed under every tile they touch
-  for (const r of [...cross.flatMap(c => c.side), ...LANE_RAMPS]) if (r?.ramp) for (const k of new Set([[-3, -3], [3, -3], [3, 3], [-3, 3]].map(([a, b]) => Math.floor((r.x + a) / head.tile) + ',' + Math.floor((r.z + b) / head.tile)))) { if (!ramps.has(k)) ramps.set(k, []); ramps.get(k).push(r); }
+  const pack = c.pack, { head } = pack, V = pack.get('v'), I = pack.get('i'), cross = c.cross = crossingsOf(c, crossOf(pack)), ramps = new Map(), laid = [], K = pack.lines('kerb'), squares = new Map(), into = (x, z, m) => { const k = x + ',' + z; if (!squares.has(k)) squares.set(k, square(x, z, head.tile)); squares.get(k).meshes.push(m); }; // dropped kerbs, listed under every tile they touch
+  for (const r of [...cross.flatMap(c => c.side), ...LANE_RAMPS, ...LLACUNA_RAMPS]) if (r?.ramp) for (const k of new Set([[-3, -3], [3, -3], [3, 3], [-3, 3]].map(([a, b]) => Math.floor((r.x + a) / head.tile) + ',' + Math.floor((r.z + b) / head.tile)))) { if (!ramps.has(k)) ramps.set(k, []); ramps.get(k).push(r); }
   for (const t of head.tiles) {
     yield; const [tx, tz] = t, rec = { tx, tz, V, I, layers: [], kerbs: [], ramps: ramps.get(tx + ',' + tz) }; for (let i = t[18]; i < t[18] + t[19]; i++) rec.kerbs.push(K.of(i));
+    const renewal = ramblaTile(tx * head.tile, tz * head.tile, head.tile);
+    if (renewal) {
+      rec.kerbs = renewal.kerbs(rec.kerbs);
+      const walk = renewal.lay(rambla, rec.kerbs);
+      if (walk) into(tx * head.tile, tz * head.tile, c.put(walk));
+      yield;
+    }
     for (let k = 0; k < 5; k++) {
       const [vo, vn, io, ii] = t.slice(LAYER[k], LAYER[k] + 4); rec.layers.push([vo, vn, io, ii]); if (!ii || k === 4) continue; /* src/road/beach.js builds the sand */
       let p, n, ix = I.subarray(io, io + ii), y = Y[k]; const drop = k === 1 && rec.ramps;
       if (drop) { const f = new Float32Array(vn * 2); for (let i = 0; i < vn * 2; i++) f[i] = (V[vo * 2 + i] - 2000) / 100; const c = cutRamps(f, ix, drop, tx * head.tile, tz * head.tile, y); p = c.pos; n = c.nor; ix = c.idx; }
       else { p = new Float32Array(vn * 3); n = new Float32Array(vn * 3); for (let i = 0; i < vn; i++) { p[i * 3] = (V[(vo + i) * 2] - 2000) / 100; p[i * 3 + 1] = y; p[i * 3 + 2] = (V[(vo + i) * 2 + 1] - 2000) / 100; n[i * 3 + 1] = 1; } }
+      if (tx === 1 && tz === -8 && (k === 1 || k === 3)) {
+        const gravel = k === 3 && c.rasters.find(([key]) => key === '1,-8')?.[1];
+        const split = divideMarina(p, n, ix, tx * head.tile, tz * head.tile, gravel);
+        p = split.p; n = split.n; ix = split.rest;
+        laid.push(piece(p, n, split.plaza, marinaGranite(), tx * head.tile, tz * head.tile, head.tile));
+      }
+      if (renewal) [p, n, ix] = renewal.trim(p, n, ix);
+      if (!ix.length) continue;
       const m = piece(p, n, ix, mats[k], tx * head.tile, tz * head.tile, head.tile, channel && tz === 9 && (tx === 3 || tx === 4)); laid.push(m);
     }
     tiles.set(tx + ',' + tz, rec);
   }
   // kerbstones, one shape a tile. Paint, ironwork and the rest come later, from src/road/index.js
-  for (const t of head.tiles) { if (!t[19]) continue; const k = new Kerbs(), r = ramps.get(t[0] + ',' + t[1]) || []; for (let i = t[18]; i < t[18] + t[19]; i++) k.add(K.of(i), r); yield; const edge = k.mesh(stones, KERB); if (channel) openChannel(edge.geometry); into(t[0] * head.tile, t[1] * head.tile, c.put(edge)); yield; }
+  for (const t of head.tiles) { const { kerbs, ramps: drops } = tiles.get(t[0] + ',' + t[1]); if (!kerbs.length) continue; const k = new Kerbs(); for (const l of kerbs) k.add(l, drops || []); yield; const edge = k.mesh(stones, KERB); if (channel) openChannel(edge.geometry); into(t[0] * head.tile, t[1] * head.tile, c.put(edge)); yield; }
   const put = (S, mat, order = 1) => { if (!S.i.length) return; const m = new THREE.Mesh(S.geo(), mat); m.receiveShadow = true; m.renderOrder = order; return c.put(m); };
   // water, bridges, embankment
   const raw = (k, y, mat, shadow) => { const v = pack.get(k + '.v'), n = v.length / 2; if (!n) return; const p = new Float32Array(n * 3), nn = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = v[i * 2]; p[i * 3 + 1] = y; p[i * 3 + 2] = v[i * 2 + 1]; nn[i * 3 + 1] = mat.down ? -1 : 1; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(pack.get(k + '.i')), 1)); if (channel && k === 'bridge') openChannel(g); const flat = k === 'pond' ? level(g) : cutGeometry(g), m = new THREE.Mesh(g, mat); m.receiveShadow = !!shadow; if (k === 'pond' || k === 'river') { m.renderOrder = 1; /* after the quays and hulls that hide it */ m.userData.sheets = k === 'pond' ? flat : [sheetOfWater(WATER, trianglesOf(pack.get('river.i'), v))]; waters.add(m); (c.waters ??= []).push(m); } return c.put(m); };
@@ -134,7 +155,7 @@ export function buildGround(head, T, scene) {
   if (c.sand) { beach(c.sand, sand, c.put); c.sand = null; } yield; if (c.surf) { surf(c.surf, breakers, m => { if (m.userData.sheets) { waters.add(m); (c.waters ??= []).push(m); } return c.put(m); }); c.surf = null; } yield; yield* soil(c, earth);
   while (laid.some(q => !q.mesh)) { for (const q of laid) if (q.g && !q.mesh) { q.mesh = c.put(q.make()); into(q.x, q.z, q.mesh); yield; } if (laid.some(q => !q.mesh)) yield 'wait'; } c.laid = laid; c.squares = [...squares.values()];
   }
-  return { group, stones, tiles, mats, waters, flat: [...mats, stones, ballast, earth, seabed], tile: head.tile, bounds: head.bounds, water, sea, pond, level: WATER, keepIn: keeper(head, hold), hold, add, shown(c) { for (const q of c.laid) tile(q.mesh, q.x, q.z, head.tile, q.shape); }, *remove(c) { for (const m of c.waters || []) waters.delete(m); c.waters = null; for (const [tx, tz] of c.pack.head.tiles) tiles.delete(tx + ',' + tz); for (const q of c.laid || []) untile(q.mesh); c.laid = c.squares = c.earth = null; }, update(dt) { this.road?.update(dt); } };
+  return { group, stones, tiles, mats, waters, flat: [...mats, rambla, stones, ballast, earth, seabed], tile: head.tile, bounds: head.bounds, water, sea, pond, level: WATER, keepIn: keeper(head, hold), hold, add, shown(c) { for (const q of c.laid) tile(q.mesh, q.x, q.z, head.tile, q.shape); }, *remove(c) { for (const m of c.waters || []) waters.delete(m); c.waters = null; for (const [tx, tz] of c.pack.head.tiles) tiles.delete(tx + ',' + tz); for (const q of c.laid || []) untile(q.mesh); c.laid = c.squares = c.earth = null; }, update(dt) { this.road?.update(dt); } };
 }
 
 /** The corners of a shape's triangles on the map, one after the other. */

@@ -4,6 +4,7 @@ import { doors, doorsReady, inCell, stand, BUILT } from './transit/doors.js';
 import * as THREE from 'three';
 import { U, hash, project } from './data.js';
 import { Greenery } from './green/index.js';
+import { marina } from './sagrada/forecourt.js';
 import { Grid, greenGroup, lightState } from './streets.js';
 import { KERB } from './ground.js';
 import { CAT } from './models/index.js';
@@ -19,6 +20,8 @@ import { Racks } from './hire/racks.js'; import { Live } from './hire/live.js'; 
 import { fillings, fill } from './bicing-live.js';
 import { CANDELABRUM, LANTERN } from './passeig/survey.js';
 import { isLaid } from './passeig/pavement.js';
+import { clearDiagonal } from './road/diagonal.js';
+import { furnishRambla } from './rambla/furniture.js';
 const Q = Math.PI / 2, face = o => o.yaw + Q; // the map's angles point at the road; models look along -z
 
 // id: [how near the full model shows, how far the light one does, how many; width of the obstacle]
@@ -101,7 +104,11 @@ export class Props {
   }
   *add(c) {
     const P = c.pack.get('pts'), id = c.pack.get('pid'), K = c.K = Object.fromEntries(this.kinds.map(k => [k, []])), S = this.s, at = (x, z, yaw, o = {}) => ({ x, y: KERB, z, yaw, state: {}, ...o }); c.crowds = []; for (let i = 0; i < id.length; i++) { const k = this.kinds[P[i * 6]]; K[k].push(k === 'dock' ? this.dockBy.get(id[i]) : this.point(P, i, id[i])); if (i % 400 === 399) yield; }
-    for (const o of K.signal) o.yaw = o.raw - Q; const L = c.L = c.street ? Props.unpack(c.street.layout, c.cx, c.cz) : this.plain(c); L.traffic_light = K.signal; L.street_lamp = K.lamp; if (doors().length) this.wells(c, L); yield; for (const [g, list] of [[this.sigGrid, K.signal], [this.lampGrid, K.lamp], [this.trees, K.tree], [this.vents, L.things.steam_vent || []]]) for (const o of list) g.add(o, o.x, o.z, o.x, o.z); yield;
+    for (const o of K.signal) o.yaw = o.raw - Q; const L = c.L = c.street ? Props.unpack(c.street.layout, c.cx, c.cz) : this.plain(c); L.traffic_light = K.signal; L.street_lamp = K.lamp;
+    clearDiagonal(c);
+    furnishRambla(c);
+    if (c.key === '0_-4') yield* marina(c, this);
+    if (doors().length) this.wells(c, L); yield; for (const [g, list] of [[this.sigGrid, K.signal], [this.lampGrid, K.lamp], [this.trees, K.tree], [this.vents, L.things.steam_vent || []]]) for (const o of list) g.add(o, o.x, o.z, o.x, o.z); yield;
     for (const k of EARS) for (const o of L[k] || L.things[k] || []) (k in L ? this.L[k] ??= [] : this.L.things[k] ??= []).push(o);
     const give = (m, list) => {
       if (m === 'metro_entrada' || m === 'metro_porta') list = list.filter(o => !BUILT[o.id]);
@@ -122,6 +129,7 @@ export class Props {
   }
   *remove(c) {
     this.racks.remove(c);
+    for (const o of c.marinaLights || []) this.lampGrid.take(o, o.x, o.z, o.x, o.z);
     for (const [f, list] of c.crowds || []) { f.leave(list); yield; } yield* this.clutter.remove(c); if (c.K) { yield* this.parking.remove(c); yield* this.green.remove(c); for (const [g, list] of [[this.sigGrid, c.K.signal], [this.lampGrid, c.K.lamp], [this.trees, c.K.tree], [this.vents, c.L?.things.steam_vent || []]]) { for (const o of list) g.take(o, o.x, o.z, o.x, o.z); yield; } for (const d of c.K.dock) d.slots = []; }
     if (c.L) for (const k of EARS) { const list = c.L[k] || c.L.things[k], from = k in c.L ? this.L : this.L.things; if (list && from[k]) { const S = new Set(list); from[k] = from[k].filter(o => !S.has(o)); } } this.stir(c); c.crowds = c.K = c.L = c.give = null;
   }

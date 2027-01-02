@@ -8,6 +8,7 @@
 | `road/map.js` | `styles()` picks paving, road and age for every street. `RoadMap` draws two pictures from above that follow the rider: which street this is (`tStreet`) and what wears it (`tWear`: kerbs, trees, crossings, drains) |
 | `road/stone.js` | bare rock (york, slab, plank), blocks, setts, granite, two kinds of blacktop and dirt, drawn once by the graphics card at load |
 | `road/shade.js` | the shaders: asphalt, paving, kerbs, paint, decals, rain and its reflections |
+| `road/parallax.js` | the view ray and height search for parallax occlusion mapping |
 | `road/kerb.js` | granite kerbs, and the dropped kerbs at crossings |
 | `road/ride.js` | wheel heights along those kerbs and ramps, and where the front tyre crosses a kerb |
 | `road/paint.js` | all line markings, worked out from the street graph |
@@ -22,6 +23,12 @@ Road is y = 0, paving is y = .12. Camber is shading only. At crossings the tyres
 Try Carrer del Doctor Dou (41.3827, 2.1684) and Carrer dels Àngels nearby. The setts on Doctor Dou rattle the basket and carry through to the rider’s eyes. Standing on the pedals softens the ride. On asphalt the tyres run quietly.
 
 Slabs are not in the pictures of `stone.js`: `flag()` in `shade.js` lays them one by one, and each takes its own piece of bare rock and its own shade (`shade1()`), so nothing repeats. Change course heights and stone lengths there.
+
+## Relief close to the camera
+
+On High and Ultra the road and pavement shaders trace the view into the surface. The first ridge that the ray meets hides the part behind it. Each search takes at most 4, 8 or 12 steps, depending on the depth range. It halves the interval around the first crossing and interpolates the hit. Colour, slope and roughness use that hit with the original pixel footprint, so a change of depth does not select a different mip level.
+
+`tStone` alpha × 25 mm gives the height of square panots, hexagons, setts, bare stone and the two road asphalts. Slab joints have a separate 6 mm bevel. Gaudí’s carving uses the blue channel of `tGaudi`. The effect fades near seams, in wet weather and at grazing angles. It stops at 9 m or a pixel footprint of 18 mm. Low and Medium use the original texture coordinates. Neither the mesh nor the ride changes.
 
 ## Barcelona panots
 
@@ -40,7 +47,7 @@ A panot is a patterned cement paving tile. These coordinates point to **game pav
 
 Elsewhere `styles()` in `src/road/map.js` estimates the pattern by street and district. It favours flowers in the Eixample and [four pads elsewhere](https://beteve.cat/societat/el-panot-de-flor-laposta-de-lajuntament-per-a-la-ciutat/). These weights are not census data. `src/road/shade.js` selects local patches by tile centre. `src/road/stone.js` bakes the square designs in eight rows. The two hexagons share one texture layer, each with six rows and a half-row margin on each side.
 
-Switch from Dry to Rain while moving. The shower reaches groups of tiles at different times. Grooves and low tiles collect water first. Paving under trees stays less shiny. Patches stay fixed to the street, not the camera. The rain builds up over about seven seconds and the paving dries over eighteen. Drop ripples stop with the rain. `Sky.set` sets both states immediately for loading and fixed shots.
+Switch from Dry to Rain while moving. The shower reaches groups of tiles at different times. Grooves and low tiles collect water first. Paving under trees stays less shiny. Patches stay fixed to the street, not the camera. The rain builds up over about seven seconds and the paving dries over eighteen. Drop ripples stop with the rain. **After rain** holds surface water at 45% without falling drops or an overcast sky. The road retains more water in the wheel tracks and gutter than on the crown. Paint, kerbs and tyre sounds follow the wet surface. **Dry** lets it drain. `Sky.set` sets both states immediately for loading and fixed shots.
 
 `firstDrop()` in `src/road/stone.js` bakes the arrival time of overlapping drops into the unused alpha channel of the dirt normal layer. During soaking and drying, `src/road/shade.js` samples it once near the camera. It combines that time with the existing world noise, tile height and tree cover. No tile state needs to travel with the rider.
 

@@ -9,6 +9,7 @@ import { H as groundAt, follow } from './land.js';
 import { hollow } from './tunnel/cut.js';
 import { Survey } from './facade/survey.js';
 import { district, material, age, era, grand, trades, plotWidth, MATS, loadFronts, frontsReady, readFront, styleOf, lastStyle } from './facade/place.js';
+import * as glories from './facade/glories.js';
 import { startNames, followNames, paintNames, useNames, forgetNames, hasBusiness, shopName } from './facade/names.js';
 import { replaced, covered } from './world.js';
 import { shed } from './lean.js';
@@ -185,6 +186,7 @@ function* buildHouses(cell, H) { let undo = null; cell.doors = []; const pack = 
   function part(f, a, b, p, first, last) { const Q = [], p0 = f.at(a + 1e-4), at = f.base; Q.push(p0.x, p0.z); for (let i = 1; i < f.S.length - 1; i++) if (f.S[i] > a + .05 && f.S[i] < b - .05) Q.push(f.pts[i * 2], f.pts[i * 2 + 1]); const p1 = f.at(b - 1e-4); Q.push(p1.x, p1.z); const g = new Front(p, new Float32Array(Q), f.H, { y0: f.y0, e: f.e, pave: f.pave, street: f.street, rank: f.rank, main: f.main, joinL: first ? f.joinL : 0, joinR: last ? f.joinR : 0, partOf: f.W, sides: f.sides.map(q => q === f ? null : q).filter(Boolean) }); g.base = at; if (f.gaps) g.gaps = f.gaps.map(([u, v]) => [u - a, v - a]).filter(([u, v]) => v > 0 && u < g.W); return g; }
   /** Writes one front: its record for the shader, its wall, and a note for the mouldings. */
   function front(o, f) {
+    if (!force && glories.gallery(f)) f.plot = { ...f.plot, style: glories };
     let q; try { q = finish(f.plot.style.layout(f, KIT), f); if (!(q.floors.length && q.floors.every(v => v.h > 0))) throw new Error('a floor has no height'); } catch (e) { f.plot = { ...f.plot, style: PLAIN }; q = finish(PLAIN.layout(f, KIT), f); if (!oops.has(e.message)) { oops.add(e.message); console.error('facade style: layout failed: ' + e.message); } } // one bad style must not stop the town
     const L = f.L = q; const sites = claim(f, L, i => shopName(f, L, i)); /* shops with a front of their own */ for (const s of sites) relief.site(s, cell); if (f.e >= 0 && f.y0 < 1) for (const q of L.floors) if (q.y < 1) for (const v of holesOf(L, f, q)) if (v.door) { const p = f.at(v.x); cell.doors.push({ x: p.x, z: p.z, nx: p.nx, nz: p.nz, w: v.w, h: v.h }); } /* where people live or work above: src/play/interview/door.js hangs bells there */ const R = records.add(L, f), C = { W: f.W, H: f.H, y0: f.y0, mat: 40, use: 0, lm: 0, gf: 1, sign: R >> 16, seed: R & 65535, r: L.color >> 16, g: L.color >> 8 & 255, b: L.color & 255, tint: 0 }, { pts, S } = f;
     const quad = (x0, z0, x1, z1, u0, u1, lo, nx, nz) => { const l = lo > 0 ? [x0, z0, x1, z1] : follow([x0, z0, x1, z1]), L = Math.hypot(x1 - x0, z1 - z0); for (let i = 2; i < l.length; i += 2) { const t = q => u0 + (u1 - u0) * Math.hypot(q[0] - x0, q[1] - z0) / L, a = [l[i - 2], l[i - 1]], b = [l[i], l[i + 1]]; pane(...a, ...b, t(a), t(b), lo, nx, nz); } }; // in pieces where the ground bends, so that doors meet it

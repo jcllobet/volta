@@ -56,7 +56,7 @@ export class Own {
   update() {
     const B = this.B, p = this.T.p, own = B.hero?.own, on = own && (p.hands || p.bars || p.sardana || p.barTurn || p.castell || p.finger); if (!on) { if (this.was) { this.was = false; B.hands.matrixAutoUpdate = true; B.hands.position.set(0, 0, 0); B.hands.quaternion.identity(); B.hands.scale.setScalar(1); B.hands.updateMatrix(); B.hands.geometry.setDrawRange(0, Infinity); B.arms.leftOut(false); } return; }
     this.was = true; const u = Math.max(p.hands, p.sardana, p.castell * .9), b = p.barTurn ? 1 : p.bars * .3; this.now.multiplyMatrices(B.fork.matrix, B.head.matrix); const r = B.fork.rotation.y; B.fork.rotation.y = r + p.barTurn; B.fork.updateMatrix(); this.base.multiplyMatrices(B.fork.matrix, B.head.matrix); B.fork.rotation.y = r; B.fork.updateMatrix();
-    this.lift.makeTranslation(0, u * .34 + b * .1, -u * .02 + b * .06); this.base.premultiply(this.lift); B.arms.turn.copy(this.base); B.hands.matrixAutoUpdate = false; B.hands.matrix.copy(this.now).invert().multiply(this.base); B.hands.matrixWorldNeedsUpdate = true;
+    this.lift.makeTranslation(0, u * .34 + b * .1, -u * .02 + b * .06); this.base.premultiply(this.lift); B.arms.turn.copy(this.base); B.arms.reach.follow(this.base); B.hands.matrixAutoUpdate = false; B.hands.matrix.copy(this.now).invert().multiply(this.base); B.hands.matrixWorldNeedsUpdate = true;
     const g = B.hands.geometry, off = p.finger > LEAVES && g.index; g.setDrawRange(0, off ? g.index.count / 2 : Infinity); B.arms.leftOut(!!off);
   }
 }

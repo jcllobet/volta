@@ -32,7 +32,7 @@ export function styles(S, flush) {
   for (let e = 0; e < n; e++) {
     const o = S.at(e, S.len[e] / 2), nm = S.names[S.name[e] - 1] || '', id = S.name[e] || 5000 + e, h = hash(id, 311), g = hash(id, 312), rank = S.rank[e], w = S.w[e], d = out.district[e] = district(o.x, o.z), lane = rank > 3 && w < 7.6;
     let pave = PAVE.panot, road = ROAD.tar;
-    if (RAMBLA.test(nm)) pave = PAVE.wave; else if (GRACIA.test(nm)) pave = PAVE.hex;
+    if (RAMBLA.test(nm)) { pave = PAVE.plank; road = ROAD.slab; } else if (GRACIA.test(nm)) pave = PAVE.hex;
     else if (nm === 'Carrer de Fontanella') pave = PAVE.panot;
     else if (FLAGGED.test(nm)) { pave = PAVE.plank; road = ROAD.slab; }
     else if (OLD.has(d)) { if (lane) { pave = h < .12 ? PAVE.sett : PAVE.plank; road = h < .12 || h > .86 ? ROAD.sett : h < .72 ? ROAD.slab : ROAD.tar; } else pave = h < .45 ? PAVE.plank : PAVE.panot; }
@@ -41,7 +41,7 @@ export function styles(S, flush) {
     else if (NEW.has(d)) pave = h < .6 ? PAVE.slab : PAVE.panot;
     else if (d === 'poblenou') { if (h < .22) pave = PAVE.slab; }
     else if (d === 'montjuic' || d === 'ciutadella') pave = h < .4 ? PAVE.tar : h < .7 ? PAVE.slab : PAVE.panot;
-    out.pave[e] = pave; out.road[e] = rank === 6 && !flush[e] ? ROAD.tar : road;
+    out.pave[e] = pave; out.road[e] = rank === 6 && !flush[e] && !RAMBLA.test(nm) ? ROAD.tar : road;
     const grid = GRID.has(d), choice = hash(id, 314);
     out.tone[e] = pave === PAVE.panot ? panotTone(nm, o.x, grid, choice, g) : Math.floor(g * (grid && choice < .7 ? 22 : 32));
   } return out;
