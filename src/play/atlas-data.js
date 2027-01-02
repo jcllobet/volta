@@ -84,7 +84,7 @@ function theme(key, option, a, data) {
     case 'sun': return {
       legend: hours, category: i => Math.min(4, Math.floor(values[i] / 6)),
       describe: i => `${values[i] / 2} h of potential direct sun`,
-      note: 'Clear sky, 4 m samples on streets and roofs, every 30 minutes. Includes building and terrain shadows, not trees.',
+      note: 'Clear sky, 4 m samples on streets and roofs, every 30 minutes. Includes building and terrain shadows, not trees. Tap a wall for the sun of a window there in every month.',
     };
     case 'heat': {
       const t = (Number(option) - 8) / 2, [shade, sun] = a.heat[t];
