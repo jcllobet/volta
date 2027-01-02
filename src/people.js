@@ -195,7 +195,10 @@ export class People {
       p.dg = damp(p.dg, soon ? p.way : 0, soon ? 7 : 3.5, dt); if (Math.abs(p.dg) < .04 && !soon) p.dg = 0;
       // those far off move every third frame
       p.debt = (p.debt || 0) + dt; p.each = d < 30; if (d < 30 || (p.tick + this.ring) % 3 === 0) { this.walk(p, Math.min(.1, p.debt), d); p.step = p.debt; p.debt = 0; } if (p.gone) continue; if (p.dg && forward) { const q = { x: p.x - forward[1] * p.dg * 2.3 * dt, z: p.z + forward[0] * p.dg * 2.3 * dt }; S.resolve(q, .3); p.x = q.x; p.z = q.z; } if (d < .62) this.touch = p;
-      if (d >= 45 || p.mode === 'sit') p.road = false; else if ((p.tick + this.ring) % 4 === 0) p.road = S.surface(p.x, p.z) === 0; const road = p.road; p.y = p.deck ?? S.deck?.(p.x, p.z) ?? (d < 45 ? damp(p.y, road ? .004 : KERB, 14, dt) : KERB); /* deck: the floor of a bus */ if ((p.mode === 'cross' ? p.over : p.lead?.mode === 'cross' && p.lead.over) && S.surface(p.x, p.z) === 0) this.walkingOver.push(p);
+      if (d >= 45 || p.mode === 'sit') p.road = false; else if ((p.tick + this.ring) % 4 === 0) p.road = S.surface(p.x, p.z) === 0;
+      if (p.deck == null && !p.ctl && p.mode !== 'sit' && d < 72) S.trams?.resolve(p, false);
+      p.y = p.deck ?? S.trams?.height(p.x, p.z) ?? S.deck?.(p.x, p.z) ?? (d < 45 ? damp(p.y, p.road ? .004 : KERB, 14, dt) : KERB);
+      if ((p.mode === 'cross' ? p.over : p.lead?.mode === 'cross' && p.lead.over) && S.surface(p.x, p.z) === 0) this.walkingOver.push(p);
     }
   }
   reveal(camera) {

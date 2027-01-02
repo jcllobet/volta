@@ -20,5 +20,32 @@ function prone(t) { const P = gait({ t }); P.handL.p = V(-.25, 1.9, -.03); P.han
 /** Through the air with open arms, a slide on the front, and up. trip: only a stumble, lower and slower */
 export function tackle(t, { trip } = {}) { const P = gait({ t, cycle: trip ? .5 : .24, v: trip ? 2.5 : 5.5 }), a = S(0, trip ? .55 : .42, t); if (t > (trip ? 1.35 : 1.15)) return getUp(t, (t - (trip ? 1.35 : 1.15)) / 1.3); const up = trip ? .08 : .34, fly = Math.sin(Math.min(1, t / .55) * Math.PI) * up; P.handL.p.lerp(V(-.24, 1.72, -.46), a); P.handR.p.lerp(V(.24, 1.76, -.46), a); P.face.open = .8 * a; const Q = mix(P, prone(t), a); Q.hip.y += fly; for (const s of ['handL', 'handR', 'footL', 'footR']) Q[s].p.y += fly; return Q; }
 export const fall = t => tackle(t, { trip: true });
-/** Sitting on something `high` metres up (a kerb .14, a bench .42, a chair .46). k: 0 standing, 1 seated */
-export function sit(t, k, high = .42) { const P = gait({ t }), low = S(.4, .15, high), Q = gait({ t }); Q.hip = V(0, high + .11, .2); Q.hips = E(.12 + .2 * low, 0, 0); Q.chest = E(-.12 - .25 * low, .05 * Math.sin(t * .4), 0); Q.head = E(-.02, .25 * Math.sin(t * .31), 0); for (const [s, m] of [['L', -1], ['R', 1]]) { Q['foot' + s] = { ...sole(s, m * .13, 0, -.38 - .16 * low), pole: V(m * .12, .5, -1) }; Q['hand' + s].p = V(m * .14, high + .23 + .3 * low, -.12 - .02 * low); Q['hand' + s].pole = V(m * .8, -.5, .5); } const e = ease(k), R = mix(P, Q, e); R.chest.multiply(E(-.45 * Math.sin(e * Math.PI), 0, 0)); return R; }
+/** k runs from standing (0) to seated (1). In a fitted row, across is the initial offset in metres along the chair’s local x axis. */
+export function sit(t, k, high = .42, fit, across = 0) {
+  const P = gait({ t }), low = S(.4, .15, high), Q = gait({ t });
+  if (fit) P.hip.set(0, .95, -.17);
+  Q.hip = V(0, high + (fit?.hipY ?? .11), fit?.hipZ ?? .2);
+  Q.hips = E(.12 + .2 * low, 0, 0);
+  Q.chest = E(-.12 - .25 * low, .05 * Math.sin(t * .4), 0);
+  Q.head = E(-.02, .25 * Math.sin(t * .31), 0);
+  for (const [s, m] of [['L', -1], ['R', 1]]) {
+    Q['foot' + s] = { ...sole(s, m * .13, 0, -.38 - .16 * low), pole: V(m * (fit ? .08 : .12), .5, -1) };
+    Q['hand' + s].p = fit ? V(m * .115, high + .24, -.12) : V(m * .14, high + .23 + .3 * low, -.12 - .02 * low);
+    Q['hand' + s].pole = V(m * .8, -.5, .5);
+  }
+  const bend = fit ? clamp((k - fit.step) / (1 - fit.step), 0, 1) : k;
+  const e = ease(bend), R = mix(P, Q, e);
+  R.chest.multiply(E(-.45 * Math.sin(e * Math.PI), 0, 0));
+  if (fit) {
+    const x = across * (1 - S(fit.step / 2, fit.step, k));
+    R.hip.x = x;
+    R.hip.z = lerp(P.hip.z, Q.hip.z, Math.sqrt(e));
+    for (const side of ['L', 'R']) {
+      const foot = R['foot' + side].p, hand = R['hand' + side].p;
+      foot.x += x; foot.z = -.225;
+      hand.x += x; hand.z -= .1 * (1 - S(0, .75, bend));
+    }
+    R.bag = { y: 0, tilt: lerp(.12, fit.bagTilt, e) };
+  }
+  return R;
+}

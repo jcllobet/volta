@@ -82,6 +82,22 @@ In `special/` itself lie stations only: the kit loads them by name, so the build
 - `node tools/transit/wells.mjs <station>[:views]` lays pairs with photographs (cameras: `wells.json`); `core.mjs tour:<id>` walks `S.tour`, `inner:<id>` rides the lift of a well. `walk:<id>` goes from the pavement to the platform (it presses E at the stairs); `plan:<id>` walks every route and every exchange both ways and names what is `bad`.
 - See it: `below.enter({ station: '<id>' })`. `kit/testhall.js` is a small one to copy from, `tools/transit/core.mjs` drives her through it.
 
+## Trams: `src/transit/tram/`
+
+![Francesc Macià from the seaward side of Diagonal, before (top) and with the tram and platform (bottom)](tram-look.webp)
+
+Open **M** and search for a stop, such as `Sicília tram`. **Trams · 2031 preview** in the legend controls the green lines and the dashed orange link. The card gives simulated departures and points out nearby rail stations. These are nearby on the map, not necessarily joined by a passage.
+
+On foot, stand on the platform for the direction you want. **B** cycles through the services that call there. **T** skips a long wait. Walk through an open door, walk along the aisle, use **E** to sit or stand, and leave through an open door at a stop. The side can change during the trip. The tram stays with you when it changes ends. It is not a train you can drive.
+
+[TRAM](https://www.tram.cat/ca/linies-i-horaris) has 58 stops on T1–T6. Trambaix runs from Francesc Macià to Bon Viatge, Llevant – Les Planes and Sant Feliu | Consell Comarcal. T4 starts at Verdaguer. T5 and T6 start at Ciutadella | Vila Olímpica. T5 goes to Gorg; T4 and T6 reach Estació de Sant Adrià by different routes. The game uses a ten-minute interval with staggered departures, not the operator's timetable or live positions.
+
+The **Diagonal · 2031 preview** runs from Zona Universitària to Fòrum. It joins Francesc Macià to Verdaguer via Casanova, Balmes and Diagonal – Cinc d’Oros. The [approved works](https://atm.cat/w/ndp_tramvia-aprovada-fase-2) cover 2.8 km between Avinguda de Sarrià and Carrer de Bailèn, a longer stretch than the gap between the stops. [2031 is a forecast](https://ajuntament.barcelona.cat/obres/ca/noticies/surt-a-licitacio-la-connexio-del-tramvia-per-la-diagonal-42498). The through service, its termini and its departures are for the game, not an announced line.
+
+`public/data/transit/tram.json` is adapted from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Stop centres group 122 mapped track positions at 61 stops, including six proposed positions. The route lists index the stops, not individual tracks. Each link stores both tracks in the same geographic order: the indices of the tracks at its ends, then the intermediate x,z pairs in city metres. `network.js` follows the second track in reverse. The game fits curves and turnouts between the positions. Some track sections are interpolated, particularly outside Barcelona. The future positions are provisional. Platform furniture, terminal assignments and the five-part low-floor vehicle are models, not surveys. The game follows the city terrain, including where the Gran Via tracks run partly underground in reality.
+
+At the 30 stops beyond the street map the walkable area covers the stop and its crossings, not the surrounding town. To check a return, take T1 from Ernest Lluch to Can Rigal, leave the tram, cross to the other platform after it departs and board towards Francesc Macià. For the preview, choose Fòrum at Francesc Macià. Stay aboard through the three proposed stops, leave at Verdaguer and take T4 to Sicília.
+
 ## Buses: `src/transit/buses.js`, `busride.js`, `bus/`
 - `ways.json`, made by `tools/ways.py`: the way of every line as a chain of our own streets. It names streets by number, so run it again whenever `streets.json` or the timetable is made anew.
 - `G.buses.v`: every bus about. `v.run` its trip, `v.route` its way, `v.late` seconds behind the timetable (less than nothing: early), `v.at` the stop it stands at, `v.open` its doors. The traffic drives them; buses of chance no longer exist. A bus beyond our streets follows the line of the timetable by itself (`rails`).

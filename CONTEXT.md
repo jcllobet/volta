@@ -96,6 +96,8 @@ _Avoid_: pursuit
 
 **Worksite**: The street scene for one active municipal project, with a sign, equipment where space permits, and a daytime crew.
 
+**Diagonal preview**: The game's tram service from Zona Universitària to Fòrum over the planned Diagonal connection, not an announced line.
+
 **Stop mark**: The board beside the track where the front of a metro or FGC train has to stand at a platform.
 
 **Stop assist**: Help for a player who drives a train. It brakes the train so that it stands exactly at the **stop mark**.

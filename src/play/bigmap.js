@@ -136,13 +136,17 @@ export class BigMap {
   over(px, py) { const b = this.hit(px, py); if (b !== this.hover) { this.hover = b; this.c.style.cursor = b ? 'pointer' : ''; this.dirty = true; } }
 
   legend() {
-    const G = this.gps, n = {}, V = this.live; for (const b of G.blips.all.values()) n[b.kind] = (n[b.kind] || 0) + 1; this.kinds.innerHTML = ''; if (V) for (const [k, t] of [['on', 'Metro and trains'], ['buses', 'Buses']]) { const b = el('button', 'live', `<svg width="22" height="22" viewBox="-17 -17 34 34" aria-hidden="true"><rect x="-14" y="-14" width="28" height="28" rx="${k === 'on' ? 8 : 14}" fill="${k === 'on' ? '#1eb53a' : '#dc241f'}"/></svg><span>${t}</span><i></i>`, this.kinds), say = () => b.setAttribute('aria-pressed', V[k]); say(); b.onclick = () => { V[k] = !V[k]; say(); this.dirty = true; }; } for (const k in ICONS) { if (!n[k] || k === 'goal') continue; const b = el('button', '', `${svg(k)}<span>${ICONS[k].name}</span><i>${n[k]}</i>`, this.kinds), say = () => b.setAttribute('aria-pressed', !G.saved.hide.includes(k)); say(); b.onclick = () => { const H = G.saved.hide; H.includes(k) ? H.splice(H.indexOf(k), 1) : H.push(k); G.save(); say(); this.dirty = true; }; }
+    const G = this.gps, n = {}, V = this.live; for (const b of G.blips.all.values()) n[b.kind] = (n[b.kind] || 0) + 1; this.kinds.innerHTML = ''; if (V) for (const [k, t] of [['on', 'Metro and trains'], ['trams', 'Trams · 2031 preview'], ['buses', 'Buses']]) { const b = el('button', 'live', `<svg width="22" height="22" viewBox="-17 -17 34 34" aria-hidden="true"><rect x="-14" y="-14" width="28" height="28" rx="${k === 'on' ? 8 : 14}" fill="${k === 'on' ? '#1eb53a' : k === 'trams' ? '#007c70' : '#dc241f'}"/></svg><span>${t}</span><i></i>`, this.kinds), say = () => b.setAttribute('aria-pressed', V[k]); say(); b.onclick = () => { V[k] = !V[k]; say(); this.dirty = true; }; } for (const k in ICONS) { if (!n[k] || k === 'goal') continue; const b = el('button', '', `${svg(k)}<span>${ICONS[k].name}</span><i>${n[k]}</i>`, this.kinds), say = () => b.setAttribute('aria-pressed', !G.saved.hide.includes(k)); say(); b.onclick = () => { const H = G.saved.hide; H.includes(k) ? H.splice(H.indexOf(k), 1) : H.push(k); G.save(); say(); this.dirty = true; }; }
     this.layers?.legend(this.kinds, svg);
     el('p', '', '<s class="lane"></s>bike lane <s class="way"></s>your way <s class="barred"></s>no bikes', this.kinds);
   }
   async seek() {
-    const q = this.input.value, no = ++this.query; if (!q.trim()) { this.list.innerHTML = ''; return; } const L = await this.gps.tiles.ask('search', { text: q, x: this.gps.p.x, z: this.gps.p.z }); if (no !== this.query) return; this.list.innerHTML = ''; if (!L.length) { el('li', 'none', '', this.list).textContent = 'Nothing of that name'; return; }
-    L.forEach((r, i) => { const li = el('li', '', ICONS[r.kind] ? svg(r.kind, 20) : svg('place', 20), this.list); li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === 0); const t = el('span', '', '', li); t.textContent = r.name; const s = el('i', '', '', li); s.textContent = `${KIND[r.kind] || 'Place'}, ${metres(Math.hypot(r.x - this.gps.p.x, r.z - this.gps.p.z))}`; li.onclick = () => { this.list.innerHTML = ''; this.input.value = r.name; this.glide(r.x, r.z, r.kind === 'street' ? 1.1 : 2); this.pick(this.gps.blips.get(r.id) || { label: r.name, x: r.x, z: r.z, kind: r.kind === 'shop' ? 'shop' : 'place', note: r.kind === 'shop' ? r.note : r.kind === 'street' ? 'Street' : 'Sight', found: true }); this.c.focus({ preventScroll: true }); }; });
+    const q = this.input.value, no = ++this.query; if (!q.trim()) { this.list.innerHTML = ''; return; } const L = await this.gps.tiles.ask('search', { text: q, x: this.gps.p.x, z: this.gps.p.z });
+    await this.living;
+    await this.live?.tramLayer.ready;
+    if (no !== this.query) return;
+    if (this.live && !this.work.on) L.unshift(...this.live.tramLayer.search(q)); this.list.innerHTML = ''; if (!L.length) { el('li', 'none', '', this.list).textContent = 'Nothing of that name'; return; }
+    L.forEach((r, i) => { const li = el('li', '', ICONS[r.kind] ? svg(r.kind, 20) : svg('place', 20), this.list); li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === 0); const t = el('span', '', '', li); t.textContent = r.name; const s = el('i', '', '', li); s.textContent = `${r.tram ? 'Tram · ' + r.note : KIND[r.kind] || 'Place'}, ${metres(Math.hypot(r.x - this.gps.p.x, r.z - this.gps.p.z))}`; li.onclick = () => { this.list.innerHTML = ''; this.input.value = r.name; this.glide(r.x, r.z, r.kind === 'street' ? 1.1 : 2); this.pick(r.tram ? r : this.gps.blips.get(r.id) || { label: r.name, x: r.x, z: r.z, kind: r.kind === 'shop' ? 'shop' : 'place', note: r.kind === 'shop' ? r.note : r.kind === 'street' ? 'Street' : 'Sight', found: true }); this.c.focus({ preventScroll: true }); }; });
   }
 
   /** The card of a sign, of a place found, or of the goal ({ goal: true }); null closes it. */
@@ -156,7 +160,10 @@ export class BigMap {
     };
     if (b.goal) { const g = G.goal; if (!g) return this.pick(null); add('h3', '', g.name); this.sum = add('p', 'sum', 'Looking for the way'); this.sumOf = undefined; but(G.car ? G.selfDrive?.active ? 'Resume' : 'Drive there' : G.foot ? 'Walk there' : 'Ride there', () => this.leave(), true); auto(null, G.selfDrive?.active); but('Start here', () => this.land(g.x, g.z)); but('Clear goal', () => { G.clear(); this.pick(null); }); c.append(go); G.trip?.offer(c, go, g); return; }
     const q = G.blips.at(b) || b, d = b.data || {}, firm = b.kind === 'company' && !!d.id, name = b.label || ICONS[b.icon]?.name; if (b.logo) { const i = el('img', 'logo', '', c); i.src = b.logo; i.alt = ''; } add('h3', '', name); add('p', 'kind', firm ? [].concat(d.industry || []).join(', ') || 'Company' : b.note || KIND[b.kind] || ICONS[b.kind]?.name); add('p', '', d.what || d.about || d.text); add('p', 'small', d.address ? d.address + (d.near ? ' (roughly)' : d.floor ? `, ${d.floor}` : '') : ''); if (b.kind === 'dock') { const n = G.tally(b); add('p', '', n === undefined ? 'Too far off to count the bikes.' : G.foot ? `${n} bikes to hire` : `${n} free places`); }
-    G.trip?.lines(b, c);
+    if (b.tram) {
+      this.live.tramLayer.info(b, add, but);
+      if (b.tram.outside) { c.append(go); return; }
+    } else G.trip?.lines(b, c);
     if (d.track) {
       but('Track secret mission', () => { this.leave(); d.track(); }, true);
       c.append(go);

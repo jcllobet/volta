@@ -3,6 +3,7 @@ import { net, T, runs, departures, place, path, track, point } from './timetable
 import { now, text, isReal, moment } from './clock.js';
 import { emit, on } from '../play/bus.js';
 import { SANS as FONT } from '../type.js';
+import { TramMap } from './tram/map.js';
 
 export const RAIL = ['metro', 'rail', 'funicular'];
 const SAME = { S3: 'S8', S4: 'S8', S9: 'S8', R50: 'R5', R53: 'R5', R60: 'R6', R63: 'R6' }; // lines on one track that are drawn as one
@@ -105,8 +106,14 @@ export class Card {
 export class Live {
   constructor(map) {
     this.map = map; this.on = true; this.buses = true; this.runs = []; this.room = new Room(); this.words = new Room(); this.seen = new Map(); this.hits = []; this.fade = 0; this.card = null; this.follow = null; this.whole = null; this.p = {}; this.q = {};
+    this.trams = true; this.tramLayer = new TramMap(this);
     const c = this.c = document.createElement('canvas'); c.className = 'live-ink'; map.c.after(c); this.g = c.getContext('2d'); this.top = document.createElement('div'); this.top.className = 'live-clock off'; this.top.innerHTML = '<i></i><b></b><span></span>'; map.el.append(this.top); style();
     this.ready = net().then(() => { drawn(); map.dirty = true; map.legend(); }).catch(e => { this.on = false; console.error('live map', e); }); on('clock', () => { this.seen.clear(); map.dirty = true; });
+  }
+  stationsNear(stop) {
+    if (!T.ready) return [];
+    const distance = s => Math.hypot(s.x - stop.x, s.z - stop.z);
+    return halts().filter(s => distance(s) <= 235).sort((a, b) => distance(a) - distance(b));
   }
   get going() { return this.on && T.ready && !this.map.work.on; } /* not while the map shows the companies alone */
 
@@ -114,7 +121,7 @@ export class Live {
   get navigation() { return this.map.gps.tiles.navigation && !this.whole && !this.card; }
   lineWidth(k, d) { return (k < .13 ? 2.6 : k < .4 ? 3.4 : k < 1.2 ? 4.4 : 5.4) * d * (this.navigation ? .65 : 1); }
   under(g, w, h, d, night) {
-    if (!this.going) return;
+    if (!this.going) return this.tramLayer.tracks(g, w, h, d, night);
     const M = this.map, k = M.k;
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (!this.navigation) { g.fillStyle = night ? 'rgba(16,22,36,.38)' : 'rgba(250,248,242,.46)'; g.fillRect(0, 0, w * d, h * d); }
@@ -123,11 +130,14 @@ export class Live {
       const P = q.P, a = new Path2D(); let pen = false, some = false; for (let i = q.from; ; i = Math.min(q.to, i + step)) { const x = P.x[i], z = P.z[i], near = x > x0 && x < x1 && z > z0 && z < z1; if (near || pen) { const o = q.off[i] * wide * 1.08, X = (x - M.x) * K + cx - P.tz[i] * o, Y = (z - M.z) * K + cy + P.tx[i] * o; pen ? a.lineTo(X, Y) : a.moveTo(X, Y); some = true; } pen = near; if (i === q.to) break; } if (some) paths.push([q, a]);
     }
     const W = this.whole, dim = W && !W.bus; for (const [q, a] of paths) { g.globalAlpha = dim && q.id !== W.id ? .2 : 1; g.strokeStyle = night ? '#0f1522' : '#fffdf6'; g.lineWidth = wide + 2.4 * d; g.stroke(a); } for (const [q, a] of paths) { g.globalAlpha = dim && q.id !== W.id ? .22 : 1; g.strokeStyle = q.line.color; g.lineWidth = wide; g.stroke(a); } g.globalAlpha = 1;
+    this.tramLayer.tracks(g, w, h, d, night);
     const r = this.card?.run || W?.run; if (r?.pattern.bus) { const P = path(r.pattern), a = new Path2D(); for (let i = 0; i < P.x.length; i++) a.lineTo((P.x[i] - M.x) * K + cx, (P.z[i] - M.z) * K + cy); g.strokeStyle = night ? '#0f1522' : '#fff'; g.lineWidth = 6.5 * d; g.stroke(a); g.strokeStyle = r.line.color; g.lineWidth = 3.8 * d; g.stroke(a); for (const s of r.pattern.stops) { g.beginPath(); g.arc((s.x - M.x) * K + cx, (s.z - M.z) * K + cy, (k > .5 ? 3.4 : 2) * d, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 1.2 * d; g.stroke(); } }
   }
   /** Stations and stops with their names, above the names of the streets. */
   over(g, w, h, d, night) {
-    this.spots = []; if (!this.going) return; const M = this.map, k = M.k, K = k * d, cx = w * d / 2, cy = h * d / 2; this.words.clear(); const wide = this.lineWidth(k, d);
+    this.spots = []; this.words.clear();
+    if (!this.going) return this.tramLayer.stops(g, w, h, d, night);
+    const M = this.map, k = M.k, K = k * d, cx = w * d / 2, cy = h * d / 2; const wide = this.lineWidth(k, d);
     if (k > 1 && this.buses) for (const s of T.stops) { if (s.station || !s.at.length) continue; const x = (s.x - M.x) * K + cx, y = (s.z - M.z) * K + cy; if (x < 0 || y < 0 || x > w * d || y > h * d) continue; g.beginPath(); g.arc(x, y, 3.6 * d, 0, 7); g.fillStyle = night ? '#121926' : '#fff'; g.fill(); g.lineWidth = 1.6 * d; g.strokeStyle = '#d0312f'; g.stroke(); this.spots.push([{ live: 'stop', s, x: s.x, z: s.z, label: s.name }, x / d, y / d, 8]); }
     const W = this.whole && !this.whole.bus ? this.whole.id : null;
     for (const s of halts()) {
@@ -136,11 +146,12 @@ export class Live {
       if (P.length > 1) { g.lineCap = 'round'; for (const [c, w] of [[ink, r * .9 + b * 2], [paper, r * .9]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (const p of P) if (p.x !== s.x || p.z !== s.z) { g.moveTo(x, y); g.lineTo(...at(p)); } g.stroke(); } } for (const p of P) { const [u, v] = at(p); if (P.length > 1) this.spots.push([s, u / d, v / d, 9]); g.beginPath(); g.arc(u, v, r, 0, 7); g.fillStyle = paper; g.fill(); g.lineWidth = b; g.strokeStyle = ink; g.stroke(); } if (P.length > 1) { g.strokeStyle = paper; g.lineWidth = r * .9; g.beginPath(); for (const p of P) if (p.x !== s.x || p.z !== s.z) { g.moveTo(x, y); g.lineTo(...at(p)); } g.stroke(); }
       if (k > (many ? .16 : .3) || W) { const z = (many ? 13.5 : 12) * d; g.font = `700 ${z}px ${FONT}`; const n = g.measureText(s.label).width + 6 * d, side = this.words.take(x + r + 3 * d + n / 2, y, n, z * 1.15) ? 1 : this.words.take(x - r - 3 * d - n / 2, y, n, z * 1.15) ? -1 : 0; if (!side) continue; g.textAlign = side > 0 ? 'left' : 'right'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3.6 * d; g.strokeStyle = night ? 'rgba(12,17,28,.92)' : 'rgba(255,253,248,.95)'; const tx = x + side * (r + 5 * d); g.strokeText(s.label, tx, y); g.fillStyle = night ? '#fff' : '#16181c'; g.fillText(s.label, tx, y); }
     }
+    this.tramLayer.stops(g, w, h, d, night);
   }
 
   // what moves, on a sheet of its own
   frame(dt) {
-    const M = this.map, w = innerWidth, h = innerHeight, d = Math.min(3, M.gps.tiles.density), c = this.c, g = this.g, night = M.gps.night; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); this.top.classList.toggle('off', !this.going); if (!this.going) return;
+    const M = this.map, w = innerWidth, h = innerHeight, d = Math.min(3, M.gps.tiles.density), c = this.c, g = this.g, night = M.gps.night; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); this.top.classList.toggle('off', !this.going); if (!this.going) return this.tramLayer.vehicles(g, w, h, d);
     const clock = now(), k = M.k, K = k * d, cx = w * d / 2, cy = h * d / 2; this.fade = Math.min(1, this.fade + dt * 2.5); this.hits = []; this.tell(clock);
     if (this.follow) { const r = this.follow = runs(clock).find(q => q.id === this.follow.id) || null; if (r) { place(r, r.line.length / 2, this.p); const s = this.near ? 1 - Math.exp(-dt * 7) : 1 - Math.exp(-dt * 3.2); if (!this.near && Math.hypot(this.p.x - M.x, this.p.z - M.z) * k < 6) this.near = true; if (this.near) { M.x = this.p.x; M.z = this.p.z; } else { M.x += (this.p.x - M.x) * s; M.z += (this.p.z - M.z) * s; } M.dirty = true; } }
     const x0 = M.x - w / 2 / k, x1 = M.x + w / 2 / k, z0 = M.z - h / 2 / k, z1 = M.z + h / 2 / k, pad = 100 + 30 / k, W = this.whole, L = [], B = []; this.room.clear(); const wide = this.lineWidth(k, d), p = this.p;
@@ -166,17 +177,18 @@ export class Live {
     let n = 0; for (const r of L) { const main = r === chosen || r === over; if (!(k > .85 || main) || !r.onMap.s0 || r.onMap.v0 < .9 && !main || n > 24) continue; const [a, b] = says(r), y = r.onMap.py - r.onMap.s0.height / 2 - 15 * d; g.quiet = true; const wd = pill(g, 0, 0, a, b, d); g.quiet = false; const ok = this.room.take(r.onMap.px, y, wd + 6 * d, 22 * d, main), id = r.id + '/', v = clamp((this.seen.get(id) || 0) + (ok ? 1 : -1) * dt * 5, 0, 1); held.set(id, v || .0001); if (!v) continue; n++; g.globalAlpha = this.fade * v; pill(g, r.onMap.px, y, a, b, d, night, r.line.color); }
     if (k > .9) { const H = Math.round(13 * d); let m = 0; for (const r of B) { const main = r === chosen || r === over; if (m > 60 && !main) break; const s = sign(r.line, main ? Math.round(16 * d) : H, night), ok = this.room.take(r.onMap.px, r.onMap.py - 13 * d, s.width + 3 * d, s.height + 2 * d, main), v = clamp((this.seen.get(r.id) || 0) + (ok ? 1 : -1) * dt * 5, 0, 1); held.set(r.id, v || .0001); if (!v) continue; m++; g.globalAlpha = this.fade * v; g.drawImage(s, r.onMap.px - s.width / 2, r.onMap.py - 13 * d - s.height / 2); } }
     else for (const r of [chosen, over]) if (r?.pattern.bus && B.includes(r)) { const s = sign(r.line, Math.round(16 * d), night); g.globalAlpha = 1; g.drawImage(s, r.onMap.px - s.width / 2, r.onMap.py - 14 * d - s.height / 2); }
-    g.globalAlpha = 1; this.seen = held; this.t = (this.t || 0) + dt; if (this.t > .25) { this.t = 0; this.card?.fresh(clock); }
+    g.globalAlpha = 1; this.tramLayer.vehicles(g, w, h, d); this.seen = held; this.t = (this.t || 0) + dt; if (this.t > .25) { this.t = 0; this.card?.fresh(clock); }
   }
 
   /** What lies under the pointer: a train, then a bus, then a station or a stop. */
   hit(px, py) {
+    const tram = this.tramLayer.hit(px, py); if (tram) return tram;
     if (!this.going) return null; let b = null, bd = 1; for (const [r, x, y, R] of this.hits) { const d = Math.hypot(x - px, y - py) / R * (r.pattern.bus ? 1.35 : 1); if (d < bd) { bd = d; b = r; } } if (b) return b.onMap.tag ??= { live: 'run', run: b, label: `${b.line.id} to ${b.to}` };
     bd = 1; let s = null; for (const [q, x, y, R] of this.spots || []) { const d = Math.hypot(x - px, y - py) / R; if (d < bd) { bd = d; s = q; } } return s;
   }
 
   // ---- the card
-  pick(b, box) { this.card = b?.live ? new Card(b, box, this) : null; if (!b?.live) { this.follow = null; this.whole = null; } else { this.follow = b.run || null; this.near = false; if (b.run && this.whole && this.whole.line !== b.run.line) this.whole = null; } this.map.dirty = true; }
+  pick(b, box) { this.tramLayer.refresh = null; this.card = b?.live ? new Card(b, box, this) : null; if (!b?.live) { this.follow = null; this.whole = null; } else { this.follow = b.run || null; this.near = false; if (b.run && this.whole && this.whole.line !== b.run.line) this.whole = null; } this.map.dirty = true; }
   close() { this.map.pick(null); }
   goal(b) { this.map.gps.set({ x: b.x, z: b.z, name: b.label }); this.map.pick({ goal: true }); }
   /** Shows the whole of its line, or all lines again. True if one line is shown. */
